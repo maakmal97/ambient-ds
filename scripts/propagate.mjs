@@ -55,7 +55,9 @@ for (const name of CONSUMERS.filter((n) => !opt("--only") || n === opt("--only")
   if (["master", "main", "HEAD"].includes(branch)) die(`${name} is on ${branch}: work in a worktree on a branch of its own (--${name} <path>)`);
   if (git(dir, "status", "--porcelain")) die(`${name} has uncommitted changes; they may be someone's, so commit or move them first`);
   run(dir, "node", "tools/designsync.mjs", "--pull", ...(preview ? ["--preview"] : []));
-  run(dir, "npm", "run", "build");
+  /* a preview is for looking at: the app's build refuses one, as it must, so it is not run */
+  if (preview) console.log("  note  pulled as a preview: not built, and the app's own build will refuse it until a real pull");
+  else run(dir, "npm", "run", "build");
   const moved = git(dir, "status", "--short");
   console.log(moved ? moved.split("\n").map((l) => "  moved " + l).join("\n") : "  ok    already level with the design system");
   done.push(name);

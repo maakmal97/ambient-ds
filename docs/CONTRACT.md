@@ -73,7 +73,9 @@ moved onto Ambient is skipped and named.
   the nearest `data-mood` win, however they are nested (a card keeps a dark face on a light
   page). `<meta name="color-scheme" content="light dark">`.
 - A component reads `--amb-*` only. `--amb-l-*`, `--amb-d-*`, `--amb-on-light` and `--amb-on-dark`
-  are how the tokens are worked out, and are not for an app's own CSS.
+  are how the tokens are worked out, and are not for an app's own CSS. A colour token set by an
+  app on `:root` is lost inside every element that sets a mood or a mode, since each restates
+  them all: a colour is changed in the palette here, never overridden in an app.
 - Only `--amb-ink` is set on a `.amb-mesh`. The second and third inks are for the ground.
 - A payment code stands in `.amb-codeframe__field`. Nothing is drawn over it, and its canvas
   takes no radius: the system frames a code and never draws, rounds or covers one.

@@ -36,10 +36,18 @@
     host.appendChild(live);
     return live;
   }
+  /* the sheet on top, when sheets are stacked: the ones under it cannot be reached */
+  function host() {
+    var open = document.querySelectorAll("dialog[open]");
+    return open.length ? open[open.length - 1] : document.body;
+  }
   function say(text) {
-    var live = region(document.querySelector("dialog[open]") || document.body);
+    var live = region(host());
     live.textContent = "";
+    clearTimeout(live.ambSaid);
     setTimeout(function () { live.textContent = text; }, 60);
+    /* said once, then gone: nobody reading on to the end of the page meets an old confirmation */
+    live.ambSaid = setTimeout(function () { live.textContent = ""; }, 6000);
   }
   if (document.body) region(document.body); else document.addEventListener("DOMContentLoaded", function () { region(document.body); });
 
@@ -68,15 +76,15 @@
 
   /* ---- copy ---- */
   function legacyCopy(text) {
-    var host = document.querySelector("dialog[open]") || document.body, ta = document.createElement("textarea"), had = document.activeElement;
+    var into = host(), ta = document.createElement("textarea"), had = document.activeElement;
     ta.value = text;
     ta.setAttribute("readonly", "");
     ta.className = "amb-vh";
-    host.appendChild(ta);
+    into.appendChild(ta);
     ta.select();
     var ok = false;
     try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-    host.removeChild(ta);
+    into.removeChild(ta);
     /* the textarea took the focus to be read from: give it back, so a keyboard keeps its place */
     if (had && had.focus) had.focus();
     return ok ? Promise.resolve() : Promise.reject(new Error("copy refused"));
@@ -163,6 +171,14 @@
       }, function () { toast("Could not copy"); });
     }
   });
+
+  /* a sheet that closes takes its last words with it, so it does not greet the next opening with them */
+  document.addEventListener("close", function (e) {
+    if (!e.target || e.target.nodeName !== "DIALOG") return;
+    var live = region(e.target);
+    clearTimeout(live.ambSaid);
+    live.textContent = "";
+  }, true);
 
   /* ---- a handle moves its row without a drag ---- */
   document.addEventListener("keydown", function (e) {

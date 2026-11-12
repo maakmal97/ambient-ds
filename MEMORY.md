@@ -34,8 +34,9 @@ Correct in place. History is the git log.
 - A date picker, a select and a multi-line field. The native ones are used unstyled.
 - A drag-to-reorder behaviour: `.amb-handle` is drawn and fires `amb:move` on the arrow keys; the
   dragging and the moving are the app's.
-- A swipe to close a sheet (so there is no grabber), and tab labels that survive 200% text: five
-  tabs cut their labels there and keep their glyphs.
+- A swipe to close a sheet (so there is no grabber). Under large text (a shell narrower than
+  20rem) a tab shows its glyph alone and keeps its name for a screen reader.
+- A layout of its own between 720 and 959px: a tablet held upright keeps the phone's dock.
 - An icon beyond the 27 in `src/icons.svg`.
 
 ## Moving Salt QR at Stage 4

@@ -67,8 +67,13 @@ export function version() {
 function source() {
   if (tokens() == null) return null;
   const git = (...a) => execFileSync("git", ["-C", DS_ROOT, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  try { return { commit: git("rev-parse", "HEAD"), branch: git("rev-parse", "--abbrev-ref", "HEAD"), dirty: git("status", "--porcelain") !== "" }; }
-  catch { return { commit: null, branch: null, dirty: true }; }
+  try { return { commit: git("rev-parse", "HEAD"), branch: git("rev-parse", "--abbrev-ref", "HEAD"), dirty: git("status", "--porcelain") !== "", git }; }
+  catch { return { commit: null, branch: null, dirty: true, git }; }
+}
+/* Whether that checkout's main is the main everyone has: level with its origin, as last fetched. */
+function landed(src) {
+  try { src.git("fetch", "-q", "origin", "main"); } catch { /* offline, or no origin: go by what is known here */ }
+  try { return src.git("rev-parse", "origin/main") === src.commit; } catch { return true; }
 }
 
 function locate(css) {
@@ -116,6 +121,7 @@ function pull(preview) {
     return "the design system at " + DS_ROOT + (src.branch !== "main" ? " is on " + (src.branch || "no branch") : " has uncommitted changes")
       + ": pull only from a clean main, or add --preview to look (a preview never ships)";
   }
+  if (!preview && !landed(src)) return "the design system's main at " + DS_ROOT + " is not level with its origin/main: push it or pull it first, or add --preview to look";
   const css = read(APP_CSS), at = locate(css);
   if (!at) return APP_CSS + " carries no DESIGN tokens markers; add the BEGIN and END lines where the tokens go";
   const files = {};

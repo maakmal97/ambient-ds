@@ -142,7 +142,9 @@ function measure(m, sh) {
   /* each glass over the furthest thing that can pass under it */
   for (const [name, inks] of Object.entries(written(m, sh))) for (const [n, c] of inks) add(n, c, `${name} glass on ${m.under[0]}`, over(m.glass[name], m.under[1]), T);
   add("ink", m.ink, "circle glass on " + m.under[0], over(sh.circle, m.under[1]), T);
-  /* a pointer's hover fill under a tab or an action */
+  /* a pointer's hover fill under a tab or an action. Not measured: hover and the furthest backdrop at
+     once (a pointer on the current tab while the pill passes under a light capsule), about 4.1:1 for
+     as long as both last. */
   for (const [n, c] of m.hovered) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("accent", sh.accent, n, c, T); add("neg", sh.neg, n, c, T); }
   add("on-pill", m.onPill, "pill", m.pill, T);
   add("on-accent", sh.onAccent, "accent", sh.accent, T);
