@@ -35,7 +35,8 @@ Correct in place. History is the git log.
 - A drag-to-reorder behaviour: `.amb-handle` is drawn and fires `amb:move` on the arrow keys; the
   dragging and the moving are the app's.
 - A swipe to close a sheet (so there is no grabber). Under large text (a shell narrower than
-  20rem) a tab shows its glyph alone and keeps its name for a screen reader.
+  20rem) a tab shows its glyph alone, keeps its name for a screen reader, and the current one
+  carries a bar under its glyph so it is not told by colour alone.
 - A layout of its own between 720 and 959px: a tablet held upright keeps the phone's dock.
 - An icon beyond the 27 in `src/icons.svg`.
 

@@ -138,6 +138,34 @@ console.log(`  ${nestBad ? "FAIL" : "ok  "}  nesting: ${NESTS.length - nestBad} 
 if (nestBad) failed++;
 audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 
+/* said aloud: with two sheets stacked the words go into the one on top (the earlier in the markup,
+   opened second), and words still waiting when a sheet closes are said in what is left open */
+{
+  const { context, page } = await open(390, 844, 1);
+  const got = await page.evaluate(async () => {
+    const wait = (n) => new Promise((r) => setTimeout(r, n));
+    const under = document.getElementById("sheet-code"), top = document.getElementById("sheet-actions");
+    const said = (d) => { const r = d.querySelector(":scope > [data-amb-live]"); return r ? r.textContent : ""; };
+    under.showModal(); top.showModal();
+    self.Ambient.say("On top");
+    await wait(150);
+    const stacked = [said(top), said(under)];
+    self.Ambient.say("Copied, then closed");
+    top.close();
+    await wait(250);
+    const moved = [said(top), said(under)];
+    under.close();
+    await wait(100);
+    return { order: top.compareDocumentPosition(under) & Node.DOCUMENT_POSITION_FOLLOWING ? "top is first in the markup" : "top is last in the markup", stacked, moved, after: [said(top), said(under)] };
+  });
+  const ok = got.order === "top is first in the markup" && got.stacked[0] === "On top" && got.stacked[1] === ""
+    && got.moved[0] === "" && got.moved[1] === "Copied, then closed" && got.after.join("") === "";
+  console.log(`  ${ok ? "ok  " : "FAIL"}  said aloud: the top sheet of two speaks, and words cut off by a close are said in the sheet under it${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "said aloud", ...got, pass: ok });
+  await context.close();
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

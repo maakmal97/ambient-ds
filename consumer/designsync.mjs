@@ -66,7 +66,8 @@ export function version() {
 /* Where the design system's checkout stands, or null when it is not on this machine. */
 function source() {
   if (tokens() == null) return null;
-  const git = (...a) => execFileSync("git", ["-C", DS_ROOT, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  /* twenty seconds at most: a fetch with no network must not hold a pull for ever */
+  const git = (...a) => execFileSync("git", ["-C", DS_ROOT, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 20000 }).trim();
   try { return { commit: git("rev-parse", "HEAD"), branch: git("rev-parse", "--abbrev-ref", "HEAD"), dirty: git("status", "--porcelain") !== "", git }; }
   catch { return { commit: null, branch: null, dirty: true, git }; }
 }

@@ -187,6 +187,23 @@
       "wrong": 0
     },
     {
+      "what": "said aloud",
+      "order": "top is first in the markup",
+      "stacked": [
+        "On top",
+        ""
+      ],
+      "moved": [
+        "",
+        "Copied, then closed"
+      ],
+      "after": [
+        "",
+        ""
+      ],
+      "pass": true
+    },
+    {
       "width": 390,
       "what": "reduced motion",
       "pass": true,

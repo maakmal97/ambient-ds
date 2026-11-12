@@ -734,6 +734,8 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
   .amb-segment { flex-wrap: wrap; border-radius: var(--amb-radius-lg); }
   .amb-segment__opt { flex: 1 1 auto; border-radius: var(--amb-radius-md); }
   .amb-tab > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* with its name out of sight, the tab one is on is marked by a bar as well as by its colour */
+  .amb-tab[aria-current="page"]::after { content: ""; width: 1.25rem; height: 3px; border-radius: 2px; background: currentColor; }
 }
 
 /* ---- Forced colours: the system's own palette, so edges carry what fills cannot ---- */

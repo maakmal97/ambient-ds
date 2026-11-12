@@ -36,16 +36,27 @@
     host.appendChild(live);
     return live;
   }
-  /* the sheet on top, when sheets are stacked: the ones under it cannot be reached */
+  /* the sheet on top, when sheets are stacked: the ones under it cannot be reached. The focus can
+     only be in the top one, whatever the order in the markup; with no focus to go by, the last open. */
   function host() {
+    var at = document.activeElement && document.activeElement.closest ? document.activeElement.closest("dialog[open]") : null;
+    if (at) return at;
     var open = document.querySelectorAll("dialog[open]");
     return open.length ? open[open.length - 1] : document.body;
   }
+  /* a region falls silent: nothing waiting to be written, nothing left written */
+  function hush(live) {
+    clearTimeout(live.ambSay);
+    clearTimeout(live.ambSaid);
+    live.ambNext = "";
+    live.textContent = "";
+  }
   function say(text) {
     var live = region(host());
-    live.textContent = "";
-    clearTimeout(live.ambSaid);
-    setTimeout(function () { live.textContent = text; }, 60);
+    hush(live);
+    /* emptied, then written a moment later, so the same words said twice are heard twice */
+    live.ambNext = text;
+    live.ambSay = setTimeout(function () { live.ambNext = ""; live.textContent = text; }, 60);
     /* said once, then gone: nobody reading on to the end of the page meets an old confirmation */
     live.ambSaid = setTimeout(function () { live.textContent = ""; }, 6000);
   }
@@ -172,12 +183,15 @@
     }
   });
 
-  /* a sheet that closes takes its last words with it, so it does not greet the next opening with them */
+  /* a sheet that closes takes its last words with it, so it does not greet the next opening with
+     them. Words still waiting to be written when it closed were never heard: say them where the
+     reader now is. */
   document.addEventListener("close", function (e) {
-    if (!e.target || e.target.nodeName !== "DIALOG") return;
-    var live = region(e.target);
-    clearTimeout(live.ambSaid);
-    live.textContent = "";
+    var live = e.target && e.target.nodeName === "DIALOG" ? e.target.querySelector(":scope > [data-amb-live]") : null;
+    if (!live) return;
+    var unsaid = live.ambNext;
+    hush(live);
+    if (unsaid) say(unsaid);
   }, true);
 
   /* ---- a handle moves its row without a drag ---- */
