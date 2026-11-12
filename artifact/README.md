@@ -15,38 +15,43 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 
 ## 2. Build a page in five steps
 
-1. Read three files from this artifact with the Artifact tool (`action: "read"`, each by `path`): `project/components/bundle.css`, `project/components/icons.svg`, `project/components/bundle.js`.
-2. Put them in the page whole and unchanged, in this order: `bundle.css` inside one `<style>` at the top; `icons.svg` as the first thing in the body; `bundle.js` inside one `<script>` as the last thing in the body.
-3. Copy the skeleton below. One `.amb-shell` is one screen.
-4. Fill `.amb-screen` with parts. Copy each part's markup from its component page (`project/components/<Name>/README.md`, section "Markup"), then change only the words, the figures and the icon names.
+1. Write only the body, in a file of its own (for example `body.html`): the frames or the shell, then any sheets, then the toast. Copy the skeleton below. One `.amb-shell` is one screen. Write no `<html>`, `<head>` or `<body>`, no `<style>` and no colour.
+2. Fill `.amb-screen` with parts. Copy each part's markup from its component page (`project/components/<Name>/README.md`, section "Markup"), then change only the words, the figures and the icon names.
+3. Build the page with the builder. It puts the tokens, the parts, the icons and the script round your body, so no file of the system is ever pasted or retyped:
+
+   ```
+   node C:\Users\maakm\Claude\Code\ambient-ds\scripts\build-page.mjs body.html page.html "Page Title"
+   ```
+
+   Add `--artifact` at the end when the page will be published with the Artifact tool.
+4. The builder refuses a body that breaks a rule and names the line: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash. Put right what it names and run it again. Do not work round it.
 5. Run the checklist in section 9 before you hand the page over.
 
 ```html
-<div class="amb">
-  <!-- icons.svg goes here, whole -->
-  <div class="amb-frame">
-    <div class="amb-shell" data-mood="lagoon">
-      <div class="amb-appbar">
-        <button type="button" class="amb-circle" aria-label="Back"><svg class="amb-icon" aria-hidden="true"><use href="#amb-back"/></svg></button>
-        <span></span>
-      </div>
-      <main class="amb-screen">
-        <header class="amb-hero amb-mesh">
-          <h1 class="amb-hero__title">Accounts</h1>
-          <p class="amb-hero__sub">Choose one to show how to pay it</p>
-        </header>
-        <div class="amb-stack">
-          <!-- parts go here -->
-        </div>
-      </main>
+<div class="amb-frame">
+  <div class="amb-shell" data-mood="lagoon">
+    <div class="amb-appbar">
+      <button type="button" class="amb-circle" aria-label="Back"><svg class="amb-icon" aria-hidden="true"><use href="#amb-back"/></svg></button>
+      <span></span>
     </div>
+    <main class="amb-screen">
+      <header class="amb-hero amb-mesh">
+        <h1 class="amb-hero__title">Accounts</h1>
+        <p class="amb-hero__sub">Choose one to show how to pay it</p>
+      </header>
+      <div class="amb-stack">
+        <!-- parts go here -->
+      </div>
+    </main>
   </div>
-  <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>
 </div>
+<div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>
 ```
 
 - In a mock-up or a board, every screen is one `.amb-frame` holding one `.amb-shell`. A laptop is `.amb-frame amb-frame--wide` holding `.amb-shell amb-shell--rail`.
-- In an app there is no frame: `class="amb"` goes on `<body>` and the shell is the whole screen.
+- A page that is one document (a plan, a summary) is one `.amb-shell` with no frame: it fills the window and its screen scrolls.
+- In an app there is no frame and no builder: `class="amb"` goes on `<body>`, the shell is the whole screen, and the app carries the system by `tools/designsync.mjs`.
+- Where the repository `Code\ambient-ds` is not on the machine: read `project/components/bundle.css`, `project/components/icons.svg` and `project/components/bundle.js` from this artifact with the Artifact tool (each read saves the file to disk), and join them with a short script in this order: `<style>`, bundle.css, `</style>`, `<div class="amb">`, icons.svg, your body, `</div>`, `<script>`, bundle.js, `</script>`. Never retype a file of the system.
 - Twelve finished screens are in the Screens group (`project/components/Screen…/README.md`). Start from the nearest one and change it; do not start from nothing.
 
 ## 3. Moods: the colour of a screen

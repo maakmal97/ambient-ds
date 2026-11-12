@@ -1,0 +1,1113 @@
+{
+ "system": {
+  "name": "Salt Commodities design system (@salt/design-system)",
+  "version": "1.31.0 (package.json); the ds-bundle artifact is still 1.1.1",
+  "purpose": "The Business Identity of 29 Aug 2026 as React components and CSS: a dark editorial system (obsidian ground, brass and copper, liquid glass, Newsreader over Geist Mono) for a one-person salt and commodities trading book (DESIGN.md 'A salt trader's book')",
+  "surfaces": [
+   "Salt Desk (the master page, one self-contained HTML)",
+   "Salt Admin",
+   "Salt Counter (the customers' statements site, with print and QR)",
+   "QR Command (qr-command)",
+   "brand/ assets (plates and SVG icons)",
+   "the Claude Design System artifact (ds-bundle)",
+   "page vocabulary for Afif Studio markup (dist/page.css)"
+  ],
+  "consumption": {
+   "react": "private package, tsup build to dist/index.js, index.d.ts, index.css and page.css; peer react and react-dom 18 or higher; wrap in SaltProvider; 58 components, token exports (SALT_COLOURS, TIDE_COLOURS, CHART_SERIES, TIDE_CHART_SERIES, CHART_THEME, TIDE_CHART_THEME, withAlpha) and 13 page helpers (nav, chart, spark, series, css, theme, themeToggle, tabs, ask, copy, fit, notice, page)",
+   "classes": "salt- BEM classes (469 unique in styles.css) and, in page.css, unprefixed .hs classes under a root carrying both hs and salt-root",
+   "tokens": "94 --salt-* custom properties in :root (Night), 37 restated in :root[data-theme=tide], mirrored in src/tokens.ts and checked by npm run contrast",
+   "apps": "The apps do not import the package: tools/designsync.mjs --pull copies src/styles.css into design/salt-ds.css and the fonts into design/fonts; the Counter gets stmt/statement-css.js and font bytes; scripts/propagate.mjs drives it; the Design System artifact is built into ds-bundle"
+  },
+  "counts": {
+   "styles_css_bytes": 150840,
+   "page_css_bytes": 45230,
+   "custom_properties_night": 94,
+   "custom_properties_tide_restated": 37,
+   "colour_valued_tokens_night": 62,
+   "themes": 2,
+   "theme_names": [
+    "Night (default)",
+    "Tide"
+   ],
+   "text_size_tokens": 9,
+   "faces": 2,
+   "space_tokens": 7,
+   "radius_tokens": 5,
+   "shadow_tokens": 2,
+   "react_components": 58,
+   "components_by_group": {
+    "Foundation and surfaces": 4,
+    "Headings and labels": 4,
+    "Brand marks": 7,
+    "Figures and data": 5,
+    "Lists and tables": 4,
+    "Actions": 3,
+    "State and status": 4,
+    "Desk work items": 5,
+    "Navigation and frames": 6,
+    "Fields and choices": 6,
+    "Overlays": 1,
+    "Counter customer parts": 4,
+    "Documents and decks": 5
+   },
+   "page_helpers": 13,
+   "class_only_and_page_entries_audited": 19,
+   "verdicts": {
+    "drop": 28,
+    "merge": 25,
+    "take": 24
+   },
+   "entries_total": 77,
+   "brand_icons_svg": 41,
+   "brand_assets_entries": 39
+  }
+ },
+ "foundations": {
+  "colour": {
+   "model": "Two dark themes only. Night: obsidian #05080a ground, slate #0b1215, brass #c5a059 (leading accent), copper #b87333 (label), salt #f2f4f5 text, mist #7a8690. Tide restates the same tokens (obsidian #03141a, brass becomes teal #7fd1c0, copper becomes #62b6cc). Semantic tones: verdigris (settled, owed to you), ember (owed by you), steel (pending), alarm (breached), amber (warning), orange (low stock), plus five book hues. Five materials: glass, well, veil, warm panel, slate.",
+   "refs": [
+    "src/styles.css:5-170 (:root)",
+    "src/styles.css:182-226 (Tide)",
+    "DESIGN.md 'The token table'"
+   ],
+   "tokens": "94 in Night, 37 in Tide, 62 colour-valued in Night; 14 paper inks for a printed statement, 4 look swatches, QR field and ink fixed in both themes"
+  },
+  "type": {
+   "faces": "Newsreader (display, variable 200 to 800, 129 KB) and Geist Mono (variable 100 to 900, 23 KB); fallbacks Georgia and Cascadia Mono or Consolas",
+   "loading": "Self-hosted woff2 via src/fonts-local.css with font-display swap and unicode-range; no Google Fonts at runtime; each consumer copies the files",
+   "scale": "9 rem tokens: xs 0.6875rem (11px), sm 0.8125rem, md 0.9375rem, lg 1.0625rem, xl 1.5rem, 2xl 2.125rem, 3xl 3rem, 4xl 4rem, 5xl 5.5rem; slides and the document page keep px",
+   "rules": "Figures, codes, labels, dates and controls in mono tabular; sentences in the display face (DESIGN.md principle 3)",
+   "refs": [
+    "src/styles.css:100-125",
+    "src/fonts-local.css",
+    "src/fonts/README.md"
+   ]
+  },
+  "spacing": "--salt-space-1 to -7: 4, 8, 12, 16, 24, 32, 48px. Many recipes also use literal px padding (81 padding declarations containing px).",
+  "radius": "--salt-radius-sm 12, -md 16, -lg 24, -xl 36, -pill 100px; also literals 99px (5), 2px (5), 4px (3), 6px, 8px, 18px",
+  "shadow": "--salt-shadow 0 32px 64px black 55% and --salt-shadow-desk 0 18px 40px 42%; other shadows are literals (rgba(0,0,0,..) at styles.css:451,1589,2336,2903)",
+  "motion": "No motion tokens; literal durations 0.12s to 0.4s in 18 transitions; 9 prefers-reduced-motion blocks; 2 prefers-reduced-transparency blocks; DESIGN.md: 'Motion is a settle, not a show'",
+  "themes": "Night is :root; Tide is :root[data-theme=tide] on <html>, restating colour tokens only, with 6 Tide-only tokens (aurora 1 and 2, aurora opacity, brass and copper rgb, tint); chosen per device by page.ts theme() and kept in localStorage under salt-look; nothing keys on prefers-color-scheme (0 matches); no light theme; color-scheme: dark",
+  "contrast_claims": {
+   "claim": "npm run contrast measures every text token on every ground in both themes (WCAG 2.x, 4.5:1; field edge 3:1) and fails the build; DESIGN.md also cites 1,108 browser-measured text nodes, lowest 4.67:1, for page.css",
+   "borne_out": "Partly. scripts/contrast.mjs exists (220 lines, no dependencies) and parses :root and the Tide block. Two grounds (the lit slate and the aurora core) are advice only and fail nothing; by DESIGN.md Night's mist and copper on the lit slate are 4.44 and 4.36:1 and the aurora core reads 2.56:1 (Night) and 2.38:1 (Tide). The script was not run in this audit. Gradient title text is not measured as a pair.",
+   "refs": [
+    "scripts/contrast.mjs",
+    "DESIGN.md 'The contrast table'"
+   ]
+  },
+  "tap_claims": {
+   "claim": "Every control is 44px in both directions, fields 16px so the page never zooms, nothing under 11px (DESIGN.md principle 7); --salt-tap: 44px",
+   "borne_out": "Partly. var(--salt-tap) is used 22 times in styles.css and once in page.css; the base .salt-pill has min-height var(--salt-tap) (styles.css:497); a field is 16px (styles.css:1542). But .salt-ghost--sm has min-height 32px (styles.css:2072), --salt-text-xs (11px) is used 42 times, and the Desk layer sets 10px and 10.5px type.",
+   "refs": [
+    "styles.css:2072",
+    "styles.css:497",
+    "styles.css:109"
+   ]
+  },
+  "other": [
+   "dvh in styles.css (2 uses, comment 'in dvh, never vh'); vh and vw in page.css (3 lines)",
+   "1 @media print block in styles.css",
+   "backdrop-filter on 19 lines; prefers-reduced-transparency fallbacks",
+   "No scrollbar is drawn anywhere (DESIGN.md 1.30.0)",
+   "color-mix used 5 times in styles.css and 15 in page.css",
+   "!important 3 in styles.css and 3 in page.css",
+   "Breakpoints: 560, 720, 860 and 1080px, plus 480, 820 and 1440"
+  ]
+ },
+ "components": [
+  {
+   "name": "SaltProvider",
+   "group": "Foundation and surfaces",
+   "job": "Root wrapper that sets the obsidian ground, the two faces, the box-sizing reset and the aurora",
+   "ambient": "Shell",
+   "verdict": "drop",
+   "why": "Ground and faces live on a React wrapper, so a part outside it sits 'on the host page's background in the wrong typefaces' (ds-bundle/README.md); Ambient puts them on tokens and data-mood"
+  },
+  {
+   "name": "Aurora",
+   "group": "Foundation and surfaces",
+   "job": "Blurred copper and brass blobs behind the page, three placements (page, card, header)",
+   "ambient": "Hero (mood mesh)",
+   "verdict": "drop",
+   "why": "Decorative; Ambient's Hero mood mesh already does it; the aurora core is a measured worst case with text at 2.38 to 2.56:1 (DESIGN.md)"
+  },
+  {
+   "name": "GlassCard",
+   "group": "Foundation and surfaces",
+   "job": "The frosted surface: glass once, brass hairline, radius by nesting depth",
+   "ambient": "Card, Pane",
+   "verdict": "merge",
+   "why": "Carry the rule 'panes do not nest: a card inside a card is a flat well' and radius by depth; leave the frosted blur, which needs prefers-reduced-transparency fallbacks"
+  },
+  {
+   "name": "BrandTitle",
+   "group": "Headings and labels",
+   "job": "Display headline in Newsreader Light filled with a white-to-copper gradient",
+   "ambient": "Section heading, Hero",
+   "verdict": "drop",
+   "why": "Gradient-filled text has no single measured pair; brand-specific; Ambient has a heading part"
+  },
+  {
+   "name": "SectionHeader",
+   "group": "Headings and labels",
+   "job": "Eyebrow, gradient title and one or two sentences, the opener of a surface",
+   "ambient": "Section heading",
+   "verdict": "drop",
+   "why": "Duplicate of Ambient's Section heading, built from BrandTitle and Eyebrow"
+  },
+  {
+   "name": "Eyebrow",
+   "group": "Headings and labels",
+   "job": "Mono caps label tracked 24%, copper",
+   "ambient": "Hero glass chip eyebrow, Section heading",
+   "verdict": "drop",
+   "why": "Duplicate; set at --salt-text-xs 0.6875rem (11px), under Ambient's 12px floor"
+  },
+  {
+   "name": "Wordmark",
+   "group": "Brand marks",
+   "job": "SALT wordmark with descriptor",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Brand lockup for one business"
+  },
+  {
+   "name": "CrystalMark",
+   "group": "Brand marks",
+   "job": "The drawn isometric crystal mark, three tones",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Brand mark; hex literals #C5A059 and #B87333 hard-coded in the TSX (CrystalMark.tsx:27,44,45)"
+  },
+  {
+   "name": "PurityRings",
+   "group": "Brand marks",
+   "job": "Three concentric rings standing for 99.9% purity",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Brand mark; same hard-coded hex in the TSX (PurityRings.tsx:25,42,43)"
+  },
+  {
+   "name": "Logo",
+   "group": "Brand marks",
+   "job": "Four sanctioned lockups (crystal, wordmark, stacked, horizontal) in dark, light and ink tones",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Brand lockup for one business"
+  },
+  {
+   "name": "VolumeLadder",
+   "group": "Brand marks",
+   "job": "The brand's thirteen-bar ladder, also usable as a small bar series",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Brand motif; a bar chart in all but name, with bar heights and widths set by inline style (VolumeLadder.tsx:38,43)"
+  },
+  {
+   "name": "VoiceLine",
+   "group": "Brand marks",
+   "job": "A standing tagline as a quiet mono caps chip",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Brand copy chip; not a chip job"
+  },
+  {
+   "name": "Swatch",
+   "group": "Brand marks",
+   "job": "A palette specimen: chip, name, value, use",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Documents the brand palette; belongs to the brand sheet, not a screen part"
+  },
+  {
+   "name": "Rule",
+   "group": "Foundation and surfaces",
+   "job": "Brass hairline, bare or with a mono caps label set into it",
+   "ambient": "Section heading",
+   "verdict": "drop",
+   "why": "Decorative divider; Ambient's section heading and spacing do the job"
+  },
+  {
+   "name": "MetricRow",
+   "group": "Figures and data",
+   "job": "A row of headline figures in mono under copper labels",
+   "ambient": "Tiles, Plate",
+   "verdict": "drop",
+   "why": "Duplicate of KpiTile and Plate (label over value)"
+  },
+  {
+   "name": "KpiTile",
+   "group": "Figures and data",
+   "job": "One figure on glass, label above, one quiet line beneath, a 2px tone rule on the left",
+   "ambient": "Tiles",
+   "verdict": "merge",
+   "why": "Carry the 2px left tone rule (a state rides a rule or a word, never a box) and the salt-kpi--line variant: label left, figure right on one 44px line, no note"
+  },
+  {
+   "name": "Meter",
+   "group": "Figures and data",
+   "job": "A bar with label and figure on one line above a well-inset track and an optional threshold marker",
+   "ambient": "Handle and Meter",
+   "verdict": "merge",
+   "why": "Carry the threshold marker and the rule 'a bar is a figure': label and value are always in words beside the bar"
+  },
+  {
+   "name": "AgeingLadder",
+   "group": "Figures and data",
+   "job": "A total split into up to four bands, width equal to share, first band salt, last ember",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has no composition bar; it serves any total split by age or category"
+  },
+  {
+   "name": "RungTable",
+   "group": "Lists and tables",
+   "job": "Tier rows, rung name against figure, one or two columns",
+   "ambient": "Table, List",
+   "verdict": "drop",
+   "why": "Duplicate of LedgerList and StatementTable; Salt pricing tiers"
+  },
+  {
+   "name": "LedgerList",
+   "group": "Lists and tables",
+   "job": "Label-against-value rows with an optional quiet flag line; a plain variant in sentence case for customers",
+   "ambient": "Plate, List",
+   "verdict": "merge",
+   "why": "Carry the flag line under a row ('rate above party median') and the plain variant where the label is a sentence and only the value is mono"
+  },
+  {
+   "name": "StatementTable",
+   "group": "Lists and tables",
+   "job": "Columnar sheet in mono with right-aligned figures and keys per column",
+   "ambient": "Table",
+   "verdict": "merge",
+   "why": "Carry right-aligned figure columns and the total row (tr.tot with a tint); the class-only salt-table--plain and --rows add fixed columns and 52 and 56px rows"
+  },
+  {
+   "name": "StatementLines",
+   "group": "Lists and tables",
+   "job": "A customer's statement: day, mark and quantity, money, state in words; stacks on a phone, a table from 600px",
+   "ambient": "Table (stacks when narrow), Row",
+   "verdict": "merge",
+   "why": "Carry 'the state wraps, never cut' and the tone as a word (verdigris settled, ember owed, steel waiting, alarm refused); salt-lines--list frames it as a settings list"
+  },
+  {
+   "name": "PillButton",
+   "group": "Actions",
+   "job": "The one filled button, brass-to-copper gradient, obsidian mono caps, with a danger variant",
+   "ambient": "Pill",
+   "verdict": "merge",
+   "why": "Carry the danger pill (filled ember, ink measured by npm run contrast); size sm only shrinks type to 0.71875rem (11.5px, styles.css:513), leave it"
+  },
+  {
+   "name": "GhostButton",
+   "group": "Actions",
+   "job": "Quiet control: transparent, 3:1 hairline, mist type, for navigation, filters and dismissals; danger ghost; pressed form",
+   "ambient": "Pill, Circle",
+   "verdict": "merge",
+   "why": "Carry the rule 'a ghost that refuses rests in the alarm, because a phone has no pointer to warm it'; leave size sm, min-height 32px (styles.css:2072)"
+  },
+  {
+   "name": "Orb",
+   "group": "Actions",
+   "job": "Round glass control, 44px, one glyph",
+   "ambient": "Circle",
+   "verdict": "drop",
+   "why": "Duplicate of Ambient's Circle button"
+  },
+  {
+   "name": "StatusChip",
+   "group": "State and status",
+   "job": "A mono caps state word with a hairline, never a fill; dashed for proposed rather than booked",
+   "ambient": "Chip",
+   "verdict": "merge",
+   "why": "Carry the dashed hairline for 'proposed' versus 'booked'; its tone set differs from every other chip in the system (see bad list)"
+  },
+  {
+   "name": "QueueChip",
+   "group": "State and status",
+   "job": "Where a phone entry is: pushed, held, syncing, offline or idle as dot and word",
+   "ambient": "Chip",
+   "verdict": "merge",
+   "why": "Carry the offline-first sync states said in words with a dot; app-specific names (pushed, held) need renaming"
+  },
+  {
+   "name": "TierPill",
+   "group": "State and status",
+   "job": "A customer's tier I, II, III as a coloured mono pill",
+   "ambient": "Chip",
+   "verdict": "drop",
+   "why": "Salt customer tiers; duplicate of StatusChip with its own colours"
+  },
+  {
+   "name": "ProductTag",
+   "group": "State and status",
+   "job": "Dot in a book's hue plus its name in mono caps",
+   "ambient": "Chip",
+   "verdict": "drop",
+   "why": "Salt books (salt, oil, candy, rice, gas); the oil hue equals brass (styles.css comment: 'oil is the same value as --salt-brass')"
+  },
+  {
+   "name": "ProductBand",
+   "group": "Headings and labels",
+   "job": "Heading saying which book a block draws, with a hairline running out",
+   "ambient": "Section heading",
+   "verdict": "drop",
+   "why": "Salt books only"
+  },
+  {
+   "name": "Insight",
+   "group": "Figures and data",
+   "job": "One sentence finding beside the figures, a bold figure inside takes the tone, brass rule on the left",
+   "ambient": "Notice",
+   "verdict": "merge",
+   "why": "Carry 'a <b> inside takes the tone, so the figure in the sentence is the lit part' for findings next to figures"
+  },
+  {
+   "name": "ActionCard",
+   "group": "Desk work items",
+   "job": "Something to do: kind, title, why, money at stake, severity rule on the left (now, soon, watch, breach, done)",
+   "ambient": null,
+   "verdict": "take",
+   "why": "A prioritised to-do with money and a severity word has no Ambient part (whether Action list covers it is an open question)"
+  },
+  {
+   "name": "InboxRow",
+   "group": "Desk work items",
+   "job": "A waiting item: who, kind chip, one sentence, age, one action; the whole row is one tap",
+   "ambient": "Row, List",
+   "verdict": "merge",
+   "why": "Carry age (how long it has waited) and the whole-row-one-tap with the action named; Row has badge and trailing amount but no age"
+  },
+  {
+   "name": "ApproveCard",
+   "group": "Desk work items",
+   "job": "A drafted entry put to a person: cost and margin lead, failed comparisons as chips, approve pill, reject ghost, then a decided chip",
+   "ambient": null,
+   "verdict": "take",
+   "why": "An approval is a distinct job (figures that decide, one reasoning line, a decision that locks into a state); no Ambient part"
+  },
+  {
+   "name": "PlanCard",
+   "group": "Desk work items",
+   "job": "A headline with its reasoning folded beneath: id, title, money, state; late and done states",
+   "ambient": "Blurb with More",
+   "verdict": "merge",
+   "why": "Carry the late (brass hairline and a word) and done (the card recedes) states on a foldable summary row"
+  },
+  {
+   "name": "JournalEntry",
+   "group": "Desk work items",
+   "job": "A dated note linked to a row: date, ref, kind on one mono line, the note beneath",
+   "ambient": null,
+   "verdict": "take",
+   "why": "An audit or change-log line (date, reference, kind, note) has no Ambient part; page.css .timeline serves a related job"
+  },
+  {
+   "name": "DeskBar",
+   "group": "Navigation and frames",
+   "job": "The Desk's top bar: brand, version pill, live-count chips, one action",
+   "ambient": "Shell (app bar)",
+   "verdict": "drop",
+   "why": "Desk only; its version pill contradicts DESIGN.md, which lists 'Stamp a surface with its own version' under what the identity never does"
+  },
+  {
+   "name": "DeskRail",
+   "group": "Navigation and frames",
+   "job": "Side navigation with grouped tabs, counts and the active tab's parts listed beneath",
+   "ambient": "Shell (side rail from 960px)",
+   "verdict": "merge",
+   "why": "Carry group headings and 'the view's parts listed beneath the active tab'; the name is Desk-specific but AppBar is built on it"
+  },
+  {
+   "name": "AppBar",
+   "group": "Navigation and frames",
+   "job": "One list of places drawn as a phone tab bar with icon and word, and as the rail from 1080px",
+   "ambient": "Shell (dock tab bar, side rail)",
+   "verdict": "merge",
+   "why": "Carry the open place ticked and said (aria-current plus a tick, not colour alone) and the count as a numeral; imports DeskRail, so the two are one job in two names"
+  },
+  {
+   "name": "NavBar",
+   "group": "Navigation and frames",
+   "job": "Website top bar: logo, mono caps links, one pill",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Marketing-site chrome; Ambient is for app screens"
+  },
+  {
+   "name": "SiteFooter",
+   "group": "Navigation and frames",
+   "job": "Website foot: brass rule, link columns, closing line",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Marketing-site chrome"
+  },
+  {
+   "name": "TabStrip",
+   "group": "Navigation and frames",
+   "job": "A row of pill filters with counts that can run longer than six and slide (tabs--track)",
+   "ambient": "Segment",
+   "verdict": "take",
+   "why": "Ambient Segment is one choice of a few; many filters with counts, a fade at the edge and a Jump to menu (salt-jump) are a separate job"
+  },
+  {
+   "name": "Segment",
+   "group": "Fields and choices",
+   "job": "One choice of two to six as equal columns with a sliding thumb",
+   "ambient": "Segment",
+   "verdict": "drop",
+   "why": "Duplicate; its thumb slides 'still under reduced motion' (DESIGN.md), against principle 6 that reduced motion drops every movement"
+  },
+  {
+   "name": "Switch",
+   "group": "Fields and choices",
+   "job": "One thing on or off: a 48 by 28 track in a 52 by 44 tap, role=switch",
+   "ambient": "Switch",
+   "verdict": "merge",
+   "why": "Carry the 44px tap area around a smaller visual track; off is the well with a mist knob, no colour"
+  },
+  {
+   "name": "TextField",
+   "group": "Fields and choices",
+   "job": "Labelled text input with a hint that the error message replaces; a mono tabular option for codes and amounts",
+   "ambient": "Fields",
+   "verdict": "merge",
+   "why": "Carry 'a refused value's message replaces the hint' and the 3:1 field edge (--salt-edge-field)"
+  },
+  {
+   "name": "SelectField",
+   "group": "Fields and choices",
+   "job": "Labelled select with a drawn chevron",
+   "ambient": "Fields",
+   "verdict": "take",
+   "why": "Ambient's Fields list input, search, amount and form, no select; the chevron is a data-URI with brass hard-coded (%23C5A059), so it must be rebuilt on a token"
+  },
+  {
+   "name": "OptionGroup",
+   "group": "Fields and choices",
+   "job": "A choice with its figure: real radios as tiles, the chosen one pressed with an edge, never filled",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Choice tiles carrying a figure and a line (for example 'RM 250, from your banking app') differ from Segment; real radios"
+  },
+  {
+   "name": "CodeField",
+   "group": "Fields and choices",
+   "job": "One-time code entry: one real input, large mono, four and four, a paste lands whole",
+   "ambient": "Fields, CodeFrame",
+   "verdict": "take",
+   "why": "Ambient's CodeFrame displays a code; entering one (eight symbols, strips spaces and hyphens, lower-cases) is not covered"
+  },
+  {
+   "name": "Sheet",
+   "group": "Overlays",
+   "job": "A task over the page: native dialog, opaque slate, the foot holds a figure and the one pill, a drawer from 1080px",
+   "ambient": "Sheet",
+   "verdict": "merge",
+   "why": "Carry the foot in reach (figure plus one pill) and the opaque (not veil) rule so nothing behind reads through"
+  },
+  {
+   "name": "QRPanel",
+   "group": "Counter customer parts",
+   "job": "A payment QR in slate on white in its own panel, with name and caption",
+   "ambient": "CodeFrame",
+   "verdict": "merge",
+   "why": "Carry --salt-qr-field and --salt-qr-ink held the same in every theme so a code always scans; the panel itself uses #ffffff literally (styles.css:444)"
+  },
+  {
+   "name": "Steps",
+   "group": "Counter customer parts",
+   "job": "Where an order's goods are: a bar a step, verdigris done, brass now, a well ahead",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Progress through ordered stages in words has no Ambient part (Meter is a share, not stages); page.css .steps is a second version"
+  },
+  {
+   "name": "Thread",
+   "group": "Counter customer parts",
+   "job": "An order's conversation: mine right, theirs left, a send box",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has no messaging part"
+  },
+  {
+   "name": "Bubble",
+   "group": "Counter customer parts",
+   "job": "One line in a thread with sender, time, and state Sending, Sent or Not sent with retry",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Same job as Thread (its row); the rule 'where a line is, never whether it was read' is worth keeping"
+  },
+  {
+   "name": "CoverSlide",
+   "group": "Documents and decks",
+   "job": "16:9 opening slide of a deck or report",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has no deck or report parts; px-sized fixed frame"
+  },
+  {
+   "name": "SlideFrame",
+   "group": "Documents and decks",
+   "job": "16:9 content slide: eyebrow, headline, body, number",
+   "ambient": null,
+   "verdict": "take",
+   "why": "As above"
+  },
+  {
+   "name": "SectionBreak",
+   "group": "Documents and decks",
+   "job": "Divider slide between deck sections: marker and name",
+   "ambient": null,
+   "verdict": "take",
+   "why": "As above"
+  },
+  {
+   "name": "DocumentPage",
+   "group": "Documents and decks",
+   "job": "An A4 sheet with header, footer left and right, optional run-to-content",
+   "ambient": null,
+   "verdict": "take",
+   "why": "The only print and PDF page in the system; px-sized by design"
+  },
+  {
+   "name": "Footnote",
+   "group": "Documents and decks",
+   "job": "The basis line: source, as-at date or assumption under a figure or at a page foot",
+   "ambient": null,
+   "verdict": "take",
+   "why": "A figure's basis is a rule in the system; the .basis and .cite page classes do the same job in a second place"
+  },
+  {
+   "name": "salt-settings (list of settings)",
+   "group": "Class-only recipe (no React component)",
+   "job": "A grouped settings list: grey head, rows of name and one control, action and danger rows, a foot line, 56px rows",
+   "ambient": "Row and List, Action list",
+   "verdict": "take",
+   "why": "Settings rows with action (brass), danger (ember), text and muted kinds are a coherent set (DESIGN.md 1.18.0 and 1.19.0); Ambient has Row and List but no head, foot or danger kind"
+  },
+  {
+   "name": "salt-stepper",
+   "group": "Class-only recipe (no React component)",
+   "job": "How many, a step at a time: minus and plus orbs around a figure that can be tapped to type",
+   "ambient": "Fields (amount)",
+   "verdict": "take",
+   "why": "A quantity stepper with a one-sentence refusal in ember; Ambient has an amount field only"
+  },
+  {
+   "name": "salt-light and salt-coin",
+   "group": "Class-only recipe (no React component)",
+   "job": "A book's coin mark and its restock light (green, yellow, amber, red) as a dot and word",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Tied to Salt's books and restock logic; the dot-and-word state is already carried by Chip"
+  },
+  {
+   "name": "salt-table--plain and --rows",
+   "group": "Class-only recipe (no React component)",
+   "job": "Plain table, fixed columns, 52px rows; --rows draws a list as settings rows with groups",
+   "ambient": "Table",
+   "verdict": "merge",
+   "why": "Carry the group head row and the row that opens with its link taking focus"
+  },
+  {
+   "name": "salt-frame and salt-pane (1.28 and 1.29)",
+   "group": "Class-only recipe (no React component)",
+   "job": "From 1080px the bar and rail never move and a record opens beside a list, scrolling inside itself with its main action at its foot",
+   "ambient": "Shell (two-column split)",
+   "verdict": "merge",
+   "why": "Carry the pane foot that holds the one main action in view; Ambient has a two-column split"
+  },
+  {
+   "name": "salt-deskbar chips",
+   "group": "Class-only recipe (no React component)",
+   "job": "Live-count chips with tone dot and count, two by two under 820px",
+   "ambient": "Chip",
+   "verdict": "drop",
+   "why": "Desk only"
+  },
+  {
+   "name": ".hs .stat, .giant, .fig, .delta",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "Stat tile with a giant figure, a delta word and its basis",
+   "ambient": "Tiles",
+   "verdict": "merge",
+   "why": "Carry .delta (which way it moves) with .basis in one status vocabulary: badge where a thing stands, delta which way, claim how far to trust"
+  },
+  {
+   "name": ".hs .claim and .cite",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "A claim's standing as a word on a 2px rule (verified, estimate, assumption, unverified) and a source in one format",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Labelling how far a figure can be trusted is a distinct job; a mono caps word on a rule"
+  },
+  {
+   "name": ".hs .do, .ask, .watch registers",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "Action rows with title, state, why line and a foot of owner, date and source; ask and watch lists",
+   "ambient": "Action list",
+   "verdict": "take",
+   "why": "Report-style registers of actions and open questions; no Ambient part for reports"
+  },
+  {
+   "name": ".hs .call (key, note, risk, tip, warn)",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "Callout box with five tones",
+   "ambient": "Notice",
+   "verdict": "merge",
+   "why": "Ambient Notice has one job; five callout tones for long documents is a report need"
+  },
+  {
+   "name": ".hs .verdict, .points (tick, cross, one)",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "A verdict paragraph and tick or cross lists",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Document prose parts; Ambient has no prose"
+  },
+  {
+   "name": ".hs .editorial, .pull, .dropcap, .stand, .prose",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "Prose layout: measure column with aside, pull quote, drop cap, standfirst",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has no prose parts; documents and reports need them"
+  },
+  {
+   "name": ".hs .timeline, .compare, .heat",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "A dated vertical timeline, a two-column compare, a heat grid",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient equivalent; .heat cells are 26px (a display grid, not a control)"
+  },
+  {
+   "name": ".hs .chart and SaltDS.chart and spark",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "A Chart.js canvas themed from CHART_THEME and CHART_SERIES (six series, Night and Tide), and a sparkline helper",
+   "ambient": "Tiles (sparkline)",
+   "verdict": "take",
+   "why": "Ambient has a sparkline only; the series order and chart theme are the best base for charts, but chart() needs Chart.js on the page (window.Chart), a dependency"
+  },
+  {
+   "name": ".hs .tabs, .nav (rail), .topbar, .veil",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "Page navigation: tabs, a sliding-cursor rail, Jump to dropdown",
+   "ambient": "Shell, Segment",
+   "verdict": "merge",
+   "why": "Carry Jump to summary as a 44px dropdown on long pages"
+  },
+  {
+   "name": ".hs table.stack and table.set",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "A table of more than three columns turns into labelled cards under 600px; each td carries data-label",
+   "ambient": "Table (stacks when narrow)",
+   "verdict": "merge",
+   "why": "Carry data-label on each cell so the stacked card is labelled"
+  },
+  {
+   "name": ".hs .hero, .bento, .console, .split, .grid",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "Page archetypes: hero, 12-column bento grid, console, split",
+   "ambient": "Hero, layout helpers",
+   "verdict": "drop",
+   "why": "Duplicate of Ambient's Hero and layout helpers; Afif Studio markup mirrored"
+  },
+  {
+   "name": ".hs .badge, .chip, .btn, .field",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "A second set of chip, button and field classes in Afif Studio's names",
+   "ambient": "Chip, Pill, Fields",
+   "verdict": "drop",
+   "why": "Duplicates of StatusChip, PillButton and TextField under another vocabulary (see bad list)"
+  },
+  {
+   "name": ".hs .poster, .sticker, .titleblock, .scalebar, .dimension, .coord, .balloon, .ticker",
+   "group": "Page vocabulary (page.css, .hs)",
+   "job": "Blueprint, poster and ticker decorations",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Decorative page styles from Afif Studio's directions; .balloon sets font 11px (page.css:536)"
+  }
+ ],
+ "best": [
+  {
+   "what": "The figure is the light: one number is the brightest thing on a screen, no filled button louder than a total",
+   "evidence": "DESIGN.md principle 1: 'Nothing is ever brighter than the figure it sits beside: no filled button louder than a total'",
+   "adjust": "Keep as a rule; Ambient's mood tint must not make a button outshine the figure it acts on"
+  },
+  {
+   "what": "Tone rides a hairline or a word, never a box: a state is a mono word in its colour with a 1px border, or a 2px rule down the left",
+   "evidence": "DESIGN.md principle 5; KpiTile 2px rule (salt-kpi--*); page.css .claim: 'a mono caps word on a 2px rule'",
+   "adjust": "Words are already Ambient's rule; compute the rule colour per mood from measured pairs, no fixed verdigris or ember hex"
+  },
+  {
+   "what": "Contrast measured by a script that fails the build, per theme and per ground with translucent grounds composited, and that also fails if the token mirror in tokens.ts drifts from the stylesheet",
+   "evidence": "scripts/contrast.mjs (220 lines): 'exits 1 if any text token is under 4.5:1 (a field's edge, 3:1)'; DESIGN.md 'The contrast table'",
+   "adjust": "Ambient already computes pairs; take the failure on a stale mirror and the measuring on every ground a token sits on, including translucent ones"
+  },
+  {
+   "what": "The 3:1 field and ghost edge: a dimmed hue (--salt-edge-field) because a well on a dark pane has no edge of its own",
+   "evidence": "styles.css '--salt-edge-field: #947843' with a comment measuring 3.2 to 4.8:1 on four grounds (WCAG 1.4.11)",
+   "adjust": "Derive per mood and per light or dark ground rather than a fixed brass hex"
+  },
+  {
+   "what": "Money and ledger rows: label in words, figure mono tabular right-aligned, a quiet flag line under the row, a state always a word that wraps and is never cut",
+   "evidence": "LedgerList.tsx flag prop; StatementLines.tsx 'It wraps and is never cut'; DESIGN.md 'the state wraps, never cut'",
+   "adjust": "Use Ambient's system font with font-variant-numeric: tabular-nums in place of Geist Mono; keep a 12px minimum for the flag line"
+  },
+  {
+   "what": "Settings list: grouped rows, one name and one control each, action, danger, text and muted row kinds, a head and at most one foot line, 56px rows",
+   "evidence": "DESIGN.md rows 'A list of settings (1.18.0)' and 'The parts of a settings list (1.19.0)'; selectors .salt-settings__row--action, --danger",
+   "adjust": "Ambient has Row, List and Action list; add the head, the foot line and the danger kind, rebuilt on --amb tokens"
+  },
+  {
+   "what": "Approval: cost and margin lead, failed comparisons as chips, the pill approves and the ghost rejects, a decided chip replaces the controls",
+   "evidence": "ApproveCard.tsx ('of the two controls the pill is Approve because approving books a row'); DESIGN.md row 'A decision'; salt-pill--danger for a chosen refusal",
+   "adjust": "Replace brass and ember with mood tones; the decided state is already a word"
+  },
+  {
+   "what": "Basis and trust labels: an estimate or someone else's figure takes a basis line; a claim is verified, estimate, assumption or unverified; a source is cited in one format",
+   "evidence": "Footnote.tsx 'A figure that is an estimate or someone else's number takes one'; page.css .claim and .cite; DESIGN.md 'Evidence and the long action (1.10.0)'",
+   "adjust": "Ambient has states in words; add the four claim words and one cite format as document parts"
+  },
+  {
+   "what": "Anything over scrolling content is opaque: a sheet and the phone's bar are never a veil, because 'a veil at 86% shows 14% of what passes beneath'",
+   "evidence": "DESIGN.md principle 4; the --salt-panel comment in styles.css 'the only fill that cannot ghost is 1'",
+   "adjust": "Ambient Sheet is a native dialog; keep the rule that sticky surfaces over scrolling rows are fully opaque"
+  },
+  {
+   "what": "One surface, one material: five materials only (glass, well, veil, warm panel, slate) and a surface is exactly one of them; nesting makes a flat well, never a second frost",
+   "evidence": "DESIGN.md principle 4 'Five materials ... a surface is always exactly one of them'",
+   "adjust": "Re-express as Ambient's surface levels (Card, Pane) without the glass blur"
+  },
+  {
+   "what": "Chart series in a fixed order and one chart theme for Chart.js, with a Night and a Tide set held equal to the stylesheet",
+   "evidence": "src/tokens.ts CHART_SERIES, TIDE_CHART_SERIES, CHART_THEME; page.ts series() and chart()",
+   "adjust": "Ambient has no charts: generate series from the mood and measure each against the chart ground; drop or document the Chart.js dependency"
+  },
+  {
+   "what": "A change is made once and carried everywhere by a written, scripted routine, with a drift check on each consumer's vendored copy",
+   "evidence": "CLAUDE.md 'A design change lands here first, then everywhere'; scripts/propagate.mjs; salt-command tools/designsync.mjs --check and --drift",
+   "adjust": "Ambient is one CSS file and one script; the equivalent is a drift check for each app's copy"
+  },
+  {
+   "what": "Self-hosted fonts and no network call: faces load from src/fonts-local.css with licences beside them",
+   "evidence": "src/fonts/README.md: 'nothing anywhere in this repo loads off Google Fonts at runtime'",
+   "adjust": "Ambient has no font file at all; keep only the rule that no other origin is called"
+  },
+  {
+   "what": "Ordered progress in words: a bar a step, done, now and ahead, money never rides it",
+   "evidence": "Steps.tsx; DESIGN.md row 'Where an order's goods are'",
+   "adjust": "Say each step in words (done, now, next) and not by colour alone; build the colours from the mood"
+  },
+  {
+   "what": "Choice tiles with real radios that carry a figure and a line; a tile that opens something has the same face as a button and is never shown as pressed",
+   "evidence": "OptionGroup.tsx; DESIGN.md rows 'A choice with its figure' and 'A tile that opens what it names' (salt-option__face--tap)",
+   "adjust": "Replace the brass pressed edge with a mood edge and a visible word for the chosen state"
+  }
+ ],
+ "bad": [
+  {
+   "what": "The Design System artifact bundle is stale against the repo: bundle is @salt/design-system 1.1.1 with 47 components and Fraunces over JetBrains Mono; the repo is 1.31.0 with 58 components and Newsreader over Geist Mono",
+   "evidence": "ds-bundle/.ds-build-meta.json: \"source\": \"@salt/design-system@1.1.1\", \"componentCount\": 47; ds-bundle/README.md 'Fraunces / JetBrains Mono'; ds-bundle/_ds_bundle.css contains Fraunces (1 match) and no Newsreader; ds-bundle/_ds_needs_recompile exists; package.json version 1.31.0",
+   "scale": "11 components missing from the bundle (AppBar, Bubble, CodeField, InboxRow, OptionGroup, Segment, Sheet, StatementLines, Steps, Switch, Thread); both faces differ; 30 minor versions behind"
+  },
+  {
+   "what": "ds-bundle README promises tokens and guidelines that are not there",
+   "evidence": "ds-bundle/README.md lists 'tokens/*.css' and a guidelines folder; ds-bundle/tokens and ds-bundle/guidelines are both empty; no tokens.json in ds-bundle",
+   "scale": "2 empty folders"
+  },
+  {
+   "what": "ds-bundle README contradicts the code: no modals and no charts beyond the ladder, and PillButton the only button with 'Do not invent secondary button styles'; the code has Sheet, SaltDS.chart and GhostButton",
+   "evidence": "ds-bundle/README.md 'There are no modals, no charts beyond the ladder'; src/components/Sheet.tsx, GhostButton.tsx; src/page.ts chart()",
+   "scale": "3 contradictions"
+  },
+  {
+   "what": "The same job done by many components: a state word (StatusChip, TierPill, QueueChip, ProductTag, salt-status--*, salt-light, .hs .badge, .hs .claim, .hs .delta)",
+   "evidence": "DESIGN.md row 'A state': StatusChip, TierPill, QueueChip, ProductTag; page.css .badge, .claim, .delta",
+   "scale": "9 forms"
+  },
+  {
+   "what": "The same job done by many components: label against value (LedgerList, StatementTable, RungTable, StatementLines, MetricRow, salt-settings rows, salt-table--plain and --rows, .hs table.set)",
+   "evidence": "DESIGN.md 'How the components carry it' rows 'A list of the book', 'The plain table', 'The table on Shop's grid', 'A list of settings'",
+   "scale": "8 forms"
+  },
+  {
+   "what": "The same job done by many components: choose or move between views (TabStrip, Segment, tabs--track, salt-jump, AppBar, DeskRail, NavBar, .hs .tabs, .hs .nav)",
+   "evidence": "DESIGN.md row 'The way between views: DeskRail, TabStrip, DeskBar'; 'Segment ... longer choices and the stage arrows stay a TabStrip'",
+   "scale": "9 forms"
+  },
+  {
+   "what": "The same job done by many components: a button (PillButton, GhostButton, Orb, .hs .btn, salt-pill--danger, salt-ghost--danger)",
+   "evidence": "README.md 'every other .btn is a ghost'; DESIGN.md principle 5",
+   "scale": "6 forms"
+  },
+  {
+   "what": "The same job done by many components: a headline (BrandTitle, SectionHeader, Eyebrow, ProductBand, SectionBreak, Rule with label)",
+   "evidence": "DESIGN.md row 'A headline: BrandTitle, SectionHeader'",
+   "scale": "6 forms"
+  },
+  {
+   "what": "The same job done by many components: a figure tile (KpiTile, MetricRow, .hs .stat, .hs .giant, .hs .fig, salt-kpi--line, salt-kpi--grid)",
+   "evidence": "DESIGN.md row 'A figure: MetricRow, KpiTile'; 'A figure on one line'; 'The band and the tile on Shop's grid'",
+   "scale": "7 forms"
+  },
+  {
+   "what": "Steps exists twice under one name in two vocabularies: React Steps (.salt-steps) and Afif's .steps in page.css; 'both can stand on one page'",
+   "evidence": "DESIGN.md: 'Afif's .steps is drawn as Salt's bar a step, and Salt's own .salt-steps is untouched: both can stand on one page'",
+   "scale": "2 forms"
+  },
+  {
+   "what": "Two class vocabularies for one system: salt- BEM classes in styles.css and unprefixed .hs classes (.row, .stack, .grid, .chip, .btn, .field, .badge) in page.css, while .salt-row, .salt-stack, .salt-grid do the same layout jobs",
+   "evidence": "README.md 'Page vocabulary'; ds-bundle/README.md layout table (salt-stack, salt-row, salt-grid); page.css .hs .stack, .row, .grid",
+   "scale": "469 salt- classes and over 100 .hs selector heads"
+  },
+  {
+   "what": "Naming: components named for one app or one product live in the system (DeskBar, DeskRail, ApproveCard, InboxRow, QueueChip, JournalEntry, PlanCard, ProductBand, ProductTag, TierPill, QRPanel, CodeField, StatementLines, Steps, Thread, Bubble) and AppBar is built on DeskRail",
+   "evidence": "components/AppBar.tsx: import { DeskRail } from './DeskRail'",
+   "scale": "16 of 58 components"
+  },
+  {
+   "what": "Naming drift: one idea with two names (Footnote and .basis; Eyebrow, .kicker and .label; Meter, .progress and the ageing bar); Segment is called 'the slider' in its own docblock",
+   "evidence": "Segment.tsx docblock 'The slider (20 Oct 2026)'; page.css .kicker, .label, .basis, .progress",
+   "scale": "4 sets"
+  },
+  {
+   "what": "Tone vocabularies differ component to component: at least seven different unions, none shared",
+   "evidence": "grep of components/*.tsx: 'brass'|'verdigris'|'ember'|'steel' (one set), 'verdigris'|'ember'|'steel'|'alarm' (StatementLines), 'brass'|'copper'|'ember'|'alarm', 'copper'|'brass'|'mist' (Eyebrow), 'brass'|'copper'|'verdigris'|'ember'|'steel'|'mist'|'alarm', 'dark'|'light'|'ink' (Logo), 'gradient'|'brass'|'ink' (marks), and severity now|soon|watch|breach|done (ActionCard)",
+   "scale": "7 or more unions across 58 components"
+  },
+  {
+   "what": "No light theme: both themes (Night, Tide) are dark and nothing keys on prefers-color-scheme",
+   "evidence": "DESIGN.md 'Two themes, Night and Tide' ('nothing keys on prefers-color-scheme'); grep prefers-color-scheme: 0 matches in styles.css, page.css and page.ts; styles.css `color-scheme: dark`",
+   "scale": "2 themes, 0 light"
+  },
+  {
+   "what": "Hard-coded colours outside the token blocks: #ffffff for the QR panel, #000 in a fade mask, a data-URI chevron with brass %23C5A059 in styles.css and page.css (not themed, stays brass in Tide), 6 hex literals in CrystalMark and PurityRings, and 21 rgba literals after line 262",
+   "evidence": "styles.css:444 '.salt-qr { background: #ffffff }'; styles.css:1729-1730 '#000 85%'; styles.css:945 and page.css:590 stroke='%23C5A059'; CrystalMark.tsx:27,44,45; PurityRings.tsx:25,42,43; rgba at styles.css:451,466,812,2111,2619",
+   "scale": "3 hex lines in CSS, 2 data-URIs, 6 hex in TSX, 21 rgba lines"
+  },
+  {
+   "what": "Night values hard-coded as var() fallbacks: var(--salt-tint, rgba(197, 160, 89, 0.07)), var(--salt-copper-rgb, 184, 115, 51), var(--salt-brass-rgb, 197, 160, 89), so a recipe needs Tide's own tokens to be themed",
+   "evidence": "styles.css:509,518,519,1269,1270,2905,2911,2915,2916,2975,3052,3074,3105",
+   "scale": "13 lines"
+  },
+  {
+   "what": "Type under Ambient's 12px floor: --salt-text-xs is 0.6875rem (11px) and is used 42 times; 0.71875rem (11.5px) 8 times; px sizes of 11px in slide recipes and the page balloon",
+   "evidence": "styles.css:109 '--salt-text-xs: 0.6875rem'; grep: 42 uses of text-xs, 8 of 0.71875rem; styles.css:513 '.salt-pill--sm { font-size: 0.71875rem }'; styles.css:1944,1992 'font-size: 11px'; page.css:536 'font: 600 11px'; DESIGN.md principle 7 'Nothing is set under 11 pixels'",
+   "scale": "about 52 places in the system; salt-command design/desk.css has 17 uses of 11px, 11 of 10.5px and 4 of 10px"
+  },
+  {
+   "what": "A control under 44px despite the claim that every control is 44px both ways",
+   "evidence": "styles.css:2072 '.salt-ghost--sm { min-height: 32px; ... }' against DESIGN.md principle 7 'A control measures 44 pixels in both directions'; the sheet's grab handle is 38 by 4 (styles.css:564), a visual cue",
+   "scale": "1 documented small size (ghost sm); referenced in salt-command stmt/owner.js, stmt/statement-css.js and master/salt_command.html"
+  },
+  {
+   "what": "vh and vw in page.css although styles.css writes 'dvh, never vh'",
+   "evidence": "page.css:79,80 '-18vw -22vh / 55vw'; page.css:678 'max-height: min(60vh, 420px)'; styles.css:2528 comment 'sized to the screen in dvh, never vh'",
+   "scale": "3 lines in page.css; styles.css has 0 vh and 2 dvh"
+  },
+  {
+   "what": "Inline styles in the React components: literal style objects in 8 files, and 55 of 58 files forward a style prop",
+   "evidence": "ActionCard.tsx:74 style={{ width }}; AgeingLadder.tsx:36,43; Meter.tsx:34; NavBar.tsx:34 style={{ textDecoration: 'none' }}; QRPanel.tsx:32; Steps.tsx:29; Swatch.tsx:25; VolumeLadder.tsx:38,43; grep -l 'style=' components/*.tsx returns 55 files",
+   "scale": "8 files with style objects, 55 files forwarding"
+  },
+  {
+   "what": "No motion tokens: durations are literals, and reduced motion is contradicted by Segment and Switch, which slide 'still under reduced motion'",
+   "evidence": "grep '--salt-dur' and '--salt-ease' return 0; durations 0.12s, 0.16s, 0.2s, 0.25s, 0.4s as literals in 18 transitions; DESIGN.md Segment row 'sliding 0.25s and still under reduced motion'; principle 6 'reduced-motion keeps every state and drops every movement'",
+   "scale": "18 transitions, 9 reduced-motion blocks, 2 exceptions"
+  },
+  {
+   "what": "Contrast is not measured on every ground: two grounds (the lit slate and the aurora core) are advice only and never fail; Night's mist and copper on the lit slate read 4.44 and 4.36:1; the aurora core reads 2.56 (Night) and 2.38 (Tide) for lowest text; copper words on a tint of copper read 4.48:1 and under",
+   "evidence": "DESIGN.md 'Two grounds are advice and never fail the script'; contrast.mjs header 'advice only and never fail it'; DESIGN.md 'Page vocabulary: Contrast'",
+   "scale": "2 grounds, 2 themes"
+  },
+  {
+   "what": "Mist is still the colour of 21 text declarations although the system's own comment records it at 3.6:1 on a pane over the aurora, and page.css bans mist for text",
+   "evidence": "styles.css comment 'Mist was 3.6:1 on a pane over the aurora at its brightest'; grep '^\\s*color: var(--salt-mist)' = 21; DESIGN.md 'mist is never used for text in page.css'",
+   "scale": "21 declarations"
+  },
+  {
+   "what": "Rules contradict each other: 'Every number, code, label, date and control is Geist Mono' (principle 3) against sentence-case display-face controls (tabs--track 'sentence case at 0.8125rem weight 500'), the plain ledger label in sentence case, and settings-row names",
+   "evidence": "DESIGN.md principle 3 versus rows 'Many filters on one row that slides', 'A customer's label and value' and 'A list of settings'",
+   "scale": "at least 4 rows"
+  },
+  {
+   "what": "DESIGN.md lists 'Stamp a surface with its own version' as never done, yet DeskBar takes a version pill",
+   "evidence": "DESIGN.md 'What the identity never does'; DeskBar.tsx '/** The version, set as a brass pill. */'",
+   "scale": "1 component"
+  },
+  {
+   "what": "Token names no longer match their colour: 'one accent' and 'brass leads' (principles 2 and 5), yet in Tide --salt-brass is teal #7fd1c0 and --salt-copper is #62b6cc, 'roles, not hues'; the system also carries amber, orange, alarm and five book hues beside the semantic words",
+   "evidence": "DESIGN.md '--salt-brass and --salt-copper are roles, not hues, in Tide'; styles.css tokens --salt-amber, --salt-orange, --salt-alarm, --salt-product-*",
+   "scale": "2 tokens renamed in effect, 8 extra hues"
+  },
+  {
+   "what": "Warm and cool tokens clash in Night: --salt-panel rgb(28, 20, 13) and --salt-deskbar-solid rgb(18, 15, 12) are brown while the ground is blue-black",
+   "evidence": "styles.css --salt-panel 'rgb(28, 20, 13)' and --salt-obsidian '#05080a'; DESIGN.md calls Tide's the 'opaque cool panel'",
+   "scale": "2 tokens"
+  },
+  {
+   "what": "The React package has no verified consumer among the three apps: they vendor the CSS and use classes",
+   "evidence": "salt-command/design/salt-ds.css (147,685 bytes) and tools/designsync.mjs 'The desk is one self-contained page and loads nothing'; grep for @salt/design-system, SaltDS and salt-design-system across salt-command js, mjs, json, ts and tsx (node_modules excluded) returns nothing",
+   "scale": "58 exports, 0 verified imports in the apps"
+  },
+  {
+   "what": "One stylesheet carries every concern: Desk recipes (deskbar, inbox, rail), Counter recipes (coin, light, stepper, steps, thread, statement lines) and generic parts, and three consumers each carry a copy",
+   "evidence": "wc -c src/styles.css = 150840; 469 unique .salt- classes; salt-command design/salt-ds.css 147,685 bytes and stmt/statement-css.js 112,629 bytes; CLAUDE.md 4 propagation steps",
+   "scale": "1 file, 3 vendored copies"
+  },
+  {
+   "what": "Gradient-filled headline text has no measured contrast pair",
+   "evidence": "styles.css --salt-gradient-title: linear-gradient(135deg, #ffffff 30%, var(--salt-copper) 100%); contrast.mjs measures named text tokens, not gradient stops",
+   "scale": "1 token, every BrandTitle"
+  }
+ ],
+ "jobs_ambient_lacks": [
+  {
+   "group": "Documents, reports and decks",
+   "jobs": [
+    "A page of print (A4 sheet with header and footer)",
+    "A 16:9 slide, a cover and a section break",
+    "A basis, source and trust label under a figure",
+    "A prose layout with measure, pull quote and standfirst"
+   ],
+   "components": [
+    "DocumentPage",
+    "CoverSlide",
+    "SlideFrame",
+    "SectionBreak",
+    "Footnote",
+    ".hs .editorial, .pull, .dropcap, .stand, .claim, .cite, .verdict"
+   ],
+   "best_base": "src/page.css .hs vocabulary for reports; DocumentPage for print"
+  },
+  {
+   "group": "Charts and trends",
+   "jobs": [
+    "A themed multi-series chart with fixed series order",
+    "A share bar by age or category",
+    "A bar series"
+   ],
+   "components": [
+    "SaltDS.chart (page.ts)",
+    "CHART_SERIES, CHART_THEME (tokens.ts)",
+    "AgeingLadder",
+    "VolumeLadder"
+   ],
+   "best_base": "tokens.ts CHART_SERIES with page.ts chart(); AgeingLadder for a share bar"
+  },
+  {
+   "group": "Approvals and work queues",
+   "jobs": [
+    "Put a decision to a person with the figures that decide it",
+    "A prioritised to-do with money and severity",
+    "A waiting item with its age and one action"
+   ],
+   "components": [
+    "ApproveCard",
+    "ActionCard",
+    "InboxRow",
+    ".hs .do and .ask registers"
+   ],
+   "best_base": "ApproveCard for approval; ActionCard for the to-do"
+  },
+  {
+   "group": "Audit trail and timeline",
+   "jobs": [
+    "A dated, linked note",
+    "A vertical dated timeline"
+   ],
+   "components": [
+    "JournalEntry",
+    ".hs .timeline"
+   ],
+   "best_base": "JournalEntry"
+  },
+  {
+   "group": "Order tracking and conversation",
+   "jobs": [
+    "Progress through ordered stages",
+    "A two-sided conversation with delivery state",
+    "A choice with its figure"
+   ],
+   "components": [
+    "Steps",
+    "Thread",
+    "Bubble",
+    "OptionGroup"
+   ],
+   "best_base": "Steps; Thread with Bubble as one job; OptionGroup"
+  },
+  {
+   "group": "Entry of codes, quantities and choices",
+   "jobs": [
+    "Enter a one-time code",
+    "Pick a quantity a step at a time",
+    "Pick one of many (select)",
+    "Filter with many counted pills"
+   ],
+   "components": [
+    "CodeField",
+    "salt-stepper",
+    "SelectField",
+    "TabStrip with salt-jump"
+   ],
+   "best_base": "CodeField; salt-stepper; TabStrip"
+  },
+  {
+   "group": "Settings",
+   "jobs": [
+    "A grouped list of settings with action, danger and text rows",
+    "A list drawn as settings rows (statement, orders, bill)"
+   ],
+   "components": [
+    "salt-settings",
+    "salt-table--rows",
+    "StatementLines (salt-lines--list)"
+   ],
+   "best_base": "salt-settings"
+  },
+  {
+   "group": "Trust and callouts in long documents",
+   "jobs": [
+    "Callouts in five tones",
+    "Verified, estimate, assumption, unverified words"
+   ],
+   "components": [
+    ".hs .call",
+    ".hs .claim"
+   ],
+   "best_base": ".hs .claim"
+  }
+ ],
+ "migration_notes": [
+  "The three apps (Salt Desk, Salt Admin, Salt Counter) do not import the React package (no match in salt-command outside node_modules): salt-command vendors src/styles.css as design/salt-ds.css (147,685 bytes) beside an app layer design/desk.css (58,681 bytes) and design/fonts.css; the Counter carries stmt/statement-css.js (112,629 bytes) with the fonts as bytes in a module; the sync tools are tools/designsync.mjs and tools/stmt-fonts.mjs.",
+  "The Desk is one self-contained HTML page that loads nothing under a self-only CSP: it inlines the CSS between DESIGN markers (designsync.mjs), so any design system that replaces the base would need the same inlining and a drift check.",
+  "The app sources reference 525 distinct salt-* tokens (regex over salt-command src and stmt js; an upper bound, not a verified class list), while salt-ds declares 94 --salt-* custom properties in :root and Tide restates 37.",
+  "Apps rely on two self-hosted faces, Newsreader (variable, 129 KB) and Geist Mono (variable, 23 KB); Ambient ships no font file and uses the system font.",
+  "The apps are dark only: Night (default) and Tide (data-theme=tide on <html>, chosen per device by the page). Ambient has four moods in light and a twilight dark; no mood is Night's obsidian or Tide's teal.",
+  "The Counter's statements are printed and photographed: 14 --salt-paper* inks, an @media print block and a QR whose field and ink are fixed in every theme (--salt-qr-field, --salt-qr-ink). Ambient has no print or paper parts.",
+  "design/desk.css sets type below Ambient's 12px floor: 17 uses of 11px, 11 of 10.5px and 4 of 10px (grep).",
+  "The apps use parts Ambient lacks today: approvals, inbox rows, the ageing ladder, restock coin and light, steps, thread, one-time code entry, stepper, settings list, the tab track with Jump to, statement tables.",
+  "CLAUDE.md requires a design change to be made in salt-ds, then propagated by scripts/propagate.mjs into salt-command (Desk, Counter) and qr-command, each with its own pull, sync, build and the check 'designsync --drift says ok'.",
+  "Product hues (five books) and the semantic words (verdigris, ember, steel, alarm, amber, orange) are data in the apps (a book's colour, a restock light), not a mood."
+ ],
+ "open_questions": [
+  "Whether Ambient's Pill has a quiet or secondary variant: GhostButton is marked merge on the assumption that it has none (Ambient's list names Pill and Circle only).",
+  "Whether Ambient's Action list is a menu of actions or a to-do list with severity and money; ActionCard is marked take on the assumption that it is a menu.",
+  "Which of the 58 React components any live page imports: the apps vendor CSS, and per-component class usage in the apps was not counted.",
+  "Whether live Desk screens use .salt-ghost--sm: grep found the string in salt-command stmt/owner.js, stmt/statement-css.js and master/salt_command.html, but the uses were not read.",
+  "The 525 salt-* token count in the apps is a regex upper bound, not a verified set.",
+  "I did not read each .prompt.md in ds-bundle (they describe the 1.1.1 bundle), brand/salt_brand_assets.html, or the browser measurement DESIGN.md cites (1,108 nodes, lowest 4.67:1); that figure is unverified.",
+  "npm run contrast was not run (read-only audit); its DESIGN.md table is quoted, not reproduced.",
+  "'Every control is 44px' was checked by grep of height declarations only; rendered sizes were not measured.",
+  "brand/README.md says 42 icon files and 38 PNGs; I counted 41 .svg files in brand/icons and 39 entries in brand/assets (38 PNG plus MANIFEST.json assumed); not reconciled.",
+  "Git history of salt-ds (101 commits) was counted, not read.",
+  "Component verdicts for the class-only recipes and the .hs vocabulary rest on class names, comments and a few rules read in src/styles.css and src/page.css, not on every selector."
+ ]
+}

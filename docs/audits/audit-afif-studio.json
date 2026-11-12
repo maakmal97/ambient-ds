@@ -1,0 +1,1542 @@
+{
+ "system": {
+  "name": "Afif Studio (namespace HS, root class .hs, with .salt-root alongside; version 1 in tokens.json; last change 10 Nov 2026 \"Afif Studio 2\" per design-system.json)",
+  "for": "The house style for everything Afif reads and shares: \"HTML pages, artifacts, dashboards, memos, decks and covers\" (README line 1). A method plus a kit: decide outcome, pick a direction from the content, write content in the class vocabulary, let tokens carry colour, type and geometry.",
+  "readers": "Afif himself (personal trackers, briefs, boards), internal Skye pages (the skye palette is \"for internal Skye pages only\"; external Skye material uses the Skye Renewables system), lenders and ICs via memos and decision papers, stay-brief guests (Way, Door, WifiCard, Map), Salt desk and Counter customers (53 Salt-layer components).",
+  "surfaces": [
+   "reports and memos (Hero, Headline, Section, Editorial, Evidence)",
+   "decision papers (Field, Ask, Verdict)",
+   "dashboards and consoles (Bento, Console, Stat, Ticker, Chart)",
+   "trackers and Do lists (DoList, Heat, Progress)",
+   "boards and briefs",
+   "decks and covers (CoverSlide, SectionBreak, SlideFrame, Poster)",
+   "printed statements (DocumentPage, StatementTable)",
+   "app-like screens for the Salt Counter (AppBar, Sheet, TextField, Thread) and Desk (DeskRail, ActionCard)",
+   "stay briefs (Way, Door, Map, Keyed, WifiCard, CopyLine)",
+   "technical drawings (Blueprint direction, Balloon, Titleblock)",
+   "natal charts (Celestial direction, HS.wheel etc.)"
+  ],
+  "consumed_how": "Classes over tokens, one script, no build step. Page loads two Google Fonts families, then components/bundle.css (157,587 bytes, 1,240 lines), then components/bundle.js (35,749 bytes, 379 lines). Root: <div class=\"hs salt-root\" data-direction=\"studio\"><div class=\"wrap\">. Bundle mirrors Studio tokens at zero specificity (\":where(:root)\") so it stands alone; a page tokens.css overrides it. Chart pages add Chart.js 4.4.1 from cdnjs. JS helpers per index.d.ts: HS.css, chart, spark, series, theme, boot, nav, and Celestial-only wheel, positions, aspects, balance, houses; README also names HS.sheet, HS.notice, HS.code which index.d.ts does not declare. Markup is shared with a second system (Salt Commodities): \"the same markup renders under either bundle\".",
+  "counts": {
+   "folders_in_components": 121,
+   "components_by_group": {
+    "Structure": 7,
+    "Surfaces": 4,
+    "Type": 4,
+    "Layout": 7,
+    "Registers": 4,
+    "Signals": 5,
+    "Controls": 4,
+    "Progress and time": 4,
+    "Data": 6,
+    "Place and drawing": 10,
+    "Marks of its own": 4,
+    "Salt Desk": 17,
+    "Salt Counter": 14,
+    "Salt Statement": 6,
+    "Salt Deck": 3,
+    "Salt Marks": 13,
+    "Directions": 9
+   },
+   "components_total_by_my_count": 121,
+   "readme_claims": "README says \"The 49 of Afif's own\" but lists 50 names; says 54 Salt components (53 new cards plus Steps extended); 9 new on 10 Nov 2026; 9 Direction specimens. 50+9+53+9 = 121 matches the folder count, so the 49 is a miscount.",
+   "bundle_manifest": "bundle.js line 1 manifest lists 100 components; it omits Nav, Skeleton, the 9 new components and the 9 Directions (21 of 121 folders).",
+   "colour_tokens": "46 entries in tokens.json (45 distinct plus alias \"page\"), each with light and dark values; 2 themes (light, \"Dark (soft)\")",
+   "palettes": "21 named palettes in Palettes.md; only Sorbet has computed tokens in the bundle (grep data-palette = 0 matches); the other 20 are paper recipes.",
+   "directions": 9,
+   "type_styles": "9 styles in tokens.json (Display 4: ty-h1 45.6px, ty-h2 21px, ty-giant 91.2px, ty-fig 28.5px; Text 4: ty-stand 18px, ty-body 15px, ty-meta 13.1px, ty-label 12.5px; Mono 1: ty-mono 13.5px); 16 typescale knobs; 4 family tokens (display, sans, ui, mono); tokens.json \"type.fonts\" is an empty array",
+   "spacing_tokens": 5,
+   "radius_tokens": 3,
+   "shadow_tokens": 1,
+   "css_stats": "1,185 rules by my naive parse; 364 distinct .salt-* classes; about 397 distinct \".hs .x\" class selectors; 71 color-mix(); 24 backdrop-filter; 24 linear-gradient and 23 radial-gradient; 11 !important; 5 keyframes; 9 :focus-visible; 6 prefers-color-scheme:dark blocks; 3 prefers-reduced-motion; 2 prefers-reduced-transparency; 4 @container."
+  }
+ },
+ "foundations": {
+  "colour_model": {
+   "themes": "Two: light (home) and dark, selected by data-theme on the root or prefers-color-scheme. Dark ground base #292a36, pane #343543, well #242530 (tokens.json): soft twilight grey, matches the owner rule.",
+   "semantic_tokens": "Surfaces base, glass, glass-2, glass-solid, well, menu, veil, fill-1, fill-2; lines brd, brd-2, hair, edge; ink, ink-2, ink-3; accents lead, counter, bridge each in three forms: text (4.5:1 computed), -v raw fill, -l large-type 3:1; state good, warn, bad; on-* ink for fills; field and on-field; series s1 to s6.",
+   "palettes": "Palettes.md: 21 palettes, each lead, counter, bridge (some a field), placed on temperature, energy and formality axes; \"One palette per suite\". Default Sorbet (#ff6a2b, #6b5cff, #12b886 raw).",
+   "directions": "Nine (studio default, glass, monograph, signal, instrument, blueprint, atlas, expressive, celestial). Each is a data-direction block in bundle.css carrying its own computed token set and its own faces. README: \"A direction is a material and a voice\". Three are light only (monograph, instrument, blueprint).",
+   "tone_system": ".sec[data-tone=lead|counter|bad|warn|good|bridge] names a section job (verdict, evidence, risk, pressure, plan, basis) and tints its head band, h2 marks and .points. Colour therefore means job on a page, not only state."
+  },
+  "type": {
+   "faces": "display Bricolage Grotesque, sans and ui DM Sans (ui is the same stack as sans), mono SF Mono/ui-monospace; each direction adds its own (Celestial preview loads Cormorant Garamond, Jost, DM Mono, Noto Sans Symbols).",
+   "loading": "Google Fonts <link> in README step 1 and in every preview read (8 of 8, with preconnect to fonts.googleapis.com and fonts.gstatic.com). Bundle has 0 @font-face. Fallback stacks are system fonts.",
+   "scale": "Body 15px, lh 1.6; h1 45.6px; giant 91.2px; fig 28.5px; meta 13.1px; label 12.5px; derived by multipliers from fs, so fractional sizes. Display weight 750, tracking -.035em. Prose measure 66ch. Figures tabular lining."
+  },
+  "spacing": "Three real steps in tokens.json: pad 26px, gap 24px, gap-in 14px; plus tap 40px and wrap 1080px. README claims \"One spacing scale\" but CSS has 135 padding declarations of which only 18 use var(); the rest are literals such as 10px 13px, 5px 12px, 7px 15px.",
+  "radius": "r 26.4px (panes), r-sm 16.8px (inputs, items), pill 999px.",
+  "shadow": "One token sh: light \"0 1px 2px rgba(30,20,60,.05),0 14px 30px -16px rgba(30,20,60,.2)\", dark \"0 14px 30px -16px rgba(0,0,0,.6)\".",
+  "motion": "One timing token --t: 200ms cubic-bezier(.4,0,.2,1). Five keyframes (hs-pulse, hs-sheet-fade, hs-sheet-rise, hs-sheet-slide, hs-bubble-turn). Reduced motion handled in 3 blocks (animation, transition, scroll-behavior set to none !important); reduced transparency in 2.",
+  "dark_mode": "Mechanism: [data-theme=dark]{color-scheme:dark} and @media (prefers-color-scheme:dark){:root:not([data-theme=light])...}; token blocks mirrored per direction under both selectors. Same pattern Ambient uses. Dark is soft (hue 292 greys, chroma under 0.04 per Palettes.md); on-* inks in dark are #0e0e18, which is near-black text on bright fills, not a page ground.",
+  "contrast_claims": [
+   {
+    "claim": "Text accents \"computed to 4.5:1 on every surface\" (README line 64; tokens.json usage for lead, counter, bridge, good, warn, bad)",
+    "verdict": "Borne out for solid surfaces. I computed WCAG ratios from tokens.json: light lead, counter, bridge, good, warn, bad minimum 4.94 (on fill-2); dark minimum 5.22; ink 14.79 light and 9.10 dark minimum; ink-2 6.34 light and 5.39 dark. Not tested: translucent Glass-direction panes."
+   },
+   {
+    "claim": "ink-3 \"3:1, never for small body copy\"",
+    "verdict": "Measured 3.37 light and 3.23 dark on fill-2, so it fails AA for text. CSS still uses it for \".hs .nav .jump a::before\" at 11px (counter numbers) and tokens.json says placeholders. README line 100 says it is for .basis and .dim, but CSS sets .basis and .dim to ink-2, and the Crosswalk (README line 171) says \"no text takes it\". Three statements disagree."
+   },
+   {
+    "claim": "on-* inks give legible text on fills",
+    "verdict": "Fails in places. Light on-lead (#fff) on lead-v (#ff6a2b) is 2.86:1 and is used by \".hs .steps.cards>li::before\" (background lead-v, color on-lead); light on-bridge on bridge-v 2.55:1; dark on-counter on counter-v 4.20:1. Badge and .btn.primary use the text-grade lead, so they pass."
+   },
+   {
+    "claim": "Series colours s1 to s6 same hue in both themes",
+    "verdict": "Measured against glass: light 3.44 to 4.42, dark 3.28 to 4.47; fine for 3:1 marks, README admits they carry no text guarantee."
+   }
+  ],
+  "tap_sizes": [
+   {
+    "claim": "Tap token 40px (tokens.json spacing.tap; \"--tap:40px\" in all 9 direction blocks plus the Studio mirror). .btn, .tab, details>summary, input, select, textarea use min-height:var(--tap).",
+    "verdict": "Below Ambient 44px. Crosswalk README line 177 admits \"Studio's own tap is 40\" and claims 44px only for the Salt layer (7 occurrences of 44px in CSS: .hs min-height rule context, salt-plan summary, salt-steps marks, .way>li::before)."
+   },
+   {
+    "claim": "Smaller controls",
+    "verdict": ".theme-toggle min-height 32px; \".hs .nav .jump>summary\" 32px; \".hs .copyline>.copy\" 36px; \".copy\" min-height:0 at 11px."
+   },
+   {
+    "claim": "Form fields 16px",
+    "verdict": "Not met in Afif Inputs: \"input,select,textarea\" set font-size:inherit (body 15px) and min-height var(--tap). SelectField and TextField (Salt twins) do state 16px and 44px, so the system holds both a compliant and a non-compliant field."
+   }
+  ],
+  "min_sizes": "15 CSS rules set font-size below 12px: .claim 10px, .titleblock b 10px, table.stack td::before 10.5px, Monograph and Atlas thead th 10.5px, .badge 11px, th 11px (every table header), .basis.mono 11px, .copy 11px, .jump numbers 11px, salt-wordmark subtitle 11px, Monograph .folio 11px, .call>b 11.5px, .coord 11.5px, Celestial aspectarian small 8.5px.",
+  "viewport_units": "\".hs{min-height:100vh}\" and \".hs .nav .jump>ol{max-height:min(60vh,420px)}\": 3 vh occurrences in 2 rules, 0 dvh.",
+  "no_inline_style_claim": "README line 94: \"a page that needs a style attribute has found a gap\" and step 3 \"no style attribute\". Contradicted by 11 component READMEs that instruct style (ActionCard, Chart --h:220px, Heat, Legend, Map, Parts, Progress, QRPanel, Split, Swatch, VolumeLadder) and by previews (all 7 of 8 read have style=\"padding:16px\" on the root; Skeleton uses style=\"--min:150px\" twice; Swatch sets background inline; VolumeLadder sets height and width on every bar). Live README calls skeleton height \"the one inline style the kit permits\".",
+  "no_dash_rule": "Honoured: 0 em or en dashes across README, Composition, Palettes, tokens.json, bundle.css, bundle.js. British English throughout in the files read."
+ },
+ "components": [
+  {
+   "name": "ActionCard",
+   "group": "Salt Desk",
+   "job": "One action with the money at stake: verb, why, sum, rule broken, share bar, severity rail.",
+   "ambient": "Action list",
+   "verdict": "drop",
+   "why": "Salt-specific (RM, rules breached); fifth work-item card with DoList, ApproveCard, InboxRow and PlanCard. Share bar width set in style."
+  },
+  {
+   "name": "AgeingLadder",
+   "group": "Salt Desk",
+   "job": "Debts by age as one segmented bar with legend.",
+   "ambient": "Meter",
+   "verdict": "drop",
+   "why": "Duplicate of Parts; its own CSS needs four !important overrides to repaint swatches."
+  },
+  {
+   "name": "AppBar",
+   "group": "Salt Counter",
+   "job": "Phone bottom bar of four or five places, count as a numeral, rail from 1080px.",
+   "ambient": "Shell dock",
+   "verdict": "merge",
+   "why": "Ambient has a dock with tab bar; carry over \"a count is a numeral, never a badge\"."
+  },
+  {
+   "name": "ApproveCard",
+   "group": "Salt Desk",
+   "job": "A drafted row put to a person with Approve and Reject.",
+   "ambient": "Action list",
+   "verdict": "drop",
+   "why": "Salt-specific. Detail worth noting: a decided card goes dashed, not faded, so text keeps contrast."
+  },
+  {
+   "name": "Ask",
+   "group": "Registers",
+   "job": "One decision: the question as heading, two to four options each stating its consequence.",
+   "ambient": "Segment",
+   "verdict": "merge",
+   "why": "Ambient Segment is one choice of a few; carry over the consequence line under each option. Duplicates OptionGroup."
+  },
+  {
+   "name": "Badge",
+   "group": "Signals",
+   "job": "Short state pill: good, warn, bad, or lead, counter, bridge; .solid form.",
+   "ambient": "Chip",
+   "verdict": "merge",
+   "why": "Ambient Chip does state; carry over \"one state per row, never inside a sentence\". Badge is 11px in CSS."
+  },
+  {
+   "name": "Balloon",
+   "group": "Place and drawing",
+   "job": "Numbered balloons keying a technical drawing to its table; .dimension line.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Single-use (Blueprint). Keyed does the same job for maps."
+  },
+  {
+   "name": "Band",
+   "group": "Salt Counter",
+   "job": "Head of one record: state, mono reference, when, foot.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Salt Counter specific."
+  },
+  {
+   "name": "Bento",
+   "group": "Layout",
+   "job": "Twelve-column dashboard grid with spans s3 to s12 and .tall; hero pane top left.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has a two-column split and Tiles but no dashboard grid."
+  },
+  {
+   "name": "BrandTitle",
+   "group": "Salt Marks",
+   "job": "Display-face headline filled with the lead colour.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Duplicate of Headline; README says \"never a gradient\" while Headline (.g) and Button READMEs use gradients."
+  },
+  {
+   "name": "Bubble",
+   "group": "Salt Counter",
+   "job": "One line of an order thread; mine right, theirs left, state in words.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Salt order chat; single-use. State-in-words rule matches Ambient."
+  },
+  {
+   "name": "Button",
+   "group": "Controls",
+   "job": "Verb button: .btn, .btn.primary, .btn.copy.",
+   "ambient": "Pill",
+   "verdict": "drop",
+   "why": "Ambient Pill and Circle cover it. CSS: .btn font-size 13.5px, min-height var(--tap) = 40px, primary is a gradient; third button component after PillButton and GhostButton."
+  },
+  {
+   "name": "Callout",
+   "group": "Signals",
+   "job": "Tinted block with bold label and one or two sentences of so-what: key, tip, warn, risk, note.",
+   "ambient": "Notice",
+   "verdict": "merge",
+   "why": "Ambient Notice exists; carry over the five tones and \"one per pane, last in a section\"."
+  },
+  {
+   "name": "ChangeMark",
+   "group": "Marks of its own",
+   "job": "mark.chg highlights the changed words on a draft, never a badge on a block; issued page has none.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient equivalent; distinctive document-review rule."
+  },
+  {
+   "name": "Chart",
+   "group": "Data",
+   "job": "Chart.js canvas themed from live tokens; fixed series order; title states the finding.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has only a sparkline. Needs Chart.js from cdnjs, so rebuild as inline SVG to meet no-CDN; keep the rules (zero baseline, one axis, direct labels)."
+  },
+  {
+   "name": "Chip",
+   "group": "Signals",
+   "job": "Quiet tag for scope, filter or as-of stamp.",
+   "ambient": "Chip",
+   "verdict": "merge",
+   "why": "Ambient Chip exists; carry over the as-of-stamp use. Drop the rotated .sticker (decoration)."
+  },
+  {
+   "name": "Chips",
+   "group": "Layout",
+   "job": "Row of chips for filters, scope and as-of, plus a sticker.",
+   "ambient": "Chip",
+   "verdict": "drop",
+   "why": "Duplicate README of Chip: both describe .chip and .sticker, but Chip says \"six\" in a row and Chips \"five\"."
+  },
+  {
+   "name": "CodeField",
+   "group": "Salt Counter",
+   "job": "Eight-symbol one-time code in one real input, grouped four and four.",
+   "ambient": "Fields",
+   "verdict": "merge",
+   "why": "Carry over single-input grouping so a paste lands whole (HS.code strips and caps at eight)."
+  },
+  {
+   "name": "Compare",
+   "group": "Data",
+   "job": "Label, before, after for three to six moved figures.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient equivalent; a small clear part. Add words to the colour (good or bad)."
+  },
+  {
+   "name": "Console",
+   "group": "Layout",
+   "job": "Auto-fit grid of compact stat panes for single-screen monitoring.",
+   "ambient": "Tiles",
+   "verdict": "drop",
+   "why": "A grid of .glass.stat children per its README; Tiles in a grid does this. Duplicates Bento, Glance and KpiTile layouts."
+  },
+  {
+   "name": "Coord",
+   "group": "Place and drawing",
+   "job": "Coordinate kicker, italic place name and scale bar.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Single-use map furniture (Atlas). Scale bar is decorative per its own README; .coord is 11.5px."
+  },
+  {
+   "name": "CopyLine",
+   "group": "Marks of its own",
+   "job": "A value shown once in mono with a Copy button; fallback selects text when clipboard is refused.",
+   "ambient": "Plate",
+   "verdict": "merge",
+   "why": "Ambient Plate values copy already; carry over the select fallback and \"never a private value on a shared page\". Its copy button is 36px."
+  },
+  {
+   "name": "CoverSlide",
+   "group": "Salt Deck",
+   "job": "16:9 deck cover on a flat field.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has no decks. Take the frame; drop the crystal logo."
+  },
+  {
+   "name": "DeskBar",
+   "group": "Salt Desk",
+   "job": "Top frame: crystal brand, version, tools.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Salt branding; Ambient Shell has the app bar."
+  },
+  {
+   "name": "DeskRail",
+   "group": "Salt Desk",
+   "job": "Side rail with groups, open destination listing its parts beneath, 44px rows, sticky from 861px.",
+   "ambient": "Shell side rail",
+   "verdict": "merge",
+   "why": "Ambient has a side rail from 960px; carry over parts-under-open-destination."
+  },
+  {
+   "name": "DirectionAtlas",
+   "group": "Directions",
+   "job": "Specimen page for the Atlas direction.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "README text is near identical across directions (similarity 0.92 to 0.93 against Atlas, five compared); Ambient replaces directions with moods. Not a reusable component."
+  },
+  {
+   "name": "DirectionBlueprint",
+   "group": "Directions",
+   "job": "Specimen page for the Blueprint direction.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "README text is near identical across directions (similarity 0.92 to 0.93 against Atlas, five compared); Ambient replaces directions with moods. Not a reusable component."
+  },
+  {
+   "name": "DirectionCelestial",
+   "group": "Directions",
+   "job": "Specimen page for the Celestial direction.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "README text is near identical across directions (similarity 0.92 to 0.93 against Atlas, five compared); Ambient replaces directions with moods. Not a reusable component."
+  },
+  {
+   "name": "DirectionExpressive",
+   "group": "Directions",
+   "job": "Specimen page for the Expressive direction.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "README text is near identical across directions (similarity 0.92 to 0.93 against Atlas, five compared); Ambient replaces directions with moods. Not a reusable component."
+  },
+  {
+   "name": "DirectionGlass",
+   "group": "Directions",
+   "job": "Specimen page for the Glass direction.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "README text is near identical across directions (similarity 0.92 to 0.93 against Atlas, five compared); Ambient replaces directions with moods. Not a reusable component."
+  },
+  {
+   "name": "DirectionInstrument",
+   "group": "Directions",
+   "job": "Specimen page for the Instrument direction.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "README text is near identical across directions (similarity 0.92 to 0.93 against Atlas, five compared); Ambient replaces directions with moods. Not a reusable component."
+  },
+  {
+   "name": "DirectionMonograph",
+   "group": "Directions",
+   "job": "Specimen page for the Monograph direction.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "README text is near identical across directions (similarity 0.92 to 0.93 against Atlas, five compared); Ambient replaces directions with moods. Not a reusable component."
+  },
+  {
+   "name": "DirectionSignal",
+   "group": "Directions",
+   "job": "Specimen page for the Signal direction.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "README text is near identical across directions (similarity 0.92 to 0.93 against Atlas, five compared); Ambient replaces directions with moods. Not a reusable component."
+  },
+  {
+   "name": "DirectionStudio",
+   "group": "Directions",
+   "job": "Specimen page for the Studio direction.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "README text is near identical across directions (similarity 0.92 to 0.93 against Atlas, five compared); Ambient replaces directions with moods. Not a reusable component."
+  },
+  {
+   "name": "Disclosure",
+   "group": "Controls",
+   "job": "details fold for overflow; summary says what is inside and how much.",
+   "ambient": "Blurb More",
+   "verdict": "merge",
+   "why": "Ambient has Blurb with More; carry over \"summary is a count or noun phrase, never More\"."
+  },
+  {
+   "name": "DoList",
+   "group": "Registers",
+   "job": "Action register: what, owner, due, one affordance, state rail; .why and .foot lines; explicit empty row.",
+   "ambient": "Action list",
+   "verdict": "merge",
+   "why": "Ambient has an Action list; carry over the state rail, the why and foot lines, the explicit empty state and \"order by consequence\"."
+  },
+  {
+   "name": "DocumentPage",
+   "group": "Salt Statement",
+   "job": "One printed A4 sheet: head, body, foot with page mark.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient document part. Needs a fix: --paper clips content rather than flowing."
+  },
+  {
+   "name": "Door",
+   "group": "Place and drawing",
+   "job": "A unit as the guest meets it, number on a plate; plus the .media row.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Single-use (stay briefs). The .media row (glyph beside name and line) duplicates Ambient Row."
+  },
+  {
+   "name": "Editorial",
+   "group": "Layout",
+   "job": "Prose at measure with a margin column of basis, sources and caveats.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient equivalent; keep the \"margin carries provenance, not figures\" rule and the four-note cap."
+  },
+  {
+   "name": "EmptyState",
+   "group": "Salt Counter",
+   "job": "A mark, heading, one sentence saying why, and exactly one action.",
+   "ambient": "Row empty line",
+   "verdict": "merge",
+   "why": "Ambient has an empty line; carry over \"says why, offers the way back\"."
+  },
+  {
+   "name": "Evidence",
+   "group": "Registers",
+   "job": ".claim (verified, estimate, assumption, unverified), .cite in one format and .basis under a figure.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient equivalent and the most distinctive reporting rule. .claim is set at 10px in CSS; raise to 12px."
+  },
+  {
+   "name": "Eyebrow",
+   "group": "Salt Marks",
+   "job": "Short label line above a title.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Duplicate of .kicker, .label and Folio."
+  },
+  {
+   "name": "Facts",
+   "group": "Marks of its own",
+   "job": "dl of four to twelve label and value pairs that stacks under 480px.",
+   "ambient": "Plate",
+   "verdict": "merge",
+   "why": "Ambient Plate is label over value; carry over the pairs list and the .two form for a long list."
+  },
+  {
+   "name": "Field",
+   "group": "Surfaces",
+   "job": "The one saturated block per viewport that carries the hero figure, with computed on-field ink.",
+   "ambient": null,
+   "verdict": "merge",
+   "why": "Ambient Hero is the nearest job; carry the one-saturated-block-per-screen rule and the computed on-colour. Name clashes with .salt-field (form field)."
+  },
+  {
+   "name": "Figure",
+   "group": "Type",
+   "job": "Tabular numerals, quiet unit, delta coloured by meaning and a basis line saying what it is against.",
+   "ambient": "Tiles",
+   "verdict": "merge",
+   "why": "Ambient Tiles carry one figure and a delta in words; carry over the \"every delta states its basis\" rule and tabular lining numerals."
+  },
+  {
+   "name": "Folio",
+   "group": "Place and drawing",
+   "job": "Running head of a memo: name left, date or page right, above a rule.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Small document part; Ambient has nothing for documents. Drop the Monograph 11px uppercase."
+  },
+  {
+   "name": "Footnote",
+   "group": "Salt Marks",
+   "job": "Small note under a table or page with optional marker.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Small and needed for documents."
+  },
+  {
+   "name": "GhostButton",
+   "group": "Salt Marks",
+   "job": "Hairline secondary control for navigate, filter, dismiss; lit and danger forms.",
+   "ambient": "Pill and Circle",
+   "verdict": "merge",
+   "why": "Carry over the quiet secondary and danger forms if Ambient lacks them (unconfirmed). --sm held to 44px."
+  },
+  {
+   "name": "Giant",
+   "group": "Type",
+   "job": "One hero figure (countdown, tracker, decision) fitted to its box by script so it never breaks.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has no display-figure part. Replace the JS fitter with clamp() or container units."
+  },
+  {
+   "name": "Glance",
+   "group": "Salt Counter",
+   "job": "Account in a few rows, each a link with label, figure and note.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Duplicate of Stat and KpiTile; Salt Counter."
+  },
+  {
+   "name": "GlassCard",
+   "group": "Salt Marks",
+   "job": "The pane every page sits content on, with radius and padding modifiers.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Duplicate of Pane (.glass) under a Salt name."
+  },
+  {
+   "name": "Glyph",
+   "group": "Marks of its own",
+   "job": "21 line glyphs on a 24 grid, 1.7 stroke, text-coloured, always aria-hidden beside a word.",
+   "ambient": "Hero glyph",
+   "verdict": "merge",
+   "why": "Ambient Hero has a glyph; carry over the rules (never the sole carrier, add to the set, never draw inline). The set is stay-brief themed (lift, keypad, bin, van)."
+  },
+  {
+   "name": "Headline",
+   "group": "Type",
+   "job": "Kicker for scope and status, h1 that states the finding, standfirst with the one implication.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient Hero is an app hero. The finding-as-headline pattern is the best document rule here; the h1 .g gradient text must be dropped."
+  },
+  {
+   "name": "Heat",
+   "group": "Data",
+   "job": "Calendar strip of cells in three steps of the lead colour for consistency over weeks.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient equivalent; one hue in three strengths, count stated in words."
+  },
+  {
+   "name": "Hero",
+   "group": "Layout",
+   "job": "Sentence hero for a report, memo or brief; .dash and .announce variants.",
+   "ambient": "Hero",
+   "verdict": "take",
+   "why": "Ambient Hero is a mood-mesh app hero; this is the document hero and a separate job. Ship together with Headline as one part."
+  },
+  {
+   "name": "HeroDash",
+   "group": "Layout",
+   "job": "Compact hero: short title left, chips or tabs right.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Variant of Hero (.hero.dash) given its own README that repeats Hero; fold into Hero."
+  },
+  {
+   "name": "InboxRow",
+   "group": "Salt Desk",
+   "job": "A waiting thing: who, kind, what, age and action word, one tap.",
+   "ambient": "Row",
+   "verdict": "drop",
+   "why": "Salt desk; Ambient Row (two lines, trailing, badge) does it."
+  },
+  {
+   "name": "Inputs",
+   "group": "Controls",
+   "job": "Bare input, select, textarea in a well; search gets / to focus and Esc to clear.",
+   "ambient": "Fields",
+   "verdict": "merge",
+   "why": "Ambient Fields exist. Carry over the / and Esc search keys. CSS sets font-size:inherit (15px) and min-height 40px, below Ambient floors."
+  },
+  {
+   "name": "Insight",
+   "group": "Salt Desk",
+   "job": "One sentence beside figures, rule at left and bold lead.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Duplicate of Callout and .pull; Salt desk."
+  },
+  {
+   "name": "JournalEntry",
+   "group": "Salt Desk",
+   "job": "Dated note linked to a row, kind at right.",
+   "ambient": "Timeline",
+   "verdict": "drop",
+   "why": "Salt desk; Timeline plus .cite covers it."
+  },
+  {
+   "name": "Keyed",
+   "group": "Place and drawing",
+   "job": "The numbered list a map or drawing is read against, with matching ringed marks.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Pairs with Map; replaces a table of places. Low priority with Map."
+  },
+  {
+   "name": "KpiTile",
+   "group": "Salt Desk",
+   "job": "One figure, label above, one line below, tone on a left rule.",
+   "ambient": "Tiles",
+   "verdict": "drop",
+   "why": "Duplicate of Stat; same job under a second name."
+  },
+  {
+   "name": "LedgerList",
+   "group": "Salt Desk",
+   "job": "Receipt-like column of labelled values with due row set apart.",
+   "ambient": "Row",
+   "verdict": "drop",
+   "why": "Duplicate of Facts and Row."
+  },
+  {
+   "name": "Legend",
+   "group": "Data",
+   "job": "Names chart or parts-bar series with the same tokens as the marks.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Needed with any chart; prefer direct labels up to four series."
+  },
+  {
+   "name": "Live",
+   "group": "Signals",
+   "job": "As-of kicker with pulse, stale block showing the last good figure and its age, skeleton while loading.",
+   "ambient": "Row skeleton",
+   "verdict": "merge",
+   "why": "Ambient has a skeleton row; carry over \"show stale with its age, never hide it\"."
+  },
+  {
+   "name": "Map",
+   "group": "Place and drawing",
+   "job": "Inline-SVG map in tokens: route, numbered marks, pin; every shape an m- class, no inline colour.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient map. Low priority: only the stay briefs use it. The tokens-only SVG method is the part worth keeping."
+  },
+  {
+   "name": "Meter",
+   "group": "Salt Desk",
+   "job": "Inset track, fill, optional threshold mark, value always printed.",
+   "ambient": "Handle and Meter",
+   "verdict": "merge",
+   "why": "Ambient has Meter; carry over the printed value and threshold mark. Duplicates Progress."
+  },
+  {
+   "name": "MetricRow",
+   "group": "Salt Desk",
+   "job": "Short label and value pairs side by side.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Duplicate of Facts and Stat."
+  },
+  {
+   "name": "Nav",
+   "group": "Structure",
+   "job": "In-page contents for pages of four or more sections: sliding track plus Jump to list, built by script.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient side rail is app navigation, not a document contents rail. Replaces hand-written link lists and pill clouds."
+  },
+  {
+   "name": "NavBar",
+   "group": "Salt Statement",
+   "job": "Site top row: logo, links, one action.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Website bar; duplicates Shell app bar and DeskBar."
+  },
+  {
+   "name": "Notice",
+   "group": "Salt Counter",
+   "job": "Rotating lines with dots and a Pause that holds them.",
+   "ambient": "Notice",
+   "verdict": "merge",
+   "why": "Ambient Notice exists; carry over Pause and the shared-grid-cell trick that keeps height. Rotation is optional."
+  },
+  {
+   "name": "OptionGroup",
+   "group": "Salt Counter",
+   "job": "Choice carrying its figure (size and price) as real radios, tile is the hit area.",
+   "ambient": "Segment",
+   "verdict": "merge",
+   "why": "Carry over real radios over the tile and \"unavailable is dashed with its reason\"."
+  },
+  {
+   "name": "Pane",
+   "group": "Surfaces",
+   "job": "The one-layer surface: .glass or .pane, with .item, .well and .call allowed inside, never another pane.",
+   "ambient": "Pane",
+   "verdict": "merge",
+   "why": "Ambient has Pane; carry over the rule that panes never nest and inner things take flat fills."
+  },
+  {
+   "name": "Parts",
+   "group": "Progress and time",
+   "job": "One stacked bar for a part-of-whole split of two to four pieces, with legend.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has a Meter but no part-of-whole bar; replaces the donut."
+  },
+  {
+   "name": "PillButton",
+   "group": "Salt Marks",
+   "job": "The one filled control: the primary button.",
+   "ambient": "Pill",
+   "verdict": "drop",
+   "why": "README says it is the primary .btn; duplicate of Button."
+  },
+  {
+   "name": "Pin",
+   "group": "Salt Counter",
+   "job": "44px disc that opens the maps app at a point.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Single-use."
+  },
+  {
+   "name": "PlanCard",
+   "group": "Salt Desk",
+   "job": "Headline with reasoning folded in a details element.",
+   "ambient": "Disclosure",
+   "verdict": "drop",
+   "why": "Duplicate of Disclosure with a state; Salt desk."
+  },
+  {
+   "name": "Points",
+   "group": "Structure",
+   "job": "Three to nine findings or takeaways, one per cell with a tick or cross mark and bold lead words.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has no findings list; replaces chips used as bullets. Rule: never mix ticks and crosses in one list."
+  },
+  {
+   "name": "Poster",
+   "group": "Surfaces",
+   "job": "A 4:5 cover: kicker, title and one image as one gesture.",
+   "ambient": "Hero",
+   "verdict": "drop",
+   "why": "Same job as CoverSlide at another aspect; keep one cover with an aspect modifier. Not an app screen."
+  },
+  {
+   "name": "ProductBand",
+   "group": "Salt Desk",
+   "job": "Heading naming which book a block of figures draws.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Salt books (salt, oil, candy, rice); single-use."
+  },
+  {
+   "name": "ProductTag",
+   "group": "Salt Marks",
+   "job": "Stamp saying which book a row belongs to, dot in the book hue.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Salt books; single-use."
+  },
+  {
+   "name": "Progress",
+   "group": "Progress and time",
+   "job": "Completion bar with a target tick showing where the plan expected to be today.",
+   "ambient": "Handle and Meter",
+   "verdict": "merge",
+   "why": "Ambient Meter exists; carry over the target tick (turns a bar into a judgement) and the aria-label stating both figures."
+  },
+  {
+   "name": "Prose",
+   "group": "Type",
+   "job": "Body text at 66ch measure, a pull quote, optional drop cap.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has no prose part. Drop cap is decoration; keep measure and .pull."
+  },
+  {
+   "name": "Provisional",
+   "group": "Signals",
+   "job": "A figure that may still move: dashed outline, PROV badge, cleared when final.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient says states in words but has no provisional-figure marker."
+  },
+  {
+   "name": "QRPanel",
+   "group": "Salt Statement",
+   "job": "Fixed dark-on-light panel so a code scans in either theme; modules drawn as rects.",
+   "ambient": "CodeFrame",
+   "verdict": "merge",
+   "why": "Ambient CodeFrame frames a payment code; carry over the fixed pair and \"decode every code on the rendered page\"."
+  },
+  {
+   "name": "QueueChip",
+   "group": "Salt Desk",
+   "job": "Where a phone entry is: pushed, held, syncing, offline.",
+   "ambient": "Chip",
+   "verdict": "drop",
+   "why": "Duplicate of Chip with a state word; Salt."
+  },
+  {
+   "name": "Rule",
+   "group": "Salt Marks",
+   "job": "Hairline divider, plain or labelled.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Trivial hr styling."
+  },
+  {
+   "name": "RungTable",
+   "group": "Salt Desk",
+   "job": "Rungs of a ladder as label and value pairs.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Duplicate of Facts; Salt."
+  },
+  {
+   "name": "Section",
+   "group": "Structure",
+   "job": "One job per section on a long page, tone named by data-tone, head band and h2 inside sec-head.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has a section heading but no report section; tone-per-job is the best structure rule here. Tone colours must come from the mood, not be named."
+  },
+  {
+   "name": "SectionBreak",
+   "group": "Salt Deck",
+   "job": "A slide holding only a marker and a section title.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Small deck part."
+  },
+  {
+   "name": "SectionHeader",
+   "group": "Salt Marks",
+   "job": "Eyebrow, title and one-sentence lede that open a block.",
+   "ambient": "Section heading",
+   "verdict": "merge",
+   "why": "Carry over \"title is the finding, lede is one implication\"."
+  },
+  {
+   "name": "SelectField",
+   "group": "Salt Counter",
+   "job": "Labelled native select with hint or error; never under 16px.",
+   "ambient": "Fields",
+   "verdict": "merge",
+   "why": "Carry over the 16px floor; Inputs does not meet it."
+  },
+  {
+   "name": "Sheet",
+   "group": "Salt Counter",
+   "job": "Task laid over the page: opaque, scrolling body, foot with the one filled action; drawer from 1080px.",
+   "ambient": "Sheet",
+   "verdict": "merge",
+   "why": "Ambient Sheet is a native dialog; carry over the drawer-on-wide form. Afif version needs a custom script (HS.sheet)."
+  },
+  {
+   "name": "SiteFooter",
+   "group": "Salt Statement",
+   "job": "Page close: rule, link columns, one line.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Website part; single-use."
+  },
+  {
+   "name": "Skeleton",
+   "group": "Structure",
+   "job": "The page a report starts from: hero, nav, five toned sections each built from a different component.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Useful as a template, but it is a page, not a component, and its name collides with the .skeleton loading placeholder (Live). Rename on adoption."
+  },
+  {
+   "name": "SlideFrame",
+   "group": "Salt Deck",
+   "job": "16:9 content slide: eyebrow, title, body, foot; type scales with container units.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Best deck base: container query units rather than fixed px."
+  },
+  {
+   "name": "Spark",
+   "group": "Data",
+   "job": "Inline trend line with end dot, aria-label giving series, span and direction.",
+   "ambient": "Tiles sparkline",
+   "verdict": "merge",
+   "why": "Ambient has a sparkline; carry over the label rule and the end dot."
+  },
+  {
+   "name": "Split",
+   "group": "Layout",
+   "job": "Navigator beside detail with --side width, .flip and .stick.",
+   "ambient": "Shell split",
+   "verdict": "merge",
+   "why": "Ambient has a two-column split; carry over .flip (evidence left, interpretation right) and .stick."
+  },
+  {
+   "name": "Stat",
+   "group": "Registers",
+   "job": "Figure first, delta with basis, basis stamp, optional spark; PROV marking.",
+   "ambient": "Tiles",
+   "verdict": "merge",
+   "why": "Ambient Tiles do figure, delta in words and sparkline; carry over the mandatory basis line and provisional marking."
+  },
+  {
+   "name": "StatementLines",
+   "group": "Salt Statement",
+   "job": "Customer statement rows that stack on a phone and become a table by container query.",
+   "ambient": "Row, Table",
+   "verdict": "merge",
+   "why": "Carry over the container-query stacking (works in a narrow column) into Ambient Table."
+  },
+  {
+   "name": "StatementTable",
+   "group": "Salt Statement",
+   "job": "Right-aligned figure columns beside a label column in a self-scrolling wrapper.",
+   "ambient": "Table",
+   "verdict": "drop",
+   "why": "Duplicate of Table under another prefix (salt-table); one of five table components."
+  },
+  {
+   "name": "StatusChip",
+   "group": "Salt Marks",
+   "job": "State in a word on a tint with optional drawn mark; dashed means not agreed.",
+   "ambient": "Chip",
+   "verdict": "drop",
+   "why": "Duplicate of Badge. Dashed-means-unagreed is a nice detail."
+  },
+  {
+   "name": "StepCards",
+   "group": "Structure",
+   "job": "Five to nine stages each with a name and a sentence.",
+   "ambient": "Steps",
+   "verdict": "drop",
+   "why": "Variant of Steps (.steps.cards); fold in as a modifier, not a component. One of four step implementations (.steps, .steps.cards, .salt-steps, .way)."
+  },
+  {
+   "name": "Steps",
+   "group": "Progress and time",
+   "job": "Short fixed sequence, one stage lit: done, now, to come.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient has no step sequence. Best base of the four step implementations; fold StepCards and Way in as modifiers."
+  },
+  {
+   "name": "Swatch",
+   "group": "Salt Marks",
+   "job": "One colour chip with name, value, role.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Design-doc only; preview sets background inline."
+  },
+  {
+   "name": "TabStrip",
+   "group": "Salt Counter",
+   "job": "Row of pill tabs, optional arrows form for stages.",
+   "ambient": "Segment",
+   "verdict": "drop",
+   "why": "Duplicate of Tabs under a Salt name."
+  },
+  {
+   "name": "Table",
+   "group": "Data",
+   "job": "Study-layer table: caption, th scope, units in header, td.n right-aligned, table.stack under 640px.",
+   "ambient": "Table",
+   "verdict": "merge",
+   "why": "Ambient Table stacks when narrow; carry over caption, scope, units-in-header and tfoot total rules. CSS th is 11px."
+  },
+  {
+   "name": "TableSet",
+   "group": "Structure",
+   "job": "Two or more same-shaped tables kept level: same thead, fixed column classes, tfoot total.",
+   "ambient": "Table",
+   "verdict": "merge",
+   "why": "Ambient Table stacks when narrow; carry over the same-thead and fixed-width column rule for sibling tables."
+  },
+  {
+   "name": "Tabs",
+   "group": "Controls",
+   "job": "Switch one pane between two to five views, ARIA tablist, arrow keys, hs:tab event.",
+   "ambient": "Segment",
+   "verdict": "merge",
+   "why": "Ambient Segment is one choice of a few; carry over tablist and panel wiring and arrow keys."
+  },
+  {
+   "name": "TextField",
+   "group": "Salt Counter",
+   "job": "Labelled input in a well, 44px tall and 16px type, hint or error beneath.",
+   "ambient": "Fields",
+   "verdict": "merge",
+   "why": "This twin already meets Ambient floors where Afif Inputs does not; error doubles the edge and says what to type."
+  },
+  {
+   "name": "Thread",
+   "group": "Salt Counter",
+   "job": "An order conversation: bubbles plus one-row composer.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Salt order chat; single-use."
+  },
+  {
+   "name": "Ticker",
+   "group": "Place and drawing",
+   "job": "Horizontal strip of five to eight rates and their moves.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient equivalent; for rates and morning-desk pages. Lower priority."
+  },
+  {
+   "name": "TierPill",
+   "group": "Salt Marks",
+   "job": "Ranks a party in a word and a dot.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Salt desk; single-use."
+  },
+  {
+   "name": "Timeline",
+   "group": "Progress and time",
+   "job": "Vertical spine of dated events: past filled, now ringed, future hollow.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "No Ambient equivalent; the spine-as-page rule is useful for deal paths."
+  },
+  {
+   "name": "Tints",
+   "group": "Surfaces",
+   "job": "Group a pane with its accent at 13 to 16 per cent instead of adding a border.",
+   "ambient": "Pane",
+   "verdict": "merge",
+   "why": "Ambient moods can supply the tint; carry over \"one tint per group, never for state\"."
+  },
+  {
+   "name": "Titleblock",
+   "group": "Place and drawing",
+   "job": "Ruled strip of drawing metadata: number, revision, date, scale.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Single-use (Blueprint). Cell headings are 10px (CSS .titleblock b)."
+  },
+  {
+   "name": "Verdict",
+   "group": "Structure",
+   "job": "A judged claim, risk or row: state badge on its own line above a one-line reading, or td.state in a table column.",
+   "ambient": null,
+   "verdict": "take",
+   "why": "Ambient Row has a badge but no judged-claim card; the rule \"never a badge inside a sentence\" is worth keeping."
+  },
+  {
+   "name": "VoiceLine",
+   "group": "Salt Marks",
+   "job": "Standing tagline in a hairline box.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Decorative; one per page by its own rule."
+  },
+  {
+   "name": "VolumeLadder",
+   "group": "Salt Desk",
+   "job": "Bars rising left to right, heights are the series.",
+   "ambient": "Spark",
+   "verdict": "drop",
+   "why": "Heights and widths set by inline style on every bar (preview read); duplicate of Chart and Spark."
+  },
+  {
+   "name": "Way",
+   "group": "Place and drawing",
+   "job": "Three to five stops through a place or span of days, glyph in a disc each.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Fourth step-like component (Steps, StepCards, salt-steps, Way); fold the glyph stop into Steps as a modifier."
+  },
+  {
+   "name": "WifiCard",
+   "group": "Place and drawing",
+   "job": "One unit network: tag, password once with Copy, one QR per band.",
+   "ambient": null,
+   "verdict": "drop",
+   "why": "Single-use recipe over Badge, Glyph, CopyLine and QR for stay briefs."
+  }
+ ],
+ "best": [
+  {
+   "what": "Finding-as-headline: the h1 states the finding, kicker names scope and status, standfirst carries the one implication; reader-first archetypes table (Composition.md) classifying content by the reader's primary question.",
+   "evidence": "Composition.md: \"A beautiful page organised around the wrong focal point fails at its job.\" README Headline: \"Write the h1 as a finding, not a topic label.\"",
+   "adjust": "Keep as rules. Drop the h1 .g gradient-clipped text (bundle.css: h1 .g background linear-gradient(120deg,lead,bridge 55%,counter) with background-clip:text); use a flat mood colour."
+  },
+  {
+   "what": "Evidence vocabulary: .claim (verified, estimate, assumption, unverified), .cite in one format placed last, .basis one line under every figure; one status vocabulary per page (badge = where it stands, delta = which way it moves, claim = how far to trust).",
+   "evidence": "Evidence/README.md: \"Do use one status vocabulary per page: .badge ... .delta ... .claim ... One job each.\"",
+   "adjust": "Rename to amb- classes; raise .claim from 10px to 12px; state every status in words already (it does)."
+  },
+  {
+   "what": "Taste section: nine owner rules (every fact once, no filler, two levels never three, each section its own form, space spent on information, marks carry meaning, secondary blocks discreet, titles break where sense breaks, drafts mark changes in text not on blocks).",
+   "evidence": "README lines 37-49 \"The owner's standing judgement, taken from his review of the USM Stay Brief on 9 Nov 2026\".",
+   "adjust": "Move into Ambient's writing rules as a review checklist; no CSS needed."
+  },
+  {
+   "what": "Computed three-form accent: text version computed to 4.5:1, raw fill version, 3:1 large-type version, plus on-* ink; \"Vibrant and legible\".",
+   "evidence": "tokens.json lead #b23e00 (text), lead-v #ff6a2b (fill), lead-l #e95609 (large); README line 68.",
+   "adjust": "Ambient already computes mood pairs; adopt the three-form split and fix the pairs that fail (on-lead on lead-v 2.86:1, on-bridge on bridge-v 2.55:1, dark on-counter 4.20:1)."
+  },
+  {
+   "what": "State hues mean state, never series; colour never the only signal; deltas coloured by meaning to the reader (a rise in cost of funds is bad even when +15 bp).",
+   "evidence": "README line 70; Figure/README: \"a rise in cost of funds is .bad even when it reads +15 bp\".",
+   "adjust": "Carry as a rule; Ambient says states in words, so add the word and a delta basis."
+  },
+  {
+   "what": "Provisional figures: dashed outline plus PROV badge until the source is final, then a basis line.",
+   "evidence": "Provisional/README.md: \".prov on any .fig, .num or .giant draws the dashed outline.\"",
+   "adjust": "Express the dashed outline with an --amb token; add the word \"Provisional\" not just PROV."
+  },
+  {
+   "what": "Progress bar with a target tick that says where the plan expected to be today (turns a bar into a judgement about pace).",
+   "evidence": "Progress/README.md: \"The tick is the signature detail\".",
+   "adjust": "Merge into Ambient Handle and Meter; keep aria-label stating both figures in words."
+  },
+  {
+   "what": "Same-thead table sets and stacking tables: sibling tables share columns, widths and alignment; table.stack turns rows into labelled cards; caption, th scope, units in header, td.n right-aligned.",
+   "evidence": "TableSet/README.md: \"Never let one table of a set carry a column the other lacks; write the empty cell.\"; Table/README.md.",
+   "adjust": "Merge into Ambient Table; replace viewport breakpoint 640px with a container query as StatementLines does; th to 12px."
+  },
+  {
+   "what": "Nav rail: one nav built by script from every .sec with an h2 (sliding cursor plus Jump to), replacing hand-written link lists and pill clouds.",
+   "evidence": "Nav/README.md: \"bundle.js builds the rail on load from every .sec that holds an h2\"; README Quick recipe step 2.",
+   "adjust": "Rebuild without the 32px summary; 44px targets; no vh."
+  },
+  {
+   "what": "Verdict pattern: badge on its own line above a one-line reading, or td.state column; \"never open a sentence with a badge\".",
+   "evidence": "Verdict/README.md; README line 110.",
+   "adjust": "Map the badge onto Ambient Chip state; keep the layout rule."
+  },
+  {
+   "what": "Draft change marking: mark.chg highlights the changed words, never a badge on the block; removals listed in a note; issued page carries none; draft and final built from one source.",
+   "evidence": "ChangeMark/README.md: \"Mark the changed words, not the block\".",
+   "adjust": "Colour from the mood; state meaning in words in the note under the hero."
+  },
+  {
+   "what": "Fixed-pair QR panel and decode-check rule: a code must scan in either theme, drawn as rects, and every code decoded on the rendered page.",
+   "evidence": "QRPanel/README.md: \"Its field and ink are the two fixed colours of the layer\"; \"Check every code with a decoder on the rendered page\".",
+   "adjust": "Merge into CodeFrame; the fixed pair is the one sanctioned colour exception, name it --amb-code-field and --amb-code-ink."
+  },
+  {
+   "what": "Tokens-only SVG: Map draws every shape with m- classes, the SVG carries no style attribute and no colour of its own, so it follows palette, theme and print.",
+   "evidence": "Map/README.md: \"the SVG carries no style attribute and no colour of its own\".",
+   "adjust": "Reuse the method for Ambient charts and diagrams (class-per-mark over --amb tokens)."
+  },
+  {
+   "what": "Stale and live rules: as-of in a pulsing kicker, stale source shown with its age and the last good figure, never hidden; pulse stops under reduced motion.",
+   "evidence": "Live/README.md: \"show a stale source with its age rather than hiding it\".",
+   "adjust": "Express as Ambient states in words (\"Last updated 40 minutes ago\")."
+  },
+  {
+   "what": "Overflow rule: when content exceeds the hierarchy do not shrink the design; hero and glance stay fixed, overflow goes in details whose summary says what is inside and how much.",
+   "evidence": "Composition.md \"Overflow and time\"; Disclosure/README.md: \"Write the summary as a count or a noun phrase, never More\".",
+   "adjust": "Maps to Ambient Blurb, More and Drawer; carry the summary-wording rule."
+  }
+ ],
+ "bad": [
+  {
+   "what": "Same job done by several components: buttons",
+   "evidence": "Button, PillButton, GhostButton (README: PillButton \"is Afif's primary button\")",
+   "scale": "3 components, 1 job"
+  },
+  {
+   "what": "Same job: state pills",
+   "evidence": "Badge, Chip, StatusChip, QueueChip, TierPill",
+   "scale": "5 components"
+  },
+  {
+   "what": "Same job: figure tile",
+   "evidence": "Stat, KpiTile, MetricRow, Glance, Console, Figure",
+   "scale": "6 components"
+  },
+  {
+   "what": "Same job: pane surface",
+   "evidence": "Pane (.glass, .pane), GlassCard (.salt-glass-card), .item, Tints",
+   "scale": "4"
+  },
+  {
+   "what": "Same job: tabs",
+   "evidence": "Tabs, TabStrip (Salt twin), Nav (Jump to), Segment-like Ask",
+   "scale": "3 to 4"
+  },
+  {
+   "what": "Same job: form field",
+   "evidence": "Inputs, Field (name clash), TextField, SelectField, CodeField",
+   "scale": "5 components; README names \"Field\" for a saturated block while .salt-field is a form field"
+  },
+  {
+   "what": "Same job: step or sequence",
+   "evidence": "Steps (.steps), StepCards (.steps.cards), Salt .salt-steps (Steps README), Way",
+   "scale": "4 implementations"
+  },
+  {
+   "what": "Same job: callout or note",
+   "evidence": "Callout, Insight, Notice, Provisional, .pull",
+   "scale": "4 to 5"
+  },
+  {
+   "what": "Same job: table",
+   "evidence": "Table, TableSet, StatementTable, RungTable, StatementLines, LedgerList",
+   "scale": "6 components"
+  },
+  {
+   "what": "Same job: bars and meters",
+   "evidence": "Progress, Meter, Parts, AgeingLadder, VolumeLadder, Chart",
+   "scale": "6 components"
+  },
+  {
+   "what": "Same job: work item card",
+   "evidence": "DoList, ActionCard, ApproveCard, InboxRow, PlanCard, JournalEntry",
+   "scale": "6 components"
+  },
+  {
+   "what": "Same job: label above a title",
+   "evidence": ".kicker (Headline), .label, Eyebrow, Folio, VoiceLine",
+   "scale": "5"
+  },
+  {
+   "what": "Same job: headline",
+   "evidence": "Headline, BrandTitle, SectionHeader, Hero, HeroDash, Poster, CoverSlide",
+   "scale": "7"
+  },
+  {
+   "what": "Same job: navigation",
+   "evidence": "Nav, NavBar, DeskRail, AppBar, DeskBar, SiteFooter",
+   "scale": "6"
+  },
+  {
+   "what": "Same job: chips",
+   "evidence": "Chip and Chips are separate READMEs for the same .chip and .sticker; Chip says \"six\" in a row, Chips \"five\"; Chip says gap 8px",
+   "scale": "2 READMEs"
+  },
+  {
+   "what": "Two class vocabularies on one root: unprefixed Afif classes versus BEM-style salt-* (364 distinct classes), root must carry both \"hs salt-root\"",
+   "evidence": "README line 158: \"Every page's root carries both classes\"; bundle.css 364 distinct .salt- selectors",
+   "scale": "Whole system; 53 components are Salt twins"
+  },
+  {
+   "what": "Naming inconsistency: terse single letters and mixed styles",
+   "evidence": ".g (key phrase), .n, .s7, .sec-head, .opt, .on, .nb, .c-lead, m- prefix for map shapes, versus .salt-action__money--nil BEM",
+   "scale": "Throughout"
+  },
+  {
+   "what": "Naming collision: \"Skeleton\" is the starting page template while \".skeleton\" is the loading placeholder (Live)",
+   "evidence": "Skeleton/README.md versus Live/README.md",
+   "scale": "2 meanings"
+  },
+  {
+   "what": "Naming collision: \"Parts\" is a stacked bar (Parts component) and also \"__parts\" under DeskRail; \"Steps\" is both sequence and a Progress card; \"Field\" is both the saturated block and the form field",
+   "evidence": "Parts/README.md, DeskRail/README.md, Field/README.md, SelectField/README.md",
+   "scale": "3 collisions"
+  },
+  {
+   "what": "Plural and singular drift: Chip and Chips, Tab and Tabs, Direction* prefix on specimens",
+   "evidence": "component folder list",
+   "scale": "3 pairs"
+  },
+  {
+   "what": "Directions: nine near-identical READMEs for specimen pages, not components; five compared at 0.92 to 0.93 text similarity (Atlas as base). Direction README says \"the system README lists\" fonts but the system README lists only Studio's",
+   "evidence": "DirectionAtlas to DirectionStudio READMEs; README line 146",
+   "scale": "9 of 121 components; each direction adds its own font family and a computed token set (888 hex values by my count, 1,023 hex in the file)"
+  },
+  {
+   "what": "Celestial direction and its helpers (wheel, positions, aspects, balance, houses) serve \"natal charts and synastry (nothing else)\"",
+   "evidence": "README Directions table; index.d.ts; bundle.css has 66 data-direction=celestial selectors, the most of any direction",
+   "scale": "Single-use; 66 CSS selectors and 5 JS helpers"
+  },
+  {
+   "what": "Single-use stay-brief components",
+   "evidence": "Door, WifiCard, Way, Keyed, Map, Coord; README Taste says taken from the USM Stay Brief review",
+   "scale": "6 components, 9 added on 10 Nov 2026 with \"no twin in Salt Commodities yet\""
+  },
+  {
+   "what": "Single-use Salt-brand components",
+   "evidence": "ProductBand, ProductTag, TierPill, QueueChip, VoiceLine, BrandTitle, DeskBar (crystal), Swatch, Bubble, Thread",
+   "scale": "10 components"
+  },
+  {
+   "what": "Font sizes under 12px",
+   "evidence": "bundle.css: .claim 10px, .titleblock b 10px, table.stack td::before 10.5px, .badge 11px, th 11px, .basis.mono 11px, .copy 11px, .call>b 11.5px, .coord 11.5px, Celestial small 8.5px",
+   "scale": "15 rules; th affects every table"
+  },
+  {
+   "what": "Tap targets under 44px",
+   "evidence": "tokens.json tap 40px; --tap:40px in 9 blocks; .theme-toggle 32px, .nav .jump>summary 32px, .copyline>.copy 36px, .copy min-height 0",
+   "scale": "4 controls under 40px, all form controls at 40px"
+  },
+  {
+   "what": "Input font-size inherits 15px, below 16px, so iOS zooms on focus",
+   "evidence": "bundle.css: \"input,select,textarea{...font-size:inherit;min-height:var(--tap)}\" while TextField README says \"44px tall and 16px type\"",
+   "scale": "Every input, select, textarea"
+  },
+  {
+   "what": "vh unit",
+   "evidence": "bundle.css \".hs{...min-height:100vh}\" and \"max-height:min(60vh,420px)\"",
+   "scale": "3 occurrences in 2 rules; 0 dvh"
+  },
+  {
+   "what": "!important",
+   "evidence": "11 occurrences: [hidden], reduced-motion reset, print, four AgeingLadder swatch repaints, appbar and sheet hidden in print",
+   "scale": "11 occurrences, 9 rules"
+  },
+  {
+   "what": "Inline styles contradicting the \"no style attribute\" rule",
+   "evidence": "README line 94 and step 3 versus Chart README style=\"--h:220px\", Live (\"the one inline style the kit permits\"), Skeleton preview style=\"--min:150px\" x2, VolumeLadder preview (every bar), Swatch preview, 7 of 8 previews style=\"padding:16px\" on root",
+   "scale": "11 component READMEs plus 7 of 8 previews read"
+  },
+  {
+   "what": "External font and CDN loads",
+   "evidence": "README step 1 Google Fonts URL; Chart.js 4.4.1 from cdnjs; every preview read links fonts.googleapis.com and fonts.gstatic.com; Chart preview loads cdnjs",
+   "scale": "All pages; Chart needs a CDN"
+  },
+  {
+   "what": "Hard-coded colours",
+   "evidence": "1,023 hex literals and 83 rgba() in bundle.css; about 888 hex in the nine direction token blocks (expected) but also body{background:#fff}, \".hs::before,.hs::after{background:#fff!important}\" in print, \"#000\" in a mask; crystal gradient stops and QR modules carry literal colours in markup (README line 209); .badge, .btn read tokens",
+   "scale": "4 direct declarations outside token blocks; 2 sanctioned exceptions"
+  },
+  {
+   "what": "Unmeasured or failing contrast pairs",
+   "evidence": "ink-3 3.37:1 light and 3.23:1 dark but used at 11px for .jump counters; on-lead on lead-v 2.86:1 in .steps.cards counters; on-bridge on bridge-v 2.55:1; dark on-counter on counter-v 4.20:1; Glass translucent panes not computed; the other 8 directions' token sets not re-measured by me",
+   "scale": "3 failing pairs plus ink-3"
+  },
+  {
+   "what": "Contradictory rules: gradients",
+   "evidence": "Button README \"primary ... carries the lead gradient\"; PillButton \"lead to lead-2\"; Headline \".g key phrase in the lead gradient\"; BrandTitle \"One flat lead, never a gradient\"; Crosswalk \"gradients, the filled PillButton -> flat lead\"; CSS .btn.primary is linear-gradient(135deg,lead,lead-2)",
+   "scale": "5 statements, 2 positions"
+  },
+  {
+   "what": "Contradictory rules: ink-3 use",
+   "evidence": "README line 100 and tokens.json (.basis, .dim, placeholders) versus Crosswalk line 171 (\"no text takes it\") versus CSS (.basis and .dim use ink-2)",
+   "scale": "3 sources"
+  },
+  {
+   "what": "Contradictory rules: .basis face",
+   "evidence": "Figure README \".basis: source and as-of line, mono face\"; Evidence README \".basis sits in the UI face\"; CSS .basis var(--ui), .basis.mono 11px",
+   "scale": "3 sources"
+  },
+  {
+   "what": "Contradictory rules: tap size",
+   "evidence": "tokens.json tap 40px; README Crosswalk \"a 44px tap ... Studio's own tap is 40\"; Salt READMEs demand 44px",
+   "scale": "2 values in one system"
+  },
+  {
+   "what": "Contradictory rules: two fonts versus four",
+   "evidence": "README line 78 \"Two families\" versus tokens.json four family tokens (display, sans, ui, mono) and per-direction faces",
+   "scale": "1"
+  },
+  {
+   "what": "Contradictory rules: \"Navigation is the nav rail, never pills\" versus Tabs and TabStrip as pill tabs, Nav Jump as a pill-shaped summary",
+   "evidence": "README line 110",
+   "scale": "3 places"
+  },
+  {
+   "what": "Contradictory rules: rail breakpoints",
+   "evidence": "DeskRail \"From 861px\"; AppBar rail \"from 1080px\"; Sheet drawer \"From 1080px\"; README \"Everything collapses to one column under 760px\"; Table stacks at 640px; CSS has 14 distinct breakpoint widths (420, 480, 560, 600, 640, 720, 760, 860/861, 900, 1079.98, 1080, 1500)",
+   "scale": "12+ values"
+  },
+  {
+   "what": "Stale references",
+   "evidence": "Button, Disclosure, Inputs, Tabs READMEs say house.js (the file is bundle.js); bundle.js header says \"Inlined by build.py\" and \"window.LG is kept as an alias so Liquid Glass pages keep working\" though build.py was retired 2 Nov 2026; tokens.json has an alias \"page\" \"for legacy Liquid Glass bodies\"; tokens.json meta.source cites the retired \"house-style kit ... built by make.py\"",
+   "scale": "4 READMEs plus bundle.js and tokens.json"
+  },
+  {
+   "what": "Metadata out of step with the system",
+   "evidence": "bundle.js manifest lists 100 of 121 components; design-system.json has libraries [], sections {}, groups [] so no group structure is declared; index.d.ts omits HS.sheet, HS.notice, HS.code that README documents; README says 49 own components, lists 50",
+   "scale": "4 gaps"
+  },
+  {
+   "what": "Palettes without tokens",
+   "evidence": "Palettes.md lists 21; only Sorbet computed in the bundle (0 data-palette selectors); \"the text versions are computed per theme\" is a manual process",
+   "scale": "20 of 21 palettes paper only"
+  },
+  {
+   "what": "Spacing scale claimed but not delivered",
+   "evidence": "README line 88 \"One spacing scale\" versus tokens.json 3 spacing steps and 135 padding declarations of which 18 use var()",
+   "scale": "117 literal paddings"
+  },
+  {
+   "what": "Decorative AI tropes",
+   "evidence": "Glass direction: fixed blurred orbs (\".orb{filter:blur(64px)}\") and aurora; gradient-clipped h1 text (4 background-clip:text); 24 backdrop-filter uses; 47 gradients; rotated .sticker; drop cap; \"crystal\" logo; VoiceLine tagline box",
+   "scale": "24 backdrop-filter, 47 gradient(), 4 gradient text, 6 .orb refs"
+  },
+  {
+   "what": "Fixed-size frames that clip",
+   "evidence": "DocumentPage --paper \"clips what it cannot fit\"; README: \"keep its body short\"; Salt twins note \"Fixed frames flex\"",
+   "scale": "1 component"
+  },
+  {
+   "what": "Behaviour needs script and ARIA wiring that CSS alone does not give",
+   "evidence": "README: \"Tabs, slides and sheets need script\"; HS.sheet, HS.notice, HS.code; 8 innerHTML uses and 3 localStorage uses in bundle.js",
+   "scale": "379 line script"
+  }
+ ],
+ "jobs_ambient_lacks": [
+  {
+   "group": "Prose and documents",
+   "jobs": [
+    "Headline that states a finding with scope kicker and standfirst",
+    "Body text at measure with a pull quote and a margin column of provenance",
+    "Running head, footnote, printed A4 page",
+    "Draft change marking",
+    "Evidence labels and citations"
+   ],
+   "afif_components": [
+    "Headline, Hero",
+    "Prose, Editorial",
+    "Folio, Footnote, DocumentPage",
+    "ChangeMark",
+    "Evidence"
+   ],
+   "best_base": "Headline plus Hero as one part; Editorial for prose"
+  },
+  {
+   "group": "Report structure",
+   "jobs": [
+    "A page of sections each with one job and tone",
+    "Contents rail for long pages",
+    "Judged claims and risk cards",
+    "Findings list with ticks and crosses",
+    "Starting skeleton page"
+   ],
+   "afif_components": [
+    "Section",
+    "Nav",
+    "Verdict",
+    "Points",
+    "Skeleton"
+   ],
+   "best_base": "Section with Nav; Verdict for judgement"
+  },
+  {
+   "group": "Data and charts",
+   "jobs": [
+    "Themed bar, line and stacked charts with legends",
+    "Part-of-whole bar",
+    "Before and after figures",
+    "Calendar consistency strip",
+    "Figure with delta and basis, provisional marking",
+    "Same-shape tables kept level",
+    "Rates ticker"
+   ],
+   "afif_components": [
+    "Chart, Legend",
+    "Parts",
+    "Compare",
+    "Heat",
+    "Stat, Figure, Provisional",
+    "Table, TableSet",
+    "Ticker"
+   ],
+   "best_base": "Chart (rebuilt as inline SVG, no Chart.js) with Legend; Stat for figures"
+  },
+  {
+   "group": "Dashboards and layout",
+   "jobs": [
+    "Twelve-column dashboard grid",
+    "Hero figure block and large display figure",
+    "Evidence and interpretation split"
+   ],
+   "afif_components": [
+    "Bento",
+    "Field, Giant",
+    "Split (flip)"
+   ],
+   "best_base": "Bento"
+  },
+  {
+   "group": "Decks and covers",
+   "jobs": [
+    "16:9 slides scaling by container",
+    "Cover slide",
+    "Section break slide"
+   ],
+   "afif_components": [
+    "SlideFrame",
+    "CoverSlide, Poster",
+    "SectionBreak"
+   ],
+   "best_base": "SlideFrame"
+  },
+  {
+   "group": "Boards and trackers",
+   "jobs": [
+    "Action register with state rail, owner, due and explicit empty state",
+    "Dated timeline of a plan or deal",
+    "Step sequence with one stage lit",
+    "Progress with a target tick",
+    "Live and stale as-of handling"
+   ],
+   "afif_components": [
+    "DoList (Ambient Action list covers part)",
+    "Timeline",
+    "Steps, StepCards, Way",
+    "Progress",
+    "Live"
+   ],
+   "best_base": "Timeline for history; Steps for sequence"
+  },
+  {
+   "group": "Decisions",
+   "jobs": [
+    "A decision with consequence per option"
+   ],
+   "afif_components": [
+    "Ask, OptionGroup"
+   ],
+   "best_base": "Ask (merged into Segment)"
+  },
+  {
+   "group": "Place and guest briefs (low priority)",
+   "jobs": [
+    "Token-drawn map with route and numbered marks",
+    "Keyed list read against a map",
+    "Path of stops through a place"
+   ],
+   "afif_components": [
+    "Map, Keyed",
+    "Way"
+   ],
+   "best_base": "Map with Keyed"
+  },
+  {
+   "group": "Navigation",
+   "jobs": [
+    "Contents rail for a long page"
+   ],
+   "afif_components": [
+    "Nav"
+   ],
+   "best_base": "Nav (Ambient side rail and dock already cover app navigation)"
+  }
+ ],
+ "open_questions": [
+  "I read every component README except DirectionMonograph, DirectionSignal and DirectionStudio, where I checked only the first line, file size and text similarity to Atlas (0.92 to 0.93). Some READMEs were read as extracts with code blocks and the consumer-provides lines stripped.",
+  "I read 8 preview.html files (Chart, Live, Skeleton, Button, Map, Swatch, VolumeLadder, DirectionCelestial); the claim that 7 of 8 carry inline padding and all load Google Fonts is from those 8, not all 121.",
+  "Contrast was computed from tokens.json for Studio only, against solid surfaces. I did not measure the eight other direction token sets, the Glass translucent panes, or text on tinted .t-lead/.t-counter panes.",
+  "I did not render any page; line and breakpoint findings come from a naive regex parse of bundle.css (1,185 rules; nested @media rules may be undercounted).",
+  "Whether Ambient Pill, Circle and Segment already provide a quiet secondary and a danger form (affects the GhostButton verdict) is not known to me.",
+  "I have not confirmed which Ambient mapping names (Plate, Tiles, Row) do exactly what is claimed; mappings follow the brief given.",
+  "Which of Afif Studio's pages in the wild use Directions other than studio is not visible from the artifact.",
+  "Version history: design-system.json shows lastChange 10 Nov 2026 by Afif Akmal via Claude Code; I could not see earlier versions."
+ ]
+}
