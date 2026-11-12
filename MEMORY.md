@@ -16,8 +16,9 @@ Correct in place. History is the git log.
   the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
   and quotes are theirs and were not re-measured here).
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
-  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.1.2, built
-  from `main@b59929d`.
+  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.2.0, built
+  from `main@a7a7d93`: 34 parts, 12 screens, 2 finished documents. The consolidation plan at
+  its own link is the same commit's build of `docs/plan/consolidation.body.html`.
 - 0.2 is ready for the default to turn to Ambient, and the turn is not made here: it is the
   owner's, from the design-system session. Still naming Afif Studio as the default for pages:
   the global `C:\Users\maakm\.claude\CLAUDE.md`, the root `C:\Users\maakm\Claude\CLAUDE.md`,
