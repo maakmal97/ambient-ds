@@ -4,11 +4,13 @@
  *
  *   data-amb-open="id"      opens the <dialog class="amb-sheet"> with that id
  *   data-amb-close          closes the sheet it is in; a tap on the scrim closes one too
- *   data-amb-copy           copies its value (the attribute, or the .amb-plate__value inside) and says so
+ *   data-amb-copy="value"   copies that value (or, left empty, the .amb-plate__value inside) and says so
  *   .amb-segment__opt       presses itself and releases its neighbours, then fires amb:change
  *     data-amb-mood="name"  ...and takes the shell to that mood
  *   .amb-more               opens and closes the drawer named by aria-controls
- *   .amb-drop               shows a file being dragged over it, and hands a dropped file to its input
+ *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
+ *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
+ *     data-amb-move="-1|1"  click on anything that carries this. The app does the moving.
  *
  * Nothing here waits on a transition or an animation ending: reduced motion sets both durations
  * to nothing, and a timer of nothing still fires. */
@@ -22,9 +24,29 @@
     return /ms$/.test(v) ? n : n * 1000;
   }
 
+  /* ---- said aloud: a region that is always in the page, so a screen reader hears what a toast
+     shows. While a sheet is open the page behind it cannot be reached, so the region is the one
+     inside that sheet. The toast itself is for the eye and is hidden from the reader. ---- */
+  function region(host) {
+    for (var i = 0; i < host.children.length; i++) if (host.children[i].hasAttribute("data-amb-live")) return host.children[i];
+    var live = document.createElement("div");
+    live.className = "amb-vh";
+    live.setAttribute("data-amb-live", "");
+    live.setAttribute("role", "status");
+    host.appendChild(live);
+    return live;
+  }
+  function say(text) {
+    var live = region(document.querySelector("dialog[open]") || document.body);
+    live.textContent = "";
+    setTimeout(function () { live.textContent = text; }, 60);
+  }
+  if (document.body) region(document.body); else document.addEventListener("DOMContentLoaded", function () { region(document.body); });
+
   /* ---- toast ---- */
   var toastTimer = 0;
   function toast(text, el) {
+    say(text);
     el = el || document.querySelector("[data-amb-toast]");
     if (!el) return;
     (el.querySelector(".amb-toast__text") || el).textContent = text;
@@ -46,7 +68,7 @@
 
   /* ---- copy ---- */
   function legacyCopy(text) {
-    var host = document.querySelector("dialog[open]") || document.body, ta = document.createElement("textarea");
+    var host = document.querySelector("dialog[open]") || document.body, ta = document.createElement("textarea"), had = document.activeElement;
     ta.value = text;
     ta.setAttribute("readonly", "");
     ta.className = "amb-vh";
@@ -55,6 +77,8 @@
     var ok = false;
     try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
     host.removeChild(ta);
+    /* the textarea took the focus to be read from: give it back, so a keyboard keeps its place */
+    if (had && had.focus) had.focus();
     return ok ? Promise.resolve() : Promise.reject(new Error("copy refused"));
   }
   function copy(text) {
@@ -80,13 +104,17 @@
   }
 
   /* ---- clicks ---- */
+  /* where the press began: a selection dragged out of a sheet ends on the scrim, and is no tap on it */
+  var down = { on: null, x: 0, y: 0 };
+  document.addEventListener("pointerdown", function (e) { down = { on: e.target, x: e.clientX, y: e.clientY }; }, true);
+
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target : null, el;
     if (!t) return;
 
     if ((el = t.closest("[data-amb-open]"))) {
       var sheet = document.getElementById(el.getAttribute("data-amb-open"));
-      if (sheet && sheet.showModal && !sheet.open) sheet.showModal();
+      if (sheet && sheet.showModal && !sheet.open) { sheet.showModal(); region(sheet); }
       return;
     }
     if ((el = t.closest("[data-amb-close]"))) {
@@ -96,8 +124,12 @@
     }
     /* the scrim belongs to the dialog element, so a tap outside its box lands on the dialog itself */
     if (t.nodeName === "DIALOG" && t.classList.contains("amb-sheet")) {
-      var r = t.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) t.close();
+      var r = t.getBoundingClientRect(), out = function (x, y) { return x < r.left || x > r.right || y < r.top || y > r.bottom; };
+      if (out(e.clientX, e.clientY) && (down.on !== t ? !down.on : out(down.x, down.y))) t.close();
+      return;
+    }
+    if ((el = t.closest("[data-amb-move]"))) {
+      el.dispatchEvent(new CustomEvent("amb:move", { bubbles: true, detail: { by: parseInt(el.getAttribute("data-amb-move"), 10) < 0 ? -1 : 1 } }));
       return;
     }
     if ((el = t.closest(".amb-segment__opt"))) {
@@ -119,10 +151,12 @@
     }
     if ((el = t.closest("[data-amb-copy]")) && el.getAttribute("aria-disabled") !== "true") {
       var from = el.querySelector(".amb-plate__value") || el, name = el.querySelector(".amb-plate__label");
-      var value = el.getAttribute("data-amb-copy") || from.textContent.trim();
+      var given = el.getAttribute("data-amb-copy"), secret = el.closest(".amb-secret");
+      /* a secret that is not shown has only its dots on the page: never copy those and call it copied */
+      if (!given && secret && secret.getAttribute("data-state") !== "full") return;
       var label = el.getAttribute("data-amb-label") || (name ? name.textContent.trim() : "Value");
       var row = el;
-      copy(value).then(function () {
+      copy(given || from.textContent.trim()).then(function () {
         row.classList.add("is-copied");
         setTimeout(function () { row.classList.remove("is-copied"); }, 1200);
         toast(label + " copied");
@@ -130,8 +164,28 @@
     }
   });
 
+  /* ---- a handle moves its row without a drag ---- */
+  document.addEventListener("keydown", function (e) {
+    var h = e.target && e.target.closest ? e.target.closest(".amb-handle") : null;
+    if (!h || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    h.dispatchEvent(new CustomEvent("amb:move", { bubbles: true, detail: { by: e.key === "ArrowUp" ? -1 : 1 } }));
+  });
+
   /* ---- a file dragged over a drop zone ---- */
   function zoneOf(e) { return e.target && e.target.closest ? e.target.closest(".amb-drop") : null; }
+  /* what the input would have taken from its own picker: its accept list, and one file unless it says multiple */
+  function taken(input, files) {
+    var accept = (input.getAttribute("accept") || "").toLowerCase().split(",").map(function (s) { return s.trim(); }).filter(Boolean), out = [];
+    for (var i = 0; i < files.length; i++) {
+      var name = files[i].name.toLowerCase(), type = (files[i].type || "").toLowerCase();
+      var fits = !accept.length || accept.some(function (a) {
+        return a.charAt(0) === "." ? name.slice(-a.length) === a : a.slice(-2) === "/*" ? type.indexOf(a.slice(0, -1)) === 0 : type === a;
+      });
+      if (fits) out.push(files[i]);
+    }
+    return input.multiple ? out : out.slice(0, 1);
+  }
   ["dragenter", "dragover"].forEach(function (type) {
     document.addEventListener(type, function (e) {
       var z = zoneOf(e);
@@ -149,10 +203,17 @@
       e.preventDefault();
       var input = z.querySelector('input[type="file"]');
       if (!input || !e.dataTransfer || !e.dataTransfer.files.length) return;
-      try { input.files = e.dataTransfer.files; } catch (err) { return; }
+      var keep = taken(input, e.dataTransfer.files), left = e.dataTransfer.files.length - keep.length;
+      if (left) z.dispatchEvent(new CustomEvent("amb:refused", { bubbles: true, detail: { count: left } }));
+      if (!keep.length) return;
+      try {
+        var bag = new DataTransfer();
+        keep.forEach(function (f) { bag.items.add(f); });
+        input.files = bag.files;
+      } catch (err) { return; }
       input.dispatchEvent(new Event("change", { bubbles: true }));
     });
   });
 
-  self.Ambient = { toast: toast, copy: copy, mood: mood, theme: theme, ms: ms };
+  self.Ambient = { toast: toast, say: say, copy: copy, mood: mood, theme: theme, ms: ms };
 })();

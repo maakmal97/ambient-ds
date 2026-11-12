@@ -7,7 +7,7 @@
  * audit. It is a look for a person and a record for the next version, not part of the check:
  * it needs Playwright (a global install, found through NODE_PATH), which this repo does not
  * depend on. Nothing here reaches a consumer. */
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,12 @@ const FRAMES = ["saltqr-list", "saltqr-code", "saltqr-transfer", "vault-lock", "
 
 mkdirSync(SHOTS, { recursive: true });
 for (const f of readdirSync(SHOTS)) if (f.endsWith(".jpg")) rmSync(resolve(SHOTS, f));
-const browser = await chromium.launch();
+/* A whole browser where the PC has one. Playwright's own headless shell draws no blur behind
+   glass, so its shots show the rows sharp through every bar; Edge and Chrome blur as a phone does. */
+let browser;
+for (const channel of ["msedge", "chrome", ""]) {
+  try { browser = await chromium.launch(channel ? { channel } : {}); console.log("  note  shooting with " + (channel || "Playwright's headless shell: glass will not blur in these shots")); break; } catch { /* the next one */ }
+}
 const audits = [];
 let failed = 0;
 
@@ -81,6 +86,57 @@ for (const [width, height, scale] of SIZES) {
   await dark.shot("top-dark");
   await dark.context.close();
 }
+
+/* nesting: the nearest data-theme decides the mode and the nearest data-mood the colours, however
+   they are nested. Each case: the device's scheme, data-theme on <html>, a chain of [theme, mood]
+   elements from the outside in, and the mode and mood the innermost one must show. */
+const NESTS = [
+  ["light", "", [["", "flare"]], "light", "flare"],
+  ["dark", "", [["", "flare"]], "dark", "flare"],
+  ["dark", "", [["light", "flare"]], "light", "flare"],
+  ["dark", "", [["light", ""], ["", "dusk"]], "light", "dusk"],
+  ["light", "", [["dark", ""], ["", "dusk"]], "dark", "dusk"],
+  ["light", "", [["light", ""], ["dark", "flare"]], "dark", "flare"],
+  ["dark", "", [["light", ""], ["dark", ""], ["", "slate"]], "dark", "slate"],
+  ["dark", "", [["dark", ""], ["light", ""], ["", "flare"]], "light", "flare"],
+  ["light", "", [["", "flare"], ["dark", ""]], "dark", "flare"],
+  ["dark", "", [["", "dusk"], ["light", ""]], "light", "dusk"],
+  ["dark", "", [["light", "flare"], ["dark", ""]], "dark", "flare"],
+  ["dark", "light", [["", "dusk"]], "light", "dusk"],
+  ["light", "dark", [["light", "lagoon"]], "light", "lagoon"],
+  ["light", "dark", [["", "slate"], ["light", ""], ["dark", "flare"]], "dark", "flare"],
+];
+const solved = JSON.parse(readFileSync(resolve(ROOT, "docs", "contrast.json"), "utf8")).moods;
+const rgb = (h) => `rgb(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(", ")})`;
+let nestBad = 0;
+for (const device of ["light", "dark"]) {
+  const { context, page } = await open(390, 844, 1, { colorScheme: device });
+  for (const [, rootTheme, chain, mode, mood] of NESTS.filter((n) => n[0] === device)) {
+    const got = await page.evaluate(([theme, links]) => {
+      const html = document.documentElement;
+      if (theme) html.setAttribute("data-theme", theme); else html.removeAttribute("data-theme");
+      let at = document.body, first = null;
+      for (const [t, m] of links) {
+        const el = document.createElement("div");
+        if (t) el.setAttribute("data-theme", t);
+        if (m) el.setAttribute("data-mood", m);
+        at.appendChild(el);
+        first = first || el;
+        at = el;
+      }
+      const cs = getComputedStyle(at), out = { base: cs.getPropertyValue("--amb-base").trim(), ink: cs.color, accent: cs.getPropertyValue("--amb-accent").trim(), scheme: cs.colorScheme };
+      first.remove();
+      html.removeAttribute("data-theme");
+      return out;
+    }, [rootTheme, chain]);
+    const t = solved[mood][mode].tokens, ok = got.base === rgb(t.base) && got.ink === rgb(t.ink) && got.accent === t.accent && got.scheme === mode;
+    if (!ok) { nestBad++; console.log(`  FAIL  nesting: device ${device}, html ${rootTheme || "unset"}, ${JSON.stringify(chain)} should be ${mode} ${mood}, got ${JSON.stringify(got)}`); }
+  }
+  await context.close();
+}
+console.log(`  ${nestBad ? "FAIL" : "ok  "}  nesting: ${NESTS.length - nestBad} of ${NESTS.length} ways to nest a theme and a mood come out as the nearest of each`);
+if (nestBad) failed++;
+audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });

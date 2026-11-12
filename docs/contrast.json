@@ -26,18 +26,24 @@
      "mesh-2": "#42b849",
      "mesh-3": "#6ee7b7",
      "ink": "#082556",
-     "ink-2": "#3c515a",
+     "ink-2": "#334851",
      "ink-3": "#516771",
      "line-field": "#6e848e",
-     "accent": "#005ebb",
+     "accent": "#005ab5",
      "on-accent": "#ffffff",
-     "pos": "#006f25",
-     "neg": "#c20009",
-     "warn": "#805800",
+     "pos": "#006b24",
+     "neg": "#bb0008",
+     "warn": "#7b5400",
      "pill": "#082556",
      "on-pill": "#ffffff"
     },
-    "lowestText": 4.6,
+    "glass": {
+     "capsule": 0.81,
+     "mini": 0.88,
+     "sheet": 0.94,
+     "circle": 0.6
+    },
+    "lowestText": 4.57,
     "lowestEdge": 3.29,
     "pairs": [
      {
@@ -49,7 +55,7 @@
      {
       "fg": "ink-2",
       "bg": "base",
-      "ratio": 7.72,
+      "ratio": 8.89,
       "min": 4.5
      },
      {
@@ -61,7 +67,7 @@
      {
       "fg": "accent",
       "bg": "base",
-      "ratio": 5.85,
+      "ratio": 6.21,
       "min": 4.5
      },
      {
@@ -73,7 +79,7 @@
      {
       "fg": "ink-2",
       "bg": "surface",
-      "ratio": 8.34,
+      "ratio": 9.6,
       "min": 4.5
      },
      {
@@ -85,7 +91,7 @@
      {
       "fg": "accent",
       "bg": "surface",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -97,7 +103,7 @@
      {
       "fg": "ink-2",
       "bg": "raised",
-      "ratio": 8.34,
+      "ratio": 9.6,
       "min": 4.5
      },
      {
@@ -109,7 +115,7 @@
      {
       "fg": "accent",
       "bg": "raised",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -121,7 +127,7 @@
      {
       "fg": "ink-2",
       "bg": "well",
-      "ratio": 7,
+      "ratio": 8.06,
       "min": 4.5
      },
      {
@@ -133,31 +139,31 @@
      {
       "fg": "accent",
       "bg": "well",
-      "ratio": 5.31,
+      "ratio": 5.63,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 14.65,
+      "ratio": 14.68,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 8.2,
+      "ratio": 9.46,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 5.85,
+      "ratio": 5.86,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 6.22,
+      "ratio": 6.61,
       "min": 4.5
      },
      {
@@ -169,7 +175,7 @@
      {
       "fg": "ink-2",
       "bg": "mini glass on base",
-      "ratio": 8.26,
+      "ratio": 9.51,
       "min": 4.5
      },
      {
@@ -181,7 +187,7 @@
      {
       "fg": "accent",
       "bg": "mini glass on base",
-      "ratio": 6.27,
+      "ratio": 6.64,
       "min": 4.5
      },
      {
@@ -193,7 +199,7 @@
      {
       "fg": "ink-2",
       "bg": "sheet glass on base",
-      "ratio": 8.3,
+      "ratio": 9.56,
       "min": 4.5
      },
      {
@@ -205,25 +211,25 @@
      {
       "fg": "accent",
       "bg": "sheet glass on base",
-      "ratio": 6.29,
+      "ratio": 6.67,
       "min": 4.5
      },
      {
       "fg": "pos",
       "bg": "base",
-      "ratio": 5.89,
+      "ratio": 6.21,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "base",
-      "ratio": 5.89,
+      "ratio": 6.23,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "base",
-      "ratio": 5.86,
+      "ratio": 6.25,
       "min": 4.5
      },
      {
@@ -235,19 +241,19 @@
      {
       "fg": "pos",
       "bg": "surface",
-      "ratio": 6.36,
+      "ratio": 6.71,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "surface",
-      "ratio": 6.36,
+      "ratio": 6.73,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "surface",
-      "ratio": 6.33,
+      "ratio": 6.75,
       "min": 4.5
      },
      {
@@ -259,19 +265,19 @@
      {
       "fg": "pos",
       "bg": "raised",
-      "ratio": 6.36,
+      "ratio": 6.71,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "raised",
-      "ratio": 6.36,
+      "ratio": 6.73,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "raised",
-      "ratio": 6.33,
+      "ratio": 6.75,
       "min": 4.5
      },
      {
@@ -283,19 +289,19 @@
      {
       "fg": "pos",
       "bg": "well",
-      "ratio": 5.34,
+      "ratio": 5.63,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "well",
-      "ratio": 5.34,
+      "ratio": 5.65,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "well",
-      "ratio": 5.32,
+      "ratio": 5.66,
       "min": 4.5
      },
      {
@@ -331,19 +337,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 11.84,
+      "ratio": 12.23,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.63,
+      "ratio": 7.88,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 5.03,
+      "ratio": 5.5,
       "min": 4.5
      },
      {
@@ -373,19 +379,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 12.21,
+      "ratio": 12.55,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.83,
+      "ratio": 8.09,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 5.18,
+      "ratio": 5.65,
       "min": 4.5
      },
      {
@@ -415,19 +421,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.5,
+      "ratio": 13.68,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 7.56,
+      "ratio": 8.81,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 5.73,
+      "ratio": 6.16,
       "min": 4.5
      },
      {
@@ -438,8 +444,272 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of a card's face (165 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "circle glass on base",
       "ratio": 14.45,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "capsule glass on the pill",
+      "ratio": 10.16,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "capsule glass on the pill",
+      "ratio": 6.55,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "capsule glass on the pill",
+      "ratio": 4.57,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "mini glass on the pill",
+      "ratio": 11.77,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "mini glass on the pill",
+      "ratio": 7.59,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "sheet glass on the pill",
+      "ratio": 13.28,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "sheet glass on the pill",
+      "ratio": 8.56,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-3",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.3,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.98,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "sheet glass on the pill",
+      "ratio": 6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on the pill",
+      "ratio": 6.19,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on base",
+      "ratio": 12.23,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on base",
+      "ratio": 7.88,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on base",
+      "ratio": 5.5,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on base",
+      "ratio": 5.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on surface",
+      "ratio": 13.19,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on surface",
+      "ratio": 8.5,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on surface",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on surface",
+      "ratio": 5.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on raised",
+      "ratio": 13.19,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on raised",
+      "ratio": 8.5,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on raised",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on raised",
+      "ratio": 5.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on sheet glass",
+      "ratio": 13.13,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on sheet glass",
+      "ratio": 8.46,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on sheet glass",
+      "ratio": 5.91,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on sheet glass",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass",
+      "ratio": 13,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass",
+      "ratio": 8.38,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass",
+      "ratio": 5.85,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass",
+      "ratio": 5.88,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 10.87,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 4.89,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 4.91,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 11.14,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.18,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 5.02,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 5.04,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 12.13,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.82,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 5.46,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 5.48,
       "min": 4.5
      },
      {
@@ -451,7 +721,7 @@
      {
       "fg": "on-accent",
       "bg": "accent",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -463,7 +733,7 @@
      {
       "fg": "accent (meter)",
       "bg": "well",
-      "ratio": 5.31,
+      "ratio": 5.63,
       "min": 3
      }
     ]
@@ -489,7 +759,13 @@
      "pill": "#ffffff",
      "on-pill": "#1b2d4d"
     },
-    "lowestText": 4.61,
+    "glass": {
+     "capsule": 0.85,
+     "mini": 0.86,
+     "sheet": 0.94,
+     "circle": 0.57
+    },
+    "lowestText": 4.55,
     "lowestEdge": 3.11,
     "pairs": [
      {
@@ -591,25 +867,25 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.12,
+      "ratio": 15.21,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 11.01,
+      "ratio": 11.07,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.22,
+      "ratio": 7.26,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.29,
+      "ratio": 7.33,
       "min": 4.5
      },
      {
@@ -771,7 +1047,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-1",
-      "ratio": 8.98,
+      "ratio": 11.68,
       "min": 4.5
      },
      {
@@ -783,19 +1059,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 12.58,
+      "ratio": 13.29,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 9.16,
+      "ratio": 9.68,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.06,
+      "ratio": 6.4,
       "min": 4.5
      },
      {
@@ -813,7 +1089,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-2",
-      "ratio": 8.78,
+      "ratio": 11.58,
       "min": 4.5
      },
      {
@@ -825,19 +1101,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 12.75,
+      "ratio": 13.46,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.28,
+      "ratio": 9.8,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.14,
+      "ratio": 6.48,
       "min": 4.5
      },
      {
@@ -855,7 +1131,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-3",
-      "ratio": 8.75,
+      "ratio": 11.51,
       "min": 4.5
      },
      {
@@ -867,19 +1143,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 12.59,
+      "ratio": 13.32,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.17,
+      "ratio": 9.7,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.07,
+      "ratio": 6.42,
       "min": 4.5
      },
      {
@@ -890,8 +1166,272 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of a card's face (165 sampled)",
+      "ratio": 4.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "circle glass on base",
-      "ratio": 16.13,
+      "ratio": 17.11,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 9.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 7.06,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 4.67,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "mini glass on a code's white field",
+      "ratio": 6.46,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "mini glass on a code's white field",
+      "ratio": 4.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 9.68,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 7.04,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-3",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.62,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.66,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.66,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on a code's white field",
+      "ratio": 4.55,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on base",
+      "ratio": 15.32,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on base",
+      "ratio": 11.15,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on base",
+      "ratio": 7.38,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on base",
+      "ratio": 7.37,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on surface",
+      "ratio": 13.61,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on surface",
+      "ratio": 9.91,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on surface",
+      "ratio": 6.55,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on surface",
+      "ratio": 6.55,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on raised",
+      "ratio": 11.94,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on raised",
+      "ratio": 8.69,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on raised",
+      "ratio": 5.75,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on raised",
+      "ratio": 5.75,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on sheet glass",
+      "ratio": 13.71,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on sheet glass",
+      "ratio": 9.98,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on sheet glass",
+      "ratio": 6.6,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on sheet glass",
+      "ratio": 6.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass",
+      "ratio": 16.44,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass",
+      "ratio": 11.97,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass",
+      "ratio": 7.92,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass",
+      "ratio": 7.91,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 14.99,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 10.92,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.22,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.22,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 15.13,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 11.01,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.29,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.28,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 15.02,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 10.94,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.24,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.23,
       "min": 4.5
      },
      {
@@ -942,18 +1482,24 @@
      "mesh-2": "#ffc709",
      "mesh-3": "#fa2d48",
      "ink": "#360904",
-     "ink-2": "#5e4844",
+     "ink-2": "#513c38",
      "ink-3": "#735d58",
      "line-field": "#917a75",
-     "accent": "#005ebb",
+     "accent": "#005ab5",
      "on-accent": "#ffffff",
-     "pos": "#006f25",
-     "neg": "#c20009",
-     "warn": "#805800",
+     "pos": "#006b24",
+     "neg": "#bb0008",
+     "warn": "#7b5400",
      "pill": "#360904",
      "on-pill": "#ffffff"
     },
-    "lowestText": 4.58,
+    "glass": {
+     "capsule": 0.82,
+     "mini": 0.88,
+     "sheet": 0.94,
+     "circle": 0.6
+    },
+    "lowestText": 4.54,
     "lowestEdge": 3.34,
     "pairs": [
      {
@@ -965,7 +1511,7 @@
      {
       "fg": "ink-2",
       "bg": "base",
-      "ratio": 7.77,
+      "ratio": 9.41,
       "min": 4.5
      },
      {
@@ -977,7 +1523,7 @@
      {
       "fg": "accent",
       "bg": "base",
-      "ratio": 5.82,
+      "ratio": 6.17,
       "min": 4.5
      },
      {
@@ -989,7 +1535,7 @@
      {
       "fg": "ink-2",
       "bg": "surface",
-      "ratio": 8.44,
+      "ratio": 10.22,
       "min": 4.5
      },
      {
@@ -1001,7 +1547,7 @@
      {
       "fg": "accent",
       "bg": "surface",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -1013,7 +1559,7 @@
      {
       "fg": "ink-2",
       "bg": "raised",
-      "ratio": 8.44,
+      "ratio": 10.22,
       "min": 4.5
      },
      {
@@ -1025,7 +1571,7 @@
      {
       "fg": "accent",
       "bg": "raised",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -1037,7 +1583,7 @@
      {
       "fg": "ink-2",
       "bg": "well",
-      "ratio": 7.04,
+      "ratio": 8.53,
       "min": 4.5
      },
      {
@@ -1049,31 +1595,31 @@
      {
       "fg": "accent",
       "bg": "well",
-      "ratio": 5.27,
+      "ratio": 5.59,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 17.21,
+      "ratio": 17.27,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 8.29,
+      "ratio": 10.07,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 6,
+      "ratio": 6.02,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 6.21,
+      "ratio": 6.61,
       "min": 4.5
      },
      {
@@ -1085,7 +1631,7 @@
      {
       "fg": "ink-2",
       "bg": "mini glass on base",
-      "ratio": 8.36,
+      "ratio": 10.12,
       "min": 4.5
      },
      {
@@ -1097,7 +1643,7 @@
      {
       "fg": "accent",
       "bg": "mini glass on base",
-      "ratio": 6.26,
+      "ratio": 6.64,
       "min": 4.5
      },
      {
@@ -1109,7 +1655,7 @@
      {
       "fg": "ink-2",
       "bg": "sheet glass on base",
-      "ratio": 8.4,
+      "ratio": 10.17,
       "min": 4.5
      },
      {
@@ -1121,25 +1667,25 @@
      {
       "fg": "accent",
       "bg": "sheet glass on base",
-      "ratio": 6.29,
+      "ratio": 6.67,
       "min": 4.5
      },
      {
       "fg": "pos",
       "bg": "base",
-      "ratio": 5.85,
+      "ratio": 6.17,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "base",
-      "ratio": 5.86,
+      "ratio": 6.2,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "base",
-      "ratio": 5.83,
+      "ratio": 6.21,
       "min": 4.5
      },
      {
@@ -1151,19 +1697,19 @@
      {
       "fg": "pos",
       "bg": "surface",
-      "ratio": 6.36,
+      "ratio": 6.71,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "surface",
-      "ratio": 6.36,
+      "ratio": 6.73,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "surface",
-      "ratio": 6.33,
+      "ratio": 6.75,
       "min": 4.5
      },
      {
@@ -1175,19 +1721,19 @@
      {
       "fg": "pos",
       "bg": "raised",
-      "ratio": 6.36,
+      "ratio": 6.71,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "raised",
-      "ratio": 6.36,
+      "ratio": 6.73,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "raised",
-      "ratio": 6.33,
+      "ratio": 6.75,
       "min": 4.5
      },
      {
@@ -1199,19 +1745,19 @@
      {
       "fg": "pos",
       "bg": "well",
-      "ratio": 5.3,
+      "ratio": 5.6,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "well",
-      "ratio": 5.31,
+      "ratio": 5.62,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "well",
-      "ratio": 5.28,
+      "ratio": 5.63,
       "min": 4.5
      },
      {
@@ -1247,19 +1793,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 12.98,
+      "ratio": 13.73,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.25,
+      "ratio": 8.01,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 4.68,
+      "ratio": 5.25,
       "min": 4.5
      },
      {
@@ -1289,19 +1835,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 15.76,
+      "ratio": 16.06,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 7.59,
+      "ratio": 9.37,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 5.68,
+      "ratio": 6.14,
       "min": 4.5
      },
      {
@@ -1331,19 +1877,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 12.76,
+      "ratio": 13.54,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.14,
+      "ratio": 7.89,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 4.6,
+      "ratio": 5.18,
       "min": 4.5
      },
      {
@@ -1354,8 +1900,272 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of a card's face (165 sampled)",
+      "ratio": 4.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "circle glass on base",
       "ratio": 16.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "capsule glass on the pill",
+      "ratio": 11.87,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "capsule glass on the pill",
+      "ratio": 6.92,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "capsule glass on the pill",
+      "ratio": 4.54,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "mini glass on the pill",
+      "ratio": 13.61,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "mini glass on the pill",
+      "ratio": 7.93,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "sheet glass on the pill",
+      "ratio": 15.49,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "sheet glass on the pill",
+      "ratio": 9.03,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-3",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.4,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.92,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.95,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on the pill",
+      "ratio": 6.74,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on base",
+      "ratio": 14.31,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on base",
+      "ratio": 8.34,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on base",
+      "ratio": 5.47,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on base",
+      "ratio": 5.5,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on surface",
+      "ratio": 15.52,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on surface",
+      "ratio": 9.05,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on surface",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on surface",
+      "ratio": 5.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on raised",
+      "ratio": 15.52,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on raised",
+      "ratio": 9.05,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on raised",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on raised",
+      "ratio": 5.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on sheet glass",
+      "ratio": 15.45,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on sheet glass",
+      "ratio": 9.01,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on sheet glass",
+      "ratio": 5.91,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on sheet glass",
+      "ratio": 5.93,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass",
+      "ratio": 15.3,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass",
+      "ratio": 8.92,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass",
+      "ratio": 5.85,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass",
+      "ratio": 5.88,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 12.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.12,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 4.67,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 4.69,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 14.24,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 8.3,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 5.45,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 5.47,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 12.04,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.02,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 4.62,
       "min": 4.5
      },
      {
@@ -1367,7 +2177,7 @@
      {
       "fg": "on-accent",
       "bg": "accent",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -1379,7 +2189,7 @@
      {
       "fg": "accent (meter)",
       "bg": "well",
-      "ratio": 5.27,
+      "ratio": 5.59,
       "min": 3
      }
     ]
@@ -1405,7 +2215,13 @@
      "pill": "#ffffff",
      "on-pill": "#48211a"
     },
-    "lowestText": 4.6,
+    "glass": {
+     "capsule": 0.83,
+     "mini": 0.86,
+     "sheet": 0.94,
+     "circle": 0.57
+    },
+    "lowestText": 4.52,
     "lowestEdge": 3.12,
     "pairs": [
      {
@@ -1507,25 +2323,25 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.42,
+      "ratio": 15.48,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 10.95,
+      "ratio": 10.99,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.19,
+      "ratio": 7.22,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.43,
+      "ratio": 7.46,
       "min": 4.5
      },
      {
@@ -1687,7 +2503,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-1",
-      "ratio": 9.01,
+      "ratio": 11.98,
       "min": 4.5
      },
      {
@@ -1699,19 +2515,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 12.79,
+      "ratio": 13.24,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 9.08,
+      "ratio": 9.4,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.16,
+      "ratio": 6.38,
       "min": 4.5
      },
      {
@@ -1729,7 +2545,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-2",
-      "ratio": 8.7,
+      "ratio": 11.46,
       "min": 4.5
      },
      {
@@ -1741,19 +2557,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 12.76,
+      "ratio": 13.22,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.06,
+      "ratio": 9.38,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.15,
+      "ratio": 6.37,
       "min": 4.5
      },
      {
@@ -1771,7 +2587,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-3",
-      "ratio": 9.21,
+      "ratio": 12.3,
       "min": 4.5
      },
      {
@@ -1783,19 +2599,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.05,
+      "ratio": 13.48,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.26,
+      "ratio": 9.57,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.29,
+      "ratio": 6.5,
       "min": 4.5
      },
      {
@@ -1806,8 +2622,272 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of a card's face (165 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "circle glass on base",
-      "ratio": 16.37,
+      "ratio": 17.33,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 9.39,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 6.67,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 4.52,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "mini glass on a code's white field",
+      "ratio": 6.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "mini glass on a code's white field",
+      "ratio": 4.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 9.93,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 7.05,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-3",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.63,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.78,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.78,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on a code's white field",
+      "ratio": 4.55,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on base",
+      "ratio": 15.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on base",
+      "ratio": 11.03,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on base",
+      "ratio": 7.48,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on base",
+      "ratio": 7.48,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on surface",
+      "ratio": 13.87,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on surface",
+      "ratio": 9.85,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on surface",
+      "ratio": 6.68,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on surface",
+      "ratio": 6.68,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on raised",
+      "ratio": 12.17,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on raised",
+      "ratio": 8.64,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on raised",
+      "ratio": 5.86,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on raised",
+      "ratio": 5.86,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on sheet glass",
+      "ratio": 13.97,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on sheet glass",
+      "ratio": 9.92,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on sheet glass",
+      "ratio": 6.73,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on sheet glass",
+      "ratio": 6.72,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass",
+      "ratio": 16.72,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass",
+      "ratio": 11.87,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass",
+      "ratio": 8.05,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass",
+      "ratio": 8.05,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 15.1,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 10.72,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.27,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.27,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 15,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 10.64,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.22,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.22,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 15.32,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 10.88,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.38,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.38,
       "min": 4.5
      },
      {
@@ -1858,16 +2938,22 @@
      "mesh-2": "#f590b6",
      "mesh-3": "#a650ff",
      "ink": "#190733",
-     "ink-2": "#4a4c5f",
+     "ink-2": "#404354",
      "ink-3": "#5f6275",
      "line-field": "#7c7f92",
-     "accent": "#005ebb",
+     "accent": "#005ab5",
      "on-accent": "#ffffff",
-     "pos": "#006f25",
-     "neg": "#c20009",
-     "warn": "#805800",
+     "pos": "#006b24",
+     "neg": "#bb0008",
+     "warn": "#7b5400",
      "pill": "#190733",
      "on-pill": "#ffffff"
+    },
+    "glass": {
+     "capsule": 0.83,
+     "mini": 0.88,
+     "sheet": 0.94,
+     "circle": 0.6
     },
     "lowestText": 4.56,
     "lowestEdge": 3.3,
@@ -1881,7 +2967,7 @@
      {
       "fg": "ink-2",
       "bg": "base",
-      "ratio": 7.75,
+      "ratio": 8.98,
       "min": 4.5
      },
      {
@@ -1893,7 +2979,7 @@
      {
       "fg": "accent",
       "bg": "base",
-      "ratio": 5.82,
+      "ratio": 6.17,
       "min": 4.5
      },
      {
@@ -1905,7 +2991,7 @@
      {
       "fg": "ink-2",
       "bg": "surface",
-      "ratio": 8.43,
+      "ratio": 9.77,
       "min": 4.5
      },
      {
@@ -1917,7 +3003,7 @@
      {
       "fg": "accent",
       "bg": "surface",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -1929,7 +3015,7 @@
      {
       "fg": "ink-2",
       "bg": "raised",
-      "ratio": 8.43,
+      "ratio": 9.77,
       "min": 4.5
      },
      {
@@ -1941,7 +3027,7 @@
      {
       "fg": "accent",
       "bg": "raised",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -1953,7 +3039,7 @@
      {
       "fg": "ink-2",
       "bg": "well",
-      "ratio": 7.04,
+      "ratio": 8.16,
       "min": 4.5
      },
      {
@@ -1965,31 +3051,31 @@
      {
       "fg": "accent",
       "bg": "well",
-      "ratio": 5.28,
+      "ratio": 5.6,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 18.41,
+      "ratio": 18.49,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 8.28,
+      "ratio": 9.63,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 5.9,
+      "ratio": 5.93,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 6.21,
+      "ratio": 6.61,
       "min": 4.5
      },
      {
@@ -2001,7 +3087,7 @@
      {
       "fg": "ink-2",
       "bg": "mini glass on base",
-      "ratio": 8.34,
+      "ratio": 9.67,
       "min": 4.5
      },
      {
@@ -2013,7 +3099,7 @@
      {
       "fg": "accent",
       "bg": "mini glass on base",
-      "ratio": 6.26,
+      "ratio": 6.64,
       "min": 4.5
      },
      {
@@ -2025,7 +3111,7 @@
      {
       "fg": "ink-2",
       "bg": "sheet glass on base",
-      "ratio": 8.39,
+      "ratio": 9.72,
       "min": 4.5
      },
      {
@@ -2037,25 +3123,25 @@
      {
       "fg": "accent",
       "bg": "sheet glass on base",
-      "ratio": 6.29,
+      "ratio": 6.67,
       "min": 4.5
      },
      {
       "fg": "pos",
       "bg": "base",
-      "ratio": 5.85,
+      "ratio": 6.17,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "base",
-      "ratio": 5.85,
+      "ratio": 6.19,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "base",
-      "ratio": 5.82,
+      "ratio": 6.21,
       "min": 4.5
      },
      {
@@ -2067,19 +3153,19 @@
      {
       "fg": "pos",
       "bg": "surface",
-      "ratio": 6.36,
+      "ratio": 6.71,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "surface",
-      "ratio": 6.36,
+      "ratio": 6.73,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "surface",
-      "ratio": 6.33,
+      "ratio": 6.75,
       "min": 4.5
      },
      {
@@ -2091,19 +3177,19 @@
      {
       "fg": "pos",
       "bg": "raised",
-      "ratio": 6.36,
+      "ratio": 6.71,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "raised",
-      "ratio": 6.36,
+      "ratio": 6.73,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "raised",
-      "ratio": 6.33,
+      "ratio": 6.75,
       "min": 4.5
      },
      {
@@ -2115,19 +3201,19 @@
      {
       "fg": "pos",
       "bg": "well",
-      "ratio": 5.31,
+      "ratio": 5.61,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "well",
-      "ratio": 5.32,
+      "ratio": 5.63,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "well",
-      "ratio": 5.29,
+      "ratio": 5.64,
       "min": 4.5
      },
      {
@@ -2163,19 +3249,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 14.36,
+      "ratio": 15.29,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.45,
+      "ratio": 7.96,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 4.84,
+      "ratio": 5.47,
       "min": 4.5
      },
      {
@@ -2205,19 +3291,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 15.89,
+      "ratio": 16.51,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 7.14,
+      "ratio": 8.6,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 5.36,
+      "ratio": 5.9,
       "min": 4.5
      },
      {
@@ -2247,19 +3333,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 14.17,
+      "ratio": 15.13,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.37,
+      "ratio": 7.88,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 4.78,
+      "ratio": 5.41,
       "min": 4.5
      },
      {
@@ -2270,8 +3356,272 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of a card's face (165 sampled)",
+      "ratio": 4.56,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "circle glass on base",
       "ratio": 18.14,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "capsule glass on the pill",
+      "ratio": 12.91,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "capsule glass on the pill",
+      "ratio": 6.72,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "capsule glass on the pill",
+      "ratio": 4.61,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "mini glass on the pill",
+      "ratio": 14.49,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "mini glass on the pill",
+      "ratio": 7.54,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "sheet glass on the pill",
+      "ratio": 16.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "sheet glass on the pill",
+      "ratio": 8.61,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-3",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.3,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.91,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on the pill",
+      "ratio": 7.06,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on base",
+      "ratio": 15.3,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on base",
+      "ratio": 7.97,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on base",
+      "ratio": 5.47,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on base",
+      "ratio": 5.49,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on surface",
+      "ratio": 16.61,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on surface",
+      "ratio": 8.65,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on surface",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on surface",
+      "ratio": 5.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on raised",
+      "ratio": 16.61,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on raised",
+      "ratio": 8.65,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on raised",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on raised",
+      "ratio": 5.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on sheet glass",
+      "ratio": 16.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on sheet glass",
+      "ratio": 8.61,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on sheet glass",
+      "ratio": 5.91,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on sheet glass",
+      "ratio": 5.93,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass",
+      "ratio": 16.38,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass",
+      "ratio": 8.53,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass",
+      "ratio": 5.86,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass",
+      "ratio": 5.88,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 13.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.08,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 4.86,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 4.88,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 14.65,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.63,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 5.24,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 5.26,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 13.44,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 4.81,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 4.83,
       "min": 4.5
      },
      {
@@ -2283,7 +3633,7 @@
      {
       "fg": "on-accent",
       "bg": "accent",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -2295,7 +3645,7 @@
      {
       "fg": "accent (meter)",
       "bg": "well",
-      "ratio": 5.28,
+      "ratio": 5.6,
       "min": 3
      }
     ]
@@ -2321,7 +3671,13 @@
      "pill": "#ffffff",
      "on-pill": "#312649"
     },
-    "lowestText": 4.6,
+    "glass": {
+     "capsule": 0.84,
+     "mini": 0.86,
+     "sheet": 0.94,
+     "circle": 0.57
+    },
+    "lowestText": 4.55,
     "lowestEdge": 3.1,
     "pairs": [
      {
@@ -2423,25 +3779,25 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.35,
+      "ratio": 15.42,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 10.96,
+      "ratio": 11.01,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.22,
+      "ratio": 7.25,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.39,
+      "ratio": 7.43,
       "min": 4.5
      },
      {
@@ -2603,7 +3959,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-1",
-      "ratio": 12.68,
+      "ratio": 14.92,
       "min": 4.5
      },
      {
@@ -2615,19 +3971,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 14.45,
+      "ratio": 14.73,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 10.32,
+      "ratio": 10.52,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.96,
+      "ratio": 7.09,
       "min": 4.5
      },
      {
@@ -2645,7 +4001,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-2",
-      "ratio": 8.68,
+      "ratio": 11.44,
       "min": 4.5
      },
      {
@@ -2657,19 +4013,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 12.67,
+      "ratio": 13.27,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.05,
+      "ratio": 9.48,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.1,
+      "ratio": 6.39,
       "min": 4.5
      },
      {
@@ -2687,7 +4043,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-3",
-      "ratio": 9.71,
+      "ratio": 12.42,
       "min": 4.5
      },
      {
@@ -2699,19 +4055,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.15,
+      "ratio": 13.67,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.39,
+      "ratio": 9.76,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.33,
+      "ratio": 6.58,
       "min": 4.5
      },
      {
@@ -2722,8 +4078,272 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of a card's face (165 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "circle glass on base",
-      "ratio": 16.26,
+      "ratio": 17.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 9.48,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 6.77,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 4.56,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "mini glass on a code's white field",
+      "ratio": 6.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "mini glass on a code's white field",
+      "ratio": 4.66,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 9.78,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 6.99,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-3",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.71,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.71,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on a code's white field",
+      "ratio": 4.55,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on base",
+      "ratio": 15.49,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on base",
+      "ratio": 11.06,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on base",
+      "ratio": 7.46,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on base",
+      "ratio": 7.46,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on surface",
+      "ratio": 13.73,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on surface",
+      "ratio": 9.8,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on surface",
+      "ratio": 6.61,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on surface",
+      "ratio": 6.61,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on raised",
+      "ratio": 12.07,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on raised",
+      "ratio": 8.62,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on raised",
+      "ratio": 5.81,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on raised",
+      "ratio": 5.81,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on sheet glass",
+      "ratio": 13.83,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on sheet glass",
+      "ratio": 9.88,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on sheet glass",
+      "ratio": 6.66,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on sheet glass",
+      "ratio": 6.66,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass",
+      "ratio": 16.59,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass",
+      "ratio": 11.85,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass",
+      "ratio": 7.99,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass",
+      "ratio": 7.98,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 16.12,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 11.51,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.76,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.76,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 14.98,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 10.7,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.22,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.21,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 15.31,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 10.93,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.37,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.37,
       "min": 4.5
      },
      {
@@ -2774,18 +4394,24 @@
      "mesh-2": "#8e99ad",
      "mesh-3": "#b4bccb",
      "ink": "#292a36",
-     "ink-2": "#464d5f",
+     "ink-2": "#3e4556",
      "ink-3": "#5b6375",
      "line-field": "#788093",
-     "accent": "#005ebb",
+     "accent": "#005ab5",
      "on-accent": "#ffffff",
-     "pos": "#006f25",
-     "neg": "#c20009",
-     "warn": "#805800",
+     "pos": "#006b24",
+     "neg": "#bb0008",
+     "warn": "#7b5400",
      "pill": "#292a36",
      "on-pill": "#ffffff"
     },
-    "lowestText": 4.6,
+    "glass": {
+     "capsule": 0.8,
+     "mini": 0.88,
+     "sheet": 0.94,
+     "circle": 0.6
+    },
+    "lowestText": 4.55,
     "lowestEdge": 3.31,
     "pairs": [
      {
@@ -2797,7 +4423,7 @@
      {
       "fg": "ink-2",
       "bg": "base",
-      "ratio": 7.8,
+      "ratio": 8.85,
       "min": 4.5
      },
      {
@@ -2809,7 +4435,7 @@
      {
       "fg": "accent",
       "bg": "base",
-      "ratio": 5.84,
+      "ratio": 6.19,
       "min": 4.5
      },
      {
@@ -2821,7 +4447,7 @@
      {
       "fg": "ink-2",
       "bg": "surface",
-      "ratio": 8.44,
+      "ratio": 9.58,
       "min": 4.5
      },
      {
@@ -2833,7 +4459,7 @@
      {
       "fg": "accent",
       "bg": "surface",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -2845,7 +4471,7 @@
      {
       "fg": "ink-2",
       "bg": "raised",
-      "ratio": 8.44,
+      "ratio": 9.58,
       "min": 4.5
      },
      {
@@ -2857,7 +4483,7 @@
      {
       "fg": "accent",
       "bg": "raised",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -2869,7 +4495,7 @@
      {
       "fg": "ink-2",
       "bg": "well",
-      "ratio": 7.07,
+      "ratio": 8.03,
       "min": 4.5
      },
      {
@@ -2881,19 +4507,19 @@
      {
       "fg": "accent",
       "bg": "well",
-      "ratio": 5.3,
+      "ratio": 5.62,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 13.95,
+      "ratio": 13.98,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 8.29,
+      "ratio": 9.43,
       "min": 4.5
      },
      {
@@ -2905,7 +4531,7 @@
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 6.21,
+      "ratio": 6.6,
       "min": 4.5
      },
      {
@@ -2917,7 +4543,7 @@
      {
       "fg": "ink-2",
       "bg": "mini glass on base",
-      "ratio": 8.36,
+      "ratio": 9.49,
       "min": 4.5
      },
      {
@@ -2929,7 +4555,7 @@
      {
       "fg": "accent",
       "bg": "mini glass on base",
-      "ratio": 6.26,
+      "ratio": 6.64,
       "min": 4.5
      },
      {
@@ -2941,7 +4567,7 @@
      {
       "fg": "ink-2",
       "bg": "sheet glass on base",
-      "ratio": 8.4,
+      "ratio": 9.54,
       "min": 4.5
      },
      {
@@ -2953,25 +4579,25 @@
      {
       "fg": "accent",
       "bg": "sheet glass on base",
-      "ratio": 6.29,
+      "ratio": 6.67,
       "min": 4.5
      },
      {
       "fg": "pos",
       "bg": "base",
-      "ratio": 5.87,
+      "ratio": 6.2,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "base",
-      "ratio": 5.88,
+      "ratio": 6.22,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "base",
-      "ratio": 5.85,
+      "ratio": 6.23,
       "min": 4.5
      },
      {
@@ -2983,19 +4609,19 @@
      {
       "fg": "pos",
       "bg": "surface",
-      "ratio": 6.36,
+      "ratio": 6.71,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "surface",
-      "ratio": 6.36,
+      "ratio": 6.73,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "surface",
-      "ratio": 6.33,
+      "ratio": 6.75,
       "min": 4.5
      },
      {
@@ -3007,19 +4633,19 @@
      {
       "fg": "pos",
       "bg": "raised",
-      "ratio": 6.36,
+      "ratio": 6.71,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "raised",
-      "ratio": 6.36,
+      "ratio": 6.73,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "raised",
-      "ratio": 6.33,
+      "ratio": 6.75,
       "min": 4.5
      },
      {
@@ -3031,19 +4657,19 @@
      {
       "fg": "pos",
       "bg": "well",
-      "ratio": 5.33,
+      "ratio": 5.62,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "well",
-      "ratio": 5.33,
+      "ratio": 5.64,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "well",
-      "ratio": 5.31,
+      "ratio": 5.65,
       "min": 4.5
      },
      {
@@ -3079,19 +4705,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 11.49,
+      "ratio": 11.72,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.83,
+      "ratio": 7.91,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 5.12,
+      "ratio": 5.54,
       "min": 4.5
      },
      {
@@ -3121,19 +4747,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 11.62,
+      "ratio": 11.85,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.91,
+      "ratio": 8,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 5.18,
+      "ratio": 5.59,
       "min": 4.5
      },
      {
@@ -3163,19 +4789,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 12.47,
+      "ratio": 12.62,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 7.41,
+      "ratio": 8.52,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 5.55,
+      "ratio": 5.96,
       "min": 4.5
      },
      {
@@ -3186,8 +4812,272 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of a card's face (165 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "circle glass on base",
       "ratio": 13.76,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "capsule glass on the pill",
+      "ratio": 9.63,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "capsule glass on the pill",
+      "ratio": 6.5,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "capsule glass on the pill",
+      "ratio": 4.55,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "mini glass on the pill",
+      "ratio": 11.32,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "mini glass on the pill",
+      "ratio": 7.64,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "sheet glass on the pill",
+      "ratio": 12.71,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "sheet glass on the pill",
+      "ratio": 8.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-3",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.39,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "sheet glass on the pill",
+      "ratio": 6,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "sheet glass on the pill",
+      "ratio": 6.03,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on the pill",
+      "ratio": 6.11,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on base",
+      "ratio": 11.63,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on base",
+      "ratio": 7.85,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on base",
+      "ratio": 5.49,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on base",
+      "ratio": 5.52,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on surface",
+      "ratio": 12.57,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on surface",
+      "ratio": 8.49,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on surface",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on surface",
+      "ratio": 5.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on raised",
+      "ratio": 12.57,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on raised",
+      "ratio": 8.49,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on raised",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on raised",
+      "ratio": 5.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on sheet glass",
+      "ratio": 12.51,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on sheet glass",
+      "ratio": 8.45,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on sheet glass",
+      "ratio": 5.91,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on sheet glass",
+      "ratio": 5.94,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass",
+      "ratio": 12.38,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass",
+      "ratio": 8.36,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass",
+      "ratio": 5.85,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass",
+      "ratio": 5.87,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 10.41,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.03,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 4.92,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 4.94,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 10.52,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.1,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 4.97,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 4.99,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 11.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.56,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 5.29,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 5.31,
       "min": 4.5
      },
      {
@@ -3199,7 +5089,7 @@
      {
       "fg": "on-accent",
       "bg": "accent",
-      "ratio": 6.32,
+      "ratio": 6.7,
       "min": 4.5
      },
      {
@@ -3211,7 +5101,7 @@
      {
       "fg": "accent (meter)",
       "bg": "well",
-      "ratio": 5.3,
+      "ratio": 5.62,
       "min": 3
      }
     ]
@@ -3237,7 +5127,13 @@
      "pill": "#ffffff",
      "on-pill": "#2c2d39"
     },
-    "lowestText": 4.61,
+    "glass": {
+     "capsule": 0.85,
+     "mini": 0.86,
+     "sheet": 0.94,
+     "circle": 0.57
+    },
+    "lowestText": 4.55,
     "lowestEdge": 3.11,
     "pairs": [
      {
@@ -3339,25 +5235,25 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.17,
+      "ratio": 15.27,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 11.11,
+      "ratio": 11.18,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.27,
+      "ratio": 7.32,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.31,
+      "ratio": 7.35,
       "min": 4.5
      },
      {
@@ -3519,7 +5415,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-1",
-      "ratio": 10.1,
+      "ratio": 12.6,
       "min": 4.5
      },
      {
@@ -3531,19 +5427,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 13.08,
+      "ratio": 13.69,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 9.58,
+      "ratio": 10.03,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.3,
+      "ratio": 6.59,
       "min": 4.5
      },
      {
@@ -3561,7 +5457,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-2",
-      "ratio": 8.62,
+      "ratio": 11.3,
       "min": 4.5
      },
      {
@@ -3573,19 +5469,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 12.45,
+      "ratio": 13.21,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.12,
+      "ratio": 9.68,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6,
+      "ratio": 6.36,
       "min": 4.5
      },
      {
@@ -3603,7 +5499,7 @@
      {
       "fg": "ink",
       "bg": "circle glass on mesh-3",
-      "ratio": 8.61,
+      "ratio": 11.3,
       "min": 4.5
      },
      {
@@ -3615,19 +5511,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 12.45,
+      "ratio": 13.21,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.12,
+      "ratio": 9.67,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6,
+      "ratio": 6.36,
       "min": 4.5
      },
      {
@@ -3638,8 +5534,272 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of a card's face (165 sampled)",
+      "ratio": 4.63,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "circle glass on base",
-      "ratio": 16.05,
+      "ratio": 17.05,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 9.64,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 7.06,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "capsule glass on a code's white field",
+      "ratio": 4.64,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "mini glass on a code's white field",
+      "ratio": 6.39,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "mini glass on a code's white field",
+      "ratio": 4.68,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 9.63,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 7.05,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-3",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.61,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.64,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.63,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on a code's white field",
+      "ratio": 4.55,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on base",
+      "ratio": 15.22,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on base",
+      "ratio": 11.15,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on base",
+      "ratio": 7.33,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on base",
+      "ratio": 7.33,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on surface",
+      "ratio": 13.59,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on surface",
+      "ratio": 9.95,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on surface",
+      "ratio": 6.55,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on surface",
+      "ratio": 6.54,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on raised",
+      "ratio": 11.89,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on raised",
+      "ratio": 8.71,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on raised",
+      "ratio": 5.73,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on raised",
+      "ratio": 5.72,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on sheet glass",
+      "ratio": 13.68,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on sheet glass",
+      "ratio": 10.02,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on sheet glass",
+      "ratio": 6.59,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on sheet glass",
+      "ratio": 6.59,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass",
+      "ratio": 16.46,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass",
+      "ratio": 12.06,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass",
+      "ratio": 7.93,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass",
+      "ratio": 7.92,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 15.28,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 11.19,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.36,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 7.35,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 10.92,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.18,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-2",
+      "ratio": 7.17,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 10.92,
+      "min": 4.5
+     },
+     {
+      "fg": "accent",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.18,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-3",
+      "ratio": 7.17,
       "min": 4.5
      },
      {

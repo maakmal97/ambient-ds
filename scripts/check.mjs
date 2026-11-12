@@ -53,8 +53,13 @@ ok("tokens.css sets both durations to nothing under reduced motion",
   /@media \(prefers-reduced-motion: reduce\) \{\s*:root \{ --amb-dur: 0ms; --amb-dur-fast: 0ms; \}/.test(tokens));
 ok("tokens.css names no other origin and ships no font", !/https?:|@import|@font-face|url\(/.test(tokens));
 ok("the tap, the thumb and the field floor are the settled numbers", /--amb-tap: 44px;/.test(tokens) && /--amb-thumb: 56px;/.test(tokens) && /--amb-text-field: max\(1rem, 16px\);/.test(tokens));
-ok("dark is a twilight, never black: every dark ground is lighter than #1c1c1c", [...tokens.matchAll(/--amb-(?:base|surface|raised|well): #([0-9a-f]{6})/g)]
-  .every((m) => [0, 2, 4].reduce((s, i) => s + parseInt(m[1].slice(i, i + 2), 16), 0) > 84));
+const darkGrounds = [...tokens.matchAll(/--amb-d-(?:base|surface|raised|well): #([0-9a-f]{6})/g)];
+ok("dark is a twilight, never black: all 16 dark grounds are lighter than #1c1c1c", darkGrounds.length === 16
+  && darkGrounds.every((m) => [0, 2, 4].reduce((s, i) => s + parseInt(m[1].slice(i, i + 2), 16), 0) > 84));
+ok("a mode is two inherited switches, so the nearest data-theme wins however they nest",
+  tokens.includes(':root, [data-theme="light"] { --amb-on-light: initial; --amb-on-dark: ; }') && tokens.includes('[data-theme="dark"] { --amb-on-light: ; --amb-on-dark: initial; }')
+  && tokens.includes(":root,\n[data-theme],\n[data-mood] {\n  --amb-base: var(--amb-on-light, var(--amb-l-base)) var(--amb-on-dark, var(--amb-d-base));")
+  && !tokens.includes('] [data-mood'));
 
 /* ---- 2. the page: nothing the policy would refuse ---- */
 const html = read("specimen", "index.html");

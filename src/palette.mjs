@@ -61,3 +61,16 @@ export const TARGET = { text: 4.6, strong: 7, edge: 3.1, floorText: 4.5, floorEd
 /* The dark ground is a twilight, never black: OKLCH lightness 0.30, with panes above it. */
 export const DARK = { base: 0.3, surface: 0.345, raised: 0.39, well: 0.262, chroma: 0.062 };
 export const LIGHT = { base: 0.972, well: 0.94, chroma: 0.014 };
+
+/* What a pointer's hover lays under a tab or an action: a shade in both modes. On a dark page a
+   shade deepens the ground under light text, so it costs the accent nothing; a tint of white
+   there would have paled every accent to hold its ratio. The build measures the text through it. */
+export const HOVER = { light: [18, 22, 38, 0.06], dark: [10, 11, 18, 0.24] };
+
+/* How clear each glass starts out. The build makes one more solid, a hundredth at a time, until
+   its text holds over the furthest thing that can pass under it: the pill on a light page, the
+   white field of a payment code on a dark one. */
+export const GLASS = {
+  light: { capsule: 0.78, mini: 0.88, sheet: 0.94, circle: 0.6 },
+  dark: { capsule: 0.8, mini: 0.86, sheet: 0.94, circle: 0.4 },
+};

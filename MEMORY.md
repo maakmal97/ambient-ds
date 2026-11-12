@@ -28,11 +28,15 @@ Correct in place. History is the git log.
 - Tap to pay and NFC (items 53 and half of 34): only the issuing bank can do it.
 - A scanner and its mask (72, 73), a drawn keypad (27), a slider (29), split bill (67), a
   loyalty barcode (49), the EMV chip (44), the mesh allocation ribbons (85), simulation and
-  FX-cycle controls (88, 89), the offline cache as a part (98), the Dynamic Island pill (99).
+  FX-cycle controls (88, 89), top-up and rebalance (47, 48: they move money), the sheet's
+  grabber (92), the offline cache as a part (98), the Dynamic Island pill (99).
 - Charts beyond a sparkline and a meter. Stage 8 will need bars or a line with axes.
 - A date picker, a select and a multi-line field. The native ones are used unstyled.
-- A drag-to-reorder behaviour: `.amb-handle` is drawn, the dragging is the app's.
-- An icon beyond the 29 in `src/icons.svg`.
+- A drag-to-reorder behaviour: `.amb-handle` is drawn and fires `amb:move` on the arrow keys; the
+  dragging and the moving are the app's.
+- A swipe to close a sheet (so there is no grabber), and tab labels that survive 200% text: five
+  tabs cut their labels there and keep their glyphs.
+- An icon beyond the 27 in `src/icons.svg`.
 
 ## Moving Salt QR at Stage 4
 
@@ -48,4 +52,12 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   behind another; `AmbientAudit()` through its `javascript_tool` is reliable at any width.
 - The specimen's frames are 358px wide at a 390px viewport, close to a 360px Android phone.
 - `scripts/propagate.mjs` refuses unless this checkout is clean and level with `origin/main`
-  (`--preview` lifts that, never to ship).
+  (`--preview` lifts that, never to ship). A consumer's `--pull` refuses the same way and writes
+  `tools/ambient.lock.json`; its `--check` reads the lock, so it runs where no design system is.
+- `npm run shoot` uses Edge when the PC has it: Playwright's own headless shell draws no blur
+  behind glass. Salt QR's policy has `img-src 'self'` with no `data:`, so an icon is a file.
+- How the colours resolve: each mood declares `--amb-l-*` and `--amb-d-*`; two inherited switches
+  (`--amb-on-light`, `--amb-on-dark`) pick between them on every element that sets a mood or a
+  mode. `shoot` proves 14 nestings against `docs/contrast.json`.
+- For the vault's lock screen (Stage 5): Chrome asks that a passphrase form carry a username
+  field, hidden if need be, so a password manager can file it.

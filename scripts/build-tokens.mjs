@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT } from "../src/palette.mjs";
+import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS } from "../src/palette.mjs";
 import { parse, hex, rgba, ratio, over, oklch, srgb, atL, solveL } from "./colour.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -19,6 +19,7 @@ const VERSION = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).
 const WHITE = [255, 255, 255];
 const MODES = ["light", "dark"];
 const KEYS = Object.keys(MOODS);
+const STOPS = ["mesh-1", "mesh-2", "mesh-3"];
 
 /* A neutral of the mood's own hue, to start a solve from. */
 const tint = (seed, l, c) => srgb({ l, c, h: oklch(seed).h });
@@ -36,8 +37,8 @@ function blends(colours) {
   return out;
 }
 
-/* ---- one mood in one mode: its grounds, glass, inks and mesh ---- */
-function ground(key, mode) {
+/* ---- one mood in one mode: its grounds, glass, inks and mesh. A is how solid each glass is. ---- */
+function ground(key, mode, A) {
   const s = Object.fromEntries(Object.entries(MOODS[key].seeds).map(([k, v]) => [k, parse(v)]));
   const dark = mode === "dark";
   const g = dark
@@ -45,9 +46,10 @@ function ground(key, mode) {
         raised: atL(s.deep, DARK.raised, DARK.chroma), well: atL(s.deep, DARK.well, DARK.chroma) }
     : { base: tint(s.mid, LIGHT.base, LIGHT.chroma), surface: WHITE, raised: WHITE, well: tint(s.mid, LIGHT.well, LIGHT.chroma) };
   const glass = dark
-    ? { capsule: [...g.well, 0.8], mini: [...g.raised, 0.86], sheet: [...g.surface, 0.94] }
-    : { capsule: [...WHITE, 0.78], mini: [...WHITE, 0.88], sheet: [...WHITE, 0.94] };
+    ? { capsule: [...g.well, A.capsule], mini: [...g.raised, A.mini], sheet: [...g.surface, A.sheet] }
+    : { capsule: [...WHITE, A.capsule], mini: [...WHITE, A.mini], sheet: [...WHITE, A.sheet] };
   const ink = dark ? WHITE : atL(s.deep, Math.min(oklch(s.deep).l, 0.3));
+  const pill = dark ? WHITE : ink;
 
   /* The mesh: each seed keeps its hue and chroma and moves in lightness only as far as the ink
      needs. The target climbs until every blend of the stops holds the floor too. */
@@ -60,20 +62,24 @@ function ground(key, mode) {
   const solid = { capsule: over(glass.capsule, g.base), mini: over(glass.mini, g.base), sheet: over(glass.sheet, g.base) };
   /* where text sits: the four grounds, and each glass over the base */
   const text = [g.base, g.surface, g.raised, g.well, solid.capsule, solid.mini, solid.sheet];
-  const ink2 = solveL(tint(s.mid, 0.5, 0.03), (c) => worst(c, text) >= TARGET.strong, dark ? 1 : -1);
+  /* where a pointer's hover fill goes under text: an action on a ground or in a sheet, a tab on the capsule */
+  const hovered = [["base", g.base], ["surface", g.surface], ["raised", g.raised], ["sheet glass", solid.sheet], ["capsule glass", solid.capsule],
+    ...stops.map((st, i) => ["capsule glass on " + STOPS[i], over(glass.capsule, st)])].map(([n, c]) => ["hover on " + n, over(HOVER[mode], c)]);
+  const ink2 = solveL(tint(s.mid, 0.5, 0.03), (c) => worst(c, [...text, ...hovered.map((h) => h[1])]) >= TARGET.strong, dark ? 1 : -1);
   const ink3 = solveL(tint(s.mid, 0.5, 0.03), (c) => worst(c, text) >= TARGET.text, dark ? 1 : -1);
   const edge = solveL(tint(s.mid, 0.6, 0.03), (c) => worst(c, [g.base, g.surface, g.raised, g.well]) >= TARGET.edge, dark ? 1 : -1);
-  return { key, mode, dark, s, g, glass, solid, ink, ink2, ink3, edge, stops, text,
-    pill: dark ? WHITE : ink, onPill: dark ? g.base : WHITE };
+  /* the furthest thing from a glass that can pass under it */
+  const under = dark ? ["a code's white field", WHITE] : ["the pill", pill];
+  return { key, mode, dark, s, g, glass, solid, ink, ink2, ink3, edge, stops, text, hovered, under, pill, onPill: dark ? g.base : WHITE };
 }
 
 /* ---- one mode: what every mood in it shares ---- */
-function shared(mode, moods) {
+function shared(mode, moods, circleA) {
   const dark = mode === "dark";
-  const circle = dark ? [12, 14, 24, 0.4] : [...WHITE, 0.6];
-  /* the accent and the status colours are text on any ground of any mood, and the accent is also
-     the active tab on the rail, which can sit over the mesh */
-  const text = moods.flatMap((m) => [...m.text, ...m.stops.map((st) => over(m.glass.capsule, st))]);
+  const circle = dark ? [12, 14, 24, circleA] : [...WHITE, circleA];
+  /* the accent and the status colours are text on any ground of any mood; the accent is also the
+     current tab, on capsule glass over the mesh; and each can sit over a hover fill */
+  const text = moods.flatMap((m) => [...m.text, ...m.stops.map((st) => over(m.glass.capsule, st)), ...m.hovered.map((h) => h[1])]);
   const solve = (seed) => solveL(parse(seed), (c) => worst(c, text) >= TARGET.text, dark ? 1 : -1);
   const accent = solve(ACCENT);
   const dusk = [11, 16, 32];
@@ -87,6 +93,27 @@ function shared(mode, moods) {
           card: "0 1px 2px rgba(18, 22, 38, 0.05), 0 8px 22px -12px rgba(18, 22, 38, 0.18)" } };
 }
 
+/* What is written on each glass, and so must hold over whatever passes under it. */
+const written = (m, sh) => ({ capsule: [["ink", m.ink], ["ink-2", m.ink2], ["accent", sh.accent]], mini: [["ink", m.ink], ["ink-2", m.ink2]],
+  sheet: [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["neg", sh.neg]] });
+
+/* ---- one mode, settled: each glass made more solid until its text holds over what can pass under ---- */
+function settle(mode) {
+  const A = Object.fromEntries(KEYS.map((k) => [k, { ...GLASS[mode] }]));
+  let circleA = GLASS[mode].circle;
+  const need = TARGET.floorText + 0.02, step = (a) => Math.min(1, Math.round((a + 0.01) * 100) / 100);
+  for (let pass = 0; pass < 60; pass++) {
+    const moods = KEYS.map((k) => ground(k, mode, A[k])), sh = shared(mode, moods, circleA);
+    let moved = false;
+    for (const m of moods) for (const [name, inks] of Object.entries(written(m, sh))) {
+      if (A[m.key][name] < 1 && worst(over(m.glass[name], m.under[1]), inks.map((i) => i[1])) < need) { A[m.key][name] = step(A[m.key][name]); moved = true; }
+    }
+    if (circleA < 1 && moods.some((m) => ratio(m.ink, over(sh.circle, m.under[1])) < need)) { circleA = step(circleA); moved = true; }
+    if (!moved) return { moods, sh };
+  }
+  throw new Error(mode + ": the glass did not settle");
+}
+
 /* ---- measure every pair a component puts together ---- */
 function measure(m, sh) {
   const pairs = [];
@@ -94,23 +121,29 @@ function measure(m, sh) {
   const T = TARGET.floorText, E = TARGET.floorEdge;
   const named = [["base", m.g.base], ["surface", m.g.surface], ["raised", m.g.raised], ["well", m.g.well],
     ["capsule glass on base", m.solid.capsule], ["mini glass on base", m.solid.mini], ["sheet glass on base", m.solid.sheet]];
-  const stopNames = ["mesh-1", "mesh-2", "mesh-3"];
   for (const [n, c] of named) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("ink-3", m.ink3, n, c, T); add("accent", sh.accent, n, c, T); }
   for (const [n, c] of named.slice(0, 4)) {
     add("pos", sh.pos, n, c, T); add("neg", sh.neg, n, c, T); add("warn", sh.warn, n, c, T); add("line-field", m.edge, n, c, E);
   }
   m.stops.forEach((st, i) => {
-    add("ink", m.ink, stopNames[i], st, T);
-    add("pill", m.pill, stopNames[i], st, E);
-    add("ink", m.ink, "circle glass on " + stopNames[i], over(sh.circle, st), T);
-    add("ink", m.ink, "mini glass on " + stopNames[i], over(m.glass.mini, st), T);
-    add("ink", m.ink, "capsule glass on " + stopNames[i], over(m.glass.capsule, st), T);
-    add("ink-2", m.ink2, "capsule glass on " + stopNames[i], over(m.glass.capsule, st), T);
-    add("accent", sh.accent, "capsule glass on " + stopNames[i], over(m.glass.capsule, st), T);
+    add("ink", m.ink, STOPS[i], st, T);
+    add("pill", m.pill, STOPS[i], st, E);
+    add("ink", m.ink, "circle glass on " + STOPS[i], over(sh.circle, st), T);
+    add("ink", m.ink, "mini glass on " + STOPS[i], over(m.glass.mini, st), T);
+    add("ink", m.ink, "capsule glass on " + STOPS[i], over(m.glass.capsule, st), T);
+    add("ink-2", m.ink2, "capsule glass on " + STOPS[i], over(m.glass.capsule, st), T);
+    add("accent", sh.accent, "capsule glass on " + STOPS[i], over(m.glass.capsule, st), T);
   });
   const mesh = blends([m.g.base, ...m.stops]);
   pairs.push({ fg: "ink", bg: "any blend of the mesh (165 sampled)", ratio: Math.floor(worst(m.ink, mesh) * 100) / 100, min: T });
+  /* a card is the same mesh drawn over the raised ground */
+  pairs.push({ fg: "ink", bg: "any blend of a card's face (165 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.raised, ...m.stops])) * 100) / 100, min: T });
   add("ink", m.ink, "circle glass on base", over(sh.circle, m.g.base), T);
+  /* each glass over the furthest thing that can pass under it */
+  for (const [name, inks] of Object.entries(written(m, sh))) for (const [n, c] of inks) add(n, c, `${name} glass on ${m.under[0]}`, over(m.glass[name], m.under[1]), T);
+  add("ink", m.ink, "circle glass on " + m.under[0], over(sh.circle, m.under[1]), T);
+  /* a pointer's hover fill under a tab or an action */
+  for (const [n, c] of m.hovered) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("accent", sh.accent, n, c, T); add("neg", sh.neg, n, c, T); }
   add("on-pill", m.onPill, "pill", m.pill, T);
   add("on-accent", sh.onAccent, "accent", sh.accent, T);
   add("on-accent (switch knob)", sh.onAccent, "line-field (switch off)", m.edge, E);
@@ -119,8 +152,7 @@ function measure(m, sh) {
 }
 
 /* ---- write the CSS ---- */
-const decl = (o) => Object.entries(o).map(([k, v]) => `  --amb-${k}: ${v};`).join("\n");
-const moodDecl = (m) => decl({
+const moodVals = (m) => ({
   base: hex(m.g.base), surface: hex(m.g.surface), raised: hex(m.g.raised), well: hex(m.g.well),
   "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]),
   ink: hex(m.ink), "ink-2": hex(m.ink2), "ink-3": hex(m.ink3), "line-field": hex(m.edge),
@@ -130,33 +162,18 @@ const moodDecl = (m) => decl({
   "solid-capsule": hex(m.solid.capsule), "solid-mini": hex(m.solid.mini), "solid-sheet": hex(m.solid.sheet),
   "solid-circle": hex(m.dark ? m.g.well : WHITE),
 });
-const modeDecl = (sh) => decl({
+const modeVals = (sh) => ({
   accent: hex(sh.accent), "on-accent": hex(sh.onAccent), pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn),
-  line: sh.css.line, rim: sh.css.rim, sheen: sh.css.sheen, scrim: sh.css.scrim,
+  line: sh.css.line, rim: sh.css.rim, sheen: sh.css.sheen, scrim: sh.css.scrim, hover: rgba(HOVER[sh.mode], HOVER[sh.mode][3]),
   "shadow-float": sh.css.float, "shadow-card": sh.css.card, "glass-circle": rgba(sh.circle, sh.circle[3]),
-}) + `\n  color-scheme: ${sh.mode};`;
-
-/* Who a block applies to. Light is the page as drawn; dark comes from the device, or from
-   data-theme="dark" on any element; data-theme="light" holds a page or a part of one light.
-   data-mood sits on the same element as data-theme, or under it. */
-const SEL = {
-  lightMode: () => [":root", ':root [data-theme="light"]'],
-  lightMood: (k) => [...(k === KEYS[0] ? [":root", ':root [data-theme="light"]'] : []), `[data-mood="${k}"]`,
-    `:root [data-theme="light"][data-mood="${k}"]`, `:root [data-theme="light"] [data-mood="${k}"]`],
-  deviceMode: () => [':root:not([data-theme="light"])'],
-  deviceMood: (k) => [...(k === KEYS[0] ? [':root:not([data-theme="light"])'] : []),
-    `:root:not([data-theme="light"])[data-mood="${k}"]`, `:root:not([data-theme="light"]) [data-mood="${k}"]`],
-  darkMode: () => ['[data-theme="dark"]'],
-  darkMood: (k) => [...(k === KEYS[0] ? ['[data-theme="dark"]'] : []), `[data-theme="dark"][data-mood="${k}"]`, `[data-theme="dark"] [data-mood="${k}"]`],
-};
-const rule = (sels, body, pad = "") => `${pad}${sels.join(",\n" + pad)} {\n${body.split("\n").map((l) => pad + l).join("\n")}\n${pad}}`;
+});
+const rule = (sels, lines) => `${sels.join(",\n")} {\n${lines.join("\n")}\n}`;
 
 function build() {
   const out = {}, report = { version: VERSION, floors: { text: TARGET.floorText, edge: TARGET.floorEdge }, moods: {} };
   for (const mode of MODES) {
-    const moods = KEYS.map((k) => ground(k, mode));
-    const sh = shared(mode, moods);
-    out[mode] = { moods, sh };
+    out[mode] = settle(mode);
+    const { moods, sh } = out[mode];
     for (const m of moods) {
       const pairs = measure(m, sh);
       (report.moods[m.key] ||= { name: MOODS[m.key].name, was: MOODS[m.key].was, saltqr: MOODS[m.key].saltqr, vault: MOODS[m.key].vault, seeds: MOODS[m.key].seeds })[mode] = {
@@ -164,32 +181,43 @@ function build() {
           "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]), ink: hex(m.ink), "ink-2": hex(m.ink2),
           "ink-3": hex(m.ink3), "line-field": hex(m.edge), accent: hex(sh.accent), "on-accent": hex(sh.onAccent),
           pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn), pill: hex(m.pill), "on-pill": hex(m.onPill) },
+        glass: { capsule: m.glass.capsule[3], mini: m.glass.mini[3], sheet: m.glass.sheet[3], circle: sh.circle[3] },
         lowestText: Math.min(...pairs.filter((p) => p.min === TARGET.floorText).map((p) => p.ratio)),
         lowestEdge: Math.min(...pairs.filter((p) => p.min === TARGET.floorEdge).map((p) => p.ratio)),
         pairs,
       };
     }
   }
-  const head = (m) => `/* ---- ${MOODS[m.key].name}, ${m.mode}: text never under ${report.moods[m.key][m.mode].lowestText}:1 ---- */`;
+  const L = out.light, D = out.dark, lm = modeVals(L.sh), dm = modeVals(D.sh);
+  const low = (k, mode) => report.moods[k][mode].lowestText;
   const scale = readFileSync(resolve(ROOT, "src", "scale.css"), "utf8").replace(/\r\n/g, "\n").trim();
-  const L = out.light, D = out.dark;
+  const moodKeys = Object.keys(moodVals(L.moods[0]));
   const css = [
     `/* Ambient tokens ${VERSION}. GENERATED by scripts/build-tokens.mjs from src/palette.mjs and src/scale.css:\n   change those and run npm run build, never this file. A consumer carries it whole, byte for byte. */`,
     scale,
-    "/* ==== Colour: light, the page as drawn ==== */",
-    rule(SEL.lightMode(), modeDecl(L.sh)),
-    ...L.moods.flatMap((m) => [head(m), rule(SEL.lightMood(m.key), moodDecl(m))]),
-    "/* ==== Colour: dark, when the device asks for it. A twilight ground, never black. ==== */",
-    "@media (prefers-color-scheme: dark) {",
-    rule(SEL.deviceMode(), modeDecl(D.sh), "  "),
-    ...D.moods.flatMap((m) => ["  " + head(m), rule(SEL.deviceMood(m.key), moodDecl(m), "  ")]),
-    "}",
-    '/* ==== Colour: dark, where data-theme="dark" says so ==== */',
-    rule(SEL.darkMode(), modeDecl(D.sh)),
-    ...D.moods.map((m) => rule(SEL.darkMood(m.key), moodDecl(m))),
-    "/* ==== The colours a change of mood glides between (ambient.js sets the transition) ==== */",
+    `/* ==== Colour ====
+   Which mode, as two switches that inherit. The one that is on is not set, so a var() that reads
+   it takes its fallback; the one that is off is empty, so a var() that reads it comes to nothing.
+   Light is the page as drawn. Dark follows the device, and data-theme on any element holds that
+   element and everything in it to one mode: the nearest one wins, however they are nested. */`,
+    `:root, [data-theme="light"] { --amb-on-light: initial; --amb-on-dark: ; }`,
+    `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) { --amb-on-light: ; --amb-on-dark: initial; }\n}`,
+    `[data-theme="dark"] { --amb-on-light: ; --amb-on-dark: initial; }`,
+    "/* ==== A mood: its colours in light (l) and in dark (d). A twilight ground, never black.\n   A component never reads these; it reads the tokens picked from them below. ==== */",
+    ...KEYS.flatMap((k, i) => [
+      `/* ---- ${MOODS[k].name}: text never under ${low(k, "light")}:1 in light, ${low(k, "dark")}:1 in dark ---- */`,
+      rule([...(i === 0 ? [":root"] : []), `[data-mood="${k}"]`], [
+        ...Object.entries(moodVals(L.moods[i])).map(([n, v]) => `  --amb-l-${n}: ${v};`),
+        ...Object.entries(moodVals(D.moods[i])).map(([n, v]) => `  --amb-d-${n}: ${v};`)]),
+    ]),
+    "/* ==== The tokens a component reads. Worked out again on every element that sets a mood or a\n   mode, from the switches and the mood it inherits. ==== */",
+    rule([":root", "[data-theme]", "[data-mood]"], [
+      ...moodKeys.map((n) => `  --amb-${n}: var(--amb-on-light, var(--amb-l-${n})) var(--amb-on-dark, var(--amb-d-${n}));`),
+      ...Object.keys(lm).map((n) => `  --amb-${n}: var(--amb-on-light, ${lm[n]}) var(--amb-on-dark, ${dm[n]});`),
+      "  color-scheme: var(--amb-on-light, light) var(--amb-on-dark, dark);"]),
+    "/* ==== The colours a change of mood or mode glides between (ambient.js sets the transition) ==== */",
     ...["base", "surface", "raised", "well", "mesh-1", "mesh-2", "mesh-3"].map((k) =>
-      `@property --amb-${k} { syntax: "<color>"; inherits: true; initial-value: ${hex(L.moods[0].g[k] || L.moods[0].stops[+k.slice(-1) - 1])}; }`),
+      `@property --amb-${k} { syntax: "<color>"; inherits: true; initial-value: ${moodVals(L.moods[0])[k]}; }`),
   ].join("\n") + "\n";
   return { css, report };
 }
@@ -213,5 +241,7 @@ if (process.argv.includes("--check")) {
 for (const f of fails) console.log("  FAIL  " + f);
 if (fails.length) process.exit(1);
 console.log(`  ok    tokens ${VERSION}: ${KEYS.length} moods in ${MODES.length} modes, ${count} pairs measured, none under its floor`);
-for (const [k, v] of Object.entries(report.moods)) for (const mode of MODES)
-  console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} text ${String(v[mode].lowestText).padEnd(5)} edge ${v[mode].lowestEdge}`);
+for (const [k, v] of Object.entries(report.moods)) for (const mode of MODES) {
+  const g = v[mode].glass;
+  console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} text ${String(v[mode].lowestText).padEnd(5)} edge ${String(v[mode].lowestEdge).padEnd(5)} glass ${g.capsule} ${g.mini} ${g.sheet} ${g.circle}`);
+}

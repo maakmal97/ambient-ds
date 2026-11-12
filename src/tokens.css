@@ -88,350 +88,232 @@
    the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */
 * { scrollbar-width: none !important; }
 ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-/* ==== Colour: light, the page as drawn ==== */
-:root,
-:root [data-theme="light"] {
-  --amb-accent: #005ebb;
-  --amb-on-accent: #ffffff;
-  --amb-pos: #006f25;
-  --amb-neg: #c20009;
-  --amb-warn: #805800;
-  --amb-line: rgba(18, 22, 38, 0.12);
-  --amb-rim: rgba(18, 22, 38, 0.08);
-  --amb-sheen: rgba(255, 255, 255, 0.85);
-  --amb-scrim: rgba(18, 22, 38, 0.34);
-  --amb-shadow-float: 0 10px 30px -8px rgba(18, 22, 38, 0.24);
-  --amb-shadow-card: 0 1px 2px rgba(18, 22, 38, 0.05), 0 8px 22px -12px rgba(18, 22, 38, 0.18);
-  --amb-glass-circle: rgba(255, 255, 255, 0.6);
-  color-scheme: light;
-}
-/* ---- Lagoon, light: text never under 4.6:1 ---- */
-:root,
-:root [data-theme="light"],
-[data-mood="lagoon"],
-:root [data-theme="light"][data-mood="lagoon"],
-:root [data-theme="light"] [data-mood="lagoon"] {
-  --amb-base: #edf8fd;
-  --amb-surface: #ffffff;
-  --amb-raised: #ffffff;
-  --amb-well: #e2edf2;
-  --amb-mesh-1: #4199ba;
-  --amb-mesh-2: #42b849;
-  --amb-mesh-3: #6ee7b7;
-  --amb-ink: #082556;
-  --amb-ink-2: #3c515a;
-  --amb-ink-3: #516771;
-  --amb-line-field: #6e848e;
-  --amb-pill: #082556;
-  --amb-on-pill: #ffffff;
-  --amb-glass-capsule: rgba(255, 255, 255, 0.78);
-  --amb-glass-mini: rgba(255, 255, 255, 0.88);
-  --amb-glass-sheet: rgba(255, 255, 255, 0.94);
-  --amb-solid-capsule: #fbfdff;
-  --amb-solid-mini: #fdfeff;
-  --amb-solid-sheet: #feffff;
-  --amb-solid-circle: #ffffff;
-}
-/* ---- Flare, light: text never under 4.58:1 ---- */
-[data-mood="flare"],
-:root [data-theme="light"][data-mood="flare"],
-:root [data-theme="light"] [data-mood="flare"] {
-  --amb-base: #fff3f0;
-  --amb-surface: #ffffff;
-  --amb-raised: #ffffff;
-  --amb-well: #f4e8e5;
-  --amb-mesh-1: #f1411b;
-  --amb-mesh-2: #ffc709;
-  --amb-mesh-3: #fa2d48;
-  --amb-ink: #360904;
-  --amb-ink-2: #5e4844;
-  --amb-ink-3: #735d58;
-  --amb-line-field: #917a75;
-  --amb-pill: #360904;
-  --amb-on-pill: #ffffff;
-  --amb-glass-capsule: rgba(255, 255, 255, 0.78);
-  --amb-glass-mini: rgba(255, 255, 255, 0.88);
-  --amb-glass-sheet: rgba(255, 255, 255, 0.94);
-  --amb-solid-capsule: #fffcfc;
-  --amb-solid-mini: #fffefd;
-  --amb-solid-sheet: #fffefe;
-  --amb-solid-circle: #ffffff;
-}
-/* ---- Dusk, light: text never under 4.56:1 ---- */
-[data-mood="dusk"],
-:root [data-theme="light"][data-mood="dusk"],
-:root [data-theme="light"] [data-mood="dusk"] {
-  --amb-base: #f3f5ff;
-  --amb-surface: #ffffff;
-  --amb-raised: #ffffff;
-  --amb-well: #e9eaf5;
-  --amb-mesh-1: #6e6bff;
-  --amb-mesh-2: #f590b6;
-  --amb-mesh-3: #a650ff;
-  --amb-ink: #190733;
-  --amb-ink-2: #4a4c5f;
-  --amb-ink-3: #5f6275;
-  --amb-line-field: #7c7f92;
-  --amb-pill: #190733;
-  --amb-on-pill: #ffffff;
-  --amb-glass-capsule: rgba(255, 255, 255, 0.78);
-  --amb-glass-mini: rgba(255, 255, 255, 0.88);
-  --amb-glass-sheet: rgba(255, 255, 255, 0.94);
-  --amb-solid-capsule: #fcfdff;
-  --amb-solid-mini: #fefeff;
-  --amb-solid-sheet: #fefeff;
-  --amb-solid-circle: #ffffff;
-}
-/* ---- Slate, light: text never under 4.6:1 ---- */
-[data-mood="slate"],
-:root [data-theme="light"][data-mood="slate"],
-:root [data-theme="light"] [data-mood="slate"] {
-  --amb-base: #f2f6ff;
-  --amb-surface: #ffffff;
-  --amb-raised: #ffffff;
-  --amb-well: #e7ebf5;
-  --amb-mesh-1: #8993a8;
-  --amb-mesh-2: #8e99ad;
-  --amb-mesh-3: #b4bccb;
-  --amb-ink: #292a36;
-  --amb-ink-2: #464d5f;
-  --amb-ink-3: #5b6375;
-  --amb-line-field: #788093;
-  --amb-pill: #292a36;
-  --amb-on-pill: #ffffff;
-  --amb-glass-capsule: rgba(255, 255, 255, 0.78);
-  --amb-glass-mini: rgba(255, 255, 255, 0.88);
-  --amb-glass-sheet: rgba(255, 255, 255, 0.94);
-  --amb-solid-capsule: #fcfdff;
-  --amb-solid-mini: #fdfeff;
-  --amb-solid-sheet: #fefeff;
-  --amb-solid-circle: #ffffff;
-}
-/* ==== Colour: dark, when the device asks for it. A twilight ground, never black. ==== */
+/* ==== Colour ====
+   Which mode, as two switches that inherit. The one that is on is not set, so a var() that reads
+   it takes its fallback; the one that is off is empty, so a var() that reads it comes to nothing.
+   Light is the page as drawn. Dark follows the device, and data-theme on any element holds that
+   element and everything in it to one mode: the nearest one wins, however they are nested. */
+:root, [data-theme="light"] { --amb-on-light: initial; --amb-on-dark: ; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --amb-accent: #7fb7ff;
-    --amb-on-accent: #0b1020;
-    --amb-pos: #30d158;
-    --amb-neg: #ff988a;
-    --amb-warn: #ffb300;
-    --amb-line: rgba(255, 255, 255, 0.14);
-    --amb-rim: rgba(255, 255, 255, 0.14);
-    --amb-sheen: rgba(255, 255, 255, 0.08);
-    --amb-scrim: rgba(10, 11, 18, 0.55);
-    --amb-shadow-float: 0 12px 32px -6px rgba(0, 0, 0, 0.5);
-    --amb-shadow-card: 0 8px 22px -12px rgba(0, 0, 0, 0.5);
-    --amb-glass-circle: rgba(12, 14, 24, 0.4);
-    color-scheme: dark;
-  }
-  /* ---- Lagoon, dark: text never under 4.61:1 ---- */
-  :root:not([data-theme="light"]),
-  :root:not([data-theme="light"])[data-mood="lagoon"],
-  :root:not([data-theme="light"]) [data-mood="lagoon"] {
-    --amb-base: #1b2d4d;
-    --amb-surface: #263959;
-    --amb-raised: #314566;
-    --amb-well: #122442;
-    --amb-mesh-1: #1b7a9a;
-    --amb-mesh-2: #00881b;
-    --amb-mesh-3: #008560;
-    --amb-ink: #ffffff;
-    --amb-ink-2: #c7e0eb;
-    --amb-ink-3: #9fb7c2;
-    --amb-line-field: #7f96a0;
-    --amb-pill: #ffffff;
-    --amb-on-pill: #1b2d4d;
-    --amb-glass-capsule: rgba(18, 36, 66, 0.8);
-    --amb-glass-mini: rgba(49, 69, 102, 0.86);
-    --amb-glass-sheet: rgba(38, 57, 89, 0.94);
-    --amb-solid-capsule: #142644;
-    --amb-solid-mini: #2e4263;
-    --amb-solid-sheet: #253858;
-    --amb-solid-circle: #122442;
-  }
-  /* ---- Flare, dark: text never under 4.6:1 ---- */
-  :root:not([data-theme="light"])[data-mood="flare"],
-  :root:not([data-theme="light"]) [data-mood="flare"] {
-    --amb-base: #48211a;
-    --amb-surface: #552c25;
-    --amb-raised: #623830;
-    --amb-well: #3d1711;
-    --amb-mesh-1: #df3000;
-    --amb-mesh-2: #927000;
-    --amb-mesh-3: #e80c3a;
-    --amb-ink: #ffffff;
-    --amb-ink-2: #edd4ce;
-    --amb-ink-3: #c4aca6;
-    --amb-line-field: #a38c86;
-    --amb-pill: #ffffff;
-    --amb-on-pill: #48211a;
-    --amb-glass-capsule: rgba(61, 23, 17, 0.8);
-    --amb-glass-mini: rgba(98, 56, 48, 0.86);
-    --amb-glass-sheet: rgba(85, 44, 37, 0.94);
-    --amb-solid-capsule: #3f1913;
-    --amb-solid-mini: #5e352d;
-    --amb-solid-sheet: #542b24;
-    --amb-solid-circle: #3d1711;
-  }
-  /* ---- Dusk, dark: text never under 4.6:1 ---- */
-  :root:not([data-theme="light"])[data-mood="dusk"],
-  :root:not([data-theme="light"]) [data-mood="dusk"] {
-    --amb-base: #312649;
-    --amb-surface: #3d3256;
-    --amb-raised: #483e62;
-    --amb-well: #281d3f;
-    --amb-mesh-1: #4b15e8;
-    --amb-mesh-2: #b4567c;
-    --amb-mesh-3: #9333ea;
-    --amb-ink: #ffffff;
-    --amb-ink-2: #d5d9ef;
-    --amb-ink-3: #adb1c6;
-    --amb-line-field: #8d90a3;
-    --amb-pill: #ffffff;
-    --amb-on-pill: #312649;
-    --amb-glass-capsule: rgba(40, 29, 63, 0.8);
-    --amb-glass-mini: rgba(72, 62, 98, 0.86);
-    --amb-glass-sheet: rgba(61, 50, 86, 0.94);
-    --amb-solid-capsule: #2a1f41;
-    --amb-solid-mini: #453b5f;
-    --amb-solid-sheet: #3c3155;
-    --amb-solid-circle: #281d3f;
-  }
-  /* ---- Slate, dark: text never under 4.61:1 ---- */
-  :root:not([data-theme="light"])[data-mood="slate"],
-  :root:not([data-theme="light"]) [data-mood="slate"] {
-    --amb-base: #2c2d39;
-    --amb-surface: #373845;
-    --amb-raised: #434451;
-    --amb-well: #22232f;
-    --amb-mesh-1: #5b6478;
-    --amb-mesh-2: #6b7589;
-    --amb-mesh-3: #6e7583;
-    --amb-ink: #ffffff;
-    --amb-ink-2: #d3ddf1;
-    --amb-ink-3: #aab4c8;
-    --amb-line-field: #8a93a6;
-    --amb-pill: #ffffff;
-    --amb-on-pill: #2c2d39;
-    --amb-glass-capsule: rgba(34, 35, 47, 0.8);
-    --amb-glass-mini: rgba(67, 68, 81, 0.86);
-    --amb-glass-sheet: rgba(55, 56, 69, 0.94);
-    --amb-solid-capsule: #242531;
-    --amb-solid-mini: #40414e;
-    --amb-solid-sheet: #363744;
-    --amb-solid-circle: #22232f;
-  }
+  :root:not([data-theme="light"]) { --amb-on-light: ; --amb-on-dark: initial; }
 }
-/* ==== Colour: dark, where data-theme="dark" says so ==== */
-[data-theme="dark"] {
-  --amb-accent: #7fb7ff;
-  --amb-on-accent: #0b1020;
-  --amb-pos: #30d158;
-  --amb-neg: #ff988a;
-  --amb-warn: #ffb300;
-  --amb-line: rgba(255, 255, 255, 0.14);
-  --amb-rim: rgba(255, 255, 255, 0.14);
-  --amb-sheen: rgba(255, 255, 255, 0.08);
-  --amb-scrim: rgba(10, 11, 18, 0.55);
-  --amb-shadow-float: 0 12px 32px -6px rgba(0, 0, 0, 0.5);
-  --amb-shadow-card: 0 8px 22px -12px rgba(0, 0, 0, 0.5);
-  --amb-glass-circle: rgba(12, 14, 24, 0.4);
-  color-scheme: dark;
+[data-theme="dark"] { --amb-on-light: ; --amb-on-dark: initial; }
+/* ==== A mood: its colours in light (l) and in dark (d). A twilight ground, never black.
+   A component never reads these; it reads the tokens picked from them below. ==== */
+/* ---- Lagoon: text never under 4.57:1 in light, 4.55:1 in dark ---- */
+:root,
+[data-mood="lagoon"] {
+  --amb-l-base: #edf8fd;
+  --amb-l-surface: #ffffff;
+  --amb-l-raised: #ffffff;
+  --amb-l-well: #e2edf2;
+  --amb-l-mesh-1: #4199ba;
+  --amb-l-mesh-2: #42b849;
+  --amb-l-mesh-3: #6ee7b7;
+  --amb-l-ink: #082556;
+  --amb-l-ink-2: #334851;
+  --amb-l-ink-3: #516771;
+  --amb-l-line-field: #6e848e;
+  --amb-l-pill: #082556;
+  --amb-l-on-pill: #ffffff;
+  --amb-l-glass-capsule: rgba(255, 255, 255, 0.81);
+  --amb-l-glass-mini: rgba(255, 255, 255, 0.88);
+  --amb-l-glass-sheet: rgba(255, 255, 255, 0.94);
+  --amb-l-solid-capsule: #fcfeff;
+  --amb-l-solid-mini: #fdfeff;
+  --amb-l-solid-sheet: #feffff;
+  --amb-l-solid-circle: #ffffff;
+  --amb-d-base: #1b2d4d;
+  --amb-d-surface: #263959;
+  --amb-d-raised: #314566;
+  --amb-d-well: #122442;
+  --amb-d-mesh-1: #1b7a9a;
+  --amb-d-mesh-2: #00881b;
+  --amb-d-mesh-3: #008560;
+  --amb-d-ink: #ffffff;
+  --amb-d-ink-2: #c7e0eb;
+  --amb-d-ink-3: #9fb7c2;
+  --amb-d-line-field: #7f96a0;
+  --amb-d-pill: #ffffff;
+  --amb-d-on-pill: #1b2d4d;
+  --amb-d-glass-capsule: rgba(18, 36, 66, 0.85);
+  --amb-d-glass-mini: rgba(49, 69, 102, 0.86);
+  --amb-d-glass-sheet: rgba(38, 57, 89, 0.94);
+  --amb-d-solid-capsule: #132544;
+  --amb-d-solid-mini: #2e4263;
+  --amb-d-solid-sheet: #253858;
+  --amb-d-solid-circle: #122442;
 }
-[data-theme="dark"],
-[data-theme="dark"][data-mood="lagoon"],
-[data-theme="dark"] [data-mood="lagoon"] {
-  --amb-base: #1b2d4d;
-  --amb-surface: #263959;
-  --amb-raised: #314566;
-  --amb-well: #122442;
-  --amb-mesh-1: #1b7a9a;
-  --amb-mesh-2: #00881b;
-  --amb-mesh-3: #008560;
-  --amb-ink: #ffffff;
-  --amb-ink-2: #c7e0eb;
-  --amb-ink-3: #9fb7c2;
-  --amb-line-field: #7f96a0;
-  --amb-pill: #ffffff;
-  --amb-on-pill: #1b2d4d;
-  --amb-glass-capsule: rgba(18, 36, 66, 0.8);
-  --amb-glass-mini: rgba(49, 69, 102, 0.86);
-  --amb-glass-sheet: rgba(38, 57, 89, 0.94);
-  --amb-solid-capsule: #142644;
-  --amb-solid-mini: #2e4263;
-  --amb-solid-sheet: #253858;
-  --amb-solid-circle: #122442;
+/* ---- Flare: text never under 4.54:1 in light, 4.52:1 in dark ---- */
+[data-mood="flare"] {
+  --amb-l-base: #fff3f0;
+  --amb-l-surface: #ffffff;
+  --amb-l-raised: #ffffff;
+  --amb-l-well: #f4e8e5;
+  --amb-l-mesh-1: #f1411b;
+  --amb-l-mesh-2: #ffc709;
+  --amb-l-mesh-3: #fa2d48;
+  --amb-l-ink: #360904;
+  --amb-l-ink-2: #513c38;
+  --amb-l-ink-3: #735d58;
+  --amb-l-line-field: #917a75;
+  --amb-l-pill: #360904;
+  --amb-l-on-pill: #ffffff;
+  --amb-l-glass-capsule: rgba(255, 255, 255, 0.82);
+  --amb-l-glass-mini: rgba(255, 255, 255, 0.88);
+  --amb-l-glass-sheet: rgba(255, 255, 255, 0.94);
+  --amb-l-solid-capsule: #fffdfc;
+  --amb-l-solid-mini: #fffefd;
+  --amb-l-solid-sheet: #fffefe;
+  --amb-l-solid-circle: #ffffff;
+  --amb-d-base: #48211a;
+  --amb-d-surface: #552c25;
+  --amb-d-raised: #623830;
+  --amb-d-well: #3d1711;
+  --amb-d-mesh-1: #df3000;
+  --amb-d-mesh-2: #927000;
+  --amb-d-mesh-3: #e80c3a;
+  --amb-d-ink: #ffffff;
+  --amb-d-ink-2: #edd4ce;
+  --amb-d-ink-3: #c4aca6;
+  --amb-d-line-field: #a38c86;
+  --amb-d-pill: #ffffff;
+  --amb-d-on-pill: #48211a;
+  --amb-d-glass-capsule: rgba(61, 23, 17, 0.83);
+  --amb-d-glass-mini: rgba(98, 56, 48, 0.86);
+  --amb-d-glass-sheet: rgba(85, 44, 37, 0.94);
+  --amb-d-solid-capsule: #3f1913;
+  --amb-d-solid-mini: #5e352d;
+  --amb-d-solid-sheet: #542b24;
+  --amb-d-solid-circle: #3d1711;
 }
-[data-theme="dark"][data-mood="flare"],
-[data-theme="dark"] [data-mood="flare"] {
-  --amb-base: #48211a;
-  --amb-surface: #552c25;
-  --amb-raised: #623830;
-  --amb-well: #3d1711;
-  --amb-mesh-1: #df3000;
-  --amb-mesh-2: #927000;
-  --amb-mesh-3: #e80c3a;
-  --amb-ink: #ffffff;
-  --amb-ink-2: #edd4ce;
-  --amb-ink-3: #c4aca6;
-  --amb-line-field: #a38c86;
-  --amb-pill: #ffffff;
-  --amb-on-pill: #48211a;
-  --amb-glass-capsule: rgba(61, 23, 17, 0.8);
-  --amb-glass-mini: rgba(98, 56, 48, 0.86);
-  --amb-glass-sheet: rgba(85, 44, 37, 0.94);
-  --amb-solid-capsule: #3f1913;
-  --amb-solid-mini: #5e352d;
-  --amb-solid-sheet: #542b24;
-  --amb-solid-circle: #3d1711;
+/* ---- Dusk: text never under 4.56:1 in light, 4.55:1 in dark ---- */
+[data-mood="dusk"] {
+  --amb-l-base: #f3f5ff;
+  --amb-l-surface: #ffffff;
+  --amb-l-raised: #ffffff;
+  --amb-l-well: #e9eaf5;
+  --amb-l-mesh-1: #6e6bff;
+  --amb-l-mesh-2: #f590b6;
+  --amb-l-mesh-3: #a650ff;
+  --amb-l-ink: #190733;
+  --amb-l-ink-2: #404354;
+  --amb-l-ink-3: #5f6275;
+  --amb-l-line-field: #7c7f92;
+  --amb-l-pill: #190733;
+  --amb-l-on-pill: #ffffff;
+  --amb-l-glass-capsule: rgba(255, 255, 255, 0.83);
+  --amb-l-glass-mini: rgba(255, 255, 255, 0.88);
+  --amb-l-glass-sheet: rgba(255, 255, 255, 0.94);
+  --amb-l-solid-capsule: #fdfdff;
+  --amb-l-solid-mini: #fefeff;
+  --amb-l-solid-sheet: #fefeff;
+  --amb-l-solid-circle: #ffffff;
+  --amb-d-base: #312649;
+  --amb-d-surface: #3d3256;
+  --amb-d-raised: #483e62;
+  --amb-d-well: #281d3f;
+  --amb-d-mesh-1: #4b15e8;
+  --amb-d-mesh-2: #b4567c;
+  --amb-d-mesh-3: #9333ea;
+  --amb-d-ink: #ffffff;
+  --amb-d-ink-2: #d5d9ef;
+  --amb-d-ink-3: #adb1c6;
+  --amb-d-line-field: #8d90a3;
+  --amb-d-pill: #ffffff;
+  --amb-d-on-pill: #312649;
+  --amb-d-glass-capsule: rgba(40, 29, 63, 0.84);
+  --amb-d-glass-mini: rgba(72, 62, 98, 0.86);
+  --amb-d-glass-sheet: rgba(61, 50, 86, 0.94);
+  --amb-d-solid-capsule: #291e41;
+  --amb-d-solid-mini: #453b5f;
+  --amb-d-solid-sheet: #3c3155;
+  --amb-d-solid-circle: #281d3f;
 }
-[data-theme="dark"][data-mood="dusk"],
-[data-theme="dark"] [data-mood="dusk"] {
-  --amb-base: #312649;
-  --amb-surface: #3d3256;
-  --amb-raised: #483e62;
-  --amb-well: #281d3f;
-  --amb-mesh-1: #4b15e8;
-  --amb-mesh-2: #b4567c;
-  --amb-mesh-3: #9333ea;
-  --amb-ink: #ffffff;
-  --amb-ink-2: #d5d9ef;
-  --amb-ink-3: #adb1c6;
-  --amb-line-field: #8d90a3;
-  --amb-pill: #ffffff;
-  --amb-on-pill: #312649;
-  --amb-glass-capsule: rgba(40, 29, 63, 0.8);
-  --amb-glass-mini: rgba(72, 62, 98, 0.86);
-  --amb-glass-sheet: rgba(61, 50, 86, 0.94);
-  --amb-solid-capsule: #2a1f41;
-  --amb-solid-mini: #453b5f;
-  --amb-solid-sheet: #3c3155;
-  --amb-solid-circle: #281d3f;
+/* ---- Slate: text never under 4.55:1 in light, 4.55:1 in dark ---- */
+[data-mood="slate"] {
+  --amb-l-base: #f2f6ff;
+  --amb-l-surface: #ffffff;
+  --amb-l-raised: #ffffff;
+  --amb-l-well: #e7ebf5;
+  --amb-l-mesh-1: #8993a8;
+  --amb-l-mesh-2: #8e99ad;
+  --amb-l-mesh-3: #b4bccb;
+  --amb-l-ink: #292a36;
+  --amb-l-ink-2: #3e4556;
+  --amb-l-ink-3: #5b6375;
+  --amb-l-line-field: #788093;
+  --amb-l-pill: #292a36;
+  --amb-l-on-pill: #ffffff;
+  --amb-l-glass-capsule: rgba(255, 255, 255, 0.8);
+  --amb-l-glass-mini: rgba(255, 255, 255, 0.88);
+  --amb-l-glass-sheet: rgba(255, 255, 255, 0.94);
+  --amb-l-solid-capsule: #fcfdff;
+  --amb-l-solid-mini: #fdfeff;
+  --amb-l-solid-sheet: #fefeff;
+  --amb-l-solid-circle: #ffffff;
+  --amb-d-base: #2c2d39;
+  --amb-d-surface: #373845;
+  --amb-d-raised: #434451;
+  --amb-d-well: #22232f;
+  --amb-d-mesh-1: #5b6478;
+  --amb-d-mesh-2: #6b7589;
+  --amb-d-mesh-3: #6e7583;
+  --amb-d-ink: #ffffff;
+  --amb-d-ink-2: #d3ddf1;
+  --amb-d-ink-3: #aab4c8;
+  --amb-d-line-field: #8a93a6;
+  --amb-d-pill: #ffffff;
+  --amb-d-on-pill: #2c2d39;
+  --amb-d-glass-capsule: rgba(34, 35, 47, 0.85);
+  --amb-d-glass-mini: rgba(67, 68, 81, 0.86);
+  --amb-d-glass-sheet: rgba(55, 56, 69, 0.94);
+  --amb-d-solid-capsule: #242531;
+  --amb-d-solid-mini: #40414e;
+  --amb-d-solid-sheet: #363744;
+  --amb-d-solid-circle: #22232f;
 }
-[data-theme="dark"][data-mood="slate"],
-[data-theme="dark"] [data-mood="slate"] {
-  --amb-base: #2c2d39;
-  --amb-surface: #373845;
-  --amb-raised: #434451;
-  --amb-well: #22232f;
-  --amb-mesh-1: #5b6478;
-  --amb-mesh-2: #6b7589;
-  --amb-mesh-3: #6e7583;
-  --amb-ink: #ffffff;
-  --amb-ink-2: #d3ddf1;
-  --amb-ink-3: #aab4c8;
-  --amb-line-field: #8a93a6;
-  --amb-pill: #ffffff;
-  --amb-on-pill: #2c2d39;
-  --amb-glass-capsule: rgba(34, 35, 47, 0.8);
-  --amb-glass-mini: rgba(67, 68, 81, 0.86);
-  --amb-glass-sheet: rgba(55, 56, 69, 0.94);
-  --amb-solid-capsule: #242531;
-  --amb-solid-mini: #40414e;
-  --amb-solid-sheet: #363744;
-  --amb-solid-circle: #22232f;
+/* ==== The tokens a component reads. Worked out again on every element that sets a mood or a
+   mode, from the switches and the mood it inherits. ==== */
+:root,
+[data-theme],
+[data-mood] {
+  --amb-base: var(--amb-on-light, var(--amb-l-base)) var(--amb-on-dark, var(--amb-d-base));
+  --amb-surface: var(--amb-on-light, var(--amb-l-surface)) var(--amb-on-dark, var(--amb-d-surface));
+  --amb-raised: var(--amb-on-light, var(--amb-l-raised)) var(--amb-on-dark, var(--amb-d-raised));
+  --amb-well: var(--amb-on-light, var(--amb-l-well)) var(--amb-on-dark, var(--amb-d-well));
+  --amb-mesh-1: var(--amb-on-light, var(--amb-l-mesh-1)) var(--amb-on-dark, var(--amb-d-mesh-1));
+  --amb-mesh-2: var(--amb-on-light, var(--amb-l-mesh-2)) var(--amb-on-dark, var(--amb-d-mesh-2));
+  --amb-mesh-3: var(--amb-on-light, var(--amb-l-mesh-3)) var(--amb-on-dark, var(--amb-d-mesh-3));
+  --amb-ink: var(--amb-on-light, var(--amb-l-ink)) var(--amb-on-dark, var(--amb-d-ink));
+  --amb-ink-2: var(--amb-on-light, var(--amb-l-ink-2)) var(--amb-on-dark, var(--amb-d-ink-2));
+  --amb-ink-3: var(--amb-on-light, var(--amb-l-ink-3)) var(--amb-on-dark, var(--amb-d-ink-3));
+  --amb-line-field: var(--amb-on-light, var(--amb-l-line-field)) var(--amb-on-dark, var(--amb-d-line-field));
+  --amb-pill: var(--amb-on-light, var(--amb-l-pill)) var(--amb-on-dark, var(--amb-d-pill));
+  --amb-on-pill: var(--amb-on-light, var(--amb-l-on-pill)) var(--amb-on-dark, var(--amb-d-on-pill));
+  --amb-glass-capsule: var(--amb-on-light, var(--amb-l-glass-capsule)) var(--amb-on-dark, var(--amb-d-glass-capsule));
+  --amb-glass-mini: var(--amb-on-light, var(--amb-l-glass-mini)) var(--amb-on-dark, var(--amb-d-glass-mini));
+  --amb-glass-sheet: var(--amb-on-light, var(--amb-l-glass-sheet)) var(--amb-on-dark, var(--amb-d-glass-sheet));
+  --amb-solid-capsule: var(--amb-on-light, var(--amb-l-solid-capsule)) var(--amb-on-dark, var(--amb-d-solid-capsule));
+  --amb-solid-mini: var(--amb-on-light, var(--amb-l-solid-mini)) var(--amb-on-dark, var(--amb-d-solid-mini));
+  --amb-solid-sheet: var(--amb-on-light, var(--amb-l-solid-sheet)) var(--amb-on-dark, var(--amb-d-solid-sheet));
+  --amb-solid-circle: var(--amb-on-light, var(--amb-l-solid-circle)) var(--amb-on-dark, var(--amb-d-solid-circle));
+  --amb-accent: var(--amb-on-light, #005ab5) var(--amb-on-dark, #7fb7ff);
+  --amb-on-accent: var(--amb-on-light, #ffffff) var(--amb-on-dark, #0b1020);
+  --amb-pos: var(--amb-on-light, #006b24) var(--amb-on-dark, #30d158);
+  --amb-neg: var(--amb-on-light, #bb0008) var(--amb-on-dark, #ff988a);
+  --amb-warn: var(--amb-on-light, #7b5400) var(--amb-on-dark, #ffb300);
+  --amb-line: var(--amb-on-light, rgba(18, 22, 38, 0.12)) var(--amb-on-dark, rgba(255, 255, 255, 0.14));
+  --amb-rim: var(--amb-on-light, rgba(18, 22, 38, 0.08)) var(--amb-on-dark, rgba(255, 255, 255, 0.14));
+  --amb-sheen: var(--amb-on-light, rgba(255, 255, 255, 0.85)) var(--amb-on-dark, rgba(255, 255, 255, 0.08));
+  --amb-scrim: var(--amb-on-light, rgba(18, 22, 38, 0.34)) var(--amb-on-dark, rgba(10, 11, 18, 0.55));
+  --amb-hover: var(--amb-on-light, rgba(18, 22, 38, 0.06)) var(--amb-on-dark, rgba(10, 11, 18, 0.24));
+  --amb-shadow-float: var(--amb-on-light, 0 10px 30px -8px rgba(18, 22, 38, 0.24)) var(--amb-on-dark, 0 12px 32px -6px rgba(0, 0, 0, 0.5));
+  --amb-shadow-card: var(--amb-on-light, 0 1px 2px rgba(18, 22, 38, 0.05), 0 8px 22px -12px rgba(18, 22, 38, 0.18)) var(--amb-on-dark, 0 8px 22px -12px rgba(0, 0, 0, 0.5));
+  --amb-glass-circle: var(--amb-on-light, rgba(255, 255, 255, 0.6)) var(--amb-on-dark, rgba(12, 14, 24, 0.57));
+  color-scheme: var(--amb-on-light, light) var(--amb-on-dark, dark);
 }
-/* ==== The colours a change of mood glides between (ambient.js sets the transition) ==== */
+/* ==== The colours a change of mood or mode glides between (ambient.js sets the transition) ==== */
 @property --amb-base { syntax: "<color>"; inherits: true; initial-value: #edf8fd; }
 @property --amb-surface { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
 @property --amb-raised { syntax: "<color>"; inherits: true; initial-value: #ffffff; }

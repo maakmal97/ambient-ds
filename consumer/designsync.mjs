@@ -5,17 +5,23 @@
  * Nothing in the app may load off another origin, so the app carries the design system:
  *   - src/tokens.css, whole, between two markers in the app's stylesheet
  *   - any of ambient.css, ambient.js and icons.svg, as files beside it
- * The app's build imports matches() and refuses to ship while a copy differs from the system.
+ * A pull also writes tools/ambient.lock.json: the design system's commit and a hash of each
+ * thing carried. The app's build imports matches() and refuses to ship on drift.
  *
- *   node tools/designsync.mjs --pull     write the block and the files from ../ambient-ds (or $AMBIENT_DS)
- *   node tools/designsync.mjs --check    non-zero if anything carried is not the design system's
+ *   node tools/designsync.mjs --pull     write the block, the files and the lock from ../ambient-ds
+ *                                        (or $AMBIENT_DS). Refused unless that checkout is a clean main.
+ *   node tools/designsync.mjs --pull --preview   pull whatever is there, to look. A preview never passes --check.
+ *   node tools/designsync.mjs --check    non-zero if anything carried is not what the lock recorded, or if
+ *                                        a clean main beside the app has moved on since
  *
- * THE DESIGN SYSTEM IS THE SOURCE. Change it there, --pull, build. An edit inside the markers,
- * or to a carried file, is overwritten by the next --pull and fails --check until then.
- * Pull only from ambient-ds main: this reads whatever branch that checkout has out. */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+ * THE DESIGN SYSTEM IS THE SOURCE. Change it there, land it on main, --pull, build. An edit inside
+ * the markers, or to a carried file, is overwritten by the next --pull and fails --check until then.
+ * --check needs no design system on the machine (a CI runner has none): the lock is enough. */
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, realpathSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -30,6 +36,7 @@ const CARRIED = {
 };
 /* ---- end ---- */
 
+const LOCK = resolve(REPO, "tools", "ambient.lock.json");
 const DS_ROOT = resolve(process.env.AMBIENT_DS || resolve(REPO, "..", "ambient-ds"));
 const DS_SRC = resolve(DS_ROOT, "src");
 /* Ambient ships no face: the system's own font on every device. The name stays so a build that
@@ -38,17 +45,30 @@ export const FONT_FILES = [];
 export const BEGIN = "/* ==== DESIGN tokens: generated from Code/ambient-ds src/tokens.css by tools/designsync.mjs --pull. Edit the design system, --pull; never this block. ==== */";
 export const END = "/* ==== END DESIGN tokens ==== */";
 
+/* line endings are git's business, so nothing here depends on them */
 const read = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
+const sha = (s) => createHash("sha256").update(s).digest("hex");
 
 /** The design system's token file, verbatim, or null when the system is not on this machine. */
 export function tokens() {
   const f = resolve(DS_SRC, "tokens.css");
   return existsSync(f) ? read(f).trim() : null;
 }
-/** The version the design system is at, from the first line of its token file. */
+/** What the last pull recorded: { version, commit, tokens, files, preview? }, or null before the first. */
+export function lock() {
+  return existsSync(LOCK) ? JSON.parse(read(LOCK)) : null;
+}
+/** The version this app carries, as the last pull recorded it. */
 export function version() {
-  const m = /Ambient tokens (\d+\.\d+\.\d+)/.exec(tokens() || "");
-  return m ? m[1] : null;
+  const l = lock();
+  return l ? l.version : null;
+}
+/* Where the design system's checkout stands, or null when it is not on this machine. */
+function source() {
+  if (tokens() == null) return null;
+  const git = (...a) => execFileSync("git", ["-C", DS_ROOT, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try { return { commit: git("rev-parse", "HEAD"), branch: git("rev-parse", "--abbrev-ref", "HEAD"), dirty: git("status", "--porcelain") !== "" }; }
+  catch { return { commit: null, branch: null, dirty: true }; }
 }
 
 function locate(css) {
@@ -66,45 +86,71 @@ export function carried() {
   return at ? css.slice(at.i + BEGIN.length + 1, at.j - END.length - 1) : null;
 }
 
-/** What differs from the design system: an empty list when the app is level with it. */
+/** What is wrong with the copy here: an empty list when the app may ship. */
 export function drift() {
-  const want = tokens();
-  if (want == null) throw new Error("designsync: no design system at " + DS_SRC + " (set AMBIENT_DS)");
-  const out = [];
-  if (carried() !== want) out.push("the tokens in " + APP_CSS);
-  for (const [name, mine] of Object.entries(CARRIED)) {
-    if (!existsSync(mine) || read(mine) !== read(resolve(DS_SRC, name))) out.push(mine);
+  const l = lock(), out = [];
+  if (!l) return ["nothing has been pulled: there is no " + LOCK];
+  if (l.preview) out.push("the copy here is a preview, pulled from a design system that was not a clean main");
+  const mine = carried();
+  if (mine == null || sha(mine) !== l.tokens) out.push("the tokens in " + APP_CSS + " are not what was pulled");
+  for (const [name, f] of Object.entries(CARRIED)) {
+    if (!existsSync(f) || sha(read(f)) !== l.files[name]) out.push(f + " is not what was pulled");
+  }
+  /* and where a clean main of the design system is beside the app, the app must be level with it */
+  const src = source();
+  if (src && src.commit && !src.dirty && src.branch === "main" && src.commit !== l.commit) {
+    const behind = tokens() !== mine || Object.entries(CARRIED).some(([name, f]) => !existsSync(f) || read(f) !== read(resolve(DS_SRC, name)));
+    if (behind) out.push("the design system has moved on to " + src.commit.slice(0, 7) + " since the pull at " + String(l.commit).slice(0, 7));
   }
   return out;
 }
-/** True when everything carried is the design system's, byte for byte (line endings aside). */
+/** True when everything carried is what the last pull wrote, and no newer design waits on main. */
 export const matches = () => drift().length === 0;
 /** Ambient has no font files, so there is nothing to differ. */
 export const fontsMatch = () => true;
 
+function pull(preview) {
+  const want = tokens(), src = source();
+  if (want == null) return "no design system at " + DS_SRC + " (set AMBIENT_DS)";
+  if (!preview && (src.dirty || src.branch !== "main")) {
+    return "the design system at " + DS_ROOT + (src.branch !== "main" ? " is on " + (src.branch || "no branch") : " has uncommitted changes")
+      + ": pull only from a clean main, or add --preview to look (a preview never ships)";
+  }
+  const css = read(APP_CSS), at = locate(css);
+  if (!at) return APP_CSS + " carries no DESIGN tokens markers; add the BEGIN and END lines where the tokens go";
+  const files = {};
+  for (const name of Object.keys(CARRIED)) files[name] = read(resolve(DS_SRC, name));
+  writeFileSync(APP_CSS, css.slice(0, at.i) + BEGIN + "\n" + want + "\n" + END + css.slice(at.j), "utf8");
+  for (const [name, mine] of Object.entries(CARRIED)) {
+    mkdirSync(dirname(mine), { recursive: true });
+    writeFileSync(mine, files[name], "utf8");
+  }
+  const ver = (/Ambient tokens (\d+\.\d+\.\d+)/.exec(want) || [])[1] || null;
+  const record = { version: ver, commit: src.commit, ...(preview ? { preview: true } : {}), tokens: sha(want),
+    files: Object.fromEntries(Object.entries(files).map(([name, text]) => [name, sha(text)])) };
+  writeFileSync(LOCK, JSON.stringify(record, null, 2) + "\n", "utf8");
+  console.log("  ok    pulled Ambient " + ver + " at " + String(src.commit).slice(0, 7) + (preview ? " as a preview" : "") + ": "
+    + want.split("\n").length + " lines of tokens and " + Object.keys(files).join(", "));
+  return null;
+}
+
 function main() {
-  const mode = process.argv[2] || "--check";
+  const args = process.argv.slice(2), mode = args.find((a) => a === "--pull" || a === "--check") || (args.length ? "" : "--check");
   if (mode === "--pull") {
-    const want = tokens();
-    if (want == null) { console.log("  FAIL  no design system at " + DS_SRC + " (set AMBIENT_DS)"); process.exit(1); }
-    const css = read(APP_CSS), at = locate(css);
-    if (!at) { console.log("  FAIL  " + APP_CSS + " carries no DESIGN tokens markers; add the BEGIN and END lines where the tokens go"); process.exit(1); }
-    writeFileSync(APP_CSS, css.slice(0, at.i) + BEGIN + "\n" + want + "\n" + END + css.slice(at.j), "utf8");
-    console.log("  ok    pulled Ambient " + version() + ": " + want.split("\n").length + " lines of tokens into " + APP_CSS);
-    for (const [name, mine] of Object.entries(CARRIED)) {
-      mkdirSync(dirname(mine), { recursive: true });
-      writeFileSync(mine, read(resolve(DS_SRC, name)), "utf8");
-      console.log("  ok    pulled " + name);
-    }
+    const refused = pull(args.includes("--preview"));
+    if (refused) { console.log("  FAIL  " + refused); process.exit(1); }
   } else if (mode === "--check") {
     const off = drift();
-    for (const f of off) console.log("  FAIL  not the design system's: " + f);
+    for (const f of off) console.log("  FAIL  " + f);
     if (off.length) { console.log("        run: node tools/designsync.mjs --pull"); process.exit(1); }
-    console.log("  ok    level with Ambient " + version() + ": the tokens and " + Object.keys(CARRIED).length + " carried files, byte for byte");
+    const l = lock();
+    console.log("  ok    level with Ambient " + l.version + " at " + String(l.commit).slice(0, 7) + ": the tokens and " + Object.keys(CARRIED).length + " carried files, as pulled");
   } else {
-    console.log("usage: node tools/designsync.mjs [--pull|--check]");
+    console.log("usage: node tools/designsync.mjs [--pull [--preview] | --check]");
     process.exit(2);
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+/* run as a command, however the path to this file was spelt (a junction, a symlink, another case) */
+const here = fileURLToPath(import.meta.url);
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(here)) main();

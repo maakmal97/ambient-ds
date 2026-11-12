@@ -39,7 +39,7 @@
     if (!row) return;
     var full = row.getAttribute("data-state") !== "full";
     row.setAttribute("data-state", full ? "full" : "masked");
-    row.setAttribute("aria-pressed", full ? "true" : "false");
+    row.setAttribute("aria-label", full ? "Card number " + row.getAttribute("data-full") + ". Hide" : "Card number, ending 4821, hidden. Show");
     var text = row.getAttribute(full ? "data-full" : "data-masked");
     row.querySelector(".amb-plate__value").textContent = text;
     row.querySelector(".amb-plate__act").textContent = full ? "Hide" : "Show";
@@ -58,6 +58,17 @@
     e.preventDefault();
     Ambient.toast("This is a specimen: nothing was unlocked");
   });
+
+  /* ---- the admin list: a handle's arrow keys move its row, and it is said aloud ---- */
+  document.addEventListener("amb:move", function (e) {
+    var li = e.target.closest ? e.target.closest("li") : null, up = e.detail.by < 0;
+    var other = li && (up ? li.previousElementSibling : li.nextElementSibling);
+    if (!other) return;
+    li.parentNode.insertBefore(up ? li : other, up ? other : li);
+    e.target.focus();
+    Ambient.say("Moved " + (up ? "up" : "down") + ", now " + (Array.prototype.indexOf.call(li.parentNode.children, li) + 1) + " of " + li.parentNode.children.length);
+  });
+  document.addEventListener("amb:refused", function (e) { Ambient.toast(e.detail.count + " not taken: PDF or CSV only"); });
 
   /* ---- the map's filter ---- */
   var filter = document.getElementById("mapfilter");

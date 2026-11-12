@@ -12,7 +12,7 @@ each carries a copy, and each build refuses to ship while its copy differs from 
 | `src/tokens.css` | Every token: geometry, type, motion, and colour per mood and mode. Generated. | Whole, between the DESIGN markers in the app's stylesheet. Required. |
 | `src/ambient.css` | The components, as plain classes over the tokens. | As a file beside the app's stylesheet, linked after it. |
 | `src/ambient.js` | The components' behaviour. No dependency. | As a file, loaded with `<script src>`. |
-| `src/icons.svg` | 29 glyphs as one sprite. | Inlined into the page by the app's build, at the top of `<body>`. |
+| `src/icons.svg` | 27 glyphs as one sprite. | Inlined into the page by the app's build, at the top of `<body>`. |
 
 There are no font files: the type is the system's own face on each device, so `FONT_FILES` is
 empty and nothing is hashed, copied or precached for it.
@@ -26,14 +26,22 @@ Each app owns `tools/designsync.mjs`, a copy of `consumer/designsync.mjs` from t
 its two paths set (the stylesheet that holds the markers; which files it carries, and where).
 
 ```
-node tools/designsync.mjs --pull     write the block and the files from ..\ambient-ds
-node tools/designsync.mjs --check    non-zero if anything carried is not the system's
+node tools/designsync.mjs --pull             write the block, the files and the lock from ..\ambient-ds
+node tools/designsync.mjs --pull --preview   the same from a branch or an uncommitted tree, to look; never ships
+node tools/designsync.mjs --check            non-zero if anything carried is not what was pulled
 ```
 
-It reads `..\ambient-ds`, or `AMBIENT_DS` from a worktree. **Pull only from `main`**: it reads
-whatever branch that checkout has out. The app's build imports `matches()` and stops on drift;
-the tool also exports `drift()`, `tokens()`, `carried()`, `version()`, `fontsMatch()`,
-`FONT_FILES`, `BEGIN` and `END`, the names Salt QR's build already imports from its present tool.
+It reads `..\ambient-ds`, or `AMBIENT_DS` from a worktree, and **refuses to pull unless that
+checkout is a clean `main`**. A pull writes `tools/ambient.lock.json`: the version, the design
+system's commit, and a SHA-256 of the token block and of each carried file. The app commits the
+lock with the copies.
+
+`--check` compares what the app carries with the lock, so it needs no design system on the
+machine (a CI runner has none). It fails when a copy was edited by hand, when a pull was a
+preview, and when a clean `main` of the design system beside the app has since changed a file
+the app carries. The app's build imports `matches()` and stops on drift; the tool also exports
+`drift()`, `lock()`, `tokens()`, `carried()`, `version()`, `fontsMatch()`, `FONT_FILES`, `BEGIN`
+and `END`, the names Salt QR's build already imports from its present tool.
 
 The markers, on lines of their own in the stylesheet:
 
@@ -60,12 +68,30 @@ moved onto Ambient is skipped and named.
   inside it; `.amb-appbar`, `.amb-dock` and a toast float over it.
 - A mood is `data-mood="lagoon|flare|dusk|slate"` on the shell, or on any part (a thumb, a card).
   Change it with `Ambient.mood(name, element)` so the colours glide.
-- Dark follows the device. `data-theme="dark"` or `"light"` on `<html>` holds it; on a part,
-  `data-mood` goes on the same element or below it. `<meta name="color-scheme" content="light dark">`.
+- Dark follows the device. `data-theme="dark"` or `"light"` on `<html>` holds the page to one
+  mode, and on any element holds that element and what is in it. The nearest `data-theme` and
+  the nearest `data-mood` win, however they are nested (a card keeps a dark face on a light
+  page). `<meta name="color-scheme" content="light dark">`.
+- A component reads `--amb-*` only. `--amb-l-*`, `--amb-d-*`, `--amb-on-light` and `--amb-on-dark`
+  are how the tokens are worked out, and are not for an app's own CSS.
 - Only `--amb-ink` is set on a `.amb-mesh`. The second and third inks are for the ground.
 - A payment code stands in `.amb-codeframe__field`. Nothing is drawn over it, and its canvas
   takes no radius: the system frames a code and never draws, rounds or covers one.
 - A new pairing of colours is added to `measure()` in `scripts/build-tokens.mjs` before it is drawn.
+- A screen's title (`.amb-hero__title`) is a heading element, the screen's first.
+- A toast is for the eye: give it `aria-hidden="true"`. `Ambient.toast()` also speaks the same
+  words through a status region it keeps in the page, and inside a sheet while one is open.
+- A value that is copied carries what a bank's field will take in `data-amb-copy` (digits with
+  no spaces, an amount with no currency); what is shown may be spaced for reading.
+- A secret that is hidden is never read out as dots. Its button's `aria-label` says what it
+  holds ("Card number, ending 4821, hidden. Show"); a sealed value's dots are `aria-hidden`.
+- `.amb-handle` is only the grip. It fires `amb:move` (`detail.by` -1 or 1) on the up and down
+  arrow keys, as does a click on anything with `data-amb-move`; the app moves the row, and
+  offers Move up and Move down in the row's sheet for someone who cannot drag.
+- A hover fill is `--amb-hover`, the one the text is measured through. No other fill goes under
+  the accent or a status colour.
+- From 960px a shell that should use the width takes `.amb-shell--rail` and lays its screen out
+  with `.amb-split`. A plain list stops at the measure (720px) so an amount stays near its name.
 
 ## 5. Versions
 

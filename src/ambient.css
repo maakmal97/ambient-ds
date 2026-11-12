@@ -24,6 +24,10 @@
 }
 /* :where() keeps these as light as a bare element, so a part's one class always outranks them */
 :where(.amb) button, :where(.amb) input, :where(.amb) select, :where(.amb) textarea { font: inherit; color: inherit; }
+/* and each control states its own face and colour too, so an app's bare `button { ... }`, loaded
+   before this file or after it, cannot reach in and change them */
+.amb-pill, .amb-circle, .amb-chip, .amb-more, .amb-segment__opt, .amb-plate__row, .amb-input, .amb-tab, .amb-action, .amb-handle, .amb-row, .amb-row__main { font-family: inherit; }
+.amb-chip, .amb-more, .amb-plate__row, .amb-input { color: inherit; }
 .amb [hidden] { display: none !important; }
 /* a part of the page given its own mood or theme takes that mood's ink with it */
 :where(.amb) [data-mood], :where(.amb) [data-theme] { color: var(--amb-ink); }
@@ -70,6 +74,8 @@
 .amb-wrap--wide { --amb-measure: 1080px; }
 .amb-stack { display: grid; gap: var(--amb-space-4); padding-inline: var(--amb-space-4); }
 .amb-stack > * { min-width: 0; }
+/* one block after another in a screen keeps the gap a stack keeps inside itself */
+.amb-screen > :where(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split) + :where(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split) { margin-top: var(--amb-space-4); }
 
 /* ---- The mesh: a mood's three stops over its base, fading into the base at the foot ---- */
 /* Painted as gradients, never as blurred discs: a blur filter on a layer this size is drawn
@@ -197,7 +203,7 @@
 .amb-chip__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amb-pos); }
 
 /* ---- Blurb, More, the drawer it opens ---- */
-.amb-blurb { margin: 0; padding: var(--amb-space-4) var(--amb-space-4) 0; font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
+.amb-blurb { max-width: calc(65ch + 2 * var(--amb-space-4)); margin: 0; padding: var(--amb-space-4) var(--amb-space-4) 0; font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
 .amb-more {
   -webkit-appearance: none;
   appearance: none;
@@ -267,14 +273,17 @@ a.amb-row, button.amb-row, .amb-row__main {
 a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scale(.985); }
 .amb-row__text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
 .amb-row__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--amb-text-callout); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
-.amb-row__sub { overflow: hidden; font-size: var(--amb-text-footnote); line-height: 1.3; color: var(--amb-ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.amb-row__sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--amb-text-footnote); line-height: 1.3; color: var(--amb-ink-2); overflow-wrap: anywhere; }
+/* a badge at the head of the second line: the mark that a thing is on file, out of the amount's way */
+.amb-row__sub > .amb-badge { display: inline-grid; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
+.amb-row__sub > .amb-badge > .amb-icon { width: 10px; height: 10px; }
 /* a row that measures something: its meter runs under the text and what trails, beside the thumb,
    so every row's meter is the same length whatever the amount beside it */
 .amb-row--meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px var(--amb-space-3); }
 .amb-row--meter > .amb-thumb { grid-row: 1 / span 2; }
 .amb-row--meter > .amb-meter { grid-column: 2 / -1; }
 .amb-row__trail { flex: none; display: flex; align-items: center; gap: var(--amb-space-2); }
-.amb-row__amount { font-size: var(--amb-text-callout); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amb-row__amount { font-size: var(--amb-text-subhead); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* the row on screen in the pane beside the list */
 .amb-row[aria-current="true"] { width: calc(100% + 16px); margin-inline: -8px; padding-inline: 8px; border-radius: var(--amb-radius-md); background: var(--amb-well); }
 .amb-row[aria-current="true"]::after { display: none; }
@@ -308,7 +317,8 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-badge { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--amb-ink-2); color: var(--amb-base); }
 
 /* ---- Meter: a native progress element, so its length needs no style attribute ---- */
-.amb-meter { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 6px; overflow: hidden; border: 0; border-radius: var(--amb-radius-pill); background: var(--amb-well); color: var(--amb-accent); }
+/* the track carries a 3:1 edge, so the length a fill is read against can be seen */
+.amb-meter { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 8px; overflow: hidden; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-pill); background: var(--amb-well); color: var(--amb-accent); }
 .amb-meter::-webkit-progress-bar { background: var(--amb-well); }
 .amb-meter::-webkit-progress-value { border-radius: var(--amb-radius-pill); background: var(--amb-accent); }
 .amb-meter::-moz-progress-bar { border-radius: var(--amb-radius-pill); background: var(--amb-accent); }
@@ -366,6 +376,8 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
 .amb-plate__label { font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--amb-ink-2); }
 /* the value is the figure, and it wraps before it shrinks */
 .amb-plate__value { font-family: var(--amb-font-mono); font-size: var(--amb-text-body); font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* a name, not a number: the page's own face */
+.amb-plate__value--words { font-family: inherit; font-weight: 600; }
 .amb-plate__act { flex: none; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-accent); }
 .amb-plate__row.is-copied .amb-plate__value, .amb-plate__row.is-copied .amb-plate__act { color: var(--amb-pos); }
 /* a secret: masked, shown in full, or sealed where this device holds no key for it */
@@ -443,7 +455,8 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
   padding: 18px var(--amb-space-5);
   border: 1px solid var(--amb-rim);
   border-radius: 18px;
-  background-color: var(--amb-base);
+  container-type: inline-size;
+  background-color: var(--amb-raised);
   background-image:
     radial-gradient(ellipse 90% 120% at 100% 0%, var(--amb-mesh-2) 0%, transparent 72%),
     radial-gradient(ellipse 50% 60% at 62% 56%, var(--amb-mesh-3) 0%, transparent 70%),
@@ -452,7 +465,7 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
   color: var(--amb-ink);
 }
 .amb-card__issuer { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-2); font-size: var(--amb-text-subhead); font-weight: 700; }
-.amb-card__number { align-self: center; font-family: var(--amb-font-mono); font-size: 1.125rem; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amb-card__number { align-self: center; font-family: var(--amb-font-mono); font-size: min(1.125rem, 6.2cqi); font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .amb-card__meta { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--amb-space-2); font-size: var(--amb-text-caption); font-weight: 500; }
 .amb-card__meta strong { display: block; font-size: var(--amb-text-footnote); font-weight: 600; }
 .amb-card__network { font-size: var(--amb-text-callout); font-weight: 800; font-style: italic; }
@@ -463,8 +476,10 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
 .amb-tile { container-type: inline-size; display: grid; align-content: start; gap: var(--amb-space-1); min-width: 0; padding: 14px var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); }
 .amb-tile__label { font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
 .amb-tile__figure { font-size: clamp(var(--amb-text-body), 16.5cqi, var(--amb-text-title2)); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-/* the currency code leads the figure, smaller, and a space follows it: the one place a figure may wrap */
-.amb-tile__unit { font-size: var(--amb-text-footnote); font-weight: 600; letter-spacing: 0; color: var(--amb-ink-2); }
+/* a currency code before a figure: smaller and quieter than the number it leads. In a tile it
+   takes a line of its own, so every tile's figure sits at the same height. */
+.amb-unit { font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: 0; color: var(--amb-ink-2); }
+.amb-tile__figure > .amb-unit { display: block; }
 .amb-tile__delta { font-size: var(--amb-text-footnote); font-weight: 600; }
 .amb-tile__spark { display: block; width: 100%; height: 36px; margin-top: var(--amb-space-1); fill: none; stroke: var(--amb-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -490,7 +505,7 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
 .amb-drop__hint { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
 
 /* ---- Notice ---- */
-.amb-notice { display: flex; align-items: flex-start; gap: var(--amb-space-3); padding: 14px var(--amb-space-4); border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-md); background: var(--amb-well); font-size: var(--amb-text-subhead); }
+.amb-notice { display: flex; align-items: flex-start; gap: var(--amb-space-3); padding: 14px var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); font-size: var(--amb-text-subhead); }
 .amb-notice--warn { border-color: var(--amb-warn); }
 .amb-notice--warn > .amb-icon { color: var(--amb-warn); }
 .amb-notice__title { display: block; font-weight: 700; }
@@ -500,6 +515,7 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
 .amb-table th { padding: var(--amb-space-2) var(--amb-space-3) var(--amb-space-2) 0; border-bottom: 1px solid var(--amb-line-field); font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-align: left; text-transform: uppercase; color: var(--amb-ink-2); }
 .amb-table td { padding: 10px var(--amb-space-3) 10px 0; border-bottom: 1px solid var(--amb-line); vertical-align: top; }
 .amb-table .is-num { text-align: right; padding-right: 0; }
+.amb-table td > .amb-chip { justify-self: start; }
 @container amb (max-width: 719px) {
   .amb-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .amb-table--stack tr { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--amb-line); }
@@ -518,7 +534,6 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
 .amb-eq > i { width: 3px; height: 100%; border-radius: 2px; background: var(--amb-accent); transform-origin: bottom; animation: amb-eq calc(var(--amb-dur) * 2.4) var(--amb-ease) infinite alternate; }
 .amb-eq > i:nth-child(2) { animation-delay: calc(var(--amb-dur) * -0.8); }
 .amb-eq > i:nth-child(3) { animation-delay: calc(var(--amb-dur) * -1.5); }
-.amb-eq.is-paused > i { animation-play-state: paused; }
 @keyframes amb-pulse { to { opacity: .45; } }
 @keyframes amb-eq { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
 
@@ -610,7 +625,7 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
   max-width: 560px;
   max-height: calc(100dvh - var(--amb-safe-top) - var(--amb-space-6));
   margin: 0 auto;
-  padding: var(--amb-space-2) var(--amb-space-5) calc(var(--amb-space-5) + var(--amb-safe-bottom));
+  padding: var(--amb-space-5) var(--amb-space-5) calc(var(--amb-space-5) + var(--amb-safe-bottom));
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -628,7 +643,6 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
 @starting-style { .amb-sheet[open] { opacity: 0; transform: translateY(24px); } }
 .amb-sheet::backdrop { background: var(--amb-scrim); }
 .amb-sheet--full { height: calc(100dvh - var(--amb-safe-top) - var(--amb-space-6)); }
-.amb-sheet__grabber { width: 40px; height: 4px; margin: var(--amb-space-1) auto var(--amb-space-3); border-radius: var(--amb-radius-pill); background: var(--amb-line-field); }
 .amb-sheet__head { display: flex; align-items: center; gap: var(--amb-space-3); padding-bottom: var(--amb-space-3); margin-bottom: var(--amb-space-2); border-bottom: 1px solid var(--amb-line); }
 .amb-sheet__title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--amb-text-body); font-weight: 700; line-height: 1.25; }
 .amb-sheet__body { display: grid; gap: var(--amb-space-3); }
@@ -674,16 +688,20 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
 /* ---- A pointer, where there is one ---- */
 @media (hover: hover) {
   a.amb-row:hover .amb-row__title, button.amb-row:hover .amb-row__title, .amb-row__main:hover .amb-row__title, button.amb-plate__row:hover .amb-plate__value { color: var(--amb-accent); }
-  .amb-action:hover, .amb-tab:hover { background: var(--amb-line); }
-  .amb-pill:hover:not(:disabled) { opacity: .88; }
+  .amb-action:hover, .amb-tab:hover { background: var(--amb-hover); }
+  .amb-pill:hover:not(:disabled):not([aria-disabled="true"]) { opacity: .88; }
 }
 
 /* ---- Wider: from 720px a sheet is a card in the middle ---- */
 @container amb (min-width: 720px) {
   .amb-sheet { inset: 0; height: fit-content; max-width: 480px; margin: auto; padding-top: var(--amb-space-5); border: 1px solid var(--amb-rim); border-radius: var(--amb-radius-xl); transform: translateY(12px) scale(.98); }
   .amb-sheet--full { height: min(720px, calc(100dvh - 2 * var(--amb-space-8))); }
-  .amb-sheet__grabber { display: none; }
   .amb-hero__title { font-size: var(--amb-text-large); }
+  /* a part keeps its phone proportions when the screen grows: a note beside its title, a switch
+     of a few choices no wider than it needs, a row whose amount stays near its name */
+  .amb-section { justify-content: flex-start; }
+  .amb-segment { max-width: 30rem; }
+  .amb-list { max-width: var(--amb-measure); }
   .amb-drawer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .amb-tiles { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 }
@@ -693,10 +711,25 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
   .amb-shell--rail > .amb-dock { inset: calc(var(--amb-dock-inset) + var(--amb-safe-top)) auto calc(var(--amb-dock-inset) + var(--amb-safe-bottom)) calc(var(--amb-dock-inset) + var(--amb-safe-left)); justify-content: flex-start; width: var(--amb-rail-w); margin: 0; }
   .amb-shell--rail > .amb-dock > .amb-tabbar { order: -1; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; padding: var(--amb-space-3) var(--amb-space-2); border-radius: var(--amb-radius-lg); }
   .amb-shell--rail > .amb-dock > .amb-mini { margin-top: auto; border-radius: var(--amb-radius-lg); }
+  .amb-shell--rail > .amb-dock .amb-eq { display: none; }
   .amb-shell--rail > .amb-dock .amb-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--amb-space-3); padding: 0 var(--amb-space-3); font-size: var(--amb-text-subhead); }
   .amb-shell--rail > .amb-screen { --amb-inset-l: calc(var(--amb-rail-w) + 2 * var(--amb-dock-inset) + var(--amb-safe-left)); padding-bottom: calc(var(--amb-space-6) + var(--amb-safe-bottom)); scroll-padding-bottom: 0; }
   .amb-shell--rail > .amb-appbar { left: calc(var(--amb-rail-w) + 2 * var(--amb-dock-inset)); }
   .amb-split { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; gap: var(--amb-space-6); }
+}
+
+/* ---- Large text: a shell narrower than twenty of the reader's own ems (a phone from about 125%
+   text, or a 320px one) drops what trails a row under its text and lets the hero's cluster wrap ---- */
+@container amb (max-width: 20rem) {
+  .amb-row:not(.amb-row--meter) { flex-wrap: wrap; }
+  .amb-row > .amb-row__text, .amb-row > .amb-row__main { flex: 1 1 0; }
+  .amb-row:not(.amb-row--meter) > .amb-row__trail { flex: 1 1 100%; padding-left: var(--amb-hairline-inset); }
+  .amb-row--meter { grid-template-columns: auto minmax(0, 1fr); }
+  .amb-row--meter > .amb-thumb { grid-row: 1 / span 3; }
+  .amb-row--meter > .amb-row__trail, .amb-row--meter > .amb-meter { grid-column: 2; }
+  .amb-row__amount { white-space: normal; }
+  .amb-cluster { flex-wrap: wrap; gap: var(--amb-space-3); }
+  .amb-pill { min-width: 0; }
 }
 
 /* ---- Forced colours: the system's own palette, so edges carry what fills cannot ---- */
@@ -704,4 +737,14 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
   .amb-mesh, .amb-card, .amb-thumb { background-image: none; }
   .amb-pill, .amb-circle, .amb-tabbar, .amb-mini, .amb-savebar, .amb-toast, .amb-sheet, .amb-pane, .amb-plate, .amb-tile, .amb-card, .amb-input, .amb-segment, .amb-thumb { border: 1px solid CanvasText; }
   .amb-segment__opt[aria-pressed="true"], .amb-tab[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  /* a payment code keeps its own two colours, or it cannot be scanned */
+  .amb-codeframe__field { forced-color-adjust: none; }
+  .amb-switch::before { border: 1px solid CanvasText; background: Canvas; }
+  .amb-switch::after { background: CanvasText; }
+  .amb-switch:checked::before { background: Highlight; }
+  .amb-switch:checked::after { background: HighlightText; }
+  .amb-meter { border-color: CanvasText; }
+  .amb-meter::-webkit-progress-bar { background: Canvas; }
+  .amb-meter::-webkit-progress-value { background: Highlight; }
+  .amb-meter::-moz-progress-bar { background: Highlight; }
 }

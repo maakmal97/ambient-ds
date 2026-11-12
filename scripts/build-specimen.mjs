@@ -23,9 +23,12 @@ const ic = (n, c = "") => `<svg class="amb-icon${c ? " " + c : ""}" aria-hidden=
 const thumb = (t, mood, c = "") => `<span class="amb-thumb${c ? " " + c : ""}"${mood ? ` data-mood="${mood}"` : ""} aria-hidden="true">${t}</span>`;
 const text = (title, sub, extra = "") => `<span class="amb-row__text"><span class="amb-row__title">${title}</span>${sub ? `<span class="amb-row__sub">${sub}</span>` : ""}${extra}</span>`;
 const circle = (icon, label, c = "", attrs = "") => `<button type="button" class="amb-circle${c ? " " + c : ""}" aria-label="${label}"${attrs ? " " + attrs : ""}>${ic(icon)}</button>`;
-const plateRow = (label, value, copy = true) => copy
-  ? `<button type="button" class="amb-plate__row" data-amb-copy><span class="amb-plate__text"><span class="amb-plate__label">${label}</span><span class="amb-plate__value">${value}</span></span><span class="amb-plate__act">Copy</span></button>`
-  : `<div class="amb-plate__row"><span class="amb-plate__text"><span class="amb-plate__label">${label}</span><span class="amb-plate__value">${value}</span></span></div>`;
+/* a plate row: o.raw is what Copy puts on the clipboard when the value is shown spaced or with its
+   currency (a bank's field takes neither); o.words sets a name in the page's face, not the mono */
+const plateRow = (label, value, copy = true, o = {}) => {
+  const inner = `<span class="amb-plate__text"><span class="amb-plate__label">${label}</span><span class="amb-plate__value${o.words ? " amb-plate__value--words" : ""}">${value}</span></span>`;
+  return copy ? `<button type="button" class="amb-plate__row" data-amb-copy="${o.raw || ""}">${inner}<span class="amb-plate__act">Copy</span></button>` : `<div class="amb-plate__row">${inner}</div>`;
+};
 const code = (label) => `<figure class="amb-codeframe"><div class="amb-codeframe__field"><canvas class="spec-code" role="img" aria-label="A specimen pattern, not a payable code"></canvas></div><figcaption class="amb-codeframe__caption">${label}</figcaption></figure>`;
 const frame = (caption, attrs, body, c = "") => `<figure class="spec-frame${c ? " " + c : ""}"><div class="amb-shell${c ? " amb-shell--rail" : ""}" ${attrs}>${body}</div><figcaption>${caption}</figcaption></figure>`;
 const part = (title, note, stage, c = "") => `<h3 class="spec-h3">${title}</h3><p class="spec-note">${note}</p><div class="spec-stage${c ? " " + c : ""}">${stage}</div>`;
@@ -95,21 +98,22 @@ ${part("Glass", "Three materials float over the mesh and a fourth makes a sheet.
 /* ---- Parts ---- */
 const badge = `<span class="amb-badge" role="img" aria-label="Statement on file">${ic("check", "amb-icon--xs")}</span>`;
 /* a row is tappable whole and trails one thing, its amount... */
-const accountRow = (a) => `<li><button type="button" class="amb-row" data-amb-open="sheet-actions">${thumb(a.t, a.mood)}${text(a.name, a.tag)}<span class="amb-row__trail"><span class="amb-row__amount">${a.amount}</span>${a.mark ? badge : ""}</span></button></li>`;
+const money = (amount) => amount.replace(/^MYR /, '<span class="amb-unit">MYR</span> ');
+const accountRow = (a) => `<li><button type="button" class="amb-row" data-amb-open="sheet-actions">${thumb(a.t, a.mood)}${text(a.name, (a.mark ? badge : "") + a.tag)}<span class="amb-row__trail"><span class="amb-row__amount">${money(a.amount)}</span></span></button></li>`;
 /* ...or it carries controls of its own, and then the amount moves to its second line */
-const controlRow = (a) => `<li class="amb-row"><button type="button" class="amb-row__main" data-amb-open="sheet-actions">${thumb(a.t, a.mood)}${text(a.name, a.tag + ", " + a.amount)}</button><span class="amb-row__trail">${badge}${circle("more", "More for " + a.name, "amb-circle--plain", 'data-amb-open="sheet-actions"')}</span></li>`;
+const controlRow = (a) => `<li class="amb-row"><button type="button" class="amb-row__main" data-amb-open="sheet-actions">${thumb(a.t, a.mood)}${text(a.name, badge + a.tag + ", " + a.amount)}</button><span class="amb-row__trail">${circle("more", "More for " + a.name, "amb-circle--plain", 'data-amb-open="sheet-actions"')}</span></li>`;
 /* a row that measures something: the meter is the row's last child, so it runs under the text and the amount alike */
-const meterRow = (thumbHtml, name, sub, trail, max, value, label) => `<li class="amb-row amb-row--meter">${thumbHtml}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${trail}</span></span><progress class="amb-meter" max="${max}" value="${value}" aria-label="${label}"></progress></li>`;
+const meterRow = (thumbHtml, name, sub, trail, max, value, label) => `<li class="amb-row amb-row--meter">${thumbHtml}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${money(trail)}</span></span><progress class="amb-meter" max="${max}" value="${value}" aria-label="${label}"></progress></li>`;
 const loanRow = (t, name, sub, paid, of, owed) => meterRow(thumb(t, "dusk"), name, sub, owed, of, paid, `${paid} of ${of} instalments paid`);
-const figure = (amount) => `<span class="amb-tile__figure"><span class="amb-tile__unit">MYR</span> ${amount}</span>`;
+const figure = (amount) => `<span class="amb-tile__figure"><span class="amb-unit">MYR</span> ${amount}</span>`;
 const secrets = (id) => `<div class="amb-plate">
-<button type="button" class="amb-plate__row amb-secret" data-state="masked" aria-pressed="false" data-spec-reveal="${id}" data-masked="&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821" data-full="5412 7534 9821 4821"><span class="amb-plate__text"><span class="amb-plate__label">Card number</span><span class="amb-plate__value">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821</span></span><span class="amb-plate__act">Show</span></button>
+<button type="button" class="amb-plate__row amb-secret" data-state="masked" aria-label="Card number, ending 4821, hidden. Show" data-spec-reveal="${id}" data-masked="&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821" data-full="5412 7534 9821 4821"><span class="amb-plate__text"><span class="amb-plate__label">Card number</span><span class="amb-plate__value">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821</span></span><span class="amb-plate__act">Show</span></button>
 ${plateRow("Expires", "08 / 29", false)}
-<div class="amb-plate__row amb-secret" data-state="sealed"><span class="amb-plate__text"><span class="amb-plate__label">CVV</span><span class="amb-plate__value">&bull;&bull;&bull;</span></span><span class="amb-seal">${ic("laptop", "amb-icon--sm")}Opens on the laptop</span></div>
-<div class="amb-plate__row amb-secret" data-state="sealed"><span class="amb-plate__text"><span class="amb-plate__label">PIN</span><span class="amb-plate__value">&bull;&bull;&bull;&bull;&bull;&bull;</span></span><span class="amb-seal">${ic("laptop", "amb-icon--sm")}Opens on the laptop</span></div>
+<div class="amb-plate__row amb-secret" data-state="sealed"><span class="amb-plate__text"><span class="amb-plate__label">CVV</span><span class="amb-plate__value" aria-hidden="true">&bull;&bull;&bull;</span></span><span class="amb-seal">${ic("laptop", "amb-icon--sm")}Opens on the laptop</span></div>
+<div class="amb-plate__row amb-secret" data-state="sealed"><span class="amb-plate__text"><span class="amb-plate__label">PIN</span><span class="amb-plate__value" aria-hidden="true">&bull;&bull;&bull;&bull;&bull;&bull;</span></span><span class="amb-seal">${ic("laptop", "amb-icon--sm")}Opens on the laptop</span></div>
 </div>`;
 /* a card is an object, not a page: it keeps its dark face whatever the theme around it */
-const card = (id, mood = "flare") => `<div class="amb-card" data-theme="dark" data-mood="${mood}"><div class="amb-card__issuer"><span>Atlas Platinum</span>${ic("card")}</div><div class="amb-card__number" id="${id}">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821</div><div class="amb-card__meta"><span>Card holder<strong>Sample Holder</strong></span><span class="amb-card__network">Network</span></div></div>`;
+const card = (id, mood = "flare") => `<div class="amb-card" data-theme="dark" data-mood="${mood}" role="img" aria-label="Atlas Platinum card, ending 4821"><div class="amb-card__issuer"><span>Atlas Platinum</span>${ic("card")}</div><div class="amb-card__number" id="${id}">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821</div><div class="amb-card__meta"><span>Card holder<strong>Sample Holder</strong></span><span class="amb-card__network">Network</span></div></div>`;
 const tiles = `<div class="amb-tiles">
 <div class="amb-tile"><span class="amb-tile__label">In, October</span>${figure("18,420.00")}<span class="amb-tile__delta amb-pos">+4.2% on September</span><svg class="amb-tile__spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,28 20,24 40,26 60,14 80,18 100,8 120,10"/></svg></div>
 <div class="amb-tile"><span class="amb-tile__label">Out, October</span>${figure("12,490.80")}<span class="amb-tile__delta amb-neg">+11.0% on September</span><svg class="amb-tile__spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,22 20,26 40,18 60,20 80,12 100,14 120,6"/></svg></div>
@@ -138,7 +142,7 @@ ${loanRow("HF", "Home financing", "Instalment 4 of 61, MYR 2,450.00 a month", 4,
 <li class="amb-row is-off">${thumb("JF")}${text("Juniper Finance", "Under maintenance")}</li>
 <li class="amb-row" aria-hidden="true"><span class="amb-thumb amb-skeleton"></span><span class="amb-row__text"><span class="amb-skeleton amb-skeleton--line"></span><span class="amb-skeleton amb-skeleton--line amb-skeleton--short"></span></span></li></ul>
 <p class="amb-empty">No account matches that.</p>`)}
-${part("Plate", "Label over value. Each value is a button that copies, and it wraps before it shrinks.", `<div class="amb-plate">${plateRow("Bank", "Meridian Bank Berhad", false)}${plateRow("Account number", "5123 0098 4471")}${plateRow("Reference", "INV-2041")}</div>`)}
+${part("Plate", "Label over value. Each value is a button that copies, and it wraps before it shrinks.", `<div class="amb-plate">${plateRow("Bank", "Meridian Bank Berhad", false, { words: true })}${plateRow("Account number", "5123 0098 4471", true, { raw: "512300984471" })}${plateRow("Reference", "INV-2041")}</div>`)}
 ${part("Code frame", "The system frames a payment code and never draws, rounds or covers one. The pattern here is a specimen and pays nobody.", code("Meridian Bank, DuitNow QR"))}
 ${part("Fields", "16px or more, 48px tall, an edge at 3:1. An error is a sentence, in words.",
   `<label class="amb-field"><span class="amb-field__label">Reference</span><input class="amb-input" type="text" value="INV-2041" autocomplete="off"><span class="amb-field__hint">Shown to the payer under the code.</span></label>
@@ -172,11 +176,11 @@ ${part("Blurb, More and the drawer", "Two or three plain lines, and a 44px More 
 /* ---- Screens ---- */
 const tabbar = (on) => `<nav class="amb-tabbar" aria-label="Places">${[["home", "Accounts"], ["card", "Cards"], ["doc", "Statements"], ["chart", "Analysis"], ["search", "Search"]]
   .map(([i, l]) => `<button type="button" class="amb-tab"${l === on ? ' aria-current="page"' : ""}>${ic(i)}<span>${l}</span></button>`).join("")}</nav>`;
-const mini = `<div class="amb-mini">${thumb(ic("upload", "amb-icon--sm"), "slate", "amb-thumb--sm")}<span class="amb-mini__text"><span class="amb-mini__title">Sealing 2 statements</span><span class="amb-mini__sub">Meridian Bank, October 2026</span></span><span class="amb-eq" aria-hidden="true"><i></i><i></i><i></i></span>${circle("pause", "Pause", "amb-circle--plain")}${circle("skip", "Skip to the next", "amb-circle--plain")}</div>`;
+const mini = `<div class="amb-mini">${thumb(ic("upload", "amb-icon--sm"), "slate", "amb-thumb--sm")}<span class="amb-mini__text"><span class="amb-mini__title">Sealing 2 statements</span><span class="amb-mini__sub">Meridian Bank, October 2026</span></span><span class="amb-eq" aria-hidden="true"><i></i><i></i><i></i></span>${circle("close", "Stop sealing", "amb-circle--plain")}</div>`;
 const railOpts = (on) => [["QR", 13, "lagoon"], ["Transfer", 14, "dusk"], ["JomPAY", 1, "flare"]]
   .map(([l, n, m]) => `<button type="button" class="amb-segment__opt" aria-pressed="${l === on}" data-amb-mood="${m}">${l} <span class="amb-segment__count">${n}</span></button>`).join("");
-const homeHero = (id) => `<header class="amb-hero amb-mesh"><span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Savings and deposits</span><p class="amb-hero__title">MYR 142,850.00</p><p class="amb-hero__sub">Across six accounts</p><p class="amb-hero__time">Updated 4 h ago</p>
-<div class="amb-cluster">${circle("swap", "Show in another currency", "amb-circle--lg")}<button type="button" class="amb-pill">${ic("upload", "amb-icon--sm")}Add statement</button>${circle("plus", "Add an account", "amb-circle--lg")}</div></header>
+const homeHero = (id) => `<header class="amb-hero amb-mesh"><span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Savings and deposits</span><h3 class="amb-hero__title">MYR 142,850.00</h3><p class="amb-hero__sub">Across six accounts</p><p class="amb-hero__time">Updated 4 h ago</p>
+<div class="amb-cluster">${circle("eye", "Hide the figures", "amb-circle--lg")}<button type="button" class="amb-pill">${ic("upload", "amb-icon--sm")}Add statement</button>${circle("plus", "Add an account", "amb-circle--lg")}</div></header>
 <p class="amb-blurb">Six accounts across three banks and a wallet. Statements are read on this device and sealed before they are stored.</p><button type="button" class="amb-more" aria-expanded="false" aria-controls="${id}" data-amb-less="Less">More</button>
 <div class="amb-drawer" id="${id}" hidden><div class="amb-stat"><span class="amb-stat__label">Statements stored</span><span class="amb-stat__value">41</span></div><div class="amb-stat"><span class="amb-stat__label">Last sealed</span><span class="amb-stat__value">12 Nov 2026</span></div><div class="amb-stat"><span class="amb-stat__label">Sign-in lasts</span><span class="amb-stat__value">24 hours</span></div><div class="amb-stat"><span class="amb-stat__label">In the cloud</span><span class="amb-stat__value">Ciphertext only</span></div></div>`;
 const homeBar = `<div class="amb-appbar">${circle("search", "Search")}<div class="amb-appbar__group">${circle("share", "Export")}${circle("lock", "Lock the vault")}</div></div>`;
@@ -186,21 +190,21 @@ const screens = `<section id="screens" class="spec-anchor">
 <div class="spec-block"><p class="spec-note">Every frame is a real shell, so it scrolls and its parts work. Frames marked dark are held dark; the rest follow the button at the top right. All names and figures are invented.</p></div>
 <div class="spec-frames spec-pad">
 ${frame("Salt QR: the accounts, on the QR rail", 'data-mood="lagoon"', `<div class="amb-appbar"><span></span>${circle("key", "Sign in")}</div>
-<main class="amb-screen"><header class="amb-hero amb-mesh"><span class="amb-chip amb-chip--glass">14 accounts</span><p class="amb-hero__title">Accounts</p><p class="amb-hero__sub">Choose one to show how to pay it</p></header>
+<main class="amb-screen"><header class="amb-hero amb-mesh"><span class="amb-chip amb-chip--glass">14 accounts</span><h3 class="amb-hero__title">Accounts</h3><p class="amb-hero__sub">Choose one to show how to pay it</p></header>
 <div class="amb-stack"><div class="amb-segment" role="group" aria-label="Payment method">${railOpts("QR")}</div></div>
 <ul class="amb-list spec-pad">${ACCOUNTS.map((a) => `<li><button type="button" class="amb-row">${thumb(a.t, a.mood)}${text(a.name, a.tag)}</button></li>`).join("")}
 <li><button type="button" class="amb-row is-off">${thumb("JF")}${text("Juniper Finance", "Under maintenance")}</button></li></ul></main>`)}
 ${frame("Salt QR: a code, opened from a payer's link (dark)", 'data-theme="dark" data-mood="lagoon"', `<div class="amb-appbar">${circle("back", "Accounts")}<span></span></div>
-<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><p class="amb-hero__title">Meridian Bank</p><p class="amb-hero__sub">DuitNow QR</p></header>
+<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Meridian Bank</h3><p class="amb-hero__sub">DuitNow QR</p></header>
 <div class="amb-stack">${code("Press and hold the code to save it")}
-<div class="amb-plate">${plateRow("Amount", "MYR 250.00")}${plateRow("Reference", "INV-2041")}</div>
+<div class="amb-plate">${plateRow("Amount", "MYR 250.00", true, { raw: "250.00" })}${plateRow("Reference", "INV-2041")}</div>
 <div class="spec-row"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Return to order page</button><button type="button" class="amb-pill amb-pill--sm">Paid? Go back</button></div></div></main>`)}
 ${frame("Salt QR: the same account on the Transfer rail", 'data-mood="dusk"', `<div class="amb-appbar">${circle("back", "Accounts")}<span></span></div>
-<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><p class="amb-hero__title">Meridian Bank</p><p class="amb-hero__sub">DuitNow Transfer</p></header>
+<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Meridian Bank</h3><p class="amb-hero__sub">DuitNow Transfer</p></header>
 <div class="amb-stack"><div class="amb-segment" role="group" aria-label="Payment method">${railOpts("Transfer")}</div>
-<div class="amb-plate">${plateRow("Bank", "Meridian Bank Berhad", false)}${plateRow("Account number", "5123 0098 4471")}${plateRow("Account holder", "Sample Trading Sdn Bhd")}</div>
+<div class="amb-plate">${plateRow("Bank", "Meridian Bank Berhad", false, { words: true })}${plateRow("Account number", "5123 0098 4471", true, { raw: "512300984471" })}${plateRow("Account holder", "Sample Trading Sdn Bhd", true, { words: true })}</div>
 <div class="amb-notice">${ic("info")}<span><span class="amb-notice__title">Tap a value to copy it</span>Paste it into your bank's own app.</span></div></div></main>`)}
-${frame("Vault: locked (dark)", 'data-theme="dark" data-mood="slate"', `<main class="amb-screen"><header class="amb-hero amb-mesh"><span class="amb-glyph">${ic("lock")}</span><p class="amb-hero__title">Vault locked</p><p class="amb-hero__sub">Your passphrase never leaves this device</p></header>
+${frame("Vault: locked (dark)", 'data-theme="dark" data-mood="slate"', `<main class="amb-screen"><header class="amb-hero amb-mesh"><span class="amb-glyph">${ic("lock")}</span><h3 class="amb-hero__title">Vault locked</h3><p class="amb-hero__sub">Your passphrase never leaves this device</p></header>
 <form class="amb-form" novalidate><label class="amb-field"><span class="amb-field__label">Passphrase</span><input class="amb-input" type="password" id="lock-pass" autocomplete="current-password"></label>
 <button type="submit" class="amb-pill amb-pill--accent amb-pill--block">Unlock</button><p class="amb-or">or</p>
 <button type="button" class="amb-pill amb-pill--quiet amb-pill--block" data-spec-toast="A passkey would be asked for here">${ic("key", "amb-icon--sm")}Use a passkey</button>
@@ -209,28 +213,28 @@ ${frame("Vault: home, with the dock", 'data-mood="lagoon"', `${homeBar}<main cla
 <ul class="amb-list amb-list--ruled">${ACCOUNTS.map(accountRow).join("")}</ul></main>
 <div class="amb-dock">${mini}${tabbar("Accounts")}</div>`)}
 ${frame("Vault: a card (dark)", 'data-theme="dark" data-mood="flare"', `<div class="amb-appbar">${circle("back", "Cards")}${circle("more", "More")}</div>
-<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><span class="amb-chip amb-chip--glass">Cards and spending</span><p class="amb-hero__title">Atlas Platinum</p><p class="amb-hero__sub">Statement closes in 9 days</p></header>
+<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><span class="amb-chip amb-chip--glass">Cards and spending</span><h3 class="amb-hero__title">Atlas Platinum</h3><p class="amb-hero__sub">Statement closes in 9 days</p></header>
 <div class="amb-stack">${card("screen-card")}${secrets("screen-card")}</div></main>`)}
 ${frame("Vault: loans", 'data-mood="dusk"', `<div class="amb-appbar">${circle("back", "Accounts")}<span></span></div>
-<main class="amb-screen"><header class="amb-hero amb-mesh"><span class="amb-chip amb-chip--glass">Loans and commitments</span><p class="amb-hero__title">MYR 207,340.00</p><p class="amb-hero__sub">Owed across three loans</p><p class="amb-hero__time">Next instalment on 05 Dec 2026</p></header>
+<main class="amb-screen"><header class="amb-hero amb-mesh"><span class="amb-chip amb-chip--glass">Loans and commitments</span><h3 class="amb-hero__title">MYR 207,340.00</h3><p class="amb-hero__sub">Owed across three loans</p><p class="amb-hero__time">Next instalment on 05 Dec 2026</p></header>
 <ul class="amb-list amb-list--ruled">${loanRow("HF", "Home financing", "Instalment 4 of 61", 4, 61, "MYR 139,650.00")}${loanRow("CF", "Car financing", "Instalment 31 of 84", 31, 84, "MYR 58,920.00")}${loanRow("PF", "Personal financing", "Instalment 22 of 36", 22, 36, "MYR 8,770.00")}</ul></main>`)}
 ${frame("Vault: statements", 'data-mood="slate"', `<div class="amb-appbar">${circle("back", "Accounts")}<span></span></div>
-<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><p class="amb-hero__title">Statements</p><p class="amb-hero__sub">41 stored, all sealed</p></header>
+<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Statements</h3><p class="amb-hero__sub">41 stored, all sealed</p></header>
 <div class="amb-stack">${drop("screen-drop")}</div>${files}</main>`)}
 ${frame("Vault: analysis (dark)", 'data-theme="dark" data-mood="lagoon"', `<div class="amb-appbar">${circle("back", "Accounts")}${circle("share", "Export")}</div>
-<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><p class="amb-hero__title">October 2026</p><p class="amb-hero__sub">Read from 6 statements</p></header>
+<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">October 2026</h3><p class="amb-hero__sub">Read from 6 statements</p></header>
 ${tiles}<h3 class="amb-section">Where it went</h3>
 <ul class="amb-list amb-list--ruled">${[["HB", "Home and bills", 38, "dusk"], ["FD", "Food", 24, "flare"], ["TR", "Travel", 17, "lagoon"], ["OT", "Everything else", 21, "slate"]].map(([t, n, v, m]) =>
   meterRow(thumb(t, m), n, "", v + "%", 100, v, `${v} per cent of what went out`)).join("")}</ul></main>`)}
-${frame("The payer's link: public, no sign-in", 'data-mood="lagoon"', `<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh">${thumb("ST", "", "amb-thumb--round")}<p class="amb-hero__title">MYR 250.00</p><p class="amb-hero__sub">to Sample Trading</p><p class="amb-hero__time">Reference INV-2041</p></header>
+${frame("The payer's link: public, no sign-in", 'data-mood="lagoon"', `<main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh">${thumb("ST", "", "amb-thumb--round")}<h3 class="amb-hero__title">MYR 250.00</h3><p class="amb-hero__sub">to Sample Trading</p><p class="amb-hero__time">Reference INV-2041</p></header>
 <div class="amb-stack amb-wrap amb-wrap--narrow">${code("Scan with any bank or wallet app")}
-<div class="amb-plate">${plateRow("Amount", "MYR 250.00")}${plateRow("Reference", "INV-2041")}</div>
+<div class="amb-plate">${plateRow("Amount", "MYR 250.00", true, { raw: "250.00" })}${plateRow("Reference", "INV-2041")}</div>
 <button type="button" class="amb-pill amb-pill--block" data-spec-toast="Thank you. You can close this page.">I have paid</button>
 <p class="amb-field__hint">This page can only show how to pay. It cannot take or move money.</p></div></main>`)}
 ${frame("Admin: order and suspend (dark)", 'data-theme="dark" data-mood="slate"', `<div class="amb-appbar">${circle("back", "Accounts")}<span class="amb-chip amb-chip--glass">Signed in</span></div>
-<main class="amb-screen amb-screen--docked"><header class="amb-hero amb-hero--compact amb-mesh"><p class="amb-hero__title">Manage</p><p class="amb-hero__sub">Drag to order. Switch off to suspend.</p></header>
+<main class="amb-screen amb-screen--docked"><header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Manage</h3><p class="amb-hero__sub">Drag to order. Switch off to suspend.</p></header>
 <ul class="amb-list amb-list--ruled amb-list--full">${[...ACCOUNTS, { t: "JF", name: "Juniper Finance", off: true, mood: "slate" }].map((a) =>
-  `<li class="amb-row"><button type="button" class="amb-handle" aria-label="Move ${a.name}">${ic("grip")}</button>${thumb(a.t, a.mood, "amb-thumb--sm")}${text(a.name, a.off ? "Suspended" : "")}<input type="checkbox" role="switch" class="amb-switch"${a.off ? "" : " checked"} aria-label="Show ${a.name}"></li>`).join("")}</ul></main>
+  `<li class="amb-row"><button type="button" class="amb-handle" aria-label="Move ${a.name}: up and down arrow keys">${ic("grip")}</button>${thumb(a.t, a.mood, "amb-thumb--sm")}${text(a.name, a.off ? "Suspended" : "")}<input type="checkbox" role="switch" class="amb-switch"${a.off ? "" : " checked"} aria-label="Show ${a.name}"></li>`).join("")}</ul></main>
 <div class="amb-dock"><div class="amb-savebar"><span class="amb-savebar__text">2 changes not saved</span><button type="button" class="amb-pill amb-pill--accent amb-pill--sm" data-spec-toast="Saved">Save</button></div></div>`)}
 </div>
 <div class="spec-wide">
@@ -265,7 +269,7 @@ const contract = `<section id="contract" class="spec-anchor">
 <tr><td data-label="File">src/tokens.css</td><td data-label="What it is">Every token. Generated from the palette.</td><td data-label="How an app carries it">Whole, between the DESIGN markers in its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.css</td><td data-label="What it is">The parts on this page, as plain classes</td><td data-label="How an app carries it">As a file beside its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.js</td><td data-label="What it is">Their behaviour. No dependency.</td><td data-label="How an app carries it">As a file, loaded from its own origin</td></tr>
-<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">29 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
+<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">27 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
 </tbody></table>
 <p class="spec-note">In an app, after copying consumer/designsync.mjs to its tools folder:</p>
 <pre class="amb-code">node tools/designsync.mjs --pull
@@ -280,26 +284,24 @@ node tools/designsync.mjs --check</pre>
 
 /* ---- the two sheets and the toast ---- */
 const sheets = `<dialog class="amb-sheet" id="sheet-actions" aria-labelledby="sheet-actions-title">
-<div class="amb-sheet__grabber" aria-hidden="true"></div>
 <div class="amb-sheet__head">${thumb("MB", "lagoon")}<h2 class="amb-sheet__title" id="sheet-actions-title">Meridian Bank<br><span class="amb-field__hint">Current account, 4471</span></h2>${circle("close", "Close", "", "data-amb-close")}</div>
 <div class="amb-sheet__body">
-<div><button type="button" class="amb-action" data-amb-copy="5123 0098 4471" data-amb-label="Account number"><span class="amb-action__icon">${ic("copy", "amb-icon--sm")}</span>Copy account number<span class="amb-action__hint">4471</span></button>
+<div><button type="button" class="amb-action" data-amb-copy="512300984471" data-amb-label="Account number"><span class="amb-action__icon">${ic("copy", "amb-icon--sm")}</span>Copy account number<span class="amb-action__hint">4471</span></button>
 <button type="button" class="amb-action" data-spec-toast="The statement would open here"><span class="amb-action__icon">${ic("doc", "amb-icon--sm")}</span>Open the October statement<span class="amb-action__hint">Sealed</span></button>
 <button type="button" class="amb-action amb-action--danger" data-spec-toast="Nothing was suspended: this is a specimen"><span class="amb-action__icon">${ic("lock", "amb-icon--sm")}</span>Suspend this account</button></div>
 <button type="button" class="amb-pill amb-pill--block" data-amb-close>Done</button>
 </div>
 </dialog>
 <dialog class="amb-sheet amb-sheet--full" id="sheet-code" aria-labelledby="sheet-code-title">
-<div class="amb-sheet__grabber" aria-hidden="true"></div>
 <div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-code-title">Meridian Bank</h2>${circle("close", "Close", "", "data-amb-close")}</div>
 <div class="amb-sheet__body">
 <div class="amb-segment" role="group" aria-label="Payment method"><button type="button" class="amb-segment__opt" aria-pressed="true">QR</button><button type="button" class="amb-segment__opt" aria-pressed="false">Transfer</button></div>
 ${code("A specimen pattern. It pays nobody.")}
-<div class="amb-plate">${plateRow("Amount", "MYR 250.00")}${plateRow("Reference", "INV-2041")}</div>
+<div class="amb-plate">${plateRow("Amount", "MYR 250.00", true, { raw: "250.00" })}${plateRow("Reference", "INV-2041")}</div>
 <button type="button" class="amb-pill amb-pill--block" data-amb-close>Done</button>
 </div>
 </dialog>
-<div class="amb-toast" data-amb-toast popover="manual" role="status" aria-live="polite"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
+<div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
 
 const html = `<!DOCTYPE html>
 <html lang="en-GB">
@@ -310,6 +312,7 @@ const html = `<!DOCTYPE html>
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>Ambient specimen</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/ambient.css">
 <link rel="stylesheet" href="./specimen.css">

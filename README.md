@@ -17,7 +17,7 @@ Version 0.1.0, iteration 1, 12 Nov 2026.
 | `src/tokens.css` | **Generated.** Scale plus colour per mood and mode. What a consumer carries. |
 | `src/ambient.css` | The components, as plain `amb-` classes over the tokens. |
 | `src/ambient.js` | Their behaviour: sheets, toast, copy, segment, mood and theme. No dependency. |
-| `src/icons.svg` | 29 glyphs as one sprite. |
+| `src/icons.svg` | 27 glyphs as one sprite. |
 | `specimen/` | The specimen page: every token, part and screen, served under Salt QR's policy. |
 | `docs/component-map.json` | The reference's 100 items, each kept, merged or dropped, with the reason. |
 | `docs/contrast.json` | **Generated.** Every measured pair and its ratio. |
@@ -31,7 +31,7 @@ Version 0.1.0, iteration 1, 12 Nov 2026.
 npm run build       tokens from the palette, then the specimen page
 npm run check       tokens are level with the palette, then the rules, read from the files
 npm run serve       the specimen on http://localhost:4173/specimen/ under Salt QR's policy
-npm run shoot       with the server up: audits and screenshots at the three widths
+npm run shoot       with the server up: audits, the nesting cases and screenshots at the three widths
 npm run propagate   run each consumer's own pull and build against this checkout
 ```
 
