@@ -5,7 +5,7 @@
  *
  *   part:    the specimen part(s) of that title          frame: a screen, by the start of its caption
  *   pick:    for a part cut out of a screen, a function (frames) => markup
- *   doc:     a finished document, by name: the part is cut from it and previewed in it
+ *   doc:     a finished document or dashboard, by name: the part is cut from it and previewed in it
  *   rules:   imperative sentences; each must be checkable by reading the page
  *   gives:   what whoever uses the part supplies */
 
@@ -60,6 +60,80 @@ export const DOC_SKELETON = `<div class="amb-shell" data-mood="dusk">
           </div>
         </section>
       </div>
+    </div>
+  </main>
+</div>`;
+
+/* the page a dashboard starts from: the smallest one there can be, with its figures agreeing */
+export const DASH_SKELETON = `<div class="amb-shell" data-mood="lagoon">
+  <main class="amb-screen">
+    <header class="amb-hero amb-hero--doc amb-mesh">
+      <span class="amb-chip amb-chip--glass">Dashboard, October 2026</span>
+      <h1 class="amb-hero__title">October sales reached MYR 412,600.00, 6.0% up on September</h1>
+      <p class="amb-hero__sub">What follows from the figures, in one or two sentences.</p>
+      <p class="amb-hero__time">Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.</p>
+    </header>
+    <div class="amb-dash">
+      <div class="amb-tiles">
+        <div class="amb-tile amb-tile--lead">
+          <span class="amb-tile__label">Sales, October</span>
+          <span class="amb-tile__figure"><span class="amb-unit">MYR</span> 412,600.00</span>
+          <span class="amb-tile__delta amb-pos">+6.0% on September</span>
+          <span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The sales ledger, as at 31 Oct 2026.</span>
+        </div>
+        <div class="amb-tile">
+          <span class="amb-tile__label">Orders</span>
+          <span class="amb-tile__figure">1,336</span>
+          <span class="amb-tile__delta amb-muted">On 27 of 31 days</span>
+          <span class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The order book, as at 31 Oct 2026.</span>
+        </div>
+      </div>
+      <section class="amb-pane amb-pane--wide">
+        <h2 class="amb-pane__title">Sales rose in each of the last three months</h2>
+        <figure class="amb-chart">
+          <figcaption class="amb-chart__title">Sales by month, MYR '000<span class="amb-chart__note">August to October 2026</span></figcaption>
+          <div class="amb-chart__plot">
+            <ol class="amb-chart__scale" aria-hidden="true"><li>500</li><li>250</li><li>0</li></ol>
+            <svg class="amb-chart__marks" viewBox="0 0 3 500" preserveAspectRatio="none" aria-hidden="true">
+              <g transform="translate(0 500) scale(1 -1)">
+                <rect class="amb-series-1" x="0.2" y="0" width="0.6" height="371.5"/>
+                <rect class="amb-series-1" x="1.2" y="0" width="0.6" height="389.2"/>
+                <rect class="amb-series-1" x="2.2" y="0" width="0.6" height="412.6"/>
+              </g>
+            </svg>
+            <ol class="amb-chart__axis" aria-hidden="true"><li>Aug</li><li>Sep</li><li>Oct</li></ol>
+          </div>
+          <details class="amb-chart__figures">
+            <summary>The figures</summary>
+            <table class="amb-table">
+              <thead><tr><th scope="col">Month</th><th scope="col" class="is-num">Sales</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">August</th><td class="is-num">371.5</td></tr>
+                <tr><th scope="row">September</th><td class="is-num">389.2</td></tr>
+                <tr><th scope="row">October</th><td class="is-num">412.6</td></tr>
+              </tbody>
+            </table>
+          </details>
+          <p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The sales ledger, as at 31 Oct 2026.</p>
+        </figure>
+      </section>
+      <section class="amb-pane">
+        <h2 class="amb-pane__title">Wholesale brings in half of sales</h2>
+        <figure class="amb-chart">
+          <figcaption class="amb-chart__title">October sales by channel, MYR '000</figcaption>
+          <svg class="amb-chart__share" viewBox="0 0 412.6 1" preserveAspectRatio="none" aria-hidden="true">
+            <rect class="amb-series-1" x="0" y="0" width="206.3" height="1"/>
+            <rect class="amb-series-2" x="206.3" y="0" width="123.8" height="1"/>
+            <rect class="amb-series-3" x="330.1" y="0" width="82.5" height="1"/>
+          </svg>
+          <ul class="amb-legend">
+            <li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">Wholesale</span><span class="amb-legend__value">206.3</span><span class="amb-legend__share">50%</span></li>
+            <li><span class="amb-legend__key amb-series-2"></span><span class="amb-legend__name">Retail</span><span class="amb-legend__value">123.8</span><span class="amb-legend__share">30%</span></li>
+            <li><span class="amb-legend__key amb-series-3"></span><span class="amb-legend__name">Everything else</span><span class="amb-legend__value">82.5</span><span class="amb-legend__share">20%</span></li>
+          </ul>
+          <p class="amb-basis"><span class="amb-claim amb-claim--verified">Verified</span> The sales ledger, as at 31 Oct 2026.</p>
+        </figure>
+      </section>
     </div>
   </main>
 </div>`;
@@ -204,7 +278,7 @@ export const COMPONENTS = [
       "`.amb-row__title` is one line. `.amb-row__sub` is at most two. An `.amb-badge` may lead the second line, with `role=\"img\"` and an `aria-label` in words.",
       "A state in the second line is a word in `amb-neg` or `amb-pos`, then a comma: `<span class=\"amb-neg\">Overdue</span>, due 04 Nov 2026`. Never a chip inside a row.",
       "A row that measures something is `amb-row amb-row--meter`, with `<progress class=\"amb-meter\">` as its last child and an `aria-label` that says the measure in words.",
-      "A meter draws the same measure its words give: a row that says `24% of October` has `max=\"100\" value=\"24\"`. Shares of one whole (spending by category) are a list of meter rows, largest first and `Everything else` last; there is no bar chart.",
+      "A meter draws the same measure its words give: a row that says `24% of October` has `max=\"100\" value=\"24\"`. Shares of one whole (spending by category) are a list of meter rows, largest first and `Everything else` last, or, for two to four pieces, a ShareBar.",
       "A value to copy is shown before it is copied: put it in a Plate under the list, not behind an icon in a row.",
       "A row that is off carries `is-off` and says why in its second line (`Under maintenance`, `Suspended`).",
       "While loading, show `.amb-skeleton` rows with `aria-hidden=\"true\"`. When there is nothing, show one `<p class=\"amb-empty\">` sentence.",
@@ -228,7 +302,8 @@ export const COMPONENTS = [
       "Order inside a tile: `.amb-tile__label`, `.amb-tile__figure`, `.amb-tile__delta`, then an optional `.amb-tile__spark`.",
       "The figure is money written whole, its code in `<span class=\"amb-unit\">MYR</span>`.",
       "The delta is a phrase with its sign (`+4.2% on September`) and one of `amb-pos`, `amb-neg` or `amb-muted`. Colour never stands alone.",
-      "The sparkline is `<svg class=\"amb-tile__spark\" viewBox=\"0 0 120 36\" preserveAspectRatio=\"none\" aria-hidden=\"true\">` holding one `<polyline points=\"…\">`. No axes, no labels, no second series. Any other chart is not in the system.",
+      "The sparkline is `<svg class=\"amb-tile__spark\" viewBox=\"0 0 120 36\" preserveAspectRatio=\"none\" aria-hidden=\"true\">` holding one `<polyline points=\"…\">`. No axes, no labels, no second series: it shows a direction, and its figures are in the delta's words. A chart with a scale is Bars or Lines.",
+      "The first tile may be the large figure, and a figure that may still move is marked provisional: see LeadFigure. Several rates on one surface are a RatesStrip.",
     ],
     gives: "The label, the figure, the change in words, and up to seven points for the line.",
   },
@@ -531,12 +606,127 @@ export const COMPONENTS = [
     ],
     gives: "The changed words, and the version they are compared with.",
   },
+  {
+    name: "Dashboard", group: "Data", height: 800, width: 1180, subtitle: "a page of figures: headline, tiles, panes in a grid",
+    summary: "A dashboard is a page of figures that is watched from month to month: one shell with no frame, a headline that says what the figures say, then tiles and panes in one grid. One column on a phone, two from 720px, twelfths from 960px.",
+    doc: "DocDashboard",
+    pick: () => DASH_SKELETON,
+    rules: [
+      "A dashboard is one `.amb-shell` with a `data-mood` and no `.amb-frame`. Inside `<main class=\"amb-screen\">` stand the headline (`<header class=\"amb-hero amb-hero--doc amb-mesh\">`, see Headline) and then one `<div class=\"amb-dash\">`. The builder refuses a dashboard in a frame, two grids, and a page that is a dashboard and a document at once.",
+      "Straight inside `.amb-dash` stand only `.amb-tiles` (the figures at the head, and a rates strip) and `<section class=\"amb-pane\">`. The builder refuses anything else: put it inside a pane.",
+      "A pane opens with `<h2 class=\"amb-pane__title\">`: a short sentence that says what the pane shows (`Sales have risen for three months running`), not the name of the measure. Then one job: a chart, a table and its basis, or a list. The builder refuses a pane with no heading and a pane that is only a heading.",
+      "A pane is a third of the width from 960px. `amb-pane--half` is a half, `amb-pane--wide` two thirds, `amb-pane--full` the whole width. One size a pane; the builder refuses two. Set sizes so each row adds up: wide and a plain pane, two halves, three plain panes, or one full.",
+      "The `<h1>` states what the figures say, as a sentence with its figure: `October sales reached MYR 412,600.00, 11.8% up on last October`. What the page is goes in the chip above it: `Dashboard, October 2026`. The builder refuses a headline of fewer than four words.",
+      "Every tile ends with `<span class=\"amb-basis\">` and every chart with `<p class=\"amb-basis\">`: the builder refuses one without. The first tile may be the large figure (see LeadFigure).",
+      "The headline's figure, the first tile and the charts give the same figure. Work every total and every percentage out before you write it.",
+      "A dashboard has no contents, no `.amb-doc`, no `.amb-sec`, no app bar and no dock, and takes no toast unless something on it copies.",
+      "Start from the finished dashboard, `DocDashboard`, never from nothing. Never write a media query, a column count or a width.",
+    ],
+    gives: "The mood, the headline, the figures at the head, and each pane's sentence, size and part.",
+  },
+  {
+    name: "Bars", group: "Data", part: "Bars", height: 640, subtitle: "figures side by side, from a true zero",
+    rules: [
+      "A bar chart is `<figure class=\"amb-chart\">` holding, in this order: `<figcaption class=\"amb-chart__title\">`, `<div class=\"amb-chart__plot\">`, a legend when there are two series, `<details class=\"amb-chart__figures\">`, and `<p class=\"amb-basis\">`. It stands inside an `.amb-stack` or a dashboard's pane.",
+      "The title says what is measured, then a comma and the unit: `Sales by month, MYR '000`. The period, or the day the figures are as at, goes in `<span class=\"amb-chart__note\">` inside the title. The builder refuses a title with no unit.",
+      "Write the figures first, as the table inside `<details class=\"amb-chart__figures\">`: one `<tr>` for each point (2 to 12), opening with `<th scope=\"row\">`, then one `<td class=\"is-num\">` for each series holding the number alone, as a reader reads it: with its comma (`12,490.80`) and the same number of decimal places down a column. A bar chart has one series, or two side by side. The builder refuses a chart with no table. Write `<details class=\"amb-chart__figures\" open>` to show the table from the start.",
+      "The scale is `<ol class=\"amb-chart__scale\" aria-hidden=\"true\">`: three to six figures in equal steps, from the top of the axis down to `0`, each six characters at most and with its comma (`15,000`) (`<li>500</li><li>400</li><li>300</li><li>200</li><li>100</li><li>0</li>`). The top is a round number at or above the largest figure. A bar chart's scale always ends at `0`: the builder refuses any other foot.",
+      "The drawing is `<svg class=\"amb-chart__marks\" viewBox=\"0 0 POINTS TOP\" preserveAspectRatio=\"none\" aria-hidden=\"true\">` holding one `<g transform=\"translate(0 TOP) scale(1 -1)\">`. POINTS is the number of lines in the table and TOP the first figure of the scale: for six months on a scale to 500, `viewBox=\"0 0 6 500\"` and `translate(0 500)`. The drawing is then in the data's own units, so you work no coordinate out.",
+      "One series: the bar for point number i, counting from 0, is `<rect class=\"amb-series-1\" x=\"i.2\" y=\"0\" width=\"0.6\" height=\"FIGURE\"/>`, so `x` runs 0.2, 1.2, 2.2. Two series: the first is `x=\"i.14\" width=\"0.34\"` with `amb-series-1`, the second `x=\"i.52\" width=\"0.34\"` with `amb-series-2`, so `x` runs 0.14 and 0.52, 1.14 and 1.52. `height` is the figure itself, as the table gives it but without its comma (the table says `1,250.50`, the bar `height=\"1250.50\"`), and `y` is always `0`. The builder refuses a bar that is not on zero, not as tall as its figure, or out of its place, and names the line to write.",
+      "The axis is `<ol class=\"amb-chart__axis\" aria-hidden=\"true\">`: one `<li>` for each point, four characters at most (`May`, `Q3`, `2027`), and three when there are more than eight points (`Jan`, `W9`). The table carries the full name.",
+      "A figure against a fixed target or budget is two series: the figure, then the target, named for what it is (`Budget`) and the same in every point. Say the gap in words, in a tile or the pane's heading. A line across the bars is not in the system.",
+      "Two series need a legend straight after the plot: `<ul class=\"amb-legend\">` with one `<li><span class=\"amb-legend__key amb-series-1\"></span><span class=\"amb-legend__name\">2026</span></li>` for each, named exactly as the table's headings are, in their order. The builder refuses a chart of two series with no legend.",
+      "A colour is a class and never an attribute: `amb-series-1` to `amb-series-4`, in the legend's order. Never write `fill`, `stroke` or a colour, and never use `amb-pos` or `amb-neg` on a mark: a series colour does not mean good or bad. The builder refuses each.",
+      "Nothing but `<g>`, `<rect>` and `<polyline>` stands in the drawing: no text, no value label on a bar. In a document or a dashboard the chart ends with `<p class=\"amb-basis\">`, and a provisional figure is marked in the table (see LeadFigure).",
+      "Not in the system: stacked bars, a negative bar, bars with a line across them, more than two series of bars, more than twelve points. Use a table, two charts, or Lines.",
+    ],
+    gives: "What is measured and its unit, the points and their figures, the top of the axis, and what the figures rest on.",
+  },
+  {
+    name: "Lines", group: "Data", part: "Lines", height: 760, subtitle: "a figure over time, one to four series",
+    rules: [
+      "A line chart has the frame of a bar chart (see Bars): the title with its unit, the plot (scale, drawing, axis), the legend, the figures as a table, the basis. Only the marks differ.",
+      "One `<polyline>` for each series, in the order of the table's columns: `<polyline class=\"amb-series-1\" points=\"0.5,6.1 1.5,6.1 2.5,5.85\"/>`. One point for each line of the table: its `x` is half way along its place (0.5, 1.5, 2.5 and so on) and its `y` is the figure itself. The builder refuses a line that leaves its figures and gives the `points` to write.",
+      "One to four series, each with its class in order: `amb-series-1`, `amb-series-2`, `amb-series-3`, `amb-series-4`. Each class also gives the line its own make (whole, broken, dotted, a dash and a dot), so a line is told by more than its colour.",
+      "Two or more series need `<ul class=\"amb-legend amb-legend--lines\">` straight after the plot: one `<li><span class=\"amb-legend__key amb-series-1\"></span><span class=\"amb-legend__name\">Term loan</span></li>` for each series, named exactly as the table's headings are. `amb-legend--lines` draws each key as its line; the builder refuses a line chart's legend without it.",
+      "The axis starts at zero: the scale's last figure is `0`. Where zero would flatten the line (an exchange rate), the scale may end above zero, and then the title must say so in these words: `<span class=\"amb-chart__note\">The axis starts at 4.40, not zero.</span>`, with the scale's last figure as written, and the plot takes one more class: `<div class=\"amb-chart__plot amb-chart__plot--raised\">`, which draws the foot as a line of the scale and not as zero. The builder refuses a raised axis that is not said, and one without the class.",
+      "On a raised axis the drawing is as tall as the axis runs: for a scale from 4.48 down to 4.40, `viewBox=\"0 0 6 0.08\"` and `<g transform=\"translate(0 4.48) scale(1 -1)\">`. The points stay the figures themselves (`0.5,4.468`).",
+      "Every series has a figure at every point: a gap in a line is not in the system. Two to twelve points.",
+      "Never put bars and lines in one plot, and never a second scale: draw two charts.",
+    ],
+    gives: "What is measured and its unit, the points, each series' name and figures, and where the axis starts.",
+  },
+  {
+    name: "ShareBar", group: "Data", part: "Share bar", height: 300, subtitle: "one whole in two to four pieces",
+    rules: [
+      "A share bar is `<figure class=\"amb-chart\">` holding, in this order: `<figcaption class=\"amb-chart__title\">` (what the whole is, a comma, the unit), `<svg class=\"amb-chart__share\">`, `<ul class=\"amb-legend\">`, and `<p class=\"amb-basis\">`. It stands inside an `.amb-stack` or a dashboard's pane.",
+      "Its legend is its table. Each piece is `<li><span class=\"amb-legend__key amb-series-1\"></span><span class=\"amb-legend__name\">Wholesale</span><span class=\"amb-legend__value\">206.3</span><span class=\"amb-legend__share\">50%</span></li>`: the figure a number alone as a reader reads it (`4,746.50`), every piece to the same number of decimal places, the share a whole percentage. The builder refuses a share bar whose legend has no figures.",
+      "Two to four pieces, largest first, and what is left last as `Everything else`. The classes run `amb-series-1` to `amb-series-4` in that order. Given five or more pieces, keep the three largest and add the rest up as `Everything else`: it stands last even when it is larger than the third, and the basis names what it holds. A piece under 3% of the whole joins it too. To show every piece, use meter rows (see Row).",
+      "The bar is `<svg class=\"amb-chart__share\" viewBox=\"0 0 TOTAL 1\" preserveAspectRatio=\"none\" aria-hidden=\"true\">`, TOTAL being the pieces added up. Each piece is `<rect class=\"amb-series-1\" x=\"START\" y=\"0\" width=\"FIGURE\" height=\"1\"/>`: its `width` is its figure and its `x` is the sum of the figures before it. For 206.3, 123.8, 61.9 and 20.6: `x=\"0\"`, `x=\"206.3\"`, `x=\"330.1\"`, `x=\"392\"`, and `viewBox=\"0 0 412.6 1\"`. The builder refuses a piece that is not as long as its figure and names the line to write.",
+      "Each share is its figure over the total, rounded to a whole percentage. The builder works each one out and refuses a share that differs.",
+      "A pie and a donut are not in the system: this is the part for what a whole is made of. For more than four pieces, or names too long for a legend, use meter rows (see Row).",
+      "A piece's colour says which piece it is, never whether it is good or bad. Say that in the pane's heading.",
+    ],
+    gives: "What the whole is and its unit, each piece's name and figure, and what the figures rest on.",
+  },
+  {
+    name: "Legend", group: "Data", part: "Legend", height: 130, subtitle: "a key and a name for each series",
+    rules: [
+      "A legend is `<ul class=\"amb-legend\">`, straight after the drawing it explains, inside the same `<figure class=\"amb-chart\">`.",
+      "Each series is `<li><span class=\"amb-legend__key amb-series-1\"></span><span class=\"amb-legend__name\">Name</span></li>`. The classes run `amb-series-1`, `amb-series-2`, `amb-series-3`, `amb-series-4` in the order the series are drawn, and the names are the headings of the chart's table, word for word.",
+      "Under a line chart the legend is `<ul class=\"amb-legend amb-legend--lines\">`, which draws each key as its line. Under bars and a share bar it is plain.",
+      "Under a share bar each item also carries `<span class=\"amb-legend__value\">` and `<span class=\"amb-legend__share\">` (see ShareBar), and the legend becomes a list of lines. Under a calendar the key is the mark itself (see Calendar).",
+      "A chart of one series needs no legend: its title names it. A chart of two or more must have one; the builder refuses it without.",
+      "Four series at most. The fourth is a neutral: use it for everything else, the year before, or what is being compared against.",
+    ],
+    gives: "Each series' name, in the order drawn.",
+  },
+  {
+    name: "Calendar", group: "Data", part: "Calendar strip", height: 480, subtitle: "a month by its weeks; a mark that grows with the count",
+    rules: [
+      "A calendar strip is `<figure class=\"amb-chart\">` holding, in this order: `<figcaption class=\"amb-chart__title\">`, `<table class=\"amb-cal\">`, `<ul class=\"amb-legend\">`, and `<p class=\"amb-basis\">`.",
+      "The table has seven `<th scope=\"col\">` (`Mon` to `Sun`), then one `<tr>` of seven `<td>` for each week. A day outside the month is an empty `<td></td>`: work out which weekday the month starts on.",
+      "A day is `<td>14<span class=\"amb-cal__mark amb-cal__mark--2\"></span><span class=\"amb-vh\">49 orders</span></td>`: its date, one mark, and its figure in words for a reader who cannot see the mark. The builder refuses a day without its words.",
+      "Four sizes of mark, by how much happened that day: `amb-cal__mark` alone is hollow, for none; `amb-cal__mark amb-cal__mark--1`, `amb-cal__mark--2` and `amb-cal__mark--3` grow. Size carries it, so it reads without colour. Choose the three bands so that each holds about a third of the days that have a count: put those days' counts in order and cut the list in three (`1 to 3`, `4 to 6`, `7 or more`).",
+      "The legend says what each size stands for: one `<li><span class=\"amb-cal__mark amb-cal__mark--2\"></span><span class=\"amb-legend__name\">40 to 59</span></li>` for each size used, smallest first. The builder refuses a calendar whose legend leaves a size out.",
+      "The title says what is counted and the month (`Orders by day, October 2026`), and its note gives the count in words: `<span class=\"amb-chart__note\">1,336 orders. None on the four Sundays.</span>`. The builder refuses a calendar with no note.",
+      "One month a calendar. For several months, use Lines or Bars by month.",
+    ],
+    gives: "The month, each day's count, the three bands, and the total in words.",
+  },
+  {
+    name: "RatesStrip", group: "Data", part: "Rates strip", height: 260, subtitle: "several rates and their moves on one surface",
+    rules: [
+      "A rates strip is `<div class=\"amb-tiles amb-tiles--strip\">` holding two to eight `.amb-tile` and then, as its last child, one `<p class=\"amb-basis\">` for them all: whose rates they are and as at when. The builder refuses a strip that does not end with its basis.",
+      "Each tile is a rate: `.amb-tile__label` (what it is, two or three words), `.amb-tile__figure` with its unit in `<span class=\"amb-unit\">` (`MYR`, `% p.a.`), and `.amb-tile__delta` (how it moved, in words: `75 bp lower than September`, `No change`). No basis inside a strip's tile and no sparkline.",
+      "A move in a strip is said in words and is always `amb-muted`: higher is good for a deposit and bad for a loan, so a colour would mislead. The builder refuses `amb-pos` and `amb-neg` in a strip.",
+      "Given no source for the rates, the basis opens with `Unverified` and says that no source was given.",
+      "A rate by the year is `% p.a.` and a change in it is in `bp`. Give every rate of one kind the same number of decimals.",
+      "The strip wraps to more lines where there is no room and never scrolls sideways. It stands inside an `.amb-stack`, or straight in a dashboard's grid, where it takes the whole width.",
+      "It is not for money totals: figures that need a basis each are plain Tiles.",
+    ],
+    gives: "Each rate's name, unit, figure and move, and one basis for the strip.",
+  },
+  {
+    name: "LeadFigure", group: "Data", part: "Large and provisional figure", height: 420, subtitle: "the one number the page is about; a figure that may still move",
+    rules: [
+      "The large figure is the first tile of its `.amb-tiles` with one more class: `<div class=\"amb-tile amb-tile--lead\">`. Its figure is set twice the size of the others and it takes two tiles' width where there is room. Everything else in it is a tile's (see Tiles): label, figure, delta, basis.",
+      "One large figure a page, and it is the figure the headline gives. The builder refuses a second, and one that is not first.",
+      "A provisional figure is a number that may still move (a month whose books are not closed). Wrap the number alone in `<span class=\"amb-prov\">`: `<span class=\"amb-tile__figure\"><span class=\"amb-unit\">MYR</span> <span class=\"amb-prov\">412,600.00</span></span>`, or in a table cell `<td class=\"is-num\"><span class=\"amb-prov\">412.6</span></td>`. It draws a broken edge round the number.",
+      "A provisional figure says so in words too, with the day it becomes final: the word `Provisional` stands in the same tile (in its basis or its delta), or in the basis of the same chart or table: `<span class=\"amb-basis\"><span class=\"amb-claim amb-claim--estimate\">Estimate</span> Provisional until the books close on 20 Nov 2026.</span>`. The builder refuses the broken edge without the word.",
+      "Provisional is not an evidence word: the four stay Verified, Estimate, Assumption and Unverified. A provisional figure is an `Estimate` until it is final.",
+      "Take the mark off when the figure is final. Never mark a whole tile, a row or a chart: the mark goes round the number.",
+    ],
+    gives: "The figure the page is about, and for a provisional one the day it becomes final.",
+  },
 ];
 
-/* the finished documents of the specimen, each a whole page a model can start from */
+/* the finished pages of the specimen, each a whole page a model can start from. data: a page of
+   data, which the guide lists under its own route and not among the documents */
 export const DOCUMENTS = [
   { name: "DocReport", use: "A report, a review, a paper that ends in a judgement", notes: "Dusk, because it is about a loan. Four figures at its head, then four sections, each a different form: a verdict over prose, two tables, findings, and the evidence as a table of claims." },
   { name: "DocPlan", use: "A plan, a memo, a board of what is to be done", notes: "Lagoon, because it is about savings. Five sections: where it stands (figures, a meter row, prose), steps, a timeline, the action register, and the changes since the last draft." },
+  { name: "DocDashboard", data: true, use: "A dashboard: figures that are watched, several charts on one page", notes: "Lagoon here; choose the mood by the mood table as for any page. Four tiles led by the large figure, which is provisional; then panes paired by height: bars against last year (two thirds) beside a calendar strip (a third), a share bar (a third) beside a financial table (two thirds), a line (the whole width), and a rates strip." },
 ];
 
 /* the twelve screens of the specimen, each a whole shell a model can start from */

@@ -50,13 +50,25 @@ export const ACCENT = "#0a84ff";
 /* Money in, money out, watch this. Solved per mode like the accent. */
 export const STATUS = { pos: "#30d158", neg: "#ff453a", warn: "#ffb300" };
 
+/* A chart's series: four colours a mood, in a fixed order, the strongest first. Each takes the hue
+   of one of the mood's seeds, or of a colour chosen here, and the build sets its lightness on a
+   ladder of contrast against the grounds a chart stands on: the fourth at FLOOR to 1, each one
+   before it STEP times further. Contrast being a ratio, two neighbours then differ by STEP whatever
+   their hues, so the four read apart by lightness alone. The fourth is a neutral of the mood's own
+   hue: everything else, the year before, what is being compared against. Flare's second is a plum,
+   not its own red core: on a ladder that red lands on the colour that says overdue. */
+export const SERIES = {
+  floor: 3.1, step: 1.4, lead: 1.2, neutral: 0.03,
+  hues: { lagoon: ["mid", "high", "glow"], flare: ["mid", "#a8328c", "high"], dusk: ["mid", "high", "glow"], slate: ["mid", "high", "glow"] },
+};
+
 /* The field behind a payment code and the ink of a plain code: the same in both modes, so a code
    always scans. */
 export const QR = { field: "#ffffff", ink: "#0b1215" };
 
 /* What the build aims for. Text is solved to TEXT (a hair over AA's 4.5, so rounding to 8-bit
    cannot land under it); secondary text to STRONG; the edge of a field to EDGE (WCAG 1.4.11). */
-export const TARGET = { text: 4.6, strong: 7, edge: 3.1, floorText: 4.5, floorEdge: 3 };
+export const TARGET = { text: 4.6, strong: 7, edge: 3.1, floorText: 4.5, floorEdge: 3, floorApart: 1.3 };
 
 /* The dark ground is a twilight, never black: OKLCH lightness 0.30, with panes above it. */
 export const DARK = { base: 0.3, surface: 0.345, raised: 0.39, well: 0.262, chroma: 0.062 };

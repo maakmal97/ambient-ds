@@ -80,6 +80,8 @@ moved onto Ambient is skipped and named.
 - A payment code stands in `.amb-codeframe__field`. Nothing is drawn over it, and its canvas
   takes no radius: the system frames a code and never draws, rounds or covers one.
 - A new pairing of colours is added to `measure()` in `scripts/build-tokens.mjs` before it is drawn.
+- A chart stands on the base, a surface or a well, the three grounds its series are measured on:
+  never on the mesh, a card's face or glass. A series colour is a mark's and never text's.
 - A screen's title (`.amb-hero__title`) is a heading element, the screen's first.
 - A toast is for the eye: give it `aria-hidden="true"`. `Ambient.toast()` also speaks the same
   words through a status region it keeps in the page, and inside a sheet while one is open.
@@ -111,6 +113,18 @@ every section, contents level with the sections, a basis under every figure, the
 financial table's heading and never in a cell, an evidence word that is one of the four, a
 source in one format, no link inside a sentence. An app may use the document parts too (they
 are plain classes in `ambient.css`), but nothing checks them there.
+
+From 0.3 a page may hold charts, and a page of figures that is watched is a dashboard: the same
+one shell and headline, then `.amb-dash` holding tiles and panes. A chart is `figure.amb-chart`:
+an inline SVG whose coordinates are the data's own (the viewBox as wide as the points are many
+and as tall as the axis, one group turning it the right way up), so a bar's `height` and a
+line's `points` are the figures themselves, set as attributes and never as a style. Its colours
+are the classes `amb-series-1` to `amb-series-4` over tokens solved for each mood, and its
+figures stand beside it as text. The builder reads each drawing against those figures and
+refuses a bar that does not stand on zero or is not as tall as its figure, a line that leaves
+its figures, a colour written on a mark, a legend missing, an axis raised and not said. An app
+may draw the same markup from its own data (setting an SVG attribute is not a style, so the
+policy allows it), and then the agreement of drawing and figures is the app's to keep.
 
 ## 6. Versions
 

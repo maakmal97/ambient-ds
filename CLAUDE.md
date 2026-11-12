@@ -26,6 +26,9 @@ here first and pulled, never typed into an app.
 10. Sample data is invented and neutral. The check sweeps for the owner's name by Salt QR's
     own rule; it must never appear here.
 11. British English. No em or en dash in any file.
+12. A chart's lengths are attributes of an inline SVG drawn in the data's own units, or a native
+    `progress`; never a style, never a library. Its colours are the series classes, measured on
+    the base, a surface and a well; its figures stand beside it as text.
 
 ## 2. The loop
 
@@ -71,7 +74,7 @@ or Skye Renewables (`docs/audits/`, `docs/plan/`):
   that changed. `index.d.ts` goes with `contentType: "text/plain"`. Then, as the last call, read
   `project/design-system.json` by its path, set its `lastChange` (the version, the commit, what
   changed) and send it alone, keeping every other key and its `createdOnFiles`.
-- A page in Ambient (a plan, a mock-up, a report once 0.2 lands) is a body written in its
+- A page in Ambient (a plan, a mock-up, a report, a dashboard) is a body written in its
   classes and built by `node scripts/build-page.mjs <body> <out> "<Title>" [--artifact]`, which
   refuses a body that breaks a rule. Nobody pastes or retypes the bundle.
 - The guide in `artifact/README.md` is written for the smallest model: numbered steps, exact

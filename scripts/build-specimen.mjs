@@ -47,8 +47,8 @@ const ACCOUNTS = [
 ];
 
 /* ---- Moods ---- */
-const SWATCHES = ["base", "surface", "well", "mesh-1", "mesh-2", "mesh-3", "ink", "ink-2", "ink-3", "line-field", "accent", "pos", "neg", "warn"];
-const INKS = ["ink", "ink-2", "ink-3", "accent", "pos", "neg", "warn", "line-field"];
+const SWATCHES = ["base", "surface", "well", "mesh-1", "mesh-2", "mesh-3", "ink", "ink-2", "ink-3", "line-field", "accent", "pos", "neg", "warn", "series-1", "series-2", "series-3", "series-4"];
+const INKS = ["ink", "ink-2", "ink-3", "accent", "pos", "neg", "warn", "line-field", "series-1", "series-2", "series-3", "series-4"];
 function moodPanel(key, mode) {
   const m = CONTRAST.moods[key], d = m[mode];
   const lows = INKS.map((fg) => d.pairs.filter((p) => p.fg === fg).sort((a, b) => a.ratio - b.ratio)[0]);
@@ -232,6 +232,100 @@ ${[["verified", "Checked against a document."], ["estimate", "Worked out from fi
 const contents = (links) => `<nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">${links.map(([id, t]) => `<li><a class="amb-contents__link" href="#${id}">${t}</a></li>`).join("")}</ol></nav>`;
 const sec = (id, title, note, body) => `<section class="amb-sec" id="${id}"><h2 class="amb-section">${title}${note ? ` <span class="amb-section__note">${note}</span>` : ""}</h2>\n${body}\n</section>`;
 const docHero = (kicker, title, sub, time) => `<header class="amb-hero amb-hero--doc amb-mesh"><span class="amb-chip amb-chip--glass">${kicker}</span><h1 class="amb-hero__title">${title}</h1><p class="amb-hero__sub">${sub}</p><p class="amb-hero__time">${time}</p></header>`;
+/* ---- Data (0.3 Data): charts drawn in the page, and the parts of a dashboard ----
+   A chart's SVG is in the data's own units: as wide as its points are many, as tall as its axis,
+   and turned the right way up by one group. So a bar's height is its figure and a line's points
+   are its figures, and nothing here works a coordinate out. One finished dashboard stands as a
+   page of its own (specimen/dashboard.html); its figures are worked out here too. */
+const f0 = (n) => n.toLocaleString("en-GB", { maximumFractionDigits: 0 });
+const chartTitle = (what, note) => `<figcaption class="amb-chart__title">${what}${note ? `<span class="amb-chart__note">${note}</span>` : ""}</figcaption>`;
+const legend = (names, lines) => `<ul class="amb-legend${lines ? " amb-legend--lines" : ""}">${names.map((n, i) => `<li><span class="amb-legend__key amb-series-${i + 1}"></span><span class="amb-legend__name">${n}</span></li>`).join("")}</ul>`;
+/* where a bar stands in its point's own unit of width: one series, or two side by side */
+const BAR = { 1: { at: [0.2], w: 0.6 }, 2: { at: [0.14, 0.52], w: 0.34 } };
+/* c: what, note, top and floor of the axis, steps between them, short and long labels, head (the
+   table's first heading), series [{ name, values }], fmt, lines (else bars), open, basis, prov */
+function chart(c) {
+  const n = c.short.length, floor = c.floor || 0, fmt = c.fmt || f1, cell = (s, i) => (c.prov && c.prov[0] === s && c.prov[1] === i ? `<span class="amb-prov">${fmt(c.series[s].values[i])}</span>` : fmt(c.series[s].values[i]));
+  const scale = Array.from({ length: c.steps + 1 }, (_, i) => (c.scaleFmt || f0)(c.top - (i * (c.top - floor)) / c.steps));
+  const marks = c.lines
+    ? c.series.map((s, k) => `<polyline class="amb-series-${k + 1}" points="${s.values.map((v, i) => `${i + 0.5},${v}`).join(" ")}"/>`).join("")
+    : c.short.map((_, i) => c.series.map((s, k) => `<rect class="amb-series-${k + 1}" x="${+(i + BAR[c.series.length].at[k]).toFixed(2)}" y="0" width="${BAR[c.series.length].w}" height="${s.values[i]}"/>`).join("")).join("");
+  return `<figure class="amb-chart">${chartTitle(c.what, c.note)}
+<div class="amb-chart__plot${floor ? " amb-chart__plot--raised" : ""}"><ol class="amb-chart__scale" aria-hidden="true">${scale.map((v) => `<li>${v}</li>`).join("")}</ol>
+<svg class="amb-chart__marks" viewBox="0 0 ${n} ${+(c.top - floor).toFixed(4)}" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0 ${c.top}) scale(1 -1)">${marks}</g></svg>
+<ol class="amb-chart__axis" aria-hidden="true">${c.short.map((l) => `<li>${l}</li>`).join("")}</ol></div>
+${c.series.length > 1 ? legend(c.series.map((s) => s.name), c.lines) + "\n" : ""}<details class="amb-chart__figures"${c.open ? " open" : ""}><summary>The figures</summary><table class="amb-table"><thead><tr><th scope="col">${c.head}</th>${c.series.map((s) => `<th scope="col" class="is-num">${s.name}</th>`).join("")}</tr></thead><tbody>
+${c.long.map((l, i) => `<tr><th scope="row">${l}</th>${c.series.map((_, s) => `<td class="is-num">${cell(s, i)}</td>`).join("")}</tr>`).join("\n")}
+</tbody></table></details>
+<p class="amb-basis">${c.basis}</p></figure>`;
+}
+/* a share bar: its pieces are as long as their figures, each starting where the one before ends */
+function share(c) {
+  const total = +c.pieces.reduce((s, p) => s + p[1], 0).toFixed(4), fmt = c.fmt || f1;
+  let x = 0;
+  return `<figure class="amb-chart">${chartTitle(c.what, c.note)}
+<svg class="amb-chart__share" viewBox="0 0 ${total} 1" preserveAspectRatio="none" aria-hidden="true">${c.pieces.map(([, v], i) => { const r = `<rect class="amb-series-${i + 1}" x="${+x.toFixed(4)}" y="0" width="${v}" height="1"/>`; x += v; return r; }).join("")}</svg>
+<ul class="amb-legend">${c.pieces.map(([name, v], i) => `<li><span class="amb-legend__key amb-series-${i + 1}"></span><span class="amb-legend__name">${name}</span><span class="amb-legend__value">${fmt(v)}</span><span class="amb-legend__share">${Math.round((100 * v) / total)}%</span></li>`).join("")}</ul>
+<p class="amb-basis">${c.basis}</p></figure>`;
+}
+/* a calendar strip: a month by its weeks, Monday first. counts[0] is the 1st; first is the weekday
+   of the 1st (0 Monday). A day's mark grows with its count; its figure is said beside it. */
+const CAL_LEVELS = [[0, "None"], [1, "1 to 39"], [40, "40 to 59"], [60, "60 or more"]];
+const calLevel = (v) => CAL_LEVELS.reduce((at, [from], i) => (v >= from ? i : at), 0);
+const calMark = (l) => `<span class="amb-cal__mark${l ? " amb-cal__mark--" + l : ""}"></span>`;
+function calendar(c) {
+  const cells = [...Array(c.first).fill(null), ...c.counts.map((v, i) => [i + 1, v])];
+  while (cells.length % 7) cells.push(null);
+  const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+  return `<figure class="amb-chart">${chartTitle(c.what, c.note)}
+<table class="amb-cal"><thead><tr>${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<th scope="col">${d}</th>`).join("")}</tr></thead><tbody>
+${weeks.map((w) => `<tr>${w.map((d) => (d ? `<td>${d[0]}${calMark(calLevel(d[1]))}<span class="amb-vh">${d[1] ? d[1] + " " + c.unit : "none"}</span></td>` : "<td></td>")).join("")}</tr>`).join("\n")}
+</tbody></table>
+<ul class="amb-legend">${CAL_LEVELS.map(([, words], l) => `<li>${calMark(l)}<span class="amb-legend__name">${words}</span></li>`).join("")}</ul>
+<p class="amb-basis">${c.basis}</p></figure>`;
+}
+const rate = (label, unit, n, move, tone) => `<div class="amb-tile"><span class="amb-tile__label">${label}</span>${unitFigure(unit, n)}<span class="amb-tile__delta amb-${tone}">${move}</span></div>`;
+const strip = (rates, basis) => `<div class="amb-tiles amb-tiles--strip">${rates.map((r) => rate(...r)).join("")}<p class="amb-basis">${basis}</p></div>`;
+
+/* the dashboard: Sample Trading's sales for October 2026, in MYR '000 unless a line says otherwise */
+const S = { months: ["May", "Jun", "Jul", "Aug", "Sep", "Oct"], now: [338.0, 352.4, 349.8, 371.5, 389.2, 412.6], then: [321.5, 330.2, 336.0, 341.8, 352.7, 368.9],
+  channels: [["Wholesale", 206.3], ["Retail", 123.8], ["Online", 61.9], ["Everything else", 20.6]], collectedShare: 90, dso: [41, 40, 38, 39, 36, 34],
+  orders: [48, 55, 21, 0, 44, 51, 47, 62, 58, 24, 0, 46, 53, 49, 66, 61, 19, 0, 52, 57, 45, 64, 68, 26, 0, 50, 59, 54, 71, 63, 23],
+  ageing: [["Not yet due", 62, 248.5], ["1 to 30 days late", 21, 96.2], ["31 to 60 days late", 9, 41.3], ["More than 60 days late", 3, 12.4]] };
+S.sales = S.now[5]; S.onYear = r1(100 * (S.sales / S.then[5] - 1)); S.onMonth = r1(100 * (S.sales / S.now[4] - 1));
+S.collected = r1(S.sales * S.collectedShare / 10) / 10; S.count = S.orders.reduce((a, b) => a + b, 0); S.days = S.orders.filter(Boolean).length;
+S.average = Math.round((S.sales * 1000 / S.count) * 100) / 100; S.owed = sum(S.ageing.map((a) => a[2])); S.late = S.ageing[3];
+if (r1(sum(S.channels.map((c) => c[1]))) !== S.sales || S.onYear !== 11.8 || S.onMonth !== 6 || S.days !== 27 || S.dso[0] - S.dso[5] !== 7 || r1(sum(S.ageing.map((a) => r1(100 * a[2] / S.owed)))) !== 100)
+  throw new Error("the specimen's dashboard figures no longer add up");
+const longMonths = ["May 2026", "June 2026", "July 2026", "August 2026", "September 2026", "October 2026"];
+const PROV = "October's books close on 20 Nov 2026";
+const barsChart = (open) => chart({ what: "Sales by month, MYR '000", note: "May to October, this year against last", top: 500, steps: 5, short: S.months, long: ["May", "June", "July", "August", "September", "October"], head: "Month",
+  series: [{ name: "2026", values: S.now }, { name: "2025", values: S.then }], prov: [0, 5], open, basis: `${claim("estimate")} October 2026 is provisional until ${PROV}. The other months are from closed books.` });
+const dsoChart = (open) => chart({ what: "Time taken to collect an invoice, days", note: "May to October 2026, the average at each month's end", top: 50, steps: 5, short: S.months, long: longMonths, head: "Month end", fmt: f0, lines: true,
+  series: [{ name: "Days", values: S.dso }], open, basis: `${claim("estimate")} Receivables at each month's end over that month's sales, times the days in the month.` });
+const ratesChart = chart({ what: "What the money costs and earns, % p.a.", note: "May to October 2026, at each month's end", top: 8, steps: 4, short: S.months, long: longMonths, head: "Month end", fmt: f2, lines: true, open: true,
+  series: [{ name: "Term loan", values: [6.1, 6.1, 5.85, 5.85, 5.6, 4.85] }, { name: "Overdraft", values: [7.4, 7.4, 7.15, 7.15, 6.9, 6.9] }, { name: "Deposit", values: [2.6, 2.6, 2.65, 2.7, 2.7, 2.75] }],
+  basis: `${claim("verified")} Each lender's own notice of its rate, filed by month.` });
+const fxChart = chart({ what: "One US dollar, MYR", note: "May to October 2026, at each month's end. The axis starts at 4.40, not zero.", top: 4.48, floor: 4.4, steps: 4, scaleFmt: f2, short: S.months, long: longMonths, head: "Month end", fmt: (n) => n.toFixed(4), lines: true,
+  series: [{ name: "MYR", values: [4.468, 4.4525, 4.459, 4.4415, 4.4245, 4.421] }], basis: `${claim("assumption")} Indicative mid rates, not a bank's quotation.` });
+const shareChart = share({ what: "October sales by channel, MYR '000", pieces: S.channels, basis: `${claim("estimate")} Provisional, as the month's sales are.` });
+const calChart = calendar({ what: "Orders by day, October 2026", note: `${f0(S.count)} orders. None on the four Sundays.`, first: 3, counts: S.orders, unit: "orders", basis: `${claim("verified")} The order book, as at 31 Oct 2026.` });
+const ratesStrip = strip([["US dollar", "MYR", "4.4210", "0.0035 lower than September", "muted"], ["Singapore dollar", "MYR", "3.4105", "0.0060 higher than September", "muted"], ["Euro", "MYR", "4.7820", "0.0110 lower than September", "muted"],
+  ["Term loan", "% p.a.", "4.85", "75 bp lower than September", "muted"], ["Overdraft", "% p.a.", "6.90", "No change", "muted"], ["Deposit", "% p.a.", "2.75", "5 bp higher than September", "muted"]],
+  `${claim("assumption")} Indicative rates as at 31 Oct 2026, in ringgit for one unit of each currency. The loan and deposit rates are each lender's own.`);
+const provFigure = (n) => `<span class="amb-tile__figure"><span class="amb-unit">MYR</span> <span class="amb-prov">${n}</span></span>`;
+const leadTiles = `<div class="amb-tiles">
+<div class="amb-tile amb-tile--lead"><span class="amb-tile__label">Sales, October</span>${provFigure(f2(S.sales * 1000))}<span class="amb-tile__delta amb-pos">+${S.onMonth.toFixed(1)}% on September, +${S.onYear.toFixed(1)}% on October 2025</span><span class="amb-basis">${claim("estimate")} Provisional until ${PROV}.</span></div>
+${docTile("Collected", figure(f2(S.collected * 1000)), `${S.collectedShare}% of October's sales`, "muted", `${claim("verified")} Meridian Bank statement, 31 Oct 2026.`)}
+${docTile("Orders", `<span class="amb-tile__figure">${f0(S.count)}</span>`, `On ${S.days} of 31 days`, "muted", `${claim("verified")} The order book, as at 31 Oct 2026.`)}
+<div class="amb-tile"><span class="amb-tile__label">Average order</span>${provFigure(f2(S.average))}<span class="amb-tile__delta amb-muted">Sales over orders</span><span class="amb-basis">${claim("estimate")} Provisional, as the month's sales are.</span></div>
+</div>`;
+const ageingTable = `<table class="amb-table amb-table--stack amb-table--figures"><caption>What customers owe, by age, as at 31 Oct 2026</caption>
+<thead><tr><th scope="col">Age</th><th scope="col" class="is-num">Invoices, number</th><th scope="col" class="is-num">Amount, MYR '000</th><th scope="col" class="is-num">Share, %</th></tr></thead><tbody>
+${S.ageing.map(([age, n, v]) => `<tr><th scope="row">${age}</th><td data-label="Invoices, number" class="is-num">${n}</td><td data-label="Amount, MYR '000" class="is-num">${f1(v)}</td><td data-label="Share, %" class="is-num">${f1(100 * v / S.owed)}</td></tr>`).join("\n")}
+</tbody><tfoot><tr><th scope="row">Total</th><td data-label="Invoices, number" class="is-num">${S.ageing.reduce((a, b) => a + b[1], 0)}</td><td data-label="Amount, MYR '000" class="is-num">${f1(S.owed)}</td><td data-label="Share, %" class="is-num">100.0</td></tr></tfoot></table>
+<p class="amb-basis">${claim("verified")} The sales ledger, as at 31 Oct 2026.</p>`;
+const pane = (size, title, body) => `<section class="amb-pane${size ? " amb-pane--" + size : ""}"><h2 class="amb-pane__title">${title}</h2>\n${body}\n</section>`;
 export const DOCS = [
   { file: "report", name: "DocReport", title: "A report", attrs: 'data-mood="dusk"', says: "The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, findings by severity, and the evidence.",
     body: `${docHero("Report, 12 Nov 2026", `Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years`, `The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.`, "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
@@ -265,6 +359,17 @@ ${sec("timeline", "Timeline", "the dates that matter", `<div class="amb-stack">$
 ${sec("actions", "Actions", "by consequence: due first, done last", `<div class="amb-stack">${register}</div>`)}
 ${sec("changes", "Changes", "since the first draft", `<div class="amb-stack">${marks}</div>`)}
 </div></div>` },
+  { file: "dashboard", name: "DocDashboard", title: "A dashboard", attrs: 'data-mood="lagoon"', says: "The month in one headline, the large figure with three beside it, bars against last year, a share bar, a line, a calendar strip, a rates strip, and what is owed by age.",
+    body: `${docHero("Dashboard, October 2026", `October sales reached ${myr(S.sales)}, ${S.onYear}% up on last October`, "Sales have risen for three months running, and customers pay a week sooner than in May. October is provisional until its books close on 20 Nov 2026.", "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
+<div class="amb-dash">
+${leadTiles}
+${pane("wide", "Sales have risen for three months running", barsChart(false))}
+${pane("", `Orders came in on ${S.days} of 31 days`, calChart)}
+${pane("", "Wholesale brings in half of sales", shareChart)}
+${pane("wide", `${myr(S.late[2])} is more than 60 days late`, ageingTable)}
+${pane("full", "Customers pay a week sooner than in May", dsoChart(false))}
+${ratesStrip}
+</div>` },
 ];
 
 const parts = `<section id="parts" class="spec-anchor">
@@ -318,6 +423,16 @@ ${part("Steps", "A sequence with one stage in hand. Done is filled, now is ringe
 ${part("Timeline", "The same list, dated: each event with its date, oldest first.", `<div class="amb-stack">${timeline}</div>`, "spec-stage--col")}
 ${part("Action register", "Who does what, by when, and where it stands. On a phone each action leads its own short stack.", `<div class="amb-stack">${register}</div>`, "spec-stage--col")}
 ${part("Change marks", "On a draft only: the words that are new, that changed, and that were removed, each with a form of its own and a notice that says what they are measured against.", `<div class="amb-stack">${marks}</div>`, "spec-stage--col")}
+<h3 class="spec-h3">Parts for data</h3>
+<p class="spec-note">What a dashboard or an analysis is built from. A chart is drawn in the page with no library: an SVG in the data's own units, so a bar's height is its figure, with its figures as a table beside it. The series take the mood chosen above. The finished dashboard under Screens shows the parts together.</p>
+${part("Bars", "Figures side by side, from a true zero: one series, or two to compare. What is measured and its unit above, the scale's own lines behind, the figures one tap away, the basis beneath.", `<div class="amb-stack">${barsChart(true)}</div>`, "spec-stage--col")}
+${part("Lines", "A figure over time, up to four series, each with its own make of line as well as its colour. The axis starts at zero unless the note under the title says where it starts.", `<div class="amb-stack">${ratesChart}
+${fxChart}</div>`, "spec-stage--col")}
+${part("Share bar", "One whole in two to four pieces, each as long as its figure, largest first and everything else last. Its legend is its table: the name, the figure and the share.", `<div class="amb-stack">${shareChart}</div>`, "spec-stage--col")}
+${part("Legend", "A key and a name for each series, in the order they are drawn. A line's key is its line; with figures the legend becomes the chart's own table.", `<div class="amb-stack">${legend(["This year", "Last year", "The year before", "Everything else"])}${legend(["Term loan", "Overdraft", "Deposit", "Benchmark"], true)}</div>`, "spec-stage--col")}
+${part("Calendar strip", "A month by its weeks. Each day's mark grows with its count, hollow for none, so size carries it and colour is not needed. Each day's figure is there for a screen reader, and the count is said in words.", `<div class="amb-stack">${calChart}</div>`, "spec-stage--col")}
+${part("Rates strip", "Several rates and their moves on one surface, with one basis for them all. It wraps and never scrolls.", `<div class="amb-stack">${ratesStrip}</div>`, "spec-stage--col")}
+${part("Large and provisional figure", "The one number the page is about leads its tiles, twice the size of the others. A figure that may still move stands in a broken edge and says Provisional in words, with the date it becomes final.", leadTiles)}
 </div>
 </section>`;
 
@@ -391,9 +506,9 @@ ${frame("Vault: home on a wide screen. This frame is as wide as the page gives i
 <div class="amb-dock">${mini}${tabbar("Accounts")}</div>`, "spec-frame--wide")}
 </div>
 <div class="spec-block spec-pad">
-<h3 class="spec-h3">Documents</h3>
-<p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. Each opens as a page of its own.</p>
-<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic("doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
+<h3 class="spec-h3">Documents and a dashboard</h3>
+<p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. Each opens as a page of its own.</p>
+<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
 </div>
 </section>`;
 
@@ -480,7 +595,7 @@ ${SPRITE}
 <span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version ${VERSION}</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
-<p class="amb-hero__time">0.2 Pages, 12 Nov 2026</p>
+<p class="amb-hero__time">0.3 Data, 13 Nov 2026</p>
 <div class="amb-cluster"><a class="amb-circle amb-circle--lg" href="#parts" aria-label="Parts">${ic("grid")}</a><a class="amb-pill" href="#screens">See the screens</a><a class="amb-circle amb-circle--lg" href="#map" aria-label="Component map">${ic("doc")}</a></div>
 </header>
 <div class="amb-wrap amb-wrap--wide">

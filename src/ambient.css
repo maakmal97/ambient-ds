@@ -739,6 +739,144 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-step > .amb-chip { grid-column: 2; grid-row: auto; justify-self: start; margin-top: var(--amb-space-1); }
 }
 
+/* ---- Data: a page of figures that is watched, not read through (a dashboard, an analysis) ---- */
+/* A chart is drawn in the page, with no library. Its drawing is an inline SVG whose coordinates
+   are the data's own: the viewBox is as wide as the points are many and as tall as the axis, and
+   one group turns it the right way up, so a bar's height is its figure and a line's points are
+   its figures. Lengths are attributes and never a style, so the policy has nothing to refuse; a
+   colour is a class over a series token, never an attribute. Every chart carries its figures as
+   text beside it. A chart stands on the base, a surface or a well: never on the mesh or on glass. */
+.amb-series-1 { color: var(--amb-series-1); }
+.amb-series-2 { color: var(--amb-series-2); }
+.amb-series-3 { color: var(--amb-series-3); }
+.amb-series-4 { color: var(--amb-series-4); }
+/* the frame every drawing stands in: what is measured and in what unit, the drawing, its legend,
+   its figures, its basis */
+.amb-chart { --amb-chart-gutter: 2.5rem; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--amb-space-3); min-width: 0; margin: 0; }
+.amb-chart__title { font-size: var(--amb-text-subhead); font-weight: 700; line-height: 1.3; }
+.amb-chart__note { display: block; margin-top: 2px; font-size: var(--amb-text-footnote); font-weight: 400; line-height: 1.4; color: var(--amb-ink-2); }
+.amb-chart > .amb-basis { max-width: none; }
+/* under a pane's heading the chart's title steps back: one bold line a pane, not two */
+.amb-pane .amb-chart__title, .amb-pane .amb-table > caption { font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); }
+/* two charts in one stack part by more than a line of small print */
+.amb-chart + .amb-chart { margin-top: var(--amb-space-5); }
+/* the plot: a scale down the left whose every figure draws its own line across, the marks over
+   the lines, and a label under each point */
+.amb-chart__plot { --amb-chart-h: clamp(150px, 46cqi, 232px); display: grid; grid-template-columns: var(--amb-chart-gutter) minmax(0, 1fr); column-gap: var(--amb-space-2); font-size: var(--amb-text-caption); line-height: 1; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+.amb-chart__scale { grid-area: 1 / 1 / 2 / -1; display: flex; flex-direction: column; height: calc(var(--amb-chart-h) + 1em); margin: 0; padding: 0; list-style: none; }
+.amb-chart__scale > li { flex: 1 1 0; display: grid; grid-template-columns: var(--amb-chart-gutter) minmax(0, 1fr); column-gap: var(--amb-space-2); align-items: start; text-align: right; }
+.amb-chart__scale > li::after { content: ""; margin-top: calc(.5em - .5px); border-top: 1px solid var(--amb-line); }
+/* the last figure of the scale is the foot of the axis: a line that carries meaning */
+.amb-chart__scale > li:last-child { flex: none; }
+.amb-chart__scale > li:last-child::after { border-top-color: var(--amb-line-field); }
+/* an axis that does not start at zero has no foot to stand on: its last line is one more of the scale */
+.amb-chart__plot--raised > .amb-chart__scale > li:last-child::after { border-top-color: var(--amb-line); }
+.amb-chart__marks { grid-area: 1 / 2; display: block; width: 100%; height: var(--amb-chart-h); margin-top: .5em; overflow: visible; }
+.amb-chart__marks rect { fill: currentColor; }
+/* a line keeps its weight whatever the plot's shape, and each series its own make of line, so a
+   line is told by more than its colour: whole, broken, dotted, a dash and a dot */
+.amb-chart__marks polyline { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.amb-chart__marks polyline.amb-series-2 { stroke-dasharray: 7 6; }
+.amb-chart__marks polyline.amb-series-3 { stroke-dasharray: 1 6; }
+.amb-chart__marks polyline.amb-series-4 { stroke-dasharray: 12 6 1 6; }
+.amb-chart__axis { grid-area: 2 / 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 6px 0 0; padding: 0; list-style: none; line-height: 1.3; text-align: center; }
+.amb-chart__axis > li { overflow: hidden; white-space: nowrap; }
+/* the figures behind the drawing, one tap away: a table under a 44px line */
+.amb-chart__figures { border-top: 1px solid var(--amb-line); }
+.amb-chart__figures > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); min-height: var(--amb-tap); font-family: inherit; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); cursor: pointer; list-style: none; touch-action: manipulation; }
+.amb-chart__figures > summary::-webkit-details-marker { display: none; }
+.amb-chart__figures > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px 4px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-chart__figures[open] > summary::after { margin-bottom: -4px; transform: rotate(-135deg); }
+.amb-chart__figures > .amb-table { max-width: 34rem; margin-bottom: var(--amb-space-2); font-size: var(--amb-text-footnote); }
+.amb-chart__figures > .amb-table .is-num { padding-left: var(--amb-space-3); }
+/* the legend: a key and a name for each series, in the order they are drawn */
+.amb-legend { display: flex; flex-wrap: wrap; gap: 6px var(--amb-space-4); margin: 0; padding: 0; list-style: none; font-size: var(--amb-text-footnote); line-height: 1.3; }
+.amb-legend > li { display: flex; align-items: center; gap: var(--amb-space-2); min-width: 0; }
+.amb-legend__key { flex: none; width: 12px; height: 12px; border-radius: 3px; background: currentColor; }
+.amb-legend__name { min-width: 0; color: var(--amb-ink); overflow-wrap: anywhere; }
+/* a line's key is its line */
+.amb-legend--lines .amb-legend__key { width: 26px; height: 3px; border-radius: 2px; }
+.amb-legend--lines .amb-legend__key.amb-series-2 { background: repeating-linear-gradient(to right, currentColor 0 8px, transparent 8px 13px); }
+.amb-legend--lines .amb-legend__key.amb-series-3 { background: repeating-linear-gradient(to right, currentColor 0 3px, transparent 3px 7px); }
+.amb-legend--lines .amb-legend__key.amb-series-4 { background: repeating-linear-gradient(to right, currentColor 0 11px, transparent 11px 15px, currentColor 15px 18px, transparent 18px 22px); width: 22px; }
+/* with figures it is the chart's own table: a line a piece, its figure, its share of the whole */
+.amb-legend:has(.amb-legend__value) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.amb-legend:has(.amb-legend__value) > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3rem; padding: 7px 0; border-bottom: 1px solid var(--amb-line); }
+.amb-legend:has(.amb-legend__value) > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.amb-legend__value, .amb-legend__share { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.amb-legend__value { font-weight: 600; }
+.amb-legend__share { color: var(--amb-ink-2); }
+/* the share bar: one whole in two to four pieces, each as long as its figure. A hair of the
+   ground stands between two pieces, so they part without leaning on their colours. */
+.amb-chart__share { display: block; width: 100%; height: 16px; overflow: hidden; border-radius: var(--amb-radius-pill); }
+.amb-chart__share > rect { fill: currentColor; stroke: var(--amb-base); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.amb-pane .amb-chart__share > rect { stroke: var(--amb-surface); }
+/* the calendar strip: a month by its weeks, each day a mark that grows with its count: hollow for
+   none, then three sizes. Size carries it, so one colour is enough and none is needed. */
+.amb-cal { width: 100%; max-width: 25rem; border-collapse: collapse; table-layout: fixed; font-size: var(--amb-text-caption); line-height: 1.2; font-variant-numeric: tabular-nums; text-align: center; color: var(--amb-ink-2); }
+.amb-cal th { padding: 0 0 6px; font-weight: 600; }
+.amb-cal td { height: 46px; padding: 3px 0; vertical-align: top; }
+.amb-cal__mark { display: grid; place-items: center; width: 22px; height: 22px; margin: 2px auto 0; }
+.amb-cal__mark::before { content: ""; box-sizing: border-box; width: 8px; height: 8px; border: 2px solid var(--amb-line-field); border-radius: 50%; }
+.amb-cal__mark--1::before, .amb-cal__mark--2::before, .amb-cal__mark--3::before { border: 0; background: var(--amb-series-1); }
+.amb-cal__mark--1::before { border-radius: 2px; }
+.amb-cal__mark--2::before { width: 14px; height: 14px; border-radius: 4px; }
+.amb-cal__mark--3::before { width: 22px; height: 22px; border-radius: 6px; }
+.amb-legend .amb-cal__mark { flex: none; width: auto; margin: 0; }
+/* the rates strip: several rates and their moves on one surface, hairlines between, one basis
+   for them all. It wraps and never scrolls. */
+.amb-tiles.amb-tiles--strip { display: grid; grid-template-columns: repeat(var(--amb-strip-cols, 2), minmax(0, 1fr)); gap: 0; padding: 0; overflow: hidden; border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); }
+.amb-tiles--strip > .amb-tile { gap: 2px; padding: 12px var(--amb-space-4); border: 0; border-radius: 0; background: none; box-shadow: 1px 0 0 var(--amb-line), 0 1px 0 var(--amb-line); }
+.amb-tiles--strip .amb-tile__figure { font-size: var(--amb-text-body); }
+.amb-tiles--strip > .amb-basis { grid-column: 1 / -1; max-width: none; padding: 10px var(--amb-space-4); }
+/* its columns follow how many rates it holds, so a line is never left with one stretched tile:
+   two across on a phone, and the last of an odd number takes its whole line */
+.amb-tiles--strip > .amb-tile:nth-child(odd):nth-last-child(2) { grid-column: span 2; }
+/* the large figure: the one number the page is about, leading its tiles */
+.amb-tile--lead .amb-tile__figure { font-size: clamp(var(--amb-text-title1), 13cqi, var(--amb-text-display)); line-height: 1.05; letter-spacing: -0.02em; }
+/* the provisional figure: a number that may still move, in a broken edge. The word Provisional
+   stands beside it; the edge alone says nothing to a reader who cannot see it. */
+.amb-prov { display: inline-block; margin: -1.5px -7px; padding: 0 6px; border: 1.5px dashed var(--amb-line-field); border-radius: var(--amb-radius-sm); }
+/* a dashboard: tiles across the head, then panes in a grid. One column on a phone, two from
+   720px, twelfths from 960px: a pane is a third, a half, two thirds or the whole width. */
+.amb-dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--amb-space-4); width: min(100%, 1080px); margin-inline: auto; padding: 0 var(--amb-space-4) var(--amb-space-8); }
+:where(.amb-dash > *), :where(.amb-dash > .amb-pane > *) { min-width: 0; }
+.amb-dash > .amb-tiles { padding-inline: 0; }
+.amb-dash > .amb-pane { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--amb-space-3); }
+.amb-pane__title { margin: 0; font-size: var(--amb-text-callout); font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.amb-dash > .amb-pane > .amb-list { margin-inline: 0; max-width: none; }
+.amb-tile--lead .amb-prov { margin-top: 2px; }
+@container amb (min-width: 21.5rem) {
+  .amb-tiles > .amb-tile--lead { grid-column: span 2; }
+}
+/* two tiles across: a last tile left alone under the large figure takes the whole line */
+@container amb (min-width: 21.5rem) and (max-width: 31.5rem) {
+  .amb-tiles:not(.amb-tiles--strip) > .amb-tile--lead ~ .amb-tile:last-child:nth-child(even) { grid-column: span 2; }
+}
+@container amb (min-width: 34rem) {
+  .amb-tiles--strip > .amb-tile:nth-child(odd):nth-last-child(2) { grid-column: auto; }
+  .amb-tiles--strip:has(> .amb-tile:nth-child(3)) { --amb-strip-cols: 3; }
+  .amb-tiles--strip:has(> .amb-tile:nth-child(4):nth-last-child(2)), .amb-tiles--strip:has(> .amb-tile:nth-child(7)) { --amb-strip-cols: 4; }
+  .amb-tiles--strip > .amb-tile:nth-child(5):nth-last-child(2), .amb-tiles--strip > .amb-tile:nth-child(7):nth-last-child(2) { grid-column: span 2; }
+}
+@container amb (min-width: 60rem) {
+  .amb-dash > .amb-tiles--strip:has(> .amb-tile:nth-child(5):nth-last-child(2)) { --amb-strip-cols: 5; }
+  .amb-dash > .amb-tiles--strip:has(> .amb-tile:nth-child(6):nth-last-child(2)) { --amb-strip-cols: 6; }
+  .amb-dash > .amb-tiles--strip:has(> .amb-tile:nth-child(7):nth-last-child(2)) { --amb-strip-cols: 7; }
+  .amb-dash > .amb-tiles--strip > .amb-tile:nth-child(5):nth-last-child(2), .amb-dash > .amb-tiles--strip > .amb-tile:nth-child(7):nth-last-child(2) { grid-column: auto; }
+}
+@container amb (min-width: 720px) {
+  .amb-dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .amb-dash > .amb-tiles, .amb-dash > .amb-pane--wide, .amb-dash > .amb-pane--full { grid-column: 1 / -1; }
+}
+@container amb (min-width: 960px) {
+  .amb-dash { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--amb-space-5); }
+  .amb-dash > .amb-pane { grid-column: span 4; }
+  .amb-dash > .amb-pane--half { grid-column: span 6; }
+  .amb-dash > .amb-pane--wide { grid-column: span 8; }
+  .amb-dash > .amb-pane--full, .amb-dash > .amb-tiles { grid-column: 1 / -1; }
+}
+
 /* ---- Skeleton, empty, the live bars ---- */
 .amb-skeleton { border-radius: var(--amb-radius-sm); background: var(--amb-well); color: transparent; animation: amb-pulse calc(var(--amb-dur) * 4) ease-in-out infinite alternate; }
 .amb-skeleton--line { display: block; height: 14px; }
@@ -964,6 +1102,11 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-switch:checked::before { background: Highlight; }
   .amb-switch:checked::after { background: HighlightText; }
   .amb-meter { border-color: CanvasText; }
+  /* a chart's marks: the text colour, so each stands off the canvas; the make of a line and the size of a mark still tell them apart */
+  .amb-series-1, .amb-series-2, .amb-series-3, .amb-series-4 { color: CanvasText; }
+  .amb-cal__mark--1::before, .amb-cal__mark--2::before, .amb-cal__mark--3::before { background: CanvasText; }
+  .amb-chart__share > rect { stroke: Canvas; }
+  .amb-prov, .amb-tiles--strip { border-color: CanvasText; }
   .amb-meter::-webkit-progress-bar { background: Canvas; }
   .amb-meter::-webkit-progress-value { background: Highlight; }
   .amb-meter::-moz-progress-bar { background: Highlight; }

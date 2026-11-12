@@ -87,13 +87,13 @@ for (const [width, height, scale] of SIZES) {
   await dark.context.close();
 }
 
-/* the two documents, each whole: the window is made as tall as the page, so nothing is left unmeasured */
-for (const name of ["report", "plan"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
+/* the two documents and the dashboard, each whole: the window is made as tall as the page, so nothing is left unmeasured */
+for (const name of ["report", "plan", "dashboard"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
   const { context, page, shot, audit } = await open(width, height, scale, { colorScheme: scheme }, URL + name + ".html");
   const tall = await page.evaluate(() => document.querySelector(".amb-screen").scrollHeight);
   await page.setViewportSize({ width, height: Math.min(tall, 12000) });
   await page.waitForTimeout(200);
-  await audit(name + " document, " + scheme);
+  await audit(name + (name === "dashboard" ? ", " : " document, ") + scheme);
   await shot("doc-" + name + (scheme === "dark" ? "-dark" : ""));
   await context.close();
 }

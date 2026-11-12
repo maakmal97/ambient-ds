@@ -9,7 +9,10 @@
  * page can be read for, and says where: a class, a colour, an icon, a bare field, a second h1,
  * frames with no board; and, in a document, a section with no heading, a figure with no unit in
  * its heading or no basis under it, an evidence word that is not one of the four, or that runs
- * into the next word, a filing number that points at no source, a state drawn two ways.
+ * into the next word, a filing number that points at no source, a state drawn two ways; and, in a
+ * chart, a drawing with no figures as text beside it, a bar that does not stand on zero or is not
+ * as tall as its figure, a line that leaves its figures, a colour that is not a series, a legend
+ * missing, an axis that starts above zero and does not say so, a provisional figure with no word.
  *
  * --artifact writes the page as Claude's Artifact tool takes it: no doctype, html, head or body.
  * An app never uses this: an app carries the system by tools/designsync.mjs (docs/CONTRACT.md). */
@@ -175,9 +178,144 @@ for (const n of marked) if (!(n.tag in MARKS) || !n.cls.includes(MARKS[n.tag])) 
 if (marked.length && !find(top, is("amb-notice")).length) bad(marked[0], "change marks and no notice: say once, in an .amb-notice, which version they are measured against and what each mark means");
 for (const a of find(top, (n) => n.tag === "a")) if (!a.cls.some((c) => c.startsWith("amb-"))) bad(a, 'a bare link: a link inside a sentence is a control under 44px. Make it a row (<a class="amb-row">) or a quiet pill (<a class="amb-pill amb-pill--quiet amb-pill--sm">), or name the source in a <cite class="amb-cite">');
 
+/* ---- data: a chart's drawing agrees with its figures, and the figures stand beside it as text ---- */
+const num = (t) => (/^-?[\d,]*\.?\d+$/.test((t = String(t).trim())) ? parseFloat(t.replace(/,/g, "")) : NaN);
+const near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+const show = (n) => String(+(+n).toFixed(4));
+const SERIES = ["amb-series-1", "amb-series-2", "amb-series-3", "amb-series-4"];
+const seriesOf = (n) => SERIES.findIndex((c) => n.cls.includes(c));
+const within = (n, c) => { for (let p = n.parent; p && p !== top; p = p.parent) if (p.cls.includes(c)) return p; return null; };
+const words = (n, c) => { const x = find(n, is(c))[0]; return x ? said(x) : ""; };
+const box = (svg) => (attr(svg, "viewBox") || "").trim().split(/\s+/).map(Number);
+/* a figure a reader sees carries its comma and its column's decimal places; a length an SVG reads carries neither comma nor unit */
+const bare = (t) => /\d{4}/.test(String(t).trim().split(".")[0]);
+const comma = (t) => { const [w, d] = String(t).trim().split("."); return w.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (d === undefined ? "" : "." + d); };
+const places = (t) => (String(t).trim().split(".")[1] || "").length;
+const geo = (n, k) => { const t = attr(n, k) ?? ""; return /,/.test(t) ? NaN : num(t); };
+const uncommaed = (n, t) => bad(n, `the figure ${t} is written without its comma: a reader sees ${comma(t)}. Only an SVG's height, width, x and points drop the comma`);
+for (const m of body.matchAll(/<(svg|g|rect|polyline|path|line|circle)\b[^>]*?\s(fill|stroke|color)\s*=/g)) wrong.push(`line ${line(m.index)}: a ${m[2]} written on a <${m[1]}>: a mark takes its colour from its class and never from an attribute. The series are amb-series-1 to amb-series-4, in the order of the legend`);
+for (const f of find(top, is("amb-chart"))) {
+  const kids = els(f), cap = kids[0], plot = kids.find(is("amb-chart__plot")), shareBar = kids.find(is("amb-chart__share")), cal = kids.find(is("amb-cal")), leg = kids.find(is("amb-legend"));
+  if (f.tag !== "figure" || !cap || cap.tag !== "figcaption" || !cap.cls.includes("amb-chart__title") || !said(cap, "amb-chart__note")) { bad(f, 'a chart with no title: a chart is <figure class="amb-chart"> and opens with <figcaption class="amb-chart__title">What is measured, its unit</figcaption>'); continue; }
+  if ([plot, shareBar, cal].filter(Boolean).length !== 1) { bad(f, 'a chart holds one drawing, straight after its title: <div class="amb-chart__plot"> (bars or lines), <svg class="amb-chart__share"> (a share bar) or <table class="amb-cal"> (a calendar strip)'); continue; }
+  if (!cal && !said(cap, "amb-chart__note").includes(", ")) bad(cap, `the chart's title reads "${said(cap, "amb-chart__note")}": it says what is measured, then a comma and the unit (Sales by month, MYR '000)`);
+  if ((within(f, "amb-doc") || within(f, "amb-dash")) && !kids[kids.length - 1].cls.includes("amb-basis")) bad(f, 'a chart with no basis: its last child is <p class="amb-basis">, an evidence word and what the figures rest on, in one line');
+  const keyed = (li, i) => { const k = find(li, is("amb-legend__key"))[0]; return k && seriesOf(k) === i && !!words(li, "amb-legend__name"); };
+  if (plot) {
+    const scale = els(plot).find(is("amb-chart__scale")), axis = els(plot).find(is("amb-chart__axis")), svg = els(plot).find(is("amb-chart__marks"));
+    const fig = kids.find(is("amb-chart__figures")), table = fig && els(fig).find((n) => n.tag === "table");
+    if (!fig || fig.tag !== "details" || !table || !els(fig).some((n) => n.tag === "summary" && said(n))) { bad(f, 'a chart with no figures as text: after the plot (and the legend) comes <details class="amb-chart__figures"><summary>The figures</summary><table class="amb-table">, a line for each point and a column for each series. Write <details class="amb-chart__figures" open> to show the table from the start'); continue; }
+    if (!scale || !axis || !svg || svg.tag !== "svg") { bad(plot, 'a plot holds three things, in this order: <ol class="amb-chart__scale">, <svg class="amb-chart__marks"> and <ol class="amb-chart__axis">'); continue; }
+    const names = find(table, (n) => n.tag === "th" && n.parent.parent.tag === "thead").map((h) => said(h)).slice(1), rows = find(table, (n) => n.tag === "tr" && n.parent.tag === "tbody");
+    const N = rows.length, vals = rows.map((tr) => els(tr).slice(1).map((td) => num(said(td)))), point = (i) => said(els(rows[i])[0]);
+    if (names.length < 1 || names.length > 4 || N < 2 || N > 12 || vals.some((r) => r.length !== names.length || r.some(isNaN)) || rows.some((tr) => els(tr)[0].tag !== "th")) { bad(table, 'a chart\'s figures are a table of 2 to 12 lines and 1 to 4 series: each line is <th scope="row"> its point, then one <td class="is-num"> for each series, holding the number alone (412.6). The unit is in the chart\'s title'); continue; }
+    const plain = rows.flatMap((tr) => els(tr).slice(1)).find((td) => bare(said(td)));
+    if (plain) uncommaed(plain, said(plain));
+    names.forEach((nm, k) => { if (new Set(rows.map((tr) => places(said(els(tr)[k + 1])))).size > 1) bad(table, `the figures for ${nm} are written to different numbers of decimal places: every figure of one column takes the same (12,490.80 and 9,105.00, never 9,105)`); });
+    const steps = els(scale).map((li) => said(li)), ticks = steps.map(num), topV = ticks[0], floor = ticks[ticks.length - 1], foot = steps[steps.length - 1];
+    if (ticks.length < 3 || ticks.length > 6 || ticks.some(isNaN) || !(topV > floor) || ticks.some((t, i) => i && !near(ticks[i - 1] - t, (topV - floor) / (ticks.length - 1))) || steps.some((s) => s.length > 6)) { bad(scale, `the scale reads [${steps.join(", ")}]: three to six figures in equal steps, from the top of the axis down to its foot (500, 400, 300, 200, 100, 0), each six characters at most (15,000). Shorten larger numbers with the unit (MYR '000, MYR m)`); continue; }
+    if (steps.some(bare)) { uncommaed(scale, steps.find(bare)); continue; }
+    const rects = find(svg, (n) => n.tag === "rect"), lines = find(svg, (n) => n.tag === "polyline"), g = els(svg)[0], vb = box(svg), a = geo;
+    if (vb.length !== 4 || vb[0] || vb[1] || vb[2] !== N || !near(vb[3], topV - floor) || attr(svg, "preserveAspectRatio") !== "none") bad(svg, `the drawing's viewBox is "${attr(svg, "viewBox")}": it is the data's own, viewBox="0 0 ${N} ${show(topV - floor)}" preserveAspectRatio="none", as wide as the points are many (${N}) and as tall as the axis runs (${show(topV)} less ${show(floor)})`);
+    const turn = /^translate\(0[ ,]+(-?[\d.]+)\)\s*scale\(1[ ,]+-1\)$/.exec(g && g.tag === "g" && els(svg).length === 1 ? (attr(g, "transform") || "").trim() : "");
+    if (!turn || !near(+turn[1], topV)) bad(svg, `every mark of the drawing stands in one <g transform="translate(0 ${show(topV)}) scale(1 -1)">, the top of the axis in it: that turns the drawing the right way up, so a bar's height is its figure`);
+    if (find(svg, (n) => !["g", "rect", "polyline"].includes(n.tag)).length) bad(svg, "only <g>, <rect> and <polyline> stand in a chart's drawing: no text, path, line or circle. Words stand outside it, in the scale, the axis, the legend and the table");
+    if (els(axis).length !== N || els(axis).some((li) => !said(li) || said(li).length > (N > 8 ? 3 : 4))) bad(axis, `the axis has ${els(axis).length} labels for ${N} points: one <li> for each line of the table, four characters at most (May, Q3, 2027), and three when there are more than eight points (Jan, W9). The table carries the point's full name`);
+    if (!rects.length === !lines.length) { bad(svg, "a plot draws bars (<rect>) or lines (<polyline>), and one kind only: bars with a line across them are not in the system. Draw two charts"); continue; }
+    if (floor !== 0 && rects.length) bad(scale, `bars on an axis that starts at ${foot}: a bar is read by its length, so the scale of a bar chart ends at 0`);
+    else if (floor !== 0 && !said(cap).includes("starts at " + foot)) bad(cap, `the axis starts at ${foot} and the chart does not say so: put <span class="amb-chart__note">The axis starts at ${foot}, not zero.</span> inside the title`);
+    if ((floor !== 0 && !rects.length) !== plot.cls.includes("amb-chart__plot--raised") && !(rects.length && floor !== 0)) bad(plot, floor !== 0 ? `the axis starts at ${foot}, so the plot is <div class="amb-chart__plot amb-chart__plot--raised">: its foot is then drawn as one more line of the scale and not as zero` : "amb-chart__plot--raised on an axis that starts at 0: take the class off. It is for a line chart whose scale ends above zero");
+    const off = vals.flat().find((v) => v > topV || v < floor);
+    if (off !== undefined) bad(scale, `the figure ${off} is off the scale, which runs from ${foot} to ${steps[0]}: raise the top of the axis`);
+    if (rects.length) {
+      const B = { 1: { at: [0.2], w: 0.6 }, 2: { at: [0.14, 0.52], w: 0.34 } }[names.length], seen = new Set();
+      if (!B) { bad(svg, `bars for ${names.length} series: a bar chart has one series, or two side by side. Three or four series are lines, or a table`); continue; }
+      for (const r of rects) {
+        const s = seriesOf(r), x = a(r, "x"), i = Math.floor(x + 1e-9), v = (vals[i] || [])[s];
+        if (v === undefined || s >= names.length) { bad(r, `a bar that belongs to no figure (class="${r.cls.join(" ")}" x="${attr(r, "x")}"): there are ${N} points and ${names.length} series, so a bar's class is ${SERIES.slice(0, names.length).join(" or ")} and its x lies between 0 and ${N}. A colour that is not a series is not the system's`); break; }
+        if (a(r, "y") !== 0) { bad(r, `a bar that does not stand on zero (y="${attr(r, "y")}"): every bar is y="0" and its height is its figure, so the bar for ${point(i)}, ${names[s]} is <rect class="${SERIES[s]}" x="${show(i + B.at[s])}" y="0" width="${B.w}" height="${v}"/>`); break; }
+        if (!near(a(r, "height"), v) || !near(x, i + B.at[s]) || !near(a(r, "width"), B.w)) { bad(r, `the bar for ${point(i)}, ${names[s]} is drawn x="${attr(r, "x")}" width="${attr(r, "width")}" height="${attr(r, "height")}" and its figure is ${v}: write <rect class="${SERIES[s]}" x="${show(i + B.at[s])}" y="0" width="${B.w}" height="${v}"/>`); break; }
+        seen.add(i + ":" + s);
+      }
+      if (seen.size === rects.length && rects.length !== N * names.length) bad(svg, `${rects.length} bars for ${N} points of ${names.length} series: one <rect> for each figure in the table`);
+    } else {
+      if (lines.length !== names.length) bad(svg, `${lines.length} lines for ${names.length} series: one <polyline> for each column of figures, in the columns' order`);
+      else lines.forEach((pl, k) => {
+        const pts = (attr(pl, "points") || "").trim().split(/\s+/).map((p) => p.split(",").map(Number));
+        if (seriesOf(pl) !== k || pts.length !== N || pts.some((p, i) => p.length !== 2 || !near(p[0], i + 0.5) || !near(p[1], vals[i][k]))) bad(pl, `the line for ${names[k]} does not follow its figures: write <polyline class="${SERIES[k]}" points="${vals.map((r, i) => `${i + 0.5},${r[k]}`).join(" ")}"/>. One point for each line of the table: x is half way along its place (0.5, 1.5, 2.5) and y is the figure itself`);
+      });
+    }
+    const items = leg ? els(leg) : [];
+    if (names.length > 1 || leg) {
+      if (!leg || items.length !== names.length || items.some((li, i) => !keyed(li, i) || words(li, "amb-legend__name") !== names[i]) || leg.cls.includes("amb-legend--lines") !== !!lines.length)
+        bad(leg || f, `${leg ? "the legend does not match the series" : "a legend missing"}: a chart of two or more series has, after its plot, <ul class="amb-legend${lines.length ? " amb-legend--lines" : ""}"> holding ${names.map((n, i) => `<li><span class="amb-legend__key ${SERIES[i]}"></span><span class="amb-legend__name">${n}</span></li>`).join("")}: one for each series, named as the table's headings are, in their order${lines.length ? "" : ". amb-legend--lines is for lines only"}`);
+    }
+  }
+  if (shareBar) {
+    const items = leg ? els(leg) : [], vs = items.map((li) => num(words(li, "amb-legend__value"))), total = vs.reduce((s, v) => s + v, 0);
+    if (!leg || items.length < 2 || items.length > 4 || vs.some((v) => isNaN(v) || v <= 0)) { bad(f, 'a share bar with no figures as text: after the bar comes <ul class="amb-legend"> of two to four pieces, each <li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">Wholesale</span><span class="amb-legend__value">206.3</span><span class="amb-legend__share">50%</span></li>, the figure a number alone. A fifth piece joins Everything else'); continue; }
+    const rects = find(shareBar, (n) => n.tag === "rect"), vb = box(shareBar), a = geo, raw = items.map((li) => words(li, "amb-legend__value"));
+    if (raw.some(bare)) uncommaed(leg, raw.find(bare));
+    if (new Set(raw.map(places)).size > 1) bad(leg, `the pieces' figures are written to different numbers of decimal places (${raw.join(", ")}): every piece takes the same (4,746.50 and 2,997.80, never 2,997.8)`);
+    if (shareBar.tag !== "svg" || vb.length !== 4 || vb[0] || vb[1] || !near(vb[2], total) || vb[3] !== 1 || attr(shareBar, "preserveAspectRatio") !== "none") bad(shareBar, `the share bar's viewBox is "${attr(shareBar, "viewBox")}": it is viewBox="0 0 ${show(total)} 1" preserveAspectRatio="none", as wide as its pieces add up to`);
+    let x = 0;
+    items.forEach((li, i) => {
+      const r = rects[i], name = words(li, "amb-legend__name"), pct = words(li, "amb-legend__share"), is100 = Math.round((100 * vs[i]) / total) + "%";
+      if (!keyed(li, i)) bad(li, `piece ${i + 1} of the legend is <li><span class="amb-legend__key ${SERIES[i]}"></span><span class="amb-legend__name">its name</span> and then its figure: the series run 1 to ${items.length} in the order the pieces are drawn, left to right`);
+      else if (!r || seriesOf(r) !== i || !near(a(r, "x"), x) || !near(a(r, "width"), vs[i]) || a(r, "y") !== 0 || a(r, "height") !== 1) bad(r || shareBar, `the piece for ${name} is not as long as its figure, ${vs[i]}: write <rect class="${SERIES[i]}" x="${show(x)}" y="0" width="${vs[i]}" height="1"/>. Each piece starts where the one before it ends`);
+      if (pct && pct !== is100) bad(li, `${name} is ${vs[i]} of ${show(total)}, which is ${is100}, and its share reads ${pct}`);
+      x += vs[i];
+    });
+    if (rects.length !== items.length) bad(shareBar, `${rects.length} pieces drawn and ${items.length} in the legend: one <rect> for each`);
+  }
+  if (cal) {
+    const days = find(cal, (n) => n.tag === "td" && (said(n) || els(n).length)), level = (n) => { const m = n && find(n, is("amb-cal__mark"))[0]; return m ? m.cls.filter((c) => c !== "amb-cal__mark").join(" ") || "none" : null; };
+    if (cal.tag !== "table" || find(cal, (n) => n.tag === "th").length !== 7 || !days.length || find(cal, (n) => n.tag === "tr" && n.parent.tag === "tbody").some((tr) => els(tr).length !== 7)) bad(cal, 'a calendar strip is <table class="amb-cal">: seven <th scope="col"> (Mon to Sun), then a <tr> of seven <td> for each week. A day outside the month is an empty <td></td>');
+    const used = new Set();
+    for (const d of days) {
+      if (find(d, is("amb-cal__mark")).length !== 1 || !words(d, "amb-vh") || !/^\s*\d{1,2}\s*$/.test((d.kids[0] || {}).text || "")) { bad(d, 'a day of the calendar is <td>14<span class="amb-cal__mark amb-cal__mark--2"></span><span class="amb-vh">49 orders</span></td>: its date, one mark, and its figure in words for a reader who cannot see the mark'); break; }
+      used.add(level(d));
+    }
+    const keys = new Set((leg ? els(leg) : []).map((li) => (words(li, "amb-legend__name") ? level(li) : null)));
+    if ([...used].some((u) => !keys.has(u))) bad(leg || f, `${leg ? "the legend leaves out a size of mark the calendar uses" : "a legend missing"}: under the calendar, <ul class="amb-legend"> says what each size of mark stands for, one <li><span class="amb-cal__mark amb-cal__mark--2"></span><span class="amb-legend__name">40 to 59</span></li> for each size used (the hollow mark, for none, has no second class)`);
+    if (!find(cap, is("amb-chart__note")).length) bad(cap, 'a calendar that does not say its count: put the total in words inside the title, <span class="amb-chart__note">1,336 orders. None on the four Sundays.</span>');
+  }
+}
+for (const p of find(top, is("amb-prov"))) {
+  const home = within(p, "amb-tile") || within(p, "amb-chart") || within(p, "amb-pane") || within(p, "amb-stack");
+  if (!home || !/provisional/i.test(said(home))) bad(p, 'a provisional figure that does not say so: the broken edge tells a reader nothing by itself. Say it in words in the same tile, or in the basis of the same chart or table, with the day it becomes final: <span class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Provisional until the books close on 20 Nov 2026.</span>');
+}
+for (const t of find(top, is("amb-tiles"))) {
+  const k = els(t), lead = k.filter(is("amb-tile--lead")), strip = t.cls.includes("amb-tiles--strip");
+  if (lead.length > 1 || (lead.length && (k[0] !== lead[0] || strip))) bad(t, "the large figure is one tile, the first of its tiles, and never in a rates strip: a page is about one number");
+  if (strip && find(t, (n) => n.cls.includes("amb-pos") || n.cls.includes("amb-neg")).length) bad(t, 'a move in a rates strip is coloured: higher is good for a deposit and bad for a loan, so a rate\'s move is said in words and takes amb-muted (<span class="amb-tile__delta amb-muted">75 bp lower than September</span>)');
+  if (strip && (k.length < 3 || k.length > 9 || !k[k.length - 1].cls.includes("amb-basis") || k.slice(0, -1).some((x) => !x.cls.includes("amb-tile")))) bad(t, 'a rates strip is two to eight .amb-tile and then, as its last child, one <p class="amb-basis"> for them all: whose rates they are and as at when');
+}
+
+/* ---- a dashboard: one shell, the headline, then tiles and panes in one grid ---- */
+const dashes = find(top, is("amb-dash"));
+if (dashes.length) {
+  const dash = dashes[0], lede = find(top, is("amb-hero--doc"))[0], h = lede && find(lede, (n) => n.tag === "h1" && n.cls.includes("amb-hero__title"))[0];
+  if (dashes.length > 1 || find(top, is("amb-doc")).length || find(top, is("amb-sec")).length) wrong.push('a page is a document or a dashboard, not both, and a dashboard has one <div class="amb-dash">: a chart in a document goes inside a section\'s <div class="amb-stack">');
+  if (frames || count(/class="[^"]*\bamb-shell\b/g) !== 1 || !dash.parent.cls.includes("amb-screen")) wrong.push('a dashboard is one .amb-shell with no .amb-frame and no board: <div class="amb-dash"> stands straight in the screen, after the headline');
+  if (!h) wrong.push('a dashboard with no headline: its screen opens with <header class="amb-hero amb-hero--doc amb-mesh"> holding the page\'s <h1 class="amb-hero__title">');
+  else if (said(h).split(" ").length < 4) bad(h, `the headline reads "${said(h)}": it states what the figures say, as a sentence (October sales reached MYR 412,600.00, 11.8% up on last October), not the name of the subject. The subject goes in the chip above it`);
+  for (const k of els(dash)) {
+    const c = els(k), sizes = k.cls.filter((x) => /^amb-pane--/.test(x));
+    if (k.cls.includes("amb-tiles")) continue;
+    if (k.tag !== "section" || !k.cls.includes("amb-pane")) { bad(k, `${open(k)} stands straight in the dashboard: only .amb-tiles and <section class="amb-pane"> do. Put it inside a pane`); continue; }
+    if (!c[0] || c[0].tag !== "h2" || !c[0].cls.includes("amb-pane__title") || !said(c[0])) bad(k, 'a pane with no heading: its first child is <h2 class="amb-pane__title">What the pane shows, as a short sentence</h2>');
+    else if (c.length < 2) bad(k, "a pane that is only a heading: it holds one job (a chart, a table and its basis, a list), or it goes");
+    if (sizes.length > 1) bad(k, `a pane of two sizes (${sizes.join(", ")}): a pane is a third of the width, or takes one of amb-pane--half, amb-pane--wide (two thirds) and amb-pane--full`);
+  }
+  if (!els(dash).length) bad(dash, "an empty dashboard");
+  if (/data-amb-toast\b/.test(body) && !/data-amb-copy\b/.test(body)) wrong.push("a toast and nothing that shows one: a dashboard carries the toast only when something on it copies (data-amb-copy). Take the toast out");
+  for (const t of find(dash, is("amb-tile"))) if (!t.parent.cls.includes("amb-tiles--strip") && !find(t, is("amb-basis")).length) { bad(t, 'a figure with no basis: on a dashboard every tile ends with <span class="amb-basis">what the figure rests on, in one line</span>'); break; }
+}
+
 /* ---- a document: one shell, the finding as its headline, sections that each open with a heading ---- */
 const docs = find(top, is("amb-doc")), secs = find(top, is("amb-sec")), lede = find(top, is("amb-hero--doc"))[0];
-if (docs.length || secs.length || lede) {
+if (!dashes.length && (docs.length || secs.length || lede)) {
   const doc = docs[0];
   if (docs.length !== 1) wrong.push(`${docs.length} .amb-doc: a document is one <div class="amb-doc"> after its headline, holding the contents and <div class="amb-doc__body">`);
   if (frames || count(/class="[^"]*\bamb-shell\b/g) !== 1) wrong.push("a document is one .amb-shell with no .amb-frame and no board: it fills the window and its screen scrolls");
@@ -204,7 +342,7 @@ if (docs.length || secs.length || lede) {
     if (!nav && secs.length > 3) bad(doc, `${secs.length} sections and no contents: from four sections a document opens with <nav class="amb-contents" aria-label="Contents">, one link a section`);
     if (nav && links.join("|") !== ids.join("|")) bad(nav, `the contents link to [${links.join(", ")}] and the sections are [${ids.join(", ")}]: one <a class="amb-contents__link" href="#id"> for each section, in the same order`);
     if (/data-amb-toast\b/.test(body) && !/data-amb-copy\b/.test(body)) wrong.push("a toast and nothing that shows one: a document carries the toast only when something on it copies (data-amb-copy). Take the toast out");
-    for (const t of find(doc, is("amb-tile"))) if (!find(t, is("amb-basis")).length) { bad(t, 'a figure with no basis: in a document every tile ends with <span class="amb-basis">what the figure rests on, in one line</span>'); break; }
+    for (const t of find(doc, is("amb-tile"))) if (!t.parent.cls.includes("amb-tiles--strip") && !find(t, is("amb-basis")).length) { bad(t, 'a figure with no basis: in a document every tile ends with <span class="amb-basis">what the figure rests on, in one line</span>'); break; }
   }
 }
 if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " + w); console.log(`  FAIL  ${wrong.length} thing${wrong.length > 1 ? "s" : ""} to put right in ${bodyPath}; nothing was written`); process.exit(1); }

@@ -41,6 +41,10 @@ html, body { height: 100%; }
 .spec-sw--pos { --spec-c: var(--amb-pos); }
 .spec-sw--neg { --spec-c: var(--amb-neg); }
 .spec-sw--warn { --spec-c: var(--amb-warn); }
+.spec-sw--series-1 { --spec-c: var(--amb-series-1); }
+.spec-sw--series-2 { --spec-c: var(--amb-series-2); }
+.spec-sw--series-3 { --spec-c: var(--amb-series-3); }
+.spec-sw--series-4 { --spec-c: var(--amb-series-4); }
 
 /* the type scale, each line set in its own token */
 .spec-type { overflow-wrap: anywhere; line-height: 1.2; }

@@ -1,13 +1,14 @@
 # Ambient
 
-One design system for app screens and for documents: Salt QR (`Code\qr-command`) and the
-finance vault (`Code\qr-vault`) first, and from 0.2 any report, plan, memo or board.
+One design system for app screens, for documents and for pages of data: Salt QR
+(`Code\qr-command`) and the finance vault (`Code\qr-vault`) first, from 0.2 any report, plan,
+memo or board, and from 0.3 any dashboard or analysis, its charts drawn in the page.
 A mood floods the top of the screen, a solid ground carries the rows below, and glass floats
 over both. It began as the "Ambient Finance v2.0" reference page kept in `qr-vault`, rebuilt
 so that it passes Salt QR's rules: no inline script or style, nothing from another origin,
 every colour pair measured.
 
-Version 0.2.0 (Pages), 12 Nov 2026. It is the owner's main design system, published on Claude as a
+Version 0.3.0 (Data), 13 Nov 2026. It is the owner's main design system, published on Claude as a
 Design System artifact (https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb), which is built from
 this repository by `npm run artifact`. A page in its look is a body in its classes, built and
 checked by `node scripts/build-page.mjs`.
@@ -16,13 +17,13 @@ checked by `node scripts/build-page.mjs`.
 
 | Path | What it is |
 |---|---|
-| `src/palette.mjs` | The only place a colour is chosen: four seeds a mood, the accent, the status hues, the targets. |
+| `src/palette.mjs` | The only place a colour is chosen: four seeds a mood, the accent, the status hues, a chart's series, the targets. |
 | `src/scale.css` | Hand-written constants: tap, thumb, spacing, radii, type, motion, safe areas. |
 | `src/tokens.css` | **Generated.** Scale plus colour per mood and mode. What a consumer carries. |
-| `src/ambient.css` | The components, as plain `amb-` classes over the tokens: an app's parts, and a document's. |
+| `src/ambient.css` | The components, as plain `amb-` classes over the tokens: an app's parts, a document's, and those of a page of data. |
 | `src/ambient.js` | Their behaviour: sheets, toast, copy, segment, mood and theme, a document's contents. No dependency. |
 | `src/icons.svg` | 27 glyphs as one sprite. |
-| `specimen/` | The specimen: every token, part and screen, and two finished documents (`report.html`, `plan.html`), served under Salt QR's policy. |
+| `specimen/` | The specimen: every token, part and screen, two finished documents (`report.html`, `plan.html`) and a finished dashboard (`dashboard.html`), served under Salt QR's policy. |
 | `scripts/build-page.mjs` | Builds a page that is not an app from a body in the system's classes, and refuses a body that breaks a rule. |
 | `artifact/`, `scripts/build-artifact.mjs` | The Design System artifact on Claude: the guide, each part's rules, and the build that takes the markup from the specimen. |
 | `docs/component-map.json` | The reference's 100 items, each kept, merged or dropped, with the reason. |
@@ -39,7 +40,7 @@ npm run check       tokens are level with the palette, then the rules, read from
 npm run serve       the specimen on http://localhost:4173/specimen/ under Salt QR's policy
 npm run shoot       with the server up: audits, the nesting cases and screenshots at the three widths
 npm run propagate   run each consumer's own pull and build against this checkout
-npm run prove       the page builder's document rules: each of 34 faults is refused by name
+npm run prove       the page builder's rules for a document and for a page of data: each of 81 faults is refused by name
 npm run artifact    the Design System artifact, into a folder you name; proves what the guide says to copy
 ```
 

@@ -1,8 +1,9 @@
 {
- "version": "0.2.0",
+ "version": "0.3.0",
  "floors": {
   "text": 4.5,
-  "edge": 3
+  "edge": 3,
+  "apart": 1.3
  },
  "moods": {
   "lagoon": {
@@ -35,7 +36,11 @@
      "neg": "#bb0008",
      "warn": "#7b5400",
      "pill": "#082556",
-     "on-pill": "#ffffff"
+     "on-pill": "#ffffff",
+     "series-1": "#003a4d",
+     "series-2": "#006512",
+     "series-3": "#007c59",
+     "series-4": "#728892"
     },
     "glass": {
      "capsule": 0.81,
@@ -44,7 +49,7 @@
      "circle": 0.6
     },
     "lowestText": 4.57,
-    "lowestEdge": 3.29,
+    "lowestEdge": 3.11,
     "pairs": [
      {
       "fg": "ink",
@@ -735,6 +740,96 @@
       "bg": "well",
       "ratio": 5.63,
       "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "base",
+      "ratio": 11.35,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "surface",
+      "ratio": 12.26,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "well",
+      "ratio": 10.29,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "series-2 (the next series)",
+      "ratio": 1.67,
+      "min": 1.3
+     },
+     {
+      "fg": "series-2",
+      "bg": "base",
+      "ratio": 6.77,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "surface",
+      "ratio": 7.31,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "well",
+      "ratio": 6.14,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "series-3 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-3",
+      "bg": "base",
+      "ratio": 4.82,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "surface",
+      "ratio": 5.21,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "well",
+      "ratio": 4.37,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "series-4 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-4",
+      "bg": "base",
+      "ratio": 3.44,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
      }
     ]
    },
@@ -757,7 +852,11 @@
      "neg": "#ff988a",
      "warn": "#ffb300",
      "pill": "#ffffff",
-     "on-pill": "#1b2d4d"
+     "on-pill": "#1b2d4d",
+     "series-1": "#ddf5ff",
+     "series-2": "#60d464",
+     "series-3": "#30b385",
+     "series-4": "#718891"
     },
     "glass": {
      "capsule": 0.85,
@@ -766,7 +865,7 @@
      "circle": 0.57
     },
     "lowestText": 4.55,
-    "lowestEdge": 3.11,
+    "lowestEdge": 3.1,
     "pairs": [
      {
       "fg": "ink",
@@ -1457,6 +1556,96 @@
       "bg": "well",
       "ratio": 7.45,
       "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "base",
+      "ratio": 12.15,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "surface",
+      "ratio": 10.25,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "well",
+      "ratio": 13.69,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "series-2 (the next series)",
+      "ratio": 1.67,
+      "min": 1.3
+     },
+     {
+      "fg": "series-2",
+      "bg": "base",
+      "ratio": 7.25,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "surface",
+      "ratio": 6.12,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "well",
+      "ratio": 8.18,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "series-3 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-3",
+      "bg": "base",
+      "ratio": 5.17,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "surface",
+      "ratio": 4.36,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "well",
+      "ratio": 5.83,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "series-4 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-4",
+      "bg": "base",
+      "ratio": 3.68,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "surface",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "well",
+      "ratio": 4.15,
+      "min": 3
      }
     ]
    }
@@ -1491,7 +1680,11 @@
      "neg": "#bb0008",
      "warn": "#7b5400",
      "pill": "#360904",
-     "on-pill": "#ffffff"
+     "on-pill": "#ffffff",
+     "series-1": "#6b1200",
+     "series-2": "#99217e",
+     "series-3": "#886800",
+     "series-4": "#977f7a"
     },
     "glass": {
      "capsule": 0.82,
@@ -1500,7 +1693,7 @@
      "circle": 0.6
     },
     "lowestText": 4.54,
-    "lowestEdge": 3.34,
+    "lowestEdge": 3.11,
     "pairs": [
      {
       "fg": "ink",
@@ -2191,6 +2384,96 @@
       "bg": "well",
       "ratio": 5.59,
       "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "base",
+      "ratio": 11.29,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "surface",
+      "ratio": 12.26,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "well",
+      "ratio": 10.23,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "series-2 (the next series)",
+      "ratio": 1.67,
+      "min": 1.3
+     },
+     {
+      "fg": "series-2",
+      "bg": "base",
+      "ratio": 6.72,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "surface",
+      "ratio": 7.3,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "well",
+      "ratio": 6.09,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "series-3 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-3",
+      "bg": "base",
+      "ratio": 4.8,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "surface",
+      "ratio": 5.21,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "well",
+      "ratio": 4.35,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "series-4 (the next series)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "series-4",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
      }
     ]
    },
@@ -2213,7 +2496,11 @@
      "neg": "#ff988a",
      "warn": "#ffb300",
      "pill": "#ffffff",
-     "on-pill": "#48211a"
+     "on-pill": "#48211a",
+     "series-1": "#ffeae4",
+     "series-2": "#ff98e1",
+     "series-3": "#c29700",
+     "series-4": "#957e78"
     },
     "glass": {
      "capsule": 0.83,
@@ -2913,6 +3200,96 @@
       "bg": "well",
       "ratio": 7.61,
       "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "base",
+      "ratio": 12.03,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "surface",
+      "ratio": 10.23,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "well",
+      "ratio": 13.64,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "series-2 (the next series)",
+      "ratio": 1.67,
+      "min": 1.3
+     },
+     {
+      "fg": "series-2",
+      "bg": "base",
+      "ratio": 7.18,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "surface",
+      "ratio": 6.1,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "well",
+      "ratio": 8.14,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "series-3 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-3",
+      "bg": "base",
+      "ratio": 5.11,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "surface",
+      "ratio": 4.35,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "well",
+      "ratio": 5.8,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "series-4 (the next series)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "series-4",
+      "bg": "base",
+      "ratio": 3.66,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "surface",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "well",
+      "ratio": 4.16,
+      "min": 3
      }
     ]
    }
@@ -2947,7 +3324,11 @@
      "neg": "#bb0008",
      "warn": "#7b5400",
      "pill": "#190733",
-     "on-pill": "#ffffff"
+     "on-pill": "#ffffff",
+     "series-1": "#3300a9",
+     "series-2": "#90365d",
+     "series-3": "#9536ed",
+     "series-4": "#818397"
     },
     "glass": {
      "capsule": 0.83,
@@ -2956,7 +3337,7 @@
      "circle": 0.6
     },
     "lowestText": 4.56,
-    "lowestEdge": 3.3,
+    "lowestEdge": 3.11,
     "pairs": [
      {
       "fg": "ink",
@@ -3647,6 +4028,96 @@
       "bg": "well",
       "ratio": 5.6,
       "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "base",
+      "ratio": 11.27,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "surface",
+      "ratio": 12.25,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "well",
+      "ratio": 10.24,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "series-2 (the next series)",
+      "ratio": 1.67,
+      "min": 1.3
+     },
+     {
+      "fg": "series-2",
+      "bg": "base",
+      "ratio": 6.72,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "surface",
+      "ratio": 7.31,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "well",
+      "ratio": 6.11,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "series-3 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-3",
+      "bg": "base",
+      "ratio": 4.79,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "surface",
+      "ratio": 5.21,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "well",
+      "ratio": 4.35,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "series-4 (the next series)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "series-4",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
      }
     ]
    },
@@ -3669,7 +4140,11 @@
      "neg": "#ff988a",
      "warn": "#ffb300",
      "pill": "#ffffff",
-     "on-pill": "#312649"
+     "on-pill": "#312649",
+     "series-1": "#ecefff",
+     "series-2": "#ff9ec2",
+     "series-3": "#ba83ff",
+     "series-4": "#808296"
     },
     "glass": {
      "capsule": 0.84,
@@ -4369,6 +4844,96 @@
       "bg": "well",
       "ratio": 7.56,
       "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "base",
+      "ratio": 12.2,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "surface",
+      "ratio": 10.26,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "well",
+      "ratio": 13.72,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "series-2 (the next series)",
+      "ratio": 1.68,
+      "min": 1.3
+     },
+     {
+      "fg": "series-2",
+      "bg": "base",
+      "ratio": 7.26,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "surface",
+      "ratio": 6.1,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "well",
+      "ratio": 8.16,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "series-3 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-3",
+      "bg": "base",
+      "ratio": 5.17,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "surface",
+      "ratio": 4.34,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "well",
+      "ratio": 5.81,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "series-4 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-4",
+      "bg": "base",
+      "ratio": 3.69,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "surface",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "well",
+      "ratio": 4.14,
+      "min": 3
      }
     ]
    }
@@ -4403,7 +4968,11 @@
      "neg": "#bb0008",
      "warn": "#7b5400",
      "pill": "#292a36",
-     "on-pill": "#ffffff"
+     "on-pill": "#ffffff",
+     "series-1": "#2e3548",
+     "series-2": "#4e576a",
+     "series-3": "#666d7b",
+     "series-4": "#7c8598"
     },
     "glass": {
      "capsule": 0.8,
@@ -4412,7 +4981,7 @@
      "circle": 0.6
     },
     "lowestText": 4.55,
-    "lowestEdge": 3.31,
+    "lowestEdge": 3.1,
     "pairs": [
      {
       "fg": "ink",
@@ -5103,6 +5672,96 @@
       "bg": "well",
       "ratio": 5.62,
       "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "base",
+      "ratio": 11.28,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "surface",
+      "ratio": 12.21,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "well",
+      "ratio": 10.23,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "series-2 (the next series)",
+      "ratio": 1.68,
+      "min": 1.3
+     },
+     {
+      "fg": "series-2",
+      "bg": "base",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "surface",
+      "ratio": 7.25,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "well",
+      "ratio": 6.07,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "series-3 (the next series)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "series-3",
+      "bg": "base",
+      "ratio": 4.8,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "surface",
+      "ratio": 5.2,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "well",
+      "ratio": 4.35,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "series-4 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-4",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
      }
     ]
    },
@@ -5125,7 +5784,11 @@
      "neg": "#ff988a",
      "warn": "#ffb300",
      "pill": "#ffffff",
-     "on-pill": "#2c2d39"
+     "on-pill": "#2c2d39",
+     "series-1": "#eaf1ff",
+     "series-2": "#b1bdd1",
+     "series-3": "#979fad",
+     "series-4": "#7c8597"
     },
     "glass": {
      "capsule": 0.85,
@@ -5824,6 +6487,96 @@
       "fg": "accent (meter)",
       "bg": "well",
       "ratio": 7.49,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "base",
+      "ratio": 12.01,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "surface",
+      "ratio": 10.21,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "well",
+      "ratio": 13.72,
+      "min": 3
+     },
+     {
+      "fg": "series-1",
+      "bg": "series-2 (the next series)",
+      "ratio": 1.67,
+      "min": 1.3
+     },
+     {
+      "fg": "series-2",
+      "bg": "base",
+      "ratio": 7.18,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "surface",
+      "ratio": 6.1,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "well",
+      "ratio": 8.2,
+      "min": 3
+     },
+     {
+      "fg": "series-2",
+      "bg": "series-3 (the next series)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "series-3",
+      "bg": "base",
+      "ratio": 5.11,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "surface",
+      "ratio": 4.34,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "well",
+      "ratio": 5.83,
+      "min": 3
+     },
+     {
+      "fg": "series-3",
+      "bg": "series-4 (the next series)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "series-4",
+      "bg": "base",
+      "ratio": 3.67,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "surface",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "series-4",
+      "bg": "well",
+      "ratio": 4.19,
       "min": 3
      }
     ]
