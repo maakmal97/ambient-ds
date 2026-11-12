@@ -68,9 +68,9 @@ or Skye Renewables (`docs/audits/`, `docs/plan/`):
   specimen's own markup, `src/` and `artifact/`. Never edit a file of it by hand or on the page.
 - To republish after a version lands: build at the pushed commit, read the artifact by its url
   (no path), then one Artifact publish to that url with `root` the folder and only the files
-  that changed. `index.d.ts` goes with `contentType: "text/plain"`. Send
-  `project/design-system.json` only to change one of its own keys, and then read it first and
-  keep its `createdOnFiles`.
+  that changed. `index.d.ts` goes with `contentType: "text/plain"`. Then, as the last call, read
+  `project/design-system.json` by its path, set its `lastChange` (the version, the commit, what
+  changed) and send it alone, keeping every other key and its `createdOnFiles`.
 - A page in Ambient (a plan, a mock-up, a report once 0.2 lands) is a body written in its
   classes and built by `node scripts/build-page.mjs <body> <out> "<Title>" [--artifact]`, which
   refuses a body that breaks a rule. Nobody pastes or retypes the bundle.

@@ -13,7 +13,8 @@ Correct in place. History is the git log.
   the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
   and quotes are theirs and were not re-measured here).
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
-  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6).
+  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.1.2, built
+  from `main@b59929d`.
 - The global `CLAUDE.md` still names Afif Studio as the default for pages. It turns to Ambient
   when 0.2 Pages is published, not before: until then a report has no parts here.
 - Registered as `PRJ-AMBIENT` in `System\Code\Core\data\projects.json`.
