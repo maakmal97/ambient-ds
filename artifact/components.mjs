@@ -5,6 +5,7 @@
  *
  *   part:    the specimen part(s) of that title          frame: a screen, by the start of its caption
  *   pick:    for a part cut out of a screen, a function (frames) => markup
+ *   doc:     a finished document, by name: the part is cut from it and previewed in it
  *   rules:   imperative sentences; each must be checkable by reading the page
  *   gives:   what whoever uses the part supplies */
 
@@ -19,6 +20,49 @@ const cut = (html, re) => {
   return m[0];
 };
 const HERO = /<header class="amb-hero[\s\S]*?<\/header>/;
+const docOf = (docs, name) => {
+  const d = docs.find((x) => x.name === name);
+  if (!d) throw new Error("no document called " + name);
+  return d;
+};
+/* the page a document starts from. The guide prints it and the builder is run on it, so it is
+   written once, here. */
+export const DOC_SKELETON = `<div class="amb-shell" data-mood="dusk">
+  <main class="amb-screen">
+    <header class="amb-hero amb-hero--doc amb-mesh">
+      <span class="amb-chip amb-chip--glass">Report, 12 Nov 2026</span>
+      <h1 class="amb-hero__title">Moving the term loan saves MYR 270,000.00 over five years</h1>
+      <p class="amb-hero__sub">What follows from the finding, and any condition, in one or two sentences.</p>
+      <p class="amb-hero__time">Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.</p>
+    </header>
+    <div class="amb-doc">
+      <nav class="amb-contents" aria-label="Contents">
+        <p class="amb-contents__title">Contents</p>
+        <ol class="amb-contents__list">
+          <li><a class="amb-contents__link" href="#verdict">Verdict</a></li>
+          <li><a class="amb-contents__link" href="#figures">The figures</a></li>
+        </ol>
+      </nav>
+      <div class="amb-doc__body">
+        <section class="amb-sec" id="verdict">
+          <h2 class="amb-section">Verdict</h2>
+          <div class="amb-stack">
+            <!-- a verdict, a table and its basis, findings, steps, a register, a notice: each goes in a stack -->
+          </div>
+          <div class="amb-prose">
+            <p>Running text stands straight in the section, not in a stack.</p>
+          </div>
+        </section>
+        <section class="amb-sec" id="figures">
+          <h2 class="amb-section">The figures <span class="amb-section__note">in thousands of ringgit</span></h2>
+          <div class="amb-stack">
+            <!-- parts go here -->
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>`;
 
 export const COMPONENTS = [
   {
@@ -294,6 +338,205 @@ export const COMPONENTS = [
     ],
     gives: "The lines, and up to four labelled facts.",
   },
+  {
+    name: "Document", group: "Documents", height: 760, width: 1180, subtitle: "a page that is read: headline, contents, sections",
+    summary: "A document is a page that is read, not operated: a report, a plan, a memo, a board. It is one shell with no frame, its headline states the finding, and its body is sections, each one job under one heading.",
+    doc: "DocReport",
+    pick: () => DOC_SKELETON,
+    rules: [
+      "A document is one `.amb-shell` with a `data-mood` and no `.amb-frame`: it fills the window and its `.amb-screen` scrolls. The builder refuses a document in a frame or on a board.",
+      "Order inside `<main class=\"amb-screen\">`: the headline (`<header class=\"amb-hero amb-hero--doc amb-mesh\">`, see Headline), then one `<div class=\"amb-doc\">`.",
+      "Inside `.amb-doc` stand only `<nav class=\"amb-contents\">` (first, when there is one: see Contents) and `<div class=\"amb-doc__body\">`.",
+      "Inside `.amb-doc__body` stand sections (`<section class=\"amb-sec\">`, see Section). Before the first section there may be `.amb-tiles` (the figures at the head of the page), an `.amb-blurb` or an `.amb-prose`.",
+      "The mood follows what the document is about, as for a screen: `dusk` for loans, `flare` for cards and spending, `lagoon` for savings and accounts, `slate` for the system itself.",
+      "Every figure carries its basis: each `.amb-tile` in a document ends with `<span class=\"amb-basis\">`, and each financial table is followed by `<p class=\"amb-basis\">` (see Evidence). The builder refuses a tile or a financial table without one.",
+      "Start from a finished document, `DocReport` or `DocPlan`, never from nothing.",
+      "A document has no app bar and no dock, and needs no toast unless something on it copies.",
+      "Never write a media query or a width: from 960px the contents stand beside the body by themselves.",
+    ],
+    gives: "The mood, the headline, the sections and their order.",
+  },
+  {
+    name: "Headline", group: "Documents", height: 560, subtitle: "the finding, as the page's first sentence",
+    summary: "The headline opens a document: a chip for what it is and when, the finding as the page's one `<h1>`, one or two sentences that follow from it, and a line for whose figures and as at when.",
+    pick: (frames, docs) => [
+      "<!-- a report -->", cut(docOf(docs, "DocReport").body, HERO),
+      "<!-- a plan -->", cut(docOf(docs, "DocPlan").body, HERO),
+    ].join("\n"),
+    heroMoods: ["dusk", "lagoon"],
+    rules: [
+      "The headline is `<header class=\"amb-hero amb-hero--doc amb-mesh\">`, the first child of the screen.",
+      "Order inside: `<span class=\"amb-chip amb-chip--glass\">` (what the document is and its date: `Report, 12 Nov 2026`), then `<h1 class=\"amb-hero__title\">`, then `<p class=\"amb-hero__sub\">`, then `<p class=\"amb-hero__time\">`.",
+      "The `<h1>` states the finding as a sentence with its figure: `Moving the term loan to Meridian Bank saves MYR 270,000.00 over five years`. Never the name of the subject (`Refinancing review`): the builder refuses a headline of fewer than four words.",
+      "`.amb-hero__sub` is one or two sentences: what follows from the finding, and any condition. Do not repeat it in the first paragraph.",
+      "`.amb-hero__time` says whose figures they are and as at when: `Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.`",
+      "On the mesh only the ink reads: no `amb-muted`, no `amb-pos`, no coloured chip, no evidence word inside the headline.",
+      "No button in a document's headline.",
+    ],
+    gives: "What the document is, its date, the finding, what follows from it, and the as-at line.",
+  },
+  {
+    name: "Contents", group: "Documents", height: 760, width: 1180, subtitle: "one link a section; beside the body from 960px",
+    summary: "The contents list a document's sections, one link each. On a phone they sit under the headline in two columns; from 960px they stand beside the body and stay in view, and the section on screen is marked.",
+    doc: "DocPlan",
+    pick: (frames, docs) => cut(docOf(docs, "DocPlan").body, /<nav class="amb-contents"[\s\S]*?<\/nav>/),
+    rules: [
+      "The contents are `<nav class=\"amb-contents\" aria-label=\"Contents\">`, the first child of `.amb-doc`, holding `<p class=\"amb-contents__title\">Contents</p>` and `<ol class=\"amb-contents__list\">`.",
+      "One `<li><a class=\"amb-contents__link\" href=\"#id\">` for each section, in the sections' order. Each `href` is `#` and that section's `id`. The builder refuses contents and sections that do not match.",
+      "A document of four or more sections has contents; the builder refuses one without. Three or fewer may go without.",
+      "A link's words are the section's heading, or shorter: two to four words. Write no number: the list numbers itself.",
+      "Write no script: the bundle takes a link to its section and marks the link of the section on screen with `aria-current`.",
+      "Never draw sections as chips or pills, and never write a second list of links by hand.",
+    ],
+    gives: "Each section's id and its short name.",
+  },
+  {
+    name: "Section", group: "Documents", height: 760, width: 1180, subtitle: "one job, under one heading",
+    summary: "A section is one job of the document under one heading: the verdict, the figures, the findings, the plan. Its parts keep one even gap, whatever they are.",
+    doc: "DocReport",
+    pick: (frames, docs) => cut(docOf(docs, "DocReport").body, /<section class="amb-sec" id="verdict">[\s\S]*?<\/section>/),
+    rules: [
+      "A section is `<section class=\"amb-sec\" id=\"a-name\">`. The `id` is one lower-case word of its own; the contents link to it.",
+      "Its first child is `<h2 class=\"amb-section\">`: two to four words. A quiet note may follow the words inside it: `<span class=\"amb-section__note\">in thousands of ringgit</span>`. The builder refuses a section with no heading.",
+      "After the heading only these stand directly in a section: `.amb-prose`, `.amb-blurb`, `.amb-tiles`, `.amb-list` and `.amb-stack`. Everything else (a verdict, a table and its basis, findings, steps, a notice) goes inside one `<div class=\"amb-stack\">`. The builder refuses anything else.",
+      "One section, one job. Give each a different form: a verdict, then a table, then findings, then steps. A run of sections that are each a heading over paragraphs is a sign the page is not built yet.",
+      "Two levels of heading and no third: the page's `<h1>` and each section's `<h2>`. Inside `.amb-prose` an `<h3>` may name a run of paragraphs.",
+      "Add no margin and no rule of your own: the section draws its line and keeps its gaps.",
+    ],
+    gives: "The id, the heading, an optional note, and the parts that do the section's job.",
+  },
+  {
+    name: "Prose", group: "Documents", part: "Prose", height: 300, subtitle: "running text at a measure",
+    rules: [
+      "Running text is `<div class=\"amb-prose\">` holding `<p>`, `<ul>`, `<ol>` and, to name a run of paragraphs, `<h3>`. It stands directly in a section, or inside an `.amb-stack`.",
+      "It keeps its own measure, about 68 characters a line. Never set a width on it and never put a table, a tile or a notice inside it.",
+      "`<strong>` marks the few words a reader must not miss: at most once a paragraph. No italics for emphasis, no underline.",
+      "No link inside a sentence: a link is a control and would be under 44px. Name a source in a `<cite class=\"amb-cite\">`; a link out is a row (`<a class=\"amb-row\">`) or a quiet pill. The builder refuses a bare `<a>`.",
+      "Do not restate the headline or its sub-line. Say each fact once.",
+      "`.amb-blurb` is not prose: it is two or three quiet lines that introduce what follows.",
+    ],
+    gives: "The paragraphs.",
+  },
+  {
+    name: "Evidence", group: "Documents", part: "Evidence", height: 620, subtitle: "verified, estimate, assumption, unverified; a source; a basis",
+    rules: [
+      "An evidence word says how far a claim can be trusted. There are four and no other: `<span class=\"amb-claim amb-claim--verified\">Verified</span>` (checked against a document), `<span class=\"amb-claim amb-claim--estimate\">Estimate</span>` (worked out from figures that are), `<span class=\"amb-claim amb-claim--assumption\">Assumption</span>` (taken as given), `<span class=\"amb-claim amb-claim--unverified\">Unverified</span>` (said, and not yet checked).",
+      "The class and the word are the same word. The builder refuses any other word (`Confirmed`, `Actual`, `TBC`) and a class that disagrees with its word.",
+      "An evidence word opens a basis line or stands alone in a table cell. Never inside a sentence, never in a headline, never on the mesh. A basis has one evidence word, and a space follows it: the builder refuses a second, and a word that runs into the next. What stands differently gets a basis of its own, or a finding.",
+      "The basis is one line under a figure that says what it rests on: `<span class=\"amb-basis\">` as the last child of an `.amb-tile`, `<p class=\"amb-basis\">` straight after a financial table, inside a verdict and inside a finding. In a document every tile and every financial table has one.",
+      "A source is `<cite class=\"amb-cite\">` in one format: `Name, DD Mon YYYY, \"Subject\" (#id)`, for example `Meridian Bank, 03 Nov 2026, \"Indicative offer, term loan\" (#014)`. The `(#id)` is the filing number and may be left out. The builder refuses any other format. A source comes last in its line.",
+      "Write a source whole at least once on the page. Anywhere else its number alone is enough: `from the card statements (#020)`. The builder refuses a number that no source on the page carries.",
+      "In a table with a column headed `Source`, each cell of it holds a `<cite class=\"amb-cite\">`, or the two words `None filed` where nothing is filed. A line with no source is an `Assumption` or `Unverified`, never `Verified`: the builder refuses it.",
+      "One vocabulary each, never mixed: an `.amb-chip` says where a thing stands (`Done`, `Overdue`), a tile's delta which way it moved (`125 bp lower`), an evidence word how far to trust it.",
+      "Label every key figure, or none: a page where some figures carry a word and others do not reads as if the rest were checked.",
+    ],
+    gives: "For each figure: which of the four words, the one line it rests on, and its source.",
+  },
+  {
+    name: "FiguresTable", group: "Documents", part: "Financial table", height: 440, subtitle: "caption, units in the headings, a totals row, a basis",
+    rules: [
+      "The financial table is `<table class=\"amb-table amb-table--stack amb-table--figures\">`, inside an `.amb-stack`.",
+      "Its first child is `<caption>`: what the table shows, in a few words. The builder refuses a table with none.",
+      "The unit is in the heading, after a comma, and never in a cell: `<th scope=\"col\" class=\"is-num\">Interest now, MYR '000</th>`, and the cell is `732.0`. Where each line has its own unit, it goes in the line's heading: `<th scope=\"row\">Rate, % p.a.</th>`. The builder refuses a figure with no unit in either heading, and a cell of figures that holds a letter.",
+      "A column of numbers has `class=\"is-num\"` on its `<th>` and on every `<td>`. A cell of words drops `is-num`.",
+      "Each line opens with `<th scope=\"row\">`; every heading cell has `scope=\"col\"`. Every `<td>` carries `data-label` with its column's heading, word for word.",
+      "The totals row is the one `<tr>` in `<tfoot>`, opening with `<th scope=\"row\">Total</th>`. A column that has no total keeps an empty `<td>` with its `data-label`.",
+      "Straight after `</table>` comes the basis: `<p class=\"amb-basis\">`, opening with an evidence word. The builder refuses a financial table with none.",
+      "Six columns at most, the line's heading included: the builder refuses a seventh. Shorten the numbers with the unit (`MYR '000`, `MYR m`), or split the table in two.",
+      "Write a negative with a minus sign, a nil as `0.0`, and a figure that does not apply as `n/a`. Give every figure in a column the same number of decimals.",
+      "Work the totals out; never type one. Every figure that appears twice on the page is the same both times.",
+      "The table never scrolls sideways and never sits in a scrolling box: on a phone each line becomes a short ledger by itself.",
+    ],
+    gives: "The caption, the headings with their units, the lines, the totals, and the basis.",
+  },
+  {
+    name: "Compare", group: "Documents", part: "Compare", height: 380, subtitle: "before and after, for a few measures",
+    rules: [
+      "Before and after is `<table class=\"amb-table amb-table--figures amb-table--compare\">`: three columns and no more (the measure, before, after), and never `amb-table--stack`. The builder refuses a fourth column.",
+      "It follows the financial table's rules: a `<caption>`, `scope` on every heading, the unit in each line's heading (`Rate, % p.a.`), and a `<p class=\"amb-basis\">` straight after it.",
+      "Say each move in words under the new figure: `<span class=\"amb-table__sub amb-pos\">125 bp lower</span>`. `amb-pos` where the move is good for the reader, `amb-neg` where it is bad, `amb-muted` where it is neither. Colour by meaning, not by arithmetic: a lower cost is good.",
+      "Three to six measures. A full grid of cases is a financial table.",
+      "A line of words (a covenant, a security) drops `is-num` from its cells.",
+    ],
+    gives: "Each measure with its unit, the figure before, the figure after, and which way is good.",
+  },
+  {
+    name: "Verdict", group: "Documents", part: "Verdict", height: 260, subtitle: "the judgement as a word, then one line",
+    rules: [
+      "A verdict is `<div class=\"amb-verdict\">`, inside an `.amb-stack`, holding three things in this order: the judgement as a word in a chip, `<p class=\"amb-verdict__reading\">`, and a `<p class=\"amb-basis\">`.",
+      "The word is one or two words on a line of its own: `<span class=\"amb-chip amb-chip--pos\">Proceed</span>`, `<span class=\"amb-chip amb-chip--warn\">Conditional</span>` (go ahead once a condition is met), `<span class=\"amb-chip amb-chip--warn\">Hold</span>`, `<span class=\"amb-chip amb-chip--neg\">Decline</span>`. The builder refuses a third word.",
+      "The reading is one sentence that says what to do and on what condition. The argument goes in the prose under it.",
+      "The headline, the verdict's basis and the first tile give the same figure. State a saving net of what it costs to get, or say what it is before: `before the cost of moving`.",
+      "One verdict a page: the builder refuses a second. What else was found is a finding.",
+      "Never open a sentence with a chip, and never put a chip in the middle of one.",
+    ],
+    gives: "The word, the one sentence, and what the judgement rests on.",
+  },
+  {
+    name: "Findings", group: "Documents", part: "Findings", height: 460, subtitle: "each with its severity as a word",
+    rules: [
+      "Findings are `<ol class=\"amb-findings\">` inside an `.amb-stack`, each a `<li class=\"amb-finding\">`.",
+      "A finding opens with its severity as a word, and there are three: `<span class=\"amb-chip amb-chip--neg\">High</span>`, `<span class=\"amb-chip amb-chip--warn\">Medium</span>`, `<span class=\"amb-chip\">Low</span>`. The builder refuses any other word, and a word with the wrong class.",
+      "Then `<span class=\"amb-finding__title\">` (what was found, as a statement with a verb), `<p class=\"amb-finding__text\">` (two or three sentences: the fact, and what it does to the figures), and a `<p class=\"amb-basis\">` (an evidence word, then the source).",
+      "Order by severity, High first. Three to seven findings; more is a table.",
+      "A finding is something found. Something to do is a line of the action register.",
+    ],
+    gives: "For each finding: its severity, its title, the sentences, and what it rests on.",
+  },
+  {
+    name: "Steps", group: "Documents", part: "Steps", height: 440, subtitle: "a sequence with one stage in hand",
+    rules: [
+      "Steps are `<ol class=\"amb-steps\">` inside an `.amb-stack`, each a `<li class=\"amb-step\">`. The list numbers itself: write no number.",
+      "Inside a step, in this order: `<span class=\"amb-step__title\">` (a short phrase), `<span class=\"amb-step__text\">` (one or two sentences, optional), then its state as a chip.",
+      "A step that is finished has `class=\"amb-step is-done\"` and ends with `<span class=\"amb-chip amb-chip--pos\">Done</span>`. The one in hand has `class=\"amb-step is-now\"` and ends with `<span class=\"amb-chip amb-chip--warn\">Now</span>`. A step still to come has neither class; its chip is plain (`<span class=\"amb-chip\">Next</span>`).",
+      "Exactly one step is `is-now`: the builder refuses two. It refuses a done or current step with no word, because the filled circle alone is colour.",
+      "Three to nine steps, in the order they happen. Tasks that run side by side are lines of the action register.",
+      "A step's chip is one or two words, three at most: the builder refuses a fourth.",
+    ],
+    gives: "The steps in order, and which are done and which one is in hand.",
+  },
+  {
+    name: "Timeline", group: "Documents", part: "Timeline", height: 460, subtitle: "the same list, dated",
+    rules: [
+      "A timeline is steps with dates: `<ol class=\"amb-steps amb-steps--dated\">`, each event a `<li class=\"amb-step\">`.",
+      "Every event opens with its date: `<time class=\"amb-step__date\">05 Nov 2026</time>`, then `amb-step__title`, an optional `amb-step__text`, and its state as a chip. The builder refuses an event with no date, and a date in plain steps.",
+      "Dates are `DD Mon YYYY`, oldest first. Add the hour, 24-hour, only where it matters.",
+      "States are those of steps: `is-done` for what has happened, `is-now` for the current one (at most one), neither for what is to come, each with its word.",
+      "Up to about twelve events. Use plain steps where the order matters and the dates do not.",
+    ],
+    gives: "Each event's date, its name, one line about it, and where it stands.",
+  },
+  {
+    name: "Register", group: "Documents", part: "Action register", height: 420, subtitle: "who, what, by when, state",
+    rules: [
+      "The action register is `<table class=\"amb-table amb-table--stack amb-table--register\">` inside an `.amb-stack`, with a `<caption>`.",
+      "Its four headings are `Action`, `Owner`, `Due`, `State`, in that order, each `<th scope=\"col\">`. The builder refuses any others.",
+      "A line is `<th scope=\"row\">` (what is to be done, opening with a verb), then `<td data-label=\"Owner\">` (a name or a role, never empty), `<td data-label=\"Due\">` (a date as `DD Mon YYYY`), `<td data-label=\"State\">` (a chip). The builder refuses a line without an owner, a date or a state.",
+      "The state is a word in a chip: `<span class=\"amb-chip amb-chip--neg\">Overdue</span>`, `<span class=\"amb-chip amb-chip--warn\">Due</span>`, `<span class=\"amb-chip\">Open</span>`, `<span class=\"amb-chip amb-chip--pos\">Done</span>`. One word, one look: the builder refuses `Open` drawn as a warning. An action that is pressing and not yet late is `Due`.",
+      "In a report the register is the last section.",
+      "A reason goes on a second line inside the action's cell: `<span class=\"amb-table__sub amb-muted\">Why it matters, in a line.</span>`.",
+      "Order by consequence: overdue first, then due, then open, done last.",
+      "When nothing is open, say so in one `<p class=\"amb-empty\">` and give the next date. Never leave the register out.",
+    ],
+    gives: "Each action, its owner, its date and its state.",
+  },
+  {
+    name: "ChangeMarks", group: "Documents", part: "Change marks", height: 300, subtitle: "new, changed, removed: on a draft only",
+    rules: [
+      "Three marks, each on the words themselves: `<ins class=\"amb-new\">` for words that are new, `<mark class=\"amb-changed\">` for words that changed, `<del class=\"amb-removed\">` for words that were removed. The builder refuses a bare `<ins>`, `<mark>` or `<del>`.",
+      "Mark the changed words, not the block: never a `New` chip on a section, a tile or a line.",
+      "Say once, in an `.amb-notice` above the first mark, which version the marks are measured against and what each one means. The builder refuses marks on a page with no notice.",
+      "Marks are for a draft under review. The issued page carries none: build the draft and the final from one body, with the marks taken out.",
+      "Each mark has a form of its own (a line under, a broken line under, a line through), so it reads without colour.",
+    ],
+    gives: "The changed words, and the version they are compared with.",
+  },
+];
+
+/* the finished documents of the specimen, each a whole page a model can start from */
+export const DOCUMENTS = [
+  { name: "DocReport", use: "A report, a review, a paper that ends in a judgement", notes: "Dusk, because it is about a loan. Four figures at its head, then four sections, each a different form: a verdict over prose, two tables, findings, and the evidence as a table of claims." },
+  { name: "DocPlan", use: "A plan, a memo, a board of what is to be done", notes: "Lagoon, because it is about savings. Five sections: where it stands (figures, a meter row, prose), steps, a timeline, the action register, and the changes since the last draft." },
 ];
 
 /* the twelve screens of the specimen, each a whole shell a model can start from */

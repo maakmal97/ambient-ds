@@ -30,12 +30,12 @@ for (const channel of ["msedge", "chrome", ""]) {
 const audits = [];
 let failed = 0;
 
-async function open(width, height, scale, more = {}) {
+async function open(width, height, scale, more = {}, at = URL) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "light", ...more });
   const page = await context.newPage(), said = [];
   page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") said.push(m.text()); });
   page.on("pageerror", (e) => said.push(String(e)));
-  await page.goto(URL, { waitUntil: "load" });
+  await page.goto(at, { waitUntil: "load" });
   await page.waitForTimeout(500);
   const shot = (what, target = page) => target.screenshot({ path: resolve(SHOTS, `${width}-${what}.jpg`), type: "jpeg", quality: 80 });
   const audit = async (what) => {
@@ -85,6 +85,36 @@ for (const [width, height, scale] of SIZES) {
   await dark.audit("dark");
   await dark.shot("top-dark");
   await dark.context.close();
+}
+
+/* the two documents, each whole: the window is made as tall as the page, so nothing is left unmeasured */
+for (const name of ["report", "plan"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
+  const { context, page, shot, audit } = await open(width, height, scale, { colorScheme: scheme }, URL + name + ".html");
+  const tall = await page.evaluate(() => document.querySelector(".amb-screen").scrollHeight);
+  await page.setViewportSize({ width, height: Math.min(tall, 12000) });
+  await page.waitForTimeout(200);
+  await audit(name + " document, " + scheme);
+  await shot("doc-" + name + (scheme === "dark" ? "-dark" : ""));
+  await context.close();
+}
+/* a document's contents: beside the body from 960px, a link goes to its section and takes the
+   focus there, and the link of the section on screen is the one marked */
+{
+  const { context, page } = await open(1180, 820, 1, {}, URL + "plan.html");
+  const got = await page.evaluate(async () => {
+    const links = [...document.querySelectorAll(".amb-contents__link")], screen = document.querySelector(".amb-screen");
+    const first = links.filter((l) => l.hasAttribute("aria-current")).map((l) => l.getAttribute("href"));
+    links[2].click();
+    await new Promise((r) => setTimeout(r, 400));
+    const sec = document.getElementById(links[2].getAttribute("href").slice(1));
+    return { first, current: links.filter((l) => l.hasAttribute("aria-current")).map((l) => l.getAttribute("href")), want: links[2].getAttribute("href"),
+      top: Math.round(sec.getBoundingClientRect().top - screen.getBoundingClientRect().top), focus: document.activeElement === sec, rail: getComputedStyle(document.querySelector(".amb-contents")).position };
+  });
+  const ok = got.first.length === 1 && got.current.length === 1 && got.current[0] === got.want && got.top >= 0 && got.top <= 48 && got.focus && got.rail === "sticky";
+  console.log(`  ${ok ? "ok  " : "FAIL"}  contents: a link goes to its section and takes the focus there, and the section on screen is the one marked${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "contents", ...got, pass: ok });
+  await context.close();
 }
 
 /* nesting: the nearest data-theme decides the mode and the nearest data-mood the colours, however

@@ -14,6 +14,8 @@ declare namespace Ambient {
   function theme(name?: "light" | "dark" | null, el?: HTMLElement): void;
   /** A duration token in milliseconds as the page has it now: 0 under reduced motion. */
   function ms(token: "--amb-dur" | "--amb-dur-fast"): number;
+  /** Wire a document's contents drawn after the page loaded: marks the link of the section on screen. */
+  function contents(nav: HTMLElement): void;
 }
 
 /** Attributes the bundle answers to. */

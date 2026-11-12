@@ -104,10 +104,19 @@ the system's, a `style` attribute, a colour, a bare field, a second `h1`, frames
 There, one screen stands in `.amb-frame`, and two or more frames in one `.amb-board`, whose title
 is the page's one `h1`. An app uses neither class: its one shell is the screen.
 
+From 0.2 a page that is read (a report, a plan, a memo) is a document: one shell with no frame,
+a headline that states the finding (`.amb-hero--doc`), then `.amb-doc` holding the contents and
+the body's sections (`.amb-sec`). The builder holds a document to more: a heading and an id on
+every section, contents level with the sections, a basis under every figure, the unit in a
+financial table's heading and never in a cell, an evidence word that is one of the four, a
+source in one format, no link inside a sentence. An app may use the document parts too (they
+are plain classes in `ambient.css`), but nothing checks them there.
+
 ## 6. Versions
 
 Semantic: 0.x while the first apps move on. A change that alters a token's value or a class's
-markup raises the minor; an addition raises the patch. The version is in `package.json` and on
+markup raises the minor, and so does a named release of the consolidation plan (0.2 Pages, 0.3
+Data); any other addition raises the patch. The version is in `package.json` and on
 the first line of `src/tokens.css`; an app records the version and commit it pulled in its own
 `MEMORY.md`.
 

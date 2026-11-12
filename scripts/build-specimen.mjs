@@ -140,6 +140,133 @@ const TABLE = { title: "Table", note: "Figures in columns. Where there is no roo
 </tbody></table>` };
 PARTS.push(TABLE);
 
+/* ---- Documents (0.2 Pages): the parts a report, a plan or a memo is built from ----
+   Two finished documents stand as pages of their own (specimen/report.html, specimen/plan.html).
+   Their figures are worked out here, so every total, saving and ratio on the page agrees. */
+const claim = (w) => `<span class="amb-claim amb-claim--${w}">${w[0].toUpperCase() + w.slice(1)}</span>`;
+const cite = (t) => `<cite class="amb-cite">${t}</cite>`;
+const chip = (word, tone = "") => `<span class="amb-chip${tone ? " amb-chip--" + tone : ""}">${word}</span>`;
+const unitFigure = (unit, n) => `<span class="amb-tile__figure"><span class="amb-unit">${unit}</span> ${n}</span>`;
+const docTile = (label, fig, delta, tone, basis) => `<div class="amb-tile"><span class="amb-tile__label">${label}</span>${fig}<span class="amb-tile__delta amb-${tone}">${delta}</span><span class="amb-basis">${basis}</span></div>`;
+const r1 = (n) => Math.round(n * 10) / 10, sum = (a) => r1(a.reduce((s, x) => s + x, 0));
+const f1 = (n) => n.toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const f2 = (n) => n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/* the report: a term loan of MYR 12.0m, repaid MYR 2.4m a year, moved from 6.10% to 4.85% p.a. (in MYR '000) */
+const L = { years: [2027, 2028, 2029, 2030, 2031], bal: [12000, 9600, 7200, 4800, 2400], now: 6.1, after: 4.85, repay: 2400, breakFee: 120, legal: 60, cfads: 4200, covenant: 1.25 };
+L.iNow = L.bal.map((b) => r1(b * L.now / 100)); L.iAfter = L.bal.map((b) => r1(b * L.after / 100)); L.saved = L.iNow.map((x, i) => r1(x - L.iAfter[i]));
+L.costs = L.breakFee + L.legal; L.net = r1(sum(L.saved) - L.costs);
+L.dscrNow = (L.cfads / (L.repay + L.iNow[0])).toFixed(2); L.dscrAfter = (L.cfads / (L.repay + L.iAfter[0])).toFixed(2);
+/* the month the costs are won back, savings spread evenly within each year */
+L.payback = (() => { let left = L.costs; for (let i = 0; i < L.saved.length; i++) { if (left <= L.saved[i]) return Math.ceil(i * 12 + 12 * left / L.saved[i]); left -= L.saved[i]; } return 0; })();
+L.fall = Math.round(100 * (1 - L.covenant * (L.repay + L.iAfter[0]) / L.cfads));
+const myr = (thousands) => "MYR " + f2(thousands * 1000);
+const UNIT = "MYR '000";
+const figTable = `<table class="amb-table amb-table--stack amb-table--figures"><caption>Interest by year, before and after the move</caption>
+<thead><tr><th scope="col">Year</th><th scope="col" class="is-num">Balance at the start, ${UNIT}</th><th scope="col" class="is-num">Interest now, ${UNIT}</th><th scope="col" class="is-num">Interest after, ${UNIT}</th><th scope="col" class="is-num">Saving, ${UNIT}</th></tr></thead><tbody>
+${L.years.map((y, i) => `<tr><th scope="row">${y}</th><td data-label="Balance at the start, ${UNIT}" class="is-num">${f1(L.bal[i])}</td><td data-label="Interest now, ${UNIT}" class="is-num">${f1(L.iNow[i])}</td><td data-label="Interest after, ${UNIT}" class="is-num">${f1(L.iAfter[i])}</td><td data-label="Saving, ${UNIT}" class="is-num">${f1(L.saved[i])}</td></tr>`).join("\n")}
+</tbody><tfoot><tr><th scope="row">Total</th><td data-label="Balance at the start, ${UNIT}" class="is-num"></td><td data-label="Interest now, ${UNIT}" class="is-num">${f1(sum(L.iNow))}</td><td data-label="Interest after, ${UNIT}" class="is-num">${f1(sum(L.iAfter))}</td><td data-label="Saving, ${UNIT}" class="is-num">${f1(sum(L.saved))}</td></tr></tfoot></table>
+<p class="amb-basis">${claim("estimate")} Interest at ${L.now.toFixed(2)}% p.a. now and ${L.after.toFixed(2)}% p.a. after, on the balance at the start of each year. Repayments of ${myr(L.repay)} a year, as scheduled.</p>`;
+const compareTable = `<table class="amb-table amb-table--figures amb-table--compare"><caption>What the move changes</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col" class="is-num">Before</th><th scope="col" class="is-num">After</th></tr></thead><tbody>
+<tr><th scope="row">Rate, % p.a.</th><td class="is-num">${L.now.toFixed(2)}</td><td class="is-num">${L.after.toFixed(2)}<span class="amb-table__sub amb-pos">${Math.round((L.now - L.after) * 100)} bp lower</span></td></tr>
+<tr><th scope="row">Interest over five years, ${UNIT}</th><td class="is-num">${f1(sum(L.iNow))}</td><td class="is-num">${f1(sum(L.iAfter))}<span class="amb-table__sub amb-pos">${f1(sum(L.saved))} lower</span></td></tr>
+<tr><th scope="row">DSCR in 2027, x</th><td class="is-num">${L.dscrNow}</td><td class="is-num">${L.dscrAfter}<span class="amb-table__sub amb-pos">${(L.dscrAfter - L.dscrNow).toFixed(2)} higher</span></td></tr>
+<tr><th scope="row">Financial covenant</th><td>None</td><td>DSCR of ${L.covenant.toFixed(2)}x or more<span class="amb-table__sub amb-neg">A new condition</span></td></tr>
+</tbody></table>
+<p class="amb-basis">Rates from the facility agreement and the offer letter. DSCR is cash available for debt service in the 2027 budget, ${myr(L.cfads)}, over that year's repayment and interest.</p>`;
+const verdict = `<div class="amb-verdict">${chip("Proceed", "pos")}<p class="amb-verdict__reading">Move the loan to Meridian Bank once the break fee is confirmed in writing at 1.0% or less.</p><p class="amb-basis">${claim("estimate")} A net saving of ${myr(L.net)} over five years, with the costs won back in month ${L.payback}.</p></div>`;
+const finding = (word, tone, title, text, basis) => `<li class="amb-finding">${chip(word, tone)}<span class="amb-finding__title">${title}</span><p class="amb-finding__text">${text}</p><p class="amb-basis">${basis}</p></li>`;
+const findings = `<ol class="amb-findings">
+${finding("High", "neg", "The break fee is not confirmed in writing", `The facility agreement sets it at 1.0% of the amount prepaid, ${myr(L.breakFee)}. Juniper Finance said by telephone that it may waive half. Until that is written down, the full fee stays in the figures.`, `${claim("unverified")} ${cite('Juniper Finance, 06 Nov 2026, "Telephone call on early settlement" (#017)')}`)}
+${finding("Medium", "warn", "The new facility brings a covenant", `Meridian Bank asks for a DSCR of ${L.covenant.toFixed(2)}x or more, tested each year. The 2027 budget gives ${L.dscrAfter}x, so there is ${(L.dscrAfter - L.covenant).toFixed(2)}x of room: a fall of about ${L.fall}% in cash available for debt service would use it up.`, `${claim("assumption")} The 2027 budget, approved 20 Oct 2026.`)}
+${finding("Low", "", "Legal costs rest on one quotation", `${myr(L.legal)} is allowed for legal and arrangement costs. A second quotation is due by 21 Nov 2026.`, `${claim("estimate")} ${cite('Sample Legal LLP, 30 Oct 2026, "Refinancing, legal fees" (#015)')}`)}
+</ol>`;
+const evidenceTable = `<table class="amb-table amb-table--stack"><caption>What each figure rests on</caption>
+<thead><tr><th scope="col">Claim</th><th scope="col">Standing</th><th scope="col">Source</th></tr></thead><tbody>
+${[[`The offered rate is ${L.after.toFixed(2)}% p.a., fixed for five years`, "verified", 'Meridian Bank, 03 Nov 2026, "Indicative offer, term loan" (#014)'],
+  ["The break fee is 1.0% of the amount prepaid", "verified", 'Juniper Finance, 14 Mar 2024, "Facility agreement, clause 9.2" (#003)'],
+  [`Legal and arrangement costs are ${myr(L.legal)}`, "estimate", 'Sample Legal LLP, 30 Oct 2026, "Refinancing, legal fees" (#015)'],
+  [`Cash available for debt service in 2027 is ${myr(L.cfads)}`, "assumption", 'Sample Trading Sdn Bhd, 20 Oct 2026, "Budget 2027" (#011)'],
+  ["Half the break fee may be waived", "unverified", 'Juniper Finance, 06 Nov 2026, "Telephone call on early settlement" (#017)']]
+  .map(([what, w, src]) => `<tr><th scope="row">${what}</th><td data-label="Standing">${claim(w)}</td><td data-label="Source">${cite(src)}</td></tr>`).join("\n")}
+</tbody></table>`;
+const prose = `<div class="amb-prose"><p>The loan stands at ${myr(L.bal[0])} and is repaid in five equal parts, the last in 2031. Juniper Finance charges ${L.now.toFixed(2)}% p.a.; Meridian Bank has offered ${L.after.toFixed(2)}% p.a., fixed for the whole term.</p>
+<p>Moving costs <strong>${myr(L.costs)}</strong>: a break fee of ${myr(L.breakFee)} and ${myr(L.legal)} of legal and arrangement costs. Against that, interest falls by ${myr(sum(L.saved))} over the five years, most of it early, while the balance is highest.</p>
+<ul><li>The saving is largest in 2027, at ${myr(L.saved[0])}, and smallest in 2031.</li><li>The costs are won back in month ${L.payback} of 60.</li></ul></div>`;
+/* the plan: a reserve of six months' outgoings, built from what is held, one move and seven transfers */
+const R = { target: 75000, held: 28400, float: 4600, each: 6000, n: 7, month: 12500 };
+R.find = R.target - R.held; R.share = Math.round(100 * R.held / R.target);
+if (R.held + R.float + R.each * R.n !== R.target || R.month * 6 !== R.target || L.net !== 270 || L.payback !== 15) throw new Error("the specimen's document figures no longer add up");
+const m2 = (n) => "MYR " + f2(n);
+const step = (state, title, text, word, tone, date = "") => `<li class="amb-step${state ? " is-" + state : ""}">${date ? `<time class="amb-step__date">${date}</time>` : ""}<span class="amb-step__title">${title}</span><span class="amb-step__text">${text}</span>${chip(word, tone)}</li>`;
+const steps = `<ol class="amb-steps">
+${step("done", "Agree the target", `Six months of outgoings at ${m2(R.month)} a month: ${m2(R.target)}.`, "Done", "pos")}
+${step("now", "Move the wallet float", `${m2(R.float)} from Kite Wallet to Harbour Savings, in one transfer.`, "Now", "warn")}
+${step("", "Set the standing transfer", `${m2(R.each)} on the first of each month, from Meridian Bank to Harbour Savings.`, "Next")}
+${step("", "Review at the half-way mark", `After four transfers the reserve should stand at ${m2(R.held + R.float + 4 * R.each)}.`, "Then")}
+${step("", "Close the plan", "Stop the standing transfer once the target is held, and say so here.", "Last")}
+</ol>`;
+const timeline = `<ol class="amb-steps amb-steps--dated">
+${step("done", "Target agreed", `${m2(R.target)}, six months of outgoings.`, "Done", "pos", "05 Nov 2026")}
+${step("now", "Wallet float moved", `${m2(R.float)} reaches Harbour Savings; the reserve stands at ${m2(R.held + R.float)}.`, "Now", "warn", "14 Nov 2026")}
+${step("", "First monthly transfer", `${m2(R.each)}, then the same on the first of each month.`, "To come", "", "01 Dec 2026")}
+${step("", "Half-way review", `Four transfers made; the reserve should stand at ${m2(R.held + R.float + 4 * R.each)}.`, "To come", "", "01 Mar 2027")}
+${step("", "Reserve full", `The seventh transfer brings it to ${m2(R.target)}.`, "To come", "", "01 Jun 2027")}
+</ol>`;
+const action = (what, why, who, due, word, tone) => `<tr><th scope="row">${what}${why ? `<span class="amb-table__sub amb-muted">${why}</span>` : ""}</th><td data-label="Owner">${who}</td><td data-label="Due">${due}</td><td data-label="State">${chip(word, tone)}</td></tr>`;
+const register = `<table class="amb-table amb-table--stack amb-table--register"><caption>Who does what, and by when</caption>
+<thead><tr><th scope="col">Action</th><th scope="col">Owner</th><th scope="col">Due</th><th scope="col">State</th></tr></thead><tbody>
+${action(`Move ${m2(R.float)} from Kite Wallet to Harbour Savings`, "Leaves MYR 14.80 in the wallet for small payments.", "Account holder", "14 Nov 2026", "Due", "warn")}
+${action("Confirm the savings rate in writing", "The plan assumes no fee on a monthly transfer in.", "Harbour Savings", "21 Nov 2026", "Open", "")}
+${action(`Set the standing transfer of ${m2(R.each)}`, "", "Account holder", "28 Nov 2026", "Open", "")}
+${action("Agree the target", "", "Household", "05 Nov 2026", "Done", "pos")}
+</tbody></table>`;
+const marks = `<div class="amb-notice">${ic("info")}<span><span class="amb-notice__title">Marked against the first draft, 05 Nov 2026</span>A line under words means they are new. A broken line under means they changed. A line through means they were removed.</span></div>
+<div class="amb-prose"><p>The target is <mark class="amb-changed">${m2(R.target)}, six months of outgoings</mark>. <ins class="amb-new">The wallet float is moved first, so the monthly transfer can be a round ${m2(R.each)}.</ins> The reserve is held at Harbour Savings <del class="amb-removed">and topped up from the card's cashback</del>.</p></div>`;
+const evidence = `<div class="amb-tiles">${docTile("Rate offered", unitFigure("% p.a.", L.after.toFixed(2)), `${Math.round((L.now - L.after) * 100)} bp lower than ${L.now.toFixed(2)}% today`, "pos", `${claim("verified")} Offer letter, 03 Nov 2026 (#014)`)}
+${docTile("Cost of moving", figure(f2(L.costs * 1000)), "Break fee and legal costs", "muted", `${claim("estimate")} The fee is in the agreement; legal costs are one quotation.`)}</div>
+<div class="amb-stack">${evidenceTable}
+${[["verified", "Checked against a document."], ["estimate", "Worked out from figures that are."], ["assumption", "Taken as given."], ["unverified", "Said, and not yet checked."]].map(([w, t]) => `<p class="amb-basis">${claim(w)} ${t}</p>`).join("")}</div>`;
+
+/* a document, whole: what stands inside its screen */
+const contents = (links) => `<nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">${links.map(([id, t]) => `<li><a class="amb-contents__link" href="#${id}">${t}</a></li>`).join("")}</ol></nav>`;
+const sec = (id, title, note, body) => `<section class="amb-sec" id="${id}"><h2 class="amb-section">${title}${note ? ` <span class="amb-section__note">${note}</span>` : ""}</h2>\n${body}\n</section>`;
+const docHero = (kicker, title, sub, time) => `<header class="amb-hero amb-hero--doc amb-mesh"><span class="amb-chip amb-chip--glass">${kicker}</span><h1 class="amb-hero__title">${title}</h1><p class="amb-hero__sub">${sub}</p><p class="amb-hero__time">${time}</p></header>`;
+export const DOCS = [
+  { file: "report", name: "DocReport", title: "A report", attrs: 'data-mood="dusk"', says: "The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, findings by severity, and the evidence.",
+    body: `${docHero("Report, 12 Nov 2026", `Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years`, `The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.`, "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
+<div class="amb-doc">${contents([["verdict", "Verdict"], ["figures", "The figures"], ["findings", "Findings"], ["evidence", "Evidence"]])}
+<div class="amb-doc__body">
+<div class="amb-tiles">
+${docTile("Net saving, five years", figure(f2(L.net * 1000)), `${myr(sum(L.saved))} of interest, less ${myr(L.costs)} of costs`, "muted", `${claim("estimate")} Not discounted.`)}
+${docTile("Rate offered", unitFigure("% p.a.", L.after.toFixed(2)), `${Math.round((L.now - L.after) * 100)} bp lower than ${L.now.toFixed(2)}% today`, "pos", `${claim("verified")} Offer letter, 03 Nov 2026 (#014)`)}
+${docTile("Cost of moving", figure(f2(L.costs * 1000)), `Break fee ${myr(L.breakFee)}, legal ${myr(L.legal)}`, "muted", `${claim("estimate")} The fee is in the agreement; legal costs are one quotation.`)}
+${docTile("Costs won back", unitFigure("month", L.payback), "of 60, in March 2028", "muted", `${claim("estimate")} Savings spread evenly within each year.`)}
+</div>
+${sec("verdict", "Verdict", "", `<div class="amb-stack">${verdict}</div>\n${prose}`)}
+${sec("figures", "The figures", "in thousands of ringgit", `<div class="amb-stack">${figTable}\n${compareTable}</div>`)}
+${sec("findings", "Findings", "three, the most severe first", `<div class="amb-stack">${findings}</div>`)}
+${sec("evidence", "Evidence", "how far each figure can be trusted", `<p class="amb-blurb">Every figure in this report carries one of four words: verified, estimate, assumption or unverified. The sources are numbered as they are filed.</p>\n<div class="amb-stack">${evidenceTable}</div>`)}
+</div></div>` },
+  { file: "plan", name: "DocPlan", title: "A plan", attrs: 'data-mood="lagoon"', says: "A contents rail, where the plan stands in four figures, the steps with one in hand, a dated timeline, the action register, and what changed since the last draft.",
+    body: `${docHero("Plan, 12 Nov 2026", "The six-month reserve can be full by 01 Jun 2027", `${m2(R.held)} is already held. One move from the wallet and seven monthly transfers of ${m2(R.each)} find the other ${m2(R.find)}, and no loan repayment changes.`, "Household accounts. Figures as at 31 Oct 2026.")}
+<div class="amb-doc">${contents([["stands", "Where it stands"], ["steps", "The steps"], ["timeline", "Timeline"], ["actions", "Actions"], ["changes", "Changes"]])}
+<div class="amb-doc__body">
+${sec("stands", "Where it stands", "as at 31 Oct 2026", `<div class="amb-tiles">
+${docTile("Target", figure(f2(R.target)), `Six months at ${m2(R.month)} a month`, "muted", `${claim("estimate")} Average outgoings, August to October 2026 statements.`)}
+${docTile("Held today", figure(f2(R.held)), `${R.share}% of the target`, "muted", `${claim("verified")} Harbour Savings statement, 31 Oct 2026.`)}
+${docTile("Still to find", figure(f2(R.find)), `${m2(R.float)} from the wallet, ${m2(R.each * R.n)} by transfer`, "muted", "The target, less what is held.")}
+${docTile("Each month", figure(f2(R.each)), "Seven transfers, Dec 2026 to Jun 2027", "muted", `${claim("assumption")} Income holds at its October 2026 level.`)}
+</div>
+<ul class="amb-list">${meterRow(thumb("HS", "lagoon"), "Harbour Savings", `Savings pocket, ${R.share}% of the target`, m2(R.held), 100, R.share, `${R.share} per cent of the target is held`)}</ul>
+<div class="amb-prose"><p>The reserve is money set aside to meet six months of outgoings if income stops. It is kept apart from the current account, at Harbour Savings, and nothing is spent from it while the plan runs.</p><p>Nothing here touches the home or car financing: both instalments are paid before the monthly transfer is made.</p></div>`)}
+${sec("steps", "The steps", "five, one in hand", `<div class="amb-stack">${steps}</div>`)}
+${sec("timeline", "Timeline", "the dates that matter", `<div class="amb-stack">${timeline}</div>`)}
+${sec("actions", "Actions", "by consequence: due first, done last", `<div class="amb-stack">${register}</div>`)}
+${sec("changes", "Changes", "since the first draft", `<div class="amb-stack">${marks}</div>`)}
+</div></div>` },
+];
+
 const parts = `<section id="parts" class="spec-anchor">
 <h2 class="amb-section">Parts <span class="amb-section__note">in the mood chosen above</span></h2>
 <div class="spec-block">
@@ -179,6 +306,18 @@ ${part("Blurb, More and the drawer", "Two or three plain lines, and a 44px More 
 <h3 class="spec-h3">Table</h3>
 <p class="spec-note">${TABLE.note}</p>
 ${TABLE.stage}
+<h3 class="spec-h3">Parts for documents</h3>
+<p class="spec-note">What a report, a plan or a memo is built from. Each stands in a section of a document page; the two finished documents under Screens show them together.</p>
+${part("Prose", "Running text at a measure of about 68 characters, in the full ink. Paragraphs, a list, a word made strong. A link is never set inside a sentence: it would be a control under 44px.", prose, "spec-stage--col")}
+${part("Evidence", "How far a claim can be trusted, as one of four words, each with a mark of its own shape; a source in one format; and the one line under a figure that says what it rests on.", evidence, "spec-stage--col")}
+${part("Financial table", "A caption that says what it shows, the unit in each heading and never in a cell, figures to the right on tabular numerals, a totals row under a heavier rule, and its basis beneath. On a phone each year becomes a short ledger.", `<div class="amb-stack">${figTable}</div>`, "spec-stage--col")}
+${part("Compare", "Before and after for a few measures. What was steps back, what is now stands forward, and each move is said in words.", `<div class="amb-stack">${compareTable}</div>`, "spec-stage--col")}
+${part("Verdict", "The judgement as a word on a line of its own, over one line that reads it. One a page.", `<div class="amb-stack">${verdict}</div>`, "spec-stage--col")}
+${part("Findings", "Each finding with its severity as a word, most severe first, then what was found and what it rests on.", `<div class="amb-stack">${findings}</div>`, "spec-stage--col")}
+${part("Steps", "A sequence with one stage in hand. Done is filled, now is ringed, what is to come is hollow, and each says so in a word.", `<div class="amb-stack">${steps}</div>`, "spec-stage--col")}
+${part("Timeline", "The same list, dated: each event with its date, oldest first.", `<div class="amb-stack">${timeline}</div>`, "spec-stage--col")}
+${part("Action register", "Who does what, by when, and where it stands. On a phone each action leads its own short stack.", `<div class="amb-stack">${register}</div>`, "spec-stage--col")}
+${part("Change marks", "On a draft only: the words that are new, that changed, and that were removed, each with a form of its own and a notice that says what they are measured against.", `<div class="amb-stack">${marks}</div>`, "spec-stage--col")}
 </div>
 </section>`;
 
@@ -250,6 +389,11 @@ ${frame("Admin: order and suspend (dark)", 'data-theme="dark" data-mood="slate"'
 ${frame("Vault: home on a wide screen. This frame is as wide as the page gives it: from 960px its dock stands up as a rail and the list sits beside what it opens.", 'data-mood="lagoon"', `${homeBar}<main class="amb-screen amb-screen--docked">${homeHero("wide-drawer")}
 <div class="amb-split spec-pad"><ul class="amb-list amb-list--ruled">${ACCOUNTS.map(accountRow).join("")}</ul><div class="amb-stack">${card("wide-card")}${secrets("wide-card")}</div></div></main>
 <div class="amb-dock">${mini}${tabbar("Accounts")}</div>`, "spec-frame--wide")}
+</div>
+<div class="spec-block spec-pad">
+<h3 class="spec-h3">Documents</h3>
+<p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. Each opens as a page of its own.</p>
+<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic("doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
 </div>
 </section>`;
 
@@ -335,8 +479,8 @@ ${SPRITE}
 <header class="amb-hero amb-mesh">
 <span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version ${VERSION}</span>
 <h1 class="amb-hero__title">Ambient</h1>
-<p class="amb-hero__sub">One look for Salt QR and the finance vault</p>
-<p class="amb-hero__time">Iteration 1, 12 Nov 2026</p>
+<p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
+<p class="amb-hero__time">0.2 Pages, 12 Nov 2026</p>
 <div class="amb-cluster"><a class="amb-circle amb-circle--lg" href="#parts" aria-label="Parts">${ic("grid")}</a><a class="amb-pill" href="#screens">See the screens</a><a class="amb-circle amb-circle--lg" href="#map" aria-label="Component map">${ic("doc")}</a></div>
 </header>
 <div class="amb-wrap amb-wrap--wide">
@@ -371,7 +515,35 @@ ${sheets}
 `;
 
 writeFileSync(resolve(ROOT, "specimen", "index.html"), html, "utf8");
-console.log(`  ok    specimen ${VERSION}: ${html.split("\n").length} lines, ${MAP.length} items mapped (${tally("kept")} kept, ${tally("merged")} merged, ${tally("dropped")} dropped)`);
+/* each document as a page of its own: one shell, the system linked as files, under the same policy */
+for (const d of DOCS) writeFileSync(resolve(ROOT, "specimen", d.file + ".html"), `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Ambient specimen: ${d.title.toLowerCase()}</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/ambient.css">
+<link rel="stylesheet" href="./specimen.css">
+</head>
+<body class="amb">
+<!-- GENERATED by scripts/build-specimen.mjs. Change that and run npm run build; never this file. -->
+${SPRITE}
+<div class="amb-shell" ${d.attrs}>
+<main class="amb-screen">
+${d.body}
+</main>
+</div>
+<script src="./audit.js"></script>
+<script src="../src/ambient.js"></script>
+</body>
+</html>
+`, "utf8");
+console.log(`  ok    specimen ${VERSION}: ${html.split("\n").length} lines, ${DOCS.length} documents, ${MAP.length} items mapped (${tally("kept")} kept, ${tally("merged")} merged, ${tally("dropped")} dropped)`);
 
 /* for scripts/build-artifact.mjs: the sheets and toast, the sprite, and what was measured */
 export { sheets as SHEETS, SPRITE, VERSION, CONTRAST, ACCOUNTS };

@@ -1,14 +1,15 @@
 {
   "name": "ambient-ds",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
-  "description": "Ambient: the design system for Salt QR and the finance vault.",
+  "description": "Ambient: one design system for app screens and for documents.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-tokens.mjs && node scripts/build-specimen.mjs",
     "check": "node scripts/build-tokens.mjs --check && node scripts/check.mjs",
     "serve": "node scripts/serve.mjs",
     "shoot": "node scripts/shoot.mjs",
+    "prove": "node scripts/prove-rules.mjs",
     "propagate": "node scripts/propagate.mjs",
     "artifact": "node scripts/build-artifact.mjs"
   }

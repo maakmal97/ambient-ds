@@ -1,21 +1,28 @@
 <div class="amb-shell" data-mood="lagoon">
 <main class="amb-screen">
-<header class="amb-hero amb-mesh">
+<header class="amb-hero amb-hero--doc amb-mesh">
 <span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Plan, 12 Nov 2026</span>
-<h1 class="amb-hero__title">One system: Ambient</h1>
+<h1 class="amb-hero__title">One system from now on: Ambient</h1>
 <p class="amb-hero__sub">What it takes from the other three, what it leaves behind, and the order of the move</p>
 <p class="amb-hero__time">Ambient 0.1.1 is published. Nothing has been removed.</p>
 </header>
-
+<div class="amb-doc">
+<nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">
+<li><a class="amb-contents__link" href="#decisions">Your decisions</a></li>
+<li><a class="amb-contents__link" href="#takes">What Ambient takes</a></li>
+<li><a class="amb-contents__link" href="#left">What is left behind</a></li>
+<li><a class="amb-contents__link" href="#order">The order of the move</a></li>
+<li><a class="amb-contents__link" href="#settle">One thing to settle</a></li>
+</ol></nav>
+<div class="amb-doc__body">
 <p class="amb-blurb">Three audits read every part of Afif Studio, Salt Commodities and Skye Renewables against Ambient's rules. Each part was marked taken (Ambient lacks the job), merged (Ambient has the job and gains a detail) or left behind. The counts are the audits' own; the full lists are in the repository under docs/audits.</p>
-
 <div class="amb-tiles">
-<div class="amb-tile"><span class="amb-tile__label">Afif Studio, parts read</span><span class="amb-tile__figure">121</span><span class="amb-tile__delta amb-muted">30 taken, 36 merged, 55 left behind</span></div>
-<div class="amb-tile"><span class="amb-tile__label">Salt Commodities, parts read</span><span class="amb-tile__figure">77</span><span class="amb-tile__delta amb-muted">24 taken, 25 merged, 28 left behind</span></div>
-<div class="amb-tile"><span class="amb-tile__label">Skye Renewables, parts read</span><span class="amb-tile__figure">26</span><span class="amb-tile__delta amb-muted">14 taken, 7 merged, 5 left behind</span></div>
-<div class="amb-tile"><span class="amb-tile__label">Ambient today</span><span class="amb-tile__figure">19</span><span class="amb-tile__delta amb-muted">parts, with 12 finished screens, all for apps</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Afif Studio, parts read</span><span class="amb-tile__figure">121</span><span class="amb-tile__delta amb-muted">30 taken, 36 merged, 55 left behind</span><span class="amb-basis">The audit's own count.</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Salt Commodities, parts read</span><span class="amb-tile__figure">77</span><span class="amb-tile__delta amb-muted">24 taken, 25 merged, 28 left behind</span><span class="amb-basis">The audit's own count.</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Skye Renewables, parts read</span><span class="amb-tile__figure">26</span><span class="amb-tile__delta amb-muted">14 taken, 7 merged, 5 left behind</span><span class="amb-basis">The audit's own count.</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Ambient today</span><span class="amb-tile__figure">19</span><span class="amb-tile__delta amb-muted">parts, with 12 finished screens, all for apps</span><span class="amb-basis">As published, version 0.1.1.</span></div>
 </div>
-
+<section class="amb-sec" id="decisions">
 <h2 class="amb-section">Your decisions <span class="amb-section__note">12 Nov 2026</span></h2>
 <div class="amb-stack">
 <table class="amb-table amb-table--stack"><thead><tr><th>Subject</th><th>Decided</th></tr></thead><tbody>
@@ -26,7 +33,8 @@
 <tr><td data-label="Subject">Ambient's two additions</td><td data-label="Decided">Kept: the fourth mood, Slate, and a card's dark face on a light page.</td></tr>
 </tbody></table>
 </div>
-
+</section>
+<section class="amb-sec" id="takes">
 <h2 class="amb-section">What Ambient takes <span class="amb-section__note">one release for each kind of work</span></h2>
 <div class="amb-stack">
 <table class="amb-table amb-table--stack"><thead><tr><th>Release</th><th>What it adds</th><th>Taken from</th><th>What it unlocks</th></tr></thead><tbody>
@@ -37,7 +45,8 @@
 <tr><td data-label="Release">0.6 Places</td><td data-label="What it adds">A map drawn in tokens, the keyed list read against it, a path of stops, a Wi-Fi card.</td><td data-label="Taken from">Afif Studio.</td><td data-label="What it unlocks">The stay-brief skill.</td></tr>
 </tbody></table>
 </div>
-
+</section>
+<section class="amb-sec" id="left">
 <h2 class="amb-section">What is left behind <span class="amb-section__note">with where it was found</span></h2>
 <div class="amb-stack">
 <table class="amb-table amb-table--stack"><thead><tr><th>Left behind</th><th>Found in</th><th>What Ambient does</th></tr></thead><tbody>
@@ -53,24 +62,31 @@
 <tr><td data-label="Left behind">Documents that contradict the code</td><td data-label="Found in">The bundle folder in Salt's repository is 30 versions behind its code (1.1.1 against 1.31.0). Skye counts its parts five ways.</td><td data-label="What Ambient does">Its published pages are generated from the specimen that is audited.</td></tr>
 </tbody></table>
 </div>
-
+</section>
+<section class="amb-sec" id="order">
 <h2 class="amb-section">The order of the move</h2>
-<ul class="amb-list amb-list--ruled">
-<li class="amb-row"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">1</span><span class="amb-row__text"><span class="amb-row__title">Ambient published, with a guide every model can follow</span><span class="amb-row__sub">Version 0.1.1, as a Design System artifact, and a builder that refuses a page that breaks a rule.</span></span><span class="amb-row__trail"><span class="amb-chip amb-chip--pos">Done</span></span></li>
-<li class="amb-row"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">2</span><span class="amb-row__text"><span class="amb-row__title">Afif Studio frozen</span><span class="amb-row__sub">No new parts. Its pages keep working until they are rebuilt.</span></span><span class="amb-row__trail"><span class="amb-chip amb-chip--pos">From today</span></span></li>
-<li class="amb-row"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">3</span><span class="amb-row__text"><span class="amb-row__title">Ambient 0.2 Pages</span><span class="amb-row__sub">Built, reviewed by Fable, published. This page is rebuilt on it first.</span></span><span class="amb-row__trail"><span class="amb-chip amb-chip--warn">Next</span></span></li>
-<li class="amb-row"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">4</span><span class="amb-row__text"><span class="amb-row__title">The default turns to Ambient</span><span class="amb-row__sub">Your standing rules, the skills and the page builders that name Afif Studio are repointed. Old pages are rebuilt when next touched.</span></span><span class="amb-row__trail"><span class="amb-chip">After 0.2</span></span></li>
-<li class="amb-row"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">5</span><span class="amb-row__text"><span class="amb-row__title">0.3 Data, then 0.4 Decks and print</span><span class="amb-row__sub">Each released the same way: built, measured, reviewed, published.</span></span><span class="amb-row__trail"><span class="amb-chip">Then</span></span></li>
-<li class="amb-row"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">6</span><span class="amb-row__text"><span class="amb-row__title">Salt QR moves, and the vault is built on Ambient</span><span class="amb-row__sub">Already Stage 4 and Stage 5 of the vault's plan.</span></span><span class="amb-row__trail"><span class="amb-chip">Then</span></span></li>
-<li class="amb-row"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">7</span><span class="amb-row__text"><span class="amb-row__title">0.5 Work, then Salt Counter, Salt Admin and Salt Desk</span><span class="amb-row__sub">One app at a time. No money or pricing code changes: only how each screen is drawn.</span></span><span class="amb-row__trail"><span class="amb-chip">Then</span></span></li>
-<li class="amb-row"><span class="amb-thumb amb-thumb--sm" data-mood="slate" aria-hidden="true">8</span><span class="amb-row__text"><span class="amb-row__title">Afif Studio deleted</span><span class="amb-row__sub">Permanent. Only on your typed yes at that moment, once nothing cites it.</span></span><span class="amb-row__trail"><span class="amb-chip">Last but one</span></span></li>
-<li class="amb-row"><span class="amb-thumb amb-thumb--sm" data-mood="slate" aria-hidden="true">9</span><span class="amb-row__text"><span class="amb-row__title">Salt's design system retired</span><span class="amb-row__sub">When the last Salt app has moved. Skye Renewables stays.</span></span><span class="amb-row__trail"><span class="amb-chip">Last</span></span></li>
-</ul>
-
+<div class="amb-stack">
+<ol class="amb-steps">
+<li class="amb-step is-done"><span class="amb-step__title">Ambient published, with a guide every model can follow</span><span class="amb-step__text">Version 0.1.1, as a Design System artifact, and a builder that refuses a page that breaks a rule.</span><span class="amb-chip amb-chip--pos">Done</span></li>
+<li class="amb-step is-done"><span class="amb-step__title">Afif Studio frozen</span><span class="amb-step__text">No new parts. Its pages keep working until they are rebuilt.</span><span class="amb-chip amb-chip--pos">From today</span></li>
+<li class="amb-step is-now"><span class="amb-step__title">Ambient 0.2 Pages</span><span class="amb-step__text">Built, reviewed by Fable, published. This page is rebuilt on it first.</span><span class="amb-chip amb-chip--warn">Next</span></li>
+<li class="amb-step"><span class="amb-step__title">The default turns to Ambient</span><span class="amb-step__text">Your standing rules, the skills and the page builders that name Afif Studio are repointed. Old pages are rebuilt when next touched.</span><span class="amb-chip">After 0.2</span></li>
+<li class="amb-step"><span class="amb-step__title">0.3 Data, then 0.4 Decks and print</span><span class="amb-step__text">Each released the same way: built, measured, reviewed, published.</span><span class="amb-chip">Then</span></li>
+<li class="amb-step"><span class="amb-step__title">Salt QR moves, and the vault is built on Ambient</span><span class="amb-step__text">Already Stage 4 and Stage 5 of the vault's plan.</span><span class="amb-chip">Then</span></li>
+<li class="amb-step"><span class="amb-step__title">0.5 Work, then Salt Counter, Salt Admin and Salt Desk</span><span class="amb-step__text">One app at a time. No money or pricing code changes: only how each screen is drawn.</span><span class="amb-chip">Then</span></li>
+<li class="amb-step"><span class="amb-step__title">Afif Studio deleted</span><span class="amb-step__text">Permanent. Only on your typed yes at that moment, once nothing cites it.</span><span class="amb-chip">Last but one</span></li>
+<li class="amb-step"><span class="amb-step__title">Salt's design system retired</span><span class="amb-step__text">When the last Salt app has moved. Skye Renewables stays.</span><span class="amb-chip">Last</span></li>
+</ol>
+</div>
+</section>
+<section class="amb-sec" id="settle">
 <h2 class="amb-section">One thing to settle</h2>
 <div class="amb-stack">
 <div class="amb-notice amb-notice--warn"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Moving the Salt apps changes how they look</span>Today they are dark only, in Night and Tide, set in Newsreader and Geist Mono. On Ambient they follow the device in light and dark and use the device's own type. A mood drawn from Salt's own colours, solved and measured like the other four, would let them keep their colour while everything else becomes Ambient. It is not built; say if you want it.</span></div>
 <div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Found in Skye, and not changed here</span>The audit measured several of Skye's stated contrast pairs below what its documents claim, and found type under 12px in its slides. Skye is maintained separately; the findings are in docs/audits for whoever next works on it.</span></div>
+</div>
+</section>
+</div>
 </div>
 </main>
 </div>

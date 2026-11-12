@@ -11,6 +11,8 @@
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
  *     data-amb-move="-1|1"  click on anything that carries this. The app does the moving.
+ *   .amb-contents           a document's contents: a link takes the reader to its section, and the
+ *                           link of the section on screen carries aria-current
  *
  * Nothing here waits on a transition or an animation ending: reduced motion sets both durations
  * to nothing, and a timer of nothing still fires. */
@@ -147,6 +149,17 @@
       if (out(e.clientX, e.clientY) && (down.on !== t ? !down.on : out(down.x, down.y))) t.close();
       return;
     }
+    /* a contents link: to its section, in whatever scrolls it, with the focus so a keyboard reads
+       on from there. Done here, not by the address, so it works where a page cannot change its own. */
+    if ((el = t.closest(".amb-contents__link"))) {
+      var to = document.getElementById((el.getAttribute("href") || "").slice(1));
+      if (!to) return;
+      e.preventDefault();
+      to.setAttribute("tabindex", "-1");
+      to.focus({ preventScroll: true });
+      to.scrollIntoView();
+      return;
+    }
     if ((el = t.closest("[data-amb-move]"))) {
       el.dispatchEvent(new CustomEvent("amb:move", { bubbles: true, detail: { by: parseInt(el.getAttribute("data-amb-move"), 10) < 0 ? -1 : 1 } }));
       return;
@@ -245,5 +258,31 @@
     });
   });
 
-  self.Ambient = { toast: toast, say: say, copy: copy, mood: mood, theme: theme, ms: ms };
+  /* ---- a document's contents: the link of the section on screen is the current one ---- */
+  function contents(nav) {
+    var links = nav.querySelectorAll(".amb-contents__link"), i;
+    if (!links.length || !("IntersectionObserver" in self) || nav.ambSpy) return;
+    /* a section counts as on screen while it crosses the upper half of what scrolls it; the first of
+       those is the current one, so the mark moves on as a section leaves by the top */
+    var on = {};
+    nav.ambSpy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { on["#" + en.target.id] = en.isIntersecting; });
+      /* the first of those in the band, in the page's own order; with none in it, the mark stays */
+      for (var first = -1, k = 0; k < links.length && first < 0; k++) if (on[links[k].getAttribute("href")]) first = k;
+      if (first < 0) return;
+      for (k = 0; k < links.length; k++) {
+        if (k === first) links[k].setAttribute("aria-current", "location"); else links[k].removeAttribute("aria-current");
+      }
+    }, { root: nav.closest(".amb-screen"), rootMargin: "-8% 0px -45% 0px" });
+    for (i = 0; i < links.length; i++) {
+      var sec = document.getElementById((links[i].getAttribute("href") || "").slice(1));
+      if (sec) nav.ambSpy.observe(sec);
+    }
+    /* until a section reaches that band the reader is at the head of the page: the first is current */
+    if (!nav.querySelector("[aria-current]")) links[0].setAttribute("aria-current", "location");
+  }
+  function allContents() { Array.prototype.forEach.call(document.querySelectorAll(".amb-contents"), contents); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", allContents); else allContents();
+
+  self.Ambient = { toast: toast, say: say, copy: copy, mood: mood, theme: theme, ms: ms, contents: contents };
 })();

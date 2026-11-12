@@ -62,7 +62,7 @@ ok("a mode is two inherited switches, so the nearest data-theme wins however the
   && !tokens.includes('] [data-mood'));
 
 /* ---- 2. the page: nothing the policy would refuse ---- */
-const html = read("specimen", "index.html");
+const html = readdirSync(resolve(ROOT, "specimen")).filter((f) => f.endsWith(".html")).sort().map((f) => read("specimen", f)).join("\n");
 ok("the specimen has no inline style", !/<style\b/i.test(html) && !/\sstyle\s*=/i.test(html));
 ok("the specimen has no inline script", [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].every((m) => /\bsrc=/.test(m[1]) && !m[2].trim()));
 ok("the specimen has no inline handler", !/\son[a-z]+\s*=/i.test(html));

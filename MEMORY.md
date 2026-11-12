@@ -4,9 +4,12 @@ Correct in place. History is the git log.
 
 ## State
 
-- Version 0.1.2, 12 Nov 2026 (0.1.0 plus `.amb-frame`, `.amb-board` and the native fields on
-  `amb-input`). Repo `maakmal97/ambient-ds` (private),
-  branch `main`.
+- Version 0.2.0 "Pages", 12 Nov 2026: 0.1.2 plus the document parts (the headline, contents,
+  sections, prose, the four evidence words, a source, a basis, the financial table, before and
+  after, the action register, a verdict, findings, steps, a timeline, change marks) and two
+  finished documents in the specimen (`specimen/report.html`, `specimen/plan.html`). It adds and
+  does not alter: no part an app carries changed its markup or a value, and no new colour pair
+  is drawn (920 pairs measured, as before). Repo `maakmal97/ambient-ds` (private), branch `main`.
 - **Ambient is the owner's main design system** (his word, 12 Nov 2026). It is taking over the
   work of Afif Studio and of Salt Commodities, release by release: the plan is
   `docs/plan/consolidation.body.html`, published at https://claude.ai/artifact/KA1kSnVwY2hpNRW6aTPinV ;
@@ -15,8 +18,16 @@ Correct in place. History is the git log.
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
   (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.1.2, built
   from `main@b59929d`.
-- The global `CLAUDE.md` still names Afif Studio as the default for pages. It turns to Ambient
-  when 0.2 Pages is published, not before: until then a report has no parts here.
+- 0.2 is ready for the default to turn to Ambient, and the turn is not made here: it is the
+  owner's, from the design-system session. Still naming Afif Studio as the default for pages:
+  the global `C:\Users\maakm\.claude\CLAUDE.md`, the root `C:\Users\maakm\Claude\CLAUDE.md`,
+  `System\Code\Setup\standards\TOOLING.md`, the skills `counter-batch-plan`,
+  `email-task-sessions`, `paper-vs-model`, `webmail` and `house-style`, and
+  `System\Code\Routines\tooling-review\build_latest.py`.
+- The first page built on the document parts is the consolidation plan itself. Its headline
+  became "One system from now on: Ambient" (a document's headline is a sentence of four words
+  or more) and its four tiles gained a basis line; its status lines still say 0.1.1 and step 3
+  "Next", kept as content until the owner has it rewritten.
 - Registered as `PRJ-AMBIENT` in `System\Code\Core\data\projects.json`.
 - Consumers: none has pulled yet. Salt QR moves at Stage 4 of the vault plan, on the owner's
   yes, from the vault session. The vault (`PRJ-FIN09`, `Code\qr-vault`) builds on it from Stage 5.
@@ -48,7 +59,12 @@ Correct in place. History is the git log.
   loyalty barcode (49), the EMV chip (44), the mesh allocation ribbons (85), simulation and
   FX-cycle controls (88, 89), top-up and rebalance (47, 48: they move money), the sheet's
   grabber (92), the offline cache as a part (98), the Dynamic Island pill (99).
-- Charts beyond a sparkline and a meter. Stage 8 will need bars or a line with axes.
+- Charts beyond a sparkline and a meter. Stage 8 will need bars or a line with axes. A report
+  that needs a chart, a dashboard grid, a slide, a printed page or a map waits for 0.3 to 0.6.
+- In a document: a link inside a sentence (it is a control under 44px; a link is a row or a
+  quiet pill, a source a `cite`), a footnote, a figure with a caption (an image), a pull quote,
+  a table of more than six columns, an accent chip (so a step in hand says `Now` in amber), a
+  contents list that follows the eye for a keyboard when a linked part leads the body on a phone.
 - A date picker, a select and a multi-line field of its own drawing. The native ones are used
   with `amb-input`, which gives them the field's size and edge and nothing more.
 - A drag-to-reorder behaviour: `.amb-handle` is drawn and fires `amb:move` on the arrow keys; the
@@ -73,11 +89,29 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 - Neither opened a finished Screen page until the guide made that step 1 with a table.
 - A rule a model can break without the builder noticing still needs a sentence: a meter whose
   bar disagrees with its words, a value copied from behind an icon.
+- 0.2, the document route: Haiku and Sonnet each built a report from the guide alone, and the
+  builder passed both (Sonnet first time, Haiku after one refusal). Their mistakes became seven
+  refusals: an evidence word run into the next word, two in one basis or not first in it, a
+  filing number no source carries, a cell under `Source` of loose words, `Verified` with no
+  source, one state word drawn two ways, a verdict of three words, a toast nothing shows. Two of
+  the "mistakes" were the system's own: the artifact's formatter dropped the space between an
+  evidence word and its source, and the guide told every page to end with a toast. Haiku then
+  built a second report first time, with none of them.
+- Still only a sentence: `% p.a.` is for a rate by the year and never a fee on sales; a saving
+  is stated net or says what it is before; a tile's second line is coloured only for a movement.
+- Fable reviewed the design from shots and the CSS alone (12 findings, none High; 11 applied,
+  one declined with its reason accepted) and re-checked: "Ship".
 
 ## Tools
 
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`
   because an ESM `import` ignores `NODE_PATH`.
+- Port 4173 may be held by another session's `npm run serve` (leave it running): serve and
+  shoot on another port, `node scripts/serve.mjs 4174` then `node scripts/shoot.mjs 4174`.
+- `npm run prove` breaks the two finished documents one way at a time and expects the refusal
+  that names each fault (34 at 0.2.0): add a case with every new rule. Run the artifact build
+  after any new rule too: it puts every
+  block the guide tells a model to copy through the builder, the system's own pages included.
 - The Browser pane crops a scaled or batched screenshot and times out when the window is
   behind another; `AmbientAudit()` through its `javascript_tool` is reliable at any width.
 - The specimen's frames are 358px wide at a 390px viewport, close to a 360px Android phone.

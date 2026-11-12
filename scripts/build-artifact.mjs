@@ -16,8 +16,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PARTS, FRAMES, SHEETS, SPRITE, VERSION, CONTRAST } from "./build-specimen.mjs";
-import { COMPONENTS, SCREENS } from "../artifact/components.mjs";
+import { PARTS, FRAMES, SHEETS, SPRITE, VERSION, CONTRAST, DOCS } from "./build-specimen.mjs";
+import { COMPONENTS, SCREENS, DOCUMENTS, DOC_SKELETON } from "../artifact/components.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2), LOCAL = args.includes("--local"), OUT = args.find((a) => !a.startsWith("--"));
@@ -40,16 +40,17 @@ const strip = (h) => h.replace(/ data-spec-reveal="[^"]*"/g, "").replace(/ data-
 const clean = (h) => strip(h).replace(/ data-spec-toast="[^"]*"/g, "").replace(/<canvas class="spec-code" role="img" aria-label="[^"]*">/g, '<canvas role="img" aria-label="Payment code">');
 /* as the preview runs it: a button that shows a toast still does, and a code is a specimen pattern */
 const live = (h) => strip(h).replace(/data-spec-toast=/g, "data-demo-toast=").replace(/<canvas class="spec-code"/g, "<canvas data-specimen");
-const BLOCK = new Set(["div", "ul", "li", "button", "label", "header", "main", "nav", "form", "p", "table", "thead", "tbody", "tr", "td", "th", "dialog", "figure", "figcaption", "h1", "h2", "h3", "input", "progress", "canvas", "a"]);
+const BLOCK = new Set(["div", "ul", "li", "button", "label", "header", "main", "nav", "form", "p", "table", "thead", "tbody", "tr", "td", "th", "dialog", "figure", "figcaption", "h1", "h2", "h3", "input", "progress", "canvas", "a", "section", "nav", "ol", "caption", "tfoot"]);
 const VOID = new Set(["input", "br", "img"]);
 function pretty(html) {
   const toks = html.match(/<!--[\s\S]*?-->|<[^>]+>|[^<]+/g) || [], stack = [];
   let out = "", depth = 0;
-  const line = (t) => { out += (out ? "\n" : "") + "  ".repeat(depth) + t; };
+  const line = (t) => { out = out.replace(/ +$/, ""); out += (out ? "\n" : "") + "  ".repeat(depth) + t; };
   for (const t of toks) {
     if (t.startsWith("<!--")) { line(t); continue; }
     const m = /^<(\/?)([a-zA-Z0-9]+)/.exec(t);
-    if (!m) { if (t.trim()) out += t.replace(/\s*\n\s*/g, ""); continue; }
+    /* a space between two inline elements is a word space: an evidence word and its source stay two words */
+    if (!m) { if (t.trim()) out += t.replace(/\s*\n\s*/g, ""); else if (!t.includes("\n") && !/\s$/.test(out)) out += " "; continue; }
     const tag = m[2].toLowerCase(), block = BLOCK.has(tag);
     if (m[1]) {
       const top = stack.pop();
@@ -62,9 +63,10 @@ function pretty(html) {
   return out;
 }
 
-/* ---- a preview: a small document the page runs with bundle.css and bundle.js already loaded ---- */
+/* ---- a preview: a small document the page runs with bundle.css and bundle.js already loaded.
+   Its root is a size container named amb, as a shell is, so a part answers to the card it is shown in. ---- */
 const STAGE_CSS = read("specimen", "specimen.css").split("\n").filter((l) => /^\.spec-stage|^:where\(\.spec-stage/.test(l)).join("\n").replace(/\.spec-stage/g, ".stage")
-  + "\n.stage{border:0}\n.stage>.amb-pane{flex:1 1 300px}\n.stage--mesh{border-radius:var(--amb-radius-lg)}\ncanvas[data-specimen]{image-rendering:pixelated}\n.root{min-height:100%;padding:var(--amb-space-2)}\n.root--screen{padding:var(--amb-space-4) var(--amb-space-2)}";
+  + "\n.stage{border:0}\n.stage>.amb-pane{flex:1 1 300px}\n.stage--mesh{border-radius:var(--amb-radius-lg)}\ncanvas[data-specimen]{image-rendering:pixelated}\n.root{min-height:100%;padding:var(--amb-space-2);container:amb / inline-size}\n.root--screen{padding:var(--amb-space-4) var(--amb-space-2)}";
 /* the specimen's pattern for a code (it pays nobody), and a toast for the buttons that demonstrate one */
 const DEMO_JS = `(function () {
   var ink = getComputedStyle(document.documentElement).getPropertyValue("--amb-qr-ink").trim() || "#000";
@@ -101,6 +103,10 @@ ${SPRITE}
 ${DEMO_JS}
 </script>
 </body></html>`;
+/* a document has no frame of its own; in a preview it stands in a wide one, so the card can hold it */
+const docOf = (name) => DOCS.find((d) => d.name === name) || fail("no document called " + name);
+const docShell = (d) => `<div class="amb-shell" ${d.attrs}><main class="amb-screen">${d.body}</main></div>`;
+const docFrame = (d) => `<div class="amb-frame amb-frame--wide">${live(docShell(d))}</div>`;
 const stage = (p) => `<div class="stage${p.c ? " " + p.c.replace(/spec-stage/g, "stage") : ""}">${live(p.stage)}</div>`;
 
 /* ---- each part ---- */
@@ -127,8 +133,9 @@ for (const c of COMPONENTS) {
     markup = board(() => "<!-- one whole screen: app bar, screen, dock. Its hero title is an h2 -->") + "\n<!-- after the board: any sheets, then the page's one toast -->\n" + TOAST;
     body = board((f) => live(h2(f.body)));
   } else if (c.pick) {
-    markup = c.pick(FRAMES);
-    if (c.frame) {
+    markup = c.pick(FRAMES, DOCS);
+    if (c.doc) body = docFrame(docOf(c.doc));
+    else if (c.frame) {
       const f = FRAMES.find((x) => x.caption.startsWith(c.frame));
       body = `<div class="amb-frame"><div class="amb-shell" ${f.attrs}>${live(f.body)}</div></div>`;
     } else {
@@ -142,7 +149,7 @@ for (const c of COMPONENTS) {
   }
   const summary = c.summary || partsOf(c.part).map((p) => p.note).filter(Boolean).join(" ");
   put(`project/components/${c.name}/README.md`, `${summary}\n\n## Markup\n\nCopy this, then change only the words, the figures and the icon names.\n\n\`\`\`html\n${pretty(clean(markup))}\n\`\`\`\n\n## Rules\n\n${c.rules.map((r) => "- " + r).join("\n")}\n\n## The consumer provides\n\n${c.gives}`);
-  put(`project/components/${c.name}/preview.html`, doc(c, body, { sheets: !!c.sheets || !!c.frame || /data-amb-open/.test(body), screen: !!c.frame }));
+  put(`project/components/${c.name}/preview.html`, doc(c, body, { sheets: !!c.sheets || !!c.frame || /data-amb-open/.test(body), screen: !!c.frame || !!c.doc }));
   docs.push({ name: c.name, group: c.group, summary });
 }
 
@@ -156,6 +163,14 @@ for (const s of SCREENS) {
   put(`project/components/${s.name}/README.md`, `${caption}. ${s.notes}\n\n## Markup\n\nA whole screen. Start from it: keep the structure, change the words, the figures, the icons and the mood.\n\n\`\`\`html\n${pretty(clean(shell))}\n\`\`\`\n\n## Rules\n\n- This is a mock-up's frame, as a page of one screen: its title is the page's \`<h1>\`. On a board of two or more screens the title becomes an \`<h2>\` (see Board). In an app, drop the \`.amb-frame\` and put \`class="amb"\` on \`<body>\`.\n${/data-theme=/.test(f.attrs) ? "- This screen is held to one mode by `data-theme`, to show the system in it. Take the attribute off, so the device decides, unless your screen must stay in that mode.\n" : ""}- Every part in it has its own page; read that page before changing the part.\n- Sheets a row opens (\`data-amb-open\`) and the page's toast stand after the shell: see Sheet.\n\n## The consumer provides\n\nThe real names, figures and states, and the code behind each tap.`);
   put(`project/components/${s.name}/preview.html`, doc(c, live(shell), { sheets: true, screen: true }));
   docs.push({ name: s.name, group: "Screens", summary: caption + "." });
+}
+/* ---- each finished document: a whole page to start from ---- */
+for (const s of DOCUMENTS) {
+  const d = docOf(s.name);
+  const c = { name: s.name, group: "Finished documents", height: 800, width: 1180, subtitle: d.title.toLowerCase() + ", whole: start from it" };
+  put(`project/components/${s.name}/README.md`, `${d.title}. ${d.says} ${s.notes}\n\n## Markup\n\nA whole document: the body of its page. Start from it: keep the structure, change the words, the figures and the mood.\n\n\`\`\`html\n${pretty(clean(docShell(d)))}\n\`\`\`\n\n## Rules\n\n- This is the whole body: one shell and no frame. Build it with the builder (the guide, section 2); it refuses a body that breaks a document's rules and says where.\n- Keep the contents and the sections level: one link for each section, its \`href\` that section's \`id\`, in the same order.\n- The figures on this page agree with each other: the lines add up to their totals, and a figure that appears twice is the same both times. Change them together, and work every total out.\n- Every part in it has its own page; read that page before changing the part.\n- Take a section out whole when the document does not need it, and its link with it.\n\n## The consumer provides\n\nThe finding, the figures and what each rests on, and the mood that fits the subject.`);
+  put(`project/components/${s.name}/preview.html`, doc(c, docFrame(d), { screen: true }));
+  docs.push({ name: s.name, group: "Finished documents", summary: d.title + ". " + d.says });
 }
 put("project/components/Cover/preview.html", read("artifact", "cover.html"));
 
@@ -231,6 +246,7 @@ const partsList = GROUPS.map((g) => `**${g}**\n\n` + docs.filter((d) => d.group 
 const readme = read("artifact", "README.md")
   .replace("{{VERSION}}", VERSION).replace("{{ICON_COUNT}}", String(ICONS.length)).replace("{{ICONS}}", ICONS.map((n) => "`" + n + "`").join(", "))
   .replace("{{TYPE}}", styles.map((s) => `\`--amb-text-${s.name}\` ${px(s.fontSize)}px`).join(", "))
+  .replace("{{DOC_SKELETON}}", DOC_SKELETON).replace("{{DOC_TABLE}}", DOCUMENTS.map((s) => `| ${s.use} | \`${s.name}\` |`).join("\n"))
   .replace("{{CLASSES}}", "`amb`, " + classes.map((c) => "`" + c + "`").join(", ")).replace("{{PARTS}}", partsList);
 if (/\{\{/.test(readme)) fail("the README still holds a placeholder");
 put("project/README.md", readme);
@@ -264,14 +280,16 @@ writeFileSync(resolve(out, "files.json"), JSON.stringify(Object.keys(files).sort
 const proof = resolve(out, "proof");
 mkdirSync(proof, { recursive: true });
 const copied = [...readme.matchAll(/```html\n([\s\S]*?)```/g)].map((m, i) => ["guide-" + (i + 1), m[1]]);
-for (const [path, text] of Object.entries(files)) if (/components\/(Screen\w+|Board)\/README\.md$/.test(path)) copied.push([path.split("/")[2], /```html\n([\s\S]*?)```/.exec(text)[1]]);
+for (const [path, text] of Object.entries(files)) if (/components\/(Screen\w+|Board|Doc\w+)\/README\.md$/.test(path)) copied.push([path.split("/")[2], /```html\n([\s\S]*?)```/.exec(text)[1]]);
+/* and each part of a document, stood in a section of the smallest document there can be */
+for (const c of COMPONENTS) if (c.group === "Documents" && c.part) copied.push([c.name, `<div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-hero--doc amb-mesh"><h1 class="amb-hero__title">A headline that states the finding</h1></header><div class="amb-doc"><div class="amb-doc__body"><section class="amb-sec" id="part"><h2 class="amb-section">Section</h2>\n${/\`\`\`html\n([\s\S]*?)\`\`\`/.exec(files[`project/components/${c.name}/README.md`])[1]}</section></div></div></main></div>`]);
 for (const [name, html] of copied) {
   /* a board's skeleton stands for whole screens: give each empty shell a screen with a title */
   let page = html.replace(/(<div class="amb-shell"[^>]*>)\s*<!--[^>]*-->\s*<\/div>/g, '$1<main class="amb-screen"><header class="amb-hero amb-mesh"><h2 class="amb-hero__title">Title</h2></header></main></div>');
-  if (!/data-amb-toast/.test(page)) page += "\n" + TOAST;
+  if (!/data-amb-toast/.test(page) && !/class="amb-doc"/.test(page)) page += "\n" + TOAST;
   writeFileSync(resolve(proof, name + ".html"), page, "utf8");
   try { execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), resolve(proof, name + ".html"), resolve(proof, "out.html"), name], { encoding: "utf8" }); }
   catch (e) { fail("the builder refuses what " + name + " tells a model to copy:\n" + e.stdout); }
 }
 rmSync(proof, { recursive: true });
-console.log(`  ok    artifact ${VERSION} at ${sha}: ${Object.keys(files).length} files in ${out} (${COMPONENTS.length} parts, ${SCREENS.length} screens, ${copied.length} copyable blocks pass the builder, ${colours.length} colours, ${classes.length} classes${skipped.length ? "; not listed as tokens: " + skipped.join(", ") : ""})`);
+console.log(`  ok    artifact ${VERSION} at ${sha}: ${Object.keys(files).length} files in ${out} (${COMPONENTS.length} parts, ${SCREENS.length} screens, ${DOCUMENTS.length} documents, ${copied.length} copyable blocks pass the builder, ${colours.length} colours, ${classes.length} classes${skipped.length ? "; not listed as tokens: " + skipped.join(", ") : ""})`);
