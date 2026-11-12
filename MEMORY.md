@@ -17,11 +17,9 @@ Correct in place. History is the git log.
 - Moods follow the rails, then the account kinds: Lagoon, Flare, Dusk.
 - Salt QR adopts at Stage 4; its thumb stays 56px.
 - A Design System artifact on Claude comes later, once this is reviewed. Not made yet.
-
-## Added without his word, for him to keep or veto
-
-- A fourth mood, Slate, for the system at rest: locked, frozen, admin (from item 50).
-- A card keeps its dark face in a light page (`data-theme="dark"` on `.amb-card`).
+- Kept on his word ("Keep both", 12 Nov 2026), both first added without it: a fourth mood,
+  Slate, for the system at rest (locked, frozen, admin; from item 50), and a card that keeps its
+  dark face in a light page (`data-theme="dark"` on `.amb-card`).
 
 ## What the system does not have
 
