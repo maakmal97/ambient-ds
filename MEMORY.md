@@ -19,16 +19,24 @@ Correct in place. History is the git log.
   (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.2.0, built
   from `main@a7a7d93`: 34 parts, 12 screens, 2 finished documents. The consolidation plan at
   its own link is the same commit's build of `docs/plan/consolidation.body.html`.
-- 0.2 is ready for the default to turn to Ambient, and the turn is not made here: it is the
-  owner's, from the design-system session. Still naming Afif Studio as the default for pages:
-  the global `C:\Users\maakm\.claude\CLAUDE.md`, the root `C:\Users\maakm\Claude\CLAUDE.md`,
-  `System\Code\Setup\standards\TOOLING.md`, the skills `counter-batch-plan`,
-  `email-task-sessions`, `paper-vs-model`, `webmail` and `house-style`, and
-  `System\Code\Routines\tooling-review\build_latest.py`.
+- **Ambient is the default for every page he reads** from 12 Nov 2026 (his word, typed in the
+  0.2 session: "Complete Task 1"). Turned that day: the global `C:\Users\maakm\.claude\CLAUDE.md`,
+  the root `C:\Users\maakm\Claude\CLAUDE.md`, `System\Code\Setup\standards\TOOLING.md`, and the
+  skills `counter-batch-plan`, `email-task-sessions`, `paper-vs-model`, `webmail` (master and
+  installed copy of each) and `house-style` (its retired banner). Each file as it stood is
+  backed up in `%TEMP%\amb-flip-backup-2026-11-12`.
+- Not turned: the weekly routine pages of `tooling-review` and `skill-roundup` still build on the
+  frozen Afif Studio through `System\Code\Routines\tooling-review\build_latest.py` (its
+  docstring now says so). Moving them means new bodies in Ambient's classes and a push of each
+  routine's stored prompt, a change to two scheduled tasks that waits for his yes; the Skills
+  Board is a dashboard and waits for 0.3 as well. The uploaded `house-style` skill on Claude
+  still carries its old description: only its master here was changed.
+- Afif Studio stays for one thing until the part exists here: a new page that needs a chart, a
+  dashboard, a printed page or a map (my wording in the global rule, for him to strike or keep).
 - The first page built on the document parts is the consolidation plan itself. Its headline
   became "One system from now on: Ambient" (a document's headline is a sentence of four words
-  or more) and its four tiles gained a basis line; its status lines still say 0.1.1 and step 3
-  "Next", kept as content until the owner has it rewritten.
+  or more) and its four tiles gained a basis line. Its status lines were brought up to date on
+  his word, 12 Nov 2026: 0.2.0 published, steps 1 to 4 done, 0.3 Data in hand.
 - Registered as `PRJ-AMBIENT` in `System\Code\Core\data\projects.json`.
 - Consumers: none has pulled yet. Salt QR moves at Stage 4 of the vault plan, on the owner's
   yes, from the vault session. The vault (`PRJ-FIN09`, `Code\qr-vault`) builds on it from Stage 5.
