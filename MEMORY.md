@@ -4,6 +4,18 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.3.0 "Data", 13 Nov 2026 (`main@9ef4201`): 0.2.0 plus a page of data. A chart is an
+  inline SVG in the data's own units (the viewBox as wide as the points are many and as tall as
+  the axis, one group turning it the right way up), so a bar's `height` and a line's `points` are
+  the figures themselves: attributes, never a style, so the content policy never sees them. Parts:
+  bars from a true zero (one series, or two side by side with a gap), lines (one to four, each its
+  own make of line), a share bar, a legend, a calendar strip, a rates strip (`amb-tiles--strip`),
+  the large figure (`amb-tile--lead`), the provisional figure (`amb-prov`), and a dashboard
+  (`amb-dash` of tiles and `section.amb-pane`). Four series colours a mood and mode
+  (`amb-series-1` to `-4`), solved on a contrast ladder against the base, a surface and a well
+  and measured: 1040 pairs, none under its floor. One finished dashboard in the specimen
+  (`specimen/dashboard.html`). It adds and does not alter: the diff of `src/ambient.css` and of
+  the tokens removes no line of 0.2.
 - Version 0.2.0 "Pages", 12 Nov 2026: 0.1.2 plus the document parts (the headline, contents,
   sections, prose, the four evidence words, a source, a basis, the financial table, before and
   after, the action register, a verdict, findings, steps, a timeline, change marks) and two
@@ -16,9 +28,10 @@ Correct in place. History is the git log.
   the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
   and quotes are theirs and were not re-measured here).
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
-  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.2.0, built
-  from `main@a7a7d93`: 34 parts, 12 screens, 2 finished documents. The consolidation plan at
-  its own link is the same commit's build of `docs/plan/consolidation.body.html`.
+  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.3.0, built
+  from `main@9ef4201` and republished on 13 Nov 2026: 42 parts, 12 screens, 3 finished pages (a
+  report, a plan, a dashboard). The consolidation plan at its own link was rebuilt the same day
+  from `docs/plan/consolidation.body.html`, with 0.3 marked done and 0.4 next.
 - **Ambient is the default for every page he reads** from 12 Nov 2026 (his word, typed in the
   0.2 session: "Complete Task 1"). Turned that day: the global `C:\Users\maakm\.claude\CLAUDE.md`,
   the root `C:\Users\maakm\Claude\CLAUDE.md`, `System\Code\Setup\standards\TOOLING.md`, and the
@@ -34,11 +47,13 @@ Correct in place. History is the git log.
   first run is Mon 16 Nov 2026. The quiet-week form (no table, no plate, no toast) was built by
   hand and passed.
 - Not turned: the `skill-roundup` routine's pages still build on the frozen Afif Studio through
-  `build()` in that same `build_latest.py`. The Skills Board is a dashboard and waits for 0.3;
-  moving it changes a second scheduled task and waits for his yes. The uploaded `house-style` skill on Claude
+  `build()` in that same `build_latest.py`. The Skills Board is a dashboard, and from 0.3 Ambient
+  can hold it; moving it changes a second scheduled task and waits for his yes. The uploaded `house-style` skill on Claude
   still carries its old description: only its master here was changed.
 - Afif Studio stays for one thing until the part exists here: a new page that needs a chart, a
   dashboard, a printed page or a map (my wording in the global rule, for him to strike or keep).
+  From 0.3 the chart and the dashboard exist here, so only a deck, a printed page and a map are
+  left; the global rule still names all four and is his to change (this repo's sessions may not).
 - The first page built on the document parts is the consolidation plan itself. Its headline
   became "One system from now on: Ambient" (a document's headline is a sentence of four words
   or more) and its four tiles gained a basis line. Its status lines were brought up to date on
@@ -85,8 +100,11 @@ Correct in place. History is the git log.
   loyalty barcode (49), the EMV chip (44), the mesh allocation ribbons (85), simulation and
   FX-cycle controls (88, 89), top-up and rebalance (47, 48: they move money), the sheet's
   grabber (92), the offline cache as a part (98), the Dynamic Island pill (99).
-- Charts beyond a sparkline and a meter. Stage 8 will need bars or a line with axes. A report
-  that needs a chart, a dashboard grid, a slide, a printed page or a map waits for 0.3 to 0.6.
+- In a chart: a target or budget line across bars (a budget is a second series of bars), a pie
+  or a donut, stacked bars, a negative bar, bars with a line, a second scale, a gap in a line, a
+  value written on a mark, more than twelve points or four series (two for bars), horizontal
+  ranked bars beyond meter rows, hover. A chart stands on the base, a surface or a well, never
+  on the mesh, a card's face or glass. A slide, a printed page and a map wait for 0.4 and 0.6.
 - In a document: a link inside a sentence (it is a control under 44px; a link is a row or a
   quiet pill, a source a `cite`), a footnote, a figure with a caption (an image), a pull quote,
   a table of more than six columns, an accent chip (so a step in hand says `Now` in amber), a
@@ -127,6 +145,20 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   is stated net or says what it is before; a tile's second line is coloured only for a movement.
 - Fable reviewed the design from shots and the CSS alone (12 findings, none High; 11 applied,
   one declined with its reason accepted) and re-checked: "Ship".
+- 0.3, the route for a page of data (13 Nov 2026): Haiku and Sonnet each built a card spending
+  dashboard from the guide alone, and the builder passed both first time. What their pages
+  showed became refusals: a figure a reader sees written without its comma (`15000` on a scale,
+  `4746.5` in a legend), a column of mixed decimal places, a comma inside an SVG length, a
+  coloured move in a rates strip. And sentences: a budget is a second series of bars; five or
+  more pieces are the three largest and `Everything else`, or meter rows; with no source the
+  word is `Unverified`; calendar bands hold a third of the counted days each; two panes on one
+  line are about as tall as each other. Haiku then built it again first time, with commas,
+  muted moves and paired panes. Still only a sentence: which of a share bar and meter rows to
+  prefer when both fit, and the unit of a rate that is neither a fee nor by the year.
+- 0.3 design review by Fable from shots and the new CSS: 13 findings, none High, all applied
+  (grouped bars parted by hue alone in light Lagoon; the calendar's hollow mark larger than its
+  smallest; a pane's heading and a chart's title both bold; an orphan tile under the large
+  figure; a rates strip wrapping 5 and 1) and re-checked by the same reviewer: "Ship".
 
 ## Tools
 
@@ -134,10 +166,15 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   because an ESM `import` ignores `NODE_PATH`.
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and
   shoot on another port, `node scripts/serve.mjs 4174` then `node scripts/shoot.mjs 4174`.
-- `npm run prove` breaks the two finished documents one way at a time and expects the refusal
-  that names each fault (34 at 0.2.0): add a case with every new rule. Run the artifact build
+- `npm run prove` breaks the finished pages (two documents and the dashboard) one way at a time
+  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0): add a case with every
+  new rule. Run the artifact build
   after any new rule too: it puts every
   block the guide tells a model to copy through the builder, the system's own pages included.
+- To send the artifact only the files that changed: `git archive <the published commit> | tar -x`
+  into a scratch folder, `git init` and one commit there (the build asks git for its commit),
+  build both with `node scripts/build-artifact.mjs <dir> --local`, and `diff -rq` the two. At
+  0.3.0 that was 24 files; the old build matched the live artifact's sizes byte for byte.
 - The Browser pane crops a scaled or batched screenshot and times out when the window is
   behind another; `AmbientAudit()` through its `javascript_tool` is reliable at any width.
 - The specimen's frames are 358px wide at a 390px viewport, close to a 360px Android phone.
