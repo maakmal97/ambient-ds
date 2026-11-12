@@ -1,0 +1,205 @@
+{
+  "url": "/specimen/",
+  "audits": [
+    {
+      "width": 390,
+      "what": "light",
+      "pass": true,
+      "controls": 140,
+      "fields": 5,
+      "texts": 1536,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 390,
+      "what": "sheet open",
+      "pass": true,
+      "controls": 145,
+      "fields": 5,
+      "texts": 1545,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 390,
+      "what": "dark",
+      "pass": true,
+      "controls": 140,
+      "fields": 5,
+      "texts": 1536,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 1180,
+      "what": "light",
+      "pass": true,
+      "controls": 140,
+      "fields": 5,
+      "texts": 1536,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 1180,
+      "what": "sheet open",
+      "pass": true,
+      "controls": 145,
+      "fields": 5,
+      "texts": 1545,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 1180,
+      "what": "dark",
+      "pass": true,
+      "controls": 140,
+      "fields": 5,
+      "texts": 1536,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 1440,
+      "what": "light",
+      "pass": true,
+      "controls": 140,
+      "fields": 5,
+      "texts": 1536,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 1440,
+      "what": "sheet open",
+      "pass": true,
+      "controls": 145,
+      "fields": 5,
+      "texts": 1545,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 1440,
+      "what": "dark",
+      "pass": true,
+      "controls": 140,
+      "fields": 5,
+      "texts": 1536,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 390,
+      "what": "reduced motion",
+      "pass": true,
+      "controls": 140,
+      "fields": 5,
+      "texts": 1536,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": true,
+        "dur": "0ms",
+        "durFast": "0ms",
+        "pillTransition": "0s"
+      },
+      "console": []
+    }
+  ]
+}

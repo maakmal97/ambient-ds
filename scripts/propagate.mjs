@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+/* propagate.mjs: a change here reaches every app that has moved onto Ambient, at once.
+ *
+ * No app can load the design system at run time, so each carries a copy (docs/CONTRACT.md).
+ * This runs each app's own pull and build against THIS checkout and prints what moved. It
+ * commits nothing: each repo commits, versions and ships by its own CLAUDE.md.
+ *
+ *   npm run propagate -- --qr-command <worktree> --qr-vault <worktree> [--only <name>] [--preview]
+ *
+ * Each app must be a worktree on a branch of its own, clean. A path left out defaults to the
+ * sibling checkout, which is refused if it sits on main or master. An app whose
+ * tools/designsync.mjs does not name ambient-ds has not moved yet and is skipped.
+ * Only main is pulled: --preview pulls this branch as it stands, never to ship. */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const DS = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
+const preview = args.includes("--preview");
+const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8" }).trim();
+const die = (m) => { console.log("  FAIL  " + m); process.exit(1); };
+/* the main checkout's parent (Code\), from a worktree too */
+const code = dirname(dirname(resolve(DS, git(DS, "rev-parse", "--git-common-dir"))));
+
+const head = git(DS, "rev-parse", "HEAD");
+if (!preview) {
+  git(DS, "fetch", "-q", "origin", "main");
+  const tip = git(DS, "rev-parse", "origin/main");
+  if (head !== tip) die(`ambient-ds HEAD ${head.slice(0, 7)} is not origin/main ${tip.slice(0, 7)}: land the change first, or --preview`);
+  if (git(DS, "status", "--porcelain")) die("ambient-ds has uncommitted changes; commit and land them first, or --preview");
+}
+/* never hand an app tokens the palette does not build */
+execFileSync("node", ["scripts/build-tokens.mjs", "--check"], { cwd: DS, stdio: "inherit" });
+
+const run = (cwd, cmd, ...a) => {
+  console.log(`  run   ${cmd} ${a.join(" ")}`);
+  execFileSync(cmd, a, { cwd, stdio: "inherit", shell: process.platform === "win32" && cmd === "npm", env: { ...process.env, AMBIENT_DS: DS } });
+};
+const CONSUMERS = ["qr-command", "qr-vault"];
+const done = [];
+for (const name of CONSUMERS.filter((n) => !opt("--only") || n === opt("--only"))) {
+  const dir = resolve(opt("--" + name) || resolve(code, name));
+  const tool = resolve(dir, "tools", "designsync.mjs");
+  console.log(`\n${name}  ${dir}`);
+  if (!existsSync(tool) || !readFileSync(tool, "utf8").includes("ambient-ds")) { console.log("  skip  not on Ambient yet: its tools/designsync.mjs does not name ambient-ds"); continue; }
+  const branch = git(dir, "rev-parse", "--abbrev-ref", "HEAD");
+  if (["master", "main", "HEAD"].includes(branch)) die(`${name} is on ${branch}: work in a worktree on a branch of its own (--${name} <path>)`);
+  if (git(dir, "status", "--porcelain")) die(`${name} has uncommitted changes; they may be someone's, so commit or move them first`);
+  run(dir, "node", "tools/designsync.mjs", "--pull");
+  run(dir, "npm", "run", "build");
+  const moved = git(dir, "status", "--short");
+  console.log(moved ? moved.split("\n").map((l) => "  moved " + l).join("\n") : "  ok    already level with the design system");
+  done.push(name);
+}
+console.log(`\n  ok    ambient-ds ${head.slice(0, 7)}${preview ? " (preview, not to ship)" : ""} is in: ${done.join(", ") || "no app yet"}. In each: read the diff, run its suite, commit, ship by its CLAUDE.md.`);

@@ -1,0 +1,86 @@
+/* colour.mjs: the arithmetic the token build and the contrast check share. No dependencies.
+ *
+ * Colours are [r, g, b] in 0..255, or [r, g, b, a] where a layer is translucent. Lightness is
+ * solved in OKLCH, because a step of OKLCH lightness looks like the same step at every hue;
+ * contrast is WCAG 2.x relative luminance, because that is the rule being met. */
+
+export const hex = (c) => "#" + c.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
+export const rgba = (c, a) => `rgba(${c.slice(0, 3).map((x) => Math.round(x)).join(", ")}, ${a})`;
+
+export function parse(s) {
+  const m = /^#([0-9a-f]{6})$/i.exec(s.trim());
+  if (!m) throw new Error("colour.mjs reads six-digit hex only, not " + JSON.stringify(s));
+  return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+}
+
+/* ---- WCAG ---- */
+const lin = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+export const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+export function ratio(a, b) {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+/** A translucent layer [r,g,b,a] laid over an opaque ground, as a browser composites it. */
+export const over = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3]));
+
+/* ---- OKLCH (Ottosson's OKLab) ---- */
+const toLin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toGam = (c) => 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+
+export function oklch(c) {
+  const [r, g, b] = c.map(toLin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return { l: L, c: Math.hypot(A, B), h: Math.atan2(B, A) };
+}
+
+function linearOf({ l: L, c: C, h }) {
+  const A = C * Math.cos(h), B = C * Math.sin(h);
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+const inGamut = (v) => v.every((x) => x >= -1e-4 && x <= 1 + 1e-4);
+
+/** OKLCH back to sRGB. A colour outside the gamut keeps its lightness and hue and gives up chroma. */
+export function srgb(o) {
+  let v = linearOf(o);
+  if (!inGamut(v)) {
+    let lo = 0, hi = o.c;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(linearOf({ ...o, c: mid }))) lo = mid; else hi = mid;
+    }
+    v = linearOf({ ...o, c: lo });
+  }
+  return v.map((x) => Math.round(Math.min(255, Math.max(0, toGam(Math.min(1, Math.max(0, x)))))));
+}
+
+/** The colour at another lightness: same hue, chroma kept or capped. */
+export const atL = (c, l, maxC = Infinity) => {
+  const o = oklch(c);
+  return srgb({ l, c: Math.min(o.c, maxC), h: o.h });
+};
+
+/** The lightness nearest `from` (toward 0 or 1, by `dir`) at which `pass(colour)` holds, to 1/4096.
+ *  `pass` must be monotonic along that direction: false, then true for good. */
+export function solveL(c, pass, dir, maxC = Infinity) {
+  const start = oklch(c).l;
+  if (pass(atL(c, start, maxC))) return atL(c, start, maxC);
+  let bad = start, good = dir > 0 ? 1 : 0;
+  if (!pass(atL(c, good, maxC))) throw new Error("solveL: no lightness passes for " + hex(c));
+  for (let i = 0; i < 12; i++) {
+    const mid = (bad + good) / 2;
+    if (pass(atL(c, mid, maxC))) good = mid; else bad = mid;
+  }
+  return atL(c, good, maxC);
+}

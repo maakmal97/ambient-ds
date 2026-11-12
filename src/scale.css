@@ -1,0 +1,88 @@
+:root {
+  /* Geometry. One number each; a component never restates one. */
+  --amb-tap: 44px;            /* the least any control measures, either way */
+  --amb-thumb: 56px;          /* a row's thumbnail; Salt QR's THUMB is this number */
+  --amb-row-h: 72px;          /* thumb plus 8px above and below */
+  --amb-hairline-inset: 68px; /* a row's hairline starts where its text does: thumb plus 12px */
+  --amb-pill-h: 48px;         /* the primary pill, and the large circles either side of it */
+  --amb-mini-h: 54px;         /* the mini bar */
+  --amb-peek: 6px;            /* the gap between the mini bar and the tab bar; rows show through it */
+  --amb-tabbar-h: 62px;       /* the detached tab bar */
+  --amb-dock-inset: 12px;     /* the dock's distance from the screen's edges */
+  --amb-rail-w: 248px;        /* the dock as a side rail, from 960px */
+  --amb-mesh-h: min(45dvh, 430px); /* the mood floods the top 45 per cent of the screen */
+  --amb-measure: 720px;       /* the widest a column of rows or prose runs */
+  --amb-safe-top: env(safe-area-inset-top, 0px);
+  --amb-safe-right: env(safe-area-inset-right, 0px);
+  --amb-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --amb-safe-left: env(safe-area-inset-left, 0px);
+  /* what a scrolling screen leaves clear under itself so its last row clears the dock */
+  --amb-bleed: calc(var(--amb-mini-h) + var(--amb-peek) + var(--amb-tabbar-h) + 2 * var(--amb-dock-inset) + var(--amb-safe-bottom) + 12px);
+
+  /* Space, on a 4px grid. */
+  --amb-space-1: 4px;
+  --amb-space-2: 8px;
+  --amb-space-3: 12px;
+  --amb-space-4: 16px;
+  --amb-space-5: 20px;
+  --amb-space-6: 24px;
+  --amb-space-7: 32px;
+  --amb-space-8: 48px;
+
+  /* Radii. */
+  --amb-radius-thumb: 8px;  /* the squircle: the reference's 6px on 48, carried to 56 */
+  --amb-radius-sm: 10px;
+  --amb-radius-md: 14px;    /* fields, notices */
+  --amb-radius-lg: 22px;    /* panes, plates, the code's frame */
+  --amb-radius-xl: 32px;    /* a sheet's top corners */
+  --amb-radius-pill: 999px; /* capsules: the pill, the mini bar, the tab bar, a toast */
+
+  /* Type. The system's own face on every device, so nothing is shipped: San Francisco on a Mac
+     and an iPhone, Segoe UI on Windows, Roboto on Android. In rem, so a browser's text size
+     reaches it. Nothing is set under 12px, and a field never under 16px (an iPhone zooms the
+     page when a smaller field takes focus). */
+  --amb-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --amb-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --amb-text-caption: 0.75rem;    /* 12: a timestamp, a tab's label, an eyebrow */
+  --amb-text-footnote: 0.8125rem; /* 13: a row's second line, a hint */
+  --amb-text-subhead: 0.9375rem;  /* 15: a blurb, a table */
+  --amb-text-callout: 1rem;       /* 16: a row's title, a button */
+  --amb-text-body: 1.0625rem;     /* 17: running text, a plate's value */
+  --amb-text-title3: 1.25rem;     /* 20 */
+  --amb-text-title2: 1.375rem;    /* 22: a tile's figure */
+  --amb-text-title1: 1.75rem;     /* 28: the hero */
+  --amb-text-large: 2.125rem;     /* 34 */
+  --amb-text-display: 3rem;       /* 48: an amount being entered */
+  --amb-text-field: max(1rem, 16px);
+
+  /* Motion, two tiers. The slow one moves a surface; the fast one answers a finger, and at
+     140ms still belongs to the touch that caused it. Both collapse to nothing under
+     prefers-reduced-motion, below. */
+  --amb-dur: 300ms;
+  --amb-ease: cubic-bezier(.22, .8, .36, 1);
+  --amb-dur-fast: 140ms;
+  --amb-ease-fast: cubic-bezier(.22, 1, .36, 1);
+
+  /* Glass: how far each material blurs what is behind it. The fills are per mood, below. */
+  --amb-blur-capsule: 32px;
+  --amb-blur-mini: 36px;
+  --amb-blur-circle: 18px;
+  --amb-blur-sheet: 28px;
+
+  /* The field behind a payment code and a plain code's ink: the same in both modes, so a code
+     always scans. The system frames a code and never draws, rounds or covers one. */
+  --amb-qr-field: #ffffff;
+  --amb-qr-ink: #0b1215;
+}
+/* ---- Reduced motion ---- */
+/* Both tiers go to nothing, so a script that reads a duration waits for nothing either; no
+   animation may be load-bearing. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --amb-dur: 0ms; --amb-dur-fast: 0ms; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+/* ---- No scrollbars ---- */
+/* No scrollbar is drawn anywhere, so a page that scrolls is as wide as one that does not. Only
+   the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */
+* { scrollbar-width: none !important; }
+::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }

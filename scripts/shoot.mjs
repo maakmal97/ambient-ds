@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+/* shoot.mjs: the specimen in a real browser at the three widths, measured and kept.
+ *
+ *   node scripts/shoot.mjs [port]     the server must be running (npm run serve)
+ *
+ * Writes docs/shots/<width>-<what>.jpg and docs/audit.json, and exits 1 if any width fails its
+ * audit. It is a look for a person and a record for the next version, not part of the check:
+ * it needs Playwright (a global install, found through NODE_PATH), which this repo does not
+ * depend on. Nothing here reaches a consumer. */
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SHOTS = resolve(ROOT, "docs", "shots");
+const URL = `http://localhost:${process.argv[2] || 4173}/specimen/`;
+const { chromium } = createRequire(import.meta.url)("playwright");
+const SIZES = [[390, 844, 2], [1180, 820, 1], [1440, 900, 1]];
+const FRAMES = ["saltqr-list", "saltqr-code", "saltqr-transfer", "vault-lock", "vault-home", "vault-card", "vault-loans", "vault-statements", "vault-analysis", "payer-link", "admin-list", "vault-wide"];
+
+mkdirSync(SHOTS, { recursive: true });
+for (const f of readdirSync(SHOTS)) if (f.endsWith(".jpg")) rmSync(resolve(SHOTS, f));
+const browser = await chromium.launch();
+const audits = [];
+let failed = 0;
+
+async function open(width, height, scale, more = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "light", ...more });
+  const page = await context.newPage(), said = [];
+  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") said.push(m.text()); });
+  page.on("pageerror", (e) => said.push(String(e)));
+  await page.goto(URL, { waitUntil: "load" });
+  await page.waitForTimeout(500);
+  const shot = (what, target = page) => target.screenshot({ path: resolve(SHOTS, `${width}-${what}.jpg`), type: "jpeg", quality: 80 });
+  const audit = async (what) => {
+    const a = await page.evaluate(() => self.AmbientAudit());
+    const bad = !a.pass || said.length > 0;
+    if (bad) failed++;
+    audits.push({ width, what, pass: a.pass, controls: a.controls, fields: a.fields, texts: a.texts, small: a.small, thin: a.thin, tiny: a.tiny, sideways: a.sideways, refused: a.refused, motion: a.motion, console: said.slice() });
+    console.log(`  ${bad ? "FAIL" : "ok  "}  ${width}px ${what}: ${a.controls} controls, ${a.fields} fields, ${a.texts} runs of text, ${a.small.length + a.thin.length + a.tiny.length} under a floor, ${a.sideways.length} sideways, ${a.refused.length} refused, ${said.length} console`);
+    for (const line of [...a.small, ...a.thin, ...a.tiny, ...a.sideways, ...a.refused, ...said]) console.log("        " + line);
+  };
+  return { context, page, shot, audit };
+}
+
+for (const [width, height, scale] of SIZES) {
+  const { context, page, shot, audit } = await open(width, height, scale);
+  await audit("light");
+  await shot("top");
+  for (const id of ["moods", "parts", "map", "contract"]) {
+    await page.evaluate((x) => { const t = document.getElementById("top"); t.style.scrollBehavior = "auto"; document.getElementById(x).scrollIntoView(); }, id);
+    await page.waitForTimeout(150);
+    await shot(id);
+  }
+  /* each screen whole: a taller window, the frame set under the page's own bar and clear of its dock */
+  await page.setViewportSize({ width, height: 1000 });
+  const frames = page.locator(".spec-frame");
+  for (let i = 0; i < FRAMES.length; i++) {
+    /* the phone frames are the same at every width: keep them once, and the wide one at each */
+    if (width !== 390 && i !== FRAMES.length - 1) continue;
+    await frames.nth(i).evaluate((f) => { document.getElementById("top").scrollTop += f.getBoundingClientRect().top - 64; });
+    await page.waitForTimeout(200);
+    await shot("screen-" + FRAMES[i], frames.nth(i));
+  }
+  await page.setViewportSize({ width, height });
+  /* a sheet, open; then a toast over the page */
+  await page.locator('.spec-frame [data-amb-open="sheet-actions"]').first().click();
+  await page.waitForTimeout(600);
+  await shot("sheet");
+  await audit("sheet open");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+  await page.evaluate(() => self.Ambient.toast("Copied account number"));
+  await page.waitForTimeout(500);
+  await shot("toast");
+  await context.close();
+
+  const dark = await open(width, height, scale, { colorScheme: "dark" });
+  await dark.audit("dark");
+  await dark.shot("top-dark");
+  await dark.context.close();
+}
+
+/* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
+const still = await open(390, 844, 1, { reducedMotion: "reduce" });
+await still.audit("reduced motion");
+const m = audits[audits.length - 1].motion;
+const stillOk = m.reduced && parseFloat(m.dur) === 0 && parseFloat(m.durFast) === 0 && m.pillTransition.split(",").every((t) => parseFloat(t) === 0);
+console.log(`  ${stillOk ? "ok  " : "FAIL"}  reduced motion: --amb-dur ${m.dur}, --amb-dur-fast ${m.durFast}, a pill's transition ${m.pillTransition}`);
+if (!stillOk) failed++;
+await still.context.close();
+await browser.close();
+
+writeFileSync(resolve(ROOT, "docs", "audit.json"), JSON.stringify({ url: "/specimen/", audits }, null, 2) + "\n");
+console.log(failed ? `  FAIL  ${failed} of ${audits.length + 1} looks` : `  ok    ${audits.length} audits at ${SIZES.map((s) => s[0]).join(", ")}px, ${readdirSync(SHOTS).length} shots in docs/shots`);
+process.exit(failed ? 1 : 0);

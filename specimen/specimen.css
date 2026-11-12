@@ -1,0 +1,76 @@
+/* specimen.css: scaffolding for the specimen page only. Not part of the system, and no app
+ * carries it: frames to stand screens in, swatches, and a stage to stand a part on. It names no
+ * colour either; every one is a token. */
+html, body { height: 100%; }
+.spec-page { scroll-behavior: smooth; scroll-padding-top: var(--amb-space-4); }
+.spec-anchor { scroll-margin-top: var(--amb-space-4); }
+.spec-block { display: grid; gap: var(--amb-space-3); padding-inline: var(--amb-space-4); }
+.spec-block > * { min-width: 0; }
+.spec-h3 { margin: var(--amb-space-5) 0 0; font-size: var(--amb-text-callout); font-weight: 700; }
+.spec-note { max-width: 70ch; margin: 0; font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
+.spec-stage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-3); padding: var(--amb-space-4); border: 1px dashed var(--amb-line-field); border-radius: var(--amb-radius-lg); }
+:where(.spec-stage > *) { min-width: 0; }
+.spec-stage--mesh { justify-content: center; min-height: 148px; border: 1px solid var(--amb-rim); }
+.spec-stage--col { display: grid; }
+.spec-stage > .amb-list, .spec-stage > .amb-tiles, .spec-stage > .amb-drawer { flex: 1 1 100%; margin-inline: 0; padding-inline: 0; }
+.spec-stage > .amb-blurb, .spec-stage > .amb-more { margin-inline: 0; padding-inline: 0; }
+.spec-stage > .amb-plate, .spec-stage > .amb-segment, .spec-stage > .amb-field, .spec-stage > .amb-drop, .spec-stage > .amb-notice, .spec-stage > .amb-search { flex: 1 1 280px; }
+.spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--amb-space-4); }
+.spec-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-3); }
+
+/* a mood, in one mode: its mesh, its colours, its lowest ratios */
+.spec-mood { display: grid; align-content: start; gap: var(--amb-space-3); }
+.spec-mood__mesh { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--amb-space-2); min-height: 116px; padding: var(--amb-space-3); border-radius: var(--amb-radius-md); font-weight: 700; }
+.spec-sws { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); }
+.spec-sw { width: 64px; font-size: var(--amb-text-caption); line-height: 1.3; }
+.spec-sw::before { content: ""; display: block; height: 36px; margin-bottom: 4px; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-sm); background: var(--spec-c); }
+.spec-sw code { display: block; font-family: var(--amb-font-mono); color: var(--amb-ink-2); }
+.spec-sw--base { --spec-c: var(--amb-base); }
+.spec-sw--surface { --spec-c: var(--amb-surface); }
+.spec-sw--raised { --spec-c: var(--amb-raised); }
+.spec-sw--well { --spec-c: var(--amb-well); }
+.spec-sw--mesh-1 { --spec-c: var(--amb-mesh-1); }
+.spec-sw--mesh-2 { --spec-c: var(--amb-mesh-2); }
+.spec-sw--mesh-3 { --spec-c: var(--amb-mesh-3); }
+.spec-sw--ink { --spec-c: var(--amb-ink); }
+.spec-sw--ink-2 { --spec-c: var(--amb-ink-2); }
+.spec-sw--ink-3 { --spec-c: var(--amb-ink-3); }
+.spec-sw--line-field { --spec-c: var(--amb-line-field); }
+.spec-sw--accent { --spec-c: var(--amb-accent); }
+.spec-sw--pos { --spec-c: var(--amb-pos); }
+.spec-sw--neg { --spec-c: var(--amb-neg); }
+.spec-sw--warn { --spec-c: var(--amb-warn); }
+
+/* the type scale, each line set in its own token */
+.spec-type { overflow-wrap: anywhere; line-height: 1.2; }
+.spec-type--caption { font-size: var(--amb-text-caption); }
+.spec-type--footnote { font-size: var(--amb-text-footnote); }
+.spec-type--subhead { font-size: var(--amb-text-subhead); }
+.spec-type--callout { font-size: var(--amb-text-callout); }
+.spec-type--body { font-size: var(--amb-text-body); }
+.spec-type--title3 { font-size: var(--amb-text-title3); font-weight: 700; }
+.spec-type--title2 { font-size: var(--amb-text-title2); font-weight: 700; }
+.spec-type--title1 { font-size: var(--amb-text-title1); font-weight: 700; }
+.spec-type--large { font-size: var(--amb-text-large); font-weight: 700; }
+.spec-type--display { font-size: var(--amb-text-display); font-weight: 700; }
+.spec-box { display: grid; place-items: center; width: 84px; height: 64px; border: 1px solid var(--amb-line-field); background: var(--amb-well); font-size: var(--amb-text-caption); }
+.spec-box--thumb { border-radius: var(--amb-radius-thumb); }
+.spec-box--sm { border-radius: var(--amb-radius-sm); }
+.spec-box--md { border-radius: var(--amb-radius-md); }
+.spec-box--lg { border-radius: var(--amb-radius-lg); }
+.spec-box--xl { border-radius: var(--amb-radius-xl); }
+.spec-box--pill { border-radius: var(--amb-radius-pill); }
+/* each glass laid on the mesh at rest, so it can be seen without opening anything */
+.spec-glass { position: static; width: auto; max-width: none; margin: 0; opacity: 1; transform: none; pointer-events: auto; }
+.spec-glass.amb-tabbar, .spec-glass.amb-mini { min-width: 150px; padding-inline: var(--amb-space-4); font-size: var(--amb-text-footnote); font-weight: 600; }
+
+/* a screen, stood in a frame the size of a phone */
+.spec-frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 390px)); justify-content: center; gap: var(--amb-space-7) var(--amb-space-6); padding-inline: var(--amb-space-4); }
+.spec-frame { display: grid; gap: var(--amb-space-2); margin: 0; min-width: 0; }
+.spec-frame > .amb-shell { height: 760px; border: 1px solid var(--amb-line-field); border-radius: 40px; transform: translateZ(0); --amb-mesh-h: 330px; --amb-safe-top: 0px; --amb-safe-bottom: 0px; }
+.spec-frame .amb-screen { overscroll-behavior: auto; }
+.spec-wide { padding: var(--amb-space-7) var(--amb-space-4) 0; }
+.spec-frame--wide > .amb-shell { height: 660px; border-radius: var(--amb-radius-lg); }
+.spec-frame figcaption { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); text-align: center; }
+.spec-code { image-rendering: pixelated; }
+.spec-pad { padding-top: var(--amb-space-4); }

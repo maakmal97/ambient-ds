@@ -1,0 +1,63 @@
+/* palette.mjs: the only place a colour is chosen. scripts/build-tokens.mjs solves the rest.
+ *
+ * A mood is four seeds lifted from the reference prototype (Ambient Finance v2.0):
+ *   deep  the tonal base under the mesh, and the ink on a light page
+ *   mid   the wide ribbon of the mesh
+ *   high  the bright ribbon
+ *   glow  the small core of light
+ * The build keeps each seed's hue and chroma and moves only its lightness, as far as WCAG AA
+ * needs and no further: in light the seeds are lifted until the deep ink reads on them, in dark
+ * they are lowered until white does. To add a mood, add four seeds here and run npm run build. */
+
+export const MOODS = {
+  lagoon: {
+    name: "Lagoon",
+    was: "Chill",
+    saltqr: "DuitNow QR",
+    vault: "Savings and deposits",
+    seeds: { deep: "#082556", mid: "#1b7a9a", high: "#42b849", glow: "#6ee7b7" },
+  },
+  flare: {
+    name: "Flare",
+    was: "Get Up!",
+    saltqr: "JomPAY",
+    vault: "Cards and spending",
+    seeds: { deep: "#360904", mid: "#e8380d", high: "#ffc709", glow: "#fa2d48" },
+  },
+  dusk: {
+    name: "Dusk",
+    was: "Essentials",
+    saltqr: "DuitNow Transfer",
+    vault: "Loans and commitments",
+    seeds: { deep: "#190733", mid: "#4b15e8", high: "#f590b6", glow: "#9333ea" },
+  },
+  /* The system at rest: no mood chosen, a locked vault, a frozen card, the admin list. The
+     reference's "frozen" state (item 50) asked for slate grey; the dark ground is the owner's
+     own twilight, #292a36. */
+  slate: {
+    name: "Slate",
+    was: "Frozen state",
+    saltqr: "Sign-in and admin",
+    vault: "Locked, frozen and admin",
+    seeds: { deep: "#292a36", mid: "#5b6478", high: "#8e99ad", glow: "#b4bccb" },
+  },
+};
+
+/* One accent in every mood: System Blue, the reference's active state. Solved per mode, so it is
+   darker than this on a light page and brighter on a dark one. */
+export const ACCENT = "#0a84ff";
+
+/* Money in, money out, watch this. Solved per mode like the accent. */
+export const STATUS = { pos: "#30d158", neg: "#ff453a", warn: "#ffb300" };
+
+/* The field behind a payment code and the ink of a plain code: the same in both modes, so a code
+   always scans. */
+export const QR = { field: "#ffffff", ink: "#0b1215" };
+
+/* What the build aims for. Text is solved to TEXT (a hair over AA's 4.5, so rounding to 8-bit
+   cannot land under it); secondary text to STRONG; the edge of a field to EDGE (WCAG 1.4.11). */
+export const TARGET = { text: 4.6, strong: 7, edge: 3.1, floorText: 4.5, floorEdge: 3 };
+
+/* The dark ground is a twilight, never black: OKLCH lightness 0.30, with panes above it. */
+export const DARK = { base: 0.3, surface: 0.345, raised: 0.39, well: 0.262, chroma: 0.062 };
+export const LIGHT = { base: 0.972, well: 0.94, chroma: 0.014 };

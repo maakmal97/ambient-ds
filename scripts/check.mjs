@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+/* check.mjs: the rules the files are held to, read from the files. No dependency, no network.
+ *
+ *   node scripts/check.mjs      exit 1 on any failure
+ *
+ * What it cannot see (a control's box, a field's size as drawn, a refusal by the policy) the
+ * specimen measures in the browser: specimen/audit.js. */
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, extname, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (...p) => readFileSync(resolve(ROOT, ...p), "utf8").replace(/\r\n/g, "\n");
+const rel = (f) => relative(ROOT, f).replace(/\\/g, "/");
+let failed = 0, passed = 0;
+function ok(what, pass, detail = "") {
+  if (pass) passed++; else { failed++; console.log("  FAIL  " + what + (detail ? ": " + detail : "")); }
+}
+function walk(dir, out = []) {
+  for (const n of readdirSync(dir)) {
+    if (n === ".git" || n === "node_modules") continue;
+    const f = resolve(dir, n);
+    if (statSync(f).isDirectory()) walk(f, out); else out.push(f);
+  }
+  return out;
+}
+const TEXT = [".css", ".js", ".mjs", ".html", ".md", ".json", ".svg"];
+const files = walk(ROOT).filter((f) => TEXT.includes(extname(f)));
+const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/* ---- 1. the stylesheets ---- */
+const ambient = strip(read("src", "ambient.css")), tokens = read("src", "tokens.css"), spec = strip(read("specimen", "specimen.css"));
+for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
+  ok(name + " names no colour: every one is a token", !/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(css), (css.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []).slice(0, 4).join(" "));
+  ok(name + " uses dvh, never vh", !/[\d.]v[hw]\b/.test(css));
+  ok(name + " never scrolls sideways", !/overflow-x:\s*(auto|scroll)/.test(css));
+  ok(name + " puts no blur filter on a layer (glass is backdrop-filter)", !/(?<!backdrop-)filter:\s*blur/.test(css));
+  ok(name + " draws no scrollbar back", !/scrollbar-(width|color|gutter)|::-webkit-scrollbar/.test(css));
+  const sizes = [...css.matchAll(/font-size:\s*([\d.]+)(px|rem)/g)].map((m) => +m[1] * (m[2] === "rem" ? 16 : 1));
+  ok(name + " sets no text under 12px", sizes.every((s) => s >= 12), sizes.filter((s) => s < 12).join(" "));
+  ok(name + " moves only transform and opacity (and colour on a press)", [...css.matchAll(/transition:\s*([^;]+);/g)].every((m) =>
+    m[1].split(",").every((t) => /^\s*(transform|opacity|visibility|overlay|display|color|background-color|border-color|--amb-[\w-]+)\b/.test(t))),
+    [...css.matchAll(/transition:\s*([^;]+);/g)].map((m) => m[1]).filter((t) => /\b(width|height|top|left|margin|padding|all)\b/.test(t)).join(" | "));
+  ok(name + " takes every duration from the two tiers", !/(transition|animation)[^;]*\b\d+m?s\b/.test(css.replace(/visibility 0s/g, "")));
+  const used = new Set([...css.matchAll(/var\((--amb-[\w-]+)/g)].map((m) => m[1]));
+  const defined = new Set([...(tokens + css).matchAll(/(--amb-[\w-]+)\s*:/g)].map((m) => m[1]));
+  ok(name + " reads only tokens that exist", [...used].every((u) => defined.has(u)), [...used].filter((u) => !defined.has(u)).join(" "));
+}
+ok("tokens.css carries the no-scrollbar rule once, in the words Salt QR's suite looks for",
+  tokens.includes("* { scrollbar-width: none !important; }") && tokens.includes("::-webkit-scrollbar { display: none !important;")
+  && (tokens.match(/scrollbar-width/g) || []).length === 1 && (tokens.match(/::-webkit-scrollbar/g) || []).length === 1);
+ok("tokens.css sets both durations to nothing under reduced motion",
+  /@media \(prefers-reduced-motion: reduce\) \{\s*:root \{ --amb-dur: 0ms; --amb-dur-fast: 0ms; \}/.test(tokens));
+ok("tokens.css names no other origin and ships no font", !/https?:|@import|@font-face|url\(/.test(tokens));
+ok("the tap, the thumb and the field floor are the settled numbers", /--amb-tap: 44px;/.test(tokens) && /--amb-thumb: 56px;/.test(tokens) && /--amb-text-field: max\(1rem, 16px\);/.test(tokens));
+ok("dark is a twilight, never black: every dark ground is lighter than #1c1c1c", [...tokens.matchAll(/--amb-(?:base|surface|raised|well): #([0-9a-f]{6})/g)]
+  .every((m) => [0, 2, 4].reduce((s, i) => s + parseInt(m[1].slice(i, i + 2), 16), 0) > 84));
+
+/* ---- 2. the page: nothing the policy would refuse ---- */
+const html = read("specimen", "index.html");
+ok("the specimen has no inline style", !/<style\b/i.test(html) && !/\sstyle\s*=/i.test(html));
+ok("the specimen has no inline script", [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].every((m) => /\bsrc=/.test(m[1]) && !m[2].trim()));
+ok("the specimen has no inline handler", !/\son[a-z]+\s*=/i.test(html));
+ok("the specimen loads nothing from another origin", !/(?:src|href|action)\s*=\s*["'](?:https?:)?\/\//i.test(html) && !/url\(\s*["']?https?:/i.test(html));
+ok("the specimen's code canvases carry no radius and nothing is laid over the code", !/codeframe__field[^{]*\{[^}]*overflow:\s*hidden/.test(ambient)
+  && /\.amb-codeframe__field > canvas[^{]*\{[^}]*border-radius: 0/.test(ambient));
+ok("every dialog, field and switch on the specimen has a name", [...html.matchAll(/<(dialog|input)\b[^>]*>/g)].every((m) =>
+  /aria-label(ledby)?=/.test(m[0]) || /class="amb-(input|vh)/.test(m[0])), "a dialog or switch without aria-label");
+for (const js of ["src/ambient.js", "specimen/specimen.js", "specimen/audit.js"]) {
+  const s = read(...js.split("/"));
+  ok(js + " writes no markup, no style attribute and runs no string as code", !/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setAttribute\(\s*["']style|\.style\./.test(s));
+  ok(js + " waits on no animation or transition ending", !/animationend|transitionend/.test(s));
+}
+
+/* ---- 3. the words ---- */
+const DASH = /[\u2013\u2014]/, US = /\b(colors?|centers?|centered|behaviors?|gr[a]y|favorites?|organi[z]e[ds]?|customi[z]e[ds]?|recogni[z]e[ds]?|cancel[e]d|label[e]d|analy[z]e[ds]?|catalog|equali[z]ers?|license[ds]?\b(?= the))\b/i;
+for (const f of files) {
+  const s = readFileSync(f, "utf8");
+  ok(rel(f) + " has no em or en dash", !DASH.test(s));
+  ok(rel(f) + " has no control byte", !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s));
+}
+/* British spelling, in the words a person reads: the page's text, and prose outside code */
+const prose = {
+  "specimen/index.html": html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " "),
+  ...Object.fromEntries(files.filter((f) => extname(f) === ".md").map((f) => [rel(f), readFileSync(f, "utf8").replace(/```[\s\S]*?```/g, " ").replace(/`[^`]*`/g, " ")])),
+  "docs/component-map.json": JSON.parse(read("docs", "component-map.json")).map((x) => x.why).join(" "),
+};
+for (const [name, s] of Object.entries(prose)) ok(name + " is in British English", !US.test(s), (US.exec(s) || [""])[0]);
+
+/* ---- 4. the map ---- */
+const map = JSON.parse(read("docs", "component-map.json"));
+ok("the map has all 100 items, once each, in order", map.length === 100 && map.every((x, i) => x.id === i + 1));
+ok("every item is kept, merged or dropped, with a reason", map.every((x) => ["kept", "merged", "dropped"].includes(x.decision) && x.why.length > 20));
+ok("every kept or merged item names what it is now, and no dropped one does", map.every((x) => (x.decision === "dropped") === !x.now));
+const classes = new Set([...read("src", "ambient.css").matchAll(/\.(amb-[\w-]+)/g)].map((m) => m[1]));
+const named = map.flatMap((x) => [...x.now.matchAll(/\.(amb-[\w-]+)/g)].map((m) => [x.id, m[1]]));
+ok("every class the map names is in ambient.css", named.every(([, c]) => classes.has(c)), named.filter(([, c]) => !classes.has(c)).map(([i, c]) => i + " ." + c).join(" "));
+const tokenNames = new Set([...tokens.matchAll(/(--amb-[\w-]+)\s*:/g)].map((m) => m[1]));
+const namedTokens = map.flatMap((x) => [...x.now.matchAll(/(--amb-[\w-]+)/g)].map((m) => [x.id, m[1]]));
+ok("every token the map names is in tokens.css", namedTokens.every(([, t]) => tokenNames.has(t)), namedTokens.filter(([, t]) => !tokenNames.has(t)).map(([i, t]) => i + " " + t).join(" "));
+const usedOnPage = new Set([...html.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => c.startsWith("amb-")));
+ok("every class the specimen uses is in ambient.css", [...usedOnPage].every((c) => classes.has(c)), [...usedOnPage].filter((c) => !classes.has(c)).join(" "));
+
+/* ---- 5. the owner's name, by Salt QR's own rule, where its master is beside this repo ---- */
+const master = resolve(ROOT, "..", "qr-command", "data", "accounts.json");
+if (existsSync(master)) {
+  const doc = JSON.parse(readFileSync(master, "utf8"));
+  const squash = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const stems = [doc.payee, ...(doc.owners || []).flatMap((o) => [o && o.name, o && o.legal])].map((v) => squash(v).slice(0, 12)).filter((s) => s.length === 12);
+  const hits = files.filter((f) => stems.some((st) => squash(readFileSync(f, "utf8")).includes(st))).map(rel);
+  ok("no file here carries the owner's name (" + stems.length + " stems from Salt QR's master)", stems.length > 0 && hits.length === 0, hits.join(" "));
+} else console.log("  note  Salt QR's master is not beside this repo, so the owner's-name sweep did not run");
+
+console.log(failed ? `  FAIL  ${failed} of ${failed + passed} checks` : `  ok    ${passed} checks on ${files.length} files`);
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,707 @@
+/* Ambient components. Plain classes over the tokens in tokens.css; behaviour, where a part has
+ * any, is in ambient.js. No colour is named in this file: every one is a token, so every pair
+ * drawn here is one scripts/build-tokens.mjs has measured. No size under 12px, no control under
+ * --amb-tap, no field under 16px, dvh and never vh, transform and opacity the only things that
+ * move. npm run check holds the file to each of those.
+ *
+ * THE SHELL. An app is one .amb-shell the height of the screen; it never scrolls. Inside it,
+ * .amb-screen scrolls, and .amb-appbar, .amb-dock and .amb-toast float over it. The shell is a
+ * size container named amb, and every wider layout is a container query on it, never a media
+ * query: a shell 390px wide lays out as a phone wherever it sits. */
+
+/* ---- Base ---- */
+.amb, .amb *, .amb *::before, .amb *::after { box-sizing: border-box; }
+.amb {
+  margin: 0;
+  color: var(--amb-ink);
+  background: var(--amb-base);
+  font: 400 var(--amb-text-body)/1.4 var(--amb-font);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+/* :where() keeps these as light as a bare element, so a part's one class always outranks them */
+:where(.amb) button, :where(.amb) input, :where(.amb) select, :where(.amb) textarea { font: inherit; color: inherit; }
+.amb [hidden] { display: none !important; }
+/* a part of the page given its own mood or theme takes that mood's ink with it */
+:where(.amb) [data-mood], :where(.amb) [data-theme] { color: var(--amb-ink); }
+.amb :focus-visible { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
+/* over the mesh the ring is the ink, the one colour measured against every stop */
+.amb-mesh :focus-visible, .amb-appbar :focus-visible { outline-color: var(--amb-ink); }
+.amb-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.amb-num { font-variant-numeric: tabular-nums; }
+.amb-pos { color: var(--amb-pos); }
+.amb-neg { color: var(--amb-neg); }
+.amb-muted { color: var(--amb-ink-2); }
+
+/* ---- Icons: 24px strokes from src/icons.svg, drawn in the text's own colour ---- */
+.amb-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.amb-icon { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.amb-icon--sm { width: 20px; height: 20px; }
+.amb-icon--xs { width: 14px; height: 14px; stroke-width: 2.6; }
+
+/* ---- Shell, screen, wrap ---- */
+.amb-shell {
+  position: relative;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  container: amb / inline-size;
+  color: var(--amb-ink);
+  background: var(--amb-base);
+}
+.amb-screen {
+  --amb-inset-l: var(--amb-safe-left);
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 var(--amb-safe-right) calc(var(--amb-space-6) + var(--amb-safe-bottom)) var(--amb-inset-l);
+}
+/* a screen with a dock under it leaves the dock's height clear, so its last row can be reached */
+.amb-screen--docked { padding-bottom: var(--amb-bleed); scroll-padding-bottom: var(--amb-bleed); }
+.amb-wrap { width: min(100%, var(--amb-measure)); margin-inline: auto; }
+.amb-wrap--narrow { --amb-measure: 440px; }
+.amb-wrap--wide { --amb-measure: 1080px; }
+.amb-stack { display: grid; gap: var(--amb-space-4); padding-inline: var(--amb-space-4); }
+.amb-stack > * { min-width: 0; }
+
+/* ---- The mesh: a mood's three stops over its base, fading into the base at the foot ---- */
+/* Painted as gradients, never as blurred discs: a blur filter on a layer this size is drawn
+   again whenever anything over it moves. The stops are solved so --amb-ink reads on each of
+   them and on every blend between them, so the mesh carries --amb-ink and no other ink. */
+.amb-mesh {
+  background-color: var(--amb-base);
+  background-image:
+    linear-gradient(to bottom, transparent 50%, var(--amb-base) 96%),
+    radial-gradient(ellipse 74% 80% at 100% 0%, var(--amb-mesh-2) 14%, transparent 78%),
+    radial-gradient(ellipse 50% 50% at 64% 48%, var(--amb-mesh-3) 0%, transparent 74%),
+    radial-gradient(ellipse 98% 86% at 0% 58%, var(--amb-mesh-1) 16%, transparent 80%);
+  background-repeat: no-repeat;
+}
+/* ambient.js adds this for the length of a change of mood, so the colours glide and a change
+   of theme does not */
+.amb-glide {
+  transition: --amb-base calc(var(--amb-dur) * 2) var(--amb-ease), --amb-surface calc(var(--amb-dur) * 2) var(--amb-ease),
+    --amb-raised calc(var(--amb-dur) * 2) var(--amb-ease), --amb-well calc(var(--amb-dur) * 2) var(--amb-ease),
+    --amb-mesh-1 calc(var(--amb-dur) * 2) var(--amb-ease), --amb-mesh-2 calc(var(--amb-dur) * 2) var(--amb-ease),
+    --amb-mesh-3 calc(var(--amb-dur) * 2) var(--amb-ease);
+}
+
+/* ---- App bar: glass circles floating over whatever scrolls under them ---- */
+.amb-appbar {
+  position: absolute;
+  z-index: 20;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amb-space-2);
+  padding: calc(var(--amb-safe-top) + var(--amb-space-2)) calc(var(--amb-safe-right) + var(--amb-space-4)) 0 calc(var(--amb-safe-left) + var(--amb-space-4));
+  pointer-events: none;
+}
+.amb-appbar > * { pointer-events: auto; }
+.amb-appbar__group { display: flex; gap: var(--amb-space-2); }
+
+/* ---- Hero: the stack that stands on the mesh ---- */
+.amb-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: var(--amb-mesh-h);
+  margin: 0 calc(-1 * var(--amb-safe-right)) 0 calc(-1 * var(--amb-inset-l));
+  padding: calc(var(--amb-safe-top) + var(--amb-tap) + var(--amb-space-6)) calc(var(--amb-safe-right) + var(--amb-space-5)) var(--amb-space-7) calc(var(--amb-inset-l) + var(--amb-space-5));
+  text-align: center;
+}
+.amb-hero__title { margin: var(--amb-space-2) 0 0; font-size: var(--amb-text-title1); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.amb-hero__sub { margin: 2px 0 0; font-size: var(--amb-text-body); letter-spacing: -0.01em; text-wrap: balance; }
+.amb-hero__time { margin: var(--amb-space-1) 0 0; font-size: var(--amb-text-caption); font-weight: 500; }
+/* a screen whose subject is below the hero (a code, a card): the stack alone, no flood to fill */
+.amb-hero--compact { min-height: 0; padding-bottom: var(--amb-space-5); }
+.amb-cluster { display: flex; align-items: center; justify-content: center; gap: var(--amb-space-5); margin-top: var(--amb-space-5); }
+.amb-glyph { display: grid; place-items: center; width: 72px; height: 72px; border: 1px solid var(--amb-rim); border-radius: 50%; background: var(--amb-solid-circle); }
+.amb-glyph > .amb-icon { width: 32px; height: 32px; }
+
+/* ---- Buttons: the pill and the circle ---- */
+.amb-pill, .amb-circle {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform var(--amb-dur-fast) var(--amb-ease-fast), opacity var(--amb-dur-fast) var(--amb-ease-fast);
+}
+.amb-pill:active, .amb-circle:active { transform: scale(.95); }
+.amb-pill:disabled, .amb-circle:disabled, .amb-pill[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+/* the one solid object on the mesh: white on a dark page, the deep ink on a light one */
+.amb-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--amb-space-2);
+  min-height: var(--amb-pill-h);
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-pill);
+  color: var(--amb-on-pill);
+  font-size: var(--amb-text-callout);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+.amb-pill--accent { background: var(--amb-accent); color: var(--amb-on-accent); }
+.amb-pill--quiet { border-color: var(--amb-line-field); background: none; color: var(--amb-ink); }
+.amb-pill--sm { min-height: var(--amb-tap); padding: 0 var(--amb-space-4); font-size: var(--amb-text-subhead); font-weight: 600; }
+.amb-pill--block { display: flex; width: 100%; }
+.amb-circle {
+  display: inline-grid;
+  place-items: center;
+  width: var(--amb-tap);
+  height: var(--amb-tap);
+  padding: 0;
+  border: 1px solid var(--amb-rim);
+  border-radius: 50%;
+  background: var(--amb-solid-circle);
+  color: var(--amb-ink);
+}
+.amb-circle--lg { width: var(--amb-pill-h); height: var(--amb-pill-h); }
+.amb-circle--plain { border-color: transparent; background: none; color: var(--amb-ink-2); }
+
+/* ---- Chip: an eyebrow, a status, a count ---- */
+.amb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid var(--amb-line);
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-well);
+  font-size: var(--amb-text-caption);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.amb-chip--glass { border-color: var(--amb-rim); background: var(--amb-solid-circle); }
+.amb-chip--pos { color: var(--amb-pos); }
+.amb-chip--neg { color: var(--amb-neg); }
+.amb-chip--warn { color: var(--amb-warn); }
+.amb-chip__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amb-pos); }
+
+/* ---- Blurb, More, the drawer it opens ---- */
+.amb-blurb { margin: 0; padding: var(--amb-space-4) var(--amb-space-4) 0; font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
+.amb-more {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--amb-tap);
+  min-height: var(--amb-tap);
+  margin: 0 var(--amb-space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--amb-text-caption);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.amb-drawer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--amb-space-2); margin: 0 var(--amb-space-4) var(--amb-space-3); }
+.amb-stat { padding: 10px var(--amb-space-3); border-radius: var(--amb-radius-sm); background: var(--amb-well); }
+.amb-stat__label { display: block; font-size: var(--amb-text-caption); color: var(--amb-ink-2); }
+.amb-stat__value { display: block; margin-top: 2px; font-size: var(--amb-text-subhead); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---- Section heading ---- */
+.amb-section {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--amb-space-3);
+  margin: 0;
+  padding: var(--amb-space-6) var(--amb-space-4) var(--amb-space-2);
+  font-size: var(--amb-text-title3);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.amb-section__note { font-size: var(--amb-text-footnote); font-weight: 500; letter-spacing: 0; color: var(--amb-ink-2); }
+
+/* ---- List and row: thumb, two lines, what trails, an indented hairline ---- */
+.amb-list { margin: 0 var(--amb-space-4); padding: 0; list-style: none; }
+.amb-list--ruled { border-top: 1px solid var(--amb-line); }
+/* rows that open with something other than a thumb (a handle): the hairline runs the full width */
+.amb-list--full .amb-row::after { left: 0; }
+.amb-row, .amb-row__main {
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-3);
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.amb-row { position: relative; width: 100%; min-height: var(--amb-row-h); padding: var(--amb-space-2) 0; }
+.amb-row::after { content: ""; position: absolute; inset: auto 0 0 var(--amb-hairline-inset); height: 1px; background: var(--amb-line); }
+.amb-list > :last-child.amb-row::after, .amb-list > :last-child > .amb-row::after { display: none; }
+/* a row is tappable whole (an a or a button), or carries .amb-row__main beside its own controls */
+.amb-row__main { flex: 1 1 auto; min-width: 0; min-height: var(--amb-thumb); padding: 0; }
+a.amb-row, button.amb-row, .amb-row__main {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--amb-dur-fast) var(--amb-ease-fast);
+}
+a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scale(.985); }
+.amb-row__text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.amb-row__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--amb-text-callout); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.amb-row__sub { overflow: hidden; font-size: var(--amb-text-footnote); line-height: 1.3; color: var(--amb-ink-2); text-overflow: ellipsis; white-space: nowrap; }
+/* a row that measures something: its meter runs under the text and what trails, beside the thumb,
+   so every row's meter is the same length whatever the amount beside it */
+.amb-row--meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px var(--amb-space-3); }
+.amb-row--meter > .amb-thumb { grid-row: 1 / span 2; }
+.amb-row--meter > .amb-meter { grid-column: 2 / -1; }
+.amb-row__trail { flex: none; display: flex; align-items: center; gap: var(--amb-space-2); }
+.amb-row__amount { font-size: var(--amb-text-callout); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* the row on screen in the pane beside the list */
+.amb-row[aria-current="true"] { width: calc(100% + 16px); margin-inline: -8px; padding-inline: 8px; border-radius: var(--amb-radius-md); background: var(--amb-well); }
+.amb-row[aria-current="true"]::after { display: none; }
+/* suspended: the thumb greys and the title steps back; the reason is a word on the second line */
+.amb-row.is-off .amb-thumb { filter: grayscale(1); opacity: .6; }
+.amb-row.is-off .amb-row__title { color: var(--amb-ink-3); }
+
+/* ---- Thumb: the squircle. It takes its own data-mood, so a row can show its kind. ---- */
+.amb-thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--amb-thumb);
+  height: var(--amb-thumb);
+  overflow: hidden;
+  border: 1px solid var(--amb-rim);
+  border-radius: var(--amb-radius-thumb);
+  background: linear-gradient(135deg, var(--amb-mesh-1), var(--amb-mesh-2));
+  color: var(--amb-ink);
+  font-size: var(--amb-text-caption);
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.amb-thumb--sm { width: 36px; height: 36px; }
+.amb-thumb--round { border-radius: 50%; }
+/* for a picture the app draws itself (Salt QR's coin): no edge, no corner, nothing clipped */
+.amb-thumb--bare { overflow: visible; border: 0; border-radius: 0; background: none; }
+.amb-thumb > canvas, .amb-thumb > img { display: block; width: 100%; height: 100%; }
+
+/* ---- Badge: a small mark that says a thing is so. Never a button. ---- */
+.amb-badge { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--amb-ink-2); color: var(--amb-base); }
+
+/* ---- Meter: a native progress element, so its length needs no style attribute ---- */
+.amb-meter { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 6px; overflow: hidden; border: 0; border-radius: var(--amb-radius-pill); background: var(--amb-well); color: var(--amb-accent); }
+.amb-meter::-webkit-progress-bar { background: var(--amb-well); }
+.amb-meter::-webkit-progress-value { border-radius: var(--amb-radius-pill); background: var(--amb-accent); }
+.amb-meter::-moz-progress-bar { border-radius: var(--amb-radius-pill); background: var(--amb-accent); }
+
+/* ---- Segment: one choice of a few. Salt QR's rail switch; it wraps and never scrolls. ---- */
+.amb-segment { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--amb-line); border-radius: calc(var(--amb-tap) / 2 + 4px); background: var(--amb-well); }
+.amb-segment__opt {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: var(--amb-tap);
+  padding: 2px var(--amb-space-2);
+  border: 0;
+  border-radius: var(--amb-radius-pill);
+  background: none;
+  font-size: var(--amb-text-footnote);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  color: var(--amb-ink-2);
+  transition: background-color var(--amb-dur-fast) var(--amb-ease-fast), color var(--amb-dur-fast) var(--amb-ease-fast);
+}
+.amb-segment__opt[aria-pressed="true"] { background: var(--amb-pill); color: var(--amb-on-pill); }
+.amb-segment__count { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+/* ---- Pane and plate: a raised surface; a plate is a pane of label-over-value rows ---- */
+.amb-pane, .amb-plate { border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); }
+.amb-pane { padding: var(--amb-space-4); }
+.amb-plate { display: flex; flex-direction: column; padding: 0 var(--amb-space-4); }
+.amb-plate__row {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-3);
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--amb-line);
+  background: none;
+  text-align: left;
+}
+.amb-plate__row:last-child { border-bottom: 0; }
+button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
+.amb-plate__text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.amb-plate__label { font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--amb-ink-2); }
+/* the value is the figure, and it wraps before it shrinks */
+.amb-plate__value { font-family: var(--amb-font-mono); font-size: var(--amb-text-body); font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.amb-plate__act { flex: none; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-accent); }
+.amb-plate__row.is-copied .amb-plate__value, .amb-plate__row.is-copied .amb-plate__act { color: var(--amb-pos); }
+/* a secret: masked, shown in full, or sealed where this device holds no key for it */
+.amb-secret[data-state="masked"] .amb-plate__value, .amb-secret[data-state="sealed"] .amb-plate__value { letter-spacing: .08em; }
+.amb-secret[data-state="sealed"] .amb-plate__value { color: var(--amb-ink-3); }
+.amb-seal { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); }
+
+/* ---- Code frame: the field a payment code stands in ---- */
+/* The frame is the system's. The code is the app's: it is never rounded, clipped, scaled out of
+   square or painted over, so nothing here sets overflow and nothing sits on top of the field. */
+.amb-codeframe { display: grid; justify-items: center; gap: var(--amb-space-3); margin: 0; }
+.amb-codeframe__field {
+  display: grid;
+  place-items: center;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  padding: var(--amb-space-4);
+  border-radius: var(--amb-radius-lg);
+  background: var(--amb-qr-field);
+  box-shadow: var(--amb-shadow-float);
+}
+.amb-codeframe__field > canvas, .amb-codeframe__field > svg, .amb-codeframe__field > img { display: block; width: 100%; height: 100%; border-radius: 0; }
+/* for a code that draws its own field and edge (Salt QR's coin): the frame adds nothing */
+.amb-codeframe--bare .amb-codeframe__field { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.amb-codeframe__caption { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); text-align: center; }
+
+/* ---- Fields. Never under 16px, never under 48px tall. ---- */
+.amb-field { display: grid; gap: 6px; text-align: left; }
+.amb-field__label { font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); }
+.amb-field__hint { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+.amb-field__error { font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-neg); }
+.amb-input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: var(--amb-pill-h);
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--amb-line-field);
+  border-radius: var(--amb-radius-md);
+  background: var(--amb-well);
+  font-size: var(--amb-text-field);
+  line-height: 1.3;
+}
+.amb-input::placeholder { color: var(--amb-ink-3); opacity: 1; }
+.amb-input:focus-visible { outline-offset: 1px; border-color: var(--amb-accent); }
+.amb-field.is-error .amb-input { border-color: var(--amb-neg); }
+/* an amount being entered: the figure alone, as large as the screen's title */
+.amb-input--amount { min-height: 72px; border-color: transparent; background: none; font-size: var(--amb-text-display); font-weight: 700; letter-spacing: -0.02em; text-align: center; font-variant-numeric: tabular-nums; }
+.amb-search { position: relative; }
+.amb-search > .amb-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--amb-ink-2); pointer-events: none; }
+.amb-search > .amb-input { padding-left: 46px; border-radius: var(--amb-radius-pill); }
+.amb-form { display: grid; gap: var(--amb-space-3); width: min(100%, 400px); margin-inline: auto; padding: 0 var(--amb-space-4); }
+.amb-or { display: flex; align-items: center; gap: var(--amb-space-3); font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+.amb-or::before, .amb-or::after { content: ""; flex: 1; height: 1px; background: var(--amb-line); }
+
+/* ---- Switch: a native checkbox, 44px tall, the track and knob drawn inside it ---- */
+.amb-switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 51px; height: var(--amb-tap); margin: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.amb-switch::before { content: ""; position: absolute; inset: calc(50% - 15.5px) 0; border-radius: var(--amb-radius-pill); background: var(--amb-line-field); transition: background-color var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-switch::after { content: ""; position: absolute; top: calc(50% - 13.5px); left: 2px; width: 27px; height: 27px; border-radius: 50%; background: var(--amb-on-accent); transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-switch:checked::before { background: var(--amb-accent); }
+.amb-switch:checked::after { transform: translateX(20px); }
+.amb-handle { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-items: center; width: var(--amb-tap); height: var(--amb-tap); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--amb-ink-2); cursor: grab; touch-action: none; }
+
+/* ---- Card: a bank card at its true proportion, flooded by its own mood ---- */
+.amb-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--amb-space-2);
+  width: min(100%, 360px);
+  aspect-ratio: 1.586;
+  overflow: hidden;
+  padding: 18px var(--amb-space-5);
+  border: 1px solid var(--amb-rim);
+  border-radius: 18px;
+  background-color: var(--amb-base);
+  background-image:
+    radial-gradient(ellipse 90% 120% at 100% 0%, var(--amb-mesh-2) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 60% at 62% 56%, var(--amb-mesh-3) 0%, transparent 70%),
+    radial-gradient(ellipse 85% 115% at 0% 100%, var(--amb-mesh-1) 0%, transparent 74%);
+  box-shadow: var(--amb-shadow-float);
+  color: var(--amb-ink);
+}
+.amb-card__issuer { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-2); font-size: var(--amb-text-subhead); font-weight: 700; }
+.amb-card__number { align-self: center; font-family: var(--amb-font-mono); font-size: 1.125rem; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amb-card__meta { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--amb-space-2); font-size: var(--amb-text-caption); font-weight: 500; }
+.amb-card__meta strong { display: block; font-size: var(--amb-text-footnote); font-weight: 600; }
+.amb-card__network { font-size: var(--amb-text-callout); font-weight: 800; font-style: italic; }
+
+/* ---- Tiles: one figure each ---- */
+.amb-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--amb-space-3); padding-inline: var(--amb-space-4); }
+/* a tile is a size container, so its figure is set from the tile's own width and holds one line where it can */
+.amb-tile { container-type: inline-size; display: grid; align-content: start; gap: var(--amb-space-1); min-width: 0; padding: 14px var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); }
+.amb-tile__label { font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
+.amb-tile__figure { font-size: clamp(var(--amb-text-body), 16.5cqi, var(--amb-text-title2)); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+/* the currency code leads the figure, smaller, and a space follows it: the one place a figure may wrap */
+.amb-tile__unit { font-size: var(--amb-text-footnote); font-weight: 600; letter-spacing: 0; color: var(--amb-ink-2); }
+.amb-tile__delta { font-size: var(--amb-text-footnote); font-weight: 600; }
+.amb-tile__spark { display: block; width: 100%; height: 36px; margin-top: var(--amb-space-1); fill: none; stroke: var(--amb-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Drop zone: a label around a file input, so it works from the keyboard ---- */
+.amb-drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 136px;
+  padding: var(--amb-space-5) var(--amb-space-4);
+  border: 1.5px dashed var(--amb-line-field);
+  border-radius: var(--amb-radius-lg);
+  background: var(--amb-surface);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--amb-dur-fast) var(--amb-ease-fast);
+}
+.amb-drop.is-over, .amb-drop:focus-within { border-style: solid; border-color: var(--amb-accent); }
+.amb-drop:focus-within { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
+.amb-drop__title { font-size: var(--amb-text-callout); font-weight: 600; }
+.amb-drop__hint { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+
+/* ---- Notice ---- */
+.amb-notice { display: flex; align-items: flex-start; gap: var(--amb-space-3); padding: 14px var(--amb-space-4); border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-md); background: var(--amb-well); font-size: var(--amb-text-subhead); }
+.amb-notice--warn { border-color: var(--amb-warn); }
+.amb-notice--warn > .amb-icon { color: var(--amb-warn); }
+.amb-notice__title { display: block; font-weight: 700; }
+
+/* ---- Table: figures in columns; a stack of labelled lines where there is no room ---- */
+.amb-table { width: 100%; border-collapse: collapse; font-size: var(--amb-text-subhead); font-variant-numeric: tabular-nums; }
+.amb-table th { padding: var(--amb-space-2) var(--amb-space-3) var(--amb-space-2) 0; border-bottom: 1px solid var(--amb-line-field); font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-align: left; text-transform: uppercase; color: var(--amb-ink-2); }
+.amb-table td { padding: 10px var(--amb-space-3) 10px 0; border-bottom: 1px solid var(--amb-line); vertical-align: top; }
+.amb-table .is-num { text-align: right; padding-right: 0; }
+@container amb (max-width: 719px) {
+  .amb-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .amb-table--stack tr { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--amb-line); }
+  .amb-table--stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--amb-space-2); padding: 0; border: 0; }
+  .amb-table--stack td::before { content: attr(data-label); font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
+  .amb-table--stack .is-num { text-align: left; }
+}
+.amb-code { margin: 0; padding: var(--amb-space-3) var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---- Skeleton, empty, the live bars ---- */
+.amb-skeleton { border-radius: var(--amb-radius-sm); background: var(--amb-well); color: transparent; animation: amb-pulse calc(var(--amb-dur) * 4) ease-in-out infinite alternate; }
+.amb-skeleton--line { display: block; height: 14px; }
+.amb-skeleton--short { width: 45%; }
+.amb-empty { padding: var(--amb-space-8) var(--amb-space-4); font-size: var(--amb-text-subhead); color: var(--amb-ink-2); text-align: center; }
+.amb-eq { flex: none; display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.amb-eq > i { width: 3px; height: 100%; border-radius: 2px; background: var(--amb-accent); transform-origin: bottom; animation: amb-eq calc(var(--amb-dur) * 2.4) var(--amb-ease) infinite alternate; }
+.amb-eq > i:nth-child(2) { animation-delay: calc(var(--amb-dur) * -0.8); }
+.amb-eq > i:nth-child(3) { animation-delay: calc(var(--amb-dur) * -1.5); }
+.amb-eq.is-paused > i { animation-play-state: paused; }
+@keyframes amb-pulse { to { opacity: .45; } }
+@keyframes amb-eq { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+
+/* ---- Dock: the mini bar over the tab bar, detached, with the peek gap between ---- */
+.amb-dock {
+  position: absolute;
+  z-index: 10;
+  inset: auto 0 calc(var(--amb-dock-inset) + var(--amb-safe-bottom)) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--amb-peek);
+  width: min(calc(100% - 2 * var(--amb-dock-inset)), 520px);
+  margin-inline: auto;
+  pointer-events: none;
+}
+.amb-dock > * { pointer-events: auto; }
+.amb-mini, .amb-tabbar, .amb-savebar, .amb-toast { border: 1px solid var(--amb-rim); box-shadow: inset 0 1px 0 var(--amb-sheen), var(--amb-shadow-float); }
+.amb-mini { display: flex; align-items: center; gap: 10px; min-height: var(--amb-mini-h); padding: 0 var(--amb-space-1) 0 9px; border-radius: var(--amb-radius-pill); background: var(--amb-solid-mini); }
+.amb-mini__text { flex: 1 1 auto; min-width: 0; display: grid; }
+.amb-mini__title { overflow: hidden; font-size: var(--amb-text-footnote); font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.amb-mini__sub { overflow: hidden; font-size: var(--amb-text-caption); line-height: 1.3; color: var(--amb-ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.amb-tabbar { display: flex; align-items: center; justify-content: space-around; min-height: var(--amb-tabbar-h); padding: 0 6px; border-radius: var(--amb-radius-pill); background: var(--amb-solid-capsule); }
+.amb-tab {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: var(--amb-tap);
+  min-height: var(--amb-tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--amb-radius-md);
+  background: none;
+  color: var(--amb-ink-2);
+  font-size: var(--amb-text-caption);
+  font-weight: 500;
+  line-height: 1.15;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* a label that will not fit is cut, never laid over its neighbour; keep a tab's label to ten letters */
+.amb-tab > span { max-width: 100%; overflow: hidden; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+.amb-tab[aria-current="page"] { color: var(--amb-accent); font-weight: 600; }
+/* the dock holding one action: a status line and a pill (the admin list's Save) */
+.amb-savebar { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); min-height: var(--amb-tabbar-h); padding: 6px 7px 6px var(--amb-space-5); border-radius: var(--amb-radius-pill); background: var(--amb-solid-capsule); }
+.amb-savebar__text { min-width: 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+
+/* ---- Toast: a capsule from the top. A popover where the browser has them, so it shows over an open sheet. ---- */
+.amb-toast {
+  position: absolute;
+  z-index: 30;
+  inset: calc(var(--amb-safe-top) + var(--amb-space-3)) 0 auto 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: min(420px, calc(100% - 2 * var(--amb-space-4)));
+  min-height: var(--amb-tap);
+  margin: 0 auto;
+  padding: var(--amb-space-2) 18px var(--amb-space-2) 14px;
+  overflow: visible;
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-solid-mini);
+  color: var(--amb-ink);
+  font-size: var(--amb-text-subhead);
+  font-weight: 500;
+  line-height: 1.25;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px);
+  transition: opacity var(--amb-dur-fast) var(--amb-ease-fast), transform var(--amb-dur) var(--amb-ease), visibility 0s linear var(--amb-dur);
+}
+.amb-toast[popover] { position: fixed; }
+.amb-toast.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity var(--amb-dur-fast) var(--amb-ease-fast), transform var(--amb-dur) var(--amb-ease), visibility 0s; }
+.amb-toast__text { min-width: 0; }
+.amb-toast__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amb-accent); }
+
+/* ---- Sheet: a dialog. From the foot of a phone; a card in the middle of anything wider. ---- */
+.amb-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - var(--amb-safe-top) - var(--amb-space-6));
+  margin: 0 auto;
+  padding: var(--amb-space-2) var(--amb-space-5) calc(var(--amb-space-5) + var(--amb-safe-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-top: 1px solid var(--amb-rim);
+  border-radius: var(--amb-radius-xl) var(--amb-radius-xl) 0 0;
+  background: var(--amb-solid-sheet);
+  box-shadow: var(--amb-shadow-float);
+  color: var(--amb-ink);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity var(--amb-dur) var(--amb-ease), transform var(--amb-dur) var(--amb-ease), overlay var(--amb-dur) allow-discrete, display var(--amb-dur) allow-discrete;
+}
+.amb-sheet[open] { opacity: 1; transform: none; }
+@starting-style { .amb-sheet[open] { opacity: 0; transform: translateY(24px); } }
+.amb-sheet::backdrop { background: var(--amb-scrim); }
+.amb-sheet--full { height: calc(100dvh - var(--amb-safe-top) - var(--amb-space-6)); }
+.amb-sheet__grabber { width: 40px; height: 4px; margin: var(--amb-space-1) auto var(--amb-space-3); border-radius: var(--amb-radius-pill); background: var(--amb-line-field); }
+.amb-sheet__head { display: flex; align-items: center; gap: var(--amb-space-3); padding-bottom: var(--amb-space-3); margin-bottom: var(--amb-space-2); border-bottom: 1px solid var(--amb-line); }
+.amb-sheet__title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--amb-text-body); font-weight: 700; line-height: 1.25; }
+.amb-sheet__body { display: grid; gap: var(--amb-space-3); }
+.amb-action {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-3);
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 6px var(--amb-space-2);
+  border: 0;
+  border-radius: var(--amb-radius-md);
+  background: none;
+  font-size: var(--amb-text-callout);
+  text-align: left;
+  text-decoration: none;
+  color: var(--amb-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.amb-action--danger { color: var(--amb-neg); }
+.amb-action__icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--amb-well); }
+.amb-action__hint { margin-left: auto; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+
+/* ---- Glass. Each material is solid first; it turns to glass only where the browser can blur
+   what is behind it, and goes back to solid for anyone who asks for less transparency. ---- */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .amb-tabbar, .amb-savebar { background: var(--amb-glass-capsule); -webkit-backdrop-filter: blur(var(--amb-blur-capsule)) saturate(180%); backdrop-filter: blur(var(--amb-blur-capsule)) saturate(180%); }
+  .amb-mini, .amb-toast { background: var(--amb-glass-mini); -webkit-backdrop-filter: blur(var(--amb-blur-mini)) saturate(190%); backdrop-filter: blur(var(--amb-blur-mini)) saturate(190%); }
+  .amb-circle:not(.amb-circle--plain), .amb-chip--glass, .amb-glyph { background: var(--amb-glass-circle); -webkit-backdrop-filter: blur(var(--amb-blur-circle)); backdrop-filter: blur(var(--amb-blur-circle)); }
+  .amb-sheet { background: var(--amb-glass-sheet); -webkit-backdrop-filter: blur(var(--amb-blur-sheet)) saturate(160%); backdrop-filter: blur(var(--amb-blur-sheet)) saturate(160%); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .amb-tabbar, .amb-savebar { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-mini, .amb-toast { background: var(--amb-solid-mini); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-circle:not(.amb-circle--plain), .amb-chip--glass, .amb-glyph { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-sheet { background: var(--amb-solid-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---- A pointer, where there is one ---- */
+@media (hover: hover) {
+  a.amb-row:hover .amb-row__title, button.amb-row:hover .amb-row__title, .amb-row__main:hover .amb-row__title, button.amb-plate__row:hover .amb-plate__value { color: var(--amb-accent); }
+  .amb-action:hover, .amb-tab:hover { background: var(--amb-line); }
+  .amb-pill:hover:not(:disabled) { opacity: .88; }
+}
+
+/* ---- Wider: from 720px a sheet is a card in the middle ---- */
+@container amb (min-width: 720px) {
+  .amb-sheet { inset: 0; height: fit-content; max-width: 480px; margin: auto; padding-top: var(--amb-space-5); border: 1px solid var(--amb-rim); border-radius: var(--amb-radius-xl); transform: translateY(12px) scale(.98); }
+  .amb-sheet--full { height: min(720px, calc(100dvh - 2 * var(--amb-space-8))); }
+  .amb-sheet__grabber { display: none; }
+  .amb-hero__title { font-size: var(--amb-text-large); }
+  .amb-drawer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .amb-tiles { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+}
+/* ---- Wider still: from 960px a shell that asks for it stands its dock up as a rail, and a
+   split lays a list beside what it opens ---- */
+@container amb (min-width: 960px) {
+  .amb-shell--rail > .amb-dock { inset: calc(var(--amb-dock-inset) + var(--amb-safe-top)) auto calc(var(--amb-dock-inset) + var(--amb-safe-bottom)) calc(var(--amb-dock-inset) + var(--amb-safe-left)); justify-content: flex-start; width: var(--amb-rail-w); margin: 0; }
+  .amb-shell--rail > .amb-dock > .amb-tabbar { order: -1; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; padding: var(--amb-space-3) var(--amb-space-2); border-radius: var(--amb-radius-lg); }
+  .amb-shell--rail > .amb-dock > .amb-mini { margin-top: auto; border-radius: var(--amb-radius-lg); }
+  .amb-shell--rail > .amb-dock .amb-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--amb-space-3); padding: 0 var(--amb-space-3); font-size: var(--amb-text-subhead); }
+  .amb-shell--rail > .amb-screen { --amb-inset-l: calc(var(--amb-rail-w) + 2 * var(--amb-dock-inset) + var(--amb-safe-left)); padding-bottom: calc(var(--amb-space-6) + var(--amb-safe-bottom)); scroll-padding-bottom: 0; }
+  .amb-shell--rail > .amb-appbar { left: calc(var(--amb-rail-w) + 2 * var(--amb-dock-inset)); }
+  .amb-split { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; gap: var(--amb-space-6); }
+}
+
+/* ---- Forced colours: the system's own palette, so edges carry what fills cannot ---- */
+@media (forced-colors: active) {
+  .amb-mesh, .amb-card, .amb-thumb { background-image: none; }
+  .amb-pill, .amb-circle, .amb-tabbar, .amb-mini, .amb-savebar, .amb-toast, .amb-sheet, .amb-pane, .amb-plate, .amb-tile, .amb-card, .amb-input, .amb-segment, .amb-thumb { border: 1px solid CanvasText; }
+  .amb-segment__opt[aria-pressed="true"], .amb-tab[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
