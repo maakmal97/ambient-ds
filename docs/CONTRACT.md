@@ -95,14 +95,23 @@ moved onto Ambient is skipped and named.
 - From 960px a shell that should use the width takes `.amb-shell--rail` and lays its screen out
   with `.amb-split`. A plain list stops at the measure (720px) so an amount stays near its name.
 
-## 5. Versions
+## 5. Pages that are not an app
+
+A mock-up, a board or a plan is not an app and carries nothing: it is a body written in the
+system's classes and built by `node scripts/build-page.mjs <body> <out> "<Title>"`, which puts
+the system round it and refuses a body that breaks a rule it can read for (a class that is not
+the system's, a `style` attribute, a colour, a bare field, a second `h1`, frames with no board).
+There, one screen stands in `.amb-frame`, and two or more frames in one `.amb-board`, whose title
+is the page's one `h1`. An app uses neither class: its one shell is the screen.
+
+## 6. Versions
 
 Semantic: 0.x while the first apps move on. A change that alters a token's value or a class's
 markup raises the minor; an addition raises the patch. The version is in `package.json` and on
 the first line of `src/tokens.css`; an app records the version and commit it pulled in its own
 `MEMORY.md`.
 
-## 6. Moving Salt QR onto Ambient (Stage 4, on the owner's yes)
+## 7. Moving Salt QR onto Ambient (Stage 4, on the owner's yes)
 
 A change of source and an edit to its rule 7, then the redesign itself:
 

@@ -78,6 +78,15 @@
 .amb-frame > .amb-shell { height: 760px; border: 1px solid var(--amb-line-field); border-radius: 40px; transform: translateZ(0); --amb-mesh-h: 330px; --amb-safe-top: 0px; --amb-safe-bottom: 0px; }
 .amb-frame--wide { width: 100%; }
 .amb-frame--wide > .amb-shell { height: 660px; border-radius: var(--amb-radius-lg); }
+.amb-frame__name { margin: 0 0 var(--amb-space-2); font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); text-align: center; }
+/* A board: two or more frames on one page. It sets them side by side where there is room and
+   carries the page's one heading, so a mock-up of several screens needs no layout of its own. */
+.amb-board { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--amb-space-6) var(--amb-space-5); padding: var(--amb-space-6) var(--amb-space-4) var(--amb-space-8); color: var(--amb-ink); background: var(--amb-base); }
+.amb-board > .amb-frame { flex: 0 1 390px; min-width: 0; margin-inline: 0; }
+.amb-board > .amb-board__head, .amb-board > .amb-frame--wide { flex: 0 0 100%; }
+.amb-board__head { display: grid; gap: var(--amb-space-1); text-align: center; }
+.amb-board__title { margin: 0; font-size: var(--amb-text-title1); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.amb-board__sub { margin: 0; font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
 .amb-stack { display: grid; gap: var(--amb-space-4); padding-inline: var(--amb-space-4); }
 .amb-stack > * { min-width: 0; }
 /* one block after another in a screen keeps the gap a stack keeps inside itself */
@@ -432,6 +441,10 @@ button.amb-plate__row { cursor: pointer; touch-action: manipulation; }
 .amb-input::placeholder { color: var(--amb-ink-3); opacity: 1; }
 .amb-input:focus-visible { outline-offset: 1px; border-color: var(--amb-accent); }
 .amb-field.is-error .amb-input { border-color: var(--amb-neg); }
+/* the native controls the system does not draw keep their own workings and take the field's size
+   and edge: a select keeps its arrow, a multi-line field its lines */
+select.amb-input { -webkit-appearance: menulist; appearance: auto; }
+textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 /* an amount being entered: the figure alone, as large as the screen's title */
 .amb-input--amount { min-height: 72px; border-color: transparent; background: none; font-size: var(--amb-text-display); font-weight: 700; letter-spacing: -0.02em; text-align: center; font-variant-numeric: tabular-nums; }
 .amb-search { position: relative; }

@@ -1,8 +1,9 @@
 # Ambient design system: how to work here
 
-This repo is the source of the look of Salt QR and the finance vault. Apps carry copies of it
-and their builds refuse to ship on drift, so a change is made here first and pulled, never
-typed into an app.
+This repo is the owner's main design system: the source of the look of his apps (Salt QR and
+the finance vault first) and, release by release, of his pages, reports, decks and the Salt
+apps. Apps carry copies of it and their builds refuse to ship on drift, so a change is made
+here first and pulled, never typed into an app.
 
 ## 1. Rules every change holds
 
@@ -47,7 +48,39 @@ system lacks is a gap to close here, never a reason for an app to draw its own.
 - Never change the shape of Salt QR's `data.js`: Salt Counter reads it.
 - Tap to pay and NFC cannot be built by a page; say so, do not imitate them.
 
-## 5. Records
+## 5. Taking a part from another system
+
+Ambient takes jobs, not components. Before a part comes in from Afif Studio, Salt Commodities
+or Skye Renewables (`docs/audits/`, `docs/plan/`):
+
+1. Name the job. If a part here already does it, extend that part; never add a second.
+2. Redraw it in Ambient's own terms: `amb-` classes, tokens only, the mood for colour, both
+   modes, every pair in `measure()`, the three floors (12px, 44px, 16px).
+3. Leave behind what the audits name: a second vocabulary, a "direction", a tone named after
+   a brand colour, an inline style, a web font, a chart library, a claim nobody measured.
+4. Never take a brand: Skye's logo, colours, faces and words stay Skye's.
+5. Show it in the specimen, give it a page in `artifact/components.mjs`, raise the version.
+
+## 6. The artifact on Claude, and pages built on Ambient
+
+- The Design System artifact (https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb) is generated:
+  `npm run artifact -- <a folder in the session's scratchpad>` writes `project/…` from the
+  specimen's own markup, `src/` and `artifact/`. Never edit a file of it by hand or on the page.
+- To republish after a version lands: build at the pushed commit, read the artifact by its url
+  (no path), then one Artifact publish to that url with `root` the folder and only the files
+  that changed. `index.d.ts` goes with `contentType: "text/plain"`. Send
+  `project/design-system.json` only to change one of its own keys, and then read it first and
+  keep its `createdOnFiles`.
+- A page in Ambient (a plan, a mock-up, a report once 0.2 lands) is a body written in its
+  classes and built by `node scripts/build-page.mjs <body> <out> "<Title>" [--artifact]`, which
+  refuses a body that breaks a rule. Nobody pastes or retypes the bundle.
+- The guide in `artifact/README.md` is written for the smallest model: numbered steps, exact
+  strings, one decision table. Keep it so, and test a change to it on Haiku before it ships:
+  give it only the built guide and a task, then render what it made.
+- A mistake a model makes becomes a refusal in `scripts/build-page.mjs` wherever a page can be
+  read for it, with a message that names the fix. A sentence in the guide is the second choice.
+
+## 7. Records
 
 Current facts are in `MEMORY.md`; history is the git log. A page for the owner to read is HTML,
 and this repo's page is the specimen.

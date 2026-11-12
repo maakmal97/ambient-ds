@@ -4,7 +4,18 @@ Correct in place. History is the git log.
 
 ## State
 
-- Version 0.1.0, iteration 1, 12 Nov 2026. Repo `maakmal97/ambient-ds` (private), branch `main`.
+- Version 0.1.2, 12 Nov 2026 (0.1.0 plus `.amb-frame`, `.amb-board` and the native fields on
+  `amb-input`). Repo `maakmal97/ambient-ds` (private),
+  branch `main`.
+- **Ambient is the owner's main design system** (his word, 12 Nov 2026). It is taking over the
+  work of Afif Studio and of Salt Commodities, release by release: the plan is
+  `docs/plan/consolidation.body.html`, published at https://claude.ai/artifact/KA1kSnVwY2hpNRW6aTPinV ;
+  the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
+  and quotes are theirs and were not re-measured here).
+- Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
+  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6).
+- The global `CLAUDE.md` still names Afif Studio as the default for pages. It turns to Ambient
+  when 0.2 Pages is published, not before: until then a report has no parts here.
 - Registered as `PRJ-AMBIENT` in `System\Code\Core\data\projects.json`.
 - Consumers: none has pulled yet. Salt QR moves at Stage 4 of the vault plan, on the owner's
   yes, from the vault session. The vault (`PRJ-FIN09`, `Code\qr-vault`) builds on it from Stage 5.
@@ -16,7 +27,15 @@ Correct in place. History is the git log.
 - Light and soft dark. System font stack, no font file.
 - Moods follow the rails, then the account kinds: Lagoon, Flare, Dusk.
 - Salt QR adopts at Stage 4; its thumb stays 56px.
-- A Design System artifact on Claude comes later, once this is reviewed. Not made yet.
+- The consolidation (12 Nov 2026, typed here): Afif Studio is removed for good, but only after
+  the move ("After the move"): frozen from today, deleted on his typed yes at that moment. The
+  Salt apps move to Ambient as part of this work ("Move Salt apps now"); `salt-ds` is maintained
+  only until the last has moved. Skye Renewables stays and is maintained; Ambient learns its
+  craft and never takes its brand. The best of each is taken, adjusted to Ambient's rules; a
+  job done twice, a floor missed or a claim not measured is left behind.
+- Releases, in order: 0.2 Pages (documents and reports), 0.3 Data (charts drawn in the page,
+  dashboards), 0.4 Decks and print, 0.5 Work (the Salt apps' parts), 0.6 Places (stay briefs).
+- Open, his to settle: whether the Salt apps get a mood of their own drawn from Salt's colours.
 - Kept on his word ("Keep both", 12 Nov 2026), both first added without it: a fourth mood,
   Slate, for the system at rest (locked, frozen, admin; from item 50), and a card that keeps its
   dark face in a light page (`data-theme="dark"` on `.amb-card`).
@@ -29,7 +48,8 @@ Correct in place. History is the git log.
   FX-cycle controls (88, 89), top-up and rebalance (47, 48: they move money), the sheet's
   grabber (92), the offline cache as a part (98), the Dynamic Island pill (99).
 - Charts beyond a sparkline and a meter. Stage 8 will need bars or a line with axes.
-- A date picker, a select and a multi-line field. The native ones are used unstyled.
+- A date picker, a select and a multi-line field of its own drawing. The native ones are used
+  with `amb-input`, which gives them the field's size and edge and nothing more.
 - A drag-to-reorder behaviour: `.amb-handle` is drawn and fires `amb:move` on the arrow keys; the
   dragging and the moving are the app's.
 - A swipe to close a sheet (so there is no grabber). Under large text (a shell narrower than
@@ -40,9 +60,18 @@ Correct in place. History is the git log.
 
 ## Moving Salt QR at Stage 4
 
-`docs/CONTRACT.md` section 6. In short: its suite's `!/filter:\s*blur/` also matches
+`docs/CONTRACT.md` section 7. In short: its suite's `!/filter:\s*blur/` also matches
 `backdrop-filter: blur(` and must narrow to `(?<!backdrop-)filter:\s*blur`; its two font
 assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps its shape.
+
+## How models use it (tested 12 Nov 2026)
+
+- Haiku and Sonnet were each given only the guide and a two-screen task. Both built a page the
+  builder passed. What they got wrong became refusals in `scripts/build-page.mjs`, not more
+  prose: a bare field (30px tall), two `h1` or none, frames stacked with no board.
+- Neither opened a finished Screen page until the guide made that step 1 with a table.
+- A rule a model can break without the builder noticing still needs a sentence: a meter whose
+  bar disagrees with its words, a value copied from behind an icon.
 
 ## Tools
 

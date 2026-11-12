@@ -33,7 +33,9 @@ const USE = { lagoon: "Savings, deposits and current accounts. Salt QR: DuitNow 
 
 /* ---- markup: the specimen's, with what belongs only to the specimen taken out ---- */
 const strip = (h) => h.replace(/ data-spec-reveal="[^"]*"/g, "").replace(/ data-masked="[^"]*"/g, "").replace(/ data-full="[^"]*"/g, "")
-  .replace(/class="spec-row"/g, 'class="amb-cluster"').replace(/ spec-pad"/g, '"');
+  .replace(/class="spec-row"/g, 'class="amb-cluster"').replace(/ spec-pad"/g, '"')
+  /* the specimen's page has headings of its own, so its screens title with an h3; a page of one screen titles with its h1 */
+  .replace(/<h3 class="amb-hero__title">([\s\S]*?)<\/h3>/g, '<h1 class="amb-hero__title">$1</h1>');
 /* as a model should copy it: no demonstration hooks, and an empty canvas the app draws on */
 const clean = (h) => strip(h).replace(/ data-spec-toast="[^"]*"/g, "").replace(/<canvas class="spec-code" role="img" aria-label="[^"]*">/g, '<canvas role="img" aria-label="Payment code">');
 /* as the preview runs it: a button that shows a toast still does, and a code is a specimen pattern */
@@ -114,6 +116,16 @@ for (const c of COMPONENTS) {
   } else if (c.icons) {
     body = `<div class="stage">${ICONS.map((n) => `<span class="amb-chip"><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-${n}"/></svg>${n}</span>`).join("")}</div>`;
     markup = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-lock"/></svg>\n<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-key"/></svg>\n<!-- alone in a button: the button carries the name -->\n<button type="button" class="amb-circle" aria-label="Lock the vault"><svg class="amb-icon" aria-hidden="true"><use href="#amb-lock"/></svg></button>';
+  } else if (c.board) {
+    /* two of the specimen's screens on a board: the board's title is the h1, so each screen titles with an h2 */
+    const h2 = (h) => h.replace(/<h3 class="amb-hero__title">([\s\S]*?)<\/h3>/g, '<h2 class="amb-hero__title">$1</h2>');
+    const board = (inside) => `<div class="amb-board"><header class="amb-board__head"><h1 class="amb-board__title">Cards and spending</h1><p class="amb-board__sub">Two screens of the vault</p></header>${c.board.map((starts) => {
+      const f = FRAMES.find((x) => x.caption.startsWith(starts));
+      if (!f) fail("no screen whose caption starts with: " + starts);
+      return `<div class="amb-frame"><p class="amb-frame__name">${f.caption.split(". ")[0].replace(/\.$/, "").replace(/ \(.*\)$/, "")}</p><div class="amb-shell" ${f.attrs}>${inside(f)}</div></div>`;
+    }).join("")}</div>`;
+    markup = board(() => "<!-- one whole screen: app bar, screen, dock. Its hero title is an h2 -->") + "\n<!-- after the board: any sheets, then the page's one toast -->\n" + TOAST;
+    body = board((f) => live(h2(f.body)));
   } else if (c.pick) {
     markup = c.pick(FRAMES);
     if (c.frame) {
@@ -141,7 +153,7 @@ for (const s of SCREENS) {
   const shell = `<div class="amb-frame${s.wide ? " amb-frame--wide" : ""}"><div class="amb-shell${s.wide ? " amb-shell--rail" : ""}" ${f.attrs}>${f.body}</div></div>`;
   const caption = f.caption.split(". ")[0].replace(/\.$/, "");
   const c = { name: s.name, group: "Screens", height: s.wide ? 720 : 800, width: s.wide ? 1180 : 0, subtitle: caption.replace(/"/g, "'") };
-  put(`project/components/${s.name}/README.md`, `${caption}. ${s.notes}\n\n## Markup\n\nA whole screen. Start from it: keep the structure, change the words, the figures, the icons and the mood.\n\n\`\`\`html\n${pretty(clean(shell))}\n\`\`\`\n\n## Rules\n\n- This is a mock-up's frame. In an app, drop the \`.amb-frame\`, put \`class="amb"\` on \`<body>\` and make the title an \`<h1>\`.\n- Every part in it has its own page; read that page before changing the part.\n- Sheets a row opens (\`data-amb-open\`) and the page's toast stand after the shell: see Sheet.\n\n## The consumer provides\n\nThe real names, figures and states, and the code behind each tap.`);
+  put(`project/components/${s.name}/README.md`, `${caption}. ${s.notes}\n\n## Markup\n\nA whole screen. Start from it: keep the structure, change the words, the figures, the icons and the mood.\n\n\`\`\`html\n${pretty(clean(shell))}\n\`\`\`\n\n## Rules\n\n- This is a mock-up's frame, as a page of one screen: its title is the page's \`<h1>\`. On a board of two or more screens the title becomes an \`<h2>\` (see Board). In an app, drop the \`.amb-frame\` and put \`class="amb"\` on \`<body>\`.\n${/data-theme=/.test(f.attrs) ? "- This screen is held to one mode by `data-theme`, to show the system in it. Take the attribute off, so the device decides, unless your screen must stay in that mode.\n" : ""}- Every part in it has its own page; read that page before changing the part.\n- Sheets a row opens (\`data-amb-open\`) and the page's toast stand after the shell: see Sheet.\n\n## The consumer provides\n\nThe real names, figures and states, and the code behind each tap.`);
   put(`project/components/${s.name}/preview.html`, doc(c, live(shell), { sheets: true, screen: true }));
   docs.push({ name: s.name, group: "Screens", summary: caption + "." });
 }
@@ -247,4 +259,19 @@ for (const [path, text] of Object.entries(files)) {
   }
 }
 writeFileSync(resolve(out, "files.json"), JSON.stringify(Object.keys(files).sort(), null, 1) + "\n", "utf8");
-console.log(`  ok    artifact ${VERSION} at ${sha}: ${Object.keys(files).length} files in ${out} (${COMPONENTS.length} parts, ${SCREENS.length} screens, ${colours.length} colours, ${classes.length} classes${skipped.length ? "; not listed as tokens: " + skipped.join(", ") : ""})`);
+
+/* ---- what a model is told to copy must itself pass the builder: the guide's skeletons, every screen, the board ---- */
+const proof = resolve(out, "proof");
+mkdirSync(proof, { recursive: true });
+const copied = [...readme.matchAll(/```html\n([\s\S]*?)```/g)].map((m, i) => ["guide-" + (i + 1), m[1]]);
+for (const [path, text] of Object.entries(files)) if (/components\/(Screen\w+|Board)\/README\.md$/.test(path)) copied.push([path.split("/")[2], /```html\n([\s\S]*?)```/.exec(text)[1]]);
+for (const [name, html] of copied) {
+  /* a board's skeleton stands for whole screens: give each empty shell a screen with a title */
+  let page = html.replace(/(<div class="amb-shell"[^>]*>)\s*<!--[^>]*-->\s*<\/div>/g, '$1<main class="amb-screen"><header class="amb-hero amb-mesh"><h2 class="amb-hero__title">Title</h2></header></main></div>');
+  if (!/data-amb-toast/.test(page)) page += "\n" + TOAST;
+  writeFileSync(resolve(proof, name + ".html"), page, "utf8");
+  try { execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), resolve(proof, name + ".html"), resolve(proof, "out.html"), name], { encoding: "utf8" }); }
+  catch (e) { fail("the builder refuses what " + name + " tells a model to copy:\n" + e.stdout); }
+}
+rmSync(proof, { recursive: true });
+console.log(`  ok    artifact ${VERSION} at ${sha}: ${Object.keys(files).length} files in ${out} (${COMPONENTS.length} parts, ${SCREENS.length} screens, ${copied.length} copyable blocks pass the builder, ${colours.length} colours, ${classes.length} classes${skipped.length ? "; not listed as tokens: " + skipped.join(", ") : ""})`);

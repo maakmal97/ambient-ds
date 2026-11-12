@@ -15,8 +15,8 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 
 ## 2. Build a page in five steps
 
-1. Write only the body, in a file of its own (for example `body.html`): the frames or the shell, then any sheets, then the toast. Copy the skeleton below. One `.amb-shell` is one screen. Write no `<html>`, `<head>` or `<body>`, no `<style>` and no colour.
-2. Fill `.amb-screen` with parts. Copy each part's markup from its component page (`project/components/<Name>/README.md`, section "Markup"), then change only the words, the figures and the icon names.
+1. Start from a finished screen, never from nothing. Pick the nearest one in the table below, read its page (`project/components/<Name>/README.md`) and copy its markup into a file of your own (for example `body.html`). Write only the body: the board or the shell, then any sheets, then the one toast. Write no `<html>`, `<head>` or `<body>`, no `<style>` and no colour. One `.amb-shell` is one screen.
+2. Change the screen to what is asked. To add a part, copy its markup from its component page (`project/components/<Name>/README.md`, section "Markup"), then change only the words, the figures and the icon names.
 3. Build the page with the builder. It puts the tokens, the parts, the icons and the script round your body, so no file of the system is ever pasted or retyped:
 
    ```
@@ -24,8 +24,24 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
    ```
 
    Add `--artifact` at the end when the page will be published with the Artifact tool.
-4. The builder refuses a body that breaks a rule and names the line: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash. Put right what it names and run it again. Do not work round it.
+4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock. Put right what it names and run it again. Do not work round it.
 5. Run the checklist in section 9 before you hand the page over.
+
+| The screen shows | Start from |
+|---|---|
+| A list of accounts, cards or anything with a total | `ScreenVaultHome` |
+| One card and its details | `ScreenVaultCard` |
+| Spending, shares of a whole, figures for a month | `ScreenVaultAnalysis` |
+| Loans, instalments, progress towards something | `ScreenVaultLoans` |
+| Files added and their states | `ScreenVaultStatements` |
+| A sign-in or a locked state | `ScreenVaultLock` |
+| A list to reorder, switch on or switch off | `ScreenAdminList` |
+| How to pay: a code, or values to copy | `ScreenSaltQRCode`, `ScreenSaltQRTransfer` |
+| A list with a choice above it | `ScreenSaltQRList` |
+| A page a stranger opens from a link | `ScreenPayerLink` |
+| A laptop: a rail and two columns | `ScreenVaultWide` |
+
+A page of one screen is one frame, and its hero title is the page's one `<h1>`:
 
 ```html
 <div class="amb-frame">
@@ -48,11 +64,32 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>
 ```
 
-- In a mock-up or a board, every screen is one `.amb-frame` holding one `.amb-shell`. A laptop is `.amb-frame amb-frame--wide` holding `.amb-shell amb-shell--rail`.
+A page of two or more screens is one board. The board's title is the page's one `<h1>`, so each screen's hero title is an `<h2>`:
+
+```html
+<div class="amb-board">
+  <header class="amb-board__head">
+    <h1 class="amb-board__title">Cards and spending</h1>
+    <p class="amb-board__sub">Two screens of the vault</p>
+  </header>
+  <div class="amb-frame">
+    <p class="amb-frame__name">Cards due</p>
+    <div class="amb-shell" data-mood="flare"><!-- app bar, screen (hero title an h2), dock --></div>
+  </div>
+  <div class="amb-frame">
+    <p class="amb-frame__name">October spending</p>
+    <div class="amb-shell" data-mood="flare"><!-- app bar, screen (hero title an h2), dock --></div>
+  </div>
+</div>
+<div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>
+```
+
+- Every screen is one `.amb-frame` holding one `.amb-shell`. A laptop is `.amb-frame amb-frame--wide` holding `.amb-shell amb-shell--rail`.
+- A page has one toast, the last thing in the body, however many screens it shows.
+- Inside `.amb-screen` only these stand directly: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer`, `.amb-section`. Everything else (a plate, a notice, a card, a field, a segment) goes inside an `.amb-stack`.
 - A page that is one document (a plan, a summary) is one `.amb-shell` with no frame: it fills the window and its screen scrolls.
 - In an app there is no frame and no builder: `class="amb"` goes on `<body>`, the shell is the whole screen, and the app carries the system by `tools/designsync.mjs`.
 - Where the repository `Code\ambient-ds` is not on the machine: read `project/components/bundle.css`, `project/components/icons.svg` and `project/components/bundle.js` from this artifact with the Artifact tool (each read saves the file to disk), and join them with a short script in this order: `<style>`, bundle.css, `</style>`, `<div class="amb">`, icons.svg, your body, `</div>`, `<script>`, bundle.js, `</script>`. Never retype a file of the system.
-- Twelve finished screens are in the Screens group (`project/components/Screen…/README.md`). Start from the nearest one and change it; do not start from nothing.
 
 ## 3. Moods: the colour of a screen
 
@@ -65,7 +102,7 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 
 - Set `data-mood` on the `.amb-shell`. Two screens that hold the same kind of thing have the same mood. A mood is never decoration.
 - Give one part its own mood by setting `data-mood` on it: a `.amb-thumb` in a mixed list takes the mood of its own account kind; a `.amb-card` takes the mood of its kind.
-- Leave light and dark to the device. `data-theme="dark"` or `data-theme="light"` on any element holds that element to one mode. The nearest `data-theme` and the nearest `data-mood` win, however they are nested.
+- Leave light and dark to the device. Some finished screens carry `data-theme="dark"` to show the system in that mode: take it off when you copy one, unless your screen must stay dark. `data-theme="dark"` or `data-theme="light"` on any element holds that element to one mode. The nearest `data-theme` and the nearest `data-mood` win, however they are nested.
 - Dark is a twilight ground, never black.
 - Change a mood in script with `Ambient.mood("dusk", shell)` so the colours glide.
 
@@ -97,6 +134,8 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 - Sentence case. A label is short: a tab's label is ten letters or fewer; a button says what it does (`Unlock`, `Add statement`, `Copy`).
 - An error is a sentence that says what happened and what to do: `That passphrase does not open this vault.`
 - Sample data uses invented names only: Meridian Bank, Harbour Savings, Kite Wallet, Tide Pay Business, Atlas Card Services, Juniper Finance, Sample Trading Sdn Bhd, Sample Holder. Never a real person's name, a real account number or a real card number. Salt QR's build fails if its owner's name appears.
+- An invented account number or reference is digits in groups of four for reading (`5123 0098 4471`) and the same digits with no spaces in `data-amb-copy`. A card is named by its last four digits (`ending 4821`).
+- Figures agree with each other: parts add up to the total shown, and a percentage, the words beside it and its meter are the same number.
 - No emoji.
 
 ## 7. Icons
@@ -118,7 +157,8 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 6. A hidden secret is never read out or copied as dots: its button's `aria-label` says what it holds.
 7. A copied value carries what a bank's field takes in `data-amb-copy`: digits with no spaces, an amount with no currency.
 8. Tap to pay and NFC cannot be built by a page. Do not draw them.
-9. A screen's first heading is its `.amb-hero__title`.
+9. A screen's first heading is its `.amb-hero__title`. A page has one `<h1>`: that title on a page of one screen, the board's title on a board (each screen's title is then an `<h2>`).
+10. Every `<input>`, `<select>` and `<textarea>` carries an Ambient class (`amb-input`, `amb-switch`), so none is under 44px tall or under 16px in type.
 
 ## 9. Checklist before you hand over
 
@@ -129,7 +169,8 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 5. Money, dates and words follow section 6, and there is no em or en dash.
 6. Every state is said in words.
 7. The page reads in light and in dark: check both by setting `data-theme` on the shell.
-8. Anything you could not build from a listed part is named in your reply, not improvised on the page.
+8. The figures add up, and each meter shows the number its words give.
+9. Anything you could not build from a listed part is named in your reply, not improvised on the page.
 
 ## 10. The parts
 
@@ -151,6 +192,13 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 
 ## 12. Not in the system
 
-Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; a slider; any chart beyond a tile's sparkline and a meter; a date picker, a select or a multi-line field (use the native control unstyled, and say so); dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; prose, slides and report pages.
+Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; a slider; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; prose, slides and report pages.
+
+Two things have a stand-in. Use it, and say in your reply that you did:
+
+| Asked for | Use |
+|---|---|
+| A bar chart, a pie or any chart of shares | A list of meter rows, largest first and `Everything else` last (`Row`, and `ScreenVaultAnalysis` shows one). A trend is a tile's sparkline. Nothing else is a chart. |
+| A date or month picker, a select, a multi-line field | The native control with `class="amb-input"` inside an `.amb-field`: `<label class="amb-field"><span class="amb-field__label">Month</span><input class="amb-input" type="month" value="2026-10"></label>`. The same for `<select class="amb-input">` and `<textarea class="amb-input" rows="3">`. |
 
 The repository `Code\ambient-ds` is the source of this page, which is rebuilt from it. An edit made on this page is overwritten by the next build: change the repository.

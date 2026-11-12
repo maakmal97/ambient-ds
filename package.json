@@ -1,6 +1,6 @@
 {
   "name": "ambient-ds",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Ambient: the design system for Salt QR and the finance vault.",
   "type": "module",
