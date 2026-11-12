@@ -11,7 +11,7 @@
  * sibling checkout, which is refused if it sits on main or master. An app whose
  * tools/designsync.mjs does not name ambient-ds has not moved yet and is skipped.
  * Only main is pulled: --preview pulls this branch as it stands, never to ship. */
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,7 +37,9 @@ execFileSync("node", ["scripts/build-tokens.mjs", "--check"], { cwd: DS, stdio: 
 
 const run = (cwd, cmd, ...a) => {
   console.log(`  run   ${cmd} ${a.join(" ")}`);
-  execFileSync(cmd, a, { cwd, stdio: "inherit", shell: process.platform === "win32" && cmd === "npm", env: { ...process.env, AMBIENT_DS: DS } });
+  const opts = { cwd, stdio: "inherit", env: { ...process.env, AMBIENT_DS: DS } };
+  /* npm is a .cmd on Windows, which only a shell can start; the line is fixed text, so nothing in it needs escaping */
+  if (cmd === "npm") execSync([cmd, ...a].join(" "), opts); else execFileSync(cmd, a, opts);
 };
 const CONSUMERS = ["qr-command", "qr-vault"];
 const done = [];
