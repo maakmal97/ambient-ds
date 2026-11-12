@@ -25,11 +25,17 @@ Correct in place. History is the git log.
   skills `counter-batch-plan`, `email-task-sessions`, `paper-vs-model`, `webmail` (master and
   installed copy of each) and `house-style` (its retired banner). Each file as it stood is
   backed up in `%TEMP%\amb-flip-backup-2026-11-12`.
-- Not turned: the weekly routine pages of `tooling-review` and `skill-roundup` still build on the
-  frozen Afif Studio through `System\Code\Routines\tooling-review\build_latest.py` (its
-  docstring now says so). Moving them means new bodies in Ambient's classes and a push of each
-  routine's stored prompt, a change to two scheduled tasks that waits for his yes; the Skills
-  Board is a dashboard and waits for 0.3 as well. The uploaded `house-style` skill on Claude
+- The weekly `tooling-review` page is on Ambient from 12 Nov 2026 (his word, typed here: "Yes,
+  move it"): `System\Code\Routines\tooling-review\body.html` is an Ambient document in the Slate
+  mood (a stacking table, a notice, a plate of commands to copy), step 7 of the task's stored
+  prompt rewrites it and runs `scripts/build-page.mjs`, and `build_latest.py` with no arguments
+  does the same. That page builds every Monday at 08:30 MYT from this checkout as it stands, so
+  `main` here must always build a 0.2 document. The task has not yet run on the new prompt: the
+  first run is Mon 16 Nov 2026. The quiet-week form (no table, no plate, no toast) was built by
+  hand and passed.
+- Not turned: the `skill-roundup` routine's pages still build on the frozen Afif Studio through
+  `build()` in that same `build_latest.py`. The Skills Board is a dashboard and waits for 0.3;
+  moving it changes a second scheduled task and waits for his yes. The uploaded `house-style` skill on Claude
   still carries its old description: only its master here was changed.
 - Afif Studio stays for one thing until the part exists here: a new page that needs a chart, a
   dashboard, a printed page or a map (my wording in the global rule, for him to strike or keep).
