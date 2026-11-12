@@ -30,8 +30,13 @@ const plateRow = (label, value, copy = true, o = {}) => {
   return copy ? `<button type="button" class="amb-plate__row" data-amb-copy="${o.raw || ""}">${inner}<span class="amb-plate__act">Copy</span></button>` : `<div class="amb-plate__row">${inner}</div>`;
 };
 const code = (label) => `<figure class="amb-codeframe"><div class="amb-codeframe__field"><canvas class="spec-code" role="img" aria-label="A specimen pattern, not a payable code"></canvas></div><figcaption class="amb-codeframe__caption">${label}</figcaption></figure>`;
-const frame = (caption, attrs, body, c = "") => `<figure class="spec-frame${c ? " " + c : ""}"><div class="amb-shell${c ? " amb-shell--rail" : ""}" ${attrs}>${body}</div><figcaption>${caption}</figcaption></figure>`;
-const part = (title, note, stage, c = "") => `<h3 class="spec-h3">${title}</h3><p class="spec-note">${note}</p><div class="spec-stage${c ? " " + c : ""}">${stage}</div>`;
+/* every part and screen drawn here is also kept as data, so the Design System artifact on Claude
+   is built from this same markup and never retyped (scripts/build-artifact.mjs) */
+export const PARTS = [], FRAMES = [];
+const frame = (caption, attrs, body, c = "") => { FRAMES.push({ caption, attrs, body, wide: !!c }); return `<figure class="spec-frame${c ? " " + c : ""}"><div class="amb-shell${c ? " amb-shell--rail" : ""}" ${attrs}>${body}</div><figcaption>${caption}</figcaption></figure>`; };
+const part = (title, note, stage, c = "") => { PARTS.push({ title, note, stage, c }); return `<h3 class="spec-h3">${title}</h3><p class="spec-note">${note}</p><div class="spec-stage${c ? " " + c : ""}">${stage}</div>`; };
+/* a second stage under a part already named */
+const more = (title, stage) => { PARTS.push({ title, note: "", stage, c: "" }); return `<div class="spec-stage">${stage}</div>`; };
 
 const ACCOUNTS = [
   { t: "MB", name: "Meridian Bank", tag: "Current account", mood: "lagoon", amount: "MYR 64,200.00", mark: true },
@@ -127,12 +132,20 @@ ${meterRow(thumb(ic("doc"), "lagoon"), "Harbour Savings, October 2026", "Sealing
 <li class="amb-row">${thumb(ic("doc"), "slate")}${text("Atlas Card, October 2026", "Could not be read. Try the bank's own PDF.")}<span class="amb-row__trail"><span class="amb-chip amb-chip--neg">Failed</span></span></li>
 </ul>`;
 
+/* the table stands in the page with no stage around it, so it is kept as data by hand */
+const TABLE = { title: "Table", note: "Figures in columns. Where there is no room it becomes a stack of labelled lines, and never scrolls sideways.", c: "", stage: `<table class="amb-table amb-table--stack"><thead><tr><th>Date</th><th>Line</th><th>Kind</th><th class="is-num">Amount, MYR</th></tr></thead><tbody>
+<tr><td data-label="Date">03 Oct 2026</td><td data-label="Line">Salary</td><td data-label="Kind">Income</td><td data-label="Amount, MYR" class="is-num amb-pos">+12,400.00</td></tr>
+<tr><td data-label="Date">05 Oct 2026</td><td data-label="Line">Home financing, instalment 4 of 61</td><td data-label="Kind">Loan</td><td data-label="Amount, MYR" class="is-num">-2,450.00</td></tr>
+<tr><td data-label="Date">09 Oct 2026</td><td data-label="Line">Electricity</td><td data-label="Kind">Home and bills</td><td data-label="Amount, MYR" class="is-num">-412.40</td></tr>
+</tbody></table>` };
+PARTS.push(TABLE);
+
 const parts = `<section id="parts" class="spec-anchor">
 <h2 class="amb-section">Parts <span class="amb-section__note">in the mood chosen above</span></h2>
 <div class="spec-block">
 ${part("Pill and circle", "The pill is the one solid object on the mesh. Circles are glass, 44px, or 48px either side of the pill.",
   `<div class="amb-cluster">${circle("swap", "Swap", "amb-circle--lg")}<button type="button" class="amb-pill" data-spec-toast="The pill was pressed">${ic("qr", "amb-icon--sm")}Show code</button>${circle("plus", "Add", "amb-circle--lg")}</div>`, "spec-stage--mesh amb-mesh")}
-<div class="spec-stage"><button type="button" class="amb-pill amb-pill--accent">Unlock</button><button type="button" class="amb-pill amb-pill--quiet">${ic("key", "amb-icon--sm")}Use a passkey</button><button type="button" class="amb-pill amb-pill--sm">Save</button><button type="button" class="amb-pill" disabled>Not yet</button>${circle("back", "Back")}${circle("share", "Share")}${circle("more", "More", "amb-circle--plain")}</div>
+${more("Pill and circle", `<button type="button" class="amb-pill amb-pill--accent">Unlock</button><button type="button" class="amb-pill amb-pill--quiet">${ic("key", "amb-icon--sm")}Use a passkey</button><button type="button" class="amb-pill amb-pill--sm">Save</button><button type="button" class="amb-pill" disabled>Not yet</button>${circle("back", "Back")}${circle("share", "Share")}${circle("more", "More", "amb-circle--plain")}`)}
 ${part("Chip", "An eyebrow, a count or a state. A state is always a word, never colour alone.", `<span class="amb-chip">14 accounts</span><span class="amb-chip amb-chip--pos">Settled</span><span class="amb-chip amb-chip--warn">Pending</span><span class="amb-chip amb-chip--neg">Overdue</span>`)}
 ${part("Segment", "One choice of a few: Salt QR's rail switch. Here each rail carries its mood, so choosing one changes this page.",
   `<div class="amb-segment" role="group" aria-label="Payment method"><button type="button" class="amb-segment__opt" aria-pressed="true" data-amb-mood="lagoon" value="qr">QR <span class="amb-segment__count">13</span></button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="dusk" value="transfer">Transfer <span class="amb-segment__count">14</span></button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="flare" value="jompay">JomPAY <span class="amb-segment__count">1</span></button></div>`)}
@@ -164,12 +177,8 @@ ${part("Blurb, More and the drawer", "Two or three plain lines, and a 44px More 
   `<p class="amb-blurb">Six accounts across three banks and a wallet. Statements are read on this device and sealed before they are stored.</p><button type="button" class="amb-more" aria-expanded="false" aria-controls="part-drawer" data-amb-less="Less">More</button>
 <div class="amb-drawer" id="part-drawer" hidden><div class="amb-stat"><span class="amb-stat__label">Accounts</span><span class="amb-stat__value">6</span></div><div class="amb-stat"><span class="amb-stat__label">Statements stored</span><span class="amb-stat__value">41</span></div><div class="amb-stat"><span class="amb-stat__label">Last sealed</span><span class="amb-stat__value">12 Nov 2026</span></div><div class="amb-stat"><span class="amb-stat__label">Held in the cloud</span><span class="amb-stat__value">Ciphertext only</span></div></div>`)}
 <h3 class="spec-h3">Table</h3>
-<p class="spec-note">Figures in columns. Where there is no room it becomes a stack of labelled lines, and never scrolls sideways.</p>
-<table class="amb-table amb-table--stack"><thead><tr><th>Date</th><th>Line</th><th>Kind</th><th class="is-num">Amount, MYR</th></tr></thead><tbody>
-<tr><td data-label="Date">03 Oct 2026</td><td data-label="Line">Salary</td><td data-label="Kind">Income</td><td data-label="Amount, MYR" class="is-num amb-pos">+12,400.00</td></tr>
-<tr><td data-label="Date">05 Oct 2026</td><td data-label="Line">Home financing, instalment 4 of 61</td><td data-label="Kind">Loan</td><td data-label="Amount, MYR" class="is-num">-2,450.00</td></tr>
-<tr><td data-label="Date">09 Oct 2026</td><td data-label="Line">Electricity</td><td data-label="Kind">Home and bills</td><td data-label="Amount, MYR" class="is-num">-412.40</td></tr>
-</tbody></table>
+<p class="spec-note">${TABLE.note}</p>
+${TABLE.stage}
 </div>
 </section>`;
 
@@ -363,3 +372,6 @@ ${sheets}
 
 writeFileSync(resolve(ROOT, "specimen", "index.html"), html, "utf8");
 console.log(`  ok    specimen ${VERSION}: ${html.split("\n").length} lines, ${MAP.length} items mapped (${tally("kept")} kept, ${tally("merged")} merged, ${tally("dropped")} dropped)`);
+
+/* for scripts/build-artifact.mjs: the sheets and toast, the sprite, and what was measured */
+export { sheets as SHEETS, SPRITE, VERSION, CONTRAST, ACCOUNTS };

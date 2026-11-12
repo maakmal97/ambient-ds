@@ -1,0 +1,47 @@
+/** Ambient: components are HTML class recipes (see each component's README); `Ambient` is the
+ *  helper the bundle assigns to window. Types here are documentation. Every part is wired by
+ *  attribute, so a page needs none of these calls to work. */
+declare namespace Ambient {
+  /** Show the page's toast (the element with `data-amb-toast`) and speak the same words to a screen reader. */
+  function toast(text: string, el?: HTMLElement): void;
+  /** Speak to a screen reader without showing anything: "Moved up", "3 results". */
+  function say(text: string): void;
+  /** Copy text to the clipboard. Resolves when copied, rejects when the browser refuses. */
+  function copy(text: string): Promise<void>;
+  /** Take an element (default: the page) to a mood, so its colours glide. */
+  function mood(name: "lagoon" | "flare" | "dusk" | "slate", el?: HTMLElement): void;
+  /** Hold an element (default: the page) to one mode, or pass nothing to follow the device. */
+  function theme(name?: "light" | "dark" | null, el?: HTMLElement): void;
+  /** A duration token in milliseconds as the page has it now: 0 under reduced motion. */
+  function ms(token: "--amb-dur" | "--amb-dur-fast"): number;
+}
+
+/** Attributes the bundle answers to. */
+interface AmbientAttributes {
+  /** Opens the `<dialog class="amb-sheet">` with this id. */
+  "data-amb-open"?: string;
+  /** Closes the sheet this element is in. */
+  "data-amb-close"?: "";
+  /** Copies this value; left empty, the `.amb-plate__value` inside. Shows the toast. */
+  "data-amb-copy"?: string;
+  /** The name the toast gives a copied value ("Account number copied"). */
+  "data-amb-label"?: string;
+  /** On a `.amb-segment__opt`: also takes the shell to this mood. */
+  "data-amb-mood"?: "lagoon" | "flare" | "dusk" | "slate";
+  /** On any element: a click fires `amb:move` with `detail.by` -1 or 1. */
+  "data-amb-move"?: "-1" | "1";
+  /** On a `.amb-more`: its label while the drawer is open. */
+  "data-amb-less"?: string;
+  /** Marks the page's one toast element. */
+  "data-amb-toast"?: "";
+}
+
+/** Events the bundle fires; each bubbles. */
+interface AmbientEvents {
+  /** A segment's choice changed. `detail.value` is the pressed option's `value`. */
+  "amb:change": CustomEvent<{ value: string }>;
+  /** A handle's arrow key, or a `data-amb-move` click. The app moves the row. */
+  "amb:move": CustomEvent<{ by: -1 | 1 }>;
+  /** A drop zone refused `detail.count` files its input would not take. */
+  "amb:refused": CustomEvent<{ count: number }>;
+}

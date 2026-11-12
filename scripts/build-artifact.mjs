@@ -1,0 +1,250 @@
+#!/usr/bin/env node
+/* build-artifact.mjs: the Design System artifact on Claude, built from this repo.
+ *
+ *   node scripts/build-artifact.mjs <out-dir> [--local]
+ *
+ * Writes <out-dir>/project/...: the README, tokens.json, the bundle (tokens.css and ambient.css as
+ * bundle.css, ambient.js as bundle.js, icons.svg), and for every part and screen a README and a
+ * live preview. Nothing is retyped: the markup is the specimen's (PARTS and FRAMES in
+ * build-specimen.mjs), the values are tokens.css's, the words are artifact/. Publishing is done
+ * with the Artifact tool, from a session (CLAUDE.md, "The artifact on Claude"): this only builds.
+ *
+ * --local also writes <out-dir>/local/<Name>.html, each preview with the bundle linked, to look
+ * at before publishing. On Claude the page loads the bundle into every preview itself, so a
+ * published preview links nothing. */
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { PARTS, FRAMES, SHEETS, SPRITE, VERSION, CONTRAST } from "./build-specimen.mjs";
+import { COMPONENTS, SCREENS } from "../artifact/components.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2), LOCAL = args.includes("--local"), OUT = args.find((a) => !a.startsWith("--"));
+if (!OUT) { console.log("usage: node scripts/build-artifact.mjs <out-dir> [--local]"); process.exit(2); }
+const read = (...p) => readFileSync(resolve(ROOT, ...p), "utf8").replace(/\r\n/g, "\n");
+const fail = (m) => { console.log("  FAIL  " + m); process.exit(1); };
+const files = {};
+const put = (path, text) => { files[path] = text.endsWith("\n") ? text : text + "\n"; };
+
+const TOKENS = read("src", "tokens.css"), CSS = read("src", "ambient.css"), JS = read("src", "ambient.js");
+const MOODS = Object.keys(CONTRAST.moods);
+const USE = { lagoon: "Savings, deposits and current accounts. Salt QR: DuitNow QR.", flare: "Cards and spending. Salt QR: JomPAY.", dusk: "Loans and commitments. Salt QR: DuitNow Transfer.", slate: "The system at rest: locked, frozen, suspended, sign-in, admin." };
+
+/* ---- markup: the specimen's, with what belongs only to the specimen taken out ---- */
+const strip = (h) => h.replace(/ data-spec-reveal="[^"]*"/g, "").replace(/ data-masked="[^"]*"/g, "").replace(/ data-full="[^"]*"/g, "")
+  .replace(/class="spec-row"/g, 'class="amb-cluster"').replace(/ spec-pad"/g, '"');
+/* as a model should copy it: no demonstration hooks, and an empty canvas the app draws on */
+const clean = (h) => strip(h).replace(/ data-spec-toast="[^"]*"/g, "").replace(/<canvas class="spec-code" role="img" aria-label="[^"]*">/g, '<canvas role="img" aria-label="Payment code">');
+/* as the preview runs it: a button that shows a toast still does, and a code is a specimen pattern */
+const live = (h) => strip(h).replace(/data-spec-toast=/g, "data-demo-toast=").replace(/<canvas class="spec-code"/g, "<canvas data-specimen");
+const BLOCK = new Set(["div", "ul", "li", "button", "label", "header", "main", "nav", "form", "p", "table", "thead", "tbody", "tr", "td", "th", "dialog", "figure", "figcaption", "h1", "h2", "h3", "input", "progress", "canvas", "a"]);
+const VOID = new Set(["input", "br", "img"]);
+function pretty(html) {
+  const toks = html.match(/<!--[\s\S]*?-->|<[^>]+>|[^<]+/g) || [], stack = [];
+  let out = "", depth = 0;
+  const line = (t) => { out += (out ? "\n" : "") + "  ".repeat(depth) + t; };
+  for (const t of toks) {
+    if (t.startsWith("<!--")) { line(t); continue; }
+    const m = /^<(\/?)([a-zA-Z0-9]+)/.exec(t);
+    if (!m) { if (t.trim()) out += t.replace(/\s*\n\s*/g, ""); continue; }
+    const tag = m[2].toLowerCase(), block = BLOCK.has(tag);
+    if (m[1]) {
+      const top = stack.pop();
+      if (top && top.block) { depth--; out += (top.kids ? "\n" + "  ".repeat(depth) : "") + t; } else out += t;
+    } else {
+      if (block) { if (stack.length) stack[stack.length - 1].kids = true; line(t); } else out += t;
+      if (!VOID.has(tag) && !t.endsWith("/>")) { stack.push({ block, kids: false }); if (block) depth++; }
+    }
+  }
+  return out;
+}
+
+/* ---- a preview: a small document the page runs with bundle.css and bundle.js already loaded ---- */
+const STAGE_CSS = read("specimen", "specimen.css").split("\n").filter((l) => /^\.spec-stage|^:where\(\.spec-stage/.test(l)).join("\n").replace(/\.spec-stage/g, ".stage")
+  + "\n.stage{border:0}\n.stage>.amb-pane{flex:1 1 300px}\n.stage--mesh{border-radius:var(--amb-radius-lg)}\ncanvas[data-specimen]{image-rendering:pixelated}\n.root{min-height:100%;padding:var(--amb-space-2)}\n.root--screen{padding:var(--amb-space-4) var(--amb-space-2)}";
+/* the specimen's pattern for a code (it pays nobody), and a toast for the buttons that demonstrate one */
+const DEMO_JS = `(function () {
+  var ink = getComputedStyle(document.documentElement).getPropertyValue("--amb-qr-ink").trim() || "#000";
+  document.querySelectorAll("canvas[data-specimen]").forEach(function (cv) {
+    var n = 29, cell = 10, seed = 20261112, g = cv.getContext("2d");
+    cv.width = cv.height = n * cell;
+    g.fillStyle = ink;
+    function eye(x, y) { g.fillRect(x * cell, y * cell, 7 * cell, 7 * cell); g.clearRect((x + 1) * cell, (y + 1) * cell, 5 * cell, 5 * cell); g.fillRect((x + 2) * cell, (y + 2) * cell, 3 * cell, 3 * cell); }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      var corner = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+      if (!corner && seed / 2147483648 < 0.48) g.fillRect(x * cell, y * cell, cell, cell);
+    }
+    eye(0, 0); eye(n - 7, 0); eye(0, n - 7);
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-demo-toast]") : null;
+    if (b && self.Ambient) self.Ambient.toast(b.getAttribute("data-demo-toast"));
+  });
+})();`;
+const TOAST = /<div class="amb-toast"[\s\S]*?<\/div>/.exec(SHEETS)[0];
+const marker = (c) => `<!-- @dsCard group="${c.group}" height=${c.height}${c.width ? " width=" + c.width : ""} subtitle="${c.subtitle}" -->`;
+const doc = (c, body, o = {}) => `${marker(c)}
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${c.name}</title>{{LINKS}}
+<style>
+${STAGE_CSS}
+</style></head><body>
+<div class="amb root${o.screen ? " root--screen" : ""}" data-mood="lagoon">
+${body}
+${o.sheets ? live(SHEETS) : TOAST}
+${SPRITE}
+</div>{{SCRIPT}}
+<script>
+${DEMO_JS}
+</script>
+</body></html>`;
+const stage = (p) => `<div class="stage${p.c ? " " + p.c.replace(/spec-stage/g, "stage") : ""}">${live(p.stage)}</div>`;
+
+/* ---- each part ---- */
+const partsOf = (title) => { const got = PARTS.filter((p) => p.title === title); if (!got.length) fail("no specimen part called " + title); return got; };
+const ICONS = [...SPRITE.matchAll(/id="amb-([a-z-]+)"/g)].map((m) => m[1]);
+const docs = [];
+for (const c of COMPONENTS) {
+  let markup, body;
+  if (c.moods) {
+    const panel = (m, t) => `<div class="amb-pane" data-mood="${m}" data-theme="${t}"><span class="amb-chip">${CONTRAST.moods[m].name}, ${t}</span><ul class="amb-list amb-list--ruled"><li class="amb-row"><span class="amb-thumb" aria-hidden="true">${CONTRAST.moods[m].name.slice(0, 2).toUpperCase()}</span><span class="amb-row__text"><span class="amb-row__title">${CONTRAST.moods[m].name}</span><span class="amb-row__sub">${USE[m]}</span></span></li></ul><div class="amb-cluster"><button type="button" class="amb-pill amb-pill--sm">Pill</button><button type="button" class="amb-pill amb-pill--accent amb-pill--sm">Accent</button><span class="amb-chip amb-chip--pos">Settled</span></div></div>`;
+    body = `<div class="stage">${MOODS.map((m) => panel(m, "light") + panel(m, "dark")).join("")}</div>`;
+    markup = '<!-- a screen in a mood -->\n<div class="amb-shell" data-mood="dusk"></div>\n<!-- one part in a mood of its own, inside any screen -->\n<span class="amb-thumb" data-mood="flare" aria-hidden="true">AC</span>\n<!-- a part held to one mode, whatever the device says -->\n<div class="amb-card" data-theme="dark" data-mood="flare" role="img" aria-label="Atlas Platinum card, ending 4821"></div>';
+  } else if (c.icons) {
+    body = `<div class="stage">${ICONS.map((n) => `<span class="amb-chip"><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-${n}"/></svg>${n}</span>`).join("")}</div>`;
+    markup = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-lock"/></svg>\n<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-key"/></svg>\n<!-- alone in a button: the button carries the name -->\n<button type="button" class="amb-circle" aria-label="Lock the vault"><svg class="amb-icon" aria-hidden="true"><use href="#amb-lock"/></svg></button>';
+  } else if (c.pick) {
+    markup = c.pick(FRAMES);
+    if (c.frame) {
+      const f = FRAMES.find((x) => x.caption.startsWith(c.frame));
+      body = `<div class="amb-frame"><div class="amb-shell" ${f.attrs}>${live(f.body)}</div></div>`;
+    } else {
+      const heroes = markup.match(/<header class="amb-hero[\s\S]*?<\/header>/g);
+      body = `<div class="amb-stack">${heroes.map((h, i) => `<div class="amb-pane" data-mood="${(c.heroMoods || [])[i] || "lagoon"}">${live(h)}</div>`).join("")}</div>`;
+    }
+  } else {
+    const got = partsOf(c.part);
+    markup = got.map((p) => p.stage).join("\n") + (c.sheets ? "\n<!-- after the shell: the sheets, then the page's one toast -->\n" + SHEETS : "");
+    body = got.map(stage).join("\n");
+  }
+  const summary = c.summary || partsOf(c.part).map((p) => p.note).filter(Boolean).join(" ");
+  put(`project/components/${c.name}/README.md`, `${summary}\n\n## Markup\n\nCopy this, then change only the words, the figures and the icon names.\n\n\`\`\`html\n${pretty(clean(markup))}\n\`\`\`\n\n## Rules\n\n${c.rules.map((r) => "- " + r).join("\n")}\n\n## The consumer provides\n\n${c.gives}`);
+  put(`project/components/${c.name}/preview.html`, doc(c, body, { sheets: !!c.sheets || !!c.frame || /data-amb-open/.test(body), screen: !!c.frame }));
+  docs.push({ name: c.name, group: c.group, summary });
+}
+
+/* ---- each screen: a whole shell to start from ---- */
+for (const s of SCREENS) {
+  const f = FRAMES.find((x) => x.caption.startsWith(s.frame));
+  if (!f) fail("no screen whose caption starts with: " + s.frame);
+  const shell = `<div class="amb-frame${s.wide ? " amb-frame--wide" : ""}"><div class="amb-shell${s.wide ? " amb-shell--rail" : ""}" ${f.attrs}>${f.body}</div></div>`;
+  const caption = f.caption.split(". ")[0].replace(/\.$/, "");
+  const c = { name: s.name, group: "Screens", height: s.wide ? 720 : 800, width: s.wide ? 1180 : 0, subtitle: caption.replace(/"/g, "'") };
+  put(`project/components/${s.name}/README.md`, `${caption}. ${s.notes}\n\n## Markup\n\nA whole screen. Start from it: keep the structure, change the words, the figures, the icons and the mood.\n\n\`\`\`html\n${pretty(clean(shell))}\n\`\`\`\n\n## Rules\n\n- This is a mock-up's frame. In an app, drop the \`.amb-frame\`, put \`class="amb"\` on \`<body>\` and make the title an \`<h1>\`.\n- Every part in it has its own page; read that page before changing the part.\n- Sheets a row opens (\`data-amb-open\`) and the page's toast stand after the shell: see Sheet.\n\n## The consumer provides\n\nThe real names, figures and states, and the code behind each tap.`);
+  put(`project/components/${s.name}/preview.html`, doc(c, live(shell), { sheets: true, screen: true }));
+  docs.push({ name: s.name, group: "Screens", summary: caption + "." });
+}
+put("project/components/Cover/preview.html", read("artifact", "cover.html"));
+
+/* ---- the bundle: what the repo ships, byte for byte ---- */
+const bundleCss = TOKENS.trimEnd() + "\n" + CSS;
+if (/<\/style/i.test(bundleCss)) fail("bundle.css holds a closing style tag");
+if (/<\/script|<!--/i.test(JS)) fail("bundle.js holds a closing script tag or a comment opener");
+put("project/components/bundle.css", bundleCss);
+put("project/components/bundle.js", JS);
+put("project/components/icons.svg", SPRITE);
+put("project/components/index.d.ts", read("artifact", "index.d.ts"));
+
+/* ---- tokens.json: the same values, as the page reads them ---- */
+const root = /^:root \{([\s\S]*?)^\}/m.exec(TOKENS)[1];
+const scale = [...root.matchAll(/^\s*--amb-([a-z0-9-]+):\s*([^;]+);(?:\s*\/\*\s*([\s\S]*?)\s*\*\/)?/gm)].map((m) => ({ name: m[1], value: m[2].trim(), note: (m[3] || "").replace(/\s+/g, " ") }));
+const plain = (v) => !/env\(|calc\(|min\(|max\(|var\(/.test(v);
+const fam = (re, usage) => scale.filter((t) => re.test(t.name) && plain(t.value)).map((t) => ({ name: t.name, value: t.value, usage: (t.note ? t.note.charAt(0).toUpperCase() + t.note.slice(1) + ". " : "") + usage(t) }));
+const css = (t) => `In CSS: \`var(--amb-${t.name})\`.`;
+const SIZES = /^(tap|thumb|row-h|hairline-inset|pill-h|mini-h|peek|tabbar-h|dock-inset|rail-w|measure)$/;
+const COLOUR_USE = {
+  base: "The ground of a screen.", surface: "A plate, a pane, a tile.", raised: "A card's face; a control lifted off a surface.", well: "A recessed fill: a meter's track, an action's icon, a code block.",
+  "mesh-1": "First stop of the mood's mesh. Only the ink reads on it.", "mesh-2": "Second stop of the mood's mesh. Only the ink reads on it.", "mesh-3": "Third stop of the mood's mesh. Only the ink reads on it.",
+  ink: "Text and icons on every ground, and the only ink on the mesh.", "ink-2": "Second lines and labels on base, surface, raised and well. Never on the mesh.", "ink-3": "Hints and times on base, surface and raised. Never on the mesh.",
+  "line-field": "A field's edge and any line that carries meaning: 3:1 on base and surface.", pill: "The pill's fill.", "on-pill": "Text and icons on the pill.",
+  "glass-capsule": "The tab bar and the save bar: this fill behind a blur.", "glass-mini": "The mini bar: this fill behind a blur.", "glass-sheet": "A sheet: this fill behind a blur.", "glass-circle": "A circle button on the mesh: this fill behind a blur.",
+  "solid-capsule": "The tab bar and the save bar where a blur cannot be drawn.", "solid-mini": "The mini bar where a blur cannot be drawn.", "solid-sheet": "A sheet where a blur cannot be drawn.", "solid-circle": "A circle button where a blur cannot be drawn.",
+  accent: "Links, the current tab, focus rings and the accent pill, on base, surface and glass. Never on the mesh.", "on-accent": "Text on the accent pill.",
+  pos: "A gain or a good state, always with a word or a sign. On base, surface and well.", neg: "A loss or a bad state, always with a word or a sign. On base, surface and well.", warn: "Something that needs care, always with a word. On base, surface and well.",
+  line: "Hairlines between rows and round panes.", rim: "The edge of glass.", sheen: "The lit top edge of glass.", scrim: "The veil behind an open sheet.", hover: "The fill under a control the pointer is over: the one fill text is measured through.",
+  "qr-field": "The field behind a payment code: white in both modes, so a code always scans.", "qr-ink": "A plain code's ink, the same in both modes.",
+};
+const isColour = (v) => /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i.test(v);
+const moodVals = {};
+for (const m of TOKENS.matchAll(/\[data-mood="([a-z]+)"\]\s*\{([^}]*)\}/g)) {
+  const at = (moodVals[m[1]] = moodVals[m[1]] || { l: {}, d: {} });
+  for (const v of m[2].matchAll(/--amb-([ld])-([a-z0-9-]+):\s*([^;]+);/g)) at[v[1]][v[2]] = v[3].trim();
+}
+const colours = [], shadows = [], skipped = [];
+for (const m of TOKENS.matchAll(/^\s*--amb-([a-z0-9-]+):\s*var\(--amb-on-light, ([\s\S]*?)\) var\(--amb-on-dark, ([\s\S]*?)\);$/gm)) {
+  const [, name, light, dark] = m, usage = COLOUR_USE[name];
+  if (/^var\(--amb-l-/.test(light)) {
+    for (const mood of MOODS) {
+      const l = moodVals[mood].l[name], d = moodVals[mood].d[name];
+      if (!isColour(l) || !isColour(d)) { skipped.push(`${mood}-${name}`); continue; }
+      colours.push({ name: `${mood}-${name}`, value: { light: l, dark: d }, usage: `${usage || "A colour of the mood."} In CSS: \`var(--amb-${name})\` under \`data-mood="${mood}"\`.` });
+    }
+  } else if (isColour(light) && isColour(dark)) colours.push({ name, value: { light, dark }, usage: `${usage || "The same in every mood."} In CSS: \`var(--amb-${name})\`.` });
+  else if (/^shadow-/.test(name)) shadows.push({ name, value: { light, dark }, usage: (name === "shadow-float" ? "Under glass that floats: the dock, a toast, a sheet." : "Under a plate, a pane and a tile.") + ` In CSS: \`var(--amb-${name})\`.` });
+  else skipped.push(name);
+}
+for (const t of scale.filter((x) => /^qr-/.test(x.name))) colours.push({ name: t.name, value: { light: t.value, dark: t.value }, usage: `${COLOUR_USE[t.name]} In CSS: \`var(--amb-${t.name})\`.` });
+colours.sort((a, b) => (MOODS.findIndex((m) => a.name.startsWith(m + "-")) + 99) % 99 - (MOODS.findIndex((m) => b.name.startsWith(m + "-")) + 99) % 99);
+const px = (rem) => Math.round(parseFloat(rem) * 16);
+const styles = scale.filter((t) => /^text-/.test(t.name) && plain(t.value)).map((t) => ({ name: t.name.slice(5), fontSize: t.value, usage: `${px(t.value)}px${t.note.replace(/^\d+:?/, "").trim() ? ": " + t.note.replace(/^\d+:?\s*/, "") : ""}. In CSS: \`var(--amb-${t.name})\`.` }));
+const sha = execFileSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+put("project/tokens.json", JSON.stringify({
+  name: "Ambient", version: 1,
+  meta: { source: "code", repo: "maakmal97/ambient-ds", ref: "main@" + sha, system: VERSION, builtBy: "scripts/build-artifact.mjs", note: "Names are the CSS custom properties without --amb-. A mood's colour carries the mood first: lagoon-base is --amb-base under data-mood=lagoon." },
+  color: { themes: [{ id: "light", name: "Light" }, { id: "dark", name: "Dark" }], tokens: colours },
+  type: { fonts: [], families: { sans: scale.find((t) => t.name === "font").value, mono: scale.find((t) => t.name === "font-mono").value }, groups: [{ name: "Text", family: "sans", styles }] },
+  spacing: { tokens: fam(/^space-/, css) },
+  radius: { tokens: fam(/^radius-/, css) },
+  shadow: { tokens: shadows },
+  size: { tokens: fam(SIZES, css) },
+  blur: { tokens: fam(/^blur-/, css) },
+  duration: { tokens: fam(/^(dur|ease)/, css) },
+}, null, 1));
+
+/* ---- the README: the words in artifact/, the lists from the files ---- */
+const classes = [...new Set(CSS.match(/\.amb-[a-zA-Z0-9_-]+/g))].map((c) => c.slice(1)).filter((c) => c !== "amb-sprite" && c !== "amb-glide").sort();
+const GROUPS = [...new Set(docs.map((d) => d.group))];
+const partsList = GROUPS.map((g) => `**${g}**\n\n` + docs.filter((d) => d.group === g).map((d) => `- \`${d.name}\`: ${d.summary.split(/(?<=\.)\s/)[0]}`).join("\n")).join("\n\n");
+const readme = read("artifact", "README.md")
+  .replace("{{VERSION}}", VERSION).replace("{{ICON_COUNT}}", String(ICONS.length)).replace("{{ICONS}}", ICONS.map((n) => "`" + n + "`").join(", "))
+  .replace("{{TYPE}}", styles.map((s) => `\`--amb-text-${s.name}\` ${px(s.fontSize)}px`).join(", "))
+  .replace("{{CLASSES}}", "`amb`, " + classes.map((c) => "`" + c + "`").join(", ")).replace("{{PARTS}}", partsList);
+if (/\{\{/.test(readme)) fail("the README still holds a placeholder");
+put("project/README.md", readme);
+
+/* ---- nothing of the specimen's own, no dash the house forbids, then write ---- */
+/* the two dashes, by number, so this file holds neither */
+const DASH = new RegExp("[" + String.fromCharCode(0x2013, 0x2014) + "]");
+for (const [path, text] of Object.entries(files)) {
+  if (/\.md$|preview\.html$/.test(path) && /spec-|data-spec/.test(text.replace(/data-specimen/g, ""))) fail(path + " still carries a class or hook of the specimen's");
+  if (/\.md$/.test(path) && DASH.test(text)) fail(path + " holds an en or em dash");
+}
+const out = resolve(OUT);
+if (existsSync(resolve(out, "project"))) rmSync(resolve(out, "project"), { recursive: true });
+if (existsSync(resolve(out, "local"))) rmSync(resolve(out, "local"), { recursive: true });
+for (const [path, text] of Object.entries(files)) {
+  const published = /preview\.html$/.test(path) ? text.replace("{{LINKS}}", "").replace("{{SCRIPT}}", "") : text;
+  mkdirSync(dirname(resolve(out, path)), { recursive: true });
+  writeFileSync(resolve(out, path), published, "utf8");
+  if (LOCAL && /preview\.html$/.test(path)) {
+    const name = path.split("/")[2];
+    mkdirSync(resolve(out, "local"), { recursive: true });
+    /* the cover is written by hand and carries no placeholder: link the bundle in its head */
+    const link = '<link rel="stylesheet" href="../project/components/bundle.css">';
+    const linked = text.includes("{{LINKS}}") ? text.replace("{{LINKS}}", link) : text.replace("</head>", link + "</head>");
+    writeFileSync(resolve(out, "local", name + ".html"), linked.replace("{{SCRIPT}}", '\n<script src="../project/components/bundle.js"></script>'), "utf8");
+  }
+}
+writeFileSync(resolve(out, "files.json"), JSON.stringify(Object.keys(files).sort(), null, 1) + "\n", "utf8");
+console.log(`  ok    artifact ${VERSION} at ${sha}: ${Object.keys(files).length} files in ${out} (${COMPONENTS.length} parts, ${SCREENS.length} screens, ${colours.length} colours, ${classes.length} classes${skipped.length ? "; not listed as tokens: " + skipped.join(", ") : ""})`);

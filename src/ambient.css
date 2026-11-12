@@ -72,6 +72,12 @@
 .amb-wrap { width: min(100%, var(--amb-measure)); margin-inline: auto; }
 .amb-wrap--narrow { --amb-measure: 440px; }
 .amb-wrap--wide { --amb-measure: 1080px; }
+/* A frame: a shell shown at a phone's size inside another page (a mock-up, a board, a preview).
+   An app never uses one: its one shell is the screen. The frame holds what the shell fixes. */
+.amb-frame { width: min(100%, 390px); margin-inline: auto; }
+.amb-frame > .amb-shell { height: 760px; border: 1px solid var(--amb-line-field); border-radius: 40px; transform: translateZ(0); --amb-mesh-h: 330px; --amb-safe-top: 0px; --amb-safe-bottom: 0px; }
+.amb-frame--wide { width: 100%; }
+.amb-frame--wide > .amb-shell { height: 660px; border-radius: var(--amb-radius-lg); }
 .amb-stack { display: grid; gap: var(--amb-space-4); padding-inline: var(--amb-space-4); }
 .amb-stack > * { min-width: 0; }
 /* one block after another in a screen keeps the gap a stack keeps inside itself */

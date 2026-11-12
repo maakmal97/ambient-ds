@@ -1,0 +1,31 @@
+<!-- @dsCard height=288 -->
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Cover</title>
+<style>
+body{margin:0}
+.cover{position:relative;width:960px;height:288px;overflow:hidden;background:var(--amb-base);font-family:var(--amb-font)}
+.cover svg{position:absolute;inset:0}
+.m1{fill:var(--amb-mesh-1)}.m2{fill:var(--amb-mesh-2)}.ink{fill:var(--amb-ink)}.ground{fill:var(--amb-base)}
+.slab{rx:var(--amb-radius-lg)}
+.name{position:absolute;left:48px;bottom:54px;width:440px;margin:0;font-size:100px;font-weight:700;line-height:.95;letter-spacing:-.035em;color:var(--amb-ink)}
+.tag{position:absolute;left:48px;bottom:22px;width:440px;margin:0;font-size:13px;line-height:1.4;color:var(--amb-ink-2);white-space:nowrap}
+</style></head><body>
+<div class="cover">
+<!-- Derivation: blocks: lagoon mesh-1 slab 144x240 (6x10 steps of space-6), flare mesh-1 capsule 312x96, dusk mesh-1 disc d120, slate mesh-1 capsule 156x48, ink capsule 108x48, all right of x=480
+     arrangement: one tall slab with satellites, two capsules bleeding off the right edge, as the dock's capsules float over a screen
+     pattern: bars at a spacing pitch, because a screen in Ambient takes the colour of what it holds the way a player takes its album's: the mini bar's equaliser, cut out of the slab in the ground, 6 bars
+     scales: space-6 (24px) margins, space-2 (8px) bar and gap, radius-lg (22px) on the slab, capsules and bars at half the short side -->
+<svg viewBox="0 0 960 288" width="960" height="288" role="img" aria-label="Ambient's four moods as colour blocks: a lagoon slab, a flare capsule, a dusk disc and a slate capsule">
+  <g data-mood="lagoon"><rect class="m1 slab" x="504" y="24" width="144" height="240"/></g>
+  <g class="ground">
+    <rect x="532" y="168" width="8" height="72" rx="4"/><rect x="548" y="120" width="8" height="120" rx="4"/><rect x="564" y="72" width="8" height="168" rx="4"/>
+    <rect x="580" y="144" width="8" height="96" rx="4"/><rect x="596" y="96" width="8" height="144" rx="4"/><rect x="612" y="192" width="8" height="48" rx="4"/>
+  </g>
+  <g data-mood="flare"><rect class="m1" x="672" y="24" width="312" height="96" rx="48"/></g>
+  <g data-mood="dusk"><circle class="m1" cx="732" cy="204" r="60"/></g>
+  <g data-mood="slate"><rect class="m1" x="816" y="144" width="168" height="48" rx="24"/></g>
+  <rect class="ink" x="816" y="216" width="108" height="48" rx="24"/>
+</svg>
+<h1 class="name">Ambient</h1>
+<p class="tag">Each screen takes the colour of what it holds.</p>
+</div>
+</body></html>
