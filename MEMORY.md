@@ -62,7 +62,18 @@ Correct in place. History is the git log.
   job done twice, a floor missed or a claim not measured is left behind.
 - Releases, in order: 0.2 Pages (documents and reports), 0.3 Data (charts drawn in the page,
   dashboards), 0.4 Decks and print, 0.5 Work (the Salt apps' parts), 0.6 Places (stay briefs).
-- Open, his to settle: whether the Salt apps get a mood of their own drawn from Salt's colours.
+- The Salt apps' moods (his words, typed in the design-system session on 12 Nov 2026 and relayed
+  here by it, not typed in this one): a mood in the Salt apps stands for the heat of the market
+  (tight towards red, neutral towards blue, soft towards yellow and green), not for Salt as a
+  brand, and the apps reuse the moods Ambient has ("Please attempt to reuse unless what I said
+  makes sense and actually would drive revenues"). No new mood, colour or part follows from it.
+  That session's reading, to confirm with him when 0.5 is designed: tight is Flare with the word
+  in a chip; neutral is Lagoon with no chip; soft stays Lagoon with a green chip by the price
+  (`amb-chip--pos`); admin stays Slate; heat is never good or bad; every state is a word as well
+  as a colour; Flare stays off statement pages, where red already means overdue. A new mood
+  returns only with evidence that it changes what customers order.
+- Open, his to settle when 0.5 is designed: whether customers see heat at the Counter or only
+  staff do; and how Flare reads in the Salt family while Salt QR uses it for a payment rail.
 - Kept on his word ("Keep both", 12 Nov 2026), both first added without it: a fourth mood,
   Slate, for the system at rest (locked, frozen, admin; from item 50), and a card that keeps its
   dark face in a light page (`data-theme="dark"` on `.amb-card`).
