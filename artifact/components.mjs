@@ -138,6 +138,102 @@ export const DASH_SKELETON = `<div class="amb-shell" data-mood="lagoon">
   </main>
 </div>`;
 
+/* the page a deck starts from, and the page a paper starts from. The guide prints them and the
+   builder is run on them, so each is written once, here. */
+export const DECK_SKELETON = `<div class="amb-shell" data-mood="dusk">
+  <main class="amb-screen">
+    <div class="amb-deck">
+      <section class="amb-slide amb-slide--cover">
+        <div class="amb-slide__face amb-mesh">
+          <span class="amb-chip amb-chip--glass">Deck, 13 Nov 2026</span>
+          <h1 class="amb-hero__title">Moving the term loan saves MYR 270,000.00 over five years</h1>
+          <p class="amb-hero__sub">What follows from the finding, and any condition, in one or two sentences.</p>
+          <p class="amb-hero__time">Sample Trading Sdn Bhd. For the board, 20 Nov 2026.</p>
+        </div>
+      </section>
+      <section class="amb-slide">
+        <div class="amb-slide__face">
+          <header class="amb-slide__head">
+            <p class="amb-slide__kicker">The proposal</p>
+            <h2 class="amb-slide__title">The move saves MYR 270,000.00 after its costs are paid</h2>
+          </header>
+          <div class="amb-slide__body">
+            <!-- one part, or two: tiles, a verdict, a chart, a table in a stack, steps, a notice -->
+            <div class="amb-tiles">
+              <div class="amb-tile">
+                <span class="amb-tile__label">Net saving, five years</span>
+                <span class="amb-tile__figure"><span class="amb-unit">MYR</span> 270,000.00</span>
+                <span class="amb-tile__delta amb-muted">MYR 450,000.00 of interest, less MYR 180,000.00 of costs</span>
+                <span class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Not discounted.</span>
+              </div>
+            </div>
+          </div>
+          <footer class="amb-slide__foot"><span>Sample Trading Sdn Bhd: refinancing the term loan</span><span>Draft, 13 Nov 2026</span></footer>
+        </div>
+      </section>
+      <section class="amb-slide amb-slide--break">
+        <div class="amb-slide__face">
+          <p class="amb-slide__kicker">Part 2 of 2</p>
+          <h2 class="amb-slide__title">What happens next</h2>
+          <p class="amb-hero__sub">One line on what this part holds.</p>
+        </div>
+      </section>
+      <section class="amb-slide">
+        <div class="amb-slide__face">
+          <header class="amb-slide__head">
+            <p class="amb-slide__kicker">What happens next</p>
+            <h2 class="amb-slide__title">The board decides on 20 Nov 2026, once the fee is confirmed</h2>
+          </header>
+          <div class="amb-slide__body amb-slide__body--two">
+            <!-- exactly two parts, side by side -->
+            <div class="amb-notice">
+              <svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg>
+              <span><span class="amb-notice__title">One condition</span>The break fee is confirmed in writing first.</span>
+            </div>
+            <div class="amb-prose">
+              <ul><li>A point, in a line.</li><li>Another point.</li></ul>
+            </div>
+          </div>
+          <footer class="amb-slide__foot"><span>Sample Trading Sdn Bhd: refinancing the term loan</span><span>Draft, 13 Nov 2026</span></footer>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>`;
+export const PAPER_SKELETON = `<div class="amb-shell" data-mood="dusk">
+  <main class="amb-screen">
+    <!-- the cover: the headline on a sheet of its own. For a short memo leave amb-hero--cover off and move this header into the paper, after the running head -->
+    <header class="amb-hero amb-hero--doc amb-hero--cover amb-mesh">
+      <span class="amb-chip amb-chip--glass">Board paper, 13 Nov 2026</span>
+      <h1 class="amb-hero__title">Moving the term loan saves MYR 270,000.00 over five years</h1>
+      <p class="amb-hero__sub">What follows from the finding, and any condition, in one or two sentences.</p>
+      <p class="amb-hero__time">Sample Trading Sdn Bhd. For the board, 20 Nov 2026. Figures as at 31 Oct 2026.</p>
+    </header>
+    <div class="amb-paper">
+      <header class="amb-paper__head"><span>Sample Trading Sdn Bhd: refinancing the term loan</span><span>Draft, 13 Nov 2026</span></header>
+      <div class="amb-doc">
+        <div class="amb-doc__body">
+          <section class="amb-sec" id="decision">
+            <h2 class="amb-section">Decision sought</h2>
+            <div class="amb-stack">
+              <!-- a verdict, a table and its basis, a chart with its figures open, findings, steps, a register -->
+            </div>
+            <div class="amb-prose">
+              <p>Running text stands straight in the section, not in a stack.</p>
+            </div>
+          </section>
+          <section class="amb-sec" id="evidence">
+            <h2 class="amb-section">Evidence <span class="amb-section__note">starts a new printed page</span></h2>
+            <div class="amb-stack">
+              <!-- parts go here -->
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>`;
+
 export const COMPONENTS = [
   {
     name: "Moods", group: "Foundations", height: 560, subtitle: "four moods, each in light and soft dark",
@@ -719,13 +815,100 @@ export const COMPONENTS = [
     ],
     gives: "The figure the page is about, and for a provisional one the day it becomes final.",
   },
+  {
+    name: "Deck", group: "Decks and print", height: 800, width: 1180, subtitle: "slides on one page: a cover, slides, section breaks",
+    summary: "A deck is one page of 16:9 slides: one shell with no frame, one deck, the cover first. Each slide scales with its frame with no script, and prints on a page of its own shape.",
+    doc: "DocDeck",
+    pick: () => DECK_SKELETON,
+    rules: [
+      "A deck is one `.amb-shell` with a `data-mood` and no `.amb-frame`. Inside `<main class=\"amb-screen\">` stands one `<div class=\"amb-deck\">` and nothing else: no headline outside the slides, no `.amb-doc`, no `.amb-dash`, no app bar, no dock, and no toast unless something on it copies. The builder refuses a deck in a frame, two decks, and a page that is a deck and a document at once.",
+      "Straight inside `.amb-deck` stand only `<section class=\"amb-slide\">`, and every slide holds one `<div class=\"amb-slide__face\">` with everything else inside it. The builder refuses anything else in the deck, and a slide with no face.",
+      "The first slide is the cover (see SlideCover), and there is one. Its title is the page's one `<h1>`; every other slide's title is an `<h2>`.",
+      "One mood for the whole deck, on the shell, chosen as for any page (the guide, section 3). Never a `data-mood` on one slide.",
+      "Never write a size, a width, a zoom or a slide number. From a frame 960px wide the face is drawn at 960 by 540 and scaled up as one; under 960px it is as wide as its frame, keeps its type and grows taller. The deck counts its slides and draws each number in the foot.",
+      "A slide that holds too much grows taller than 16:9 and is never cut. That is the sign to split it: check every slide at a laptop's width and see that each is the same shape.",
+      "The right and left arrow keys go to the next slide and the one before. Printed, each slide takes a page of its own, 13.333in by 7.5in, in light.",
+      "Start from the finished deck, `DocDeck`, never from nothing.",
+    ],
+    gives: "The mood, the finding for the cover, and each slide's one point.",
+  },
+  {
+    name: "Slide", group: "Decks and print", part: "Slide", height: 760, width: 1180, subtitle: "the 16:9 face: a title that makes one point, a body, a running foot",
+    rules: [
+      "A slide is `<section class=\"amb-slide\"><div class=\"amb-slide__face\">` holding three things in this order: `<header class=\"amb-slide__head\">`, `<div class=\"amb-slide__body\">` and `<footer class=\"amb-slide__foot\">`. The builder refuses a face in any other form.",
+      "The head holds `<p class=\"amb-slide__kicker\">` (which part of the deck this is: two or three words; it may be left out) and `<h2 class=\"amb-slide__title\">`. The title says what the slide shows, as one sentence of 4 to 16 words: `Interest falls most while the balance is highest`. Never the name of a subject (`The figures`): that is the kicker. The builder refuses a title of fewer than 4 words or more than 16.",
+      "The body holds one part, or two. Two stand one over the other; `<div class=\"amb-slide__body amb-slide__body--two\">` sets exactly two side by side (one under the other on a phone). The builder refuses three parts, and `amb-slide__body--two` with one. A table with its basis, or any two things that are one job, count as one part inside `<div class=\"amb-stack\">`.",
+      "What fits on a slide: four tiles; a table of six lines, its total counted; five steps, rows or points; three findings; one chart, or two side by side. Beside a verdict or another part, one fewer: three tiles, five lines, four steps. The builder refuses more. Show what makes the point and leave the rest to the paper behind the deck.",
+      "A chart on a slide keeps its table of figures shut: `<details class=\"amb-chart__figures\">`, never `open`. It still ends with its basis, and every tile ends with `<span class=\"amb-basis\">`: the builder refuses one without.",
+      "The foot is two spans: whose deck it is and its subject, then its standing and date: `<footer class=\"amb-slide__foot\"><span>Sample Trading Sdn Bhd: refinancing the term loan</span><span>Draft, 13 Nov 2026</span></footer>`. The same words on every slide: the builder refuses feet that differ. The deck draws the slide's number after them; never write one.",
+      "A slide never takes `amb-mesh`: only the cover does. The builder refuses it.",
+      "A slide stands in a deck (see Deck), even when it is the only one.",
+    ],
+    gives: "The slide's one point as its title, the part or two that show it, and the deck's running foot.",
+  },
+  {
+    name: "SlideCover", group: "Decks and print", part: "Cover slide", height: 700, width: 1180, subtitle: "the deck's title block, low on the mood's mesh",
+    rules: [
+      "The cover is the deck's first slide: `<section class=\"amb-slide amb-slide--cover\"><div class=\"amb-slide__face amb-mesh\">`. The builder refuses a deck that opens with anything else, a second cover, and a cover's face without `amb-mesh`.",
+      "On its face stand only these four, in this order: `<span class=\"amb-chip amb-chip--glass\">` (what this is and its date: `Deck, 13 Nov 2026`), `<h1 class=\"amb-hero__title\">`, `<p class=\"amb-hero__sub\">` (what follows from the finding, and any condition, in one or two sentences) and `<p class=\"amb-hero__time\">` (whose deck it is, and for whom). The chip, the sub and the time may be left out; nothing else may be added. The builder refuses anything else.",
+      "The `<h1>` states the finding as a sentence with its figure: `Moving the term loan to Meridian Bank saves MYR 270,000.00 over five years`. Never the name of the subject. The builder refuses a title of fewer than four words.",
+      "These are the same four lines as a document's headline (see Headline): a deck and the paper behind it open with the same words.",
+      "The cover has no head, no body and no foot, and shows no number.",
+      "On the mesh only the ink reads: never `amb-muted`, `amb-pos`, `amb-neg` or a second chip on the cover.",
+    ],
+    gives: "The finding, what follows from it, whose deck it is and its date.",
+  },
+  {
+    name: "SlideBreak", group: "Decks and print", part: "Section break", height: 700, width: 1180, subtitle: "a slide that only says which part begins",
+    rules: [
+      "A section break is `<section class=\"amb-slide amb-slide--break\"><div class=\"amb-slide__face\">` holding only `<p class=\"amb-slide__kicker\">` (which part: `Part 1 of 2`), `<h2 class=\"amb-slide__title\">` (the part's name: two to four words) and `<p class=\"amb-hero__sub\">` (one line on what the part holds). The kicker and the line may be left out. The builder refuses anything else on it.",
+      "It has no head, no body and no foot. Its ground is the well and a short bar stands over the words; both are drawn by the class.",
+      "Use a break only in a deck of two or more parts, one before each part. A deck of five slides needs none.",
+      "The slides of a part carry the part's name as their kicker: after the break `The figures`, each slide's kicker is `The figures`.",
+      "A break's title is a name, so it is not held to four words. Every other slide's title is a sentence.",
+    ],
+    gives: "Which part begins, its name, and one line on what it holds.",
+  },
+  {
+    name: "Paper", group: "Decks and print", height: 800, width: 1180, subtitle: "a document made for print: a cover, a sheet that grows, A4 pages",
+    summary: "A paper is a document on a sheet: one sheet as wide as A4 that grows on a screen, and A4 pages in print, each with the running head and its page mark. No script and no style attribute sets either.",
+    doc: "DocPaper",
+    pick: () => PAPER_SKELETON,
+    rules: [
+      "A paper is a document (see Document) whose headline and `.amb-doc` stand on a sheet: `<div class=\"amb-paper\">`, straight inside `<main class=\"amb-screen\">`. Everything a document must do, a paper must do: sections with headings and ids, contents from four sections, a basis under every figure. The builder holds it to both.",
+      "The sheet holds, in this order: `<header class=\"amb-paper__head\">` (see RunningHead), then the headline (`<header class=\"amb-hero amb-hero--doc amb-mesh\">`) unless a cover carries it, then `<div class=\"amb-doc\">`. The builder refuses anything else straight in the sheet.",
+      "A cover is the same headline given a sheet to itself: add `amb-hero--cover` and move it out of the sheet, so that it stands straight in the screen and straight before `<div class=\"amb-paper\">`. Then the sheet holds no headline. Give a cover to a paper that goes to a board or runs to four pages or more; a short memo keeps its headline on the sheet. The builder refuses a cover anywhere else, and a cover with a second headline.",
+      "Nothing on paper can be pressed or opened: no `<button>`, no `data-amb-copy`, no `data-amb-open`, and every chart's figures are shown, `<details class=\"amb-chart__figures\" open>`. The builder refuses each.",
+      "`<section class=\"amb-sec amb-sec--page\">` starts that section on a new printed page and leaves the rest of the page before it empty. Use it only for a part that is taken out and read on its own (an appendix, a schedule), never on the first section. The builder refuses it on the first section and outside a paper.",
+      "Never write a page number, the word `Page`, a height or a break of your own. On a screen the sheet grows with what it holds and is never cut. In print the browser makes the pages: a tile, a finding, a step, a chart and a table's line are never cut in two, and a heading stays with what follows it.",
+      "Print is always light and the paper white, whatever the device is set to. Each page carries the running head and, in Edge and Chrome, its mark at the foot (`2 of 6`); other browsers print no mark.",
+      "Start from the finished paper, `DocPaper`, never from nothing. Make a PDF only when one is asked for: print the built page from Edge or Chrome to PDF, with Margins left at Default and Headers and footers unticked. The page sets A4, its margins and its grounds itself.",
+    ],
+    gives: "The document, whose paper it is, its standing and date, and whether it takes a cover.",
+  },
+  {
+    name: "RunningHead", group: "Decks and print", part: "Paper", height: 800, subtitle: "whose paper, its standing and date, at the top of every printed page",
+    summary: "The running head is written once, as the sheet's first child, and repeats at the top of every printed page. This page shows the short form of a paper: its headline on the sheet, with no cover.",
+    rules: [
+      "The running head is the first child of the sheet, and is two spans: `<header class=\"amb-paper__head\"><span>Sample Trading Sdn Bhd: refinancing the term loan</span><span>Draft, 13 Nov 2026</span></header>`. The first says whose paper it is and its subject; the second its standing and its date. The builder refuses any other form.",
+      "The second span carries a date as `DD Mon YYYY`, so every printed page says which version it is: `Draft, 13 Nov 2026`, `Final, 20 Nov 2026`. A marking such as `Confidential` goes before the standing in the same span. The builder refuses a head with no date.",
+      "Write it once. In print it is repeated at the top of every page by the sheet itself; never copy it into the body.",
+      "Keep each span short enough for one line: the first to about 60 characters, the second to about 30.",
+      "The page mark at the foot of each printed page (`2 of 6`) is drawn in print and is not in the markup. Never write one.",
+      "With no cover, the headline follows the running head on the sheet, as here, and its mesh fades into the paper.",
+    ],
+    gives: "Whose paper it is and its subject, and its standing and date.",
+  },
 ];
 
 /* the finished pages of the specimen, each a whole page a model can start from. data: a page of
-   data, which the guide lists under its own route and not among the documents */
+   data; kind: a deck or a paper. The guide lists each of those under its own route and not among
+   the documents */
 export const DOCUMENTS = [
   { name: "DocReport", use: "A report, a review, a paper that ends in a judgement", notes: "Dusk, because it is about a loan. Four figures at its head, then four sections, each a different form: a verdict over prose, two tables, findings, and the evidence as a table of claims." },
   { name: "DocPlan", use: "A plan, a memo, a board of what is to be done", notes: "Lagoon, because it is about savings. Five sections: where it stands (figures, a meter row, prose), steps, a timeline, the action register, and the changes since the last draft." },
+  { name: "DocDeck", kind: "deck", use: "A deck: slides for a meeting", notes: "Dusk, because it is about a loan. Seven slides in two parts: the cover; a verdict over three tiles; a break; a chart; a table beside a notice; a break; and four steps. Every slide holds the same shape at any width from 960px." },
+  { name: "DocPaper", kind: "paper", use: "A paper: a document made for print", notes: "Dusk, because it is about a loan. A cover, then the sheet: the running head, contents, four tiles and five sections. The second section holds a chart with its figures shown; the fourth, the evidence, starts a new printed page because here it is read apart. Take `amb-sec--page` off a section that need not start a page." },
   { name: "DocDashboard", data: true, use: "A dashboard: figures that are watched, several charts on one page", notes: "Lagoon here; choose the mood by the mood table as for any page. Four tiles led by the large figure, which is provisional; then panes paired by height: bars against last year (two thirds) beside a calendar strip (a third), a share bar (a third) beside a financial table (two thirds), a line (the whole width), and a rates strip." },
 ];
 

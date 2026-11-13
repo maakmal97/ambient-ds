@@ -30,6 +30,11 @@ here first and pulled, never typed into an app.
     `progress`; never a style, never a library. Its colours are the series classes, measured on
     the base, a surface and a well; its figures stand beside it as text.
 
+13. A slide's scale is worked out by the stylesheet from its frame's own width (`zoom` over a face
+    of 960 by 540), and print is set by `@media print` and `@page` in `src/ambient.css`: never a
+    script that sets a size, never a style. A face is never scaled down, a sheet is never cut,
+    and print is light on a surface, which is white in every light mood.
+
 ## 2. The loop
 
 1. Edit `src/` (and `scripts/build-specimen.mjs` so the specimen shows the change).

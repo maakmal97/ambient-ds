@@ -877,6 +877,161 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-dash > .amb-pane--full, .amb-dash > .amb-tiles { grid-column: 1 / -1; }
 }
 
+/* ---- Decks: a slide is a 16:9 face that scales with its frame ---- */
+/* The face is drawn at 960 by 540. From a frame 960px wide it takes a zoom that CSS works out
+   from the frame's own width, so everything on it (its type, tiles, a chart, a table) scales as
+   one and no script sets a size. Zoom lays the face out again, where a transform would not: a
+   slide that holds too much grows taller than 16:9 and is never cut. Under 960px nothing is
+   scaled down, because type would fall under 12px: the face is as wide as its frame and grows to
+   what it holds. The face is a container named amb, so every part on it lays out as it would in
+   a shell 864px wide. */
+.amb-deck { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--amb-space-5); padding: var(--amb-space-5) var(--amb-space-4) var(--amb-space-8); counter-reset: amb-slide; }
+.amb-slide { container: amb-slide / inline-size; width: min(100%, 1280px, max(20rem, calc((100dvh - 2 * var(--amb-space-6)) * 16 / 9))); margin: 0; overflow: clip; border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); counter-increment: amb-slide; scroll-margin: var(--amb-space-6); }
+.amb-slide__face { container: amb / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--amb-space-4); min-height: 56.25cqi; padding: var(--amb-space-5) var(--amb-space-4) var(--amb-space-4); color: var(--amb-ink); }
+:where(.amb-slide__face > *), :where(.amb-slide__body > *) { min-width: 0; }
+.amb-slide__head { display: grid; gap: var(--amb-space-1); }
+/* which part of the deck the slide belongs to, over a title that says what the slide shows */
+.amb-slide__kicker { margin: 0; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--amb-ink-2); }
+.amb-slide__title { max-width: 36ch; margin: 0; font-size: var(--amb-text-title2); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+/* the body holds one part, or two: in the middle of the room the face leaves it */
+.amb-slide__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--amb-space-4); }
+.amb-slide__body > .amb-tiles, .amb-slide__body > .amb-prose, .amb-slide__body > .amb-stack { padding-inline: 0; }
+.amb-slide__body > .amb-list { max-width: none; margin-inline: 0; }
+.amb-slide .amb-chart__plot { --amb-chart-h: 150px; }
+/* steps keep their state at the face's edge; two columns of figures keep a gap between their heads */
+.amb-slide .amb-steps > .amb-step { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.amb-slide .amb-steps--dated > .amb-step { grid-template-columns: 14px minmax(0, 1fr) auto; }
+.amb-slide .amb-table thead .is-num + .is-num, .amb-paper .amb-table thead .is-num + .is-num { padding-left: var(--amb-space-3); }
+@container amb (max-width: 473px) {
+  .amb-slide__body > .amb-tiles:not(.amb-tiles--strip) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* the running foot: the deck's name, its date, and the slide's number, counted by the deck */
+.amb-slide__foot { display: flex; align-items: baseline; gap: var(--amb-space-3); padding-top: var(--amb-space-2); border-top: 1px solid var(--amb-line); font-size: var(--amb-text-caption); font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+.amb-slide__foot > :first-child { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.amb-slide__foot > :not(:first-child) { flex: none; white-space: nowrap; }
+.amb-slide__foot::after { content: counter(amb-slide); min-width: 1.5em; font-weight: 700; text-align: right; color: var(--amb-ink); }
+/* the cover: the deck's title block, low on the mood's mesh. The same four lines as a document's
+   headline (a chip, the title, what follows from it, whose it is), so there is one title block. */
+.amb-slide--cover > .amb-slide__face { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; padding-bottom: var(--amb-space-6); }
+.amb-slide--cover .amb-hero__title { max-width: 22ch; margin-top: var(--amb-space-3); }
+.amb-slide--cover .amb-hero__sub, .amb-slide--break .amb-hero__sub { max-width: 54ch; margin-top: var(--amb-space-3); line-height: 1.45; }
+.amb-slide--cover .amb-hero__time { margin-top: var(--amb-space-4); }
+/* the section break: a short bar, which part this is, and its name, on the well */
+.amb-slide--break > .amb-slide__face { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--amb-space-2); background: var(--amb-well); }
+.amb-slide--break > .amb-slide__face::before { content: ""; width: 48px; height: 4px; margin-bottom: var(--amb-space-3); border-radius: 2px; background: var(--amb-accent); }
+.amb-slide--break .amb-slide__title { max-width: 22ch; font-size: var(--amb-text-title1); }
+@container amb (min-width: 720px) {
+  .amb-slide__body--two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--amb-space-6); }
+  .amb-slide--break .amb-slide__title { font-size: var(--amb-text-large); }
+}
+@supports (zoom: tan(atan2(1px, 1px))) {
+  @container amb-slide (min-width: 960px) {
+    .amb-slide__face { width: 960px; min-height: 540px; padding: var(--amb-space-7) var(--amb-space-8) var(--amb-space-5); zoom: tan(atan2(100cqi, 960px)); }
+    .amb-slide__title { max-width: none; font-size: var(--amb-text-title1); }
+    .amb-slide--cover > .amb-slide__face { padding-bottom: var(--amb-space-8); }
+    .amb-slide--cover .amb-hero__title { font-size: var(--amb-text-display); line-height: 1.08; }
+  }
+}
+
+/* ---- Paper: a page made for print. One sheet that grows on a screen; A4 pages on paper ---- */
+/* A sheet is a surface, which is white in every light mood, so paper is no new ground and every
+   ink on it is already measured. On a screen it is one sheet as wide as A4 that grows with what
+   it holds and is never cut. In print it flows over A4 pages: its running head is said once in
+   the markup and repeats at the top of every page as a table's header does, and the page marks
+   are drawn by the page itself. No script and no style attribute has a hand in either. */
+.amb-paper { container: amb / inline-size; width: min(100%, 210mm); min-height: min(141.4cqi, 297mm); margin: var(--amb-space-5) auto var(--amb-space-8); border: 1px solid var(--amb-line); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); color: var(--amb-ink); }
+/* the running head: whose paper this is, then its standing and date, over a hairline */
+.amb-paper__head { font-size: var(--amb-text-caption); font-weight: 600; line-height: 1.3; color: var(--amb-ink-2); }
+.amb-paper__head::before { content: ""; display: block; height: var(--amb-space-3); }
+.amb-paper__head > span { float: left; max-width: 62%; margin-left: var(--amb-space-4); }
+.amb-paper__head > span + span { float: right; max-width: 34%; margin: 0 var(--amb-space-4) 0 0; font-weight: 500; text-align: right; }
+.amb-paper__head::after { content: ""; display: block; clear: both; margin: 0 var(--amb-space-4) var(--amb-space-4); padding-top: var(--amb-space-2); border-bottom: 1px solid var(--amb-line); }
+/* the headline on a sheet: the mood's mesh fades into the paper, not into the screen's ground */
+.amb-paper > .amb-hero--doc { margin: 0; padding: var(--amb-space-7) var(--amb-space-4) var(--amb-space-6); }
+.amb-paper > .amb-mesh, .amb-hero--cover.amb-mesh {
+  background-color: var(--amb-surface);
+  background-image:
+    linear-gradient(to bottom, transparent 40%, var(--amb-surface) 96%),
+    radial-gradient(ellipse 74% 80% at 100% 0%, var(--amb-mesh-2) 14%, transparent 78%),
+    radial-gradient(ellipse 50% 50% at 64% 48%, var(--amb-mesh-3) 0%, transparent 74%),
+    radial-gradient(ellipse 98% 86% at 0% 58%, var(--amb-mesh-1) 16%, transparent 80%);
+}
+.amb-paper > .amb-doc { padding-bottom: var(--amb-space-6); }
+/* the cover: the same headline given a sheet to itself, before the paper */
+.amb-hero--cover { justify-content: flex-end; width: min(100%, 210mm); min-height: min(141.4cqi, 297mm, calc(100dvh - 2 * var(--amb-space-5))); margin: var(--amb-space-5) auto 0; padding: var(--amb-space-8) var(--amb-space-5); border: 1px solid var(--amb-line); box-shadow: var(--amb-shadow-card); }
+.amb-hero--cover + .amb-paper { margin-top: var(--amb-space-5); }
+
+/* ---- Print: light, whole, and nothing cut in two that reads as one ---- */
+@media print {
+  /* paper is light, whatever the device or the page is held to */
+  :root:not([data-theme="light"]), [data-theme] { --amb-on-light: initial; --amb-on-dark: ; }
+  /* a fill is printed as it was measured: white words on a pill stay on their pill */
+  .amb { background: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* the shell stops being a window: the page is as long as what it holds */
+  .amb-shell { height: auto; overflow: visible; background: none; }
+  .amb-screen { position: static; overflow: visible; padding: 0; }
+  .amb-appbar, .amb-dock, .amb-toast { display: none; }
+  .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head { break-inside: avoid; }
+  .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption { break-after: avoid; }
+  /* a chart's picture, title and legend hold together; its open table of figures may run on */
+  /* (blocks, not a grid: a browser keeps a block with the next and does not keep a grid's row) */
+  .amb-chart { display: block; }
+  .amb-chart > :not(.amb-chart__figures) { break-inside: avoid; }
+  .amb-chart > * + * { margin-top: var(--amb-space-3); break-before: avoid; }
+  /* on a sheet, what a table rests on stays under the table */
+  .amb-paper .amb-stack { display: block; }
+  .amb-paper .amb-stack > * + * { margin-top: var(--amb-space-4); }
+  .amb-paper .amb-stack > .amb-table + .amb-basis { margin-top: var(--amb-space-2); break-before: avoid; }
+  .amb-paper .amb-stack > .amb-basis + .amb-basis { margin-top: var(--amb-space-1); break-before: avoid; }
+  .amb-chart__figures > summary { break-after: avoid; }
+  .amb-slide .amb-chart__figures:not([open]) { display: none; }
+  /* a list is not cut from the sentence that leads to it, nor a line left alone */
+  .amb-prose { orphans: 3; widows: 3; }
+  .amb-prose ul, .amb-prose ol { break-inside: avoid; }
+  .amb-prose p:has(+ ul), .amb-prose p:has(+ ol) { break-after: avoid; }
+  .amb-sec--page { break-before: page; }
+  .amb-sec--page > .amb-section { padding-top: 0; border-top: 0; }
+  /* which section is on screen means nothing on paper */
+  .amb-contents__link[aria-current] { font-weight: 500; color: var(--amb-ink-2); }
+  .amb-contents__link[aria-current]::after { display: none; }
+  /* a sheet becomes a table for the printer's sake only: a header group is the one thing every
+     browser repeats at the top of each page. It is no longer a container, so its parts answer to
+     the page's own width, which the margins below keep at 720px or more on A4. */
+  .amb-paper { display: table; container-type: normal; width: 100%; min-height: 0; margin: 0; border: 0; box-shadow: none; page: amb-paper; }
+  .amb-paper__head { display: table-header-group; }
+  .amb-hero--cover + .amb-paper { margin-top: 0; }
+  .amb-hero--cover { width: 100%; min-height: 296mm; margin: 0; border: 0; box-shadow: none; page: amb-cover; break-after: page; }
+  /* a deck: one slide a page, each page the slide's own shape */
+  .amb-deck { display: block; padding: 0; }
+  .amb-slide { width: 100%; border: 0; border-radius: 0; box-shadow: none; page: amb-slide; break-inside: avoid; }
+  .amb-slide + .amb-slide { break-before: page; }
+  /* A slide on a screen grows when it holds too much; a printed page cannot. So in print the face is
+     as tall as its page and the space above, below and between its three parts gives way first, from
+     84px in all down to 32px: a face up to 52px over still prints on its one page. Only a fuller
+     one runs on to a second, and it is never cut. */
+  @supports (zoom: tan(atan2(1px, 1px))) {
+    .amb-slide { overflow: visible; }
+    .amb-slide__face:has(> .amb-slide__body) { height: 540px; padding-block: 0; row-gap: 0; grid-template-rows: minmax(var(--amb-space-2), var(--amb-space-7)) auto minmax(var(--amb-space-2), var(--amb-space-4)) 1fr minmax(var(--amb-space-2), var(--amb-space-4)) auto minmax(var(--amb-space-2), var(--amb-space-5)); }
+    .amb-slide__head { grid-row: 2; }
+    .amb-slide__body { grid-row: 4; }
+    .amb-slide__foot { grid-row: 6; }
+  }
+  /* the page is named from its first line, so no change of page can fall before the first slide or the cover and leave a blank one */
+  :root:has(.amb-deck) { page: amb-slide; }
+  :root:has(.amb-paper) { page: amb-paper; }
+  :root:has(.amb-hero--cover) { page: amb-cover; }
+}
+/* A4 with 9mm at the sides leaves 725px, so a table keeps its columns. The mark is the page's
+   number of all the printed pages, the cover counted, so it agrees with the number a PDF reader
+   shows; a browser that draws no margin boxes prints none. */
+@page amb-paper {
+  size: A4;
+  margin: 12mm 9mm 16mm;
+  @bottom-right { content: counter(page) " of " counter(pages); padding-right: var(--amb-space-4); font-family: var(--amb-font); font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
+}
+@page amb-cover { size: A4; margin: 0; }
+@page amb-slide { size: 13.333in 7.5in; margin: 0; }
+
 /* ---- Skeleton, empty, the live bars ---- */
 .amb-skeleton { border-radius: var(--amb-radius-sm); background: var(--amb-well); color: transparent; animation: amb-pulse calc(var(--amb-dur) * 4) ease-in-out infinite alternate; }
 .amb-skeleton--line { display: block; height: 14px; }
@@ -1107,6 +1262,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-cal__mark--1::before, .amb-cal__mark--2::before, .amb-cal__mark--3::before { background: CanvasText; }
   .amb-chart__share > rect { stroke: Canvas; }
   .amb-prov, .amb-tiles--strip { border-color: CanvasText; }
+  .amb-slide, .amb-paper, .amb-hero--cover { border-color: CanvasText; }
+  .amb-slide--break > .amb-slide__face::before { background: CanvasText; }
   .amb-meter::-webkit-progress-bar { background: Canvas; }
   .amb-meter::-webkit-progress-value { background: Highlight; }
   .amb-meter::-moz-progress-bar { background: Highlight; }

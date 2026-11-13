@@ -1,14 +1,15 @@
 # Ambient
 
-One design system for app screens, for documents and for pages of data: Salt QR
-(`Code\qr-command`) and the finance vault (`Code\qr-vault`) first, from 0.2 any report, plan,
-memo or board, and from 0.3 any dashboard or analysis, its charts drawn in the page.
+One design system for app screens, for documents, for pages of data, for decks and for print:
+Salt QR (`Code\qr-command`) and the finance vault (`Code\qr-vault`) first, from 0.2 any report,
+plan, memo or board, from 0.3 any dashboard or analysis, its charts drawn in the page, and from
+0.4 any deck of slides and any paper made for print.
 A mood floods the top of the screen, a solid ground carries the rows below, and glass floats
 over both. It began as the "Ambient Finance v2.0" reference page kept in `qr-vault`, rebuilt
 so that it passes Salt QR's rules: no inline script or style, nothing from another origin,
 every colour pair measured.
 
-Version 0.3.0 (Data), 13 Nov 2026. It is the owner's main design system, published on Claude as a
+Version 0.4.0 (Decks and print), 13 Nov 2026. It is the owner's main design system, published on Claude as a
 Design System artifact (https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb), which is built from
 this repository by `npm run artifact`. A page in its look is a body in its classes, built and
 checked by `node scripts/build-page.mjs`.
@@ -23,7 +24,7 @@ checked by `node scripts/build-page.mjs`.
 | `src/ambient.css` | The components, as plain `amb-` classes over the tokens: an app's parts, a document's, and those of a page of data. |
 | `src/ambient.js` | Their behaviour: sheets, toast, copy, segment, mood and theme, a document's contents. No dependency. |
 | `src/icons.svg` | 27 glyphs as one sprite. |
-| `specimen/` | The specimen: every token, part and screen, two finished documents (`report.html`, `plan.html`) and a finished dashboard (`dashboard.html`), served under Salt QR's policy. |
+| `specimen/` | The specimen: every token, part and screen, two finished documents (`report.html`, `plan.html`), a finished dashboard (`dashboard.html`), a finished deck (`deck.html`) and a finished paper (`paper.html`), served under Salt QR's policy. |
 | `scripts/build-page.mjs` | Builds a page that is not an app from a body in the system's classes, and refuses a body that breaks a rule. |
 | `artifact/`, `scripts/build-artifact.mjs` | The Design System artifact on Claude: the guide, each part's rules, and the build that takes the markup from the specimen. |
 | `docs/component-map.json` | The reference's 100 items, each kept, merged or dropped, with the reason. |

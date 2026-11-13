@@ -1,5 +1,5 @@
 {
- "version": "0.3.0",
+ "version": "0.4.0",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -457,6 +457,18 @@
       "fg": "ink",
       "bg": "circle glass on base",
       "ratio": 14.45,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "any blend of the mesh on a sheet of paper (165 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on surface",
+      "ratio": 14.9,
       "min": 4.5
      },
      {
@@ -1273,6 +1285,18 @@
       "fg": "ink",
       "bg": "circle glass on base",
       "ratio": 17.11,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "any blend of the mesh on a sheet of paper (165 sampled)",
+      "ratio": 4.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on surface",
+      "ratio": 16.17,
       "min": 4.5
      },
      {
@@ -2105,6 +2129,18 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of the mesh on a sheet of paper (165 sampled)",
+      "ratio": 4.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on surface",
+      "ratio": 17.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "capsule glass on the pill",
       "ratio": 11.87,
       "min": 4.5
@@ -2917,6 +2953,18 @@
       "fg": "ink",
       "bg": "circle glass on base",
       "ratio": 17.33,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "any blend of the mesh on a sheet of paper (165 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on surface",
+      "ratio": 16.42,
       "min": 4.5
      },
      {
@@ -3749,6 +3797,18 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of the mesh on a sheet of paper (165 sampled)",
+      "ratio": 4.56,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on surface",
+      "ratio": 18.75,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "capsule glass on the pill",
       "ratio": 12.91,
       "min": 4.5
@@ -4561,6 +4621,18 @@
       "fg": "ink",
       "bg": "circle glass on base",
       "ratio": 17.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "any blend of the mesh on a sheet of paper (165 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on surface",
+      "ratio": 16.24,
       "min": 4.5
      },
      {
@@ -5393,6 +5465,18 @@
      },
      {
       "fg": "ink",
+      "bg": "any blend of the mesh on a sheet of paper (165 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on surface",
+      "ratio": 14.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
       "bg": "capsule glass on the pill",
       "ratio": 9.63,
       "min": 4.5
@@ -6205,6 +6289,18 @@
       "fg": "ink",
       "bg": "circle glass on base",
       "ratio": 17.05,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "any blend of the mesh on a sheet of paper (165 sampled)",
+      "ratio": 4.63,
+      "min": 4.5
+     },
+     {
+      "fg": "ink",
+      "bg": "circle glass on surface",
+      "ratio": 16.16,
       "min": 4.5
      },
      {

@@ -12,7 +12,11 @@
  * into the next word, a filing number that points at no source, a state drawn two ways; and, in a
  * chart, a drawing with no figures as text beside it, a bar that does not stand on zero or is not
  * as tall as its figure, a line that leaves its figures, a colour that is not a series, a legend
- * missing, an axis that starts above zero and does not say so, a provisional figure with no word.
+ * missing, an axis that starts above zero and does not say so, a provisional figure with no word;
+ * and, in a deck, a slide outside it or with no face, a first slide that is not the cover, a title
+ * that is a label, a body of three parts, a table too long for a slide, feet that differ; and, on a
+ * paper, a running head that is not two spans or gives no date, a chart whose figures are shut,
+ * anything to press, a cover that does not stand before its paper.
  *
  * --artifact writes the page as Claude's Artifact tool takes it: no doctype, html, head or body.
  * An app never uses this: an app carries the system by tools/designsync.mjs (docs/CONTRACT.md). */
@@ -37,7 +41,7 @@ for (const m of body.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\
 for (const m of body.matchAll(/\sstyle\s*=/g)) wrong.push(`line ${line(m.index)}: a style attribute`);
 for (const m of body.matchAll(/<style[\s>]/g)) wrong.push(`line ${line(m.index)}: a style element (a page adds no CSS of its own)`);
 /* a source's filing number, (#014), is no colour: nothing in a body can use one written that way */
-for (const m of body.matchAll(/(?<!\()#[0-9a-fA-F]{3,8}\b(?![^<]*<\/use>)|rgba?\(|hsla?\(|oklch\(/g)) if (!/^#amb-/.test(body.slice(m.index, m.index + 5))) wrong.push(`line ${line(m.index)}: a colour written out (${m[0]})`);
+for (const m of body.matchAll(/(?<!\()#[0-9a-fA-F]{3,8}\b(?![^<]*<\/use>)|rgba?\(|hsla?\(|oklch\(/g)) if (!/^#amb-/.test(body.slice(m.index, m.index + 5))) wrong.push(/^#\d+$/.test(m[0]) ? `line ${line(m.index)}: a filing number written loose (${m[0]}): each stands in brackets of its own, (${m[0]}), so two read (#021) and (#022), never (#021, #022)` : `line ${line(m.index)}: a colour written out (${m[0]})`);
 for (const m of body.matchAll(/href="#amb-([a-z-]+)"/g)) if (!icons.has(m[1])) wrong.push(`line ${line(m.index)}: no icon called "${m[1]}"`);
 for (const m of body.matchAll(/<button\b([^>]*)>\s*<svg\b[^>]*>\s*<use[^>]*\/>\s*<\/svg>\s*<\/button>/g)) if (!/aria-label="[^"]+"/.test(m[1])) wrong.push(`line ${line(m.index)}: a button that holds only an icon has no aria-label`);
 for (const m of body.matchAll(/<svg class="amb-icon[^"]*"(?![^>]*aria-hidden="true")/g)) wrong.push(`line ${line(m.index)}: an icon without aria-hidden="true"`);
@@ -85,7 +89,7 @@ for (const n of find(top, is("amb-claim"))) {
   const kind = Object.keys(CLAIMS).filter((k) => n.cls.includes("amb-claim--" + k));
   if (kind.length !== 1 || said(n) !== CLAIMS[kind[0]]) bad(n, `an evidence word reads "${said(n)}": it is one of Verified, Estimate, Assumption, Unverified, written <span class="amb-claim amb-claim--verified">Verified</span> with the class and the word the same`);
 }
-const CITE = new RegExp("^[^,]+, " + DAY + ', ".+"( \\(#[\\w-]+\\))?$');
+const CITE = new RegExp("^[^,]+, (?:" + DAY + '|undated), ".+"( \\(#[\\w-]+\\))?$');
 for (const n of find(top, is("amb-claim"))) {
   const next = n.parent.kids[n.parent.kids.indexOf(n) + 1];
   if (next && (next.tag || /^\S/.test(next.text))) bad(n, "an evidence word runs straight into what follows it: put a space after its </span>, or the two are read as one word");
@@ -101,7 +105,13 @@ for (const b of find(top, is("amb-basis"))) {
     for (const m of k.text.matchAll(/\(#([\w-]+)\)/g)) if (!filed.has(m[1]) && !told.has(m[1]) && n !== top) { told.add(m[1]); bad(n, `(#${m[1]}) points at no source on the page: write the source whole once, <cite class="amb-cite">Name, DD Mon YYYY, "Subject" (#${m[1]})</cite>, and elsewhere its number alone`); } } };
   outside(top);
 }
-for (const n of find(top, is("amb-cite"))) if (!CITE.test(said(n))) bad(n, `a source reads "${said(n).slice(0, 60)}": write every one as Name, DD Mon YYYY, "Subject" (#id), for example Meridian Bank, 03 Nov 2026, "Indicative offer" (#014)`);
+for (const n of find(top, is("amb-cite"))) if (!CITE.test(said(n))) bad(n, `a source reads "${said(n).slice(0, 60)}": write every one as Name, DD Mon YYYY, "Subject" (#id), for example Meridian Bank, 03 Nov 2026, "Indicative offer" (#014). The day has two digits, and a source that carries no date has the word undated in the date's place: never a date made up`);
+/* on a slide and on a sheet, Verified is a claim somebody can check: it names a filed source, whole or by its
+   number, or a record with its date */
+for (const n of find(top, is("amb-claim--verified"))) {
+  let scope = n.parent, held = false; for (let p = n.parent; p && p !== top; p = p.parent) { if (p.tag === "tr" && scope === n.parent) scope = p; if (p.cls.includes("amb-slide") || p.cls.includes("amb-paper")) held = true; }
+  if (held && scope.tag !== "tr" && !find(scope, is("amb-cite")).length && !/\(#[\w-]+\)/.test(said(scope)) && !DATE.test(said(scope))) bad(n, 'Verified with nothing to check it against: follow it with the source, <cite class="amb-cite">Name, DD Mon YYYY, "Subject" (#014)</cite>, with the number of one written whole elsewhere on the page, (#014), or with a record and its date (Bank statement, 31 Oct 2026). What nobody can check is an Assumption or Unverified');
+}
 
 /* ---- tables: a stack's labels; then the financial table, before and after, the action register ---- */
 for (const t of find(top, is("amb-table"))) {
@@ -169,7 +179,7 @@ for (const list of find(top, is("amb-steps"))) {
     const long = find(st, is("amb-chip")).find((x) => said(x).split(" ").length > 3);
     if (long) bad(st, `a step's state reads "${said(long)}": three words at most (Done, Now, Next, To come). The rest goes in <span class="amb-step__text">`);
     const when = find(st, is("amb-step__date"))[0];
-    if (dated ? !when || !DATE.test(said(when)) : when) { bad(st, dated ? 'an event of a timeline opens with its date: <time class="amb-step__date">05 Nov 2026</time>' : 'a date in plain steps: a list of dated events is <ol class="amb-steps amb-steps--dated">'); break; }
+    if (dated ? !when || !DATE.test(said(when)) : when) { bad(st, !dated ? 'a date in plain steps: a list of dated events is <ol class="amb-steps amb-steps--dated">' : !when ? 'an event of a timeline opens with its date: <time class="amb-step__date">05 Nov 2026</time>' : `a timeline's date reads "${said(when)}": a whole date with two digits for the day, <time class="amb-step__date">01 Jan 2027</time>. An event with no day known is not on a timeline: write plain steps, <ol class="amb-steps">, and its month in the step's text`); break; }
   }
 }
 const MARKS = { ins: "amb-new", mark: "amb-changed", del: "amb-removed" };
@@ -199,7 +209,7 @@ for (const f of find(top, is("amb-chart"))) {
   if (f.tag !== "figure" || !cap || cap.tag !== "figcaption" || !cap.cls.includes("amb-chart__title") || !said(cap, "amb-chart__note")) { bad(f, 'a chart with no title: a chart is <figure class="amb-chart"> and opens with <figcaption class="amb-chart__title">What is measured, its unit</figcaption>'); continue; }
   if ([plot, shareBar, cal].filter(Boolean).length !== 1) { bad(f, 'a chart holds one drawing, straight after its title: <div class="amb-chart__plot"> (bars or lines), <svg class="amb-chart__share"> (a share bar) or <table class="amb-cal"> (a calendar strip)'); continue; }
   if (!cal && !said(cap, "amb-chart__note").includes(", ")) bad(cap, `the chart's title reads "${said(cap, "amb-chart__note")}": it says what is measured, then a comma and the unit (Sales by month, MYR '000)`);
-  if ((within(f, "amb-doc") || within(f, "amb-dash")) && !kids[kids.length - 1].cls.includes("amb-basis")) bad(f, 'a chart with no basis: its last child is <p class="amb-basis">, an evidence word and what the figures rest on, in one line');
+  if ((within(f, "amb-doc") || within(f, "amb-dash") || within(f, "amb-slide")) && !kids[kids.length - 1].cls.includes("amb-basis")) bad(f, 'a chart with no basis: its last child is <p class="amb-basis">, an evidence word and what the figures rest on, in one line');
   const keyed = (li, i) => { const k = find(li, is("amb-legend__key"))[0]; return k && seriesOf(k) === i && !!words(li, "amb-legend__name"); };
   if (plot) {
     const scale = els(plot).find(is("amb-chart__scale")), axis = els(plot).find(is("amb-chart__axis")), svg = els(plot).find(is("amb-chart__marks"));
@@ -344,6 +354,83 @@ if (!dashes.length && (docs.length || secs.length || lede)) {
     if (/data-amb-toast\b/.test(body) && !/data-amb-copy\b/.test(body)) wrong.push("a toast and nothing that shows one: a document carries the toast only when something on it copies (data-amb-copy). Take the toast out");
     for (const t of find(doc, is("amb-tile"))) if (!t.parent.cls.includes("amb-tiles--strip") && !find(t, is("amb-basis")).length) { bad(t, 'a figure with no basis: in a document every tile ends with <span class="amb-basis">what the figure rests on, in one line</span>'); break; }
   }
+}
+/* ---- a deck: one shell, one deck, the cover first, then slides that each make one point ---- */
+const decks = find(top, is("amb-deck")), papers = find(top, is("amb-paper")), covers = find(top, is("amb-hero--cover")), shells = count(/class="[^"]*\bamb-shell\b/g);
+for (const s of find(top, is("amb-slide"))) if (!s.parent.cls.includes("amb-deck")) { bad(s, 'a slide outside a deck: every <section class="amb-slide"> stands in the page\'s one <div class="amb-deck">, a deck of one slide included'); break; }
+if (decks.length) {
+  const deck = decks[0], feet = [];
+  if (decks.length > 1 || docs.length || dashes.length || papers.length || secs.length) wrong.push('a page is a deck, a document, a dashboard or a paper, and one only: a deck is one <div class="amb-deck"> and holds no amb-doc, amb-sec, amb-dash or amb-paper');
+  if (frames || shells !== 1 || !deck.parent.cls.includes("amb-screen")) wrong.push('a deck is one .amb-shell with no .amb-frame and no board: <div class="amb-deck"> stands straight in the screen');
+  if (/data-amb-toast\b/.test(body) && !/data-amb-copy\b/.test(body)) wrong.push("a toast and nothing that shows one: a deck carries the toast only when something on it copies (data-amb-copy). Take the toast out");
+  els(deck).forEach((s, i) => {
+    const n = i + 1, kids = els(s), face = kids[0], cover = s.cls.includes("amb-slide--cover"), brk = s.cls.includes("amb-slide--break");
+    if (s.tag !== "section" || !s.cls.includes("amb-slide")) { bad(s, `${open(s)} stands straight in the deck: only <section class="amb-slide"> does`); return; }
+    if (kids.length !== 1 || face.tag !== "div" || !face.cls.includes("amb-slide__face")) { bad(s, `slide ${n} holds one thing, its face: <section class="amb-slide"><div class="amb-slide__face">, and everything else goes inside the face`); return; }
+    if (cover !== (i === 0) || (cover && brk)) bad(s, i ? `slide ${n} is a second cover: a deck has one cover, its first slide` : 'the first slide is not the cover: a deck opens with <section class="amb-slide amb-slide--cover">, which holds the page\'s <h1 class="amb-hero__title">');
+    if (face.cls.includes("amb-mesh") !== cover) bad(face, cover ? 'the cover\'s face takes the mesh: <div class="amb-slide__face amb-mesh">' : `slide ${n} takes amb-mesh: only the cover's face does. On the mesh nothing but the ink reads, and a slide's labels and states are other inks`);
+    const f = els(face), only = (list) => f.every((k) => list.some((c) => k.cls.includes(c)));
+    if (cover) {
+      const t = f.find(is("amb-hero__title"));
+      if (!t || t.tag !== "h1" || !only(["amb-chip", "amb-hero__title", "amb-hero__sub", "amb-hero__time"])) bad(s, 'on the cover stand only a chip, the title, a line under it and whose deck it is: <span class="amb-chip amb-chip--glass">, <h1 class="amb-hero__title">, <p class="amb-hero__sub"> and <p class="amb-hero__time">');
+      else if (said(t).split(" ").length < 4) bad(t, `the cover's title reads "${said(t)}": it states the finding as a sentence (Moving the loan saves MYR 270,000.00 over five years), not the name of the subject. The subject goes in the chip above it`);
+      return;
+    }
+    if (brk) {
+      const t = f.find(is("amb-slide__title"));
+      if (!t || t.tag !== "h2" || !only(["amb-slide__kicker", "amb-slide__title", "amb-hero__sub"])) bad(s, `slide ${n}, a section break, holds only which part begins, its name and one line on what it holds: <p class="amb-slide__kicker">Part 1 of 2</p>, <h2 class="amb-slide__title"> and <p class="amb-hero__sub">`);
+      return;
+    }
+    const [head, main, foot] = f;
+    if (f.length !== 3 || head.tag !== "header" || !head.cls.includes("amb-slide__head") || !main.cls.includes("amb-slide__body") || foot.tag !== "footer" || !foot.cls.includes("amb-slide__foot")) { bad(face, `slide ${n}'s face holds three things, in this order: <header class="amb-slide__head">, <div class="amb-slide__body"> and <footer class="amb-slide__foot">`); return; }
+    const t = els(head).find(is("amb-slide__title")), w = t ? said(t).split(" ").length : 0;
+    if (!t || t.tag !== "h2") bad(head, `slide ${n} with no title: its head holds <h2 class="amb-slide__title">, after an optional <p class="amb-slide__kicker">`);
+    else if (w < 4 || w > 16) bad(t, `slide ${n}'s title reads "${said(t)}": it says what the slide shows, as one sentence of 4 to 16 words (Interest falls most while the balance is highest), not the name of a subject. The subject goes in <p class="amb-slide__kicker">`);
+    const parts = els(main), two = main.cls.includes("amb-slide__body--two");
+    if (!parts.length || parts.length > 2 || (two && parts.length !== 2)) bad(main, `slide ${n}'s body holds ${parts.length} part${parts.length === 1 ? "" : "s"}: one or two, and with amb-slide__body--two, which sets two side by side, exactly two. A slide makes one point: the rest is the next slide`);
+    const lines = find(main, (x) => x.tag === "tr" && ["tbody", "tfoot"].includes(x.parent.tag) && !within(x, "amb-chart__figures")).length, tiles = find(main, is("amb-tile")).length;
+    const shared = parts.length > 1, findings = find(main, is("amb-finding")).length;
+    const items = find(main, (x) => ["amb-step", "amb-finding", "amb-row"].some((c) => x.cls.includes(c)) || (x.tag === "li" && x.parent.parent && x.parent.parent.cls.includes("amb-prose"))).length;
+    if (lines > (shared ? 5 : 6)) bad(main, `slide ${n} holds a table of ${lines} lines, its total counted: ${shared ? "five at most beside another part, six when the table has the slide to itself" : "six at most on a slide"}. Show the lines that make the point and leave the rest to the paper, or split the table over two slides`);
+    if (tiles > (shared ? 3 : 4)) bad(main, `slide ${n} holds ${tiles} tiles${shared ? " and another part: three tiles at most beside a verdict or another part, four when they have the slide to themselves" : ": four at most on a slide"}`);
+    if (findings > 3) bad(main, `slide ${n} holds ${findings} findings: three at most on a slide, the most severe. The rest is the next slide, or stays in the paper`);
+    else if (items > (shared ? 4 : 5)) bad(main, `slide ${n} lists ${items} things: ${shared ? "four at most beside another part, five when the list has the slide to itself" : "five at most on a slide"} (steps, rows or points). The rest is the next slide`);
+    const shown = find(main, (x) => x.cls.includes("amb-chart__figures") && /(^|\s)open\b/.test(x.attrs))[0];
+    if (shown) bad(shown, `slide ${n} shows a chart's table of figures open: on a slide it stays shut, <details class="amb-chart__figures">, or the slide outgrows its frame`);
+    const bare = find(main, is("amb-tile")).find((x) => !find(x, is("amb-basis")).length);
+    if (bare) bad(bare, 'a figure with no basis: on a slide every tile ends with <span class="amb-basis">what the figure rests on, in one line</span>');
+    const sp = els(foot);
+    if (sp.length !== 2 || sp.some((x) => x.tag !== "span" || !said(x))) bad(foot, 'a slide\'s foot is two spans, whose deck it is and then its standing and date: <footer class="amb-slide__foot"><span>Sample Trading Sdn Bhd: refinancing the term loan</span><span>Draft, 13 Nov 2026</span></footer>. The deck draws the slide\'s number itself');
+    feet.push([n, said(foot), foot]);
+  });
+  const odd = feet.find((x) => x[1] !== feet[0][1]);
+  if (odd) bad(odd[2], `slide ${odd[0]}'s foot reads "${odd[1]}" and slide ${feet[0][0]}'s reads "${feet[0][1]}": a deck has one running foot, the same words on every slide`);
+}
+
+/* ---- a paper: a document on a sheet, with a running head, and a cover or a headline of its own ---- */
+for (const h of find(top, is("amb-paper__head"))) if (!h.parent.cls.includes("amb-paper")) bad(h, 'a running head outside a paper: <header class="amb-paper__head"> is the first child of <div class="amb-paper">');
+for (const s of find(top, is("amb-sec--page"))) if (!within(s, "amb-paper")) bad(s, "amb-sec--page outside a paper: it starts a section on a new printed page, and only a paper is made for print");
+for (const c of covers) {
+  const k = els(c.parent), next = k[k.indexOf(c) + 1];
+  if (!c.cls.includes("amb-hero--doc") || !c.parent.cls.includes("amb-screen") || !next || !next.cls.includes("amb-paper")) bad(c, 'a cover is the headline on a sheet of its own: <header class="amb-hero amb-hero--doc amb-hero--cover amb-mesh"> stands straight in the screen, and straight after it comes <div class="amb-paper">');
+}
+if (papers.length) {
+  const paper = papers[0], k = els(paper), head = k[0], doc = k[k.length - 1], hero = k.length === 3 ? k[1] : null;
+  if (papers.length > 1 || dashes.length) wrong.push('a page holds one <div class="amb-paper">, and a paper is a document: a dashboard is not set on paper. Put its charts in the sections of a document');
+  if (frames || shells !== 1 || !paper.parent.cls.includes("amb-screen")) wrong.push('a paper is one .amb-shell with no .amb-frame and no board: <div class="amb-paper"> stands straight in the screen');
+  if (k.length < 2 || k.length > 3 || head.tag !== "header" || !head.cls.includes("amb-paper__head") || !doc.cls.includes("amb-doc") || (hero && !hero.cls.includes("amb-hero--doc"))) bad(paper, 'a paper holds, in this order: <header class="amb-paper__head">, then the headline (<header class="amb-hero amb-hero--doc amb-mesh">) unless a cover carries it, then <div class="amb-doc">');
+  else {
+    const sp = els(head);
+    if (sp.length !== 2 || sp.some((x) => x.tag !== "span" || !said(x)) || head.kids.some((x) => !x.tag && x.text.trim())) bad(head, 'the running head is two spans, whose paper it is and then its standing and date: <header class="amb-paper__head"><span>Sample Trading Sdn Bhd: refinancing the term loan</span><span>Draft, 13 Nov 2026</span></header>');
+    else if (!DATE.test(said(sp[1]))) bad(head, `the running head's second span reads "${said(sp[1])}": it gives the paper's standing and its date as DD Mon YYYY (Draft, 13 Nov 2026), so every printed page says which version it is`);
+    if (covers.length && hero) bad(hero, "a cover and a headline inside the paper: the cover carries the headline, so take the one inside the paper out");
+    if (!covers.length && !hero) bad(paper, 'a paper with no headline: after the running head comes <header class="amb-hero amb-hero--doc amb-mesh"> holding the page\'s <h1 class="amb-hero__title">, or a cover stands before the paper');
+  }
+  const shut = find(paper, (x) => x.cls.includes("amb-chart__figures") && !/(^|\s)open\b/.test(x.attrs))[0];
+  if (shut) bad(shut, 'a chart on a paper keeps its figures shut: nothing on paper can be opened, so write <details class="amb-chart__figures" open>');
+  const press = find(paper, (x) => x.tag === "button" || /\bdata-amb-(open|copy)\b/.test(x.attrs))[0];
+  if (press) bad(press, `${open(press)} on a paper: nothing on paper can be pressed. Say the value in words, and leave what is pressed to a screen`);
+  if (secs[0] && secs[0].cls.includes("amb-sec--page")) bad(secs[0], "the first section asks for a new page, which would leave the page before it to the headline alone: amb-sec--page is for a later section that must start a page");
 }
 if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " + w); console.log(`  FAIL  ${wrong.length} thing${wrong.length > 1 ? "s" : ""} to put right in ${bodyPath}; nothing was written`); process.exit(1); }
 

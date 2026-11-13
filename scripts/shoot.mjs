@@ -7,7 +7,8 @@
  * audit. It is a look for a person and a record for the next version, not part of the check:
  * it needs Playwright (a global install, found through NODE_PATH), which this repo does not
  * depend on. Nothing here reaches a consumer. */
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,15 +88,59 @@ for (const [width, height, scale] of SIZES) {
   await dark.context.close();
 }
 
-/* the two documents and the dashboard, each whole: the window is made as tall as the page, so nothing is left unmeasured */
-for (const name of ["report", "plan", "dashboard"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
+/* the two documents, the dashboard, the deck and the paper, each whole: the window is made as tall as the page, so nothing is left unmeasured */
+for (const name of ["report", "plan", "dashboard", "deck", "paper"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
   const { context, page, shot, audit } = await open(width, height, scale, { colorScheme: scheme }, URL + name + ".html");
   const tall = await page.evaluate(() => document.querySelector(".amb-screen").scrollHeight);
   await page.setViewportSize({ width, height: Math.min(tall, 12000) });
   await page.waitForTimeout(200);
-  await audit(name + (name === "dashboard" ? ", " : " document, ") + scheme);
+  await audit(name + (["report", "plan"].includes(name) ? " document, " : ", ") + scheme);
   await shot("doc-" + name + (scheme === "dark" ? "-dark" : ""));
   await context.close();
+}
+/* a deck: from a frame 960px wide every slide is 16:9 and scaled up, never down; on a phone none is
+   scaled and each grows to what it holds; the arrow keys go from slide to slide */
+{
+  const got = {};
+  for (const [width, height] of [[390, 844], [1180, 820], [1440, 900]]) {
+    const { context, page } = await open(width, height, 1, {}, URL + "deck.html");
+    got[width] = await page.evaluate(() => [...document.querySelectorAll(".amb-slide")].map((s) => ({ w: s.clientWidth, h: s.clientHeight, zoom: +getComputedStyle(s.firstElementChild).zoom })));
+    if (width === 1180) {
+      const mid = () => page.evaluate(() => { const all = [...document.querySelectorAll(".amb-slide")]; return all.map((s) => { const r = s.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); }).reduce((at, d, i, a) => (d < a[at] ? i : at), 0); });
+      got.keys = [await mid()];
+      for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft"]) { await page.keyboard.press(key); await page.waitForTimeout(150); got.keys.push(await mid()); }
+    }
+    await context.close();
+  }
+  const wide = [...got[1180], ...got[1440]];
+  const ok = got[390].length > 2 && got[390].every((s) => s.zoom === 1 && s.w <= 390) && wide.every((s) => s.zoom > 1 && Math.abs(s.w / s.h - 16 / 9) < 0.01) && got.keys.join() === "0,1,2,1";
+  console.log(`  ${ok ? "ok  " : "FAIL"}  deck: ${got[390].length} slides, each 16:9 and scaled up at 1180px and 1440px (by ${wide[0].zoom.toFixed(2)} and ${wide[wide.length - 1].zoom.toFixed(2)}), none scaled on a phone, and the arrow keys go from slide to slide${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "deck", slides: got[390].length, zoom1180: wide[0].zoom, zoom1440: wide[wide.length - 1].zoom, keys: got.keys, pass: ok });
+}
+/* print, read from the page as the printer lays it out, on a device held to dark: the mode is
+   light, the shell is no longer a window, the sheet is a table whose head is a header group, and
+   the floating parts are gone. A PDF of the paper and of the deck goes to a folder outside the
+   repo, to be read page by page; this repo keeps one format of each page. */
+{
+  const dir = mkdtempSync(resolve(tmpdir(), "amb-print-")), got = {};
+  for (const name of ["paper", "deck"]) {
+    const { context, page } = await open(1180, 820, 1, { colorScheme: "dark" }, URL + name + ".html");
+    const pages = ((await page.pdf({ path: resolve(dir, name + ".pdf"), preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+    await page.emulateMedia({ media: "print", colorScheme: "dark" });
+    got[name] = await page.evaluate(() => {
+      const css = (sel, p) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[p] : "none there"; };
+      return { slides: document.querySelectorAll(".amb-slide").length, scheme: css(".amb-shell", "colorScheme"), shell: css(".amb-shell", "overflowY"), screen: css(".amb-screen", "position"), paper: css(".amb-paper", "display"), head: css(".amb-paper__head", "display"),
+        slide: css(".amb-slide", "breakInside"), ground: css(".amb-paper, .amb-slide", "backgroundColor") };
+    });
+    got[name].pages = pages;
+    await context.close();
+  }
+  const p = got.paper, d = got.deck;
+  const ok = p.scheme === "light" && p.shell === "visible" && p.screen === "static" && p.paper === "table" && p.head === "table-header-group" && p.ground === "rgb(255, 255, 255)" && d.scheme === "light" && d.slide === "avoid" && d.ground === "rgb(255, 255, 255)" && d.pages === d.slides && p.pages > 1;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  print, from a dark device: light, the shell unclipped, the sheet a table with its head a header group, the paper white, ${p.pages} pages of paper and ${d.slides} slides on ${d.pages} pages. PDFs to read: ${dir}${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "print", ...got, pass: ok });
 }
 /* a document's contents: beside the body from 960px, a link goes to its section and takes the
    focus there, and the link of the section on screen is the one marked */

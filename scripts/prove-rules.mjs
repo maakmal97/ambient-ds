@@ -1,5 +1,5 @@
-/* Proves the page builder's rules for a document and for a page of data. Takes the finished pages
- * of the specimen (two documents and a dashboard), which the builder passes, breaks each one way at
+/* Proves the page builder's rules for a document, a page of data, a deck and a paper. Takes the finished pages
+ * of the specimen (two documents, a dashboard, a deck and a paper), which the builder passes, breaks each one way at
  * a time, and expects the refusal that names the fault. A rule that stops refusing, or a finished document that stops passing, fails the run.
  *   node scripts/prove-rules.mjs   (after npm run build) */
 import { execFileSync } from "node:child_process";
@@ -9,7 +9,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), WORK = mkdtempSync(resolve(tmpdir(), "amb-prove-"));
 const body = (f) => /(<div class="amb-shell"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", f + ".html"), "utf8"))[1];
-const report = body("report"), plan = body("plan"), dash = body("dashboard");
+const report = body("report"), plan = body("plan"), dash = body("dashboard"), deck = body("deck"), paper = body("paper");
+/* the paper's cover, to take away or to set inside the sheet */
+const COVER = /<header class="amb-hero amb-hero--doc amb-hero--cover[\s\S]*?<\/header>\n/;
 /* a chart of nine points, to put in place of the dashboard's first chart */
 const nine = (label) => { const v = [3, 4, 5, 6, 7, 8, 9, 8, 7]; return `<figure class="amb-chart"><figcaption class="amb-chart__title">Orders by week, number</figcaption>
 <div class="amb-chart__plot"><ol class="amb-chart__scale" aria-hidden="true"><li>10</li><li>5</li><li>0</li></ol>
@@ -104,6 +106,50 @@ const CASES = [
   ["share figures of mixed decimal places", dash.replace('<span class="amb-legend__value">20.6</span>', '<span class="amb-legend__value">20.60</span>'), "different numbers of decimal places"],
   ["a coloured move in a rates strip", dash.replace('amb-muted">75 bp lower', 'amb-pos">75 bp lower'), "a move in a rates strip is coloured"],
   ["dashboard in a frame", '<div class="amb-frame">' + dash + "</div>", "no .amb-frame"],
+  ["deck as it stands", deck, null],
+  ["a slide outside the deck", deck.replace('<div class="amb-deck">', '<section class="amb-slide"><div class="amb-slide__face"></div></section><div class="amb-deck">'), "a slide outside a deck"],
+  ["first slide not the cover", deck.replace("amb-slide amb-slide--cover", "amb-slide"), "the first slide is not the cover"],
+  ["a second cover", deck.replace("amb-slide amb-slide--break", "amb-slide amb-slide--cover"), "a second cover"],
+  ["mesh on a slide that is not the cover", deck.replace('<section class="amb-slide"><div class="amb-slide__face">', '<section class="amb-slide"><div class="amb-slide__face amb-mesh">'), "only the cover's face does"],
+  ["slide with no face", deck.replace('<section class="amb-slide"><div class="amb-slide__face">', '<section class="amb-slide"><div class="amb-stack">'), "holds one thing, its face"],
+  ["cover's title is a label", deck.replace(/<h1 class="amb-hero__title">[^<]*<\/h1>/, '<h1 class="amb-hero__title">Refinancing review</h1>'), "states the finding"],
+  ["something else on the cover", deck.replace('<p class="amb-hero__time">', '<p class="amb-blurb">A word more.</p><p class="amb-hero__time">'), "on the cover stand only"],
+  ["slide's title is a label", deck.replace("Interest falls most while the balance is highest", "The figures"), "says what the slide shows"],
+  ["three parts in a slide's body", deck.replace('<ol class="amb-steps">', '<p class="amb-blurb">One.</p><p class="amb-blurb">Two.</p><ol class="amb-steps">'), "holds 3 parts"],
+  ["two side by side, with one part", deck.replace('<div class="amb-slide__body">\n<ol class="amb-steps">', '<div class="amb-slide__body amb-slide__body--two">\n<ol class="amb-steps">'), "exactly two"],
+  ["a table of seven lines on a slide", deck.replace(/<tr><th scope="row">DSCR in 2027, x<\/th>.*?<\/tr>/, (r) => r.repeat(5)), "five at most beside another part"],
+  ["four tiles under a verdict on a slide", deck.replace('<div class="amb-tiles">', '<div class="amb-tiles">' + '<div class="amb-tile"><span class="amb-tile__label">More</span><span class="amb-tile__figure">1</span><span class="amb-basis">Counted.</span></div>'), "three tiles at most beside"],
+  ["five steps beside another part on a slide", deck.replace('<ol class="amb-steps">', '<ol class="amb-steps">' + '<li class="amb-step"><span class="amb-step__title">One more</span></li>').replace('<ol class="amb-steps">', '<p class="amb-prose">A line beside the steps.</p><ol class="amb-steps">'), "four at most beside another part"],
+  ["four findings on a slide", deck.replace('<ol class="amb-steps">', '<div class="amb-findings">' + '<div class="amb-finding"><span class="amb-finding__title">One thing found</span></div>'.repeat(4) + '</div><ol class="amb-steps">'), "three at most on a slide"],
+  ["Verified with nothing to check it against, on a slide", deck.replace("Offer letter, 03 Nov 2026.</span>", "The offer letter.</span>"), "Verified with nothing to check it against"],
+  ["Verified with nothing to check it against, on a sheet", paper.replace("Offer letter, 03 Nov 2026 (#014)</span>", "The offer letter.</span>"), "Verified with nothing to check it against"],
+  ["a filing number outside its brackets", paper.replace("Offer letter, 03 Nov 2026 (#014)</span>", "Offer letter, 03 Nov 2026, #014</span>"), "a filing number written loose"],
+  ["a source that carries no date, said so", report.replace('Sample Legal LLP, 30 Oct 2026, "Refinancing, legal fees" (#015)', 'Sample Legal LLP, undated, "Refinancing, legal fees" (#015)'), null],
+  ["a timeline date with one digit for its day", plan.replace('amb-step__date">0', 'amb-step__date">'), "two digits for the day"],
+  ["six steps on a slide", deck.replace('<ol class="amb-steps">', '<ol class="amb-steps">' + '<li class="amb-step"><span class="amb-step__title">One more</span></li>'.repeat(2)), "five at most"],
+  ["a chart's figures open on a slide", deck.replace('<details class="amb-chart__figures">', '<details class="amb-chart__figures" open>'), "stays shut"],
+  ["slide tile with no basis", deck.replace('<span class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Not discounted.</span>', ""), "on a slide every tile"],
+  ["slide chart with no basis", deck.replace(/<p class="amb-basis">[^<]*<span[^>]*>Estimate<\/span> On the balance[^<]*<\/p><\/figure>/, "</figure>"), "a chart with no basis"],
+  ["feet that differ", deck.replace("<span>Draft, 13 Nov 2026</span></footer>", "<span>Final, 20 Nov 2026</span></footer>"), "one running foot"],
+  ["a foot of one span", deck.replace("<span>Draft, 13 Nov 2026</span></footer>", "</footer>"), "foot is two spans"],
+  ["a break that holds something else", deck.replace('<p class="amb-hero__sub">What the loan costs now', '<p class="amb-blurb">What the loan costs now'), "a section break, holds only"],
+  ["a deck and a section at once", deck.replace('<div class="amb-deck">', '<section class="amb-sec" id="more"><h2 class="amb-section">More</h2><p class="amb-blurb">Words.</p></section><div class="amb-deck">'), "one only"],
+  ["deck in a frame", '<div class="amb-frame">' + deck + "</div>", "no .amb-frame"],
+  ["toast nothing shows, on a deck", deck + '\n<div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>', "a deck carries the toast only"],
+  ["paper as it stands", paper, null],
+  ["paper with its headline inside and no cover", paper.replace(COVER, "").replace('</header>\n<div class="amb-doc">', "</header>\n" + COVER.exec(paper)[0].replace(" amb-hero--cover", "") + '<div class="amb-doc">'), null],
+  ["running head of one span", paper.replace("<span>Draft, 13 Nov 2026</span></header>", "</header>"), "running head is two spans"],
+  ["running head with no date", paper.replace("<span>Draft, 13 Nov 2026</span></header>", "<span>Draft</span></header>"), "DD Mon YYYY"],
+  ["a chart's figures shut on a paper", paper.replace('<details class="amb-chart__figures" open>', '<details class="amb-chart__figures">'), "keeps its figures shut"],
+  ["a button on a paper", paper.replace('<div class="amb-stack"><ol class="amb-findings">', '<div class="amb-stack"><button type="button" class="amb-pill">Copy</button><ol class="amb-findings">'), "nothing on paper can be pressed"],
+  ["a cover that is not a headline", paper.replace("amb-hero amb-hero--doc amb-hero--cover", "amb-hero amb-hero--cover"), "a cover is the headline"],
+  ["a cover and a headline inside", paper.replace('</header>\n<div class="amb-doc">', '</header>\n<header class="amb-hero amb-hero--doc amb-mesh"><p class="amb-hero__sub">Again.</p></header>\n<div class="amb-doc">'), "a cover and a headline inside"],
+  ["paper with no headline", paper.replace(COVER, ""), "a paper with no headline"],
+  ["first section asks for a new page", paper.replace('<section class="amb-sec" id="decision">', '<section class="amb-sec amb-sec--page" id="decision">'), "the first section asks"],
+  ["something before the running head", paper.replace('<div class="amb-paper">\n<header class="amb-paper__head">', '<div class="amb-paper">\n<p class="amb-blurb">First.</p><header class="amb-paper__head">'), "holds, in this order"],
+  ["a new page asked for outside a paper", report.replace('<section class="amb-sec" id="findings">', '<section class="amb-sec amb-sec--page" id="findings">'), "outside a paper"],
+  ["a running head outside a paper", report.replace('<div class="amb-doc">', '<header class="amb-paper__head"><span>Whose</span><span>Draft, 13 Nov 2026</span></header><div class="amb-doc">'), "a running head outside a paper"],
+  ["paper in a frame", '<div class="amb-frame">' + paper + "</div>", "no .amb-frame"],
 ];
 let wrong = 0;
 const STANDING = CASES.filter((c) => c[2] === null).length;
@@ -113,7 +159,7 @@ for (const [name, html, expect] of CASES) {
   let out = "", ok = true;
   try { out = execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, resolve(WORK, "case.html"), "Case"], { encoding: "utf8" }); } catch (e) { ok = false; out = e.stdout; }
   const fails = out.split("\n").filter((l) => l.includes("FAIL") && !l.includes("to put right"));
-  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && html !== report && html !== plan && html !== dash;
+  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && ![report, plan, dash, deck, paper].includes(html);
   if (!good) wrong++;
   if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
 }

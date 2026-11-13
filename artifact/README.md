@@ -1,6 +1,6 @@
 Ambient is the main design system. Each screen takes the colour of what it holds, the way a music player takes the colour of the album it plays: a mood floods the top of the screen, glass floats over it, and one solid pill is the thing to press.
 
-Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an account) and **the finance vault** (accounts, cards, loans, statements), the parts of a **document** (a report, a plan, a memo, a review, a board), and the parts of a **page of data**: charts drawn in the page, and a dashboard. Parts for decks, print and maps are still being brought in from the systems Ambient replaces. Until a part is listed in section 10, it does not exist.
+Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an account) and **the finance vault** (accounts, cards, loans, statements), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, and a **paper**: a document made for print. Parts for the Salt apps' work and for maps are still being brought in from the systems Ambient replaces. Until a part is listed in section 10, it does not exist.
 
 ## 1. Which job is this? Decide first
 
@@ -10,14 +10,16 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 | Make a mock-up of a screen, or a board of several screens | Follow section 2, steps 1 to 5. |
 | Write a report, a plan, a memo, a review or a board of work: a page that is read | Follow section 2, "A document". |
 | Build a dashboard, or put a chart in a page: bars, lines, shares of a whole, a month by its days, a strip of rates | Follow section 2, "A page of data". |
-| Make a deck, a slide, a page for print or a map | These are not in Ambient yet. Stop and say so. Never hand-draw one and never borrow another system's classes. |
+| Make a deck: slides for a meeting, or one slide | Follow section 2, "A deck". |
+| Make a document for print or for a PDF: a board paper, a memo to be printed, anything with pages | Follow section 2, "A paper". |
+| Make a map | It is not in Ambient yet. Stop and say so. Never hand-draw one and never borrow another system's classes. |
 | Use a part, a colour, an icon or a layout that is not listed here | Stop and say what is missing. It is added in `Code\ambient-ds`, the version is raised, and it is pulled. Never improvise it, and never write a colour. |
 | Make external Skye-branded material | Use the Skye Renewables design system, not this one. |
 | Work on the live Salt apps (Salt Desk, Salt Admin, Salt Counter) | Use the Salt Commodities design system until that app has moved to Ambient. |
 
 ## 2. Build a page in five steps
 
-1. Start from a finished screen, never from nothing. Pick the nearest one in the table below, read its page (`project/components/<Name>/README.md`) and copy its markup into a file of your own (for example `body.html`). Write only the body: the board or the shell, then any sheets, then the one toast. Write no `<html>`, `<head>` or `<body>`, no `<style>` and no colour. One `.amb-shell` is one screen.
+1. Start from a finished screen, never from nothing. Pick the nearest one in the table below, read its page (`project/components/<Name>/README.md`) and copy its markup into a file of your own (for example `body.html`). Write only the body: the board or the shell, then any sheets, then the one toast (a document, a dashboard, a deck and a paper take none unless something on them copies). Write no `<html>`, `<head>` or `<body>`, no `<style>` and no colour. One `.amb-shell` is one screen.
 2. Change the screen to what is asked. To add a part, copy its markup from its component page (`project/components/<Name>/README.md`, section "Markup"), then change only the words, the figures and the icon names.
 3. Build the page with the builder. It puts the tokens, the parts, the icons and the script round your body, so no file of the system is ever pasted or retyped:
 
@@ -28,7 +30,7 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
    Write the path with forward slashes and in quotes, as here: it then runs in PowerShell and in Git Bash alike.
 
    Add `--artifact` at the end when the page will be published with the Artifact tool.
-4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock, a bare `<a>`, a table cell with no `data-label`. In a document it also refuses what "A document" below lists, and in a chart or a dashboard what "A page of data" lists. Put right what it names and run it again. Do not work round it.
+4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock, a bare `<a>`, a table cell with no `data-label`. In a document it also refuses what "A document" below lists, in a chart or a dashboard what "A page of data" lists, in a deck what "A deck" lists, and on a paper what "A paper" lists. Put right what it names and run it again. Do not work round it.
 5. Run the checklist in section 9 before you hand the page over.
 
 | The screen shows | Start from |
@@ -90,9 +92,10 @@ A page of two or more screens is one board. The board's title is the page's one 
 
 - Every screen is one `.amb-frame` holding one `.amb-shell`. A laptop is `.amb-frame amb-frame--wide` holding `.amb-shell amb-shell--rail`.
 - A page has one toast, the last thing in the body, however many screens it shows.
-- Inside `.amb-screen` only these stand directly: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer`, `.amb-section` and, in a document, `.amb-doc`, or on a dashboard, `.amb-dash`. Everything else (a plate, a notice, a card, a field, a segment, a chart) goes inside an `.amb-stack`.
+- Inside `.amb-screen` only these stand directly: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer`, `.amb-section` and, in a document, `.amb-doc`, on a dashboard, `.amb-dash`, in a deck, `.amb-deck`, or for print, `.amb-paper` and its cover. Everything else (a plate, a notice, a card, a field, a segment, a chart) goes inside an `.amb-stack`.
 - A page that is read (a report, a plan, a memo) is a document: one `.amb-shell` with no frame. Follow "A document" below.
 - A page of figures that is watched (a dashboard) is one `.amb-shell` with no frame too. Follow "A page of data" below.
+- A deck and a paper are each one `.amb-shell` with no frame as well. Follow "A deck" and "A paper" below.
 - In an app there is no frame and no builder: `class="amb"` goes on `<body>`, the shell is the whole screen, and the app carries the system by `tools/designsync.mjs`.
 - Where the repository `Code\ambient-ds` is not on the machine: read `project/components/bundle.css`, `project/components/icons.svg` and `project/components/bundle.js` from this artifact with the Artifact tool (each read saves the file to disk), and join them with a short script in this order: `<style>`, bundle.css, `</style>`, `<div class="amb">`, icons.svg, your body, `</div>`, `<script>`, bundle.js, `</script>`. Never retype a file of the system.
 
@@ -130,7 +133,7 @@ D3. Give each section one job, and build it from the part that does that job. Re
 | Show figures as a drawing: side by side, over time, as shares of a whole, by day | `Bars`, `Lines`, `ShareBar`, `Calendar` (see "A page of data") | an `.amb-stack` |
 | Explain, in sentences | `Prose` | a section, directly |
 
-Order a report's sections as its reader needs them: the verdict, the figures, the findings, the evidence, and the action register last.
+Order a report's sections as its reader needs them: the verdict, the figures, the findings, the evidence, and the action register last. An action with no day fixed stays out of the register, whose `Due` is a whole date: say it in a sentence.
 
 D4. Hold to these rules. The builder refuses a body that breaks one, and names the line.
 
@@ -140,7 +143,7 @@ D4. Hold to these rules. The builder refuses a body that breaks one, and names t
 4. Every figure carries its basis: each `.amb-tile` ends with `<span class="amb-basis">`, and each financial table is followed by `<p class="amb-basis">`. A tile's second line is `amb-pos` or `amb-neg` only where it says which way a figure moved (`125 bp lower`); what a figure is made of is `amb-muted`.
 5. An evidence word is one of four, written exactly so: `<span class="amb-claim amb-claim--verified">Verified</span>`, `<span class="amb-claim amb-claim--estimate">Estimate</span>`, `<span class="amb-claim amb-claim--assumption">Assumption</span>`, `<span class="amb-claim amb-claim--unverified">Unverified</span>`.
 6. In a financial table the unit is in the heading, after a comma, and never in a cell: the heading is `Interest, MYR '000` and the cell is `732.0`. The table has a `<caption>`, a `scope` on every `<th>`, a `data-label` on every `<td>`, and six columns at most.
-7. A source is `<cite class="amb-cite">` in one format: `Name, DD Mon YYYY, "Subject" (#id)`.
+7. A source is `<cite class="amb-cite">` in one format: `Name, DD Mon YYYY, "Subject" (#id)`. A source that carries no date has the word `undated` in the date's place (`Kite Leasing, undated, "Quotation" (#021)`): never make a date up. Each filing number stands in brackets of its own: `(#021) and (#022)`, never `(#021, #022)` and never `#021` loose.
 8. No link inside a sentence. A link is a row (`<a class="amb-row">`) or a quiet pill.
 9. A state is a word in an `.amb-chip`, one or two words: a finding's severity is `High`, `Medium` or `Low`; a step that is done or in hand says `Done` or `Now`; a verdict is `Proceed`, `Conditional` (go ahead once a condition is met), `Hold` or `Decline`; an action is `Overdue`, `Due`, `Open` or `Done`. One word has one look everywhere on the page: copy the chip's class with its word from the part's page.
 10. An evidence word opens its basis, a space follows it, and a basis has one: `<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Sales held flat through 2027.</p>`. What stands differently gets a basis of its own, or a finding.
@@ -208,6 +211,75 @@ K5. Hold to these rules. The builder refuses a body that breaks one, and names t
 
 K6. Work every figure out before you write it (D5): a share is its figure over the total, a change is the difference of the two figures beside it, and the headline, the first tile and the chart give the same figure. If you were given no figure for something, do not invent one: say what is missing. Then build the page with the same command as any page (step 3) and run the checklist in section 9.
 
+### A deck: slides for a meeting
+
+A slide scales itself. Its face is drawn at 960 by 540 and, from a frame 960px wide, is scaled up as one by the stylesheet alone; on a phone it keeps its type and grows taller. You set no size, no zoom and no slide number, and there is no script to write.
+
+S1. Start from the finished deck, never from nothing. Read `project/components/DocDeck/README.md` and copy its markup into `body.html`.
+
+S2. Keep this skeleton. A deck is one shell with no frame, no headline outside the slides, no app bar, no dock and no toast. Its screen holds one `<div class="amb-deck">`; the deck holds only `<section class="amb-slide">`; every slide holds one `<div class="amb-slide__face">`. The first slide is the cover, and its title is the page's one `<h1>`. Every other slide's title is an `<h2>`.
+
+```html
+{{DECK_SKELETON}}
+```
+
+S3. Write each slide as one of three. Read the part's page before you use it.
+
+| The slide | Write | Its page |
+|---|---|---|
+| Opens the deck: the finding, and whose deck it is | `<section class="amb-slide amb-slide--cover">`, its face with `amb-mesh` | `SlideCover` |
+| Makes one point | `<section class="amb-slide">`: a head, a body, a foot | `Slide` |
+| Says which part of the deck begins | `<section class="amb-slide amb-slide--break">` | `SlideBreak` |
+
+S4. Put one part in a slide's body, or two. Two stand one over the other; `<div class="amb-slide__body amb-slide__body--two">` sets exactly two side by side.
+
+| The slide must show | Use | What fits |
+|---|---|---|
+| The judgement | `Verdict` | one, with tiles under it |
+| Up to four figures | `Tiles`, each ending with its basis | four tiles alone; three under a verdict or beside another part |
+| Figures side by side, over time, or as shares | `Bars`, `Lines`, `ShareBar` | one chart, or two side by side; the table of figures stays shut |
+| Exact figures | `FiguresTable` or `Compare`, with its basis, both inside one `<div class="amb-stack">` | six lines, the total counted; five beside another part |
+| A sequence, or points | `Steps`, or a list in `Prose` | five alone; four beside another part |
+| What was found | `Findings` | three, the most severe |
+| A caveat | `Notice` | beside or under one other part |
+
+S5. Hold to these rules. The builder refuses a body that breaks one, and names the line.
+
+1. The cover's `<h1>` states the finding as a sentence with its figure, as a document's headline does. On the cover stand only a chip, the `<h1>`, `<p class="amb-hero__sub">` and `<p class="amb-hero__time">`.
+2. A slide's `<h2 class="amb-slide__title">` says what the slide shows, as one sentence of 4 to 16 words: `Interest falls most while the balance is highest`. The name of the subject (`The figures`) is the kicker above it, never the title.
+3. A body holds one part or two, never three. A table and its basis are one part inside a `<div class="amb-stack">`.
+4. A slide holds at most four tiles, a table of six lines with its total counted, five steps, rows or points, and three findings. Beside a verdict or another part it holds one fewer: three tiles, five lines, four steps. What does not fit is the next slide, or stays in the paper behind the deck.
+5. Every tile ends with `<span class="amb-basis">` and every chart with `<p class="amb-basis">`. A chart's `<details class="amb-chart__figures">` is never `open` on a slide.
+6. Every slide but the cover and a break ends with the same foot, two spans: `<footer class="amb-slide__foot"><span>Whose deck and its subject</span><span>Draft, 13 Nov 2026</span></footer>`. The deck draws each slide's number; never write one.
+7. Only the cover's face takes `amb-mesh`. One mood for the deck, on the shell.
+8. A section break holds only `<p class="amb-slide__kicker">`, `<h2 class="amb-slide__title">` and `<p class="amb-hero__sub">`. Use breaks only in a deck of two or more parts.
+9. Sources follow a document's rule (D4). Write each source whole once in the deck, in the basis where it is first used: `<cite class="amb-cite">Meridian Bank, 03 Nov 2026, "Indicative offer" (#014)</cite>`. After that its number alone is enough: `(#014)`. `Verified` always stands beside a source, a number, or a record with its date (`Bank statement, 31 Oct 2026`); with none of these the word is `Unverified`.
+
+S6. Work every figure out before you write it (D5): the cover, the first slide and the charts give the same figure. Build the deck with the same command as any page (step 3). A slide that holds too much is not cut: on a screen it grows taller than the others, and in print its margins give way first, then its foot goes to a second page. Either is the sign to split it. A title of one line leaves the body the most room, and so does a basis of one line. Make a PDF only when one is asked for: print the built page from Edge or Chrome to PDF, with Headers and footers unticked. Each slide prints on a page of its own.
+
+### A paper: a document made for print
+
+A paper is a document on a sheet. On a screen the sheet is as wide as A4 and grows with what it holds. In print it becomes A4 pages: the running head repeats at the top of each, and each page is numbered at its foot. You write no page, no page number and no break.
+
+P1. Write the document first, by "A document" above (D1 to D6): the same sections, the same parts, the same rules. Start from the finished paper, whatever its subject, and not from `DocReport` or `DocPlan`: read `project/components/DocPaper/README.md` and copy its markup into `body.html`.
+
+P2. Keep this skeleton. The headline is a cover that stands before the sheet, or, for a short memo, stands on the sheet after the running head. The sheet is `<div class="amb-paper">`, straight in the screen, and holds the running head and then the `<div class="amb-doc">`.
+
+```html
+{{PAPER_SKELETON}}
+```
+
+P3. Hold to these rules as well as a document's. The builder refuses a body that breaks one, and names the line.
+
+1. The sheet holds, in this order: `<header class="amb-paper__head">`, then the headline unless a cover carries it, then `<div class="amb-doc">`. Nothing else.
+2. The running head is two spans: `<header class="amb-paper__head"><span>Whose paper and its subject</span><span>Draft, 13 Nov 2026</span></header>`. The second gives the paper's standing and its date as `DD Mon YYYY`. Write it once: print repeats it on every page.
+3. A cover is `<header class="amb-hero amb-hero--doc amb-hero--cover amb-mesh">`, straight in the screen and straight before `<div class="amb-paper">`. With a cover, the sheet holds no headline. Give a cover to a paper for a board, or one of four pages or more.
+4. Nothing on paper is pressed or opened: no `<button>`, no `data-amb-copy`, no `data-amb-open`. Every chart's figures are shown: `<details class="amb-chart__figures" open>`.
+5. `<section class="amb-sec amb-sec--page">` starts that section on a new printed page, and leaves the rest of the page before it empty. Never the first section, and only for a part that is taken out and read on its own: an appendix, a schedule. Leave every other break to the browser.
+6. Never write a page number, the word `Page`, a height or a break. The browser makes the pages, and never cuts a tile, a finding, a step, a chart's picture or a table's line in two. A chart's table of figures may run on to the next page.
+
+P4. Build it with the same command as any page (step 3), and run the checklist in section 9. Make a PDF only when one is asked for: print the built page from Edge or Chrome to PDF, with Margins left at Default and Headers and footers unticked. The page sets A4, its margins, its grounds and the light mode itself. Edge and Chrome draw the page marks (`2 of 6`); other browsers print none. The mark counts every printed page, the cover as page 1.
+
 ## 3. Moods: the colour of a screen
 
 | Mood | Attribute | Use it for | Salt QR's rail |
@@ -248,7 +320,7 @@ K6. Work every figure out before you write it (D5): a share is its figure over t
 - British English. No em dash and no en dash: use a comma, a colon or the word "to".
 - Money: the ISO code first, two decimals, commas in the thousands: `MYR 1,250.00`. Where a component page wraps the code, keep it: `<span class="amb-unit">MYR</span> 1,250.00`. In a financial table the unit is in the heading (`Interest, MYR '000`) and the cell is the number alone.
 - A rate by the year (a loan, a deposit) is `% p.a.`. A fee or a share is `%` of what it is taken on, and never `% p.a.`: `Fee, % of card sales`. A change in either is in `bp` (`125 bp lower`).
-- Dates: `12 Nov 2026`. Times: 24-hour.
+- Dates: `12 Nov 2026`, the day always two digits: `01 Jan 2027`. A month with no day (`December 2026`) goes in a sentence, never in a timeline's date. Times: 24-hour.
 - Sentence case. A label is short: a tab's label is ten letters or fewer; a button says what it does (`Unlock`, `Add statement`, `Copy`).
 - An error is a sentence that says what happened and what to do: `That passphrase does not open this vault.`
 - Sample data uses invented names only: Meridian Bank, Harbour Savings, Kite Wallet, Tide Pay Business, Atlas Card Services, Juniper Finance, Sample Trading Sdn Bhd, Sample Holder. Never a real person's name, a real account number or a real card number. Salt QR's build fails if its owner's name appears.
@@ -291,6 +363,8 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 9. Anything you could not build from a listed part is named in your reply, not improvised on the page.
 10. In a document: the headline is the finding, every figure has its basis, every total was worked out, and nothing you were not given was invented.
 11. In a chart: its title gives the unit, its figures stand beside it as text, each bar's `height` and each line's `points` are those figures, and its legend names every series.
+12. In a deck: the cover is first, every title is a sentence, every slide makes one point with one part or two, and every foot reads the same.
+13. On a paper: the running head is the sheet's first child and gives a date, nothing is a button, every chart's figures are open, and no page number is written.
 
 ## 10. The parts
 
@@ -309,11 +383,12 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 - `.amb-drop` takes dropped files into its input and fires `amb:refused` for those it will not take.
 - `.amb-handle` fires `amb:move` on the up and down arrow keys; so does a click on anything with `data-amb-move`.
 - `.amb-contents` takes a link to its section and marks the link of the section on screen.
+- In a `.amb-deck` the right and left arrow keys go to the next slide and the one before.
 - By hand: `Ambient.toast("Saved")`, `Ambient.say("Moved up")` (spoken only), `Ambient.copy(text)`, `Ambient.mood(name, element)`, `Ambient.theme("dark" | "light" | null, element)`.
 
 ## 12. Not in the system
 
-Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; a slider; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; a link inside a sentence; slides; a page for print; a map. And of charts: a pie or a donut; stacked bars; a negative bar; bars and a line in one plot; a second scale; a gap in a line; a value written on a mark; more than twelve points or four series; anything that shows on hover.
+Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; a slider; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; a link inside a sentence; a map. Of a deck: a speaker's notes; a slide built up point by point; a strip of small slides to choose from; a slide that scrolls; a face of another shape than 16:9. Of a paper: a footnote; a page number in the contents; a size other than A4 upright; a first page with a different head; a page mark in a browser other than Edge and Chrome. And of charts: a pie or a donut; stacked bars; a negative bar; bars and a line in one plot; a second scale; a gap in a line; a value written on a mark; more than twelve points or four series; anything that shows on hover.
 
 Three things have a stand-in. Use it, and say in your reply that you did:
 

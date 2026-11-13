@@ -126,11 +126,28 @@ its figures, a colour written on a mark, a legend missing, an axis raised and no
 may draw the same markup from its own data (setting an SVG attribute is not a style, so the
 policy allows it), and then the agreement of drawing and figures is the app's to keep.
 
+From 0.4 a page may be a deck or a paper. A deck is one shell holding `.amb-deck`, whose slides
+are `section.amb-slide` each holding one `.amb-slide__face`. The face is drawn at 960 by 540 and,
+from a frame 960px wide, takes a `zoom` that the stylesheet works out from the frame's own width
+(`tan(atan2(100cqi, 960px))`), so everything on it scales as one and no script sets a size.
+Zoom lays the face out again where a transform would not, so a slide that holds too much grows
+taller than 16:9 and is never cut (in print, where a page cannot grow, the space round its three
+parts gives way first, by up to 52px, and only then does its foot go to a second page); under 960px nothing is scaled down, because type would fall
+under 12px. A paper is one shell holding `.amb-paper`, a sheet as wide as A4 that grows on a
+screen. Print is set in `ambient.css` alone, by `@media print` and three named `@page` rules, all
+of which the content policy allows a stylesheet of the app's own origin: the mode is held to
+light and fills print as measured; the shell stops being a window; the sheet becomes a table so
+that its running head, written once, repeats as a header group on every page; the page marks are
+the page's own margin box (Edge and Chrome draw it, other browsers print none); a slide takes a
+page of its own shape. A sheet is a surface, white in every light mood, so paper is no new
+ground. An app that carries 0.4 prints whole and in light as well, and may use either part; its
+own print rules, if it has any, come after `ambient.css`.
+
 ## 6. Versions
 
 Semantic: 0.x while the first apps move on. A change that alters a token's value or a class's
 markup raises the minor, and so does a named release of the consolidation plan (0.2 Pages, 0.3
-Data); any other addition raises the patch. The version is in `package.json` and on
+Data, 0.4 Decks and print); any other addition raises the patch. The version is in `package.json` and on
 the first line of `src/tokens.css`; an app records the version and commit it pulled in its own
 `MEMORY.md`.
 

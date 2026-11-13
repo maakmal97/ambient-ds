@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PARTS, FRAMES, SHEETS, SPRITE, VERSION, CONTRAST, DOCS } from "./build-specimen.mjs";
-import { COMPONENTS, SCREENS, DOCUMENTS, DOC_SKELETON, DASH_SKELETON } from "../artifact/components.mjs";
+import { COMPONENTS, SCREENS, DOCUMENTS, DOC_SKELETON, DASH_SKELETON, DECK_SKELETON, PAPER_SKELETON } from "../artifact/components.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2), LOCAL = args.includes("--local"), OUT = args.find((a) => !a.startsWith("--"));
@@ -168,8 +168,9 @@ for (const s of SCREENS) {
 for (const s of DOCUMENTS) {
   const d = docOf(s.name);
   const c = { name: s.name, group: "Finished documents", height: 800, width: 1180, subtitle: d.title.toLowerCase() + ", whole: start from it" };
-  const what = s.data ? "dashboard" : "document", rules = s.data ? "a dashboard's" : "a document's";
-  put(`project/components/${s.name}/README.md`, `${d.title}. ${d.says} ${s.notes}\n\n## Markup\n\nA whole ${what}: the body of its page. Start from it: keep the structure, change the words, the figures and the mood.\n\n\`\`\`html\n${pretty(clean(docShell(d)))}\n\`\`\`\n\n## Rules\n\n- This is the whole body: one shell and no frame. Build it with the builder (the guide, section 2); it refuses a body that breaks ${rules} rules and says where.\n${s.data ? "- Every drawing agrees with the figures beside it: a bar's \`height\` and a line's \`points\` are the numbers in its table, and a share bar's pieces are the numbers in its legend. Change a figure in both places.\n- Take a pane out whole when the page does not need it, and keep each row of panes adding up to the full width.\n" : "- Keep the contents and the sections level: one link for each section, its \`href\` that section's \`id\`, in the same order.\n"}- The figures on this page agree with each other: the lines add up to their totals, and a figure that appears twice is the same both times. Change them together, and work every total out.\n- Every part in it has its own page; read that page before changing the part.\n${s.data ? "" : "- Take a section out whole when the document does not need it, and its link with it.\n"}\n## The consumer provides\n\nThe finding, the figures and what each rests on, and the mood that fits the subject.`);
+  const what = s.kind || (s.data ? "dashboard" : "document"), rules = s.kind === "deck" ? "a deck's" : s.kind === "paper" ? "a paper's and a document's" : s.data ? "a dashboard's" : "a document's";
+  const own = { deck: "- Every slide makes one point, and each holds the same 16:9 shape. Take a slide out whole, or add one by copying a slide whole; keep the cover first and the same foot on every slide.\n- A chart's `height` and `points` are the numbers in its table of figures: change a figure in both places.\n", paper: "- Keep the running head as the sheet's first child, and the cover straight before the sheet. For a short memo, take `amb-hero--cover` off and move the headline into the sheet, after the running head.\n- Keep the contents and the sections level: one link for each section, its `href` that section's `id`, in the same order.\n- Every chart's figures stay `open`, and nothing on the sheet is a button.\n" }[s.kind] || "";
+  put(`project/components/${s.name}/README.md`, `${d.title}. ${d.says} ${s.notes}\n\n## Markup\n\nA whole ${what}: the body of its page. Start from it: keep the structure, change the words, the figures and the mood.\n\n\`\`\`html\n${pretty(clean(docShell(d)))}\n\`\`\`\n\n## Rules\n\n- This is the whole body: one shell and no frame. Build it with the builder (the guide, section 2); it refuses a body that breaks ${rules} rules and says where.\n${own}${s.kind ? "" : s.data ? "- Every drawing agrees with the figures beside it: a bar's \`height\` and a line's \`points\` are the numbers in its table, and a share bar's pieces are the numbers in its legend. Change a figure in both places.\n- Take a pane out whole when the page does not need it, and keep each row of panes adding up to the full width.\n" : "- Keep the contents and the sections level: one link for each section, its \`href\` that section's \`id\`, in the same order.\n"}- The figures on this page agree with each other: the lines add up to their totals, and a figure that appears twice is the same both times. Change them together, and work every total out.\n- Every part in it has its own page; read that page before changing the part.\n${s.data || s.kind === "deck" ? "" : "- Take a section out whole when the document does not need it, and its link with it.\n"}\n## The consumer provides\n\nThe finding, the figures and what each rests on, and the mood that fits the subject.`);
   put(`project/components/${s.name}/preview.html`, doc(c, docFrame(d), { screen: true }));
   docs.push({ name: s.name, group: "Finished documents", summary: d.title + ". " + d.says });
 }
@@ -249,7 +250,7 @@ const partsList = GROUPS.map((g) => `**${g}**\n\n` + docs.filter((d) => d.group 
 const readme = read("artifact", "README.md")
   .replace("{{VERSION}}", VERSION).replace("{{ICON_COUNT}}", String(ICONS.length)).replace("{{ICONS}}", ICONS.map((n) => "`" + n + "`").join(", "))
   .replace("{{TYPE}}", styles.map((s) => `\`--amb-text-${s.name}\` ${px(s.fontSize)}px`).join(", "))
-  .replace("{{DOC_SKELETON}}", DOC_SKELETON).replace("{{DASH_SKELETON}}", DASH_SKELETON).replace("{{DOC_TABLE}}", DOCUMENTS.filter((s) => !s.data).map((s) => `| ${s.use} | \`${s.name}\` |`).join("\n"))
+  .replace("{{DOC_SKELETON}}", DOC_SKELETON).replace("{{DASH_SKELETON}}", DASH_SKELETON).replace("{{DECK_SKELETON}}", DECK_SKELETON).replace("{{PAPER_SKELETON}}", PAPER_SKELETON).replace("{{DOC_TABLE}}", DOCUMENTS.filter((s) => !s.data && !s.kind).map((s) => `| ${s.use} | \`${s.name}\` |`).join("\n"))
   .replace("{{CLASSES}}", "`amb`, " + classes.map((c) => "`" + c + "`").join(", ")).replace("{{PARTS}}", partsList);
 if (/\{\{/.test(readme)) fail("the README still holds a placeholder");
 put("project/README.md", readme);
@@ -286,10 +287,16 @@ const copied = [...readme.matchAll(/```html\n([\s\S]*?)```/g)].map((m, i) => ["g
 for (const [path, text] of Object.entries(files)) if (/components\/(Screen\w+|Board|Doc\w+)\/README\.md$/.test(path)) copied.push([path.split("/")[2], /```html\n([\s\S]*?)```/.exec(text)[1]]);
 /* and each part of a document and each part for data, stood in a section of the smallest document there can be */
 for (const c of COMPONENTS) if ((c.group === "Documents" || c.group === "Data") && c.part) copied.push([c.name, `<div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-hero--doc amb-mesh"><h1 class="amb-hero__title">A headline that states the finding</h1></header><div class="amb-doc"><div class="amb-doc__body"><section class="amb-sec" id="part"><h2 class="amb-section">Section</h2>\n${/\`\`\`html\n([\s\S]*?)\`\`\`/.exec(files[`project/components/${c.name}/README.md`])[1]}</section></div></div></main></div>`]);
+/* and each part of a deck or a paper: a slide in a deck that opens with a cover, a sheet in a shell */
+for (const c of COMPONENTS) if (c.group === "Decks and print" && c.part) {
+  let m = /```html\n([\s\S]*?)```/.exec(files[`project/components/${c.name}/README.md`])[1];
+  if (/class="amb-deck"/.test(m) && !/amb-slide--cover/.test(m)) m = m.replace('<div class="amb-deck">', '<div class="amb-deck"><section class="amb-slide amb-slide--cover"><div class="amb-slide__face amb-mesh"><h1 class="amb-hero__title">A title that states the finding</h1></div></section>');
+  copied.push([c.name, `<div class="amb-shell" data-mood="lagoon"><main class="amb-screen">\n${m}</main></div>`]);
+}
 for (const [name, html] of copied) {
   /* a board's skeleton stands for whole screens: give each empty shell a screen with a title */
   let page = html.replace(/(<div class="amb-shell"[^>]*>)\s*<!--[^>]*-->\s*<\/div>/g, '$1<main class="amb-screen"><header class="amb-hero amb-mesh"><h2 class="amb-hero__title">Title</h2></header></main></div>');
-  if (!/data-amb-toast/.test(page) && !/class="amb-(doc|dash)"/.test(page)) page += "\n" + TOAST;
+  if (!/data-amb-toast/.test(page) && !/class="amb-(doc|dash|deck)"/.test(page)) page += "\n" + TOAST;
   writeFileSync(resolve(proof, name + ".html"), page, "utf8");
   try { execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), resolve(proof, name + ".html"), resolve(proof, "out.html"), name], { encoding: "utf8" }); }
   catch (e) { fail("the builder refuses what " + name + " tells a model to copy:\n" + e.stdout); }

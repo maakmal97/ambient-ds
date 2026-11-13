@@ -151,6 +151,9 @@ function measure(m, sh) {
   /* a card is the same mesh drawn over the raised ground */
   pairs.push({ fg: "ink", bg: "any blend of a card's face (165 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.raised, ...m.stops])) * 100) / 100, min: T });
   add("ink", m.ink, "circle glass on base", over(sh.circle, m.g.base), T);
+  /* a headline on a sheet of paper: the same mesh, fading into the surface the sheet is, and a glass chip on it */
+  pairs.push({ fg: "ink", bg: "any blend of the mesh on a sheet of paper (165 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.surface, ...m.stops])) * 100) / 100, min: T });
+  add("ink", m.ink, "circle glass on surface", over(sh.circle, m.g.surface), T);
   /* each glass over the furthest thing that can pass under it */
   for (const [name, inks] of Object.entries(written(m, sh))) for (const [n, c] of inks) add(n, c, `${name} glass on ${m.under[0]}`, over(m.glass[name], m.under[1]), T);
   add("ink", m.ink, "circle glass on " + m.under[0], over(sh.circle, m.under[1]), T);

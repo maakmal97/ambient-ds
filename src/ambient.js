@@ -11,6 +11,7 @@
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
  *     data-amb-move="-1|1"  click on anything that carries this. The app does the moving.
+ *   .amb-deck               a deck: the right and left arrow keys go to the next slide and the one before
  *   .amb-contents           a document's contents: a link takes the reader to its section, and the
  *                           link of the section on screen carries aria-current
  *
@@ -213,6 +214,22 @@
     if (!h || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     e.preventDefault();
     h.dispatchEvent(new CustomEvent("amb:move", { bubbles: true, detail: { by: e.key === "ArrowUp" ? -1 : 1 } }));
+  });
+
+  /* ---- a deck: the arrow keys go from slide to slide. The slide nearest the middle of the window
+     is the one on show; the next one is brought to the middle. Nothing here sets a size. ---- */
+  document.addEventListener("keydown", function (e) {
+    var by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!by || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, .amb-segment")) return;
+    var slides = document.querySelectorAll(".amb-deck > .amb-slide"), at = 0, best = Infinity;
+    if (!slides.length) return;
+    for (var i = 0; i < slides.length; i++) {
+      var r = slides[i].getBoundingClientRect(), off = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2);
+      if (off < best) { best = off; at = i; }
+    }
+    e.preventDefault();
+    slides[Math.max(0, Math.min(slides.length - 1, at + by))].scrollIntoView({ block: "center" });
   });
 
   /* ---- a file dragged over a drop zone ---- */

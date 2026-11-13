@@ -326,6 +326,88 @@ ${S.ageing.map(([age, n, v]) => `<tr><th scope="row">${age}</th><td data-label="
 </tbody><tfoot><tr><th scope="row">Total</th><td data-label="Invoices, number" class="is-num">${S.ageing.reduce((a, b) => a + b[1], 0)}</td><td data-label="Amount, MYR '000" class="is-num">${f1(S.owed)}</td><td data-label="Share, %" class="is-num">100.0</td></tr></tfoot></table>
 <p class="amb-basis">${claim("verified")} The sales ledger, as at 31 Oct 2026.</p>`;
 const pane = (size, title, body) => `<section class="amb-pane${size ? " amb-pane--" + size : ""}"><h2 class="amb-pane__title">${title}</h2>\n${body}\n</section>`;
+/* ---- Decks and print: the same refinancing, as a deck for the board and as its paper ----
+   A slide is a face 960 by 540 that takes a zoom from its frame's width; a paper is a sheet that
+   grows on a screen and flows over A4 pages in print. Both are built from the parts above. */
+const DECK = { name: "Sample Trading Sdn Bhd: refinancing the term loan", mark: "Draft, 13 Nov 2026" };
+const slideFoot = `<footer class="amb-slide__foot"><span>${DECK.name}</span><span>${DECK.mark}</span></footer>`;
+const slide = (kicker, title, body, two = false) => `<section class="amb-slide"><div class="amb-slide__face">
+<header class="amb-slide__head"><p class="amb-slide__kicker">${kicker}</p><h2 class="amb-slide__title">${title}</h2></header>
+<div class="amb-slide__body${two ? " amb-slide__body--two" : ""}">
+${body}
+</div>
+${slideFoot}
+</div></section>`;
+const slideCover = (h) => `<section class="amb-slide amb-slide--cover"><div class="amb-slide__face amb-mesh">
+<span class="amb-chip amb-chip--glass">Deck, 13 Nov 2026</span>
+<${h} class="amb-hero__title">Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years</${h}>
+<p class="amb-hero__sub">The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.</p>
+<p class="amb-hero__time">Sample Trading Sdn Bhd. For the board, 20 Nov 2026.</p>
+</div></section>`;
+const slideBreak = (part, title, sub) => `<section class="amb-slide amb-slide--break"><div class="amb-slide__face">
+<p class="amb-slide__kicker">${part}</p>
+<h2 class="amb-slide__title">${title}</h2>
+<p class="amb-hero__sub">${sub}</p>
+</div></section>`;
+const slideTiles = `<div class="amb-tiles">
+${docTile("Net saving, five years", figure(f2(L.net * 1000)), `${myr(sum(L.saved))} of interest, less ${myr(L.costs)} of costs`, "muted", `${claim("estimate")} Not discounted.`)}
+${docTile("Rate offered", unitFigure("% p.a.", L.after.toFixed(2)), `${Math.round((L.now - L.after) * 100)} bp lower than ${L.now.toFixed(2)}% today`, "pos", `${claim("verified")} Offer letter, 03 Nov 2026.`)}
+${docTile("Costs won back", unitFigure("month", L.payback), "of 60, in March 2028", "muted", `${claim("estimate")} Savings spread evenly within each year.`)}
+</div>`;
+const slideVerdict = `<div class="amb-verdict">${chip("Proceed", "pos")}<p class="amb-verdict__reading">Move the loan once the break fee is confirmed in writing at 1.0% or less.</p></div>`;
+const interestChart = (open) => chart({ what: `Interest by year, ${UNIT}`, note: "2027 to 2031, at today's rate and at the rate offered", top: 800, steps: 4, short: L.years.map(String), long: L.years.map(String), head: "Year", open,
+  series: [{ name: "At 6.10% p.a.", values: L.iNow }, { name: "At 4.85% p.a.", values: L.iAfter }], basis: `${claim("estimate")} On the balance at the start of each year, repaid ${myr(L.repay)} a year.` });
+const slideCompare = `<table class="amb-table amb-table--figures amb-table--compare"><caption>What the move changes</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col" class="is-num">Before</th><th scope="col" class="is-num">After</th></tr></thead><tbody>
+<tr><th scope="row">Rate, % p.a.</th><td class="is-num">${L.now.toFixed(2)}</td><td class="is-num">${L.after.toFixed(2)}</td></tr>
+<tr><th scope="row">Interest over five years, ${UNIT}</th><td class="is-num">${f1(sum(L.iNow))}</td><td class="is-num">${f1(sum(L.iAfter))}</td></tr>
+<tr><th scope="row">DSCR in 2027, x</th><td class="is-num">${L.dscrNow}</td><td class="is-num">${L.dscrAfter}</td></tr>
+</tbody></table>
+<p class="amb-basis">${claim("assumption")} DSCR from the 2027 budget: ${myr(L.cfads)} of cash for debt service.</p>`;
+const slideNotice = `<div class="amb-notice amb-notice--warn">${ic("info")}<span><span class="amb-notice__title">The new facility brings a covenant</span>Meridian Bank asks for a DSCR of ${L.covenant.toFixed(2)}x or more, tested each year. The 2027 budget gives ${L.dscrAfter}x: a fall of about ${L.fall}% in cash for debt service would use the room up.</span></div>`;
+const deckSteps = `<ol class="amb-steps">
+${step("done", "The offer is in hand", "Meridian Bank, 03 Nov 2026: 4.85% p.a., fixed for five years.", "Done", "pos")}
+${step("now", "The break fee is confirmed in writing", "Juniper Finance is asked to confirm 1.0% or less by 18 Nov 2026.", "Now", "warn")}
+${step("", "The board decides", "20 Nov 2026, on this deck and the paper behind it.", "Next")}
+${step("", "The loan moves", "Facility signed and the old loan settled on 01 Dec 2026.", "To come")}
+</ol>`;
+const deckSlides = (h) => [slideCover(h),
+  slide("The proposal", `The move saves ${myr(L.net)} after its costs are paid`, `${slideVerdict}\n${slideTiles}`),
+  slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt."),
+  slide("The figures", "Interest falls most while the balance is highest", interestChart(false)),
+  slide("The figures", "Cover for the debt improves, and a covenant arrives", `<div class="amb-stack">${slideCompare}</div>\n${slideNotice}`, true),
+  slideBreak("Part 2 of 2", "What happens next", "One condition before the board decides, and the dates that follow."),
+  slide("What happens next", "The board decides on 20 Nov 2026, once the fee is confirmed", deckSteps)];
+const deck = (slides) => `<div class="amb-deck">\n${slides.join("\n")}\n</div>`;
+/* the paper: the report's own sections on a sheet, with a running head, a cover, and one section
+   that asks for a page of its own */
+const paperHead = `<header class="amb-paper__head"><span>${DECK.name}</span><span>${DECK.mark}</span></header>`;
+const paperActions = `<table class="amb-table amb-table--stack amb-table--register"><caption>Who does what, and by when</caption>
+<thead><tr><th scope="col">Action</th><th scope="col">Owner</th><th scope="col">Due</th><th scope="col">State</th></tr></thead><tbody>
+${action("Confirm the break fee in writing", "At 1.0% of the amount prepaid, or less", "Finance manager", "18 Nov 2026", "Due", "warn")}
+${action("Take a second quotation for the legal costs", "", "Company secretary", "21 Nov 2026", "Open", "")}
+${action("Put the move to the board", "With this paper", "Finance director", "20 Nov 2026", "Open", "")}
+</tbody></table>`;
+const paperSecs = (short) => `${sec("decision", "Decision sought", "", `<div class="amb-stack">${verdict}</div>\n${prose}`)}
+${sec("figures", "The figures", "in thousands of ringgit", `<div class="amb-stack">${figTable}${short ? "" : `\n${interestChart(true)}\n${compareTable}`}</div>`)}${short ? "" : `
+${sec("findings", "Findings", "three, the most severe first", `<div class="amb-stack">${findings}</div>`)}
+${sec("evidence", "Evidence", "how far each figure can be trusted", `<div class="amb-stack">${evidenceTable}</div>`).replace('class="amb-sec"', 'class="amb-sec amb-sec--page"')}
+${sec("actions", "Actions", "before the board meets", `<div class="amb-stack">${paperActions}</div>`)}`}`;
+const paperHero = (cover, h = "h1") => `<header class="amb-hero amb-hero--doc${cover ? " amb-hero--cover" : ""} amb-mesh"><span class="amb-chip amb-chip--glass">Board paper, 13 Nov 2026</span><${h} class="amb-hero__title">Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years</${h}><p class="amb-hero__sub">The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.</p><p class="amb-hero__time">Sample Trading Sdn Bhd. For the board, 20 Nov 2026. Figures as at 31 Oct 2026.</p></header>`;
+const paperTiles = `<div class="amb-tiles">
+${docTile("Net saving, five years", figure(f2(L.net * 1000)), `${myr(sum(L.saved))} of interest, less ${myr(L.costs)} of costs`, "muted", `${claim("estimate")} Not discounted.`)}
+${docTile("Rate offered", unitFigure("% p.a.", L.after.toFixed(2)), `${Math.round((L.now - L.after) * 100)} bp lower than ${L.now.toFixed(2)}% today`, "pos", `${claim("verified")} Offer letter, 03 Nov 2026 (#014)`)}
+${docTile("Cost of moving", figure(f2(L.costs * 1000)), `Break fee ${myr(L.breakFee)}, legal ${myr(L.legal)}`, "muted", `${claim("estimate")} The fee is in the agreement; legal costs are one quotation.`)}
+${docTile("Costs won back", unitFigure("month", L.payback), "of 60, in March 2028", "muted", `${claim("estimate")} Savings spread evenly within each year.`)}
+</div>`;
+/* cover: the headline stands on a sheet of its own before the paper; without one it opens the paper */
+const paper = (cover, short = false, h = "h1") => `${cover ? paperHero(true, h) + "\n" : ""}<div class="amb-paper">
+${paperHead}
+${cover ? "" : paperHero(false, h) + "\n"}<div class="amb-doc">${short ? "" : contents([["decision", "Decision sought"], ["figures", "The figures"], ["findings", "Findings"], ["evidence", "Evidence"], ["actions", "Actions"]])}
+<div class="amb-doc__body">
+${short ? "" : paperTiles + "\n"}${paperSecs(short)}
+</div></div>
+</div>`;
 export const DOCS = [
   { file: "report", name: "DocReport", title: "A report", attrs: 'data-mood="dusk"', says: "The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, findings by severity, and the evidence.",
     body: `${docHero("Report, 12 Nov 2026", `Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years`, `The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.`, "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
@@ -370,6 +452,10 @@ ${pane("wide", `${myr(S.late[2])} is more than 60 days late`, ageingTable)}
 ${pane("full", "Customers pay a week sooner than in May", dsoChart(false))}
 ${ratesStrip}
 </div>` },
+  { file: "deck", name: "DocDeck", kind: "deck", title: "A deck", attrs: 'data-mood="dusk"', says: "Seven slides: a cover on the mood's mesh, a verdict over three figures, two section breaks, a chart, a table beside a notice, and the steps that follow. Each slide scales with its frame, and prints on a page of its own shape.",
+    body: deck(deckSlides("h1")) },
+  { file: "paper", name: "DocPaper", kind: "paper", title: "A printed paper", attrs: 'data-mood="dusk"', says: "A cover, then one sheet as wide as A4 that grows with what it holds: a running head, contents, four figures, and five sections, one of which asks for a page of its own. In print it flows over A4 pages, the head repeats and each page is numbered.",
+    body: paper(true) },
 ];
 
 const parts = `<section id="parts" class="spec-anchor">
@@ -433,6 +519,14 @@ ${part("Legend", "A key and a name for each series, in the order they are drawn.
 ${part("Calendar strip", "A month by its weeks. Each day's mark grows with its count, hollow for none, so size carries it and colour is not needed. Each day's figure is there for a screen reader, and the count is said in words.", `<div class="amb-stack">${calChart}</div>`, "spec-stage--col")}
 ${part("Rates strip", "Several rates and their moves on one surface, with one basis for them all. It wraps and never scrolls.", `<div class="amb-stack">${ratesStrip}</div>`, "spec-stage--col")}
 ${part("Large and provisional figure", "The one number the page is about leads its tiles, twice the size of the others. A figure that may still move stands in a broken edge and says Provisional in words, with the date it becomes final.", leadTiles)}
+<h3 class="spec-h3">Parts for decks and print</h3>
+<p class="spec-note">A slide is a face drawn at 960 by 540 that takes its scale from the width of its frame, with no script: from 960px everything on it grows as one, and under that it keeps its type and grows taller. A paper is one sheet as wide as A4 on a screen and A4 pages in print. Both hold the parts above. The finished deck and paper under Screens show them whole.</p>
+${part("Slide", "The 16:9 face: which part of the deck it belongs to, a title that says what the slide shows, one part or two in the body, and a running foot that counts the slides. It scales with its frame and grows before it cuts.", deck([slide("The proposal", `The move saves ${myr(L.net)} after its costs are paid`, `${slideVerdict}
+${slideTiles}`), slide("The figures", "Cover for the debt improves, and a covenant arrives", `<div class="amb-stack">${slideCompare}</div>
+${slideNotice}`, true)]), "spec-stage--col")}
+${part("Cover slide", "The deck's title block, low on the mood's mesh: a chip, the finding as the title, what follows from it, and whose deck it is. The same four lines as a document's headline.", deck([slideCover("h3")]), "spec-stage--col")}
+${part("Section break", "A slide that only says which part begins: a short bar, the part, its name, and a line on what it holds.", deck([slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt.")]), "spec-stage--col")}
+${part("Paper", "One sheet as wide as A4 that grows with what it holds and is never cut. Its running head is written once and repeats on every printed page; the page marks are drawn in print. The headline's mesh fades into the sheet.", paper(false, true, "h3"), "spec-stage--col")}
 </div>
 </section>`;
 
@@ -506,9 +600,9 @@ ${frame("Vault: home on a wide screen. This frame is as wide as the page gives i
 <div class="amb-dock">${mini}${tabbar("Accounts")}</div>`, "spec-frame--wide")}
 </div>
 <div class="spec-block spec-pad">
-<h3 class="spec-h3">Documents and a dashboard</h3>
-<p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. Each opens as a page of its own.</p>
-<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
+<h3 class="spec-h3">Documents, a dashboard, a deck and a paper</h3>
+<p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. A deck is the same shell holding slides, and a paper the same shell holding a sheet for print. Each opens as a page of its own.</p>
+<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : d.file === "deck" ? "grid" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
 </div>
 </section>`;
 
@@ -595,7 +689,7 @@ ${SPRITE}
 <span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version ${VERSION}</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
-<p class="amb-hero__time">0.3 Data, 13 Nov 2026</p>
+<p class="amb-hero__time">0.4 Decks and print, 13 Nov 2026</p>
 <div class="amb-cluster"><a class="amb-circle amb-circle--lg" href="#parts" aria-label="Parts">${ic("grid")}</a><a class="amb-pill" href="#screens">See the screens</a><a class="amb-circle amb-circle--lg" href="#map" aria-label="Component map">${ic("doc")}</a></div>
 </header>
 <div class="amb-wrap amb-wrap--wide">
