@@ -1,6 +1,6 @@
 Ambient is the main design system. Each screen takes the colour of what it holds, the way a music player takes the colour of the album it plays: a mood floods the top of the screen, glass floats over it, and one solid pill is the thing to press.
 
-Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an account) and **the finance vault** (accounts, cards, loans, statements), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, a **paper** (a document made for print), and the parts of a **work screen**: approvals, to-dos, an inbox, a journal, a conversation, codes, quantities, choices and settings. Parts for maps are still being brought in from the systems Ambient replaces. Until a part is listed in section 10, it does not exist.
+Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an account) and **the finance vault** (accounts, cards, loans, statements), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, a **paper** (a document made for print),, the parts of a **work screen** (approvals, to-dos, an inbox, a journal, a conversation, codes, quantities, choices and settings), and the parts of a **place**: a map drawn in the page, the key it is read against, a path of stops and a Wi-Fi card. Until a part is listed in section 10, it does not exist.
 
 ## 1. Which job is this? Decide first
 
@@ -13,7 +13,7 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 | Make a deck: slides for a meeting, or one slide | Follow section 2, "A deck". |
 | Make a document for print or for a PDF: a board paper, a memo to be printed, anything with pages | Follow section 2, "A paper". |
 | Make a working screen of an app: approvals, to-dos, an inbox, a conversation, a journal, settings, entering a code or a quantity | Follow section 2, "A work screen". |
-| Make a map | It is not in Ambient yet. Stop and say so. Never hand-draw one and never borrow another system's classes. |
+| Make a brief for a stay or a visit, a map, or the way somewhere stop by stop | Follow section 2, "A place". Never use a map tile or a picture of a map, and never borrow another system's classes. |
 | Use a part, a colour, an icon or a layout that is not listed here | Stop and say what is missing. It is added in `Code\ambient-ds`, the version is raised, and it is pulled. Never improvise it, and never write a colour. |
 | Make external Skye-branded material | Use the Skye Renewables design system, not this one. |
 | Work on the live Salt apps (Salt Desk, Salt Admin, Salt Counter) | Use the Salt Commodities design system until that app has moved to Ambient. |
@@ -31,7 +31,7 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
    Write the path with forward slashes and in quotes, as here: it then runs in PowerShell and in Git Bash alike.
 
    Add `--artifact` at the end when the page will be published with the Artifact tool.
-4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock, a bare `<a>`, a table cell with no `data-label`. In a document it also refuses what "A document" below lists, in a chart or a dashboard what "A page of data" lists, in a deck what "A deck" lists, on a paper what "A paper" lists, and in the parts of a work screen what "A work screen" lists. Put right what it names and run it again. Do not work round it.
+4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock, a bare `<a>`, a table cell with no `data-label`. In a document it also refuses what "A document" below lists, in a chart or a dashboard what "A page of data" lists, in a deck what "A deck" lists, on a paper what "A paper" lists, in the parts of a work screen what "A work screen" lists, and in the parts of a place what "A place" lists. Put right what it names and run it again. Do not work round it.
 5. Run the checklist in section 9 before you hand the page over.
 
 | The screen shows | Start from |
@@ -328,6 +328,80 @@ P3. Hold to these rules as well as a document's. The builder refuses a body that
 
 P4. Build it with the same command as any page (step 3), and run the checklist in section 9. Make a PDF only when one is asked for: print the built page from Edge or Chrome to PDF, with Margins left at Default and Headers and footers unticked. The page sets A4, its margins, its grounds and the light mode itself. Edge and Chrome draw the page marks (`2 of 6`); other browsers print none. The mark counts every printed page, the cover as page 1.
 
+### A place: a stay brief, a map, the way there
+
+A place is shown by four parts: a map drawn in the page, the key it is read against, a path of stops, and a Wi-Fi card. There is no map tile and nothing from another origin. You sketch the place on a fixed frame, the marks keep their size at any width, and the key says in words everything the map shows.
+
+T1. Decide which page this is.
+
+| Asked for | Build |
+|---|---|
+| A brief for a stay or a visit: arrival, keys, Wi-Fi, the places near, the way to a venue, check-out | Read `project/components/DocStay/README.md` and copy its markup into `body.html`. It is a document, so D1 to D6 hold as well. |
+| A map, or the way somewhere, in a report, a plan or a dashboard | Build that page by its own route, and put the part in a section's `<div class="amb-stack">` or in a pane. |
+
+T2. Keep this skeleton. A stay brief is a document: the headline, the contents, then one section for each job. The skeleton is the least a brief holds; `DocStay` is a whole one, with four tiles and seven sections. Keep each section the facts fill, and leave out one they do not. Each part of a place stands in its section's `<div class="amb-stack">`. The page ends with the toast, because its Wi-Fi values copy.
+
+```html
+{{PLACE_SKELETON}}
+```
+
+T3. Build each section from the part that does its job. Read the part's page before you use it.
+
+| The section must | Use |
+|---|---|
+| Show where things are around one place, and the way to one of them | `Map`, with its key (`MapKey`) |
+| Say how to get somewhere, stop by stop, with times | `Path` |
+| Give a network's names and password to copy, and a code to join it | `WifiCard` |
+| Give the unit, the lift, the keys, a phone number | `Plate`. A row that copies is a button with `data-amb-copy`; a phone number copies with its plus and no spaces, `+601100001207` |
+| Give the times that matter at a glance: check-in, check-out | `Tiles`, each ending with its basis |
+| Say what to do before leaving | `Steps`, with no state words |
+| Say a caveat: a code that comes on the day | `Notice` |
+
+T4. Draw a map in this order.
+
+1. Sketch the place on a frame 320 units wide and 240 tall: x from the west edge (0) to the east (320), y from the north (0) to the south (240). North is up. It need not be to scale. The title's note says, in your words, that north is up, that the map is not to scale, and how the distances were found: `<span class="amb-chart__note">North is up. Not to scale: each distance is the way there, measured on a map.</span>`.
+2. Water, if there is any: `<polygon class="amb-map__water" points="10,206 52,198 70,222"/>` for a sea or a lake, `<polyline class="amb-map__water" points="0,188 170,190 320,160"/>` for a river.
+3. Roads, then streets: `<polyline class="amb-map__road" points="0,150 320,128"/>`, then `<polyline class="amb-map__street" points="232,0 238,240"/>`.
+4. The route, if there is one: `<polyline class="amb-map__route" points="84,100 86,146 206,214"/>`. Its first point is the stay's `cx,cy` and its last is the place it goes to.
+5. The marks last, so they lie over everything: the stay, `<g class="amb-map__mark amb-map__mark--stay"><circle cx="84" cy="100" r="12"/></g>`, then each place, `<g class="amb-map__mark"><circle cx="152" cy="98" r="12"/><text x="152" y="98">1</text></g>`, numbered 1 to 12 at most, nearest first. A place reached by car or by train is on the map too: its row's time says how (`6 min drive`). A mark stands 18 units clear of the edge and 28 units from any other mark.
+6. The key, straight after the map: one row for each mark, the stay first, each place by its number, the route last (`MapKey`).
+7. The basis, last in the figure: what the map is drawn from, and when.
+
+T5. Hold to these rules. The builder refuses a body that breaks one, and names the line.
+
+1. A map's drawing is `<svg class="amb-map__drawing" viewBox="0 0 320 240" aria-hidden="true">` and holds only water, roads, streets, one route and the marks. No word, no colour, no other shape: every name is a row of the key.
+2. The key and the map agree: a row for each mark, in order, each opening with its `.amb-key`. With a stay on the map, every place and the route end with how far and how long from it: `<span class="amb-row__amount">650 m</span><span class="amb-row__time">8 min walk</span>`.
+3. A distance is `650 m` under 1,000 m, `1.4 km` under 10 km, and `57 km` from there. A time is how long, then how: `8 min walk`, `12 min drive`, `1 h 10 min by bus`.
+4. A path is `<ol class="amb-steps amb-steps--path">` of two stops or more. Every stop but the last ends with its leg, `<span class="amb-step__leg">33 min by train, 57 km</span>`. Every stop opens with `<time class="amb-step__date">14:05</time>`, or none does, and each time leaves room for the leg before it.
+5. A Wi-Fi card is `<div class="amb-wifi">`: one plate, then one code for each band, two at most. Each value copies exactly what it shows, and stays in the mono face.
+6. A code is drawn by the page, with four modules of quiet zone in its viewBox: `<svg class="amb-codeframe__code" viewBox="-4 -4 41 41" role="img" aria-label="Code to join SampleSuites-1207-5G"><path d="..."/></svg>` in `<div class="amb-codeframe__field">`, with a caption. Never type a code by hand: make it with a tool, decode it, then paste it. With no tool to hand, leave the code out: the copies are enough.
+
+T6. Make a Wi-Fi code with Python and segno (on Windows the command is `py`). The script prints the whole `<svg>` to paste, then reads the code back and stops if it does not say exactly what it should.
+
+```
+import segno
+q = segno.make("WIFI:T:WPA;S:SampleSuites-1207-5G;P:lantern-harbour-42;;", error="m")
+m = [list(r) for r in q.matrix]
+d = ""
+for y, row in enumerate(m):
+    x = 0
+    while x < len(row):
+        if row[x]:
+            s = x
+            while x < len(row) and row[x]:
+                x += 1
+            d += f"M{s} {y}h{x - s}v1h-{x - s}z"
+        else:
+            x += 1
+print(f'<svg class="amb-codeframe__code" viewBox="-4 -4 {len(m) + 8} {len(m) + 8}" role="img" aria-label="Code to join SampleSuites-1207-5G"><path d="{d}"/></svg>')
+import zxingcpp
+from PIL import Image
+q.save("code.png", scale=8, border=4)
+assert [r.text for r in zxingcpp.read_barcodes(Image.open("code.png"))] == ["WIFI:T:WPA;S:SampleSuites-1207-5G;P:lantern-harbour-42;;"]
+```
+
+T7. Work every figure out before you write it (D5): the legs of a path add up to the route's row in the key and to any tile that gives the whole way, each stop's time is the one before it plus its leg or later, and the check-in and check-out times are the booking's own. Build the page with the same command as any page (step 3), and run the checklist in section 9.
+
 ## 3. Moods: the colour of a screen
 
 | Mood | Attribute | Use it for | Salt QR's rail |
@@ -347,7 +421,7 @@ P4. Build it with the same command as any page (step 3), and run the checklist i
 ## 4. Colour: tokens only
 
 - A page names no colour: no hex, no `rgb()`, no named colour, anywhere. Parts already carry their colours.
-- If a colour must be set, use one of these and nothing else: `--amb-base` (the ground), `--amb-surface` (a plate, a pane, a tile), `--amb-raised` (a card's face), `--amb-well` (a recessed fill), `--amb-ink` (text), `--amb-ink-2` (second lines and labels), `--amb-ink-3` (hints and times), `--amb-line` (hairlines), `--amb-line-field` (an edge that carries meaning), `--amb-accent` (links, the current tab, focus), `--amb-pos`, `--amb-neg`, `--amb-warn` (states). A chart's marks take `--amb-series-1` to `--amb-series-4` through the classes `amb-series-1` to `amb-series-4`, and nothing else does: a series colour is never text and never a state.
+- If a colour must be set, use one of these and nothing else: `--amb-base` (the ground), `--amb-surface` (a plate, a pane, a tile), `--amb-raised` (a card's face), `--amb-well` (a recessed fill), `--amb-ink` (text), `--amb-ink-2` (second lines and labels), `--amb-ink-3` (hints and times), `--amb-line` (hairlines), `--amb-line-field` (an edge that carries meaning), `--amb-accent` (links, the current tab, focus), `--amb-pos`, `--amb-neg`, `--amb-warn` (states). A chart's marks take `--amb-series-1` to `--amb-series-4` through the classes `amb-series-1` to `amb-series-4`, and nothing else does: a series colour is never text and never a state. A map's water takes `--amb-water` through `amb-map__water`, and nothing else does; a map's land is `--amb-surface`.
 - On an `.amb-mesh` only `--amb-ink` reads. Never put a second ink, the accent or a state colour on the mesh.
 - A state is a word as well as a colour: `Overdue`, `Stored`, `+4.2% on September`.
 - Every pair a part draws has been measured at WCAG AA (text 4.5:1, edges and a chart's marks 3:1) in all four moods and both modes. The four series of a chart are also solved a fixed step of contrast apart, so they read apart without their hues. A pairing you invent has not been measured, so do not invent one.
@@ -415,6 +489,7 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 12. In a deck: the cover is first, every title is a sentence, every slide makes one point with one part or two, and every foot reads the same.
 13. On a paper: the running head is the sheet's first child and gives a date, nothing is a button, every chart's figures are open, and no page number is written.
 14. On a work screen: every figure on a task and in a choice was worked out, each state is a word from its part's list, each age is short, the journal runs newest first, and nothing on a task is louder than its figure.
+15. In a place: every mark of the map is a row of its key, in the same order; each distance and time is written short; a path's legs add up to the route's row; and every code was made by a tool and decoded.
 
 ## 10. The parts
 
@@ -440,7 +515,7 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 
 ## 12. Not in the system
 
-Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; a slider; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; a link inside a sentence; a map. Of a deck: a speaker's notes; a slide built up point by point; a strip of small slides to choose from; a slide that scrolls; a face of another shape than 16:9. Of a paper: a footnote; a page number in the contents; a size other than A4 upright; a first page with a different head; a page mark in a browser other than Edge and Chrome. And of charts: a pie or a donut; stacked bars; a negative bar; bars and a line in one plot; a second scale; a gap in a line; a value written on a mark; more than twelve points or four series; anything that shows on hover. Of work: one box a digit for a code; a swipe on a row; a read receipt, or a sign that someone is typing; a file sent in a thread; filters that combine; a list that loads more as it scrolls.
+Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; a slider; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; a link inside a sentence. Of a place: a map tile or a picture of a map; a word or a label on the drawing; a scale bar or a compass; more than twelve places, or a second route, on one map; a map that moves, zooms or shows where the reader is; a frame of another shape than 4:3. Of a deck: a speaker's notes; a slide built up point by point; a strip of small slides to choose from; a slide that scrolls; a face of another shape than 16:9. Of a paper: a footnote; a page number in the contents; a size other than A4 upright; a first page with a different head; a page mark in a browser other than Edge and Chrome. And of charts: a pie or a donut; stacked bars; a negative bar; bars and a line in one plot; a second scale; a gap in a line; a value written on a mark; more than twelve points or four series; anything that shows on hover. Of work: one box a digit for a code; a swipe on a row; a read receipt, or a sign that someone is typing; a file sent in a thread; filters that combine; a list that loads more as it scrolls.
 
 Three things have a stand-in. Use it, and say in your reply that you did:
 

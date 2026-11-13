@@ -73,7 +73,7 @@
 {"id":72,"name":"QR Scanner Viewfinder","decision":"dropped","now":"","why":"Salt QR shows codes to be scanned. Neither app scans one, so no camera is asked for."},
 {"id":73,"name":"Camera Overlay Mask","decision":"dropped","now":"","why":"Goes with item 72: with no camera view there is nothing to mask."},
 {"id":74,"name":"Receive / Scan Mode Toggle","decision":"merged","now":".amb-segment","why":"The rail switch. There is no scan mode to switch to."},
-{"id":75,"name":"Personal QR Code Display","decision":"kept","now":".amb-codeframe","why":"The frame only. Nothing is painted over the code and its canvas has no radius: the code is drawn by the app's own renderer."},
+{"id":75,"name":"Personal QR Code Display","decision":"kept","now":".amb-codeframe, .amb-codeframe__code","why":"The frame only. Nothing is painted over the code and its canvas has no radius: the code is drawn by the app's own renderer, or by a page as an SVG of its modules (amb-codeframe__code, 0.6), and never by the system."},
 {"id":76,"name":"QR Attribution Header","decision":"merged","now":".amb-codeframe__caption","why":"The line under the frame names the payee as the app's data has it."},
 {"id":77,"name":"Save QR Offline Button","decision":"merged","now":".amb-circle","why":"The round control with the down glyph. Salt QR saves on press and hold and needs no button."},
 {"id":78,"name":"Payment Cleared State","decision":"merged","now":".amb-toast","why":"A toast says a thing happened. Neither app can know a payment cleared, so no balance moves."},

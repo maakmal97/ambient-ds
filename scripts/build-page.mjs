@@ -19,7 +19,11 @@
  * anything to press, a cover that does not stand before its paper; and, in the parts of a work screen, a task
  * louder than its figure or whose controls, decision or state disagree, an age that is not short, a journal
  * out of order, a line that says it was read, a code that drops a zero or is cut short, a stepper with no
- * bounds, a choice with none chosen, filters with no counts, and settings with two controls in a row.
+ * bounds, a choice with none chosen, filters with no counts, and settings with two controls in a row; and,
+ * in the parts of a place, a map off its frame or with a word on it, a mark cut by the edge or run into
+ * another, a route that ends nowhere, a key out of step with its marks, a distance or a time written
+ * long, a stop with no leg or reached sooner than its leg allows, a Wi-Fi value that copies something
+ * else, and a code that is not square, has no name or has something laid over it.
  *
  * --artifact writes the page as Claude's Artifact tool takes it: no doctype, html, head or body.
  * An app never uses this: an app carries the system by tools/designsync.mjs (docs/CONTRACT.md). */
@@ -63,7 +67,7 @@ body.split(/(?=<div class="amb-shell)/).slice(1).forEach((s, i) => {
 if (!/class="[^"]*\bamb-shell\b/.test(body)) wrong.push("no .amb-shell: a page is one or more shells");
 for (const m of body.matchAll(/<div class="amb-shell[^"]*"(?![^>]*data-mood=)/g)) wrong.push(`line ${line(m.index)}: a shell with no data-mood`);
 /* ---- the page as a tree, for the rules that turn on what stands inside what ---- */
-const VOID = new Set(["input", "br", "img", "hr", "use", "polyline", "path", "circle", "rect", "line", "col", "wbr"]);
+const VOID = new Set(["input", "br", "img", "hr", "use", "polyline", "polygon", "path", "circle", "rect", "line", "col", "wbr"]);
 const top = { tag: "#top", attrs: "", cls: [], kids: [] };
 {
   let at = top;
@@ -173,7 +177,7 @@ for (const f of find(top, is("amb-finding"))) {
   if (!f.parent.cls.includes("amb-findings")) bad(f, 'a finding outside a list: findings are <li class="amb-finding"> inside <ol class="amb-findings">');
 }
 for (const list of find(top, is("amb-steps"))) {
-  const dated = list.cls.includes("amb-steps--dated"), its = els(list);
+  const dated = list.cls.includes("amb-steps--dated"), path = list.cls.includes("amb-steps--path"), its = els(list);
   if (its.filter(is("is-now")).length > 1) bad(list, "more than one step is is-now: one stage is in hand at a time");
   for (const st of its) {
     if (!st.cls.includes("amb-step") || !find(st, is("amb-step__title")).length) { bad(st, 'each item of .amb-steps is <li class="amb-step"> holding <span class="amb-step__title">'); break; }
@@ -182,7 +186,7 @@ for (const list of find(top, is("amb-steps"))) {
     const long = find(st, is("amb-chip")).find((x) => said(x).split(" ").length > 3);
     if (long) bad(st, `a step's state reads "${said(long)}": three words at most (Done, Now, Next, To come). The rest goes in <span class="amb-step__text">`);
     const when = find(st, is("amb-step__date"))[0];
-    if (dated ? !when || !DATE.test(said(when)) : when) { bad(st, !dated ? 'a date in plain steps: a list of dated events is <ol class="amb-steps amb-steps--dated">' : !when ? 'an event of a timeline opens with its date: <time class="amb-step__date">05 Nov 2026</time>' : `a timeline's date reads "${said(when)}": a whole date with two digits for the day, <time class="amb-step__date">01 Jan 2027</time>. An event with no day known is not on a timeline: write plain steps, <ol class="amb-steps">, and its month in the step's text`); break; }
+    if (!path && (dated ? !when || !DATE.test(said(when)) : when)) { bad(st, !dated ? 'a date in plain steps: a list of dated events is <ol class="amb-steps amb-steps--dated">' : !when ? 'an event of a timeline opens with its date: <time class="amb-step__date">05 Nov 2026</time>' : `a timeline's date reads "${said(when)}": a whole date with two digits for the day, <time class="amb-step__date">01 Jan 2027</time>. An event with no day known is not on a timeline: write plain steps, <ol class="amb-steps">, and its month in the step's text`); break; }
   }
 }
 const MARKS = { ins: "amb-new", mark: "amb-changed", del: "amb-removed" };
@@ -206,12 +210,64 @@ const comma = (t) => { const [w, d] = String(t).trim().split("."); return w.repl
 const places = (t) => (String(t).trim().split(".")[1] || "").length;
 const geo = (n, k) => { const t = attr(n, k) ?? ""; return /,/.test(t) ? NaN : num(t); };
 const uncommaed = (n, t) => bad(n, `the figure ${t} is written without its comma: a reader sees ${comma(t)}. Only an SVG's height, width, x and points drop the comma`);
-for (const m of body.matchAll(/<(svg|g|rect|polyline|path|line|circle)\b[^>]*?\s(fill|stroke|color)\s*=/g)) wrong.push(`line ${line(m.index)}: a ${m[2]} written on a <${m[1]}>: a mark takes its colour from its class and never from an attribute. The series are amb-series-1 to amb-series-4, in the order of the legend`);
+/* ---- places: a map read against its key; a distance and a time as a reader reads them ---- */
+const FAR = /^([1-9]\d{0,2} m|[1-9]\.\d km|[1-9]\d+ km)$/, TAKES = /^((\d{1,2} h )?\d{1,2} min|\d{1,2} h) \S/;
+const farFix = (t) => `a distance reads "${t}": metres under 1,000 (650 m), kilometres to one decimal under 10 (1.4 km), whole kilometres from 10 (57 km)`;
+const takesFix = (t) => `a time reads "${t}": how long, then how, short: 8 min walk, 12 min drive, 33 min by train, 1 h 10 min by bus`;
+const pts = (n) => (attr(n, "points") || "").trim().split(/\s+/).map((p) => p.split(",").map(Number));
+function placeMap(f, kids, map) {
+  const svg = els(map)[0], key = kids.find((k) => k.cls.includes("amb-list--keyed"));
+  if (els(map).length !== 1 || svg.tag !== "svg" || !svg.cls.includes("amb-map__drawing")) { bad(map, 'a map holds its drawing and nothing else: <div class="amb-map"><svg class="amb-map__drawing" viewBox="0 0 320 240" aria-hidden="true">'); return; }
+  if ((attr(svg, "viewBox") || "").trim() !== "0 0 320 240" || attr(svg, "aria-hidden") !== "true") bad(svg, 'a map\'s drawing is <svg class="amb-map__drawing" viewBox="0 0 320 240" aria-hidden="true">: every map has the same frame, x from the west edge (0) to the east (320) and y from the north (0) to the south (240), and the key reads it in words');
+  const shapes = els(svg), SHAPE = { polygon: ["amb-map__water"], polyline: ["amb-map__water", "amb-map__road", "amb-map__street", "amb-map__route"], g: ["amb-map__mark"] };
+  const odd = shapes.find((n) => !(SHAPE[n.tag] || []).some((c) => n.cls.includes(c)));
+  if (odd) { bad(odd, `${open(odd)} in a map: only <polygon class="amb-map__water"> (a sea or a lake), a <polyline> that is amb-map__water (a river), amb-map__road, amb-map__street or amb-map__route, and <g class="amb-map__mark"> stand in it. A name is a row of the key, never a word on the drawing`); return; }
+  const off = shapes.filter((n) => n.tag !== "g").find((n) => pts(n).length < (n.tag === "polygon" ? 3 : 2) || pts(n).some((p) => p.length !== 2 || p.some(isNaN) || p[0] < 0 || p[0] > 320 || p[1] < 0 || p[1] > 240));
+  if (off) bad(off, `the points of ${open(off)} read "${(attr(off, "points") || "").slice(0, 48)}": x,y pairs with a space between them (0,150 100,140), x from 0 to 320 and y from 0 to 240, two pairs at least for a line and three for an area`);
+  const marks = [], nums = [];
+  let stay = null;
+  for (const g of shapes.filter((n) => n.tag === "g")) {
+    const [c, t] = els(g), st = g.cls.includes("amb-map__mark--stay"), x = c ? geo(c, "cx") : NaN, y = c ? geo(c, "cy") : NaN;
+    if (!c || c.tag !== "circle" || attr(c, "r") !== "12" || isNaN(x) || isNaN(y) || els(g).length !== (st ? 1 : 2) || (!st && (t.tag !== "text" || geo(t, "x") !== x || geo(t, "y") !== y || !/^\d{1,2}$/.test(said(t))))) { bad(g, st ? 'the stay is <g class="amb-map__mark amb-map__mark--stay"><circle cx="84" cy="100" r="12"/></g>: one circle, r="12", and no number' : 'a place on a map is <g class="amb-map__mark"><circle cx="152" cy="98" r="12"/><text x="152" y="98">1</text></g>: its circle, r="12", and its number at the same point'); return; }
+    if (st && stay) { bad(g, "a second stay on one map: the solid mark is where the reader stays, and a map has one. Another building is a numbered place"); return; }
+    if (st) stay = [x, y]; else nums.push(+said(t));
+    marks.push([x, y, g, st ? "the stay" : "place " + said(t)]);
+  }
+  if (!nums.length || nums.length > 12 || [...nums].sort((a, b) => a - b).some((v, i) => v !== i + 1)) bad(svg, `the places on the map are numbered [${nums.join(", ")}]: 1 to ${Math.max(1, nums.length)}, each once, and twelve at most. More than twelve places are two maps`);
+  for (const [x, y, g, name] of marks) if (x < 18 || x > 302 || y < 18 || y > 222) { bad(g, `${name} stands at ${x},${y}, against the edge: a mark keeps 18 units clear of it (x from 18 to 302, y from 18 to 222), or its ring is cut on a narrow phone`); break; }
+  const near2 = marks.flatMap((a, i) => marks.slice(i + 1).map((b) => [a, b, Math.hypot(a[0] - b[0], a[1] - b[1])])).find((p) => p[2] < 28);
+  if (near2) bad(near2[1][2], `${near2[0][3]} and ${near2[1][3]} stand ${Math.round(near2[2])} units apart: two marks keep 28 units between their centres, or their rings run into each other on a phone. Move one, or leave one to the key alone`);
+  const routes = shapes.filter((n) => n.cls.includes("amb-map__route"));
+  if (routes.length > 1) bad(routes[1], "two routes on one map: a map draws one way, and a second way is a map of its own");
+  const ends = routes[0] && [pts(routes[0])[0], pts(routes[0]).at(-1)];
+  if (ends && ends.some((p) => !marks.some((m) => m[0] === p[0] && m[1] === p[1]))) bad(routes[0], `a route that does not run from mark to mark: its first point and its last are each a mark's cx,cy (${marks.map((m) => m[0] + "," + m[1]).join(" ")}), so the reader sees where it starts and where it ends`);
+  /* the key: the stay first, then each place in the order of its number, then the route */
+  if (!key || key.tag !== "ol" || !key.cls.includes("amb-list")) { bad(f, 'a map with no key: straight after the map comes <ol class="amb-list amb-list--keyed">, a row for each mark: the stay first, then each place by its number, then the route. The map is never the only way in'); return; }
+  const want = [...(stay ? ["stay"] : []), ...[...nums].sort((a, b) => a - b).map(String), ...(routes.length ? ["route"] : [])];
+  const rows = els(key).map((li) => (li.cls.includes("amb-row") ? li : els(li)[0] || li)), got = rows.map((r) => { const k = els(r)[0]; return !k || !k.cls.includes("amb-key") ? "?" : k.cls.includes("amb-key--stay") ? "stay" : k.cls.includes("amb-key--route") ? "route" : said(k); });
+  if (got.join("|") !== want.join("|")) { bad(key, `the key reads [${got.join(", ")}] and the map holds [${want.join(", ")}]: one row for each mark, in that order, each opening with its key: <span class="amb-key amb-key--stay" aria-hidden="true"></span> for the stay, <span class="amb-key">1</span> for a place, <span class="amb-key amb-key--route" aria-hidden="true"></span> for the route`); return; }
+  rows.forEach((r, i) => {
+    const amount = find(r, is("amb-row__amount"))[0], time = find(r, is("amb-row__time"))[0], kind = got[i];
+    if (!r.cls.includes("amb-row") || !words(r, "amb-row__title")) return bad(r, 'a row of the key is <li class="amb-row"> (or <li><a class="amb-row" href="..."> to open the place in a maps app): its key, then <span class="amb-row__text"> with the name in amb-row__title and what it is in amb-row__sub');
+    if (kind === "stay" && (amount || time)) return bad(r, "a distance on the stay's row: the stay is where every distance is measured from, so its row has none");
+    if (kind !== "stay" && stay && (!amount || !time)) return bad(r, `the row for ${kind === "route" ? "the route" : "place " + kind} says no distance: from the stay, each place and the route end with <span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">650 m</span><span class="amb-row__time">8 min walk</span></span>`);
+    if (amount && !FAR.test(said(amount))) return bad(amount, farFix(said(amount)));
+    if (time && !TAKES.test(said(time))) bad(time, takesFix(said(time)));
+  });
+  /* the places run nearest first, so the key reads outwards from the stay */
+  const metres = (t) => { const m = /^([\d.]+) (k?m)$/.exec(t); return m ? +m[1] * (m[2] === "km" ? 1000 : 1) : NaN; };
+  const far = rows.map((r, i) => [got[i], metres(words(r, "amb-row__amount"))]).filter(([k, v]) => /^\d+$/.test(k) && !isNaN(v));
+  const back = far.findIndex((x, i) => i && x[1] < far[i - 1][1]);
+  if (stay && back > 0) bad(key, `place ${far[back][0]} is ${far[back][1].toLocaleString("en-GB")} m away and place ${far[back - 1][0]} before it ${far[back - 1][1].toLocaleString("en-GB")} m: the places are numbered nearest first, so the key reads outwards from the stay. Number them again, on the map and in the key`);
+}
+for (const m of body.matchAll(/<(svg|g|rect|polyline|polygon|path|line|circle|text)\b[^>]*?\s(fill|stroke|color)\s*=/g)) wrong.push(`line ${line(m.index)}: a ${m[2]} written on a <${m[1]}>: a mark takes its colour from its class and never from an attribute. The series are amb-series-1 to amb-series-4, in the order of the legend`);
 for (const f of find(top, is("amb-chart"))) {
   const kids = els(f), cap = kids[0], plot = kids.find(is("amb-chart__plot")), shareBar = kids.find(is("amb-chart__share")), cal = kids.find(is("amb-cal")), leg = kids.find(is("amb-legend"));
   if (f.tag !== "figure" || !cap || cap.tag !== "figcaption" || !cap.cls.includes("amb-chart__title") || !said(cap, "amb-chart__note")) { bad(f, 'a chart with no title: a chart is <figure class="amb-chart"> and opens with <figcaption class="amb-chart__title">What is measured, its unit</figcaption>'); continue; }
-  if ([plot, shareBar, cal].filter(Boolean).length !== 1) { bad(f, 'a chart holds one drawing, straight after its title: <div class="amb-chart__plot"> (bars or lines), <svg class="amb-chart__share"> (a share bar) or <table class="amb-cal"> (a calendar strip)'); continue; }
-  if (!cal && !said(cap, "amb-chart__note").includes(", ")) bad(cap, `the chart's title reads "${said(cap, "amb-chart__note")}": it says what is measured, then a comma and the unit (Sales by month, MYR '000)`);
+  const map = kids.find(is("amb-map"));
+  if ([plot, shareBar, cal, map].filter(Boolean).length !== 1) { bad(f, 'a chart holds one drawing, straight after its title: <div class="amb-chart__plot"> (bars or lines), <svg class="amb-chart__share"> (a share bar), <table class="amb-cal"> (a calendar strip) or <div class="amb-map"> (a map)'); continue; }
+  if (map) placeMap(f, kids, map);
+  if (!cal && !map && !said(cap, "amb-chart__note").includes(", ")) bad(cap, `the chart's title reads "${said(cap, "amb-chart__note")}": it says what is measured, then a comma and the unit (Sales by month, MYR '000)`);
   if ((within(f, "amb-doc") || within(f, "amb-dash") || within(f, "amb-slide")) && !kids[kids.length - 1].cls.includes("amb-basis")) bad(f, 'a chart with no basis: its last child is <p class="amb-basis">, an evidence word and what the figures rest on, in one line');
   const keyed = (li, i) => { const k = find(li, is("amb-legend__key"))[0]; return k && seriesOf(k) === i && !!words(li, "amb-legend__name"); };
   if (plot) {
@@ -565,6 +621,47 @@ for (const st of find(top, is("amb-settings"))) {
     if (!words(row, "amb-setting__name") || (["button", "a"].includes(row.tag) ? ctl > 0 : row.tag === "label" ? ctl !== 1 : ctl > 1)) bad(row, 'a settings row is one name and at most one control: <label class="amb-setting"><span class="amb-setting__name">What it sets</span><input class="amb-switch" type="checkbox" role="switch" aria-label="What it sets"></label>, a <button type="button" class="amb-setting"> with its name and value, or a <div class="amb-setting"> with its name and value');
   });
   if (danger >= 0 && danger !== rows.length - 1) bad(rows[danger], "an action that cannot be undone stands last in its group, under everything that can be");
+}
+
+/* ---- places: what stands where a map, a key, a path, a Wi-Fi card and a drawn code belong ---- */
+for (const m of find(top, is("amb-map"))) if (m.parent.tag !== "figure" || !m.parent.cls.includes("amb-chart")) bad(m, 'a map stands in a figure of its own: <figure class="amb-chart">, then its title, the map, its key and its basis');
+for (const k of find(top, is("amb-list--keyed"))) if (!els(k.parent).some(is("amb-map"))) bad(k, 'a key with no map beside it: <ol class="amb-list amb-list--keyed"> stands in the map\'s own figure, straight after <div class="amb-map">');
+for (const k of find(top, is("amb-key"))) if (!within(k, "amb-list--keyed")) { bad(k, "a key's mark outside a map's key: .amb-key opens a row of <ol class=\"amb-list amb-list--keyed\">"); break; }
+const HM = (t) => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(t); return m ? +m[1] * 60 + +m[2] : NaN; };
+const LEG = /^((?:(\d{1,2}) h )?(\d{1,2}) min|(\d{1,2}) h) [^,]+, (.+)$/;
+for (const list of find(top, is("amb-steps--path"))) {
+  const its = els(list), times = its.map((st) => find(st, is("amb-step__date"))[0]), took = [];
+  if (its.length < 2) bad(list, "a path of one stop: a path runs from where it starts to where it ends, two stops at least");
+  its.forEach((st, i) => {
+    const legs = find(st, is("amb-step__leg")), last = i === its.length - 1, m = legs[0] && LEG.exec(said(legs[0]));
+    if (legs.length !== (last ? 0 : 1)) return bad(st, last ? "a leg after the last stop: the leg says how to reach the next stop, and the last has none" : `stop ${i + 1} has no leg to the next: it ends with <span class="amb-step__leg">8 min walk, 650 m</span>, how long, how and how far`);
+    if (legs[0] && (!m || !FAR.test(m[5]))) return bad(legs[0], `a leg reads "${said(legs[0])}": how long and how, a comma, how far: 8 min walk, 650 m; 33 min by train, 57 km; 1 h 10 min by bus, 64 km`);
+    took.push(m ? (+(m[2] || m[4] || 0)) * 60 + +(m[3] || 0) : 0);
+  });
+  if (times.some(Boolean)) {
+    if (!times.every(Boolean)) bad(list, 'a path with a time at some stops and not others: every stop opens with the time it is reached, <time class="amb-step__date">14:05</time>, or none does');
+    else if (times.some((t) => isNaN(HM(said(t))))) bad(times.find((t) => isNaN(HM(said(t)))), `a stop's time reads "${said(times.find((t) => isNaN(HM(said(t)))))}": the 24-hour clock, two digits each side, 08:15`);
+    else for (let i = 1; i < times.length; i++) if (HM(said(times[i])) < HM(said(times[i - 1])) + (took[i - 1] || 0)) { bad(its[i], `stop ${i + 1} is reached at ${said(times[i])}, sooner than its leg allows: stop ${i} is left at ${said(times[i - 1])} and the leg takes ${took[i - 1]} min. Put the times right, or the leg`); break; }
+  }
+}
+for (const l of find(top, is("amb-step__leg"))) if (!within(l, "amb-steps--path")) { bad(l, 'a leg outside a path of stops: a list with legs is <ol class="amb-steps amb-steps--path">'); break; }
+for (const w of find(top, is("amb-wifi"))) {
+  const [plate, ...codes] = els(w), rows = plate ? els(plate).filter(is("amb-plate__row")) : [];
+  if (!plate || !plate.cls.includes("amb-plate") || codes.length > 2 || codes.some((c) => c.tag !== "figure" || !c.cls.includes("amb-codeframe"))) { bad(w, 'a Wi-Fi card holds, in this order: one <div class="amb-plate"> of the network\'s names and its password, then one <figure class="amb-codeframe"> for each band, two at most'); continue; }
+  if (rows.length < 2) bad(plate, "a Wi-Fi card with one value: its plate holds the network's name and its password, a row each");
+  for (const r of rows) {
+    const v = words(r, "amb-plate__value"), copy = attr(r, "data-amb-copy");
+    if (find(r, is("amb-plate__value--words")).length) { bad(r, `a Wi-Fi value set as words: a name or a password is typed letter for letter, so it stays in the mono face, where 0 and O and l and 1 differ. Take amb-plate__value--words off`); break; }
+    if (copy && copy !== v) { bad(r, `a Wi-Fi value reads "${v}" and copies "${copy}": a name or a password is copied whole and exactly as shown, so data-amb-copy holds the same characters, or is left empty to copy the value itself`); break; }
+  }
+  for (const c of codes) if (!find(c, is("amb-codeframe__code")).length) bad(c, 'a Wi-Fi card\'s code is drawn by the page: <svg class="amb-codeframe__code" viewBox="0 0 33 33" role="img" aria-label="Code to join the network"><path d="..."/></svg> in the frame\'s field. Leave the code out until a tool has made it and it has been decoded');
+}
+for (const c of find(top, is("amb-codeframe__code"))) {
+  const vb = box(c), fig = within(c, "amb-codeframe");
+  if (c.tag !== "svg" || !c.parent.cls.includes("amb-codeframe__field") || vb.length !== 4 || vb[0] !== -4 || vb[1] !== -4 || vb[2] !== vb[3] || !Number.isInteger(vb[2]) || vb[2] < 29 || vb[2] > 185) { bad(c, `a code the page draws is <svg class="amb-codeframe__code" viewBox="-4 -4 41 41" role="img" aria-label="...">, straight in <div class="amb-codeframe__field">: square, one unit a module, and four modules of quiet zone round the code, as a reader needs (a code of 33 modules is -4 -4 41 41). Its viewBox here is "${attr(c, "viewBox") || ""}"`); continue; }
+  if (attr(c, "role") !== "img" || !attr(c, "aria-label")) bad(c, 'a code with no name: role="img" and an aria-label that says what it does, aria-label="Code to join SampleSuites-1207-5G"');
+  if (find(c, (n) => !["path", "rect"].includes(n.tag)).length || !els(c).length) bad(c, "a code holds its modules and nothing else: one <path d=\"...\"/> or its <rect>s, with no text, no colour and nothing laid over it");
+  if (!fig || !find(fig, is("amb-codeframe__caption")).some((x) => said(x))) bad(c, 'a code with no caption: under its field, <figcaption class="amb-codeframe__caption">Scan to join, 5 GHz</figcaption>');
 }
 
 if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " + w); console.log(`  FAIL  ${wrong.length} thing${wrong.length > 1 ? "s" : ""} to put right in ${bodyPath}; nothing was written`); process.exit(1); }

@@ -62,6 +62,12 @@ export const SERIES = {
   hues: { lagoon: ["mid", "high", "glow"], flare: ["mid", "#a8328c", "high"], dusk: ["mid", "high", "glow"], slate: ["mid", "high", "glow"] },
 };
 
+/* A map's water. The land is a surface, so a map needs one colour more: water, the same blue in every
+   mood, set darker than the land as far as APART and no further than what is drawn over it allows (a
+   road, the route, a mark's ring and the stay's disc each hold 3:1 on it), and never closer to the
+   land than FLOOR. In light the roads stop it first; in dark it reaches APART. */
+export const MAP = { water: "#2f8fd8", chroma: { light: 0.06, dark: 0.07 }, apart: 1.32, floor: 1.2 };
+
 /* The field behind a payment code and the ink of a plain code: the same in both modes, so a code
    always scans. */
 export const QR = { field: "#ffffff", ink: "#0b1215" };

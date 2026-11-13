@@ -259,6 +259,74 @@ export const PAPER_SKELETON = `<div class="amb-shell" data-mood="dusk">
   </main>
 </div>`;
 
+/* a place: a document whose sections hold a path of stops, a Wi-Fi card and a map read against its key */
+export const PLACE_SKELETON = `<div class="amb-shell" data-mood="lagoon">
+  <main class="amb-screen">
+    <header class="amb-hero amb-hero--doc amb-mesh">
+      <span class="amb-chip amb-chip--glass">Stay brief, 14 Nov 2026</span>
+      <h1 class="amb-hero__title">Your flat at Sample Suites is ready from 15:00 on 20 Nov 2026</h1>
+      <p class="amb-hero__sub">What the guests need first, in one or two sentences.</p>
+      <p class="amb-hero__time">Sample Suites, Tower B, unit 12-07. As at 14 Nov 2026.</p>
+    </header>
+    <div class="amb-doc">
+      <nav class="amb-contents" aria-label="Contents">
+        <p class="amb-contents__title">Contents</p>
+        <ol class="amb-contents__list">
+          <li><a class="amb-contents__link" href="#arrive">Getting here</a></li>
+          <li><a class="amb-contents__link" href="#wifi">Wi-Fi</a></li>
+          <li><a class="amb-contents__link" href="#around">Around the flat</a></li>
+        </ol>
+      </nav>
+      <div class="amb-doc__body">
+        <section class="amb-sec" id="arrive">
+          <h2 class="amb-section">Getting here</h2>
+          <div class="amb-stack">
+            <ol class="amb-steps amb-steps--path">
+              <li class="amb-step"><time class="amb-step__date">14:50</time><span class="amb-step__title">Central station</span><span class="amb-step__text">What to do there.</span><span class="amb-step__leg">5 min by car, 1.4 km</span></li>
+              <li class="amb-step"><time class="amb-step__date">15:05</time><span class="amb-step__title">Sample Suites, Tower B</span><span class="amb-step__text">What to do there.</span></li>
+            </ol>
+          </div>
+        </section>
+        <section class="amb-sec" id="wifi">
+          <h2 class="amb-section">Wi-Fi</h2>
+          <div class="amb-stack">
+            <div class="amb-wifi">
+              <div class="amb-plate">
+                <button type="button" class="amb-plate__row" data-amb-copy="SampleSuites-1207"><span class="amb-plate__text"><span class="amb-plate__label">Network</span><span class="amb-plate__value">SampleSuites-1207</span></span><span class="amb-plate__act">Copy</span></button>
+                <button type="button" class="amb-plate__row" data-amb-copy="lantern-harbour-42"><span class="amb-plate__text"><span class="amb-plate__label">Password</span><span class="amb-plate__value">lantern-harbour-42</span></span><span class="amb-plate__act">Copy</span></button>
+              </div>
+              <!-- then one figure.amb-codeframe for each band, once a tool has made the code and it has been decoded: see WifiCard -->
+            </div>
+          </div>
+        </section>
+        <section class="amb-sec" id="around">
+          <h2 class="amb-section">Around the flat</h2>
+          <div class="amb-stack">
+            <figure class="amb-chart">
+              <figcaption class="amb-chart__title">Two places within a 6 min walk<span class="amb-chart__note">North is up. Not to scale: each distance is the way there, measured on a map.</span></figcaption>
+              <div class="amb-map"><svg class="amb-map__drawing" viewBox="0 0 320 240" aria-hidden="true">
+                <polyline class="amb-map__road" points="0,150 320,128"/>
+                <polyline class="amb-map__route" points="84,100 86,146 206,140"/>
+                <g class="amb-map__mark amb-map__mark--stay"><circle cx="84" cy="100" r="12"/></g>
+                <g class="amb-map__mark"><circle cx="152" cy="60" r="12"/><text x="152" y="60">1</text></g>
+                <g class="amb-map__mark"><circle cx="206" cy="140" r="12"/><text x="206" y="140">2</text></g>
+              </svg></div>
+              <ol class="amb-list amb-list--keyed">
+                <li class="amb-row"><span class="amb-key amb-key--stay" aria-hidden="true"></span><span class="amb-row__text"><span class="amb-row__title">Sample Suites, Tower B</span><span class="amb-row__sub">Where you stay</span></span></li>
+                <li class="amb-row"><span class="amb-key">1</span><span class="amb-row__text"><span class="amb-row__title">Harbour Mart</span><span class="amb-row__sub">What it is, and when it opens</span></span><span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">300 m</span><span class="amb-row__time">4 min walk</span></span></li>
+                <li class="amb-row"><span class="amb-key">2</span><span class="amb-row__text"><span class="amb-row__title">Sample Hall</span><span class="amb-row__sub">The venue</span></span><span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">450 m</span><span class="amb-row__time">6 min walk</span></span></li>
+                <li class="amb-row"><span class="amb-key amb-key--route" aria-hidden="true"></span><span class="amb-row__text"><span class="amb-row__title">The walk to Sample Hall</span><span class="amb-row__sub">The way it takes</span></span><span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">450 m</span><span class="amb-row__time">6 min walk</span></span></li>
+              </ol>
+              <p class="amb-basis">What the map is drawn from, and its date.</p>
+            </figure>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
+
 export const COMPONENTS = [
   {
     name: "Moods", group: "Foundations", height: 560, subtitle: "four moods, each in light and soft dark",
@@ -1037,6 +1105,57 @@ export const COMPONENTS = [
     ],
     gives: "The group's name, each row's name and its control or value, and the one line under it.",
   },
+  {
+    name: "Map", group: "Places", part: "Map", height: 760, width: 880, subtitle: "a place drawn in the page, read against its key",
+    rules: [
+      "A map is `<figure class=\"amb-chart\">` inside an `.amb-stack`, holding in this order: `<figcaption class=\"amb-chart__title\">` (what the map shows: `Five places within a 12 min walk`) with `<span class=\"amb-chart__note\">North is up. Not to scale: each distance is the way there, measured on a map.</span>` inside it; `<div class=\"amb-map\">` and its drawing; the key (`MapKey`); and `<p class=\"amb-basis\">`, what the map is drawn from and when. The note says, in your words, that north is up, that the map is not to scale, and how the distances were found.",
+      "The drawing is always `<svg class=\"amb-map__drawing\" viewBox=\"0 0 320 240\" aria-hidden=\"true\">`. x runs from the west edge (0) to the east (320), y from the north (0) to the south (240). Sketch the place on that frame: it need not be to scale, and the note says so.",
+      "Draw in this order, each shape over the ones before it: water (`<polygon class=\"amb-map__water\" points=\"10,206 52,198 70,222\"/>` for a sea or a lake, three pairs at least; `<polyline class=\"amb-map__water\" points=\"...\"/>` for a river), main roads (`<polyline class=\"amb-map__road\" points=\"0,150 320,128\"/>`), streets (`amb-map__street`), the route (`amb-map__route`), then the marks.",
+      "The stay is `<g class=\"amb-map__mark amb-map__mark--stay\"><circle cx=\"84\" cy=\"100\" r=\"12\"/></g>`, the one solid mark. A place is `<g class=\"amb-map__mark\"><circle cx=\"152\" cy=\"98\" r=\"12\"/><text x=\"152\" y=\"98\">1</text></g>`: the circle and its number at the same point, and `r=\"12\"` always. Number the places 1 to 12 at most, nearest first. A place reached by car or by train is on the map as well: its row's time says how (`6 min drive`).",
+      "A mark stands 18 units clear of the edge (x from 18 to 302, y from 18 to 222) and 28 units from any other mark, or its ring is cut or runs into the next on a phone. Two places closer than that are one mark, or one stays in the key alone.",
+      "One route at most: `<polyline class=\"amb-map__route\" points=\"84,100 86,146 172,150 206,214\"/>`, its first point the stay's `cx,cy` and its last a place's. Draw it along the roads it takes.",
+      "Points are `x,y` pairs with a space between them, within the frame. No word, no colour and no other shape on the drawing: every name is a row of the key, and every shape takes its colour from its class.",
+    ],
+    gives: "The places and where each stands on the frame, the roads and water that place them, the one way to draw, and what the map is drawn from.",
+  },
+  {
+    name: "MapKey", group: "Places", part: "Map", height: 760, width: 880, subtitle: "the map's marks in words: every mark a row",
+    summary: "The key a map is read against: each mark as a row, in words, with how far it is and how long it takes. The stay leads, the places follow by their numbers, the route closes. Beside the map from about 560px, under it on a phone. The map is never the only way in.",
+    rules: [
+      "The key is `<ol class=\"amb-list amb-list--keyed\">`, straight after `<div class=\"amb-map\">` in the map's own figure. It stands nowhere else.",
+      "One row for each mark, in this order: the stay, each place by its number, then the route. Each row is `<li class=\"amb-row\">` opening with its key: `<span class=\"amb-key amb-key--stay\" aria-hidden=\"true\"></span>`, `<span class=\"amb-key\">1</span>`, or `<span class=\"amb-key amb-key--route\" aria-hidden=\"true\"></span>`.",
+      "Then `<span class=\"amb-row__text\">`: the name in `<span class=\"amb-row__title\">` and what it is, and when it opens, in `<span class=\"amb-row__sub\">`. Keep that second line short enough to stay on one line beside the map: `Doctor and pharmacy, 08:00 to 22:00`.",
+      "When the map has a stay, every place and the route end with how far and how long from it: `<span class=\"amb-row__trail amb-row__trail--stack\"><span class=\"amb-row__amount\">650 m</span><span class=\"amb-row__time\">8 min walk</span></span>`. The stay's own row has none: it is where they are measured from.",
+      "A distance is metres under 1,000 (`650 m`), kilometres to one decimal under 10 (`1.4 km`) and whole kilometres from 10 (`57 km`). A time is how long, then how: `8 min walk`, `12 min drive`, `1 h 10 min by bus`.",
+      "To let a row open the place in a maps app, make it a link with the same contents: `<li><a class=\"amb-row\" href=\"...\">`. On a paper it stays a plain row.",
+      "The route's row says where it goes and the way it takes. Its distance and time are the legs of the path that walks it, added up.",
+    ],
+    gives: "For each mark its name, what it is, and how far and how long it is from the stay.",
+  },
+  {
+    name: "Path", group: "Places", part: "Path of stops", height: 440, subtitle: "the way somewhere, stop by stop, each leg timed",
+    rules: [
+      "A path is `<ol class=\"amb-steps amb-steps--path\">` inside an `.amb-stack`: two stops at least, in the order they are reached.",
+      "Each stop is `<li class=\"amb-step\">`: `<time class=\"amb-step__date\">14:05</time>` on the 24-hour clock, `<span class=\"amb-step__title\">` (where), `<span class=\"amb-step__text\">` (what to do there), and, on every stop but the last, `<span class=\"amb-step__leg\">33 min by train, 57 km</span>`.",
+      "A leg is how long and how, a comma, how far: `8 min walk, 650 m`. It stands under the stop it leaves from, and the last stop has none.",
+      "Give every stop its time, or none (a walk with no clock to keep). Each time leaves room for the leg before it: left at 14:50 with a leg of 5 min, the next stop is 14:55 at the earliest. The builder refuses a stop reached sooner.",
+      "The legs added up are the route's row in the map's key and any tile that gives the whole way: `3 min walk, 220 m` and `5 min walk, 430 m` are `8 min walk` and `650 m`.",
+      "A path takes no state word. A plan with a stage in hand is `Steps`; dated events are `Timeline`.",
+    ],
+    gives: "Each stop in order, the time it is reached, what to do there, and how each leg is travelled, how long it takes and how far it is.",
+  },
+  {
+    name: "WifiCard", group: "Places", part: "Wi-Fi card", height: 560, width: 880, subtitle: "a network's names and password to copy, and a code a band",
+    rules: [
+      "A Wi-Fi card is `<div class=\"amb-wifi\">` inside an `.amb-stack`: one `<div class=\"amb-plate\">`, then one `<figure class=\"amb-codeframe\">` for each band, two at most. One network on one band is a `Network` row, a `Password` row and one code, captioned `Scan to join`.",
+      "Each name and the password is a row that copies: `<button type=\"button\" class=\"amb-plate__row\" data-amb-copy=\"SampleSuites-1207-5G\">`, its label (`Network, 5 GHz`, `Password`) and `<span class=\"amb-plate__value\">`. The copy holds exactly what is shown, or is left empty. Values stay in the mono face, where 0 and O differ: never `amb-plate__value--words`.",
+      "A code is drawn by the page and framed by the system: `<svg class=\"amb-codeframe__code\" viewBox=\"-4 -4 41 41\" role=\"img\" aria-label=\"Code to join SampleSuites-1207-5G\"><path d=\"...\"/></svg>` straight in `<div class=\"amb-codeframe__field\">`, then `<figcaption class=\"amb-codeframe__caption\">Scan to join, 5 GHz</figcaption>`. One unit is one module, and the viewBox leaves four modules of quiet zone round the code (a code of 33 modules is `-4 -4 41 41`); nothing is laid over it.",
+      "Make each code with a tool and decode it before the page ships (the guide, \"A place\", shows how). With no tool to hand, leave the codes out: the copies are enough.",
+      "Say on the page that a code is for a second screen: a guest cannot scan the phone they are reading it on.",
+      "On a paper each row is `<div class=\"amb-plate__row\">`: nothing on paper is pressed.",
+    ],
+    gives: "The network's name for each band, the password, and a decoded code for each band if a second screen will scan it.",
+  },
 ];
 
 /* the finished pages of the specimen, each a whole page a model can start from. data: a page of
@@ -1048,6 +1167,7 @@ export const DOCUMENTS = [
   { name: "DocDeck", kind: "deck", use: "A deck: slides for a meeting", notes: "Dusk, because it is about a loan. Seven slides in two parts: the cover; a verdict over three tiles; a break; a chart; a table beside a notice; a break; and four steps. Every slide holds the same shape at any width from 960px." },
   { name: "DocPaper", kind: "paper", use: "A paper: a document made for print", notes: "Dusk, because it is about a loan. A cover, then the sheet: the running head, contents, four tiles and five sections. The second section holds a chart with its figures shown; the fourth, the evidence, starts a new printed page because here it is read apart. Take `amb-sec--page` off a section that need not start a page." },
   { name: "WorkScreen", kind: "work", use: "A working screen of an app: a queue, the record that is open, a conversation", notes: "The hero's chip is the heat said in a word for staff; a neutral market is Lagoon with no chip (the guide, section 3). Under 960px one column: the queue, then the order. From 960px a rail, and the queue beside the order. The approval's pill opens a sheet that asks for a one-time code." },
+  { name: "DocStay", place: true, use: "A brief for a stay or a visit: arrival, keys, Wi-Fi, the places near, the way to a venue, check-out", notes: "Lagoon, as anything that is not about money is. A document like any other, with four tiles and seven sections, each one job: the way from the airport as a path, the door as a plate and a notice, the Wi-Fi card, the map and its key, the walk to the venue as a path, check-out as steps, and the host as a plate. The figures agree: the tile, the route's row in the key, the walk's legs added up and the section's note all say 650 m and 8 min." },
   { name: "DocDashboard", data: true, use: "A dashboard: figures that are watched, several charts on one page", notes: "Lagoon here; choose the mood by the mood table as for any page. Four tiles led by the large figure, which is provisional; then panes paired by height: bars against last year (two thirds) beside a calendar strip (a third), a share bar (a third) beside a financial table (two thirds), a line (the whole width), and a rates strip." },
 ];
 

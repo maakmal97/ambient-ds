@@ -11,8 +11,8 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES } from "../src/palette.mjs";
-import { parse, hex, rgba, ratio, over, oklch, srgb, atL, solveL } from "./colour.mjs";
+import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP } from "../src/palette.mjs";
+import { parse, hex, rgba, ratio, over, oklch, srgb, atL, solveL, lum } from "./colour.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).version;
@@ -105,6 +105,19 @@ function shared(mode, moods, circleA) {
           card: "0 1px 2px rgba(18, 22, 38, 0.05), 0 8px 22px -12px rgba(18, 22, 38, 0.18)" } };
 }
 
+/* ---- a map's water: the mood's land is its surface, and water is MAP's blue a step darker, as far as
+   APART and only as far as everything drawn over it still holds 3:1 there ---- */
+function water(m, sh) {
+  const o = oklch(parse(MAP.water)), c = MAP.chroma[m.mode];
+  const at = (l) => srgb({ l, c, h: o.h }), over = [m.edge, sh.accent, m.ink, m.pill];
+  const pass = (l) => ratio(at(l), m.g.surface) <= MAP.apart && worst(at(l), over) >= TARGET.edge && lum(at(l)) <= lum(m.g.surface);
+  let lo = 0, hi = oklch(m.g.surface).l;
+  for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (pass(mid)) hi = mid; else lo = mid; }
+  const w = at(hi);
+  if (!pass(hi) || ratio(w, m.g.surface) < MAP.floor) throw new Error(`${m.key} ${m.mode}: water cannot stand ${MAP.floor}:1 from the land and keep what is drawn over it`);
+  return w;
+}
+
 /* What is written on each glass, and so must hold over whatever passes under it. */
 const written = (m, sh) => ({ capsule: [["ink", m.ink], ["ink-2", m.ink2], ["accent", sh.accent]], mini: [["ink", m.ink], ["ink-2", m.ink2]],
   sheet: [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["neg", sh.neg]] });
@@ -174,6 +187,16 @@ function measure(m, sh) {
   add("neg (a line not sent, its edge)", sh.neg, "well", m.g.well, E);
   add("ink-2 (a filter's count)", m.ink2, "base", m.g.base, T);
   add("on-pill (a pressed filter)", m.onPill, "pill", m.pill, T);
+  /* 0.6, places: a map's land is a surface and its water is solved against it. A road, the route, a
+     place's ring and the stay's disc stand on either; a place's number stands on the mark's own face */
+  add("water (a map's water)", m.water, "surface (a map's land)", m.g.surface, MAP.floor);
+  for (const [n, gr] of [["surface (a map's land)", m.g.surface], ["water (a map's water)", m.water]]) {
+    add("line-field (a road, a street)", m.edge, n, gr, E);
+    add("accent (the route)", sh.accent, n, gr, E);
+    add("ink (a place's ring)", m.ink, n, gr, E);
+    add("pill (the stay's disc)", m.pill, n, gr, E);
+  }
+  add("ink (a place's number)", m.ink, "surface (a mark's face)", m.g.surface, T);
   /* a chart's series: a bar, a line, a piece of a share bar and a legend's key on the grounds a
      chart stands on, and each series against the next, which is how they read apart without hue */
   m.series.forEach((c, i) => {
@@ -194,6 +217,7 @@ const moodVals = (m) => ({
   "solid-capsule": hex(m.solid.capsule), "solid-mini": hex(m.solid.mini), "solid-sheet": hex(m.solid.sheet),
   "solid-circle": hex(m.dark ? m.g.well : WHITE),
   ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])),
+  water: hex(m.water),
 });
 const modeVals = (sh) => ({
   accent: hex(sh.accent), "on-accent": hex(sh.onAccent), pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn),
@@ -203,10 +227,11 @@ const modeVals = (sh) => ({
 const rule = (sels, lines) => `${sels.join(",\n")} {\n${lines.join("\n")}\n}`;
 
 function build() {
-  const out = {}, report = { version: VERSION, floors: { text: TARGET.floorText, edge: TARGET.floorEdge, apart: TARGET.floorApart }, moods: {} };
+  const out = {}, report = { version: VERSION, floors: { text: TARGET.floorText, edge: TARGET.floorEdge, apart: TARGET.floorApart, water: MAP.floor }, moods: {} };
   for (const mode of MODES) {
     out[mode] = settle(mode);
     const { moods, sh } = out[mode];
+    for (const m of moods) m.water = water(m, sh);
     for (const m of moods) {
       const pairs = measure(m, sh);
       (report.moods[m.key] ||= { name: MOODS[m.key].name, was: MOODS[m.key].was, saltqr: MOODS[m.key].saltqr, vault: MOODS[m.key].vault, seeds: MOODS[m.key].seeds })[mode] = {
@@ -214,7 +239,7 @@ function build() {
           "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]), ink: hex(m.ink), "ink-2": hex(m.ink2),
           "ink-3": hex(m.ink3), "line-field": hex(m.edge), accent: hex(sh.accent), "on-accent": hex(sh.onAccent),
           pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn), pill: hex(m.pill), "on-pill": hex(m.onPill),
-          ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])) },
+          ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])), water: hex(m.water) },
         glass: { capsule: m.glass.capsule[3], mini: m.glass.mini[3], sheet: m.glass.sheet[3], circle: sh.circle[3] },
         lowestText: Math.min(...pairs.filter((p) => p.min === TARGET.floorText).map((p) => p.ratio)),
         lowestEdge: Math.min(...pairs.filter((p) => p.min === TARGET.floorEdge).map((p) => p.ratio)),

@@ -1155,6 +1155,65 @@ button.amb-setting, a.amb-setting, label.amb-setting { cursor: pointer; touch-ac
   .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }
 }
 
+/* ---- Places: a map drawn in the page, the key it is read against, a path of stops, a Wi-Fi card (0.6) ---- */
+/* A map is a chart's drawing of a place: an inline SVG on a fixed frame of 320 by 240 units, x from the
+   west edge and y from the north, north up. Every shape is a class over a token and never a colour of
+   its own: the land is the surface, water is solved against it, a road is the line that carries
+   meaning, the route is the accent. Land and water scale with the map; a road's line and a mark keep
+   their size. A mark is scaled back by the map's own width (320 units over its width in px), so it is
+   24px at any width and its number never falls under 12px. The map is never the only way in: each
+   mark is a row of the key beside it, in words, with how far it is. */
+.amb-chart:has(> .amb-map) { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--amb-space-3) var(--amb-space-5); }
+.amb-chart:has(> .amb-map) > * { flex: 1 1 100%; min-width: 0; }
+.amb-chart > .amb-map { flex: 3 1 18rem; }
+.amb-chart > .amb-list--keyed { flex: 2 1 17rem; }
+.amb-map { container-type: inline-size; overflow: clip; border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); }
+.amb-map__drawing { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.amb-map__water { fill: var(--amb-water); }
+polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.amb-map__road, .amb-map__street, .amb-map__route { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.amb-map__road { stroke: var(--amb-line-field); stroke-width: 4; }
+.amb-map__street { stroke: var(--amb-line-field); stroke-width: 2; }
+/* the route is a line of dots, so it is told from a road by its form as well as its colour */
+.amb-map__route { stroke: var(--amb-accent); stroke-width: 6; stroke-dasharray: 0.1 10; }
+.amb-map__mark { transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, 100cqi))); }
+.amb-map__mark > circle { fill: var(--amb-surface); stroke: var(--amb-ink); stroke-width: 2; }
+.amb-map__mark > text { fill: var(--amb-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central; }
+/* where you stay: the one solid mark, ringed in the land so it stands off a road under it */
+.amb-map__mark--stay > circle { fill: var(--amb-pill); stroke: var(--amb-surface); stroke-width: 3; }
+/* the key: the map's marks in words, one row a mark, in the order of their numbers. The stay leads and
+   the route closes. A row may be a link that opens the place in a maps app. */
+.amb-list--keyed { margin: 0; }
+.amb-list--keyed .amb-row { min-height: 56px; }
+.amb-list--keyed .amb-row::after { left: 40px; }
+.amb-key { flex: none; display: grid; place-items: center; box-sizing: border-box; width: 24px; height: 24px; margin-inline: 2px; border: 2px solid var(--amb-ink); border-radius: 50%; background: var(--amb-surface); font-size: var(--amb-text-footnote); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--amb-ink); }
+.amb-key--stay { border-color: var(--amb-pill); background: var(--amb-pill); }
+.amb-key--route { width: 30px; height: 6px; margin-inline: -1px; border: 0; border-radius: 0; background: radial-gradient(circle, var(--amb-accent) 2.6px, transparent 3.2px) 0 50% / 10px 6px repeat-x; }
+.amb-row__time { font-size: var(--amb-text-caption); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); white-space: nowrap; }
+/* a path of stops: the steps, numbered in the order they are reached, each with the time it is reached
+   and, under every stop but the last, the leg to the next (how long, how, how far). The line between
+   two stops is broken, as a way travelled is. */
+.amb-steps--path > .amb-step::after { background: repeating-linear-gradient(to bottom, var(--amb-line-field) 0 4px, transparent 4px 9px); }
+.amb-steps--path .amb-step__date + .amb-step__title { padding-top: 0; }
+.amb-steps--path > .amb-step:has(> .amb-step__leg) { padding-bottom: var(--amb-space-3); }
+.amb-step__leg { justify-self: start; margin-top: var(--amb-space-3); padding: 3px 10px; border-radius: var(--amb-radius-pill); background: var(--amb-well); font-size: var(--amb-text-footnote); font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+/* a Wi-Fi card: one network as a guest meets it. The values to type, each copied whole, beside the code
+   that joins it, one code a band. The page draws the code as an SVG of its modules; the frame keeps it
+   on the field that always scans. On a phone the copies are the way in: a code is for another screen. */
+.amb-wifi { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--amb-space-4); }
+/* under 37rem the plate takes a whole line and the codes share the next; from 37rem all stand on one */
+.amb-wifi > .amb-plate { flex: 2 1 max(17rem, calc((37rem - 100%) * 999)); min-width: 0; }
+.amb-wifi > .amb-codeframe { flex: 1 1 9rem; }
+.amb-wifi .amb-codeframe__field { width: min(100%, 13rem); }
+.amb-codeframe__code { fill: var(--amb-qr-ink); shape-rendering: crispEdges; }
+/* a map is a picture: in forced colours it keeps its own, and the key carries it in words */
+@media (forced-colors: active) {
+  .amb-map__drawing { forced-color-adjust: none; }
+  .amb-key { border-color: CanvasText; }
+  .amb-key--stay { background: CanvasText; }
+  .amb-key--route { forced-color-adjust: none; }
+}
+
 /* ---- Skeleton, empty, the live bars ---- */
 .amb-skeleton { border-radius: var(--amb-radius-sm); background: var(--amb-well); color: transparent; animation: amb-pulse calc(var(--amb-dur) * 4) ease-in-out infinite alternate; }
 .amb-skeleton--line { display: block; height: 14px; }

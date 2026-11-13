@@ -534,6 +534,102 @@ ${settings}
 ${otpSheet.replace('<dialog class="amb-sheet"', '<dialog class="amb-sheet" data-mood="flare"')}
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
 
+/* ---- Places: a map drawn in the page, the key it is read against, a path of stops, a Wi-Fi card (0.6) ----
+   A brief for an invented flat, Sample Suites, a few streets from the hall its four guests have come
+   for. The map is drawn on its own frame of 320 by 240 units, north up and not to scale; each mark is a
+   row of the key, and the walk the route draws is the path of stops beside it, leg by leg. The two
+   join codes are real: made with segno and decoded back (specimen/wifi.json). */
+const WIFI = JSON.parse(read("specimen", "wifi.json"));
+const PL = {
+  stay: { name: "Sample Suites, Tower B", sub: "Where you stay: unit 12-07, on floor 12", at: [84, 100] },
+  places: [
+    { name: "Harbour Mart", sub: "Groceries, open day and night", at: [152, 98], far: "300 m", time: "4 min walk" },
+    { name: "Lantern Street food court", sub: "Twelve stalls, breakfast from 07:00", at: [60, 36], far: "450 m", time: "6 min walk" },
+    { name: "Sample Hall", sub: "The venue: door C faces the river", at: [206, 214], far: "650 m", time: "8 min walk" },
+    { name: "Riverside Clinic", sub: "Doctor and pharmacy, 08:00 to 22:00", at: [270, 104], far: "750 m", time: "10 min walk" },
+    { name: "Central station", sub: "Trains to the airport every 15 min", at: [282, 30], far: "900 m", time: "12 min walk" },
+  ],
+  route: { name: "The walk to Sample Hall", sub: "Along Riverside Road and over the footbridge", far: "650 m", time: "8 min walk", points: "84,100 86,146 172,150 175,204 206,214" },
+};
+const placeMark = (n, [x, y]) => `<g class="amb-map__mark"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y}">${n}</text></g>`;
+const mapDrawing = `<div class="amb-map"><svg class="amb-map__drawing" viewBox="0 0 320 240" aria-hidden="true">
+<polygon class="amb-map__water" points="10,206 52,198 70,222 44,236 12,232"/>
+<polyline class="amb-map__water" points="0,188 90,176 170,190 250,168 320,160"/>
+<polyline class="amb-map__road" points="0,150 100,140 180,152 320,128"/>
+<polyline class="amb-map__road" points="122,0 130,240"/>
+<polyline class="amb-map__street" points="0,68 320,56"/>
+<polyline class="amb-map__street" points="232,0 238,240"/>
+<polyline class="amb-map__street" points="36,0 48,142"/>
+<polyline class="amb-map__street" points="172,150 176,240"/>
+<polyline class="amb-map__route" points="${PL.route.points}"/>
+<g class="amb-map__mark amb-map__mark--stay"><circle cx="${PL.stay.at[0]}" cy="${PL.stay.at[1]}" r="12"/></g>
+${PL.places.map((p, i) => placeMark(i + 1, p.at)).join("\n")}
+</svg></div>`;
+const keyRow = (key, name, sub, far, time) => `<li class="amb-row">${key}${text(name, sub)}${far ? `<span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">${far}</span><span class="amb-row__time">${time}</span></span>` : ""}</li>`;
+const mapKey = `<ol class="amb-list amb-list--keyed">
+${keyRow('<span class="amb-key amb-key--stay" aria-hidden="true"></span>', PL.stay.name, PL.stay.sub)}
+${PL.places.map((p, i) => keyRow(`<span class="amb-key">${i + 1}</span>`, p.name, p.sub, p.far, p.time)).join("\n")}
+${keyRow('<span class="amb-key amb-key--route" aria-hidden="true"></span>', PL.route.name, PL.route.sub, PL.route.far, PL.route.time)}
+</ol>`;
+const placeMap = `<figure class="amb-chart">${chartTitle("Five places within a 12 min walk", "North is up. Not to scale: each distance is the way there, measured on a map.")}
+${mapDrawing}
+${mapKey}
+<p class="amb-basis">Drawn from the host's directions and the operator's site plan, 12 Nov 2026.</p></figure>`;
+/* a stop: when it is reached, where, what to do there, and the leg to the next */
+const stop = (time, title, what, leg) => `<li class="amb-step">${time ? `<time class="amb-step__date">${time}</time>` : ""}<span class="amb-step__title">${title}</span><span class="amb-step__text">${what}</span>${leg ? `<span class="amb-step__leg">${leg}</span>` : ""}</li>`;
+const arrivePath = `<ol class="amb-steps amb-steps--path">
+${stop("14:05", "Sample International Airport, Terminal 1", "Collect your bags, then follow the signs for the airport train.", "33 min by train, 57 km")}
+${stop("14:50", "Central station", "Leave by exit B. The taxi rank is on your left.", "5 min by car, 1.4 km")}
+${stop("15:05", "Sample Suites, Tower B", "The guard in the lobby checks your names against the booking.", "")}
+</ol>`;
+const walkPath = `<ol class="amb-steps amb-steps--path">
+${stop("08:15", "Tower B lobby", "Leave by the river door, beside the lifts.", "3 min walk, 220 m")}
+${stop("08:18", "The lights on Riverside Road", "Cross at the lights, turn left along the river and take the footbridge.", "5 min walk, 430 m")}
+${stop("08:23", "Sample Hall, door C", "Show your badge at the desk inside the door.", "")}
+</ol>`;
+/* a code the page draws: the modules as one path, on the frame's field that always scans */
+const joinCode = (w, band) => `<figure class="amb-codeframe"><div class="amb-codeframe__field"><svg class="amb-codeframe__code" viewBox="-4 -4 ${w.size + 8} ${w.size + 8}" role="img" aria-label="Code to join ${w.ssid}"><path d="${w.d}"/></svg></div><figcaption class="amb-codeframe__caption">Scan to join, ${band}</figcaption></figure>`;
+const wifiCard = `<div class="amb-wifi">
+<div class="amb-plate">${plateRow("Network, 5 GHz", WIFI[0].ssid, true, { raw: WIFI[0].ssid })}${plateRow("Network, 2.4 GHz", WIFI[1].ssid, true, { raw: WIFI[1].ssid })}${plateRow("Password", WIFI[0].password, true, { raw: WIFI[0].password })}</div>
+${joinCode(WIFI[0], "5 GHz")}
+${joinCode(WIFI[1], "2.4 GHz")}
+</div>`;
+const wifiNotice = `<div class="amb-notice">${ic("info")}<span><span class="amb-notice__title">On this phone, copy the password</span>The codes are for a second phone or a laptop. Join the 5 GHz network where it reaches: it is faster.</span></div>`;
+const doorPlate = `<div class="amb-plate">${plateRow("Unit", "12-07, Tower B, floor 12", false, { words: true })}${plateRow("Lift", "Lift B, from the lobby", false, { words: true })}${plateRow("Keys", "In the lockbox left of the door", false, { words: true })}${plateRow("Parking", "Level P2, bays 214 and 215", false, { words: true })}</div>`;
+const doorNotice = `<div class="amb-notice amb-notice--warn">${ic("key")}<span><span class="amb-notice__title">The lockbox code comes on the day</span>Your host sends it by message on 20 Nov 2026, by 12:00. Nobody at the lobby has it.</span></div>`;
+const plainStep = (title, what) => `<li class="amb-step"><span class="amb-step__title">${title}</span><span class="amb-step__text">${what}</span></li>`;
+const leaveSteps = `<ol class="amb-steps">
+${plainStep("Strip the beds and leave the towels in the bath", "Fresh linen for a later stay is in the hall cupboard.")}
+${plainStep("Take the rubbish to the chute", "There is one on every floor, beside lift B.")}
+${plainStep("Lock the door and put both keys in the lockbox", "Scramble the code after you shut it.")}
+${plainStep("Send your host a message", "Say you have gone, and anything that broke.")}
+</ol>`;
+const hostPlate = `<div class="amb-plate">${plateRow("Your host", "Sample Holder", false, { words: true })}${plateRow("Phone and messages", "+60 11 0000 1207", true, { raw: "+601100001207" })}${plateRow("Answers", "08:00 to 22:00, every day", false, { words: true })}</div>`;
+const stayTile = (label, fig, delta, basis) => `<div class="amb-tile"><span class="amb-tile__label">${label}</span><span class="amb-tile__figure">${fig}</span><span class="amb-tile__delta amb-muted">${delta}</span><span class="amb-basis">${basis}</span></div>`;
+/* the stay brief: a document, whole, and after it the toast its copies show */
+const stayBrief = `<div class="amb-shell" data-mood="lagoon">
+<main class="amb-screen">
+${docHero("Stay brief, 14 Nov 2026", "Your flat at Sample Suites is ready from 15:00 on 20 Nov 2026", `Three nights for four guests, ${PL.route.time.replace(" walk", "")} on foot from Sample Hall. Everything from the airport to check-out is here, in the order you will need it.`, "Sample Suites, Tower B, unit 12-07. As at 14 Nov 2026.")}
+<div class="amb-doc">${contents([["arrive", "Getting here"], ["door", "Keys and the door"], ["wifi", "Wi-Fi"], ["around", "Around the flat"], ["venue", "To Sample Hall"], ["leave", "Check-out"], ["host", "Your host"]])}
+<div class="amb-doc__body">
+<div class="amb-tiles">
+${stayTile("Check-in", "15:00", "Fri 20 Nov 2026", "From the booking confirmation, 02 Nov 2026.")}
+${stayTile("Check-out", "11:00", "Mon 23 Nov 2026", "From the booking confirmation, 02 Nov 2026.")}
+${stayTile("Guests", "4", "Two bedrooms, two bathrooms", "From the booking confirmation, 02 Nov 2026.")}
+${stayTile("To Sample Hall", PL.route.far, `${PL.route.time}, over the footbridge`, "Measured on a map, along the way you walk.")}
+</div>
+${sec("arrive", "Getting here", "from the airport, about an hour", `<div class="amb-stack">${arrivePath}</div>`)}
+${sec("door", "Keys and the door", "", `<div class="amb-stack">${doorPlate}\n${doorNotice}</div>`)}
+${sec("wifi", "Wi-Fi", "two networks, one password", `<div class="amb-stack">${wifiCard}\n${wifiNotice}</div>`)}
+${sec("around", "Around the flat", "five places, nearest first", `<div class="amb-stack">${placeMap}</div>`)}
+${sec("venue", "To Sample Hall", `${PL.route.far}, ${PL.route.time}`, `<div class="amb-stack">${walkPath}</div>`)}
+${sec("leave", "Check-out", "by 11:00 on 23 Nov 2026", `<div class="amb-stack">${leaveSteps}</div>`)}
+${sec("host", "Your host", "", `<div class="amb-stack">${hostPlate}</div>`)}
+</div></div>
+</main>
+</div>
+<div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
+
 export const DOCS = [
   { file: "report", name: "DocReport", title: "A report", attrs: 'data-mood="dusk"', says: "The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, findings by severity, and the evidence.",
     body: `${docHero("Report, 12 Nov 2026", `Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years`, `The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.`, "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
@@ -584,6 +680,8 @@ ${ratesStrip}
     body: paper(true) },
   { file: "work", name: "WorkScreen", kind: "work", whole: true, title: "A work screen", attrs: 'data-mood="flare"', says: "A desk's queue as an app draws it: counted filters, an approval, two to-dos and three items waiting; beside them the open order, with a stepper, a select, a choice with its figure, its messages, its journal and its settings. Flare, because supply is tight, and a chip that says so.",
     body: workScreen("h1") },
+  { file: "stay", name: "DocStay", kind: "place", whole: true, title: "A stay brief", attrs: 'data-mood="lagoon"', says: "A guest's way from the airport to check-out: four figures, the path from the airport stop by stop, the door, a Wi-Fi card with a code for each band, a map read against its key with the walk to the venue drawn on it, that walk as a path, check-out, and the host.",
+    body: stayBrief },
 ];
 
 const parts = `<section id="parts" class="spec-anchor">
@@ -668,6 +766,11 @@ ${part("Select", "One of many, in the device's own list, with the system's chevr
 ${part("Filters", "More choices than a segment holds, each with its count. They wrap onto a second line and never slide sideways; the one pressed is the pill.", `${filters}`, "spec-stage--col")}
 ${part("Choice with a figure", "Real radios, each a tile carrying its figure and a line on what it means. The one chosen is marked by its edge and a filled mark, never by a fill.", `${options("pay-part")}`, "spec-stage--col")}
 ${part("Settings", "A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.", `${settings}`, "spec-stage--col")}
+<h3 class="spec-h3">Parts for places</h3>
+<p class="spec-note">What a brief for a stay or a visit is built from: a map drawn in the page and the key it is read against, a path of stops, and a Wi-Fi card. No map tile and nothing from another origin: the map is an SVG on a frame of its own, in the mood chosen above. The finished stay brief under Screens shows them together.</p>
+${part("Map", "A place drawn in the page: land, water, roads and streets, the route as a line of dots, the stay as the one solid mark and each place as a numbered ring. The land and the water scale with the map; a road's line and a mark keep their size. Beside it, or under it on a phone, the key: each mark as a row, in words, with how far it is and how long it takes.", placeMap, "spec-stage--col")}
+${part("Path of stops", "The steps, numbered in the order they are reached: when each is reached, what to do there, and under every stop but the last the leg to the next, how long, how and how far. The line between two stops is broken, as a way travelled is.", walkPath, "spec-stage--col")}
+${part("Wi-Fi card", "One network as a guest meets it: each name and the password to copy whole, and beside them the code that joins each band. The page draws the code; the frame keeps it on the white field that always scans. On a phone the copies are the way in.", wifiCard, "spec-stage--col")}
 </div>
 </section>`;
 
@@ -741,9 +844,9 @@ ${frame("Vault: home on a wide screen. This frame is as wide as the page gives i
 <div class="amb-dock">${mini}${tabbar("Accounts")}</div>`, "spec-frame--wide")}
 </div>
 <div class="spec-block spec-pad">
-<h3 class="spec-h3">Documents, a dashboard, a deck, a paper and a work screen</h3>
-<p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. A deck is the same shell holding slides, and a paper the same shell holding a sheet for print. Each opens as a page of its own.</p>
-<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : d.file === "deck" ? "grid" : d.file === "work" ? "check" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
+<h3 class="spec-h3">Documents, a dashboard, a deck, a paper, a work screen and a stay brief</h3>
+<p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. A deck is the same shell holding slides, and a paper the same shell holding a sheet for print. A stay brief is a document whose sections hold a place: a path of stops, a Wi-Fi card, and a map read against its key. Each opens as a page of its own.</p>
+<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : d.file === "deck" ? "grid" : d.file === "work" ? "check" : d.file === "stay" ? "home" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
 </div>
 </section>`;
 

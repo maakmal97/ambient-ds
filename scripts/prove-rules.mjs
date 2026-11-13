@@ -1,4 +1,4 @@
-/* Proves the page builder's rules for a document, a page of data, a deck, a paper and a work screen. Takes the finished pages
+/* Proves the page builder's rules for a document, a page of data, a deck, a paper, a work screen and a stay brief. Takes the finished pages
  * of the specimen (two documents, a dashboard, a deck and a paper), which the builder passes, breaks each one way at
  * a time, and expects the refusal that names the fault. A rule that stops refusing, or a finished document that stops passing, fails the run.
  *   node scripts/prove-rules.mjs   (after npm run build) */
@@ -9,7 +9,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), WORK = mkdtempSync(resolve(tmpdir(), "amb-prove-"));
 const body = (f) => /(<div class="amb-shell"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", f + ".html"), "utf8"))[1];
-const report = body("report"), plan = body("plan"), dash = body("dashboard"), deck = body("deck"), paper = body("paper");
+const report = body("report"), plan = body("plan"), dash = body("dashboard"), deck = body("deck"), paper = body("paper"), stay = body("stay");
 /* the work screen is the whole window: its shell, its sheet and its toast */
 const work = /(<div class="amb-shell amb-shell--rail"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", "work.html"), "utf8"))[1];
 /* the paper's cover, to take away or to set inside the sheet */
@@ -186,6 +186,47 @@ const CASES = [
   ["a stack inside a stack", work.replace('<h2 class="amb-section">To do</h2>', '<h2 class="amb-section">To do</h2><div class="amb-stack">').replace('<h2 class="amb-section">Waiting for an answer</h2>', '</div><h2 class="amb-section">Waiting for an answer</h2>'), "a stack inside a stack"],
   ["a settings head of a sentence", work.replace(">This order</h3>", ">Everything about this order</h3>"), "one to three words"],
   ["paper in a frame", '<div class="amb-frame">' + paper + "</div>", "no .amb-frame"],
+  /* places (0.6): the stay brief, a map read against its key, two paths of stops, a Wi-Fi card and two drawn codes */
+  ["stay brief as it stands", stay, null],
+  ["a map on a frame of its own", stay.replace('viewBox="0 0 320 240"', 'viewBox="0 0 400 300"'), "every map has the same frame"],
+  ["a word on the map", stay.replace('<polyline class="amb-map__route"', '<text x="20" y="20">River</text><polyline class="amb-map__route"'), "never a word on the drawing"],
+  ["a colour on a road", stay.replace('<polyline class="amb-map__road" points="0,150', '<polyline class="amb-map__road" stroke="currentColor" points="0,150'), "a stroke written on a <polyline>"],
+  ["a road off the frame", stay.replace('points="0,150 100,140', 'points="-10,150 100,140'), "x,y pairs"],
+  ["a mark of another size", stay.replace('<circle cx="152" cy="98" r="12"/>', '<circle cx="152" cy="98" r="16"/>'), 'its circle, r="12"'],
+  ["a number off its ring", stay.replace('<text x="152" y="98">1</text>', '<text x="150" y="98">1</text>'), "at the same point"],
+  ["places numbered with a gap", stay.replace('<text x="282" y="30">5</text>', '<text x="282" y="30">6</text>'), "numbered ["],
+  ["a second stay", stay.replace('<g class="amb-map__mark"><circle cx="152" cy="98" r="12"/><text x="152" y="98">1</text></g>', '<g class="amb-map__mark amb-map__mark--stay"><circle cx="152" cy="98" r="12"/></g>'), "a second stay"],
+  ["a mark against the edge", stay.replace('<circle cx="282" cy="30" r="12"/><text x="282" y="30">', '<circle cx="282" cy="16" r="12"/><text x="282" y="16">'), "against the edge"],
+  ["two marks too close", stay.replace('<circle cx="152" cy="98" r="12"/><text x="152" y="98">1</text>', '<circle cx="100" cy="104" r="12"/><text x="100" y="104">1</text>'), "units apart"],
+  ["a route that ends nowhere", stay.replace('175,204 206,214"', '175,204 200,214"'), "from mark to mark"],
+  ["two routes", stay.replace('<g class="amb-map__mark amb-map__mark--stay">', '<polyline class="amb-map__route" points="84,100 152,98"/><g class="amb-map__mark amb-map__mark--stay">'), "two routes"],
+  ["a map with no key", stay.replace(/<ol class="amb-list amb-list--keyed">[\s\S]*?<\/ol>\n/, ""), "a map with no key"],
+  ["a key out of step with the map", stay.replace('<span class="amb-key">1</span>', '<span class="amb-key">2</span>'), "the key reads"],
+  ["a key without the route", stay.replace(/<li class="amb-row"><span class="amb-key amb-key--route"[\s\S]*?<\/li>\n/, ""), "the key reads"],
+  ["a distance in tenths of a kilometre", stay.replace(">900 m<", ">0.9 km<"), "a distance reads"],
+  ["a time written out", stay.replace(">4 min walk<", ">about four minutes<"), "a time reads"],
+  ["a distance on the stay's row", stay.replace('Where you stay: unit 12-07, on floor 12</span></span>', 'Where you stay: unit 12-07, on floor 12</span></span><span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">0 m</span><span class="amb-row__time">0 min walk</span></span>'), "the stay's row"],
+  ["places not nearest first", stay.replace(">300 m<", ">500 m<"), "numbered nearest first"],
+  ["a place with no distance", stay.replace('<span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">300 m</span><span class="amb-row__time">4 min walk</span></span>', ""), "says no distance"],
+  ["a key outside its map", stay.replace(/(<ol class="amb-list amb-list--keyed">[\s\S]*?<\/ol>)\n(<p class="amb-basis">Drawn[^<]*<\/p><\/figure>)/, "$2\n$1"), "a key with no map beside it"],
+  ["a stop with no leg", stay.replace('<span class="amb-step__leg">3 min walk, 220 m</span>', ""), "has no leg"],
+  ["a leg after the last stop", stay.replace("Show your badge at the desk inside the door.</span>", 'Show your badge at the desk inside the door.</span><span class="amb-step__leg">1 min walk, 10 m</span>'), "a leg after the last stop"],
+  ["a leg in the wrong order", stay.replace(">3 min walk, 220 m<", ">220 m, 3 min<"), "a leg reads"],
+  ["a leg's distance in tenths", stay.replace(">5 min walk, 430 m<", ">5 min walk, 0.43 km<"), "a leg reads"],
+  ["a stop reached too soon", stay.replace(">08:18<", ">08:16<"), "sooner than its leg allows"],
+  ["a time at some stops only", stay.replace('<time class="amb-step__date">08:23</time>', ""), "or none does"],
+  ["a stop's time on a 12-hour clock", stay.replace(">08:15<", ">8.15am<"), "the 24-hour clock"],
+  ["a leg outside a path", stay.replace("Scramble the code after you shut it.</span>", 'Scramble the code after you shut it.</span><span class="amb-step__leg">1 min walk, 10 m</span>'), "a leg outside a path"],
+  ["a path of one stop", stay.replace(/<ol class="amb-steps amb-steps--path">\n<li class="amb-step"><time class="amb-step__date">14:05[\s\S]*?<\/ol>/, '<ol class="amb-steps amb-steps--path">\n<li class="amb-step"><span class="amb-step__title">Tower B</span><span class="amb-step__text">Here.</span></li>\n</ol>'), "a path of one stop"],
+  ["a password that copies something else", stay.replace('data-amb-copy="lantern-harbour-42"', 'data-amb-copy="lantern harbour 42"'), "copies"],
+  ["a password set as words", stay.replace('<span class="amb-plate__value">lantern-harbour-42</span>', '<span class="amb-plate__value amb-plate__value--words">lantern-harbour-42</span>'), "set as words"],
+  ["a Wi-Fi card of four codes", stay.replace(/(<figure class="amb-codeframe">[\s\S]*?<\/figure>)\n<\/div>/, "$1\n$1\n</div>"), "two at most"],
+  ["a Wi-Fi code the page did not draw", stay.replace(/<svg class="amb-codeframe__code"[\s\S]*?<\/svg>/, '<canvas role="img" aria-label="Code"></canvas>'), "drawn by the page"],
+  ["a code that is not square", stay.replace('viewBox="-4 -4 41 41" role="img"', 'viewBox="-4 -4 41 42" role="img"'), "square, one unit a module"],
+  ["a code with no quiet zone", stay.replace('viewBox="-4 -4 41 41" role="img"', 'viewBox="0 0 33 33" role="img"'), "four modules of quiet zone"],
+  ["a code with no name", stay.replace(' aria-label="Code to join SampleSuites-1207-5G"', ""), "a code with no name"],
+  ["a word laid over a code", stay.replace('<path d="M', '<text x="1" y="1">Wi-Fi</text><path d="M'), "its modules and nothing else"],
+  ["a code with no caption", stay.replace('<figcaption class="amb-codeframe__caption">Scan to join, 5 GHz</figcaption>', ""), "a code with no caption"],
 ];
 let wrong = 0;
 const STANDING = CASES.filter((c) => c[2] === null).length;
@@ -195,7 +236,7 @@ for (const [name, html, expect] of CASES) {
   let out = "", ok = true;
   try { out = execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, resolve(WORK, "case.html"), "Case"], { encoding: "utf8" }); } catch (e) { ok = false; out = e.stdout; }
   const fails = out.split("\n").filter((l) => l.includes("FAIL") && !l.includes("to put right"));
-  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && ![report, plan, dash, deck, paper, work].includes(html);
+  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && ![report, plan, dash, deck, paper, work, stay].includes(html);
   if (!good) wrong++;
   if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
 }

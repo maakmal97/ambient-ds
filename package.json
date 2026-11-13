@@ -1,8 +1,8 @@
 {
   "name": "ambient-ds",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
-  "description": "Ambient: one design system for app screens, documents, pages of data, decks, print and the working screens of apps.",
+  "description": "Ambient: one design system for app screens, documents, pages of data, decks, print, the working screens of apps, and places: a map, its key, a path of stops and a Wi-Fi card.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-tokens.mjs && node scripts/build-specimen.mjs",

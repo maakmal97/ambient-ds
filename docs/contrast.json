@@ -1,9 +1,10 @@
 {
- "version": "0.5.0",
+ "version": "0.6.0",
  "floors": {
   "text": 4.5,
   "edge": 3,
-  "apart": 1.3
+  "apart": 1.3,
+  "water": 1.2
  },
  "moods": {
   "lagoon": {
@@ -40,7 +41,8 @@
      "series-1": "#003a4d",
      "series-2": "#006512",
      "series-3": "#007c59",
-     "series-4": "#728892"
+     "series-4": "#728892",
+     "water": "#cee8ff"
     },
     "glass": {
      "capsule": 0.81,
@@ -49,7 +51,7 @@
      "circle": 0.6
     },
     "lowestText": 4.57,
-    "lowestEdge": 3.11,
+    "lowestEdge": 3.1,
     "pairs": [
      {
       "fg": "ink",
@@ -814,6 +816,66 @@
       "min": 4.5
      },
      {
+      "fg": "water (a map's water)",
+      "bg": "surface (a map's land)",
+      "ratio": 1.26,
+      "min": 1.2
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "surface (a map's land)",
+      "ratio": 3.92,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "surface (a map's land)",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "surface (a map's land)",
+      "ratio": 14.9,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "surface (a map's land)",
+      "ratio": 14.9,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "water (a map's water)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "water (a map's water)",
+      "ratio": 5.3,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "water (a map's water)",
+      "ratio": 11.78,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "water (a map's water)",
+      "ratio": 11.78,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's number)",
+      "bg": "surface (a mark's face)",
+      "ratio": 14.9,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.35,
@@ -928,7 +990,8 @@
      "series-1": "#ddf5ff",
      "series-2": "#60d464",
      "series-3": "#30b385",
-     "series-4": "#718891"
+     "series-4": "#718891",
+     "water": "#002744"
     },
     "glass": {
      "capsule": 0.85,
@@ -1702,6 +1765,66 @@
       "min": 4.5
      },
      {
+      "fg": "water (a map's water)",
+      "bg": "surface (a map's land)",
+      "ratio": 1.31,
+      "min": 1.2
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "surface (a map's land)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "surface (a map's land)",
+      "ratio": 5.58,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "surface (a map's land)",
+      "ratio": 11.58,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "surface (a map's land)",
+      "ratio": 11.58,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "water (a map's water)",
+      "ratio": 4.93,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "water (a map's water)",
+      "ratio": 7.36,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "water (a map's water)",
+      "ratio": 15.28,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "water (a map's water)",
+      "ratio": 15.28,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's number)",
+      "bg": "surface (a mark's face)",
+      "ratio": 11.58,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 12.15,
@@ -1828,7 +1951,8 @@
      "series-1": "#6b1200",
      "series-2": "#99217e",
      "series-3": "#886800",
-     "series-4": "#977f7a"
+     "series-4": "#977f7a",
+     "water": "#cae6ff"
     },
     "glass": {
      "capsule": 0.82,
@@ -1837,7 +1961,7 @@
      "circle": 0.6
     },
     "lowestText": 4.54,
-    "lowestEdge": 3.11,
+    "lowestEdge": 3.1,
     "pairs": [
      {
       "fg": "ink",
@@ -2602,6 +2726,66 @@
       "min": 4.5
      },
      {
+      "fg": "water (a map's water)",
+      "bg": "surface (a map's land)",
+      "ratio": 1.29,
+      "min": 1.2
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "surface (a map's land)",
+      "ratio": 4,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "surface (a map's land)",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "surface (a map's land)",
+      "ratio": 17.53,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "surface (a map's land)",
+      "ratio": 17.53,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "water (a map's water)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "water (a map's water)",
+      "ratio": 5.19,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "water (a map's water)",
+      "ratio": 13.58,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "water (a map's water)",
+      "ratio": 13.58,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's number)",
+      "bg": "surface (a mark's face)",
+      "ratio": 17.53,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.29,
@@ -2716,7 +2900,8 @@
      "series-1": "#ffeae4",
      "series-2": "#ff98e1",
      "series-3": "#c29700",
-     "series-4": "#957e78"
+     "series-4": "#957e78",
+     "water": "#002642"
     },
     "glass": {
      "capsule": 0.83,
@@ -3490,6 +3675,66 @@
       "min": 4.5
      },
      {
+      "fg": "water (a map's water)",
+      "bg": "surface (a map's land)",
+      "ratio": 1.3,
+      "min": 1.2
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "surface (a map's land)",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "surface (a map's land)",
+      "ratio": 5.7,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "surface (a map's land)",
+      "ratio": 11.84,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "surface (a map's land)",
+      "ratio": 11.84,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "water (a map's water)",
+      "ratio": 4.9,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "water (a map's water)",
+      "ratio": 7.46,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "water (a map's water)",
+      "ratio": 15.48,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "water (a map's water)",
+      "ratio": 15.48,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's number)",
+      "bg": "surface (a mark's face)",
+      "ratio": 11.84,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 12.03,
@@ -3616,7 +3861,8 @@
      "series-1": "#3300a9",
      "series-2": "#90365d",
      "series-3": "#9536ed",
-     "series-4": "#818397"
+     "series-4": "#818397",
+     "water": "#cde7ff"
     },
     "glass": {
      "capsule": 0.83,
@@ -3625,7 +3871,7 @@
      "circle": 0.6
     },
     "lowestText": 4.56,
-    "lowestEdge": 3.11,
+    "lowestEdge": 3.1,
     "pairs": [
      {
       "fg": "ink",
@@ -4390,6 +4636,66 @@
       "min": 4.5
      },
      {
+      "fg": "water (a map's water)",
+      "bg": "surface (a map's land)",
+      "ratio": 1.27,
+      "min": 1.2
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "surface (a map's land)",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "surface (a map's land)",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "surface (a map's land)",
+      "ratio": 18.75,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "surface (a map's land)",
+      "ratio": 18.75,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "water (a map's water)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "water (a map's water)",
+      "ratio": 5.26,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "water (a map's water)",
+      "ratio": 14.71,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "water (a map's water)",
+      "ratio": 14.71,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's number)",
+      "bg": "surface (a mark's face)",
+      "ratio": 18.75,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.27,
@@ -4504,7 +4810,8 @@
      "series-1": "#ecefff",
      "series-2": "#ff9ec2",
      "series-3": "#ba83ff",
-     "series-4": "#808296"
+     "series-4": "#808296",
+     "water": "#002642"
     },
     "glass": {
      "capsule": 0.84,
@@ -5278,6 +5585,66 @@
       "min": 4.5
      },
      {
+      "fg": "water (a map's water)",
+      "bg": "surface (a map's land)",
+      "ratio": 1.31,
+      "min": 1.2
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "surface (a map's land)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "surface (a map's land)",
+      "ratio": 5.65,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "surface (a map's land)",
+      "ratio": 11.73,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "surface (a map's land)",
+      "ratio": 11.73,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "water (a map's water)",
+      "ratio": 4.9,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "water (a map's water)",
+      "ratio": 7.46,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "water (a map's water)",
+      "ratio": 15.48,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "water (a map's water)",
+      "ratio": 15.48,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's number)",
+      "bg": "surface (a mark's face)",
+      "ratio": 11.73,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 12.2,
@@ -5404,7 +5771,8 @@
      "series-1": "#2e3548",
      "series-2": "#4e576a",
      "series-3": "#666d7b",
-     "series-4": "#7c8598"
+     "series-4": "#7c8598",
+     "water": "#cde7ff"
     },
     "glass": {
      "capsule": 0.8,
@@ -6178,6 +6546,66 @@
       "min": 4.5
      },
      {
+      "fg": "water (a map's water)",
+      "bg": "surface (a map's land)",
+      "ratio": 1.27,
+      "min": 1.2
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "surface (a map's land)",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "surface (a map's land)",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "surface (a map's land)",
+      "ratio": 14.2,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "surface (a map's land)",
+      "ratio": 14.2,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "water (a map's water)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "water (a map's water)",
+      "ratio": 5.26,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "water (a map's water)",
+      "ratio": 11.13,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "water (a map's water)",
+      "ratio": 11.13,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's number)",
+      "bg": "surface (a mark's face)",
+      "ratio": 14.2,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.28,
@@ -6292,7 +6720,8 @@
      "series-1": "#eaf1ff",
      "series-2": "#b1bdd1",
      "series-3": "#979fad",
-     "series-4": "#7c8597"
+     "series-4": "#7c8597",
+     "water": "#002745"
     },
     "glass": {
      "capsule": 0.85,
@@ -7063,6 +7492,66 @@
       "fg": "on-pill (a pressed filter)",
       "bg": "pill",
       "ratio": 13.62,
+      "min": 4.5
+     },
+     {
+      "fg": "water (a map's water)",
+      "bg": "surface (a map's land)",
+      "ratio": 1.31,
+      "min": 1.2
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "surface (a map's land)",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "surface (a map's land)",
+      "ratio": 5.57,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "surface (a map's land)",
+      "ratio": 11.57,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "surface (a map's land)",
+      "ratio": 11.57,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a road, a street)",
+      "bg": "water (a map's water)",
+      "ratio": 4.94,
+      "min": 3
+     },
+     {
+      "fg": "accent (the route)",
+      "bg": "water (a map's water)",
+      "ratio": 7.35,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's ring)",
+      "bg": "water (a map's water)",
+      "ratio": 15.26,
+      "min": 3
+     },
+     {
+      "fg": "pill (the stay's disc)",
+      "bg": "water (a map's water)",
+      "ratio": 15.26,
+      "min": 3
+     },
+     {
+      "fg": "ink (a place's number)",
+      "bg": "surface (a mark's face)",
+      "ratio": 11.57,
       "min": 4.5
      },
      {

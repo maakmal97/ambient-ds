@@ -5,9 +5,9 @@
       "width": 390,
       "what": "light",
       "pass": true,
-      "controls": 170,
+      "controls": 174,
       "fields": 9,
-      "texts": 2437,
+      "texts": 2503,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -25,9 +25,9 @@
       "width": 390,
       "what": "sheet open",
       "pass": true,
-      "controls": 175,
+      "controls": 179,
       "fields": 9,
-      "texts": 2446,
+      "texts": 2512,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -45,9 +45,9 @@
       "width": 390,
       "what": "dark",
       "pass": true,
-      "controls": 170,
+      "controls": 174,
       "fields": 9,
-      "texts": 2437,
+      "texts": 2503,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -65,9 +65,9 @@
       "width": 1180,
       "what": "light",
       "pass": true,
-      "controls": 170,
+      "controls": 174,
       "fields": 9,
-      "texts": 2437,
+      "texts": 2503,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -85,9 +85,9 @@
       "width": 1180,
       "what": "sheet open",
       "pass": true,
-      "controls": 175,
+      "controls": 179,
       "fields": 9,
-      "texts": 2446,
+      "texts": 2512,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -105,9 +105,9 @@
       "width": 1180,
       "what": "dark",
       "pass": true,
-      "controls": 170,
+      "controls": 174,
       "fields": 9,
-      "texts": 2437,
+      "texts": 2503,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -125,9 +125,9 @@
       "width": 1440,
       "what": "light",
       "pass": true,
-      "controls": 170,
+      "controls": 174,
       "fields": 9,
-      "texts": 2437,
+      "texts": 2503,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -145,9 +145,9 @@
       "width": 1440,
       "what": "sheet open",
       "pass": true,
-      "controls": 175,
+      "controls": 179,
       "fields": 9,
-      "texts": 2446,
+      "texts": 2512,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -165,9 +165,9 @@
       "width": 1440,
       "what": "dark",
       "pass": true,
-      "controls": 170,
+      "controls": 174,
       "fields": 9,
-      "texts": 2437,
+      "texts": 2503,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -898,6 +898,126 @@
         "dur": "300ms",
         "durFast": "140ms",
         "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 390,
+      "what": "stay, light",
+      "pass": true,
+      "controls": 11,
+      "fields": 0,
+      "texts": 134,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": ""
+      },
+      "console": []
+    },
+    {
+      "width": 390,
+      "what": "stay, dark",
+      "pass": true,
+      "controls": 11,
+      "fields": 0,
+      "texts": 134,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": ""
+      },
+      "console": []
+    },
+    {
+      "width": 1180,
+      "what": "stay, light",
+      "pass": true,
+      "controls": 11,
+      "fields": 0,
+      "texts": 134,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": ""
+      },
+      "console": []
+    },
+    {
+      "width": 1180,
+      "what": "stay, dark",
+      "pass": true,
+      "controls": 11,
+      "fields": 0,
+      "texts": 134,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": ""
+      },
+      "console": []
+    },
+    {
+      "width": 1440,
+      "what": "stay, light",
+      "pass": true,
+      "controls": 11,
+      "fields": 0,
+      "texts": 134,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": ""
+      },
+      "console": []
+    },
+    {
+      "width": 1440,
+      "what": "stay, dark",
+      "pass": true,
+      "controls": 11,
+      "fields": 0,
+      "texts": 134,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": ""
       },
       "console": []
     },
@@ -912,6 +1032,230 @@
         2,
         1
       ],
+      "pass": true
+    },
+    {
+      "what": "map",
+      "engines": [
+        "edge",
+        "webkit"
+      ],
+      "edge390": {
+        "map": 356,
+        "beside": false,
+        "marks": [
+          {
+            "size": 24,
+            "off": 0.0000027431530895682954,
+            "text": null
+          },
+          {
+            "size": 24,
+            "off": 0.00008778089886618545,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.000043890449440198154,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.000043890449461514436,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.00004389044944730358,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.000005486306179136591,
+            "text": 17
+          }
+        ]
+      },
+      "edge1180": {
+        "map": 413,
+        "beside": true,
+        "marks": [
+          {
+            "size": 24,
+            "off": 0.002871525808288311,
+            "text": null
+          },
+          {
+            "size": 24,
+            "off": 0.00030724144451710345,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.0037814331631693676,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.0017252788807127217,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.00415957647948062,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.004608621667614443,
+            "text": 17
+          }
+        ]
+      },
+      "edge1440": {
+        "map": 413,
+        "beside": true,
+        "marks": [
+          {
+            "size": 24,
+            "off": 0.002859708829646479,
+            "text": null
+          },
+          {
+            "size": 24,
+            "off": 0.00030724144451710345,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.003805067120438821,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.0017252788807127217,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.00415957647948062,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.004608621667614443,
+            "text": 17
+          }
+        ]
+      },
+      "webkit390": {
+        "map": 356,
+        "beside": false,
+        "marks": [
+          {
+            "size": 24,
+            "off": 0.0000027431530895682954,
+            "text": null
+          },
+          {
+            "size": 24,
+            "off": 0.00008778089886618545,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.000043890449440198154,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.000043890449461514436,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.00004389044944730358,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.000005486306179136591,
+            "text": 17
+          }
+        ]
+      },
+      "webkit1180": {
+        "map": 413,
+        "beside": true,
+        "marks": [
+          {
+            "size": 24,
+            "off": 0.002871525808288311,
+            "text": null
+          },
+          {
+            "size": 24,
+            "off": 0.00030724144451710345,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.0037814331631693676,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.0017252788807127217,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.00415957647948062,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.004608621667614443,
+            "text": 17
+          }
+        ]
+      },
+      "webkit1440": {
+        "map": 413,
+        "beside": true,
+        "marks": [
+          {
+            "size": 24,
+            "off": 0.002859708829646479,
+            "text": null
+          },
+          {
+            "size": 24,
+            "off": 0.00030724144451710345,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.0037814331631693676,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.0017252788807127217,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.00415957647948062,
+            "text": 17
+          },
+          {
+            "size": 24,
+            "off": 0.004608621667614443,
+            "text": 17
+          }
+        ]
+      },
       "pass": true
     },
     {
@@ -980,9 +1324,9 @@
       "width": 390,
       "what": "reduced motion",
       "pass": true,
-      "controls": 170,
+      "controls": 174,
       "fields": 9,
-      "texts": 2437,
+      "texts": 2503,
       "small": [],
       "thin": [],
       "tiny": [],

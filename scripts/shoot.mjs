@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SHOTS = resolve(ROOT, "docs", "shots");
 const URL = `http://localhost:${process.argv[2] || 4173}/specimen/`;
-const { chromium } = createRequire(import.meta.url)("playwright");
+const { chromium, webkit } = createRequire(import.meta.url)("playwright");
 const SIZES = [[390, 844, 2], [1180, 820, 1], [1440, 900, 1]];
 const FRAMES = ["saltqr-list", "saltqr-code", "saltqr-transfer", "vault-lock", "vault-home", "vault-card", "vault-loans", "vault-statements", "vault-analysis", "payer-link", "admin-list", "vault-wide"];
 
@@ -89,7 +89,7 @@ for (const [width, height, scale] of SIZES) {
 }
 
 /* the two documents, the dashboard, the deck and the paper, each whole: the window is made as tall as the page, so nothing is left unmeasured */
-for (const name of ["report", "plan", "dashboard", "deck", "paper", "work"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
+for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "stay"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
   const { context, page, shot, audit } = await open(width, height, scale, { colorScheme: scheme }, URL + name + ".html");
   const tall = await page.evaluate(() => document.querySelector(".amb-screen").scrollHeight);
   await page.setViewportSize({ width, height: Math.min(tall, 12000) });
@@ -117,6 +117,35 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work"]) for
   console.log(`  ${ok ? "ok  " : "FAIL"}  deck: ${got[390].length} slides, each 16:9 and scaled up at 1180px and 1440px (by ${wide[0].zoom.toFixed(2)} and ${wide[wide.length - 1].zoom.toFixed(2)}), none scaled on a phone, and the arrow keys go from slide to slide${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "deck", slides: got[390].length, zoom1180: wide[0].zoom, zoom1440: wide[wide.length - 1].zoom, keys: got.keys, pass: ok });
+}
+/* a map: at every width each mark is drawn 24px across and stands where its cx,cy put it on the
+   320 by 240 frame, its number is 13px, and the key stands beside the map from the stay brief's
+   wide body and under it on a phone. Read in the shooting browser and in WebKit, where the mark's
+   scale (a ratio worked out from the map's own width) is the part a browser could read otherwise. */
+{
+  const got = {};
+  const engines = [["edge", browser]];
+  try { engines.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the map is read in the shooting browser alone"); }
+  for (const [engine, b] of engines) for (const [width, height] of [[390, 844], [1180, 820], [1440, 900]]) {
+    const context = await b.newContext({ viewport: { width, height } }), page = await context.newPage();
+    await page.goto(URL + "stay.html", { waitUntil: "load" });
+    await page.waitForTimeout(400);
+    got[engine + width] = await page.evaluate(() => {
+      const map = document.querySelector(".amb-map"), svg = map.querySelector("svg").getBoundingClientRect(), key = document.querySelector(".amb-list--keyed").getBoundingClientRect();
+      const marks = [...map.querySelectorAll(".amb-map__mark")].map((g) => {
+        const c = g.querySelector("circle"), b = c.getBoundingClientRect(), t = g.querySelector("text");
+        return { size: Math.round(b.width * 10) / 10, off: Math.max(Math.abs(((b.x + b.width / 2 - svg.x) / svg.width) * 320 - +c.getAttribute("cx")), Math.abs(((b.y + b.height / 2 - svg.y) / svg.height) * 240 - +c.getAttribute("cy"))), text: t ? Math.round(t.getBoundingClientRect().height) : null };
+      });
+      return { map: Math.round(svg.width), beside: key.left >= svg.right - 1, marks };
+    });
+    await context.close();
+  }
+  for (const [, b] of engines.slice(1)) await b.close();
+  const all = Object.values(got).flatMap((g) => g.marks);
+  const ok = all.every((m) => Math.abs(m.size - 24) <= 0.6 && m.off <= 1.5) && Object.entries(got).every(([k, g]) => g.beside === !k.endsWith("390"));
+  console.log(`  ${ok ? "ok  " : "FAIL"}  map: ${got.edge390.marks.length} marks drawn 24px across at maps ${Object.values(got).map((g) => g.map).join(", ")}px wide in ${engines.map((e) => e[0]).join(" and ")}, each where its cx,cy put it, and the key under the map on a phone and beside it from 1180px${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "map", engines: engines.map((e) => e[0]), ...got, pass: ok });
 }
 /* print, read from the page as the printer lays it out, on a device held to dark: the mode is
    light, the shell is no longer a window, the sheet is a table whose head is a header group, and
