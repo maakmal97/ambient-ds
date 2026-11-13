@@ -4,6 +4,25 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.5.0 "Work", 14 Nov 2026 (`main@6a48f03`): 0.4.0 plus the parts of an app's working
+  screens, taken from Salt Commodities as jobs. A task card (`amb-task`): an approval (kind
+  `Approval`, one, two or four `amb-stat` figures, a line of reasons, flags as warn chips, the
+  small pill approves and the quiet pill refuses, then `amb-task__decided` with `Approved` or
+  `Refused`) or a to-do (the action register's four words, Overdue, Due, Open, Done, with a rule
+  down its edge in the same tone; Done's rule is the quiet line-field). An inbox row (the row,
+  whole, with `amb-row__trail--stack`, an age `12 min` and one action word). A journal
+  (`amb-journal`, newest first, `DD Mon YYYY, HH:MM` with its datetime). A thread (`amb-thread`,
+  `amb-msg` and `--mine`, Sending, Sent, Not sent with is-error and Send again; never read) and
+  `amb-compose`. One-time code (`amb-input--code`, type text, no maxlength; ambient.js strips
+  spaces and hyphens). A stepper (`amb-stepper`, `data-amb-step`, held to min and max by
+  ambient.js). A select (`amb-select`, the chevron icon). Filters (`amb-segment--wrap`, the
+  segment wrapping, each counted; `All` counts what still waits). A choice with its figure
+  (`amb-options`, `amb-option`, real radios). Settings (`amb-settings`, head, list of
+  `amb-setting` rows, actions are `amb-action` rows, at most one foot). Three icons: minus, send,
+  chevron (30 in all). A stack holds its own `amb-section` headings and lists level with its parts.
+  1136 pairs measured, none under its floor. One finished work screen (`specimen/work.html`): one
+  Flare shell with a rail, the queue beside the open order, its code sheet in the shell's mood. It
+  adds and does not alter: the diff of `src/` since 0.4 removes only the token file's version line.
 - Version 0.4.0 "Decks and print", 13 Nov 2026 (`main@ec83516`): 0.3.0 plus a deck and a paper.
   A slide (`section.amb-slide` in the page's one `.amb-deck`) is a face drawn at 960 by 540 that
   takes `zoom: tan(atan2(100cqi, 960px))` from its frame once the frame is 960px wide, so it
@@ -45,10 +64,11 @@ Correct in place. History is the git log.
   the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
   and quotes are theirs and were not re-measured here).
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
-  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.4.0, built
-  from `main@ec83516` and republished on 13 Nov 2026: 48 parts, 12 screens, 5 finished pages (a
-  report, a plan, a dashboard, a deck, a paper). The consolidation plan at its own link was
-  rebuilt the same day from `docs/plan/consolidation.body.html`, with 0.4 marked done and 0.5 next.
+  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.5.0, built
+  from `main@6a48f03` and republished on 14 Nov 2026: 59 parts, 12 screens, 6 finished pages (a
+  report, a plan, a dashboard, a deck, a paper, a work screen). The consolidation plan at its own
+  link was rebuilt the same day from `docs/plan/consolidation.body.html`, with 0.5 marked done and
+  0.6 in hand.
 - **Ambient is the default for every page he reads** from 12 Nov 2026 (his word, typed in the
   0.2 session: "Complete Task 1"). Turned that day: the global `C:\Users\maakm\.claude\CLAUDE.md`,
   the root `C:\Users\maakm\Claude\CLAUDE.md`, `System\Code\Setup\standards\TOOLING.md`, and the
@@ -105,14 +125,23 @@ Correct in place. History is the git log.
   (`amb-chip--pos`); admin stays Slate; heat is never good or bad; every state is a word as well
   as a colour; Flare stays off statement pages, where red already means overdue. A new mood
   returns only with evidence that it changes what customers order.
-- Open, his to settle when 0.5 is designed: whether customers see heat at the Counter or only
-  staff do; and how Flare reads in the Salt family while Salt QR uses it for a payment rail.
+- Settled, his words typed in the 0.5 session on 14 Nov 2026: at the Counter the customer "sees the
+  different hues but only so subtle, never knowing what it means, but only that it may invoke the
+  feeling" (so the Counter carries the mood and never names heat; staff screens say it in the hero's
+  chip); and Flare reads per app ("Per app"): tight in Salt Counter, Admin and Desk, a payment rail
+  in Salt QR, each said in a word where it is a state. The guide's section 3 says so. How subtle the
+  Counter's hue is falls to that app's move; no new mood or colour followed.
 - Kept on his word ("Keep both", 12 Nov 2026), both first added without it: a fourth mood,
   Slate, for the system at rest (locked, frozen, admin; from item 50), and a card that keeps its
   dark face in a light page (`data-theme="dark"` on `.amb-card`).
 
 ## What the system does not have
 
+- In work (0.5): one box a digit for a code; a swipe on a row; a read receipt or a sign that
+  someone is typing; a file or a picture in a thread; filters that combine; a list that loads
+  more as it scrolls; a budget against actual as a part of its own (two `amb-stat`); a lower
+  opacity for a line still sending (it would drop its text under 4.5:1: the word says it); a
+  tinted ground for my lines in a thread (a new colour: mine stay the accent).
 - Tap to pay and NFC (items 53 and half of 34): only the issuing bank can do it.
 - A scanner and its mask (72, 73), a drawn keypad (27), a slider (29), split bill (67), a
   loyalty barcode (49), the EMV chip (44), the mesh allocation ribbons (85), simulation and
@@ -211,14 +240,29 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   same reviewer: "Ship". The printed slide's elastic spacing came after that re-check; the
   specimen deck prints the same with it (measured).
 
+- 0.5, the route for a work screen (14 Nov 2026): Haiku and Sonnet each built a purchasing desk
+  from the guide alone (Sonnet first time, Haiku after one refusal: two figures in one stat). What
+  their pages showed became refusals: a decided approval counted as waiting (All reads more than
+  waits), a third figure alone on its line, and, in Haiku's re-test, a stack inside a stack (the
+  part pages showed each part already in a stack, so a pasted part doubled it: the pages now show
+  the part alone). And one of mine: a sheet stands after its shell and took Lagoon on a Flare
+  screen, so a sheet now carries its shell's mood. Sentences: take the mood from section 3, not the
+  example; a Select is for six or more; filters are the segment's markup. Haiku's re-test passed
+  first time, with the counts right.
+- 0.5 design review by Fable from shots and the new CSS: 13 findings, none High, 11 applied and 2
+  declined with reasons it accepted (opacity on a sending line; a tinted ground for mine), and its
+  two small leftovers applied after its re-check: "Ship".
+
 ## Tools
 
+- The builder's `said()` joins an element's parts with no space (`MYR4944.00`): a rule that reads
+  words as a reader hears them uses `spoken()`, which keeps them apart.
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`
   because an ESM `import` ignores `NODE_PATH`.
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and
   shoot on another port, `node scripts/serve.mjs 4174` then `node scripts/shoot.mjs 4174`.
 - `npm run prove` breaks the finished pages (two documents and the dashboard) one way at a time
-  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, the deck
+  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, 163 at 0.5.0 with the work screen, the deck
   and the paper among the pages it breaks): add a case with every
   new rule. Run the artifact build
   after any new rule too: it puts every
