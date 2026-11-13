@@ -4,6 +4,28 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.6.0 "Places", 14 Nov 2026 (`main@36943b9`), the last release of the consolidation plan:
+  0.5.0 plus the parts of a place, taken from Afif Studio as jobs. A map (`div.amb-map` holding
+  `svg.amb-map__drawing`, always `viewBox="0 0 320 240"`, x from the west, y from the north, north
+  up, not to scale) is a fourth drawing of the chart frame (`figure.amb-chart`, its title and note,
+  the map, its key, its basis): water (`amb-map__water`, a polygon or a river's polyline), roads and
+  streets (the line-field, 4px and 2px, non-scaling), one route (`amb-map__route`, the accent as a
+  line of dots, mark to mark), the stay (the one solid disc) and places (numbered rings, `r="12"`,
+  numbers 1 to 12, nearest first). Land and water scale with the map; a mark is counter-scaled by
+  `scale(tan(atan2(320px, 100cqi)))` on the map's own container, so it is 24px at any width (proved
+  in Edge and WebKit by the shoot). The key (`ol.amb-list.amb-list--keyed`, rows of `amb-row` led by
+  `amb-key`, `--stay`, `--route`; distance in `amb-row__amount`, time in `amb-row__time`) stands
+  beside the map from about 580px. A path of stops (`amb-steps--path`): the steps, a time over each
+  stop (`amb-step__date` holding `HH:MM`) and a leg pill (`amb-step__leg`, `8 min walk, 650 m`) under
+  every stop but the last, the connector dashed. A Wi-Fi card (`amb-wifi`): a plate, then one
+  `amb-codeframe` a band, two at most; the code is drawn by the page as `svg.amb-codeframe__code`
+  (`viewBox="-4 -4 N+8 N+8"`, its own four-module quiet zone; fill `--amb-qr-ink`). One new colour,
+  `--amb-water`, solved per mood and mode in `build-tokens.mjs` from `MAP` in `src/palette.mjs`: a
+  fixed blue set darker than the land (a surface) up to 1.32:1, and only as far as a road, the route,
+  a ring and the stay's disc hold 3:1 on it (light 1.26 to 1.29, dark 1.30 to 1.31): 1216 pairs, none
+  under its floor. No icon added (30). One finished stay brief (`specimen/stay.html`, two real join
+  codes made with segno and decoded, `specimen/wifi.json`). It adds and does not alter: the diff of
+  `src/ambient.css` removes no line of 0.5.
 - Version 0.5.0 "Work", 14 Nov 2026 (`main@6a48f03`): 0.4.0 plus the parts of an app's working
   screens, taken from Salt Commodities as jobs. A task card (`amb-task`): an approval (kind
   `Approval`, one, two or four `amb-stat` figures, a line of reasons, flags as warn chips, the
@@ -64,11 +86,14 @@ Correct in place. History is the git log.
   the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
   and quotes are theirs and were not re-measured here).
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
-  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.5.0, built
-  from `main@6a48f03` and republished on 14 Nov 2026: 59 parts, 12 screens, 6 finished pages (a
-  report, a plan, a dashboard, a deck, a paper, a work screen). The consolidation plan at its own
-  link was rebuilt the same day from `docs/plan/consolidation.body.html`, with 0.5 marked done and
-  0.6 in hand.
+  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.6.0, built
+  from `main@36943b9` and republished on 14 Nov 2026 (versions 18 and 19, the index's `lastChange`
+  set): 63 parts, 12 screens, 7 finished pages (a report, a plan, a dashboard, a deck, a paper, a
+  work screen, a stay brief). Thirteen files changed against `6a48f03`: the guide, the bundle, the
+  tokens and the five new pages. The published commit to diff against next is `36943b9`. The
+  consolidation plan at its own link (version 7, titled "Ambient Consolidation") was rebuilt the
+  same day from `docs/plan/consolidation.body.html`, with 0.6 marked done: every release of the plan
+  is done, and what is left is the move of the apps and the two retirements.
 - **Ambient is the default for every page he reads** from 12 Nov 2026 (his word, typed in the
   0.2 session: "Complete Task 1"). Turned that day: the global `C:\Users\maakm\.claude\CLAUDE.md`,
   the root `C:\Users\maakm\Claude\CLAUDE.md`, `System\Code\Setup\standards\TOOLING.md`, and the
@@ -89,9 +114,9 @@ Correct in place. History is the git log.
   still carries its old description: only its master here was changed.
 - Afif Studio stays for one thing until the part exists here: a new page that needs a chart, a
   dashboard, a printed page or a map (my wording in the global rule, for him to strike or keep).
-  From 0.4 the chart, the dashboard, the deck and the printed page exist here, so only a map is
-  left; the global rule still names all four, and says Ambient holds no deck or print yet, and is
-  his to change (this repo's sessions may not).
+  From 0.4 the chart, the dashboard, the deck and the printed page exist here, and from 0.6 the map,
+  so nothing is left for Afif Studio to hold; the global rule still names all four, and says Ambient
+  holds no deck or print yet, and is his to change (this repo's sessions may not).
 - The first page built on the document parts is the consolidation plan itself. Its headline
   became "One system from now on: Ambient" (a document's headline is a sentence of four words
   or more) and its four tiles gained a basis line. Its status lines were brought up to date on
@@ -151,7 +176,14 @@ Correct in place. History is the git log.
   or a donut, stacked bars, a negative bar, bars with a line, a second scale, a gap in a line, a
   value written on a mark, more than twelve points or four series (two for bars), horizontal
   ranked bars beyond meter rows, hover. A chart stands on the base, a surface or a well, never
-  on the mesh, a card's face or glass. A map waits for 0.6.
+  on the mesh, a card's face or glass.
+- In a place (0.6): a map tile or a picture of a map; a word or a label on the drawing (every name
+  is a row of the key); a scale bar or a compass; more than twelve places or a second route on one
+  map; a frame of another shape than 4:3; a map that moves, zooms or shows where the reader is; a
+  park or a building as a shape of its own; a mark that opens anything (a key row may be a link); a
+  code the system draws (the page draws it, a tool makes it, a reader decodes it). Not checked by the
+  builder, only said: that a path's legs add up to the route's row, that the marks stand where the
+  places are, and that a code says what its caption says.
 - In a deck: a speaker's notes, a slide built up point by point, a strip of small slides to choose
   from, a slide that scrolls, a face of another shape than 16:9, a chart's figures open on a
   slide. A check of a slide's height by the builder, which reads text and cannot measure: it caps
@@ -164,7 +196,8 @@ Correct in place. History is the git log.
   other than Edge and Chrome, a button or anything that opens. In print a compare table and a
   chart's picture are each kept whole, so a page can end a quarter short.
 - Not verified: Firefox (Playwright cannot launch it on this PC). Edge 157, Playwright's Chromium
-  shell and WebKit were.
+  shell and WebKit were. For a map in Firefox that leaves the mark's counter-scale and the route's
+  dots under `vector-effect: non-scaling-stroke` unseen.
 - Two heads of figures side by side can touch in a document's table when both wrap (the gap
   between them is added only on a slide and a sheet, so that no 0.2 page changes): shorten them.
 - In a document: a link inside a sentence (it is a control under 44px; a link is a row or a
@@ -252,6 +285,21 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 - 0.5 design review by Fable from shots and the new CSS: 13 findings, none High, 11 applied and 2
   declined with reasons it accepted (opacity on a sending line; a tinted ground for mine), and its
   two small leftovers applied after its re-check: "Ship".
+- 0.6, the route for a place (14 Nov 2026): Haiku and Sonnet each built a stay brief for an invented
+  flat from the guide alone, the map sketched from a written description, and the builder passed
+  both first time, with no refusal; both made the join code with segno, and Haiku read it back.
+  What their pages showed: Haiku left a place reached by car off the map, because the skeleton's note
+  said "each distance is the walk" (now "the way there", and the guide says a drive stays on the
+  map); Sonnet took the skeleton and the finished brief to disagree (the guide now calls the skeleton
+  the least a brief holds); neither decoded the code from the page (the guide's script now reads it
+  back and stops). One refusal followed from what both did right and nothing yet checked: places run
+  nearest first. Haiku's re-test passed first time, with the drive on the map and its code read back.
+  Still only a sentence: the legs add up to the route's row; a key's second line stays on one line.
+- 0.6 design review by Fable from shots and the new CSS: 14 findings, none High, three Medium (a
+  code left alone on a line at middle widths, a quiet zone under four modules, a leg that read as a
+  note on the stop above it); ten applied, four declined with reasons it accepted (water on a
+  `path` the builder already refuses, dots meeting at a corner, Firefox's dots unverified, light
+  water left as solved), and re-checked by the same reviewer: "Ship".
 
 ## Tools
 
@@ -262,7 +310,7 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and
   shoot on another port, `node scripts/serve.mjs 4174` then `node scripts/shoot.mjs 4174`.
 - `npm run prove` breaks the finished pages (two documents and the dashboard) one way at a time
-  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, 163 at 0.5.0 with the work screen, the deck
+  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, 163 at 0.5.0, 203 at 0.6.0 with the stay brief, the work screen, the deck
   and the paper among the pages it breaks): add a case with every
   new rule. Run the artifact build
   after any new rule too: it puts every
@@ -291,3 +339,13 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   mode. `shoot` proves 14 nestings against `docs/contrast.json`.
 - For the vault's lock screen (Stage 5): Chrome asks that a passphrase form carry a username
   field, hidden if need be, so a password manager can file it.
+- A size held in a drawing that scales (0.6): an SVG element's `transform: scale(tan(atan2(320px,
+  100cqi)))` with `transform-box: fill-box; transform-origin: center`, the container being the
+  drawing's own wrapper, keeps a mark one size at any width in Edge and WebKit. Put the mark's
+  place in `cx`/`cy`, never in a `transform` attribute: CSS `transform` replaces the attribute.
+- Port 4174 may be held too (another session's server on 14 Nov 2026): 0.6 served on 4176.
+- A code read back: segno and zxing-cpp are in the `py` Python here; `scratchpad/qr/` of the 0.6
+  session shot each rendered field with Playwright and decoded it (8 of 8).
+- A patch that holds `$` in a `String.replace` replacement: use a function, `s.replace(a, () => b)`,
+  or `$\`` pastes everything before the match (it pasted half of `TOOLING.md` into itself on 14 Nov
+  2026; repaired in 0.6).
