@@ -4,6 +4,23 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.4.0 "Decks and print", 13 Nov 2026 (`main@ec83516`): 0.3.0 plus a deck and a paper.
+  A slide (`section.amb-slide` in the page's one `.amb-deck`) is a face drawn at 960 by 540 that
+  takes `zoom: tan(atan2(100cqi, 960px))` from its frame once the frame is 960px wide, so it
+  scales as one and no script sets a size; zoom lays the face out again, so an over-full slide
+  grows and is never cut; under 960px nothing is scaled down and the face grows. The face is a
+  container named `amb`, so every part lays out on it as in a shell 864px wide. A cover
+  (`amb-slide--cover`, the document's headline on the mesh) and a section break
+  (`amb-slide--break`, on the well). A paper (`.amb-paper`) is a sheet as wide as A4 with a
+  running head (`.amb-paper__head`, two spans) and an optional cover (`amb-hero--cover`). Print
+  is `@media print` and three named `@page` rules in `src/ambient.css` alone: light whatever
+  the device, the shell unclipped, the sheet a table so its head repeats as a header group, page
+  marks from the margin box (`2 of 6`, the cover counted, Edge and Chrome only), a slide on a
+  page 13.333in by 7.5in whose spacing gives way by up to 52px before its foot runs on. Paper is
+  a surface (white in every light mood), so no new ground: 16 new pairs, 1056 measured, none
+  under its floor. Two finished pages in the specimen (`specimen/deck.html`,
+  `specimen/paper.html`). It adds and does not alter: the diff of `src/ambient.css` removes no
+  line of 0.3.
 - Version 0.3.0 "Data", 13 Nov 2026 (`main@9ef4201`): 0.2.0 plus a page of data. A chart is an
   inline SVG in the data's own units (the viewBox as wide as the points are many and as tall as
   the axis, one group turning it the right way up), so a bar's `height` and a line's `points` are
@@ -28,10 +45,10 @@ Correct in place. History is the git log.
   the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
   and quotes are theirs and were not re-measured here).
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
-  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.3.0, built
-  from `main@9ef4201` and republished on 13 Nov 2026: 42 parts, 12 screens, 3 finished pages (a
-  report, a plan, a dashboard). The consolidation plan at its own link was rebuilt the same day
-  from `docs/plan/consolidation.body.html`, with 0.3 marked done and 0.4 next.
+  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.4.0, built
+  from `main@ec83516` and republished on 13 Nov 2026: 48 parts, 12 screens, 5 finished pages (a
+  report, a plan, a dashboard, a deck, a paper). The consolidation plan at its own link was
+  rebuilt the same day from `docs/plan/consolidation.body.html`, with 0.4 marked done and 0.5 next.
 - **Ambient is the default for every page he reads** from 12 Nov 2026 (his word, typed in the
   0.2 session: "Complete Task 1"). Turned that day: the global `C:\Users\maakm\.claude\CLAUDE.md`,
   the root `C:\Users\maakm\Claude\CLAUDE.md`, `System\Code\Setup\standards\TOOLING.md`, and the
@@ -52,8 +69,9 @@ Correct in place. History is the git log.
   still carries its old description: only its master here was changed.
 - Afif Studio stays for one thing until the part exists here: a new page that needs a chart, a
   dashboard, a printed page or a map (my wording in the global rule, for him to strike or keep).
-  From 0.3 the chart and the dashboard exist here, so only a deck, a printed page and a map are
-  left; the global rule still names all four and is his to change (this repo's sessions may not).
+  From 0.4 the chart, the dashboard, the deck and the printed page exist here, so only a map is
+  left; the global rule still names all four, and says Ambient holds no deck or print yet, and is
+  his to change (this repo's sessions may not).
 - The first page built on the document parts is the consolidation plan itself. Its headline
   became "One system from now on: Ambient" (a document's headline is a sentence of four words
   or more) and its four tiles gained a basis line. Its status lines were brought up to date on
@@ -104,7 +122,22 @@ Correct in place. History is the git log.
   or a donut, stacked bars, a negative bar, bars with a line, a second scale, a gap in a line, a
   value written on a mark, more than twelve points or four series (two for bars), horizontal
   ranked bars beyond meter rows, hover. A chart stands on the base, a surface or a well, never
-  on the mesh, a card's face or glass. A slide, a printed page and a map wait for 0.4 and 0.6.
+  on the mesh, a card's face or glass. A map waits for 0.6.
+- In a deck: a speaker's notes, a slide built up point by point, a strip of small slides to choose
+  from, a slide that scrolls, a face of another shape than 16:9, a chart's figures open on a
+  slide. A check of a slide's height by the builder, which reads text and cannot measure: it caps
+  what shares a slide instead (four tiles alone and three beside another part; a table of six
+  lines with its total, five beside another part; five steps, rows or points, four beside another
+  part; three findings), and a slide still more than 52px over prints its foot on a second page
+  (`shoot` counts the specimen deck's printed pages against its slides).
+- On a paper: a footnote, a page number in the contents, a size other than A4 upright, a first
+  page with a different head, a page mark that leaves the cover out, a page mark in a browser
+  other than Edge and Chrome, a button or anything that opens. In print a compare table and a
+  chart's picture are each kept whole, so a page can end a quarter short.
+- Not verified: Firefox (Playwright cannot launch it on this PC). Edge 157, Playwright's Chromium
+  shell and WebKit were.
+- Two heads of figures side by side can touch in a document's table when both wrap (the gap
+  between them is added only on a slide and a sheet, so that no 0.2 page changes): shorten them.
 - In a document: a link inside a sentence (it is a control under 44px; a link is a row or a
   quiet pill, a source a `cite`), a footnote, a figure with a caption (an image), a pull quote,
   a table of more than six columns, an accent chip (so a step in hand says `Now` in amber), a
@@ -159,6 +192,24 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   (grouped bars parted by hue alone in light Lagoon; the calendar's hollow mark larger than its
   smallest; a pane's heading and a chart's title both bold; an orphan tile under the large
   figure; a rates strip wrapping 5 and 1) and re-checked by the same reviewer: "Ship".
+- 0.4, the routes for a deck and a paper (13 Nov 2026): Haiku and Sonnet each built both from the
+  guide alone (Sonnet: 1 and 4 refusals; Haiku: 2 and 0). What their pages showed became
+  refusals: `Verified` on a slide or a sheet with no source, number or dated record beside it
+  (Haiku had written "filing 022" to pass); a filing number outside its own brackets, which the
+  builder used to call a colour; a timeline date that is not a whole date with two digits for its
+  day (now said so, with the way out); four tiles under a verdict, whose slide ran 39px over and
+  printed its foot on a second page. And a loosening: a source that carries no date is written
+  `undated`, because both models had made dates up to satisfy the format. Sentences: sources in
+  a deck; `amb-sec--page` leaves the page before it part empty (it is off the paper's skeleton);
+  a paper starts from `DocPaper` whatever its subject; an action with no day stays out of the
+  register. Haiku then built both again (1 and 2 refusals, the two for a register date with no
+  day), with `undated` used and no date invented; three of its slides were 6 to 13px over, which
+  is what the printed slide's elastic spacing was added for (8 slides on 8 pages after it).
+- 0.4 design review by Fable from shots, the printed pages and the new CSS: 14 findings, 1 High
+  (a chart with its figures open was one unbreakable block and left half a page blank), all
+  applied but one accepted with its reason (the page mark counts the cover) and re-checked by the
+  same reviewer: "Ship". The printed slide's elastic spacing came after that re-check; the
+  specimen deck prints the same with it (measured).
 
 ## Tools
 
@@ -167,14 +218,22 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and
   shoot on another port, `node scripts/serve.mjs 4174` then `node scripts/shoot.mjs 4174`.
 - `npm run prove` breaks the finished pages (two documents and the dashboard) one way at a time
-  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0): add a case with every
+  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, the deck
+  and the paper among the pages it breaks): add a case with every
   new rule. Run the artifact build
   after any new rule too: it puts every
   block the guide tells a model to copy through the builder, the system's own pages included.
 - To send the artifact only the files that changed: `git archive <the published commit> | tar -x`
   into a scratch folder, `git init` and one commit there (the build asks git for its commit),
   build both with `node scripts/build-artifact.mjs <dir> --local`, and `diff -rq` the two. At
-  0.3.0 that was 24 files; the old build matched the live artifact's sizes byte for byte.
+  0.3.0 that was 24 files and at 0.4.0 20; the old build matched the live artifact's sizes byte for
+  byte.
+- Print (0.4): a header group repeats on every page only with `break-inside: avoid`; `position:
+  fixed` is unreliable in print; a named page on the first box alone gave a blank first page about
+  1 time in 36, so the page is named at the root too (`:root:has(.amb-deck)`); Edge keeps a block
+  with the next but not a grid's row, so in print a chart and a sheet's stack are blocks. To print
+  as the audit does: `page.pdf({ preferCSSPageSize: true, printBackground: true })` and nothing
+  else. `shoot` writes the paper's and the deck's PDF to `%TEMP%\amb-print-*`, never to the repo.
 - The Browser pane crops a scaled or batched screenshot and times out when the window is
   behind another; `AmbientAudit()` through its `javascript_tool` is reliable at any width.
 - The specimen's frames are 358px wide at a 390px viewport, close to a 360px Android phone.
