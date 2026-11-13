@@ -1,4 +1,4 @@
-/* Proves the page builder's rules for a document, a page of data, a deck and a paper. Takes the finished pages
+/* Proves the page builder's rules for a document, a page of data, a deck, a paper and a work screen. Takes the finished pages
  * of the specimen (two documents, a dashboard, a deck and a paper), which the builder passes, breaks each one way at
  * a time, and expects the refusal that names the fault. A rule that stops refusing, or a finished document that stops passing, fails the run.
  *   node scripts/prove-rules.mjs   (after npm run build) */
@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), WORK = mkdtempSync(resolve(tmpdir(), "amb-prove-"));
 const body = (f) => /(<div class="amb-shell"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", f + ".html"), "utf8"))[1];
 const report = body("report"), plan = body("plan"), dash = body("dashboard"), deck = body("deck"), paper = body("paper");
+/* the work screen is the whole window: its shell, its sheet and its toast */
+const work = /(<div class="amb-shell amb-shell--rail"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", "work.html"), "utf8"))[1];
 /* the paper's cover, to take away or to set inside the sheet */
 const COVER = /<header class="amb-hero amb-hero--doc amb-hero--cover[\s\S]*?<\/header>\n/;
 /* a chart of nine points, to put in place of the dashboard's first chart */
@@ -149,6 +151,40 @@ const CASES = [
   ["something before the running head", paper.replace('<div class="amb-paper">\n<header class="amb-paper__head">', '<div class="amb-paper">\n<p class="amb-blurb">First.</p><header class="amb-paper__head">'), "holds, in this order"],
   ["a new page asked for outside a paper", report.replace('<section class="amb-sec" id="findings">', '<section class="amb-sec amb-sec--page" id="findings">'), "outside a paper"],
   ["a running head outside a paper", report.replace('<div class="amb-doc">', '<header class="amb-paper__head"><span>Whose</span><span>Draft, 13 Nov 2026</span></header><div class="amb-doc">'), "a running head outside a paper"],
+  ["work screen as it stands", work, null],
+  ["an approval with a rule down its edge", work.replace('<article class="amb-task">\n<div class="amb-task__head"><span class="amb-task__kind">Approval', '<article class="amb-task amb-task--warn">\n<div class="amb-task__head"><span class="amb-task__kind">Approval'), "rule down its edge"],
+  ["an approval whose quiet pill approves", work.replace('class="amb-pill amb-pill--sm" data-amb-open', 'class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-open'), "The small pill approves"],
+  ["a large pill on a task", work.replace('class="amb-pill amb-pill--sm" data-amb-open', 'class="amb-pill" data-amb-open'), "louder than its figure"],
+  ["an approval with controls and a decision", work.replace(">Refuse</button></div>", '>Refuse</button></div><p class="amb-task__decided"><span class="amb-chip amb-chip--pos">Approved</span>By the desk lead</p>'), "at once"],
+  ["an approval with no figures", work.replace(/<div class="amb-task__figures">.*?<\/div><\/div>\n/, ""), "figures that decide it"],
+  ["money with no comma on a task", work.replace("MYR</span> 4,944.00", "MYR</span> 4944.00"), "money is the code"],
+  ["a to-do's state not one of four", work.replace('amb-chip amb-chip--neg">Overdue', 'amb-chip amb-chip--neg">Late'), "a to-do's state reads"],
+  ["a to-do's rule against its word", work.replace("amb-task amb-task--neg", "amb-task amb-task--warn"), "drawn another way"],
+  ["a to-do with two controls", work.replace(">Send a reminder</button>", '>Send a reminder</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Call</button>'), "two controls"],
+  ["an item that waits, not one tap", work.replace('<li><button type="button" class="amb-row">', '<li><div class="amb-row">'), "one tap"],
+  ["an age written long", work.replace(">12 min<", ">12 min ago<"), "an age reads"],
+  ["a journal out of order", work.replace('datetime="2026-11-14T14:12">14 Nov 2026, 14:12</time><span class="amb-journal__ref">', 'datetime="2026-11-14T08:12">14 Nov 2026, 08:12</time><span class="amb-journal__ref">'), "newest first"],
+  ["a journal's time written two ways", work.replace(">14 Nov 2026, 09:40<", ">14 Nov 2026, 9:40<"), "the same moment both ways"],
+  ["a line said to be read", work.replace('amb-msg__state">Sent<', 'amb-msg__state">Read<'), "never whether it was read"],
+  ["a line not sent with no way to send it again", work.replace(/<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet"[^>]*>Send again<\/button>/, ""), "a line not sent"],
+  ["a line of theirs with a state", work.replace('<span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time>', '<span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time><span class="amb-msg__state">Sent</span>'), "only a line of mine"],
+  ["a box to write in with no name", work.replace(' aria-label="A message to Harbour Mart"', ""), "a box to write in"],
+  ["a code as a number", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="number"'), "drops a code's first zero"],
+  ["a code with a maxlength", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="text" maxlength="6"'), "cut short"],
+  ["a stepper with no max", work.replace(' max="140"', ""), "a min, a max"],
+  ["a stepper's control called Minus", work.replace('aria-label="Ten bags fewer"', 'aria-label="Minus"'), "never Minus"],
+  ["a select with no chevron", work.replace(/(<\/select>)<svg[^>]*><use href="#amb-chevron"\/><\/svg>/, "$1"), "then its chevron"],
+  ["filters with none pressed", work.replace('aria-pressed="true">All', 'aria-pressed="false">All'), "0 filters pressed"],
+  ["a filter with no count", work.replace('Approvals <span class="amb-segment__count">1</span>', "Approvals"), "a filter with no count"],
+  ["a choice with none chosen", work.replace('value="transfer" checked>', 'value="transfer">'), "none chosen"],
+  ["a choice of two names", work.replace('name="work-pay" value="account"', 'name="work-pay-2" value="account"'), "different names"],
+  ["a settings row of two controls", work.replace('aria-label="Tell Harbour Mart when it leaves" checked>', 'aria-label="Tell Harbour Mart when it leaves" checked><input class="amb-switch" type="checkbox" role="switch" aria-label="And by text">'), "at most one control"],
+  ["a danger row that is not last", work.replace(">Cancel this order</button></li>", '>Cancel this order</button></li>\n<li><button type="button" class="amb-action">Print this order</button></li>'), "stands last"],
+  ["an approval with three figures", work.replace('<span class="amb-stat__label">Margin</span>', '<span class="amb-stat__label">Margin</span><span class="amb-stat__value">6.3%</span></div><div class="amb-stat"><span class="amb-stat__label">Under the list</span>'), "three figures"],
+  ["a decided approval counted as waiting", work.replace(">Refuse</button></div>", ">Refuse</button></div>\n</article>\n" + '<article class="amb-task"><div class="amb-task__head"><span class="amb-task__kind">Approval</span></div><h3 class="amb-task__title">Order 0415</h3><div class="amb-task__figures"><div class="amb-stat"><span class="amb-stat__label">Value</span><span class="amb-stat__value">MYR 13,350.00</span></div></div><p class="amb-task__text">At the list price.</p><p class="amb-task__decided"><span class="amb-chip amb-chip--pos">Approved</span>By the desk lead</p>').replace('All <span class="amb-segment__count">6</span>', 'All <span class="amb-segment__count">7</span>'), "All reads 7 and 6 things wait"],
+  ["a sheet in another mood than its shell", work.replace('<dialog class="amb-sheet" data-mood="flare"', '<dialog class="amb-sheet"'), "takes no mood from it"],
+  ["a stack inside a stack", work.replace('<h2 class="amb-section">To do</h2>', '<h2 class="amb-section">To do</h2><div class="amb-stack">').replace('<h2 class="amb-section">Waiting for an answer</h2>', '</div><h2 class="amb-section">Waiting for an answer</h2>'), "a stack inside a stack"],
+  ["a settings head of a sentence", work.replace(">This order</h3>", ">Everything about this order</h3>"), "one to three words"],
   ["paper in a frame", '<div class="amb-frame">' + paper + "</div>", "no .amb-frame"],
 ];
 let wrong = 0;
@@ -159,7 +195,7 @@ for (const [name, html, expect] of CASES) {
   let out = "", ok = true;
   try { out = execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, resolve(WORK, "case.html"), "Case"], { encoding: "utf8" }); } catch (e) { ok = false; out = e.stdout; }
   const fails = out.split("\n").filter((l) => l.includes("FAIL") && !l.includes("to put right"));
-  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && ![report, plan, dash, deck, paper].includes(html);
+  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && ![report, plan, dash, deck, paper, work].includes(html);
   if (!good) wrong++;
   if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
 }

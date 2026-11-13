@@ -165,6 +165,15 @@ function measure(m, sh) {
   add("on-accent", sh.onAccent, "accent", sh.accent, T);
   add("on-accent (switch knob)", sh.onAccent, "line-field (switch off)", m.edge, E);
   add("accent (meter)", sh.accent, "well", m.g.well, E);
+  /* 0.5, work: a task's rule, a chosen option's edge and mark, my line in a thread, a pressed filter */
+  for (const [n, c] of [["neg", sh.neg], ["warn", sh.warn], ["pos", sh.pos]]) add(n + " (a task's rule)", c, "surface", m.g.surface, E);
+  add("accent (a chosen option's edge and mark)", sh.accent, "surface", m.g.surface, E);
+  add("line-field (an option, a filter, a stepper's field)", m.edge, "surface", m.g.surface, E);
+  add("on-accent (my line in a thread)", sh.onAccent, "accent", sh.accent, T);
+  add("ink (their line in a thread)", m.ink, "well", m.g.well, T);
+  add("neg (a line not sent, its edge)", sh.neg, "well", m.g.well, E);
+  add("ink-2 (a filter's count)", m.ink2, "base", m.g.base, T);
+  add("on-pill (a pressed filter)", m.onPill, "pill", m.pill, T);
   /* a chart's series: a bar, a line, a piece of a share bar and a legend's key on the grounds a
      chart stands on, and each series against the next, which is how they read apart without hue */
   m.series.forEach((c, i) => {

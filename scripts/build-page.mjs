@@ -16,7 +16,10 @@
  * and, in a deck, a slide outside it or with no face, a first slide that is not the cover, a title
  * that is a label, a body of three parts, a table too long for a slide, feet that differ; and, on a
  * paper, a running head that is not two spans or gives no date, a chart whose figures are shut,
- * anything to press, a cover that does not stand before its paper.
+ * anything to press, a cover that does not stand before its paper; and, in the parts of a work screen, a task
+ * louder than its figure or whose controls, decision or state disagree, an age that is not short, a journal
+ * out of order, a line that says it was read, a code that drops a zero or is cut short, a stepper with no
+ * bounds, a choice with none chosen, filters with no counts, and settings with two controls in a row.
  *
  * --artifact writes the page as Claude's Artifact tool takes it: no doctype, html, head or body.
  * An app never uses this: an app carries the system by tools/designsync.mjs (docs/CONTRACT.md). */
@@ -432,6 +435,138 @@ if (papers.length) {
   if (press) bad(press, `${open(press)} on a paper: nothing on paper can be pressed. Say the value in words, and leave what is pressed to a screen`);
   if (secs[0] && secs[0].cls.includes("amb-sec--page")) bad(secs[0], "the first section asks for a new page, which would leave the page before it to the headline alone: amb-sec--page is for a later section that must start a page");
 }
+/* ---- work: a task, an item that waits, a journal, a thread, a code, a stepper, a select, filters, a choice, settings ---- */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/* a stack keeps its own side margins, so one inside another stands narrower than its neighbours */
+for (const s of find(top, is("amb-stack"))) if (s.parent.cls.includes("amb-stack")) { bad(s, 'a stack inside a stack: its parts stand 16px narrower on each side than the parts beside it. Put them straight in the outer <div class="amb-stack">'); break; }
+/* a sheet stands after its shell and takes no mood from it: on a page of one shell it carries the shell's */
+{
+  const lone = find(top, is("amb-shell")), mood = lone.length === 1 ? attr(lone[0], "data-mood") : null;
+  if (mood && mood !== "lagoon") for (const d of find(top, is("amb-sheet"))) if (attr(d, "data-mood") !== mood) { bad(d, `a sheet in the mood "${attr(d, "data-mood") || "lagoon"}" opened from a shell in "${mood}": the sheet stands after the shell and takes no mood from it, so write <dialog class="amb-sheet" data-mood="${mood}">`); break; }
+}
+/* the words as a reader hears them: each part apart, so MYR and its figure stay two words */
+const spoken = (n) => (n.text !== undefined ? n.text : n.kids.map(spoken).join(" ")).replace(/\s+/g, " ").trim();
+const moneyOk = (n) => { const t = spoken(n); return !/^[A-Z]{3}\b/.test(t) || /^[A-Z]{3} \d{1,3}(,\d{3})*\.\d{2}$/.test(t); };
+const MONEY_FIX = (n) => `a figure reads "${spoken(n)}": money is the code, commas in the thousands and two decimals, MYR 4,944.00`;
+const TODO = { Overdue: "neg", Due: "warn", Open: "", Done: "pos" };
+for (const t of find(top, is("amb-task"))) {
+  const k = els(t), head = k[0], kind = head && head.cls.includes("amb-task__head") ? words(head, "amb-task__kind") : "";
+  if (!kind) { bad(t, 'a task opens with its head: <div class="amb-task__head"><span class="amb-task__kind">Approval</span></div>, then <h3 class="amb-task__title">'); continue; }
+  if (!k[1] || !k[1].cls.includes("amb-task__title") || !/^h[2-4]$/.test(k[1].tag) || !said(k[1])) bad(t, 'a task\'s title comes straight after its head: <h3 class="amb-task__title">what is asked, or what to do</h3>');
+  const acts = find(t, is("amb-task__acts")), decided = find(t, is("amb-task__decided")), buttons = acts.length ? find(acts[0], (n) => n.tag === "button" || n.tag === "a") : [];
+  const loud = find(t, (n) => n.cls.includes("amb-pill") && (n.cls.includes("amb-pill--accent") || !n.cls.includes("amb-pill--sm")))[0];
+  if (loud) bad(loud, 'a control on a task louder than its figure: a task\'s controls are <button type="button" class="amb-pill amb-pill--sm">, or with amb-pill--quiet, never a large pill and never amb-pill--accent');
+  const money = find(t, is("amb-stat__value")).find((v) => !moneyOk(v));
+  if (money) bad(money, MONEY_FIX(money));
+  const rule = ["neg", "warn", "pos"].find((x) => t.cls.includes("amb-task--" + x)) || "";
+  if (kind === "Approval") {
+    const stats = find(t, is("amb-task__figures")).flatMap((f) => els(f));
+    if (stats.length === 3) bad(t, "an approval with three figures: the third stands alone on a line of its own. Give it one, two or four, and say any other figure in its line of reasons");
+    if (!stats.length || stats.length > 4 || stats.some((s) => !s.cls.includes("amb-stat") || !words(s, "amb-stat__label") || !words(s, "amb-stat__value"))) bad(t, 'an approval shows the figures that decide it: <div class="amb-task__figures"> of one to four <div class="amb-stat"><span class="amb-stat__label">Value</span><span class="amb-stat__value"><span class="amb-unit">MYR</span> 4,944.00</span></div>');
+    if (rule) bad(t, `an approval with a rule down its edge (amb-task--${rule}): the rule is a to-do's severity. Take the class off`);
+    if (acts.length + decided.length !== 1) bad(t, acts.length ? "an approval with its controls and its decision at once: once decided, the word replaces the controls" : 'an approval with neither controls nor a decision: end it with <div class="amb-task__acts"> holding Approve and then Refuse, or with <p class="amb-task__decided"><span class="amb-chip amb-chip--pos">Approved</span>who and when</p>');
+    else if (acts.length && (buttons.length !== 2 || buttons[0].cls.includes("amb-pill--quiet") || !buttons[1].cls.includes("amb-pill--quiet"))) bad(acts[0], 'an approval\'s controls are two, in this order: <button type="button" class="amb-pill amb-pill--sm">Approve</button> and <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Refuse</button>. The small pill approves');
+    else if (decided.length) {
+      const c = find(decided[0], is("amb-chip"))[0], tone = { Approved: "amb-chip--pos", Refused: "amb-chip--neg" }[c ? said(c) : ""];
+      if (!tone || !c.cls.includes(tone)) bad(decided[0], 'a decision opens with <span class="amb-chip amb-chip--pos">Approved</span> or <span class="amb-chip amb-chip--neg">Refused</span>, then who decided and when');
+    }
+  } else {
+    const chip = els(head).find(is("amb-chip")), w = chip ? said(chip) : "";
+    if (!(w in TODO)) bad(t, `a to-do's state reads "${w}": its head ends with one of <span class="amb-chip amb-chip--neg">Overdue</span>, <span class="amb-chip amb-chip--warn">Due</span>, <span class="amb-chip">Open</span>, <span class="amb-chip amb-chip--pos">Done</span>. A task whose kind reads Approval is an approval`);
+    else if (rule !== TODO[w] || (TODO[w] ? !chip.cls.includes("amb-chip--" + TODO[w]) : chip.cls.some((x) => x.startsWith("amb-chip--")))) bad(t, `the state ${w} is drawn another way here: one word, one look, and the rule down the edge goes with it. ${w} is <article class="amb-task${TODO[w] ? " amb-task--" + TODO[w] : ""}"> with <span class="amb-chip${TODO[w] ? " amb-chip--" + TODO[w] : ""}">${w}</span>`);
+    if (decided.length) bad(decided[0], "a to-do with a decision: Approved and Refused belong to an approval. A to-do that is finished is Done");
+    if (buttons.length > 1 || (w === "Done" && buttons.length)) bad(acts[0], w === "Done" ? "a to-do that is Done with a control: there is nothing left to press" : "a to-do with two controls: it has one, named by what it does");
+  }
+}
+const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;
+for (const r of find(top, (n) => n.cls.includes("amb-row") && find(n, (x) => x.cls.includes("amb-row__age") || x.cls.includes("amb-row__act")).length)) {
+  const age = find(r, is("amb-row__age")), act = find(r, is("amb-row__act"));
+  if (!["button", "a"].includes(r.tag)) { bad(r, 'an item that waits is one tap: <li><button type="button" class="amb-row">, the whole row, holding its age and its action'); continue; }
+  if (find(r, (n) => ["button", "a", "input", "select"].includes(n.tag)).length) bad(r, "a control inside an item that waits: the whole row is its one tap");
+  if (age.length !== 1 || act.length !== 1 || age[0].parent !== act[0].parent || !age[0].parent.cls.includes("amb-row__trail--stack")) bad(r, 'an item that waits ends with <span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__age">12 min</span><span class="amb-row__act">Answer</span></span>: one age and one action');
+  else if (!AGE.test(said(age[0]))) bad(age[0], `an age reads "${said(age[0])}": how long it has waited, short: Now, 12 min, 3 h, 2 d or 1 wk. Never ago and never a date`);
+}
+for (const j of find(top, is("amb-journal"))) {
+  let last = null;
+  for (const e of els(j)) {
+    const meta = els(e)[0], time = meta && els(meta)[0];
+    if (e.tag !== "li" || !e.cls.includes("amb-journal__entry") || !meta || !meta.cls.includes("amb-journal__meta") || !time || time.tag !== "time" || !words(meta, "amb-journal__kind") || !words(e, "amb-journal__text")) { bad(e, 'a journal entry is <li class="amb-journal__entry"> opening with <p class="amb-journal__meta"><time datetime="2026-11-14T14:12">14 Nov 2026, 14:12</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Price asked</span></p>, then <p class="amb-journal__text">what changed</p>'); break; }
+    const dt = attr(time, "datetime") || "", m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(dt), shown = said(time);
+    if (!m || +m[2] < 1 || +m[2] > 12 || shown !== `${m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}, ${m[4]}:${m[5]}`) { bad(time, `a journal's time reads "${shown}" with datetime="${dt}": write <time datetime="2026-11-14T14:12">14 Nov 2026, 14:12</time>, the same moment both ways, on the 24-hour clock`); break; }
+    if (last && dt > last) { bad(e, `an entry of ${shown} stands after an older one: a journal runs newest first`); break; }
+    last = dt;
+  }
+}
+const SENT = ["Sending", "Sent", "Not sent"], HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+for (const th of find(top, is("amb-thread"))) for (const msg of els(th)) {
+  const k = els(msg), meta = k[1], mine = msg.cls.includes("amb-msg--mine");
+  if (msg.tag !== "li" || !msg.cls.includes("amb-msg") || !k[0] || !k[0].cls.includes("amb-msg__text") || !meta || !meta.cls.includes("amb-msg__meta")) { bad(msg, 'a line of a thread is <li class="amb-msg"> (theirs) or <li class="amb-msg amb-msg--mine">, holding <p class="amb-msg__text"> and then <p class="amb-msg__meta">'); break; }
+  const time = els(meta).find((n) => n.tag === "time"), st = find(meta, is("amb-msg__state"))[0], word = st ? said(st) : "", told = /\b(read|seen|delivered)\b/i.exec(spoken(meta));
+  if (!time || !HHMM.test(said(time))) { bad(meta, `a line's time reads "${time ? said(time) : ""}": who, then <time datetime="2026-11-14T14:12">14:12</time>, on the 24-hour clock`); break; }
+  if (told) { bad(meta, `a line says it was ${told[0]}: a thread says where a line is (Sending, Sent, Not sent), never whether it was read`); break; }
+  if (mine ? !SENT.includes(word) : !!st) { bad(meta, mine ? `a line of mine with the state "${word}": its meta ends with <span class="amb-msg__state">Sending</span>, Sent or Not sent` : "a line of theirs with a state: only a line of mine says where it is"); break; }
+  if ((word === "Not sent") !== msg.cls.includes("is-error") || (word === "Not sent" && !find(meta, (n) => n.tag === "button" && said(n)).length)) { bad(msg, 'a line not sent is <li class="amb-msg amb-msg--mine is-error">, and its meta ends with <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>'); break; }
+}
+for (const c of find(top, is("amb-compose"))) {
+  const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button");
+  if (field.length !== 1 || !attr(field[0], "aria-label") || send.length !== 1 || !attr(send[0], "aria-label")) bad(c, 'a box to write in is <form class="amb-compose"> holding one <textarea class="amb-input" rows="1" aria-label="A message to whom"> and one <button type="button" class="amb-circle amb-circle--lg" aria-label="Send">');
+}
+for (const f of find(top, is("amb-input--code"))) {
+  const field = within(f, "amb-field"), type = attr(f, "type"), cut = /\bmaxlength=/.test(f.attrs);
+  if (f.tag !== "input" || type !== "text" || attr(f, "autocomplete") !== "one-time-code" || cut || !field || !find(field, is("amb-field__label")).length)
+    bad(f, `a one-time code is <input class="amb-input amb-input--code" type="text" inputmode="numeric" autocomplete="one-time-code"> in a labelled .amb-field, with no maxlength. ${type === "number" ? "A number drops a code's first zero" : cut ? "With a maxlength, a code pasted with its spaces is cut short" : attr(f, "autocomplete") !== "one-time-code" ? "Without autocomplete one-time-code the device cannot fill it from the message" : "Its label says where the code was sent"}`);
+}
+for (const s of find(top, is("amb-stepper"))) {
+  const k = els(s), [dn, fld, up] = k, field = within(s, "amb-field");
+  if (k.length !== 3 || dn.tag !== "button" || up.tag !== "button" || attr(dn, "data-amb-step") !== "-1" || attr(up, "data-amb-step") !== "1" || fld.tag !== "input" || attr(fld, "type") !== "number") { bad(s, 'a stepper holds, in this order: <button type="button" class="amb-circle amb-circle--lg" data-amb-step="-1" aria-label="Ten bags fewer">, <input class="amb-input" type="number" min="10" max="140" value="120">, and <button ... data-amb-step="1" aria-label="Ten bags more">'); continue; }
+  const lab = [dn, up].find((b) => (attr(b, "aria-label") || "").split(" ").length < 2);
+  if (lab) bad(lab, `a stepper's control reads "${attr(lab, "aria-label") || ""}": its aria-label says what it does, in the unit (Ten bags fewer, One more pallet), never Minus or Plus`);
+  const lo = num(attr(fld, "min") ?? ""), hi = num(attr(fld, "max") ?? ""), v = num(attr(fld, "value") ?? "");
+  if (isNaN(lo) || isNaN(hi) || !(lo < hi) || isNaN(v) || v < lo || v > hi) bad(fld, `a stepper's field has a min, a max and a value between them: here min="${attr(fld, "min") ?? ""}" max="${attr(fld, "max") ?? ""}" value="${attr(fld, "value") ?? ""}"`);
+  if (!field || !find(field, is("amb-field__label")).length) bad(s, 'a stepper stands in <div class="amb-field"> after its <label class="amb-field__label" for="the field\'s id">, which says what is counted');
+}
+for (const s of find(top, is("amb-select"))) {
+  const k = els(s), use = k[1] && find(k[1], (n) => n.tag === "use")[0];
+  if (k.length !== 2 || k[0].tag !== "select" || !k[0].cls.includes("amb-input") || !use || attr(use, "href") !== "#amb-chevron") bad(s, 'a select is <span class="amb-select"><select class="amb-input">...</select><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-chevron"/></svg></span>: the select, then its chevron');
+}
+for (const g of find(top, is("amb-segment--wrap"))) {
+  const opts = els(g), pressed = opts.filter((o) => attr(o, "aria-pressed") === "true");
+  if (attr(g, "role") !== "group" || !attr(g, "aria-label")) bad(g, 'filters are <div class="amb-segment amb-segment--wrap" role="group" aria-label="Show">: the group says what it filters');
+  if (opts.length < 3 || opts.length > 8) bad(g, `${opts.length} filters: three to eight. Two are a segment, with no amb-segment--wrap; more than eight are a Select`);
+  if (pressed.length !== 1) bad(g, `${pressed.length} filters pressed: exactly one is aria-pressed="true", and every other aria-pressed="false"`);
+  const bare = opts.find((o) => { const c = find(o, is("amb-segment__count")); return c.length !== 1 || !/^\d{1,3}(,\d{3})*$/.test(said(c[0])); });
+  /* All counts what waits on the screen: an approval not yet decided, a to-do not Done, an item that waits */
+  const all = opts[0] && /^All\b/.test(said(opts[0], "amb-segment__count")) ? num(words(opts[0], "amb-segment__count")) : NaN;
+  const waits = find(top, is("amb-task")).filter((x) => !find(x, is("amb-task__decided")).length && !find(x, (n) => n.cls.includes("amb-chip") && said(n) === "Done" && n.parent.cls.includes("amb-task__head")).length).length + find(top, is("amb-row__age")).length;
+  if (!isNaN(all) && waits && all !== waits) bad(opts[0], `All reads ${all} and ${waits} things wait on the screen: a filter counts what still waits (an approval not yet decided, a to-do not Done, an item that waits for an answer). A decided approval or a Done to-do stays on the screen and is not counted`);
+  if (bare) bad(bare, 'a filter with no count: <button type="button" class="amb-segment__opt" aria-pressed="false">Approvals <span class="amb-segment__count">1</span></button>, a whole number, with its comma from 1,000');
+}
+for (const fs of find(top, is("amb-options"))) {
+  const k = els(fs), opts = k.slice(1), radios = opts.map((o) => find(o, (n) => n.tag === "input")[0]);
+  if (fs.tag !== "fieldset" || !k[0] || k[0].tag !== "legend" || !said(k[0])) { bad(fs, 'a choice is <fieldset class="amb-options"> opening with <legend class="amb-field__label">what is chosen</legend>'); continue; }
+  if (opts.length < 2 || opts.length > 5 || opts.some((o, i) => o.tag !== "label" || !o.cls.includes("amb-option") || !radios[i] || attr(radios[i], "type") !== "radio" || !radios[i].cls.includes("amb-option__input") || !find(o, is("amb-option__mark")).length || !words(o, "amb-option__title") || !words(o, "amb-option__figure"))) { bad(fs, 'a choice holds two to five <label class="amb-option">, each: <input class="amb-vh amb-option__input" type="radio" name="pay" value="transfer">, <span class="amb-option__mark" aria-hidden="true"></span>, <span class="amb-option__title">, <span class="amb-option__figure"> and <span class="amb-option__sub">'); continue; }
+  if (!attr(radios[0], "name") || new Set(radios.map((r) => attr(r, "name"))).size !== 1) bad(fs, "the radios of one choice carry different names, or none: give each the same name, so choosing one lets go of the others");
+  const on = radios.filter((r) => /(^|\s)checked\b/.test(r.attrs)).length;
+  if (on !== 1) bad(fs, `a choice with ${on ? "two" : "none"} chosen: exactly one radio is checked, the one in force`);
+  const money = opts.map((o) => find(o, is("amb-option__figure"))[0]).find((f) => !moneyOk(f));
+  if (money) bad(money, MONEY_FIX(money));
+}
+for (const st of find(top, is("amb-settings"))) {
+  const k = els(st), head = k[0], list = k[1], rest = k.slice(2);
+  if (!head || !head.cls.includes("amb-settings__head") || !/^h[2-4]$/.test(head.tag) || !said(head) || !list || list.tag !== "ul" || !list.cls.includes("amb-settings__list") || rest.length > 1 || (rest[0] && (rest[0].tag !== "p" || !rest[0].cls.includes("amb-settings__foot")))) { bad(st, 'a group of settings holds, in this order: <h3 class="amb-settings__head">, <ul class="amb-settings__list"> and at most one <p class="amb-settings__foot">'); continue; }
+  if (said(head).split(" ").length > 3) bad(head, `a settings head reads "${said(head)}": one to three words (This order, Alerts). What the group does goes in its foot`);
+  const rows = els(list);
+  let danger = -1;
+  rows.forEach((li, i) => {
+    const r = els(li), row = r[0];
+    if (li.tag !== "li" || r.length !== 1 || !(row.cls.includes("amb-setting") || row.cls.includes("amb-action"))) { bad(li, 'each <li> of a settings list holds one row: an .amb-setting (one name and one control or value) or a <button type="button" class="amb-action">'); return; }
+    if (row.cls.includes("amb-action")) { if (row.tag !== "button") bad(row, 'an action in a group of settings is a <button type="button" class="amb-action">'); if (row.cls.includes("amb-action--danger")) danger = i; return; }
+    const ctl = find(row, (n) => ["input", "select", "button", "a", "textarea"].includes(n.tag)).length;
+    if (!words(row, "amb-setting__name") || (["button", "a"].includes(row.tag) ? ctl > 0 : row.tag === "label" ? ctl !== 1 : ctl > 1)) bad(row, 'a settings row is one name and at most one control: <label class="amb-setting"><span class="amb-setting__name">What it sets</span><input class="amb-switch" type="checkbox" role="switch" aria-label="What it sets"></label>, a <button type="button" class="amb-setting"> with its name and value, or a <div class="amb-setting"> with its name and value');
+  });
+  if (danger >= 0 && danger !== rows.length - 1) bad(rows[danger], "an action that cannot be undone stands last in its group, under everything that can be");
+}
+
 if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " + w); console.log(`  FAIL  ${wrong.length} thing${wrong.length > 1 ? "s" : ""} to put right in ${bodyPath}; nothing was written`); process.exit(1); }
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

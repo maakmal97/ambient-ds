@@ -14,6 +14,9 @@
  *   .amb-deck               a deck: the right and left arrow keys go to the next slide and the one before
  *   .amb-contents           a document's contents: a link takes the reader to its section, and the
  *                           link of the section on screen carries aria-current
+ *   .amb-stepper            data-amb-step="-1|1" takes its field one step down or up, held between the
+ *                           field's min and max; at either end that control carries aria-disabled
+ *   .amb-input--code        a one-time code: spaces and hyphens in what is typed or pasted are taken out
  *
  * Nothing here waits on a transition or an animation ending: reduced motion sets both durations
  * to nothing, and a timer of nothing still fires. */
@@ -161,6 +164,16 @@
       to.scrollIntoView();
       return;
     }
+    if ((el = t.closest("[data-amb-step]"))) {
+      var box = el.closest(".amb-stepper"), field = box && box.querySelector("input");
+      if (!field || el.getAttribute("aria-disabled") === "true") return;
+      var b = ends(field), by = parseFloat(el.getAttribute("data-amb-step")) < 0 ? -1 : 1;
+      field.value = String(Math.min(b.hi, Math.max(b.lo, (parseFloat(field.value) || 0) + by * b.step)));
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+      say(field.value);
+      return;
+    }
     if ((el = t.closest("[data-amb-move]"))) {
       el.dispatchEvent(new CustomEvent("amb:move", { bubbles: true, detail: { by: parseInt(el.getAttribute("data-amb-move"), 10) < 0 ? -1 : 1 } }));
       return;
@@ -233,6 +246,29 @@
   });
 
   /* ---- a file dragged over a drop zone ---- */
+  /* a stepper's field and its two ends; a control at an end says so, and is still there to find */
+  function ends(field) {
+    var lo = parseFloat(field.min), hi = parseFloat(field.max);
+    return { lo: isNaN(lo) ? -Infinity : lo, hi: isNaN(hi) ? Infinity : hi, step: parseFloat(field.step) || 1 };
+  }
+  function bounds(box) {
+    var field = box.querySelector("input"); if (!field) return;
+    var b = ends(field), v = parseFloat(field.value) || 0;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-amb-step]"), function (c) {
+      var at = parseFloat(c.getAttribute("data-amb-step")) < 0 ? v <= b.lo : v >= b.hi;
+      if (at) c.setAttribute("aria-disabled", "true"); else c.removeAttribute("aria-disabled");
+    });
+  }
+  document.addEventListener("input", function (e) {
+    var f = e.target;
+    if (!f || !f.classList) return;
+    if (f.classList.contains("amb-input--code")) { var v = f.value.replace(/[\s-]+/g, ""); if (v !== f.value) f.value = v; }
+    var box = f.closest(".amb-stepper");
+    if (box) bounds(box);
+  });
+  function allSteppers() { Array.prototype.forEach.call(document.querySelectorAll(".amb-stepper"), bounds); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", allSteppers); else allSteppers();
+
   function zoneOf(e) { return e.target && e.target.closest ? e.target.closest(".amb-drop") : null; }
   /* what the input would have taken from its own picker: its accept list, and one file unless it says multiple */
   function taken(input, files) {

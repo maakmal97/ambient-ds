@@ -1,5 +1,5 @@
 {
- "version": "0.4.0",
+ "version": "0.5.0",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -752,6 +752,66 @@
       "bg": "well",
       "ratio": 5.63,
       "min": 3
+     },
+     {
+      "fg": "neg (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
+      "fg": "warn (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "pos (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.71,
+      "min": 3
+     },
+     {
+      "fg": "accent (a chosen option's edge and mark)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (an option, a filter, a stepper's field)",
+      "bg": "surface",
+      "ratio": 3.92,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (my line in a thread)",
+      "bg": "accent",
+      "ratio": 6.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (their line in a thread)",
+      "bg": "well",
+      "ratio": 12.5,
+      "min": 4.5
+     },
+     {
+      "fg": "neg (a line not sent, its edge)",
+      "bg": "well",
+      "ratio": 5.65,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a filter's count)",
+      "bg": "base",
+      "ratio": 8.89,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a pressed filter)",
+      "bg": "pill",
+      "ratio": 14.9,
+      "min": 4.5
      },
      {
       "fg": "series-1",
@@ -1580,6 +1640,66 @@
       "bg": "well",
       "ratio": 7.45,
       "min": 3
+     },
+     {
+      "fg": "neg (a task's rule)",
+      "bg": "surface",
+      "ratio": 5.57,
+      "min": 3
+     },
+     {
+      "fg": "warn (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.45,
+      "min": 3
+     },
+     {
+      "fg": "pos (a task's rule)",
+      "bg": "surface",
+      "ratio": 5.73,
+      "min": 3
+     },
+     {
+      "fg": "accent (a chosen option's edge and mark)",
+      "bg": "surface",
+      "ratio": 5.58,
+      "min": 3
+     },
+     {
+      "fg": "line-field (an option, a filter, a stepper's field)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (my line in a thread)",
+      "bg": "accent",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (their line in a thread)",
+      "bg": "well",
+      "ratio": 15.47,
+      "min": 4.5
+     },
+     {
+      "fg": "neg (a line not sent, its edge)",
+      "bg": "well",
+      "ratio": 7.45,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a filter's count)",
+      "bg": "base",
+      "ratio": 9.99,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a pressed filter)",
+      "bg": "pill",
+      "ratio": 13.73,
+      "min": 4.5
      },
      {
       "fg": "series-1",
@@ -2422,6 +2542,66 @@
       "min": 3
      },
      {
+      "fg": "neg (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
+      "fg": "warn (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "pos (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.71,
+      "min": 3
+     },
+     {
+      "fg": "accent (a chosen option's edge and mark)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (an option, a filter, a stepper's field)",
+      "bg": "surface",
+      "ratio": 4,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (my line in a thread)",
+      "bg": "accent",
+      "ratio": 6.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (their line in a thread)",
+      "bg": "well",
+      "ratio": 14.62,
+      "min": 4.5
+     },
+     {
+      "fg": "neg (a line not sent, its edge)",
+      "bg": "well",
+      "ratio": 5.62,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a filter's count)",
+      "bg": "base",
+      "ratio": 9.41,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a pressed filter)",
+      "bg": "pill",
+      "ratio": 17.53,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.29,
@@ -3248,6 +3428,66 @@
       "bg": "well",
       "ratio": 7.61,
       "min": 3
+     },
+     {
+      "fg": "neg (a task's rule)",
+      "bg": "surface",
+      "ratio": 5.7,
+      "min": 3
+     },
+     {
+      "fg": "warn (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.59,
+      "min": 3
+     },
+     {
+      "fg": "pos (a task's rule)",
+      "bg": "surface",
+      "ratio": 5.85,
+      "min": 3
+     },
+     {
+      "fg": "accent (a chosen option's edge and mark)",
+      "bg": "surface",
+      "ratio": 5.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (an option, a filter, a stepper's field)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (my line in a thread)",
+      "bg": "accent",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (their line in a thread)",
+      "bg": "well",
+      "ratio": 15.8,
+      "min": 4.5
+     },
+     {
+      "fg": "neg (a line not sent, its edge)",
+      "bg": "well",
+      "ratio": 7.6,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a filter's count)",
+      "bg": "base",
+      "ratio": 9.88,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a pressed filter)",
+      "bg": "pill",
+      "ratio": 13.92,
+      "min": 4.5
      },
      {
       "fg": "series-1",
@@ -4090,6 +4330,66 @@
       "min": 3
      },
      {
+      "fg": "neg (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
+      "fg": "warn (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "pos (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.71,
+      "min": 3
+     },
+     {
+      "fg": "accent (a chosen option's edge and mark)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (an option, a filter, a stepper's field)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (my line in a thread)",
+      "bg": "accent",
+      "ratio": 6.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (their line in a thread)",
+      "bg": "well",
+      "ratio": 15.67,
+      "min": 4.5
+     },
+     {
+      "fg": "neg (a line not sent, its edge)",
+      "bg": "well",
+      "ratio": 5.63,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a filter's count)",
+      "bg": "base",
+      "ratio": 8.98,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a pressed filter)",
+      "bg": "pill",
+      "ratio": 18.75,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.27,
@@ -4916,6 +5216,66 @@
       "bg": "well",
       "ratio": 7.56,
       "min": 3
+     },
+     {
+      "fg": "neg (a task's rule)",
+      "bg": "surface",
+      "ratio": 5.65,
+      "min": 3
+     },
+     {
+      "fg": "warn (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.53,
+      "min": 3
+     },
+     {
+      "fg": "pos (a task's rule)",
+      "bg": "surface",
+      "ratio": 5.8,
+      "min": 3
+     },
+     {
+      "fg": "accent (a chosen option's edge and mark)",
+      "bg": "surface",
+      "ratio": 5.65,
+      "min": 3
+     },
+     {
+      "fg": "line-field (an option, a filter, a stepper's field)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (my line in a thread)",
+      "bg": "accent",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (their line in a thread)",
+      "bg": "well",
+      "ratio": 15.69,
+      "min": 4.5
+     },
+     {
+      "fg": "neg (a line not sent, its edge)",
+      "bg": "well",
+      "ratio": 7.55,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a filter's count)",
+      "bg": "base",
+      "ratio": 9.97,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a pressed filter)",
+      "bg": "pill",
+      "ratio": 13.96,
+      "min": 4.5
      },
      {
       "fg": "series-1",
@@ -5758,6 +6118,66 @@
       "min": 3
      },
      {
+      "fg": "neg (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
+      "fg": "warn (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "pos (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.71,
+      "min": 3
+     },
+     {
+      "fg": "accent (a chosen option's edge and mark)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (an option, a filter, a stepper's field)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (my line in a thread)",
+      "bg": "accent",
+      "ratio": 6.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (their line in a thread)",
+      "bg": "well",
+      "ratio": 11.9,
+      "min": 4.5
+     },
+     {
+      "fg": "neg (a line not sent, its edge)",
+      "bg": "well",
+      "ratio": 5.64,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a filter's count)",
+      "bg": "base",
+      "ratio": 8.85,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a pressed filter)",
+      "bg": "pill",
+      "ratio": 14.2,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.28,
@@ -6584,6 +7004,66 @@
       "bg": "well",
       "ratio": 7.49,
       "min": 3
+     },
+     {
+      "fg": "neg (a task's rule)",
+      "bg": "surface",
+      "ratio": 5.57,
+      "min": 3
+     },
+     {
+      "fg": "warn (a task's rule)",
+      "bg": "surface",
+      "ratio": 6.44,
+      "min": 3
+     },
+     {
+      "fg": "pos (a task's rule)",
+      "bg": "surface",
+      "ratio": 5.72,
+      "min": 3
+     },
+     {
+      "fg": "accent (a chosen option's edge and mark)",
+      "bg": "surface",
+      "ratio": 5.57,
+      "min": 3
+     },
+     {
+      "fg": "line-field (an option, a filter, a stepper's field)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (my line in a thread)",
+      "bg": "accent",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (their line in a thread)",
+      "bg": "well",
+      "ratio": 15.56,
+      "min": 4.5
+     },
+     {
+      "fg": "neg (a line not sent, its edge)",
+      "bg": "well",
+      "ratio": 7.49,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a filter's count)",
+      "bg": "base",
+      "ratio": 9.97,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a pressed filter)",
+      "bg": "pill",
+      "ratio": 13.62,
+      "min": 4.5
      },
      {
       "fg": "series-1",

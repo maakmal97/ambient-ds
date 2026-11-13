@@ -1032,6 +1032,129 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 @page amb-cover { size: A4; margin: 0; }
 @page amb-slide { size: 13.333in 7.5in; margin: 0; }
 
+/* ---- Work: where people decide, answer and keep a record (0.5) ---- */
+/* A task is a card that asks something of whoever reads it. An approval puts a decision with the
+   figures that decide it, the reasons it was flagged as chips, and two controls: the small pill
+   approves and the quiet pill refuses; once decided, a word replaces the controls. A to-do says
+   what to do, why, and how pressing it is, in a word and on a rule down its left edge. The figure
+   is the brightest thing on a task: no control is louder than the small pill. */
+.amb-task { position: relative; display: grid; gap: var(--amb-space-2); min-width: 0; padding: var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); }
+.amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { content: ""; position: absolute; inset: var(--amb-space-4) auto var(--amb-space-4) 7px; width: 3px; border-radius: 2px; background: var(--amb-neg); }
+.amb-task--warn::before { background: var(--amb-warn); }
+.amb-task--pos::before { background: var(--amb-line-field); }
+.amb-task__head { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-2); min-width: 0; }
+.amb-task__kind { min-width: 0; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--amb-ink-2); }
+.amb-task__head > .amb-chip { flex: none; }
+.amb-task__title { margin: 0; font-size: var(--amb-text-callout); font-weight: 600; line-height: 1.3; }
+.amb-task__text { margin: 0; font-size: var(--amb-text-subhead); line-height: 1.45; color: var(--amb-ink-2); }
+.amb-task__figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: var(--amb-space-2); margin-top: var(--amb-space-1); }
+.amb-task__figures > .amb-stat > .amb-stat__value { font-size: var(--amb-text-callout); }
+.amb-task__flags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; list-style: none; }
+.amb-task__flags .amb-chip { white-space: normal; }
+.amb-task__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin-top: var(--amb-space-2); }
+.amb-task__acts > .amb-pill { flex: 1 1 7rem; max-width: 22rem; }
+/* on a working screen a stack holds its own headings and lists: each stands level with the stack's parts */
+.amb-stack > .amb-section { padding: var(--amb-space-3) 0 0; }
+.amb-stack > .amb-section:first-child { padding-top: 0; }
+.amb-stack > .amb-list { margin-inline: 0; }
+/* under 960px a split is one column, and its second stack keeps a gap from the first */
+@container amb (max-width: 959px) { .amb-split > .amb-stack + .amb-stack { margin-top: var(--amb-space-6); } }
+.amb-task__decided { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2); margin: var(--amb-space-2) 0 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+/* an item that waits (an inbox row): what it waits on, from whom, how long it has waited, and the
+   one thing a tap on the whole row does */
+.amb-row__trail--stack { flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.amb-row__age { font-size: var(--amb-text-caption); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); white-space: nowrap; }
+.amb-row__act { font-size: var(--amb-text-subhead); font-weight: 600; color: var(--amb-accent); white-space: nowrap; }
+/* the journal: what was done to a record, newest first, each entry dated, referenced and said once */
+.amb-journal { max-width: 36rem; margin: 0; padding: 0; list-style: none; }
+.amb-journal__entry { display: grid; gap: 2px; padding: var(--amb-space-3) 0; border-bottom: 1px solid var(--amb-line); }
+.amb-journal__entry:first-child { padding-top: 0; }
+.amb-journal__entry:last-child { padding-bottom: 0; border-bottom: 0; }
+.amb-journal__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--amb-space-3); margin: 0; font-size: var(--amb-text-footnote); line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+.amb-journal__ref { font-family: var(--amb-font-mono); }
+.amb-journal__kind { font-weight: 700; color: var(--amb-ink); }
+.amb-journal__text { margin: 0; font-size: var(--amb-text-subhead); line-height: 1.45; }
+.amb-journal__by { font-size: var(--amb-text-caption); color: var(--amb-ink-2); }
+/* a thread: a conversation about one record. Theirs on the left in a well, mine on the right in
+   the accent; under each line who and when, and of mine where it is: sending, sent or not sent.
+   Never whether it was read. */
+.amb-thread { display: flex; flex-direction: column; gap: var(--amb-space-3); max-width: 36rem; margin: 0; padding: 0; list-style: none; }
+.amb-msg { display: grid; justify-items: start; gap: 4px; max-width: min(85%, 32rem); }
+.amb-msg--mine { align-self: flex-end; justify-items: end; }
+.amb-msg__text { margin: 0; padding: 10px 14px; border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg) var(--amb-radius-lg) var(--amb-radius-lg) var(--amb-radius-thumb); background: var(--amb-well); font-size: var(--amb-text-body); line-height: 1.4; overflow-wrap: anywhere; }
+.amb-msg--mine > .amb-msg__text { border-color: transparent; border-radius: var(--amb-radius-lg) var(--amb-radius-lg) var(--amb-radius-thumb) var(--amb-radius-lg); background: var(--amb-accent); color: var(--amb-on-accent); }
+.amb-msg__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--amb-space-2); margin: 0; font-size: var(--amb-text-caption); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+.amb-msg--mine > .amb-msg__meta { justify-content: flex-end; }
+.amb-msg__state { font-weight: 700; }
+.amb-msg.is-error .amb-msg__state { color: var(--amb-neg); }
+.amb-msg--mine.is-error > .amb-msg__text { border-color: var(--amb-neg); background: var(--amb-well); color: var(--amb-ink); }
+.amb-compose { display: flex; align-items: flex-end; gap: var(--amb-space-2); max-width: 36rem; }
+.amb-compose > .amb-input { flex: 1 1 auto; min-width: 0; min-height: var(--amb-pill-h); padding-block: 13px; border-radius: var(--amb-radius-lg); }
+/* a one-time code being entered: one field, the code alone in the mono face and spaced so its
+   symbols can be counted. A code pasted with its spaces or hyphens lands whole: ambient.js takes
+   them out. */
+.amb-input--code::placeholder { font-weight: 400; }
+.amb-input--code { min-height: 64px; padding-left: calc(14px + .3em); font-family: var(--amb-font-mono); font-size: var(--amb-text-title2); font-weight: 600; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+/* a quantity, a step at a time: one fewer and one more round the figure, which can also be typed */
+.amb-stepper { display: flex; align-items: center; gap: var(--amb-space-3); max-width: 22rem; }
+.amb-stepper > .amb-input { flex: 1 1 auto; min-width: 0; font-size: var(--amb-text-title2); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.amb-stepper > .amb-input::-webkit-inner-spin-button, .amb-stepper > .amb-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.amb-stepper > .amb-circle[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+/* a select: the native control and its native list, with the system's own chevron over its end */
+.amb-select { position: relative; display: block; max-width: 36rem; }
+.amb-select > .amb-input { -webkit-appearance: none; appearance: none; padding-right: 46px; text-overflow: ellipsis; }
+.amb-select > .amb-icon { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); color: var(--amb-ink-2); pointer-events: none; }
+/* counted filters: more choices than a segment holds, each with its count. They wrap onto a second
+   line and never slide sideways; the one pressed is the pill. */
+.amb-segment--wrap { flex-wrap: wrap; gap: var(--amb-space-2); padding: 0; border: 0; border-radius: 0; background: none; }
+.amb-segment--wrap > .amb-segment__opt { flex: 0 0 auto; padding: 2px 12px; border: 1px solid var(--amb-line-field); color: var(--amb-ink); }
+.amb-segment--wrap > .amb-segment__opt[aria-pressed="true"] { border-color: var(--amb-pill); color: var(--amb-on-pill); }
+.amb-segment--wrap > .amb-segment__opt:not([aria-pressed="true"]) > .amb-segment__count { color: var(--amb-ink-2); }
+/* a choice shown with its figure: real radios, each a tile. The one chosen is marked by its edge
+   and a filled mark, never by a fill, so its figure keeps its ground. */
+.amb-options { display: grid; gap: var(--amb-space-2); min-width: 0; max-width: 36rem; margin: 0; padding: 0; border: 0; }
+.amb-options > legend { padding: 0 0 6px; }
+.amb-option { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 2px var(--amb-space-3); min-height: 64px; padding: 10px var(--amb-space-4); border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-md); background: var(--amb-surface); cursor: pointer; touch-action: manipulation; transition: border-color var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-option__mark { grid-column: 1; grid-row: 1 / span 2; width: 22px; height: 22px; border: 2px solid var(--amb-line-field); border-radius: 50%; }
+.amb-option__title { grid-column: 2; font-size: var(--amb-text-callout); font-weight: 600; line-height: 1.3; }
+.amb-option__sub { grid-column: 2; font-size: var(--amb-text-footnote); line-height: 1.35; color: var(--amb-ink-2); }
+.amb-option__figure { grid-column: 3; grid-row: 1 / span 2; font-size: var(--amb-text-callout); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.amb-option:has(.amb-option__input:checked) { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); }
+.amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: var(--amb-accent); background: radial-gradient(circle, var(--amb-accent) 0 5px, transparent 5.5px); }
+.amb-option:has(.amb-option__input:focus-visible) { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
+.amb-option:has(.amb-option__input:disabled) { opacity: .45; cursor: not-allowed; }
+/* settings: a group of rows under a short head, one name and at most one control a row, and at
+   most one line under the group. An action row is in the accent, a row that cannot be undone in
+   the colour of a loss, and each says what it does in its own words. */
+.amb-settings { display: grid; gap: var(--amb-space-2); min-width: 0; max-width: 36rem; }
+/* 1: a group of settings in a stack stands apart from what comes before it, as a section does */
+.amb-stack > * + .amb-settings { margin-top: var(--amb-space-4); }
+.amb-settings__head { margin: 0; padding: 0 var(--amb-space-4); font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--amb-ink-2); }
+.amb-settings__list { margin: 0; padding: 0 var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); list-style: none; }
+.amb-settings__foot { margin: 0; padding: 0 var(--amb-space-4); font-size: var(--amb-text-footnote); line-height: 1.4; color: var(--amb-ink-2); }
+.amb-setting { -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: var(--amb-space-3); width: 100%; min-height: 56px; margin: 0; padding: 6px 0; border: 0; border-bottom: 1px solid var(--amb-line); background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; }
+.amb-settings__list > li:last-child > .amb-setting, .amb-settings__list > li:last-child > .amb-action { border-bottom: 0; }
+button.amb-setting, a.amb-setting, label.amb-setting { cursor: pointer; touch-action: manipulation; }
+.amb-setting__name { flex: 1 1 auto; min-width: 0; font-size: var(--amb-text-callout); line-height: 1.3; }
+.amb-setting__value { flex: 0 1 auto; min-width: 0; max-width: 55%; font-size: var(--amb-text-subhead); line-height: 1.3; text-align: right; color: var(--amb-ink-2); overflow-wrap: anywhere; }
+.amb-setting > .amb-icon { color: var(--amb-ink-2); }
+/* an action in a group of settings is the action list's own row, set to the group's rows: the
+   accent for what it does, the colour of a loss for what cannot be undone */
+.amb-settings__list .amb-action { min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--amb-line); border-radius: 0; font-weight: 600; color: var(--amb-accent); }
+.amb-settings__list .amb-action--danger { color: var(--amb-neg); }
+@container amb (max-width: 20rem) {
+  .amb-option { grid-template-columns: 22px minmax(0, 1fr); }
+  .amb-option__figure { grid-column: 2; grid-row: auto; text-align: left; }
+  .amb-setting { flex-wrap: wrap; }
+  .amb-setting__value { max-width: none; text-align: left; }
+}
+@media (forced-colors: active) {
+  .amb-task, .amb-settings__list, .amb-option, .amb-msg__text { border: 1px solid CanvasText; }
+  .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
+  .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }
+}
+
 /* ---- Skeleton, empty, the live bars ---- */
 .amb-skeleton { border-radius: var(--amb-radius-sm); background: var(--amb-well); color: transparent; animation: amb-pulse calc(var(--amb-dur) * 4) ease-in-out infinite alternate; }
 .amb-skeleton--line { display: block; height: 14px; }

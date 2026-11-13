@@ -200,6 +200,31 @@ export const DECK_SKELETON = `<div class="amb-shell" data-mood="dusk">
     </div>
   </main>
 </div>`;
+export const WORK_SKELETON = `<div class="amb-shell amb-shell--rail" data-mood="lagoon">
+  <div class="amb-appbar"><span></span><button type="button" class="amb-circle" aria-label="Search the queue"><svg class="amb-icon" aria-hidden="true"><use href="#amb-search"/></svg></button></div>
+  <main class="amb-screen amb-screen--docked">
+    <header class="amb-hero amb-hero--compact amb-mesh">
+      <h1 class="amb-hero__title">Six things wait for you</h1>
+      <p class="amb-hero__sub">One approval, two to-dos and three messages</p>
+    </header>
+    <div class="amb-split">
+      <div class="amb-stack">
+        <!-- the queue: the filters, then for each group a heading and its tasks or rows -->
+        <h2 class="amb-section">To decide</h2>
+      </div>
+      <div class="amb-stack">
+        <!-- the record that is open: its fields, its messages, its journal, its settings -->
+        <h2 class="amb-section">Order 0418, Harbour Mart</h2>
+      </div>
+    </div>
+  </main>
+  <div class="amb-dock"><nav class="amb-tabbar" aria-label="Places">
+    <button type="button" class="amb-tab" aria-current="page"><svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg><span>Queue</span></button>
+    <button type="button" class="amb-tab"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg><span>Orders</span></button>
+  </nav></div>
+</div>
+<!-- after the shell: the sheets its controls open, then the page's one toast -->
+<div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
 export const PAPER_SKELETON = `<div class="amb-shell" data-mood="dusk">
   <main class="amb-screen">
     <!-- the cover: the headline on a sheet of its own. For a short memo leave amb-hero--cover off and move this header into the paper, after the running head -->
@@ -250,8 +275,8 @@ export const COMPONENTS = [
     gives: "The mood that matches the content, and nothing else: every colour follows from it.",
   },
   {
-    name: "Icon", group: "Foundations", height: 240, subtitle: "27 glyphs in one sprite",
-    summary: "An icon is one of 27 glyphs in `icons.svg`, drawn in the colour of the text around it.",
+    name: "Icon", group: "Foundations", height: 240, subtitle: "30 glyphs in one sprite",
+    summary: "An icon is one of 30 glyphs in `icons.svg`, drawn in the colour of the text around it.",
     icons: true,
     rules: [
       "Use an icon only by name: `<svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-NAME\"/></svg>`. The sprite `icons.svg` must be the first thing in the page's body.",
@@ -488,7 +513,7 @@ export const COMPONENTS = [
   {
     name: "Sheet", group: "Feedback", part: "Sheet and toast", sheets: true, height: 640, subtitle: "a native dialog, and the toast",
     rules: [
-      "A sheet is a native dialog: `<dialog class=\"amb-sheet\" id=\"…\" aria-labelledby=\"…\">` holding `.amb-sheet__head` and `.amb-sheet__body`. Put it after the shell, not inside the screen.",
+      "A sheet is a native dialog: `<dialog class=\"amb-sheet\" id=\"…\" aria-labelledby=\"…\">` holding `.amb-sheet__head` and `.amb-sheet__body`. Put it after the shell, not inside the screen. Standing outside the shell, it takes no mood from it: give it the same `data-mood` as the shell that opens it.",
       "The head holds an optional thumb, `<h2 class=\"amb-sheet__title\" id=\"…\">` and a close circle carrying `data-amb-close`.",
       "Open it from any element with `data-amb-open=\"the-id\"`. It closes on the close circle, on Escape and on a tap outside. Write no open or close code.",
       "A list of things to do is `.amb-action` buttons: `.amb-action__icon` (an `amb-icon--sm`), the words, and an optional `.amb-action__hint`. `amb-action--danger` marks the one that cannot be undone.",
@@ -899,6 +924,119 @@ export const COMPONENTS = [
     ],
     gives: "Whose paper it is and its subject, and its standing and date.",
   },
+  {
+    name: "Approval", group: "Work", part: "Approval", height: 640, subtitle: "a decision with the figures that decide it",
+    rules: [
+      "An approval is `<article class=\"amb-task\">` inside an `.amb-stack`, in this order: `<div class=\"amb-task__head\"><span class=\"amb-task__kind\">Approval</span></div>`, then `<h3 class=\"amb-task__title\">` (what is asked, with its quantity and price), then `<div class=\"amb-task__figures\">` of one, two or four `.amb-stat` (one figure each), then one `<p class=\"amb-task__text\">`, then, if it was flagged, `<ul class=\"amb-task__flags\">`, then the controls or the decision.",
+      "The figures that decide come first: what it is worth and what it earns (`Value`, `Margin`). Money is `MYR 4,944.00`: the code, commas in the thousands and two decimals. In an `.amb-stat__value` wrap the code: `<span class=\"amb-unit\">MYR</span> 4,944.00`.",
+      "Each reason it was flagged is a chip in a list: `<li><span class=\"amb-chip amb-chip--warn\">Margin under 8.0%</span></li>`. A flag says the rule it fails, with its figure.",
+      "The controls are two, in this order: `<div class=\"amb-task__acts\"><button type=\"button\" class=\"amb-pill amb-pill--sm\">Approve</button><button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\">Refuse</button></div>`. The small pill approves; never a large pill or `amb-pill--accent` on a task: nothing on it is louder than its figure.",
+      "Once decided, the controls go and a word takes their place: `<p class=\"amb-task__decided\"><span class=\"amb-chip amb-chip--pos\">Approved</span>By the desk lead at 14:31</p>`, or `<span class=\"amb-chip amb-chip--neg\">Refused</span>`. Never both the controls and the word.",
+      "An approval carries no rule down its edge: that is a to-do's severity.",
+      "Where approving needs a second key, the pill opens a sheet that asks for it: `data-amb-open=\"sheet-id\"`, and the sheet holds a `OneTimeCode`.",
+    ],
+    gives: "What is asked, its figures, why it was flagged, one line of reasons, and whether it is decided.",
+  },
+  {
+    name: "ToDo", group: "Work", part: "To-do", height: 760, subtitle: "something to do, how pressing it is in a word",
+    rules: [
+      "A to-do is `<article class=\"amb-task amb-task--neg\">` inside an `.amb-stack`: the head (`.amb-task__kind` and the state's chip), `<h3 class=\"amb-task__title\">` (what to do, starting with a verb), optionally `<div class=\"amb-task__figures\">` of one or two `.amb-stat` (what is at stake), one `<p class=\"amb-task__text\">` (why, with its date), and at most one control.",
+      "Its state is one of the action register's four words, and the rule down its edge goes with the word: `Overdue` is `amb-task--neg` with `<span class=\"amb-chip amb-chip--neg\">Overdue</span>`; `Due` is `amb-task--warn` with `amb-chip--warn`; `Open` takes no modifier and a plain `amb-chip`; `Done` is `amb-task--pos` with `amb-chip--pos`. The builder refuses any other word and a rule that disagrees with its word.",
+      "Its one control is `<div class=\"amb-task__acts\"><button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\">Send a reminder</button></div>`, named by what it does. A to-do that is `Done` has none.",
+      "Order a list of to-dos by state: Overdue, Due, Open, Done.",
+    ],
+    gives: "What to do, its state, why, what is at stake, and the one thing to press.",
+  },
+  {
+    name: "InboxRow", group: "Work", part: "Inbox row", height: 340, subtitle: "an item that waits, its age and one action",
+    rules: [
+      "Inbox rows are a `<ul class=\"amb-list amb-list--ruled\">` of `<li><button type=\"button\" class=\"amb-row\">`: the whole row is one tap. Never a second control inside the row.",
+      "Inside the row: a `.amb-thumb` with the sender's initials, `<span class=\"amb-row__text\">` with the title (what waits, as a sentence) and the second line (who, then a comma and what kind: `Tide Provisions, a question`), then `<span class=\"amb-row__trail amb-row__trail--stack\"><span class=\"amb-row__age\">12 min</span><span class=\"amb-row__act\">Answer</span></span>`.",
+      "The age is how long it has waited, written short: `Now`, `12 min`, `3 h`, `2 d` or `1 wk`. Never `ago` and never a date: the oldest waits longest. The builder refuses any other form.",
+      "The action is the one thing the tap does, one word: `Answer`, `Match`, `Reply`, `Approve`.",
+    ],
+    gives: "For each item: who sent it, what waits, its kind, how long it has waited, and what the tap does.",
+  },
+  {
+    name: "Journal", group: "Work", part: "Journal", height: 420, subtitle: "what was done to a record, newest first",
+    rules: [
+      "A journal is `<ol class=\"amb-journal\">` inside an `.amb-stack`, each entry a `<li class=\"amb-journal__entry\">`.",
+      "An entry opens with `<p class=\"amb-journal__meta\">`: `<time datetime=\"2026-11-14T14:12\">14 Nov 2026, 14:12</time>`, then `<span class=\"amb-journal__ref\">ORD 0418</span>`, then `<span class=\"amb-journal__kind\">Price asked</span>`. Then `<p class=\"amb-journal__text\">` (what changed, in a sentence, with the figures before and after) and `<span class=\"amb-journal__by\">` (who, and how).",
+      "The date is `DD Mon YYYY, HH:MM` on the 24-hour clock, and `datetime` gives the same moment as `YYYY-MM-DDTHH:MM`. Newest first: the builder refuses an entry older than the one after it.",
+      "A journal records; it never asks. Something still to do is a to-do.",
+    ],
+    gives: "For each entry: when, the record's reference, what kind of change, the change, and who made it.",
+  },
+  {
+    name: "Thread", group: "Work", part: "Thread", height: 520, subtitle: "a conversation about one record",
+    rules: [
+      "A thread is `<ol class=\"amb-thread\" aria-label=\"Messages with Harbour Mart\">` inside an `.amb-stack`. Each line is `<li class=\"amb-msg\">` (theirs) or `<li class=\"amb-msg amb-msg--mine\">` (mine), holding `<p class=\"amb-msg__text\">` and then `<p class=\"amb-msg__meta\">`.",
+      "The meta line is who and when: `<span>Harbour Mart</span><time datetime=\"2026-11-14T14:12\">14:12</time>`. Mine is `<span>You</span>` and then its state: `<span class=\"amb-msg__state\">Sending</span>`, `Sent` or `Not sent`.",
+      "A line not sent is `<li class=\"amb-msg amb-msg--mine is-error\">` and its meta ends with `<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\">Send again</button>`.",
+      "Say where a line is, never whether it was read: no `Read`, `Seen` or `Delivered`. The builder refuses them.",
+      "To write, `<form class=\"amb-compose\">` follows the thread: one `<textarea class=\"amb-input\" rows=\"1\" aria-label=\"A message to Harbour Mart\">` and `<button type=\"button\" class=\"amb-circle amb-circle--lg\" aria-label=\"Send\">` holding the `send` icon.",
+    ],
+    gives: "Each line, who wrote it and when, where each of yours is, and who the thread is with.",
+  },
+  {
+    name: "OneTimeCode", group: "Work", part: "One-time code", height: 220, subtitle: "one field for the whole code",
+    rules: [
+      "A one-time code is one field: `<label class=\"amb-field\"><span class=\"amb-field__label\">Code from the desk lead's phone</span><input class=\"amb-input amb-input--code\" type=\"text\" inputmode=\"numeric\" autocomplete=\"one-time-code\" placeholder=\"000000\"><span class=\"amb-field__hint\">Six digits.</span></label>`. Never one box a digit.",
+      "`type=\"text\"`, never `number`: a number drops the code's first zero. `autocomplete=\"one-time-code\"`, so the device can fill it from the message. `inputmode=\"numeric\"` for digits; leave it out for a code of letters and digits.",
+      "No `maxlength`: a code pasted with its spaces would be cut short. ambient.js takes out spaces and hyphens as the code is typed or pasted; the app checks its length and says what is wrong in `.amb-field__error`.",
+      "Say where the code was sent and how long it is in the label or the hint.",
+    ],
+    gives: "Where the code was sent, how many symbols it has, and whether they are digits.",
+  },
+  {
+    name: "Stepper", group: "Work", part: "Stepper", height: 220, subtitle: "how many, a step at a time",
+    rules: [
+      "A stepper is `<div class=\"amb-field\">`: `<label class=\"amb-field__label\" for=\"bags\">Bags</label>`, then `<div class=\"amb-stepper\">` holding, in this order, `<button type=\"button\" class=\"amb-circle amb-circle--lg\" data-amb-step=\"-1\" aria-label=\"Ten bags fewer\">` with the `minus` icon, `<input class=\"amb-input\" id=\"bags\" type=\"number\" inputmode=\"numeric\" min=\"10\" max=\"140\" step=\"10\" value=\"120\">`, and the same button with `data-amb-step=\"1\"`, `aria-label=\"Ten bags more\"` and the `plus` icon.",
+      "Give the field its `min` and `max`, and its `step` when it is not 1, and a `value` between them. ambient.js holds the figure between them and marks a control at either end `aria-disabled`.",
+      "Each control's label says what it does, in the unit: `Ten bags fewer`, never `Minus`.",
+      "Say the limit in the hint (`140 in stock, in tens.`). A typed figure over it is refused in one sentence in `.amb-field__error`, by the app.",
+    ],
+    gives: "What is counted, its least, its most and its step, and the figure now.",
+  },
+  {
+    name: "Select", group: "Work", part: "Select", height: 180, subtitle: "one of many, in the device's own list",
+    rules: [
+      "A select is `<label class=\"amb-field\"><span class=\"amb-field__label\">Deliver from</span><span class=\"amb-select\"><select class=\"amb-input\">...</select><svg class=\"amb-icon amb-icon--sm\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></span></label>`. The chevron comes after the select.",
+      "Use it for one of six or more, for options with long names, or for a list that grows. Two to five short options that should all be seen are a `Segment`, or a `Choice` when each has a figure.",
+      "The first option shown is the one in force (`selected`), never an empty line asking to choose.",
+    ],
+    gives: "What is chosen, the options, and the one in force.",
+  },
+  {
+    name: "Filters", group: "Work", part: "Filters", height: 160, subtitle: "more choices than a segment, each counted",
+    rules: [
+      "Filters are the segment's own markup and behaviour with one class more: `<div class=\"amb-segment amb-segment--wrap\" role=\"group\" aria-label=\"Show\">` holding three to eight `<button type=\"button\" class=\"amb-segment__opt\" aria-pressed=\"false\">Approvals <span class=\"amb-segment__count\">1</span></button>`. Exactly one is `aria-pressed=\"true\"`.",
+      "Every filter carries its count, a whole number. `All` comes first and its count is every item, so it is the others added up when no item is counted twice.",
+      "They wrap onto a second line and never slide sideways. For more than eight, a `Select`.",
+      "ambient.js presses the one tapped, releases the others and fires `amb:change`: the app shows what it matches.",
+    ],
+    gives: "Each filter's name and how many it matches, and the one pressed.",
+  },
+  {
+    name: "Choice", group: "Work", part: "Choice with a figure", height: 320, subtitle: "real radios, each a tile with its figure",
+    rules: [
+      "A choice is `<fieldset class=\"amb-options\">` opening with `<legend class=\"amb-field__label\">How Harbour Mart pays</legend>`, then two to five `<label class=\"amb-option\">`.",
+      "Each option holds, in this order: `<input class=\"amb-vh amb-option__input\" type=\"radio\" name=\"pay\" value=\"transfer\">`, `<span class=\"amb-option__mark\" aria-hidden=\"true\"></span>`, `<span class=\"amb-option__title\">Bank transfer</span>`, `<span class=\"amb-option__figure\">MYR 4,944.00</span>` and `<span class=\"amb-option__sub\">Before delivery, from their banking app</span>`.",
+      "Every radio of one choice has the same `name`, and exactly one is `checked`. The builder refuses a choice with none chosen or two.",
+      "The figure is what that option costs or brings, in the same unit as the others, so they can be read against each other: `MYR 4,993.44`, never `+1%`. Say the difference in the line under it.",
+    ],
+    gives: "What is chosen, each option with its figure and one line, and the one in force.",
+  },
+  {
+    name: "Settings", group: "Work", part: "Settings", height: 520, subtitle: "a group of rows, one control each",
+    rules: [
+      "A group of settings is `<div class=\"amb-settings\">`: `<h3 class=\"amb-settings__head\">This order</h3>`, then `<ul class=\"amb-settings__list\">`, then at most one `<p class=\"amb-settings__foot\">`.",
+      "Each `<li>` holds one row. A switch: `<label class=\"amb-setting\"><span class=\"amb-setting__name\">Tell Harbour Mart when it leaves</span><input class=\"amb-switch\" type=\"checkbox\" role=\"switch\" aria-label=\"Tell Harbour Mart when it leaves\"></label>`. A value that opens: `<button type=\"button\" class=\"amb-setting\">` with the name, `<span class=\"amb-setting__value\">` and the `next` icon. A value only read: `<div class=\"amb-setting\">` with the name and the value.",
+      "An action is `<button type=\"button\" class=\"amb-action\">Hold this order</button>`; one that cannot be undone is `<button type=\"button\" class=\"amb-action amb-action--danger\">Cancel this order</button>`, and stands last. Each says what it does.",
+      "One name and at most one control a row. A head is one to three words; the foot is one sentence on what the group does, or what a danger row leaves behind.",
+    ],
+    gives: "The group's name, each row's name and its control or value, and the one line under it.",
+  },
 ];
 
 /* the finished pages of the specimen, each a whole page a model can start from. data: a page of
@@ -909,6 +1047,7 @@ export const DOCUMENTS = [
   { name: "DocPlan", use: "A plan, a memo, a board of what is to be done", notes: "Lagoon, because it is about savings. Five sections: where it stands (figures, a meter row, prose), steps, a timeline, the action register, and the changes since the last draft." },
   { name: "DocDeck", kind: "deck", use: "A deck: slides for a meeting", notes: "Dusk, because it is about a loan. Seven slides in two parts: the cover; a verdict over three tiles; a break; a chart; a table beside a notice; a break; and four steps. Every slide holds the same shape at any width from 960px." },
   { name: "DocPaper", kind: "paper", use: "A paper: a document made for print", notes: "Dusk, because it is about a loan. A cover, then the sheet: the running head, contents, four tiles and five sections. The second section holds a chart with its figures shown; the fourth, the evidence, starts a new printed page because here it is read apart. Take `amb-sec--page` off a section that need not start a page." },
+  { name: "WorkScreen", kind: "work", use: "A working screen of an app: a queue, the record that is open, a conversation", notes: "The hero's chip is the heat said in a word for staff; a neutral market is Lagoon with no chip (the guide, section 3). Under 960px one column: the queue, then the order. From 960px a rail, and the queue beside the order. The approval's pill opens a sheet that asks for a one-time code." },
   { name: "DocDashboard", data: true, use: "A dashboard: figures that are watched, several charts on one page", notes: "Lagoon here; choose the mood by the mood table as for any page. Four tiles led by the large figure, which is provisional; then panes paired by height: bars against last year (two thirds) beside a calendar strip (a third), a share bar (a third) beside a financial table (two thirds), a line (the whole width), and a rates strip." },
 ];
 

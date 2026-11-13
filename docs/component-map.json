@@ -66,7 +66,7 @@
 {"id":65,"name":"Transaction Detail Sheet","decision":"merged","now":".amb-sheet","why":"Item 91 opened from a row."},
 {"id":66,"name":"Batch Export Trigger","decision":"merged","now":".amb-circle","why":"The round control with the share glyph. What it exports is Stage 6's to decide."},
 {"id":67,"name":"Split Bill Action","decision":"dropped","now":"","why":"The vault records money. It does not move it or ask anyone for it."},
-{"id":68,"name":"Filter Capsule Strip","decision":"merged","now":".amb-segment","why":"A filter of a few choices is a segment."},
+{"id":68,"name":"Filter Capsule Strip","decision":"merged","now":".amb-segment, .amb-segment--wrap","why":"A filter of a few choices is a segment. Of more, each with its count, it is the filters (amb-segment--wrap, 0.5): they wrap onto a second line and never slide sideways."},
 {"id":69,"name":"Pending Clearance State","decision":"merged","now":".amb-chip--warn","why":"A state is a word on the row, not a badge that is missing."},
 {"id":70,"name":"Bottom Edge Bleed Zone","decision":"kept","now":"--amb-bleed, .amb-screen--docked","why":"Worked out from the dock's own heights and the phone's safe area, not a fixed 160px."},
 {"id":71,"name":"Primary Pay / QR Pill","decision":"merged","now":".amb-pill","why":"Item 16, the one solid pill, on the vault's home."},

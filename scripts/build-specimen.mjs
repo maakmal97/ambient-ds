@@ -408,6 +408,132 @@ ${cover ? "" : paperHero(false, h) + "\n"}<div class="amb-doc">${short ? "" : co
 ${short ? "" : paperTiles + "\n"}${paperSecs(short)}
 </div></div>
 </div>`;
+/* ---- Work: the parts of an app where people decide, answer and keep a record (0.5) ----
+   An invented desk that sells an invented good in bags. Each figure is worked out here: a value is
+   bags times the price, a margin is the price less the cost over the price, an account price is
+   the transfer price and 1.0% more. The screen is Flare because supply is tight, and says so in a
+   word for the staff who read it. */
+const WK = { cost: 38.6, list: 44.5, stock: 140, ask: 41.2, bags: 120, kite: { bags: 300, price: 44.5 }, owed: 2670 };
+WK.value = r2(WK.bags * WK.ask);
+WK.margin = (100 * (WK.ask - WK.cost)) / WK.ask;
+WK.kite.value = r2(WK.kite.bags * WK.kite.price);
+WK.kite.margin = (100 * (WK.kite.price - WK.cost)) / WK.kite.price;
+WK.account = r2(WK.value * 1.01);
+function r2(n) { return Math.round(n * 100) / 100; }
+const stat = (label, value) => `<div class="amb-stat"><span class="amb-stat__label">${label}</span><span class="amb-stat__value">${value}</span></div>`;
+const approval = (decided) => `<article class="amb-task">
+<div class="amb-task__head"><span class="amb-task__kind">Approval</span></div>
+<h3 class="amb-task__title">Order 0418, Harbour Mart: ${WK.bags} bags at MYR ${f2(WK.ask)}</h3>
+<div class="amb-task__figures">${stat("Value", money("MYR " + f2(WK.value)))}${stat("Margin", WK.margin.toFixed(1) + "%")}</div>
+<p class="amb-task__text">Asked to match a rival's quotation. Stock covers it: ${WK.stock} bags on hand.</p>
+<ul class="amb-task__flags"><li><span class="amb-chip amb-chip--warn">Margin under 8.0%</span></li><li><span class="amb-chip amb-chip--warn">MYR ${f2(WK.list - WK.ask)} a bag under the list</span></li></ul>
+${decided ? `<p class="amb-task__decided"><span class="amb-chip amb-chip--pos">Approved</span>By the desk lead at 14:31</p>` : `<div class="amb-task__acts"><button type="button" class="amb-pill amb-pill--sm" data-amb-open="sheet-otp">Approve</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing was refused: this is a specimen">Refuse</button></div>`}
+</article>`;
+const approvalKite = `<article class="amb-task">
+<div class="amb-task__head"><span class="amb-task__kind">Approval</span></div>
+<h3 class="amb-task__title">Order 0415, Kite Grocers: ${WK.kite.bags} bags at MYR ${f2(WK.kite.price)}</h3>
+<div class="amb-task__figures">${stat("Value", money("MYR " + f2(WK.kite.value)))}${stat("Margin", WK.kite.margin.toFixed(1) + "%")}</div>
+<p class="amb-task__text">At the list price. Over the MYR 10,000.00 a desk approves alone.</p>
+<p class="amb-task__decided"><span class="amb-chip amb-chip--pos">Approved</span>By the desk lead at 11:05</p>
+</article>`;
+const todo = (tone, word, kind, title, text, figures, act) => `<article class="amb-task${tone ? " amb-task--" + tone : ""}">
+<div class="amb-task__head"><span class="amb-task__kind">${kind}</span><span class="amb-chip${tone ? " amb-chip--" + tone : ""}">${word}</span></div>
+<h3 class="amb-task__title">${title}</h3>
+${figures ? `<div class="amb-task__figures">${figures}</div>\n` : ""}<p class="amb-task__text">${text}</p>
+${act ? `<div class="amb-task__acts"><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="${act[1]}">${act[0]}</button></div>` : ""}
+</article>`;
+const todos = [
+  todo("neg", "Overdue", "To do", "Chase the payment for order 0402", "Juniper Kitchens was due to pay on 10 Nov 2026 and has not.", stat("Owed", money("MYR " + f2(WK.owed))), ["Send a reminder", "Nothing was sent: this is a specimen"]),
+  todo("warn", "Due", "To do", "Confirm Friday's delivery with the supplier", "Due today: the supplier holds the lorry until 17:00.", stat("On hand", `${WK.stock} bags`), ["Confirm", "Nothing was confirmed: this is a specimen"]),
+];
+const todoDone = todo("pos", "Done", "To do", "Count the Port store", "Counted at 08:30: the count matches the book.", "", null);
+const waiting = (t, who, title, kind, age, act) => `<li><button type="button" class="amb-row">${thumb(t, "")}${text(title, `${who}, ${kind}`)}<span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__age">${age}</span><span class="amb-row__act">${act}</span></span></button></li>`;
+const inbox = `<ul class="amb-list amb-list--ruled">
+${waiting("TP", "Tide Provisions", "Can you hold 80 bags until Monday?", "a question", "12 min", "Answer")}
+${waiting("HM", "Harbour Mart", "The transfer slip for order 0411", "a payment", "1 h", "Match")}
+${waiting("KG", "Kite Grocers", "Asks when Friday's delivery arrives", "a delivery", "3 h", "Reply")}
+</ul>`;
+const filters = `<div class="amb-segment amb-segment--wrap" role="group" aria-label="Show">
+<button type="button" class="amb-segment__opt" aria-pressed="true">All <span class="amb-segment__count">6</span></button>
+<button type="button" class="amb-segment__opt" aria-pressed="false">Approvals <span class="amb-segment__count">1</span></button>
+<button type="button" class="amb-segment__opt" aria-pressed="false">To do <span class="amb-segment__count">2</span></button>
+<button type="button" class="amb-segment__opt" aria-pressed="false">Messages <span class="amb-segment__count">3</span></button>
+</div>`;
+const journal = `<ol class="amb-journal">
+<li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-14T14:12">14 Nov 2026, 14:12</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Price asked</span></p><p class="amb-journal__text">MYR ${f2(WK.ask)} a bag asked, MYR ${f2(WK.list - WK.ask)} under the list price of MYR ${f2(WK.list)}.</p><span class="amb-journal__by">Harbour Mart, by message</span></li>
+<li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-14T09:40">14 Nov 2026, 09:40</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Quantity changed</span></p><p class="amb-journal__text">${WK.bags} bags, up from 100.</p><span class="amb-journal__by">Desk lead</span></li>
+<li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-13T16:05">13 Nov 2026, 16:05</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Order placed</span></p><p class="amb-journal__text">100 bags at the list price, from the North store.</p><span class="amb-journal__by">Harbour Mart, at the Counter</span></li>
+</ol>`;
+const thread = `<ol class="amb-thread" aria-label="Messages with Harbour Mart">
+<li class="amb-msg"><p class="amb-msg__text">Can you do ${WK.bags} bags at MYR ${f2(WK.ask)}? A rival has quoted us that.</p><p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time></p></li>
+<li class="amb-msg amb-msg--mine"><p class="amb-msg__text">I will put it to the desk lead now. You will have an answer by 15:00.</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:16">14:16</time><span class="amb-msg__state">Sent</span></p></li>
+<li class="amb-msg amb-msg--mine is-error"><p class="amb-msg__text">Can you take the delivery on Tuesday morning?</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:18">14:18</time><span class="amb-msg__state">Not sent</span><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing was sent: this is a specimen">Send again</button></p></li>
+</ol>
+<form class="amb-compose"><textarea class="amb-input" rows="1" aria-label="A message to Harbour Mart" placeholder="Write to Harbour Mart"></textarea>${circle("send", "Send", "amb-circle--lg")}</form>`;
+const stepper = (id) => `<div class="amb-field"><label class="amb-field__label" for="${id}">Bags</label>
+<div class="amb-stepper">${circle("minus", "Ten bags fewer", "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="10" max="${WK.stock}" step="10" value="${WK.bags}">${circle("plus", "Ten bags more", "amb-circle--lg", 'data-amb-step="1"')}</div>
+<span class="amb-field__hint">${WK.stock} in stock, in tens.</span></div>`;
+const select = `<label class="amb-field"><span class="amb-field__label">Deliver from</span><span class="amb-select"><select class="amb-input"><option>North store</option><option selected>Port store</option><option>South store</option></select>${ic("chevron", "amb-icon--sm")}</span></label>`;
+const option = (name, value, title, figure, sub, on) => `<label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="${name}" value="${value}"${on ? " checked" : ""}><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">${title}</span><span class="amb-option__figure">${figure}</span><span class="amb-option__sub">${sub}</span></label>`;
+const options = (name) => `<fieldset class="amb-options"><legend class="amb-field__label">How Harbour Mart pays</legend>
+${option(name, "transfer", "Bank transfer", "MYR " + f2(WK.value), "Before delivery, from their banking app", true)}
+${option(name, "account", "On account", "MYR " + f2(WK.account), "In 30 days, at 1.0% more", false)}
+</fieldset>`;
+const otpField = (id) => `<label class="amb-field"><span class="amb-field__label">Code from the desk lead's phone</span><input class="amb-input amb-input--code" id="${id}" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000"><span class="amb-field__hint">Six digits. A code pasted with spaces lands whole.</span></label>`;
+const settings = `<div class="amb-settings">
+<h3 class="amb-settings__head">This order</h3>
+<ul class="amb-settings__list">
+<li><label class="amb-setting"><span class="amb-setting__name">Tell Harbour Mart when it leaves</span><input class="amb-switch" type="checkbox" role="switch" aria-label="Tell Harbour Mart when it leaves" checked></label></li>
+<li><button type="button" class="amb-setting"><span class="amb-setting__name">Delivery window</span><span class="amb-setting__value">Tue, 08:00 to 12:00</span>${ic("next", "amb-icon--sm")}</button></li>
+<li><div class="amb-setting"><span class="amb-setting__name">Placed by</span><span class="amb-setting__value">Harbour Mart, at the Counter</span></div></li>
+<li><button type="button" class="amb-action" data-spec-toast="Nothing was held: this is a specimen">Hold this order</button></li>
+<li><button type="button" class="amb-action amb-action--danger" data-spec-toast="Nothing was cancelled: this is a specimen">Cancel this order</button></li>
+</ul>
+<p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>
+</div>`;
+const otpSheet = `<dialog class="amb-sheet" id="sheet-otp" aria-labelledby="sheet-otp-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-otp-title">Approve order 0418</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body">
+<p class="amb-field__hint">A price under the list takes a second key: the six-digit code just sent to the desk lead's phone.</p>
+${otpField("otp-sheet")}
+<button type="button" class="amb-pill amb-pill--block" data-amb-close>Approve</button>
+</div>
+</dialog>`;
+const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
+  .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page"' : ""}>${ic(i)}<span>${l}</span></button>`).join("")}</nav>`;
+/* the work screen: one shell, the window, as an app draws it. A rail and two columns from 960px */
+const workScreen = (h) => `<div class="amb-shell amb-shell--rail" data-mood="flare">
+<div class="amb-appbar"><span></span>${circle("search", "Search the queue")}</div>
+<main class="amb-screen amb-screen--docked">
+<header class="amb-hero amb-hero--compact amb-mesh"><span class="amb-chip amb-chip--glass">Supply tight</span><${h} class="amb-hero__title">Six things wait for you</${h}><p class="amb-hero__sub">One approval, two to-dos and three messages, on 10 kg bags of rice.</p><p class="amb-hero__time">Updated 14:20</p></header>
+<div class="amb-split">
+<div class="amb-stack">
+${filters}
+<h2 class="amb-section">To decide</h2>
+${approval(false)}
+<h2 class="amb-section">To do</h2>
+${todos.join("\n")}
+<h2 class="amb-section">Waiting for an answer</h2>
+${inbox}
+</div>
+<div class="amb-stack">
+<h2 class="amb-section">Order 0418, Harbour Mart</h2>
+${stepper("work-bags")}
+${select}
+${options("work-pay")}
+<h2 class="amb-section">Messages</h2>
+${thread}
+<h2 class="amb-section">Journal</h2>
+${journal}
+${settings}
+</div>
+</div>
+</main>
+<div class="amb-dock">${workTabs}</div>
+</div>
+${otpSheet.replace('<dialog class="amb-sheet"', '<dialog class="amb-sheet" data-mood="flare"')}
+<div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
+
 export const DOCS = [
   { file: "report", name: "DocReport", title: "A report", attrs: 'data-mood="dusk"', says: "The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, findings by severity, and the evidence.",
     body: `${docHero("Report, 12 Nov 2026", `Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years`, `The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.`, "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
@@ -456,6 +582,8 @@ ${ratesStrip}
     body: deck(deckSlides("h1")) },
   { file: "paper", name: "DocPaper", kind: "paper", title: "A printed paper", attrs: 'data-mood="dusk"', says: "A cover, then one sheet as wide as A4 that grows with what it holds: a running head, contents, four figures, and five sections, one of which asks for a page of its own. In print it flows over A4 pages, the head repeats and each page is numbered.",
     body: paper(true) },
+  { file: "work", name: "WorkScreen", kind: "work", whole: true, title: "A work screen", attrs: 'data-mood="flare"', says: "A desk's queue as an app draws it: counted filters, an approval, two to-dos and three items waiting; beside them the open order, with a stepper, a select, a choice with its figure, its messages, its journal and its settings. Flare, because supply is tight, and a chip that says so.",
+    body: workScreen("h1") },
 ];
 
 const parts = `<section id="parts" class="spec-anchor">
@@ -527,6 +655,19 @@ ${slideNotice}`, true)]), "spec-stage--col")}
 ${part("Cover slide", "The deck's title block, low on the mood's mesh: a chip, the finding as the title, what follows from it, and whose deck it is. The same four lines as a document's headline.", deck([slideCover("h3")]), "spec-stage--col")}
 ${part("Section break", "A slide that only says which part begins: a short bar, the part, its name, and a line on what it holds.", deck([slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt.")]), "spec-stage--col")}
 ${part("Paper", "One sheet as wide as A4 that grows with what it holds and is never cut. Its running head is written once and repeats on every printed page; the page marks are drawn in print. The headline's mesh fades into the sheet.", paper(false, true, "h3"), "spec-stage--col")}
+<h3 class="spec-h3">Parts for work</h3>
+<p class="spec-note">What an app's working screens are built from: a desk that decides, answers and keeps a record. Each takes the mood chosen above. The finished work screen under Screens shows them together, as an app draws them.</p>
+${part("Approval", "A decision put to a person with the figures that decide it: what is asked, its value and its margin, why it was flagged, one line of reasons, then the small pill that approves and the quiet pill that refuses. Once decided, a word and who decided replace the controls.", `${approval(false)}${approvalKite}`, "spec-stage--col")}
+${part("To-do", "Something to do, how pressing it is in a word and on a rule down its left edge, why, what is at stake, and the one thing to press. The words are the action register's: Overdue, Due, Open, Done.", `${todos.join("\n")}${todoDone}`, "spec-stage--col")}
+${part("Inbox row", "An item that waits: what it waits on, from whom and of what kind, how long it has waited, and the one thing a tap on the whole row does.", inbox, "spec-stage--col")}
+${part("Journal", "What was done to a record, newest first: when, its reference and what kind of change on one line, the change in a sentence, and who made it.", `${journal}`, "spec-stage--col")}
+${part("Thread", "A conversation about one record. Theirs on the left, mine on the right; under each line who and when, and of mine where it is, Sending, Sent or Not sent, never whether it was read. A line not sent says so and can be sent again.", `${thread}`, "spec-stage--col")}
+${part("One-time code", "One field for the whole code, in the mono face and spaced to be counted. The device can fill it from a message, and a code pasted with its spaces or hyphens lands whole.", `${otpField("code-part")}`, "spec-stage--col")}
+${part("Stepper", "How many, a step at a time: one fewer and one more round the figure, which can also be typed. It holds between its least and its most, and a control at either end says it can go no further.", `${stepper("bags-part")}`, "spec-stage--col")}
+${part("Select", "One of many, in the device's own list, with the system's chevron at its end. For a few choices that should all be seen, a segment or a choice with its figure.", `${select}`, "spec-stage--col")}
+${part("Filters", "More choices than a segment holds, each with its count. They wrap onto a second line and never slide sideways; the one pressed is the pill.", `${filters}`, "spec-stage--col")}
+${part("Choice with a figure", "Real radios, each a tile carrying its figure and a line on what it means. The one chosen is marked by its edge and a filled mark, never by a fill.", `${options("pay-part")}`, "spec-stage--col")}
+${part("Settings", "A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.", `${settings}`, "spec-stage--col")}
 </div>
 </section>`;
 
@@ -600,9 +741,9 @@ ${frame("Vault: home on a wide screen. This frame is as wide as the page gives i
 <div class="amb-dock">${mini}${tabbar("Accounts")}</div>`, "spec-frame--wide")}
 </div>
 <div class="spec-block spec-pad">
-<h3 class="spec-h3">Documents, a dashboard, a deck and a paper</h3>
+<h3 class="spec-h3">Documents, a dashboard, a deck, a paper and a work screen</h3>
 <p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. A deck is the same shell holding slides, and a paper the same shell holding a sheet for print. Each opens as a page of its own.</p>
-<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : d.file === "deck" ? "grid" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
+<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : d.file === "deck" ? "grid" : d.file === "work" ? "check" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
 </div>
 </section>`;
 
@@ -631,7 +772,7 @@ const contract = `<section id="contract" class="spec-anchor">
 <tr><td data-label="File">src/tokens.css</td><td data-label="What it is">Every token. Generated from the palette.</td><td data-label="How an app carries it">Whole, between the DESIGN markers in its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.css</td><td data-label="What it is">The parts on this page, as plain classes</td><td data-label="How an app carries it">As a file beside its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.js</td><td data-label="What it is">Their behaviour. No dependency.</td><td data-label="How an app carries it">As a file, loaded from its own origin</td></tr>
-<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">27 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
+<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">30 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
 </tbody></table>
 <p class="spec-note">In an app, after copying consumer/designsync.mjs to its tools folder:</p>
 <pre class="amb-code">node tools/designsync.mjs --pull
@@ -663,6 +804,7 @@ ${code("A specimen pattern. It pays nobody.")}
 <button type="button" class="amb-pill amb-pill--block" data-amb-close>Done</button>
 </div>
 </dialog>
+${otpSheet}
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
 
 const html = `<!DOCTYPE html>
@@ -742,11 +884,11 @@ for (const d of DOCS) writeFileSync(resolve(ROOT, "specimen", d.file + ".html"),
 <body class="amb">
 <!-- GENERATED by scripts/build-specimen.mjs. Change that and run npm run build; never this file. -->
 ${SPRITE}
-<div class="amb-shell" ${d.attrs}>
+${d.whole ? d.body : `<div class="amb-shell" ${d.attrs}>
 <main class="amb-screen">
 ${d.body}
 </main>
-</div>
+</div>`}
 <script src="./audit.js"></script>
 <script src="../src/ambient.js"></script>
 </body>

@@ -1,6 +1,6 @@
 Ambient is the main design system. Each screen takes the colour of what it holds, the way a music player takes the colour of the album it plays: a mood floods the top of the screen, glass floats over it, and one solid pill is the thing to press.
 
-Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an account) and **the finance vault** (accounts, cards, loans, statements), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, and a **paper**: a document made for print. Parts for the Salt apps' work and for maps are still being brought in from the systems Ambient replaces. Until a part is listed in section 10, it does not exist.
+Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an account) and **the finance vault** (accounts, cards, loans, statements), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, a **paper** (a document made for print), and the parts of a **work screen**: approvals, to-dos, an inbox, a journal, a conversation, codes, quantities, choices and settings. Parts for maps are still being brought in from the systems Ambient replaces. Until a part is listed in section 10, it does not exist.
 
 ## 1. Which job is this? Decide first
 
@@ -12,6 +12,7 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 | Build a dashboard, or put a chart in a page: bars, lines, shares of a whole, a month by its days, a strip of rates | Follow section 2, "A page of data". |
 | Make a deck: slides for a meeting, or one slide | Follow section 2, "A deck". |
 | Make a document for print or for a PDF: a board paper, a memo to be printed, anything with pages | Follow section 2, "A paper". |
+| Make a working screen of an app: approvals, to-dos, an inbox, a conversation, a journal, settings, entering a code or a quantity | Follow section 2, "A work screen". |
 | Make a map | It is not in Ambient yet. Stop and say so. Never hand-draw one and never borrow another system's classes. |
 | Use a part, a colour, an icon or a layout that is not listed here | Stop and say what is missing. It is added in `Code\ambient-ds`, the version is raised, and it is pulled. Never improvise it, and never write a colour. |
 | Make external Skye-branded material | Use the Skye Renewables design system, not this one. |
@@ -30,7 +31,7 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
    Write the path with forward slashes and in quotes, as here: it then runs in PowerShell and in Git Bash alike.
 
    Add `--artifact` at the end when the page will be published with the Artifact tool.
-4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock, a bare `<a>`, a table cell with no `data-label`. In a document it also refuses what "A document" below lists, in a chart or a dashboard what "A page of data" lists, in a deck what "A deck" lists, and on a paper what "A paper" lists. Put right what it names and run it again. Do not work round it.
+4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock, a bare `<a>`, a table cell with no `data-label`. In a document it also refuses what "A document" below lists, in a chart or a dashboard what "A page of data" lists, in a deck what "A deck" lists, on a paper what "A paper" lists, and in the parts of a work screen what "A work screen" lists. Put right what it names and run it again. Do not work round it.
 5. Run the checklist in section 9 before you hand the page over.
 
 | The screen shows | Start from |
@@ -46,6 +47,7 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 | A list with a choice above it | `ScreenSaltQRList` |
 | A page a stranger opens from a link | `ScreenPayerLink` |
 | A laptop: a rail and two columns | `ScreenVaultWide` |
+| A queue of approvals, to-dos and messages, beside the record that is open | `WorkScreen` ("A work screen", below) |
 
 A page of one screen is one frame, and its hero title is the page's one `<h1>`:
 
@@ -211,6 +213,52 @@ K5. Hold to these rules. The builder refuses a body that breaks one, and names t
 
 K6. Work every figure out before you write it (D5): a share is its figure over the total, a change is the difference of the two figures beside it, and the headline, the first tile and the chart give the same figure. If you were given no figure for something, do not invent one: say what is missing. Then build the page with the same command as any page (step 3) and run the checklist in section 9.
 
+### A work screen: an app's queue, the record that is open, a conversation
+
+A work screen is a screen of an app where people decide, answer and keep a record: what waits for a decision, what is to be done, what waits for an answer, and the record that is open, with its messages, its journal and its settings. It is built by the five steps above, with these differences.
+
+W1. Start from the finished work screen, never from nothing. Read `project/components/WorkScreen/README.md` and copy its markup into `body.html`. For a mock-up of a phone, put the shell in an `.amb-frame` as in step 1, and the parts stay the same. Take the mood from section 3, not from the finished screen: it is Flare with a `Supply tight` chip only because its market is tight. Anything else is Lagoon with no chip.
+
+W2. Keep this skeleton. A work screen shown whole is one `<div class="amb-shell amb-shell--rail">` with no frame: the app bar, the screen with `amb-screen--docked`, then the dock. Under the hero, one `<div class="amb-split">` holds two `<div class="amb-stack">`: the queue first, the record that is open second. From 960px they stand side by side and the dock stands up as a rail. After the shell come the sheets its controls open, then the one toast.
+
+```html
+{{WORK_SKELETON}}
+```
+
+W3. Build each job from the part that does it. Read the part's page before you use it.
+
+| The screen must | Use |
+|---|---|
+| Put a decision to someone, with the figures that decide it | `Approval` |
+| Say what is to be done, and how pressing it is | `ToDo` |
+| List what waits for an answer, and for how long | `InboxRow` |
+| Narrow a queue by kind, with a count for each | `Filters` |
+| Show what was done to a record, and when | `Journal` |
+| Hold a conversation about the record | `Thread` |
+| Ask for a code sent to a phone | `OneTimeCode`, in a sheet the control opens |
+| Ask how many | `Stepper` |
+| Ask for one of six or more | `Select` |
+| Ask for one of two to five, each with what it costs | `Choice` |
+| Show and change how one record behaves | `Settings` |
+| Say the state of the market, in the Salt apps | The shell's mood and a word in the hero's chip: section 3 |
+
+W4. Hold to these rules. The builder refuses a body that breaks one, and names the line.
+
+1. Each group in a stack opens with `<h2 class="amb-section">` (`To decide`, `To do`, `Messages`), and each task's title is an `<h3 class="amb-task__title">`.
+2. An approval's kind reads `Approval`. It has one to four `.amb-stat` in `.amb-task__figures`, and then either the two controls, the small pill that approves and then the quiet pill that refuses, or the decision as `Approved` (`amb-chip--pos`) or `Refused` (`amb-chip--neg`). Never both, and no rule down its edge.
+3. A to-do's state is `Overdue`, `Due`, `Open` or `Done`, in the chip at its head, and its rule is the same tone: `amb-task--neg`, `amb-task--warn`, none, `amb-task--pos`. It has one control at most, and none when it is `Done`.
+4. Nothing on a task is louder than its figure: its controls are `amb-pill amb-pill--sm`, never a large pill and never `amb-pill--accent`.
+5. Money on a task and in a choice is `MYR 4,944.00`: the code, commas in the thousands, two decimals.
+6. An inbox row is a `<button class="amb-row">` whole, with one age and one action in `amb-row__trail amb-row__trail--stack`. The age is `Now`, `12 min`, `3 h`, `2 d` or `1 wk`.
+7. A journal entry's `<time>` reads `14 Nov 2026, 14:12` and its `datetime` is `2026-11-14T14:12`. Entries go newest first.
+8. In a thread, each line's `<time>` reads `14:12` on the 24-hour clock. A line of mine says `Sending`, `Sent` or `Not sent`, and never `Read`, `Seen` or `Delivered`. `Not sent` goes with `is-error` and a `Send again` button; theirs has no state.
+9. A one-time code is `type="text"` with `autocomplete="one-time-code"` and no `maxlength`.
+10. A stepper's field has `min` and `max`, and its two controls each carry `data-amb-step` and an `aria-label` in the unit (`Ten bags fewer`).
+11. Filters are three to eight, each with a count, and exactly one is pressed. A filter counts what still waits: an approval not yet decided, a to-do that is not `Done`, an item that waits for an answer. A decided approval or a `Done` to-do stays on the screen and is not counted, so `All` is the number of things that wait. A choice is two to five options with one `name` and exactly one `checked`.
+12. A group of settings is its head, its list and at most one foot. Each `<li>` holds one row; a row has one name and at most one control; an action that cannot be undone is a `<button class="amb-action amb-action--danger">` and stands last.
+
+W5. Work every figure out before you write it (D5): a value is the quantity times the price, a margin is the price less the cost over the price, an approval holds one, two or four figures (a third would stand alone on its line, so say it in the line of reasons), each filter's count is the items it shows on the screen, `All` is their sum, and the hero's count is the same sum. Build it with the same command as any page (step 3), and run the checklist in section 9.
+
 ### A deck: slides for a meeting
 
 A slide scales itself. Its face is drawn at 960 by 540 and, from a frame 960px wide, is scaled up as one by the stylesheet alone; on a phone it keeps its type and grows taller. You set no size, no zoom and no slide number, and there is no script to write.
@@ -294,6 +342,7 @@ P4. Build it with the same command as any page (step 3), and run the checklist i
 - Leave light and dark to the device. Some finished screens carry `data-theme="dark"` to show the system in that mode: take it off when you copy one, unless your screen must stay dark. `data-theme="dark"` or `data-theme="light"` on any element holds that element to one mode. The nearest `data-theme` and the nearest `data-mood` win, however they are nested.
 - Dark is a twilight ground, never black.
 - Change a mood in script with `Ambient.mood("dusk", shell)` so the colours glide.
+- In the Salt apps (Salt Desk, Salt Admin, Salt Counter) a mood stands for the market's heat, never for the brand: `flare` when supply is tight, `lagoon` when the market is neutral or soft, `slate` for admin and anything at rest. A staff screen says the heat in a word as well, in the hero's chip: `<span class="amb-chip amb-chip--glass">Supply tight</span>`; a neutral market has no chip; a soft one stays Lagoon with the fall said by the price, `<span class="amb-chip amb-chip--pos">3.0% under last week</span>`. At the Counter a customer sees the mood alone and is never told what it means. A statement page is never Flare: there red means overdue. Heat is never good or bad, so gain and loss keep `amb-pos` and `amb-neg`. In Salt QR a mood is a payment rail, as the table says.
 
 ## 4. Colour: tokens only
 
@@ -365,6 +414,7 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 11. In a chart: its title gives the unit, its figures stand beside it as text, each bar's `height` and each line's `points` are those figures, and its legend names every series.
 12. In a deck: the cover is first, every title is a sentence, every slide makes one point with one part or two, and every foot reads the same.
 13. On a paper: the running head is the sheet's first child and gives a date, nothing is a button, every chart's figures are open, and no page number is written.
+14. On a work screen: every figure on a task and in a choice was worked out, each state is a word from its part's list, each age is short, the journal runs newest first, and nothing on a task is louder than its figure.
 
 ## 10. The parts
 
@@ -384,11 +434,13 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 - `.amb-handle` fires `amb:move` on the up and down arrow keys; so does a click on anything with `data-amb-move`.
 - `.amb-contents` takes a link to its section and marks the link of the section on screen.
 - In a `.amb-deck` the right and left arrow keys go to the next slide and the one before.
+- In a `.amb-stepper`, a control with `data-amb-step="-1"` or `"1"` takes the field one step down or up, between its `min` and `max`, and a control at either end carries `aria-disabled="true"`.
+- In an `.amb-input--code`, spaces and hyphens in what is typed or pasted are taken out.
 - By hand: `Ambient.toast("Saved")`, `Ambient.say("Moved up")` (spoken only), `Ambient.copy(text)`, `Ambient.mood(name, element)`, `Ambient.theme("dark" | "light" | null, element)`.
 
 ## 12. Not in the system
 
-Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; a slider; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; a link inside a sentence; a map. Of a deck: a speaker's notes; a slide built up point by point; a strip of small slides to choose from; a slide that scrolls; a face of another shape than 16:9. Of a paper: a footnote; a page number in the contents; a size other than A4 upright; a first page with a different head; a page mark in a browser other than Edge and Chrome. And of charts: a pie or a donut; stacked bars; a negative bar; bars and a line in one plot; a second scale; a gap in a line; a value written on a mark; more than twelve points or four series; anything that shows on hover.
+Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; a slider; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; a link inside a sentence; a map. Of a deck: a speaker's notes; a slide built up point by point; a strip of small slides to choose from; a slide that scrolls; a face of another shape than 16:9. Of a paper: a footnote; a page number in the contents; a size other than A4 upright; a first page with a different head; a page mark in a browser other than Edge and Chrome. And of charts: a pie or a donut; stacked bars; a negative bar; bars and a line in one plot; a second scale; a gap in a line; a value written on a mark; more than twelve points or four series; anything that shows on hover. Of work: one box a digit for a code; a swipe on a row; a read receipt, or a sign that someone is typing; a file sent in a thread; filters that combine; a list that loads more as it scrolls.
 
 Three things have a stand-in. Use it, and say in your reply that you did:
 
@@ -396,6 +448,6 @@ Three things have a stand-in. Use it, and say in your reply that you did:
 |---|---|
 | A pie or a donut | A `ShareBar` for two to four pieces. For more, a list of meter rows, largest first and `Everything else` last (`Row`, and `ScreenVaultAnalysis` shows one). |
 | Stacked bars, or bars for three or more series | A `FiguresTable`, or one chart for each series. Lines take up to four series. |
-| A date or month picker, a select, a multi-line field | The native control with `class="amb-input"` inside an `.amb-field`: `<label class="amb-field"><span class="amb-field__label">Month</span><input class="amb-input" type="month" value="2026-10"></label>`. The same for `<select class="amb-input">` and `<textarea class="amb-input" rows="3">`. |
+| A date or month picker, a multi-line field | The native control with `class="amb-input"` inside an `.amb-field`: `<label class="amb-field"><span class="amb-field__label">Month</span><input class="amb-input" type="month" value="2026-10"></label>`. The same for `<textarea class="amb-input" rows="3">`. A select is a part of its own: `Select`. |
 
 The repository `Code\ambient-ds` is the source of this page, which is rebuilt from it. An edit made on this page is overwritten by the next build: change the repository.
