@@ -45,6 +45,12 @@ html, body { height: 100%; }
 .spec-sw--series-2 { --spec-c: var(--amb-series-2); }
 .spec-sw--series-3 { --spec-c: var(--amb-series-3); }
 .spec-sw--series-4 { --spec-c: var(--amb-series-4); }
+.spec-sw--kind-1 { --spec-c: var(--amb-kind-1); }
+.spec-sw--kind-2 { --spec-c: var(--amb-kind-2); }
+.spec-sw--kind-3 { --spec-c: var(--amb-kind-3); }
+.spec-sw--kind-4 { --spec-c: var(--amb-kind-4); }
+.spec-sw--kind-5 { --spec-c: var(--amb-kind-5); }
+.spec-sw--kind-6 { --spec-c: var(--amb-kind-6); }
 
 /* the type scale, each line set in its own token */
 .spec-type { overflow-wrap: anywhere; line-height: 1.2; }

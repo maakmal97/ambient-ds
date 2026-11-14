@@ -69,6 +69,15 @@ for (const [width, height, scale] of SIZES) {
     await page.waitForTimeout(200);
     await shot("screen-" + FRAMES[i], frames.nth(i));
   }
+  /* the kinds (0.7): on the rows of a list in the page's own mood, and the six in every mood and mode. A
+     window as tall as each, so the whole of it is in the screen that scrolls it and clear of the dock */
+  for (const [what, sel] of [["kinds-rows", ".spec-stage:has(.amb-thumb--ring)"], ["kinds", ".spec-kinds"]]) {
+    const el = page.locator(sel).first();
+    await page.setViewportSize({ width, height: Math.ceil(await el.evaluate((e) => e.getBoundingClientRect().height)) + 160 });
+    await el.evaluate((e) => { const t = document.getElementById("top"); t.style.scrollBehavior = "auto"; t.scrollTop += e.getBoundingClientRect().top - 64; });
+    await page.waitForTimeout(200);
+    await shot(what, el);
+  }
   await page.setViewportSize({ width, height });
   /* a sheet, open; then a toast over the page */
   await page.locator('.spec-frame [data-amb-open="sheet-actions"]').first().click();
@@ -146,6 +155,48 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   console.log(`  ${ok ? "ok  " : "FAIL"}  map: ${got.edge390.marks.length} marks drawn 24px across at maps ${Object.values(got).map((g) => g.map).join(", ")}px wide in ${engines.map((e) => e[0]).join(" and ")}, each where its cx,cy put it, and the key under the map on a phone and beside it from 1180px${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "map", engines: engines.map((e) => e[0]), ...got, pass: ok });
+}
+/* panes (0.7): from 960px the work screen holds still, its queue and its order scroll apart, and the
+   order's one main action is in view at its foot without scrolling; on a phone the screen scrolls and the
+   foot stands a dock's inset above the dock. Read in the shooting browser and in WebKit; the shooting
+   browser keeps a shot of each width as it is left, both panes scrolled or the phone half way down. */
+{
+  const got = {};
+  const engines = [["edge", browser]];
+  try { engines.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the panes are read in the shooting browser alone"); }
+  for (const [engine, b] of engines) for (const [width, height] of [[390, 844], [1180, 820], [1440, 900]]) {
+    const context = await b.newContext({ viewport: { width, height } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    await page.waitForTimeout(400);
+    got[engine + width] = await page.evaluate(async () => {
+      const wait = (n) => new Promise((r) => setTimeout(r, n)), box = (el) => el.getBoundingClientRect(), seen = (r) => r.top >= 0 && r.bottom <= innerHeight + 0.5;
+      const screen = document.querySelector(".amb-screen"), [queue, record] = document.querySelectorAll(".amb-split--panes > .amb-stack");
+      const pill = document.querySelector(".amb-foot > .amb-pill"), hero = document.querySelector(".amb-hero");
+      if (innerWidth < 960) {
+        const scrolls = screen.scrollHeight > screen.clientHeight + 1;
+        record.querySelector(".amb-journal").scrollIntoView({ block: "center" });
+        await wait(200);
+        const p = box(pill);
+        return { scrolls, seen: seen(p), gap: Math.round(box(document.querySelector(".amb-tabbar")).top - p.bottom) };
+      }
+      const still = screen.scrollHeight <= screen.clientHeight + 1, apart = queue.scrollHeight > queue.clientHeight + 1 && record.scrollHeight > record.clientHeight + 1;
+      const p0 = box(pill), seen0 = seen(p0) && p0.bottom <= box(record).bottom + 0.5, heroAt = box(hero).top, recordAt = box(record.firstElementChild).top;
+      queue.scrollTop = 400;
+      await wait(150);
+      const queueMoved = queue.scrollTop > 0, recordKept = record.scrollTop === 0 && Math.abs(box(record.firstElementChild).top - recordAt) < 0.5, heroKept = Math.abs(box(hero).top - heroAt) < 0.5;
+      record.scrollTop = 600;
+      await wait(150);
+      return { still, apart, seen: seen0 && seen(box(pill)), queueMoved, recordKept, heroKept, recordMoved: record.scrollTop > 0, queueKept: Math.abs(queue.scrollTop - 400) < 1, pillFromFoot: Math.round(innerHeight - p0.bottom) };
+    });
+    if (engine === "edge") await page.screenshot({ path: resolve(SHOTS, `${width}-work-${width < 960 ? "foot" : "panes"}.jpg`), type: "jpeg", quality: 80 });
+    await context.close();
+  }
+  for (const [, b] of engines.slice(1)) await b.close();
+  const ok = Object.entries(got).every(([k, g]) => k.endsWith("390") ? g.scrolls && g.seen && g.gap >= 8 && g.gap <= 16
+    : g.still && g.apart && g.seen && g.queueMoved && g.recordKept && g.heroKept && g.recordMoved && g.queueKept);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  panes: at 1180px and 1440px the work screen holds still, its queue and its order scroll apart, and the order's main action is in view at its foot without scrolling, ${got.edge1180.pillFromFoot}px from the window's foot; on a phone the screen scrolls and the foot stands ${got.edge390.gap}px above the dock, in ${engines.map((e) => e[0]).join(" and ")}${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "panes", engines: engines.map((e) => e[0]), ...got, pass: ok });
 }
 /* print, read from the page as the printer lays it out, on a device held to dark: the mode is
    light, the shell is no longer a window, the sheet is a table whose head is a header group, and

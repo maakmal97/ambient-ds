@@ -55,7 +55,7 @@
 {"id":54,"name":"Currency Prefix Token","decision":"merged","now":".amb-num","why":"A way of writing, not a part: the ISO code first (MYR 1,420.00), in tabular figures."},
 {"id":55,"name":"Sync Freshness Indicator","decision":"merged","now":".amb-hero__time","why":"The hero's time line."},
 {"id":56,"name":"Transaction List Item","decision":"merged","now":".amb-row","why":"The same row as an account: 72px tall around the 56px thumb, not 64 around 48."},
-{"id":57,"name":"Merchant Squircle Thumbnail","decision":"kept","now":".amb-thumb","why":"It takes its own mood, so a row shows its kind. A bare variant holds a picture the app draws itself."},
+{"id":57,"name":"Merchant Squircle Thumbnail","decision":"kept","now":".amb-thumb, .amb-thumb--ring","why":"It takes its own mood, so a row shows its kind. A bare variant holds a picture the app draws itself; a ringed one holds it on the surface, in a ring in the hue of its kind (0.7)."},
 {"id":58,"name":"Indented Row Divider Hairline","decision":"kept","now":".amb-row, --amb-hairline-inset","why":"It starts where the row's text does."},
 {"id":59,"name":"Section Top Hairline","decision":"kept","now":".amb-list--ruled","why":"One line over a list, inset with it."},
 {"id":60,"name":"Verified e-Invoice Badge","decision":"kept","now":".amb-badge","why":"A 20px mark and never a button: the row is the target."},
@@ -98,5 +98,5 @@
 {"id":97,"name":"Empty Filter State View","decision":"kept","now":".amb-empty","why":"One plain line where a list would be."},
 {"id":98,"name":"Offline e-Invoice Cache","decision":"dropped","now":"","why":"A behaviour, not a part. What the vault keeps on the device is Stage 5's design."},
 {"id":99,"name":"Dynamic Island FaceID Pill","decision":"dropped","now":"","why":"The phone's own hardware; a page cannot draw in it. The system keeps clear of it with the safe-area insets."},
-{"id":100,"name":"Two-Column Workbench Inspector","decision":"merged","now":"specimen/, .amb-split","why":"A tool for looking at the system, which the specimen page now is. Apps get the two columns as .amb-split."}
+{"id":100,"name":"Two-Column Workbench Inspector","decision":"merged","now":"specimen/, .amb-split, .amb-split--panes","why":"A tool for looking at the system, which the specimen page now is. Apps get the two columns as .amb-split, and with .amb-split--panes (0.7) each scrolls on its own, as an inspector's does."}
 ]

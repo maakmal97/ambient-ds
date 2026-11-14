@@ -1,5 +1,5 @@
 {
- "version": "0.6.0",
+ "version": "0.7.0",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -42,7 +42,13 @@
      "series-2": "#006512",
      "series-3": "#007c59",
      "series-4": "#728892",
-     "water": "#cee8ff"
+     "water": "#cee8ff",
+     "kind-1": "#728892",
+     "kind-2": "#a37f38",
+     "kind-3": "#af7296",
+     "kind-4": "#7680c6",
+     "kind-5": "#d26539",
+     "kind-6": "#26957c"
     },
     "glass": {
      "capsule": 0.81,
@@ -964,6 +970,150 @@
       "bg": "well",
       "ratio": 3.11,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "base",
+      "ratio": 3.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "base",
+      "ratio": 3.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "well",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
      }
     ]
    },
@@ -991,7 +1141,13 @@
      "series-2": "#60d464",
      "series-3": "#30b385",
      "series-4": "#718891",
-     "water": "#002744"
+     "water": "#002744",
+     "kind-1": "#7f96a0",
+     "kind-2": "#b18d45",
+     "kind-3": "#be7fa3",
+     "kind-4": "#828ed4",
+     "kind-5": "#e17346",
+     "kind-6": "#37a389"
     },
     "glass": {
      "capsule": 0.85,
@@ -1913,6 +2069,150 @@
       "bg": "well",
       "ratio": 4.15,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "well",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "well",
+      "ratio": 4.98,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "well",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "well",
+      "ratio": 4.98,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "base",
+      "ratio": 4.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "well",
+      "ratio": 4.96,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "well",
+      "ratio": 4.98,
+      "min": 3
      }
     ]
    }
@@ -1952,7 +2252,13 @@
      "series-2": "#99217e",
      "series-3": "#886800",
      "series-4": "#977f7a",
-     "water": "#cae6ff"
+     "water": "#cae6ff",
+     "kind-1": "#977f7a",
+     "kind-2": "#a37f38",
+     "kind-3": "#af7196",
+     "kind-4": "#7580c5",
+     "kind-5": "#d16538",
+     "kind-6": "#24947b"
     },
     "glass": {
      "capsule": 0.82,
@@ -2874,6 +3180,150 @@
       "bg": "well",
       "ratio": 3.11,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "raised",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "raised",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "raised",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "base",
+      "ratio": 3.45,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "raised",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "well",
+      "ratio": 3.13,
+      "min": 3
      }
     ]
    },
@@ -2901,7 +3351,13 @@
      "series-2": "#ff98e1",
      "series-3": "#c29700",
      "series-4": "#957e78",
-     "water": "#002642"
+     "water": "#002642",
+     "kind-1": "#a38c86",
+     "kind-2": "#af8b43",
+     "kind-3": "#bc7ea2",
+     "kind-4": "#808cd2",
+     "kind-5": "#e07145",
+     "kind-6": "#35a187"
     },
     "glass": {
      "capsule": 0.83,
@@ -2910,7 +3366,7 @@
      "circle": 0.57
     },
     "lowestText": 4.52,
-    "lowestEdge": 3.12,
+    "lowestEdge": 3.1,
     "pairs": [
      {
       "fg": "ink",
@@ -3823,6 +4279,150 @@
       "bg": "well",
       "ratio": 4.16,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "raised",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "well",
+      "ratio": 5,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "base",
+      "ratio": 4.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "well",
+      "ratio": 4.96,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "base",
+      "ratio": 4.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "surface",
+      "ratio": 3.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "raised",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "well",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "base",
+      "ratio": 4.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "well",
+      "ratio": 4.96,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "base",
+      "ratio": 4.38,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "well",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "base",
+      "ratio": 4.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "well",
+      "ratio": 4.96,
+      "min": 3
      }
     ]
    }
@@ -3862,7 +4462,13 @@
      "series-2": "#90365d",
      "series-3": "#9536ed",
      "series-4": "#818397",
-     "water": "#cde7ff"
+     "water": "#cde7ff",
+     "kind-1": "#818397",
+     "kind-2": "#a37f38",
+     "kind-3": "#af7196",
+     "kind-4": "#7580c6",
+     "kind-5": "#d26539",
+     "kind-6": "#24957b"
     },
     "glass": {
      "capsule": 0.83,
@@ -4784,6 +5390,150 @@
       "bg": "well",
       "ratio": 3.11,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "raised",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "raised",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "well",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
      }
     ]
    },
@@ -4811,7 +5561,13 @@
      "series-2": "#ff9ec2",
      "series-3": "#ba83ff",
      "series-4": "#808296",
-     "water": "#002642"
+     "water": "#002642",
+     "kind-1": "#8d90a4",
+     "kind-2": "#b08c44",
+     "kind-3": "#bc7ea2",
+     "kind-4": "#818dd3",
+     "kind-5": "#e07245",
+     "kind-6": "#36a288"
     },
     "glass": {
      "capsule": 0.84,
@@ -5733,6 +6489,150 @@
       "bg": "well",
       "ratio": 4.14,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "well",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "base",
+      "ratio": 4.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "raised",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "well",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "well",
+      "ratio": 4.96,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "base",
+      "ratio": 4.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "raised",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "well",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "well",
+      "ratio": 4.98,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "base",
+      "ratio": 4.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "raised",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "well",
+      "ratio": 4.99,
+      "min": 3
      }
     ]
    }
@@ -5772,7 +6672,13 @@
      "series-2": "#4e576a",
      "series-3": "#666d7b",
      "series-4": "#7c8598",
-     "water": "#cde7ff"
+     "water": "#cde7ff",
+     "kind-1": "#7c8598",
+     "kind-2": "#a37f38",
+     "kind-3": "#af7296",
+     "kind-4": "#7680c6",
+     "kind-5": "#d26539",
+     "kind-6": "#26957c"
     },
     "glass": {
      "capsule": 0.8,
@@ -6694,6 +7600,150 @@
       "bg": "well",
       "ratio": 3.1,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "well",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "well",
+      "ratio": 3.1,
+      "min": 3
      }
     ]
    },
@@ -6721,7 +7771,13 @@
      "series-2": "#b1bdd1",
      "series-3": "#979fad",
      "series-4": "#7c8597",
-     "water": "#002745"
+     "water": "#002745",
+     "kind-1": "#8a93a6",
+     "kind-2": "#b28d46",
+     "kind-3": "#be80a4",
+     "kind-4": "#838ed4",
+     "kind-5": "#e27347",
+     "kind-6": "#38a38a"
     },
     "glass": {
      "capsule": 0.85,
@@ -6730,7 +7786,7 @@
      "circle": 0.57
     },
     "lowestText": 4.55,
-    "lowestEdge": 3.11,
+    "lowestEdge": 3.1,
     "pairs": [
      {
       "fg": "ink",
@@ -7642,6 +8698,150 @@
       "fg": "series-4",
       "bg": "well",
       "ratio": 4.19,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "well",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "base",
+      "ratio": 4.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "surface",
+      "ratio": 3.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "well",
+      "ratio": 5.03,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "well",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "base",
+      "ratio": 4.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "surface",
+      "ratio": 3.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "well",
+      "ratio": 5.02,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "base",
+      "ratio": 4.39,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "well",
+      "ratio": 5.02,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "base",
+      "ratio": 4.39,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "well",
+      "ratio": 5.01,
       "min": 3
      }
     ]

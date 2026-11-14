@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP } from "../src/palette.mjs";
+import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP, KINDS } from "../src/palette.mjs";
 import { parse, hex, rgba, ratio, over, oklch, srgb, atL, solveL, lum } from "./colour.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -80,9 +80,21 @@ function ground(key, mode, A) {
   };
   const hues = [...SERIES.hues[key].map((n) => oklch(n[0] === "#" ? parse(n) : s[n])), { h: oklch(s.mid).h, c: SERIES.neutral }];
   const series = hues.map((o, i) => rung(o.h, o.c, SERIES.floor * SERIES.step ** (hues.length - 1 - i) * (i ? 1 : SERIES.lead)));
+  /* A kind: its seed's hue and chroma (the first a neutral of the mood's own hue), at the lightness where
+     its worst ratio on the four grounds a mark stands on meets the edge's target, and no further. */
+  const marks = [g.base, g.surface, g.raised, g.well];
+  const kinds = KINDS.map((seed, i) => {
+    const o = seed === "neutral" ? { h: oklch(s.mid).h, c: SERIES.neutral } : oklch(parse(seed));
+    const at = (l) => srgb({ l, c: o.c, h: o.h });
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2, pass = worst(at(mid), marks) >= TARGET.edge; if (dark ? pass : !pass) hi = mid; else lo = mid; }
+    const c = at(dark ? hi : lo);
+    if (worst(c, marks) < TARGET.edge) throw new Error(`${key} ${mode}: kind-${i + 1} (${seed}) cannot reach ${TARGET.edge}:1 on the grounds a mark stands on`);
+    return c;
+  });
   /* the furthest thing from a glass that can pass under it */
   const under = dark ? ["a code's white field", WHITE] : ["the pill", pill];
-  return { key, mode, dark, s, g, glass, solid, ink, ink2, ink3, edge, stops, text, hovered, under, pill, onPill: dark ? g.base : WHITE, series };
+  return { key, mode, dark, s, g, glass, solid, ink, ink2, ink3, edge, stops, text, hovered, under, pill, onPill: dark ? g.base : WHITE, series, kinds };
 }
 
 /* ---- one mode: what every mood in it shares ---- */
@@ -203,6 +215,9 @@ function measure(m, sh) {
     for (const [n, gr] of [named[0], named[1], named[3]]) add("series-" + (i + 1), c, n, gr, E);
     if (m.series[i + 1]) add("series-" + (i + 1), c, "series-" + (i + 2) + " (the next series)", m.series[i + 1], TARGET.floorApart);
   });
+  /* 0.7, kinds: a kind is a mark's colour and never text's. A chip's dot stands on the chip's well; a
+     thumb's ring on its face, which is a surface, and on whatever ground the thumb stands on */
+  m.kinds.forEach((c, i) => { for (const [n, gr] of named.slice(0, 4)) add("kind-" + (i + 1), c, n, gr, E); });
   return pairs;
 }
 
@@ -218,6 +233,7 @@ const moodVals = (m) => ({
   "solid-circle": hex(m.dark ? m.g.well : WHITE),
   ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])),
   water: hex(m.water),
+  ...Object.fromEntries(m.kinds.map((c, i) => ["kind-" + (i + 1), hex(c)])),
 });
 const modeVals = (sh) => ({
   accent: hex(sh.accent), "on-accent": hex(sh.onAccent), pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn),
@@ -239,7 +255,8 @@ function build() {
           "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]), ink: hex(m.ink), "ink-2": hex(m.ink2),
           "ink-3": hex(m.ink3), "line-field": hex(m.edge), accent: hex(sh.accent), "on-accent": hex(sh.onAccent),
           pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn), pill: hex(m.pill), "on-pill": hex(m.onPill),
-          ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])), water: hex(m.water) },
+          ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])), water: hex(m.water),
+          ...Object.fromEntries(m.kinds.map((c, i) => ["kind-" + (i + 1), hex(c)])) },
         glass: { capsule: m.glass.capsule[3], mini: m.glass.mini[3], sheet: m.glass.sheet[3], circle: sh.circle[3] },
         lowestText: Math.min(...pairs.filter((p) => p.min === TARGET.floorText).map((p) => p.ratio)),
         lowestEdge: Math.min(...pairs.filter((p) => p.min === TARGET.floorEdge).map((p) => p.ratio)),
@@ -301,6 +318,6 @@ for (const f of fails) console.log("  FAIL  " + f);
 if (fails.length) process.exit(1);
 console.log(`  ok    tokens ${VERSION}: ${KEYS.length} moods in ${MODES.length} modes, ${count} pairs measured, none under its floor`);
 for (const [k, v] of Object.entries(report.moods)) for (const mode of MODES) {
-  const g = v[mode].glass;
-  console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} text ${String(v[mode].lowestText).padEnd(5)} edge ${String(v[mode].lowestEdge).padEnd(5)} glass ${g.capsule} ${g.mini} ${g.sheet} ${g.circle}`);
+  const g = v[mode].glass, kind = Math.min(...v[mode].pairs.filter((p) => /^kind-/.test(p.fg)).map((p) => p.ratio));
+  console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} text ${String(v[mode].lowestText).padEnd(5)} edge ${String(v[mode].lowestEdge).padEnd(5)} kind ${String(kind).padEnd(5)} glass ${g.capsule} ${g.mini} ${g.sheet} ${g.circle}`);
 }

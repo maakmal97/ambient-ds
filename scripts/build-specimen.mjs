@@ -47,8 +47,9 @@ const ACCOUNTS = [
 ];
 
 /* ---- Moods ---- */
-const SWATCHES = ["base", "surface", "well", "mesh-1", "mesh-2", "mesh-3", "ink", "ink-2", "ink-3", "line-field", "accent", "pos", "neg", "warn", "series-1", "series-2", "series-3", "series-4"];
-const INKS = ["ink", "ink-2", "ink-3", "accent", "pos", "neg", "warn", "line-field", "series-1", "series-2", "series-3", "series-4"];
+const KINDS = ["kind-1", "kind-2", "kind-3", "kind-4", "kind-5", "kind-6"];
+const SWATCHES = ["base", "surface", "well", "mesh-1", "mesh-2", "mesh-3", "ink", "ink-2", "ink-3", "line-field", "accent", "pos", "neg", "warn", "series-1", "series-2", "series-3", "series-4", ...KINDS];
+const INKS = ["ink", "ink-2", "ink-3", "accent", "pos", "neg", "warn", "line-field", "series-1", "series-2", "series-3", "series-4", ...KINDS];
 function moodPanel(key, mode) {
   const m = CONTRAST.moods[key], d = m[mode];
   const lows = INKS.map((fg) => d.pairs.filter((p) => p.fg === fg).sort((a, b) => a.ratio - b.ratio)[0]);
@@ -501,12 +502,13 @@ ${otpField("otp-sheet")}
 </dialog>`;
 const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
   .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page"' : ""}>${ic(i)}<span>${l}</span></button>`).join("")}</nav>`;
-/* the work screen: one shell, the window, as an app draws it. A rail and two columns from 960px */
+/* the work screen: one shell, the window, as an app draws it. From 960px a rail, and the queue and the
+   order as panes that scroll apart, the order's one main action at its foot */
 const workScreen = (h) => `<div class="amb-shell amb-shell--rail" data-mood="flare">
 <div class="amb-appbar"><span></span>${circle("search", "Search the queue")}</div>
 <main class="amb-screen amb-screen--docked">
 <header class="amb-hero amb-hero--compact amb-mesh"><span class="amb-chip amb-chip--glass">Supply tight</span><${h} class="amb-hero__title">Six things wait for you</${h}><p class="amb-hero__sub">One approval, two to-dos and three messages, on 10 kg bags of rice.</p><p class="amb-hero__time">Updated 14:20</p></header>
-<div class="amb-split">
+<div class="amb-split amb-split--panes">
 <div class="amb-stack">
 ${filters}
 <h2 class="amb-section">To decide</h2>
@@ -526,6 +528,7 @@ ${thread}
 <h2 class="amb-section">Journal</h2>
 ${journal}
 ${settings}
+<div class="amb-foot"><button type="button" class="amb-pill amb-pill--block" data-spec-toast="Nothing was saved: this is a specimen">Save the order</button></div>
 </div>
 </div>
 </main>
@@ -630,6 +633,30 @@ ${sec("host", "Your host", "", `<div class="amb-stack">${hostPlate}</div>`)}
 </div>
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
 
+/* ---- Kinds (0.7): a hue for each kind of thing, on a mark only ----
+   The invented desk sells six books of goods. Its own list numbers them, and each takes the kind of its
+   number: rice is the first, so kind-1. A kind is drawn as a chip's dot or a thumb's ring, never as words. */
+const BOOKS = [["RI", "Rice", "10 kg bags", "140 bags"], ["OI", "Oil", "5 litre tins", "40 tins"], ["SU", "Sugar", "50 kg sacks", "85 sacks"],
+  ["FL", "Flour", "25 kg sacks", "60 sacks"], ["TE", "Tea", "Cases of 48", "24 cases"], ["SP", "Spices", "Cases of 24", "12 cases"]];
+const kindChip = (i) => `<span class="amb-chip amb-kind-${i + 1}"><span class="amb-chip__dot"></span>${BOOKS[i][1]}</span>`;
+const kindThumb = (i) => `<span class="amb-thumb amb-thumb--ring amb-kind-${i + 1}" aria-hidden="true">${BOOKS[i][0]}</span>`;
+const kindStock = `<ul class="amb-list amb-list--ruled">
+${BOOKS.map(([, name, sub, on], i) => `<li class="amb-row">${kindThumb(i)}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${on}</span></span></li>`).join("\n")}
+</ul>`;
+const kindOrders = `<ul class="amb-list amb-list--ruled">
+${[["HM", "Order 0418, Harbour Mart", "120 bags, for Tue 17 Nov 2026", 0], ["KG", "Order 0421, Kite Grocers", "30 tins, for Wed 18 Nov 2026", 1], ["TP", "Order 0422, Tide Provisions", "8 cases, for Thu 19 Nov 2026", 4]]
+  .map(([t, title, sub, k]) => `<li><button type="button" class="amb-row">${thumb(t, "")}${text(title, sub)}<span class="amb-row__trail">${kindChip(k)}</span></button></li>`).join("\n")}
+</ul>`;
+/* the six kinds in every mood and mode, as the build solved them: a chip's dot and a thumb's ring each */
+const kindPanel = (key, mode) => {
+  const low = Math.min(...CONTRAST.moods[key][mode].pairs.filter((p) => p.fg.startsWith("kind-")).map((p) => p.ratio)).toFixed(2);
+  return `<article class="amb-pane spec-mood" data-theme="${mode}" data-mood="${key}"><h4 class="amb-pane__title">${CONTRAST.moods[key].name}, ${mode}</h4>
+<div class="spec-row">${BOOKS.map((_, i) => kindChip(i)).join("")}</div>
+<div class="spec-row">${BOOKS.map((_, i) => kindThumb(i)).join("")}</div>
+<p class="spec-note">Each kind ${low}:1 or better on the base, a surface, a raised face and a well.</p></article>`;
+};
+const kindPanels = `<div class="spec-grid">\n${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => kindPanel(k, mode))).join("\n")}\n</div>`;
+
 export const DOCS = [
   { file: "report", name: "DocReport", title: "A report", attrs: 'data-mood="dusk"', says: "The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, findings by severity, and the evidence.",
     body: `${docHero("Report, 12 Nov 2026", `Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years`, `The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.`, "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
@@ -678,7 +705,7 @@ ${ratesStrip}
     body: deck(deckSlides("h1")) },
   { file: "paper", name: "DocPaper", kind: "paper", title: "A printed paper", attrs: 'data-mood="dusk"', says: "A cover, then one sheet as wide as A4 that grows with what it holds: a running head, contents, four figures, and five sections, one of which asks for a page of its own. In print it flows over A4 pages, the head repeats and each page is numbered.",
     body: paper(true) },
-  { file: "work", name: "WorkScreen", kind: "work", whole: true, title: "A work screen", attrs: 'data-mood="flare"', says: "A desk's queue as an app draws it: counted filters, an approval, two to-dos and three items waiting; beside them the open order, with a stepper, a select, a choice with its figure, its messages, its journal and its settings. Flare, because supply is tight, and a chip that says so.",
+  { file: "work", name: "WorkScreen", kind: "work", whole: true, title: "A work screen", attrs: 'data-mood="flare"', says: "A desk's queue as an app draws it: counted filters, an approval, two to-dos and three items waiting; beside them the open order, with a stepper, a select, a choice with its figure, its messages, its journal and its settings. From 960px the queue and the order are panes that scroll apart, and the order's one main action stays in view at its foot. Flare, because supply is tight, and a chip that says so.",
     body: workScreen("h1") },
   { file: "stay", name: "DocStay", kind: "place", whole: true, title: "A stay brief", attrs: 'data-mood="lagoon"', says: "A guest's way from the airport to check-out: four figures, the path from the airport stop by stop, the door, a Wi-Fi card with a code for each band, a map read against its key with the walk to the venue drawn on it, that walk as a path, check-out, and the host.",
     body: stayBrief },
@@ -754,7 +781,7 @@ ${part("Cover slide", "The deck's title block, low on the mood's mesh: a chip, t
 ${part("Section break", "A slide that only says which part begins: a short bar, the part, its name, and a line on what it holds.", deck([slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt.")]), "spec-stage--col")}
 ${part("Paper", "One sheet as wide as A4 that grows with what it holds and is never cut. Its running head is written once and repeats on every printed page; the page marks are drawn in print. The headline's mesh fades into the sheet.", paper(false, true, "h3"), "spec-stage--col")}
 <h3 class="spec-h3">Parts for work</h3>
-<p class="spec-note">What an app's working screens are built from: a desk that decides, answers and keeps a record. Each takes the mood chosen above. The finished work screen under Screens shows them together, as an app draws them.</p>
+<p class="spec-note">What an app's working screens are built from: a desk that decides, answers and keeps a record. Each takes the mood chosen above. The finished work screen under Screens shows them together, as an app draws them: from 960px its queue and its open order are panes that scroll apart, and the order's one main action stays at its foot.</p>
 ${part("Approval", "A decision put to a person with the figures that decide it: what is asked, its value and its margin, why it was flagged, one line of reasons, then the small pill that approves and the quiet pill that refuses. Once decided, a word and who decided replace the controls.", `${approval(false)}${approvalKite}`, "spec-stage--col")}
 ${part("To-do", "Something to do, how pressing it is in a word and on a rule down its left edge, why, what is at stake, and the one thing to press. The words are the action register's: Overdue, Due, Open, Done.", `${todos.join("\n")}${todoDone}`, "spec-stage--col")}
 ${part("Inbox row", "An item that waits: what it waits on, from whom and of what kind, how long it has waited, and the one thing a tap on the whole row does.", inbox, "spec-stage--col")}
@@ -771,6 +798,10 @@ ${part("Settings", "A group of rows under a short head: one name and at most one
 ${part("Map", "A place drawn in the page: land, water, roads and streets, the route as a line of dots, the stay as the one solid mark and each place as a numbered ring. The land and the water scale with the map; a road's line and a mark keep their size. Beside it, or under it on a phone, the key: each mark as a row, in words, with how far it is and how long it takes.", placeMap, "spec-stage--col")}
 ${part("Path of stops", "The steps, numbered in the order they are reached: when each is reached, what to do there, and under every stop but the last the leg to the next, how long, how and how far. The line between two stops is broken, as a way travelled is.", walkPath, "spec-stage--col")}
 ${part("Wi-Fi card", "One network as a guest meets it: each name and the password to copy whole, and beside them the code that joins each band. The page draws the code; the frame keeps it on the white field that always scans. On a phone the copies are the way in.", wifiCard, "spec-stage--col")}
+<h3 class="spec-h3">Parts for kinds</h3>
+<p class="spec-note">A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. An app numbers its own list in order, its first thing kind 1, and each takes the kind of its number. Six, each solved in every mood and mode to 3:1 on the four grounds a mark stands on.</p>
+${part("Kinds", "A kind is a mark's colour and never text's: the dot of a chip, whose words stay in the ink, or the ring of a thumb, round what the thumb holds. Here each book of an invented desk, on hand and on its orders, in the mood chosen above.", `${kindStock}\n${kindOrders}`, "spec-stage--col")}
+<div class="spec-stage spec-stage--col spec-kinds">${kindPanels}</div>
 </div>
 </section>`;
 
@@ -881,7 +912,7 @@ const contract = `<section id="contract" class="spec-anchor">
 <pre class="amb-code">node tools/designsync.mjs --pull
 node tools/designsync.mjs --check</pre>
 <p class="spec-note">Here, to carry a change to every app that has moved onto Ambient:</p>
-<pre class="amb-code">npm run propagate -- --qr-command &lt;worktree&gt; --qr-vault &lt;worktree&gt;</pre>
+<pre class="amb-code">npm run propagate -- --qr-command &lt;worktree&gt; --qr-vault &lt;worktree&gt; --salt-command &lt;worktree&gt;</pre>
 <h3 class="spec-h3">This page, measured as it stands</h3>
 <p class="spec-note">The page audits itself in the browser at the width it is shown, under the same Content-Security-Policy Salt QR's Worker sets.</p>
 <pre class="amb-code" id="audit" role="status">Measuring</pre>
@@ -934,7 +965,7 @@ ${SPRITE}
 <span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version ${VERSION}</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
-<p class="amb-hero__time">0.4 Decks and print, 13 Nov 2026</p>
+<p class="amb-hero__time">0.7 Salt, 14 Nov 2026</p>
 <div class="amb-cluster"><a class="amb-circle amb-circle--lg" href="#parts" aria-label="Parts">${ic("grid")}</a><a class="amb-pill" href="#screens">See the screens</a><a class="amb-circle amb-circle--lg" href="#map" aria-label="Component map">${ic("doc")}</a></div>
 </header>
 <div class="amb-wrap amb-wrap--wide">
@@ -999,5 +1030,6 @@ ${d.body}
 `, "utf8");
 console.log(`  ok    specimen ${VERSION}: ${html.split("\n").length} lines, ${DOCS.length} documents, ${MAP.length} items mapped (${tally("kept")} kept, ${tally("merged")} merged, ${tally("dropped")} dropped)`);
 
-/* for scripts/build-artifact.mjs: the sheets and toast, the sprite, and what was measured */
-export { sheets as SHEETS, SPRITE, VERSION, CONTRAST, ACCOUNTS };
+/* for scripts/build-artifact.mjs: the sheets and toast, the sprite, what was measured, and the six kinds' marks */
+const KIND_MARKS = { chips: BOOKS.map((_, i) => kindChip(i)).join(""), thumbs: BOOKS.map((_, i) => kindThumb(i)).join("") };
+export { sheets as SHEETS, SPRITE, VERSION, CONTRAST, ACCOUNTS, KIND_MARKS };

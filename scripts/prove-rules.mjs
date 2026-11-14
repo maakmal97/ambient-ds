@@ -22,6 +22,10 @@ const nine = (label) => { const v = [3, 4, 5, 6, 7, 8, 9, 8, 7]; return `<figure
 <details class="amb-chart__figures"><summary>The figures</summary><table class="amb-table"><thead><tr><th scope="col">Week</th><th scope="col" class="is-num">Orders</th></tr></thead><tbody>${v.map((h, i) => `<tr><th scope="row">Week ${i + 1}</th><td class="is-num">${h}</td></tr>`).join("")}</tbody></table></details>
 <p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Counted from the order book.</p></figure>`; };
 const swap = (fig) => dash.replace(/<figure class="amb-chart">[\s\S]*?<\/figure>/, fig);
+/* the work screen with a kind on a chip in the approval's head and on a ringed thumb in the inbox (0.7), and its foot and its box to write in */
+const HEAD = '<div class="amb-task__head"><span class="amb-task__kind">Approval</span></div>', TP = '<span class="amb-thumb" aria-hidden="true">TP</span>';
+const kinded = work.replace(HEAD, HEAD.replace("</div>", '<span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span></div>')).replace(TP, '<span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">TP</span>');
+const foot = /<div class="amb-foot">[\s\S]*?<\/div>/.exec(work)[0], compose = /<form class="amb-compose">[\s\S]*?<\/form>/.exec(work)[0];
 const CASES = [
   ["report as it stands", report, null],
   ["plan as it stands", plan, null],
@@ -227,6 +231,26 @@ const CASES = [
   ["a code with no name", stay.replace(' aria-label="Code to join SampleSuites-1207-5G"', ""), "a code with no name"],
   ["a word laid over a code", stay.replace('<path d="M', '<text x="1" y="1">Wi-Fi</text><path d="M'), "its modules and nothing else"],
   ["a code with no caption", stay.replace('<figcaption class="amb-codeframe__caption">Scan to join, 5 GHz</figcaption>', ""), "a code with no caption"],
+  /* Salt (0.7): a kind on a mark, panes that scroll apart, a record's foot */
+  ["a kind on a chip and on a ringed thumb", kinded, null],
+  ["a kind on a row's words", work.replace('<span class="amb-row__title">Can you hold', '<span class="amb-row__title amb-kind-2">Can you hold'), "a mark's colour, never text's"],
+  ["two kinds on one mark", kinded.replace("amb-chip amb-kind-2", "amb-chip amb-kind-2 amb-kind-3"), "two kinds on one mark"],
+  ["a kind on a glass chip", work.replace('amb-chip amb-chip--glass">Supply tight', 'amb-chip amb-chip--glass amb-kind-2"><span class="amb-chip__dot"></span>Supply tight'), "a kind's chip is a plain chip"],
+  ["a kind on a chip that says a state", kinded.replace("amb-chip amb-kind-2", "amb-chip amb-chip--warn amb-kind-2"), "a kind's chip is a plain chip"],
+  ["a kind on a chip with no dot", kinded.replace('amb-kind-2"><span class="amb-chip__dot"></span>Oil', 'amb-kind-2">Oil'), "a kind on a chip with no dot"],
+  ["a kind on a thumb with no ring", kinded.replace("amb-thumb amb-thumb--ring amb-kind-2", "amb-thumb amb-kind-2"), "a kind on a thumb with no ring"],
+  ["a thumb bare and ringed", kinded.replace("amb-thumb amb-thumb--ring", "amb-thumb amb-thumb--bare amb-thumb--ring"), "bare and ringed"],
+  ["a ring that is not a thumb", kinded.replace("amb-thumb amb-thumb--ring amb-kind-2", "amb-thumb--ring"), "amb-thumb--ring on its own"],
+  ["panes that are not a split", work.replace('<div class="amb-split amb-split--panes">', '<div class="amb-split--panes">'), "amb-split--panes on its own"],
+  ["panes holding three parts", work.replace('<div class="amb-split amb-split--panes">', '<div class="amb-split amb-split--panes"><ul class="amb-list amb-list--ruled"><li class="amb-row"><span class="amb-row__text"><span class="amb-row__title">A third</span></span></li></ul>'), "a split of panes holds two"],
+  ["something under the panes", work.replace("</div>\n</div>\n</main>", '</div>\n</div>\n<div class="amb-stack"><p class="amb-blurb">Under the panes.</p></div>\n</main>'), "after the hero and last"],
+  ["a foot that holds the box to write in", work.replace(compose + "\n", "").replace(foot, `<div class="amb-foot">${compose}</div>`), null],
+  ["a second foot in one stack", work.replace(foot, foot + "\n" + foot), "a second foot in one stack"],
+  ["a foot that is not last", work.replace(foot + "\n", "").replace('<h2 class="amb-section">Journal</h2>', foot + '\n<h2 class="amb-section">Journal</h2>'), "not the last thing in its stack"],
+  ["a foot outside a stack", work.replace(foot + "\n", "").replace("</div>\n</div>\n</main>", "</div>\n</div>\n" + foot + "\n</main>"), "a foot outside a stack"],
+  ["the record's end as its foot", work.replace(foot, '<div class="amb-foot"><button type="button" class="amb-action amb-action--danger">Cancel this order</button></div>'), "never its foot"],
+  ["a quiet pill as the foot", work.replace(foot, foot.replace("amb-pill amb-pill--block", "amb-pill amb-pill--block amb-pill--quiet")), "a foot holds one thing"],
+  ["two pills in a foot", work.replace(foot, foot.replace("</button></div>", '</button><button type="button" class="amb-pill amb-pill--block">Send it</button></div>')), "a foot holds one thing"],
 ];
 let wrong = 0;
 const STANDING = CASES.filter((c) => c[2] === null).length;

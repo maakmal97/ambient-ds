@@ -23,7 +23,10 @@
  * in the parts of a place, a map off its frame or with a word on it, a mark cut by the edge or run into
  * another, a route that ends nowhere, a key out of step with its marks, a distance or a time written
  * long, a stop with no leg or reached sooner than its leg allows, a Wi-Fi value that copies something
- * else, and a code that is not square, has no name or has something laid over it.
+ * else, and a code that is not square, has no name or has something laid over it; and, in the parts the
+ * Salt apps draw, a kind on anything but a plain chip's dot or a thumb's ring, panes that hold anything but
+ * two stacks or stand anywhere but last in their screen, and a foot that holds anything but one pill or one
+ * box to write in, is not its stack's last, or holds what ends a record.
  *
  * --artifact writes the page as Claude's Artifact tool takes it: no doctype, html, head or body.
  * An app never uses this: an app carries the system by tools/designsync.mjs (docs/CONTRACT.md). */
@@ -662,6 +665,37 @@ for (const c of find(top, is("amb-codeframe__code"))) {
   if (attr(c, "role") !== "img" || !attr(c, "aria-label")) bad(c, 'a code with no name: role="img" and an aria-label that says what it does, aria-label="Code to join SampleSuites-1207-5G"');
   if (find(c, (n) => !["path", "rect"].includes(n.tag)).length || !els(c).length) bad(c, "a code holds its modules and nothing else: one <path d=\"...\"/> or its <rect>s, with no text, no colour and nothing laid over it");
   if (!fig || !find(fig, is("amb-codeframe__caption")).some((x) => said(x))) bad(c, 'a code with no caption: under its field, <figcaption class="amb-codeframe__caption">Scan to join, 5 GHz</figcaption>');
+}
+
+/* ---- Salt (0.7): a kind on a mark, panes that scroll apart, a record's foot ---- */
+const KIND = /^amb-kind-[1-6]$/;
+for (const n of find(top, (x) => x.cls.some((c) => KIND.test(c)))) {
+  const kinds = n.cls.filter((c) => KIND.test(c)), k = kinds[0], chip = n.cls.includes("amb-chip"), thumb = n.cls.includes("amb-thumb");
+  if (!chip && !thumb) { bad(n, `${k} on ${open(n)}: a kind is a mark's colour, never text's. It goes on a chip, where it colours the dot and the words stay in the ink, <span class="amb-chip ${k}"><span class="amb-chip__dot"></span>Oil</span>, or on a ringed thumb, <span class="amb-thumb amb-thumb--ring ${k}" aria-hidden="true">OI</span>`); continue; }
+  if (kinds.length > 1) { bad(n, `two kinds on one mark (${kinds.join(", ")}): a thing is of one kind, the one its place in the app's own list gives it`); continue; }
+  const tone = chip && n.cls.find((c) => /^amb-chip--(glass|pos|neg|warn)$/.test(c));
+  if (tone) bad(n, `${k} on a chip that is also ${tone}: a kind's chip is a plain chip. Its dot stands on the chip's own well and its words stay in the ink. A glass chip stands on the mesh, where only the ink reads, and a state is a chip of its own beside it`);
+  else if (chip && (!els(n)[0] || !els(n)[0].cls.includes("amb-chip__dot"))) bad(n, `a kind on a chip with no dot: the kind colours the dot, so the chip opens with it, <span class="amb-chip ${k}"><span class="amb-chip__dot"></span>${said(n) || "Oil"}</span>`);
+  if (thumb && !n.cls.includes("amb-thumb--ring")) bad(n, `a kind on a thumb with no ring: the kind colours the ring, so the thumb is <span class="amb-thumb amb-thumb--ring ${k}" aria-hidden="true">, round what it holds`);
+}
+for (const n of find(top, is("amb-thumb--ring"))) {
+  if (!n.cls.includes("amb-thumb")) bad(n, 'amb-thumb--ring on its own: the ring is a thumb\'s, <span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">');
+  else if (n.cls.includes("amb-thumb--bare")) bad(n, "a thumb that is bare and ringed: a bare thumb has no edge and no ground, and a ringed one sets what it holds on the surface inside its ring. It is one or the other");
+}
+for (const sp of find(top, is("amb-split--panes"))) {
+  const k = els(sp), screen = sp.parent, sib = els(screen);
+  if (!sp.cls.includes("amb-split")) { bad(sp, 'amb-split--panes on its own: panes are a split\'s, <div class="amb-split amb-split--panes">'); continue; }
+  if (k.length !== 2 || k.some((x) => x.tag !== "div" || !x.cls.includes("amb-stack"))) bad(sp, 'a split of panes holds two <div class="amb-stack">, the queue first and the record that is open second: from 960px each scrolls on its own');
+  if (!screen.cls.includes("amb-screen") || sib[sib.length - 1] !== sp || sib.some((x) => x !== sp && !x.cls.includes("amb-hero"))) bad(sp, "a split of panes stands straight in the screen, after the hero and last: from 960px the screen stops scrolling and the split fills what the hero leaves, so anything else in the screen would be cut off. Put it in one of the two stacks");
+}
+for (const f of find(top, is("amb-foot"))) {
+  const stack = f.parent, kids = els(f), one = kids[0], feet = els(stack).filter(is("amb-foot"));
+  if (!stack.cls.includes("amb-stack")) { bad(f, 'a foot outside a stack: <div class="amb-foot"> is the last child of the <div class="amb-stack"> that holds the record whose main action it is'); continue; }
+  if (feet.length > 1 && feet[0] !== f) { bad(f, "a second foot in one stack: a record has one main action, and its other controls stay in its parts (a pill on a task, an action in its settings)"); continue; }
+  if (els(stack)[els(stack).length - 1] !== f) bad(f, "a foot that is not the last thing in its stack: it pins the stack's main action at the stack's foot, so it comes after everything else the stack holds");
+  if (find(f, is("amb-action--danger")).length) bad(f, 'what ends or removes a record is never its foot: it is a <button type="button" class="amb-action amb-action--danger"> and stands last in the record\'s settings, under everything that can be undone');
+  else if (kids.length !== 1 || !(one.cls.includes("amb-compose") ? one.tag === "form" : ["button", "a"].includes(one.tag) && one.cls.includes("amb-pill") && one.cls.includes("amb-pill--block") && !one.cls.includes("amb-pill--quiet")))
+    bad(f, 'a foot holds one thing: the record\'s main action as <button type="button" class="amb-pill amb-pill--block">Save the order</button>, or one <form class="amb-compose">. It draws nothing of its own, so a quiet pill, which has no fill, would show what scrolls under it through its words');
 }
 
 if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " + w); console.log(`  FAIL  ${wrong.length} thing${wrong.length > 1 ? "s" : ""} to put right in ${bodyPath}; nothing was written`); process.exit(1); }

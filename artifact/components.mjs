@@ -207,14 +207,15 @@ export const WORK_SKELETON = `<div class="amb-shell amb-shell--rail" data-mood="
       <h1 class="amb-hero__title">Six things wait for you</h1>
       <p class="amb-hero__sub">One approval, two to-dos and three messages</p>
     </header>
-    <div class="amb-split">
+    <div class="amb-split amb-split--panes">
       <div class="amb-stack">
         <!-- the queue: the filters, then for each group a heading and its tasks or rows -->
         <h2 class="amb-section">To decide</h2>
       </div>
       <div class="amb-stack">
-        <!-- the record that is open: its fields, its messages, its journal, its settings -->
+        <!-- the record that is open: its fields, its messages, its journal, its settings, then, last, its one main action -->
         <h2 class="amb-section">Order 0418, Harbour Mart</h2>
+        <div class="amb-foot"><button type="button" class="amb-pill amb-pill--block">Save the order</button></div>
       </div>
     </div>
   </main>
@@ -225,6 +226,19 @@ export const WORK_SKELETON = `<div class="amb-shell amb-shell--rail" data-mood="
 </div>
 <!-- after the shell: the sheets its controls open, then the page's one toast -->
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
+/* the split of panes and the record's foot, as the work screen holds them (0.7). The Foot page prints it,
+   and the artifact's build runs the builder on it in a screen of its own */
+export const FOOT_SKELETON = `<!-- straight in the screen, after the hero and last: the queue first, the record that is open second -->
+<div class="amb-split amb-split--panes">
+  <div class="amb-stack">
+    <h2 class="amb-section">To decide</h2>
+  </div>
+  <div class="amb-stack">
+    <h2 class="amb-section">Order 0418, Harbour Mart</h2>
+    <!-- the record's parts, then, last, its one main action -->
+    <div class="amb-foot"><button type="button" class="amb-pill amb-pill--block">Save the order</button></div>
+  </div>
+</div>`;
 export const PAPER_SKELETON = `<div class="amb-shell" data-mood="dusk">
   <main class="amb-screen">
     <!-- the cover: the headline on a sheet of its own. For a short memo leave amb-hero--cover off and move this header into the paper, after the running head -->
@@ -355,6 +369,20 @@ export const COMPONENTS = [
     gives: "The glyph's name, and a label on the button when the icon stands alone.",
   },
   {
+    name: "Kinds", group: "Foundations", part: "Kinds", kinds: true, height: 760, subtitle: "a hue for each kind of thing, on a mark only",
+    summary: "A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. Six, numbered by the order of the app's own list, and each drawn on a mark only: a chip's dot, or a thumb's ring.",
+    rules: [
+      "Number the things by the order of the app's own list: its first is `amb-kind-1`, its second `amb-kind-2`, and so on to `amb-kind-6`. The order is the list's and carries no meaning: a hue says which thing, never what it is like. The first is a neutral of the mood's own hue; the sixth is held for the next thing the list gains.",
+      "A kind is a mark's colour and never text's. It goes on a chip, where it colours the dot and the words stay in the ink: `<span class=\"amb-chip amb-kind-2\"><span class=\"amb-chip__dot\"></span>Oil</span>`. Or on a ringed thumb, round what the thumb holds: `<span class=\"amb-thumb amb-thumb--ring amb-kind-2\" aria-hidden=\"true\">OI</span>`. The builder refuses a kind anywhere else.",
+      "A kind's chip is a plain chip that opens with its `.amb-chip__dot`: never `amb-chip--glass`, whose ground is the mesh where only the ink reads, and never `amb-chip--pos`, `amb-chip--neg` or `amb-chip--warn`. A state is a chip of its own beside it.",
+      "A ringed thumb holds the app's own drawing or two letters, on the surface inside a ring 2px wide: in its kind's hue, or with no kind in the line that carries meaning. It is never bare as well. `amb-thumb--round` makes the ring round, `amb-thumb--sm` small.",
+      "One kind a mark: a thing is of one kind. The hue is never the only way to tell: the chip says the thing's name, and a row says it in its title.",
+      "A kind's chip may trail a row as its one trailing thing, as the book an order is for. A row of the thing itself (its stock, its price) leads with its ringed thumb instead.",
+      "Every kind is measured at 3:1 on the base, a surface, a raised face and a well, in every mood and mode. Never write its colour, and never put a kind on text, a fill or a line.",
+    ],
+    gives: "The app's own list of things, in its order, and for each its name and what its thumb holds.",
+  },
+  {
     name: "Shell", group: "Structure", height: 800, subtitle: "one screen: app bar, scrolling screen, dock",
     summary: "The shell is one screen: it is the height of the display and never scrolls, `.amb-screen` scrolls inside it, and the app bar, the dock and a toast float over it.",
     frame: "Vault: home, with the dock",
@@ -378,7 +406,7 @@ export const COMPONENTS = [
       "The app bar has two ends. A single control sits opposite an empty `<span></span>`. Only `.amb-circle` buttons and an `.amb-chip amb-chip--glass` go in it.",
       "The tab bar holds two to five `.amb-tab`, each one icon and a `<span>` label of ten letters or fewer. The current tab has `aria-current=\"page\"`.",
       "The mini bar shows one thing in progress, with one control. The save bar (`.amb-savebar`) holds a status line and one `.amb-pill amb-pill--sm`; it replaces the tab bar, it does not join it.",
-      "For a laptop add `amb-shell--rail` to the shell and lay the screen out with `.amb-split`: from 960px the dock stands up as a side rail and two columns sit side by side. Never write a media query: the shell answers to its own width.",
+      "For a laptop add `amb-shell--rail` to the shell and lay the screen out with `.amb-split`: from 960px the dock stands up as a side rail and two columns sit side by side. With `amb-split amb-split--panes` the two columns scroll apart and the screen holds still (see Foot). Never write a media query: the shell answers to its own width.",
       "Never give the shell or the screen a height, a scroll or a background of your own.",
     ],
     gives: "The mood, the app bar's controls, the screen's parts, and which dock it has: tabs, a save bar, or none.",
@@ -1106,6 +1134,21 @@ export const COMPONENTS = [
     gives: "The group's name, each row's name and its control or value, and the one line under it.",
   },
   {
+    name: "Foot", group: "Work", height: 720, width: 1180, subtitle: "the record's one main action, in view; panes that scroll apart",
+    summary: "A foot is the one main action of the record that is open, the last thing in its stack: from 960px it stays in view at the foot of its pane, and on a phone at the foot of the screen, over the dock. With `amb-split--panes` the queue and the record are panes that scroll apart, like Mail on a Mac.",
+    doc: "WorkScreen",
+    pick: () => FOOT_SKELETON,
+    rules: [
+      "A record's one main action is its foot, the last thing in the stack that holds the record: `<div class=\"amb-foot\"><button type=\"button\" class=\"amb-pill amb-pill--block\">Save the order</button></div>`. From 960px it stays in view at the foot of its pane; on a phone it stands at the foot of the screen, a dock's inset above the dock, while the record is on screen.",
+      "A foot holds one thing: one pill, `amb-pill amb-pill--block`, or, where the record is a conversation, its one `<form class=\"amb-compose\">`. Never `amb-pill--quiet`: it has no fill, so what scrolls under it would show through its words.",
+      "A foot draws nothing of its own: no fill, no edge, no frost. Never wrap it in a pane, a bar or a fill: the pill alone floats over what scrolls under it.",
+      "One foot a stack: a stack's one main action, and a task keeps its own small pills. What ends or removes the record (`amb-action amb-action--danger`) is never the foot: it stands last in the record's settings.",
+      "For panes the split is `<div class=\"amb-split amb-split--panes\">`, straight in the screen after the hero and last, holding two `<div class=\"amb-stack\">`: the queue first, the record second. From 960px the screen holds still and each stack scrolls on its own, from the top, so a long queue never pushes the record out of view. Under 960px it is one column and the screen scrolls. Anything else goes inside one of the two stacks.",
+      "Write no height, no scroll and no media query: the screen, the panes and the foot place themselves. The builder refuses a foot or panes that break these rules, and names the line.",
+    ],
+    gives: "The record's one main action, as a verb and what it acts on (`Save the order`), and which stack is the queue and which the record.",
+  },
+  {
     name: "Map", group: "Places", part: "Map", height: 760, width: 880, subtitle: "a place drawn in the page, read against its key",
     rules: [
       "A map is `<figure class=\"amb-chart\">` inside an `.amb-stack`, holding in this order: `<figcaption class=\"amb-chart__title\">` (what the map shows: `Five places within a 12 min walk`) with `<span class=\"amb-chart__note\">North is up. Not to scale: each distance is the way there, measured on a map.</span>` inside it; `<div class=\"amb-map\">` and its drawing; the key (`MapKey`); and `<p class=\"amb-basis\">`, what the map is drawn from and when. The note says, in your words, that north is up, that the map is not to scale, and how the distances were found.",
@@ -1166,7 +1209,7 @@ export const DOCUMENTS = [
   { name: "DocPlan", use: "A plan, a memo, a board of what is to be done", notes: "Lagoon, because it is about savings. Five sections: where it stands (figures, a meter row, prose), steps, a timeline, the action register, and the changes since the last draft." },
   { name: "DocDeck", kind: "deck", use: "A deck: slides for a meeting", notes: "Dusk, because it is about a loan. Seven slides in two parts: the cover; a verdict over three tiles; a break; a chart; a table beside a notice; a break; and four steps. Every slide holds the same shape at any width from 960px." },
   { name: "DocPaper", kind: "paper", use: "A paper: a document made for print", notes: "Dusk, because it is about a loan. A cover, then the sheet: the running head, contents, four tiles and five sections. The second section holds a chart with its figures shown; the fourth, the evidence, starts a new printed page because here it is read apart. Take `amb-sec--page` off a section that need not start a page." },
-  { name: "WorkScreen", kind: "work", use: "A working screen of an app: a queue, the record that is open, a conversation", notes: "The hero's chip is the heat said in a word for staff; a neutral market is Lagoon with no chip (the guide, section 3). Under 960px one column: the queue, then the order. From 960px a rail, and the queue beside the order. The approval's pill opens a sheet that asks for a one-time code." },
+  { name: "WorkScreen", kind: "work", use: "A working screen of an app: a queue, the record that is open, a conversation", notes: "The hero's chip is the heat said in a word for staff; a neutral market is Lagoon with no chip (the guide, section 3). Under 960px one column: the queue, then the order, and the order's `Save the order` over the dock while the order is on screen. From 960px a rail, and the queue and the order as panes that scroll apart, the order's `Save the order` in view at its foot. The approval's pill opens a sheet that asks for a one-time code." },
   { name: "DocStay", place: true, use: "A brief for a stay or a visit: arrival, keys, Wi-Fi, the places near, the way to a venue, check-out", notes: "Lagoon, as anything that is not about money is. A document like any other, with four tiles and seven sections, each one job: the way from the airport as a path, the door as a plate and a notice, the Wi-Fi card, the map and its key, the walk to the venue as a path, check-out as steps, and the host as a plate. The figures agree: the tile, the route's row in the key, the walk's legs added up and the section's note all say 650 m and 8 min." },
   { name: "DocDashboard", data: true, use: "A dashboard: figures that are watched, several charts on one page", notes: "Lagoon here; choose the mood by the mood table as for any page. Four tiles led by the large figure, which is provisional; then panes paired by height: bars against last year (two thirds) beside a calendar strip (a third), a share bar (a third) beside a financial table (two thirds), a line (the whole width), and a rates strip." },
 ];

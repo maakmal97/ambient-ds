@@ -62,6 +62,17 @@ export const SERIES = {
   hues: { lagoon: ["mid", "high", "glow"], flare: ["mid", "#a8328c", "high"], dusk: ["mid", "high", "glow"], slate: ["mid", "high", "glow"] },
 };
 
+/* A kind: one of a small set of things told apart by hue, such as the books of goods a desk sells or the
+   kinds of a list. Ambient takes jobs, not brands, so a kind names no thing: an app maps its own list to the
+   kinds by order, its first thing kind-1, its second kind-2. A kind is a mark's colour and never text's: a
+   chip's dot, a thumb's ring. Each keeps its seed's hue and chroma (giving up chroma only where the gamut
+   ends), and the build sets its lightness where its worst ratio on the four grounds a mark stands on (the
+   base, a surface, a raised face, a well) meets the edge's target, and no further, in every mood and mode.
+   The first is a neutral of the mood's own hue, at the chroma of the series' neutral fourth; the second is
+   a gold, the third a rose, the fourth an indigo, the fifth a flame, and the sixth, a teal, is held for the
+   next thing the list gains. */
+export const KINDS = ["neutral", "#c5a059", "#cf8fb4", "#7b86cc", "#e8794d", "#3fa98f"];
+
 /* A map's water. The land is a surface, so a map needs one colour more: water, the same blue in every
    mood, set darker than the land as far as APART and no further than what is drawn over it allows (a
    road, the route, a mark's ring and the stay's disc each hold 3:1 on it), and never closer to the

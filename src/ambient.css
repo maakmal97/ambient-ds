@@ -1214,6 +1214,61 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-key--route { forced-color-adjust: none; }
 }
 
+/* ---- Salt: a hue for each kind of thing, and panes that scroll apart (0.7) ---- */
+/* A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of
+   a list. An app numbers its own list in order, its first thing amb-kind-1, and sets the class on the mark
+   that shows it. A kind is a mark's colour and never text's: it colours a chip's dot, while the chip's words
+   stay in the ink, and a ringed thumb's ring. Each is solved per mood and mode to 3:1 on the four grounds a
+   mark stands on (the base, a surface, a raised face, a well). A chip's dot stands on the chip's own well;
+   a glass chip's ground is the mesh, where only the ink reads, so a glass chip keeps the dot it has. */
+.amb-kind-1 { --amb-kind: var(--amb-kind-1); }
+.amb-kind-2 { --amb-kind: var(--amb-kind-2); }
+.amb-kind-3 { --amb-kind: var(--amb-kind-3); }
+.amb-kind-4 { --amb-kind: var(--amb-kind-4); }
+.amb-kind-5 { --amb-kind: var(--amb-kind-5); }
+.amb-kind-6 { --amb-kind: var(--amb-kind-6); }
+.amb-chip:not(.amb-chip--glass):is(.amb-kind-1, .amb-kind-2, .amb-kind-3, .amb-kind-4, .amb-kind-5, .amb-kind-6) > .amb-chip__dot { background: var(--amb-kind); }
+/* a ringed thumb: for a thumb that holds an app's own drawing, as a bare one does, set on the surface in a
+   ring 2px wide, in its kind's hue or, with no kind, in the line that carries meaning. The ring is the
+   thumb's border, so it is drawn inside the thumb's edge and nothing the thumb holds can cover it */
+.amb-thumb--ring { border: 2px solid var(--amb-kind, var(--amb-line-field)); background: var(--amb-surface); }
+/* Panes, the owner's word for Salt Admin: like Mail or Messages on a Mac. From 960px a split of panes holds
+   its screen still: the hero keeps its place at the top, the split fills the rest of the screen's height,
+   and each of its two stacks scrolls on its own, from the top, so a long queue never pushes the open
+   record out of view and the record keeps its place while the queue scrolls. The room the screen left
+   under its last part moves into each pane, so what scrolls runs down to the screen's foot. Under 960px
+   nothing changes: one column, and the screen scrolls. */
+@container amb (min-width: 960px) {
+  .amb-screen:has(> .amb-split--panes) { display: flex; flex-direction: column; overflow-y: hidden; }
+  .amb-screen:has(> .amb-split--panes) > :not(.amb-split--panes) { flex: none; }
+  .amb-shell--rail > .amb-screen:has(> .amb-split--panes) { padding-bottom: var(--amb-safe-bottom); }
+  .amb-screen > .amb-split--panes { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .amb-split--panes > .amb-stack { align-content: start; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding-block: var(--amb-space-1) var(--amb-space-6); }
+  .amb-split--panes > .amb-stack:has(> .amb-foot) { scroll-padding-bottom: calc(var(--amb-pill-h) + var(--amb-space-6)); }
+}
+/* A foot: a record's one main action, the last thing in its stack. From 960px it is pinned at the foot of
+   its pane; under 960px, at the foot of the screen, a dock's inset above the dock. It draws nothing of its
+   own, no fill, no edge, no frost: the pill alone floats over what scrolls under it (the owner's word:
+   seamless). It holds one pill or one box to write in, and never what ends or removes the record. A sticky
+   box keeps clear of the padding of what scrolls it, so over a dock it is set back by the bleed the screen
+   leaves under itself, to stand where the dock's height and inset put it, and the mini bar's too. */
+.amb-foot { position: sticky; z-index: 1; bottom: var(--amb-foot-at, 0px); max-width: 36rem; }
+.amb-screen--docked .amb-foot { --amb-foot-at: calc(var(--amb-tabbar-h) + 2 * var(--amb-dock-inset) + var(--amb-safe-bottom) + var(--amb-foot-mini, 0px) - var(--amb-bleed)); }
+.amb-shell:has(> .amb-dock > .amb-mini) { --amb-foot-mini: calc(var(--amb-mini-h) + var(--amb-peek)); }
+@container amb (min-width: 960px) {
+  .amb-shell--rail > .amb-screen .amb-foot, .amb-split--panes > .amb-stack > .amb-foot { --amb-foot-at: 0px; }
+}
+/* on paper the panes are one column that runs on and the foot stays where it stands */
+@media print {
+  .amb-screen:has(> .amb-split--panes) { display: block; overflow: visible; }
+  .amb-screen > .amb-split--panes { grid-template-rows: none; }
+  .amb-split--panes > .amb-stack { overflow: visible; }
+  .amb-foot { position: static; }
+}
+@media (forced-colors: active) {
+  .amb-chip:not(.amb-chip--glass):is(.amb-kind-1, .amb-kind-2, .amb-kind-3, .amb-kind-4, .amb-kind-5, .amb-kind-6) > .amb-chip__dot { background: CanvasText; }
+}
+
 /* ---- Skeleton, empty, the live bars ---- */
 .amb-skeleton { border-radius: var(--amb-radius-sm); background: var(--amb-well); color: transparent; animation: amb-pulse calc(var(--amb-dur) * 4) ease-in-out infinite alternate; }
 .amb-skeleton--line { display: block; height: 14px; }

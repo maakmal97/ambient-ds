@@ -55,12 +55,26 @@ The markers, on lines of their own in the stylesheet:
 A design change is made here first, never typed into an app. Then, from this repo:
 
 ```
-npm run propagate -- --qr-command <worktree> --qr-vault <worktree>
+npm run propagate -- --qr-command <worktree> --qr-vault <worktree> --salt-command <worktree>
 ```
 
 runs each app's own `--pull` and build against this checkout and prints what moved. It commits
 nothing: each app commits, versions and ships by its own `CLAUDE.md`. An app that has not yet
 moved onto Ambient is skipped and named.
+
+Each app is a line of `CONSUMERS` in `scripts/propagate.mjs`: its pull tool and what builds it
+after a pull, in order.
+
+| App | Its pull | Its build after the pull |
+|---|---|---|
+| Salt QR (`Code\qr-command`) | `node tools/designsync.mjs --pull` | `npm run build` |
+| The vault (`Code\qr-vault`) | `node tools/designsync.mjs --pull` | `npm run build` |
+| Salt Command (`Code\salt-command`) | `node tools/ambientsync.mjs --pull` | `node tools/stmt-style.mjs --sync`, then `npm run build` |
+
+Salt Command, from 0.7: its `tools/designsync.mjs` still carries the old salt-ds until each Salt
+app has moved, so its pull of Ambient is a tool of its own, `tools/ambientsync.mjs`, and its
+Counter takes the system through `tools/stmt-style.mjs --sync` before the build. Until that tool
+exists and names `ambient-ds`, Salt Command is skipped like any app that has not moved.
 
 ## 4. What a page must do
 

@@ -4,6 +4,30 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.0 "Salt", 14 Nov 2026: committed on `main` and not pushed, propagated or published, so
+  the director can review it first. The owner decided on 14 Nov 2026 that his Salt apps move onto
+  Ambient, Salt Admin first, and answered: five book hues on marks only, light and dark follow the
+  device. 0.7 adds the two jobs Salt Admin draws that Ambient lacked. Kinds: `KINDS` in
+  `src/palette.mjs` (a neutral of the mood's own hue at the series' neutral chroma, gold `#c5a059`,
+  rose `#cf8fb4`, indigo `#7b86cc`, flame `#e8794d`, teal `#3fa98f`: Salt's books by order, the sixth
+  held for the next), each kept at its seed's hue and chroma and set, per mood and mode, to the
+  lightness where its worst ratio on the base, a surface, a raised face and a well meets the edge
+  target and no further. The lowest kind measured is 3.10:1 in light and in dark, in all four moods.
+  Tokens `--amb-kind-1` to `--amb-kind-6`; the class `amb-kind-N` sets `--amb-kind`, which colours a
+  plain chip's dot (not a glass chip's: its ground is the mesh) and the 2px ring of `amb-thumb--ring`
+  (a thumb on the surface for an app's own drawing; the line-field with no kind). Panes
+  (`amb-split--panes`, the owner's word of 5 Nov 2026: like Mail or Messages on a Mac): from 960px the
+  screen holds still (a flex column, chosen by `:has()`), the hero keeps its place and each of the two
+  stacks scrolls on its own; in a rail shell the screen's bottom room moves into each pane, so what
+  scrolls runs to the screen's foot. The foot (`amb-foot`): the record's one main action, sticky at the
+  foot of its pane from 960px and, under 960px, a dock's inset (12px) above the dock; it draws
+  nothing of its own and is capped at 36rem, the measure of the record's parts. 1408 pairs measured
+  (192 new, 24 a mood and mode), none under its floor; every pair and token of 0.6 is unchanged.
+  The builder has 15 new refusals (prove: 222 cases, 210 faults), and `scripts/propagate.mjs` a third
+  consumer, `salt-command` (pull `tools/ambientsync.mjs`, then `node tools/stmt-style.mjs --sync` and
+  `npm run build`), skipped until that tool exists and names ambient-ds. It adds and does not alter:
+  the diff of `src/ambient.css` removes no line of 0.6. The guide's changes are not yet tested on
+  Haiku.
 - Version 0.6.0 "Places", 14 Nov 2026 (`main@36943b9`), the last release of the consolidation plan:
   0.5.0 plus the parts of a place, taken from Afif Studio as jobs. A map (`div.amb-map` holding
   `svg.amb-map__drawing`, always `viewBox="0 0 320 240"`, x from the west, y from the north, north
@@ -124,6 +148,9 @@ Correct in place. History is the git log.
 - Registered as `PRJ-AMBIENT` in `System\Code\Core\data\projects.json`.
 - Consumers: none has pulled yet. Salt QR moves at Stage 4 of the vault plan, on the owner's
   yes, from the vault session. The vault (`PRJ-FIN09`, `Code\qr-vault`) builds on it from Stage 5.
+  Salt Command (`Code\salt-command`) is the third, from 0.7: Salt Admin moves first, through a tool
+  of its own, `tools/ambientsync.mjs`, which that repo has yet to write (its `designsync.mjs`
+  carries salt-ds until each Salt app has moved).
 - The reference page is `Code\qr-vault\apple_music_design_system.html`, read-only.
 
 ## Decisions (the owner's, 12 Nov 2026)
@@ -213,6 +240,13 @@ Correct in place. History is the git log.
   carries a bar under its glyph so it is not told by colour alone.
 - A layout of its own between 720 and 959px: a tablet held upright keeps the phone's dock.
 - An icon beyond the 27 in `src/icons.svg`.
+- In panes and kinds (0.7): a third pane, a divider to drag, a pane that opens and shuts; a bar of
+  several actions at a record's foot; a seventh kind; a kind on words, a fill or a line; a measure
+  of two kinds against each other (they are told apart by hue, and each is measured on the grounds
+  only). Under 960px the foot clears the dock's tab bar or save bar, and its mini bar when it has
+  one. Not checked by the builder, only said: that the foot's stack is the record's, and that the
+  kinds follow the app's own order. Not verified: panes and the foot in Firefox (a sticky box
+  clearing its scroll box's padding is measured in Edge and WebKit only).
 
 ## Moving Salt QR at Stage 4
 
@@ -310,7 +344,7 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and
   shoot on another port, `node scripts/serve.mjs 4174` then `node scripts/shoot.mjs 4174`.
 - `npm run prove` breaks the finished pages (two documents and the dashboard) one way at a time
-  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, 163 at 0.5.0, 203 at 0.6.0 with the stay brief, the work screen, the deck
+  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, 163 at 0.5.0, 203 at 0.6.0, 222 at 0.7.0 with the stay brief, the work screen, the deck
   and the paper among the pages it breaks): add a case with every
   new rule. Run the artifact build
   after any new rule too: it puts every
@@ -343,7 +377,11 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   100cqi)))` with `transform-box: fill-box; transform-origin: center`, the container being the
   drawing's own wrapper, keeps a mark one size at any width in Edge and WebKit. Put the mark's
   place in `cx`/`cy`, never in a `transform` attribute: CSS `transform` replaces the attribute.
-- Port 4174 may be held too (another session's server on 14 Nov 2026): 0.6 served on 4176.
+- Port 4174 may be held too (another session's server on 14 Nov 2026): 0.6 served on 4176, 0.7 on 4177.
+- A sticky box keeps clear of the padding of the box that scrolls it (measured in Edge and WebKit, 14
+  Nov 2026: `bottom: 0` in a scroll box with `padding-bottom: 150px` sticks 150px up). So the foot
+  over a dock is set back by the screen's bleed (a negative `bottom`), and in a pane it sits the
+  pane's own bottom padding up. `shoot` checks the foot at all three widths in both engines.
 - A code read back: segno and zxing-cpp are in the `py` Python here; `scratchpad/qr/` of the 0.6
   session shot each rendered field with Playwright and decoded it (8 of 8).
 - A patch that holds `$` in a `String.replace` replacement: use a function, `s.replace(a, () => b)`,

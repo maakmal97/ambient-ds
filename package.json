@@ -1,8 +1,8 @@
 {
   "name": "ambient-ds",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
-  "description": "Ambient: one design system for app screens, documents, pages of data, decks, print, the working screens of apps, and places: a map, its key, a path of stops and a Wi-Fi card.",
+  "description": "Ambient: one design system for app screens, documents, pages of data, decks, print, the working screens of apps, places (a map, its key, a path of stops and a Wi-Fi card), and what the Salt apps draw: a hue for each kind of thing, and panes that scroll apart with a main action at their foot.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-tokens.mjs && node scripts/build-specimen.mjs",
