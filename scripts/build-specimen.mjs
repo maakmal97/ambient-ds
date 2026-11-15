@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { KINDS as KIND_LADDER } from "../src/palette.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (...p) => readFileSync(resolve(ROOT, ...p), "utf8").replace(/\r\n/g, "\n");
@@ -647,13 +648,17 @@ const kindOrders = `<ul class="amb-list amb-list--ruled">
 ${[["HM", "Order 0418, Harbour Mart", "120 bags, for Tue 17 Nov 2026", 0], ["KG", "Order 0421, Kite Grocers", "30 tins, for Wed 18 Nov 2026", 1], ["TP", "Order 0422, Tide Provisions", "8 cases, for Thu 19 Nov 2026", 4]]
   .map(([t, title, sub, k]) => `<li><button type="button" class="amb-row">${thumb(t, "")}${text(title, sub)}<span class="amb-row__trail">${kindChip(k)}</span></button></li>`).join("\n")}
 </ul>`;
-/* the six kinds in every mood and mode, as the build solved them: a chip's dot and a thumb's ring each */
+/* the six kinds in every mood and mode, as the build solved them: a chip's dot and a thumb's ring each, and
+   how far each rung stands from the grounds and the rungs from each other */
 const kindPanel = (key, mode) => {
-  const low = Math.min(...CONTRAST.moods[key][mode].pairs.filter((p) => p.fg.startsWith("kind-")).map((p) => p.ratio)).toFixed(2);
+  const pairs = CONTRAST.moods[key][mode].pairs.filter((p) => /^kind-\d$/.test(p.fg));
+  const low = (test) => Math.min(...pairs.filter(test).map((p) => p.ratio)).toFixed(2);
+  const rung = (r) => low((p) => p.min === CONTRAST.floors.edge && KIND_LADDER.seeds[+p.fg.slice(5) - 1].rung === r);
+  const on = (r) => KIND_LADDER.seeds.map((x, i) => (x.rung === r ? i + 1 : 0)).filter(Boolean).join(", ").replace(/, (\d)$/, " and $1");
   return `<article class="amb-pane spec-mood" data-theme="${mode}" data-mood="${key}"><h4 class="amb-pane__title">${CONTRAST.moods[key].name}, ${mode}</h4>
 <div class="spec-row">${BOOKS.map((_, i) => kindChip(i)).join("")}</div>
 <div class="spec-row">${BOOKS.map((_, i) => kindThumb(i)).join("")}</div>
-<p class="spec-note">Each kind ${low}:1 or better on the base, a surface, a raised face and a well.</p></article>`;
+<p class="spec-note">On the base, a surface, a raised face and a well: kinds ${on(0)} ${rung(0)}:1, kinds ${on(1)} ${rung(1)}:1 and kind ${on(3)} ${rung(3)}:1 or better. Two kinds on different rungs ${low((p) => p.min === CONTRAST.floors.apart)}:1 or more apart.</p></article>`;
 };
 const kindPanels = `<div class="spec-grid">\n${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => kindPanel(k, mode))).join("\n")}\n</div>`;
 
@@ -799,7 +804,7 @@ ${part("Map", "A place drawn in the page: land, water, roads and streets, the ro
 ${part("Path of stops", "The steps, numbered in the order they are reached: when each is reached, what to do there, and under every stop but the last the leg to the next, how long, how and how far. The line between two stops is broken, as a way travelled is.", walkPath, "spec-stage--col")}
 ${part("Wi-Fi card", "One network as a guest meets it: each name and the password to copy whole, and beside them the code that joins each band. The page draws the code; the frame keeps it on the white field that always scans. On a phone the copies are the way in.", wifiCard, "spec-stage--col")}
 <h3 class="spec-h3">Parts for kinds</h3>
-<p class="spec-note">A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. An app numbers its own list in order, its first thing kind 1, and each takes the kind of its number. Six, each solved in every mood and mode to 3:1 on the four grounds a mark stands on.</p>
+<p class="spec-note">A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. An app numbers its own list in order, its first thing kind 1, and each takes the kind of its number. Six, each solved in every mood and mode on a ladder of contrast against the four grounds a mark stands on: the gold, the indigo and the teal at 3:1, the rose and the flame a step further, so that kinds on different rungs part by lightness as well as hue, and the first, near-white in dark and a deep neutral in light, well apart from all of them and from the line that carries meaning.</p>
 ${part("Kinds", "A kind is a mark's colour and never text's: the dot of a chip, whose words stay in the ink, or the ring of a thumb, round what the thumb holds. Here each book of an invented desk, on hand and on its orders, in the mood chosen above.", `${kindStock}\n${kindOrders}`, "spec-stage--col")}
 <div class="spec-stage spec-stage--col spec-kinds">${kindPanels}</div>
 </div>

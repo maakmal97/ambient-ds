@@ -42,7 +42,7 @@ npm run check       tokens are level with the palette, then the rules, read from
 npm run serve       the specimen on http://localhost:4173/specimen/ under Salt QR's policy
 npm run shoot       with the server up: audits, the nesting cases and screenshots at the three widths
 npm run propagate   run each consumer's own pull and build against this checkout
-npm run prove       the page builder's rules, on the finished pages broken one way at a time: each of 210 faults is refused by name
+npm run prove       the page builder's rules, on the finished pages broken one way at a time: each of 211 faults is refused by name
 npm run artifact    the Design System artifact, into a folder you name; proves what the guide says to copy
 ```
 

@@ -4,30 +4,40 @@ Correct in place. History is the git log.
 
 ## State
 
-- Version 0.7.0 "Salt", 14 Nov 2026: committed on `main` and not pushed, propagated or published, so
-  the director can review it first. The owner decided on 14 Nov 2026 that his Salt apps move onto
-  Ambient, Salt Admin first, and answered: five book hues on marks only, light and dark follow the
-  device. 0.7 adds the two jobs Salt Admin draws that Ambient lacked. Kinds: `KINDS` in
-  `src/palette.mjs` (a neutral of the mood's own hue at the series' neutral chroma, gold `#c5a059`,
-  rose `#cf8fb4`, indigo `#7b86cc`, flame `#e8794d`, teal `#3fa98f`: Salt's books by order, the sixth
-  held for the next), each kept at its seed's hue and chroma and set, per mood and mode, to the
-  lightness where its worst ratio on the base, a surface, a raised face and a well meets the edge
-  target and no further. The lowest kind measured is 3.10:1 in light and in dark, in all four moods.
-  Tokens `--amb-kind-1` to `--amb-kind-6`; the class `amb-kind-N` sets `--amb-kind`, which colours a
-  plain chip's dot (not a glass chip's: its ground is the mesh) and the 2px ring of `amb-thumb--ring`
-  (a thumb on the surface for an app's own drawing; the line-field with no kind). Panes
-  (`amb-split--panes`, the owner's word of 5 Nov 2026: like Mail or Messages on a Mac): from 960px the
-  screen holds still (a flex column, chosen by `:has()`), the hero keeps its place and each of the two
-  stacks scrolls on its own; in a rail shell the screen's bottom room moves into each pane, so what
-  scrolls runs to the screen's foot. The foot (`amb-foot`): the record's one main action, sticky at the
-  foot of its pane from 960px and, under 960px, a dock's inset (12px) above the dock; it draws
-  nothing of its own and is capped at 36rem, the measure of the record's parts. 1408 pairs measured
-  (192 new, 24 a mood and mode), none under its floor; every pair and token of 0.6 is unchanged.
-  The builder has 15 new refusals (prove: 222 cases, 210 faults), and `scripts/propagate.mjs` a third
-  consumer, `salt-command` (pull `tools/ambientsync.mjs`, then `node tools/stmt-style.mjs --sync` and
-  `npm run build`), skipped until that tool exists and names ambient-ds. It adds and does not alter:
-  the diff of `src/ambient.css` removes no line of 0.6. The guide's changes are not yet tested on
-  Haiku.
+- Version 0.7.0 "Salt", 14 and 15 Nov 2026: committed on `main` (`b5b10ca`, then the review's
+  revision on top) and not pushed, propagated or published, so the director can review it first. The
+  owner decided on 14 Nov 2026 that his Salt apps move onto Ambient, Salt Admin first, and answered:
+  five book hues on marks only, light and dark follow the device. 0.7 adds the two jobs Salt Admin
+  draws that Ambient lacked. Kinds: `KINDS` in `src/palette.mjs`, six seeds on a ladder of contrast
+  against the base, a surface, a raised face and a well (rung 0 the edge's 3.1:1, each rung the
+  series' step of 1.4 further): the gold `#c5a059`, indigo `#7b86cc` and teal `#3fa98f` on rung 0,
+  the rose `#cf8fb4` and flame `#e8794d` on rung 1, so the gold and the flame (oil and gas, which a
+  deuteranope saw about 2.3 apart) part by lightness (the closest two sharing a rung stay about 16
+  apart in CIEDE2000 under deuteranopia and protanopia), and kind 1, seed `#e4e9ec` (the salt coin),
+  on rung 3: `#ecf2f5` in dark, `#3e4245` in light. Lowest by rung, all moods: 3.10, 4.34 and
+  8.50:1; two kinds on different rungs 1.38:1 or more apart; kind 1 from the line-field 2.56:1 in
+  light and 2.72:1 in dark (it had been the line-field's own hex in dark). Tokens `--amb-kind-1` to
+  `--amb-kind-6`; `amb-kind-N` sets `--amb-kind`, which colours a plain chip's dot, 8px (not a glass
+  chip's: its ground is the mesh), and the 2px ring of `amb-thumb--ring` (a thumb on the surface for
+  an app's own drawing; with no kind the hairline, `--amb-line`). Panes (`amb-split--panes`, the
+  owner's word of 5 Nov 2026: like Mail or Messages on a Mac): from 960px wide and 640px tall (a
+  height media query inside the container query: a shell is a container of its width alone) the
+  screen holds still (a flex column, chosen by `:has()`), the hero keeps its place, the queue is
+  280 to 340px, and each stack scrolls on its own under a 24px fade of the base where it meets the
+  hero; shorter or narrower, the screen scrolls as one. A stack of filters or a notice may stand
+  between the hero and the split, and a pane may be `form.amb-stack`. The foot (`amb-foot`): the
+  record's one main action, its pill over a fade of the base behind it (clear to the ground over the
+  pill's height, then the ground, across the stack's full width: no box, no edge), so the base is the
+  one ground the pill meets (measured); in a pane 24px from its foot, on a phone its box meets the
+  dock and its pill stands 12px above it, and scrolled to its end the stack's last part rests clear
+  above the fade. 1512 pairs measured (296 new, 37 a mood and mode), none under its floor; every pair
+  and token of 0.6 is unchanged. The builder has 15 new refusals (prove: 226 cases, 211 faults, 15
+  pages that stand), and `scripts/propagate.mjs` a third consumer, `salt-command` (pull
+  `tools/ambientsync.mjs`, then `node tools/stmt-style.mjs --sync` and `npm run build`), skipped
+  until that tool exists and names ambient-ds. It adds and does not alter: the diff of
+  `src/ambient.css` removes no line of 0.6. Haiku built from the first 0.7 guide and the builder
+  passed it first time, with no refusal (run by the director's session, 14 Nov 2026); the review's
+  revision of the guide (W2 numbered, the panes' allowances) is not re-tested.
 - Version 0.6.0 "Places", 14 Nov 2026 (`main@36943b9`), the last release of the consolidation plan:
   0.5.0 plus the parts of a place, taken from Afif Studio as jobs. A map (`div.amb-map` holding
   `svg.amb-map__drawing`, always `viewBox="0 0 320 240"`, x from the west, y from the north, north
@@ -241,10 +251,11 @@ Correct in place. History is the git log.
 - A layout of its own between 720 and 959px: a tablet held upright keeps the phone's dock.
 - An icon beyond the 27 in `src/icons.svg`.
 - In panes and kinds (0.7): a third pane, a divider to drag, a pane that opens and shuts; a bar of
-  several actions at a record's foot; a seventh kind; a kind on words, a fill or a line; a measure
-  of two kinds against each other (they are told apart by hue, and each is measured on the grounds
-  only). Under 960px the foot clears the dock's tab bar or save bar, and its mini bar when it has
-  one. Not checked by the builder, only said: that the foot's stack is the record's, and that the
+  several actions at a record's foot; a seventh kind; a kind on words or a fill, or as any rule or
+  border but a thumb's ring; a measure of two kinds on one rung against each other (they part by hue
+  alone; kinds on different rungs are measured 1.3:1 apart). A panes screen in a frame takes its
+  height from the window, not the frame. Under 960px the foot clears the dock's tab bar or save bar,
+  and its mini bar when it has one. Not checked by the builder, only said: that the foot's stack is the record's, and that the
   kinds follow the app's own order. Not verified: panes and the foot in Firefox (a sticky box
   clearing its scroll box's padding is measured in Edge and WebKit only).
 
@@ -344,7 +355,7 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and
   shoot on another port, `node scripts/serve.mjs 4174` then `node scripts/shoot.mjs 4174`.
 - `npm run prove` breaks the finished pages (two documents and the dashboard) one way at a time
-  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, 163 at 0.5.0, 203 at 0.6.0, 222 at 0.7.0 with the stay brief, the work screen, the deck
+  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, 163 at 0.5.0, 203 at 0.6.0, 226 at 0.7.0 with the stay brief, the work screen, the deck
   and the paper among the pages it breaks): add a case with every
   new rule. Run the artifact build
   after any new rule too: it puts every

@@ -1266,57 +1266,103 @@
       ],
       "edge390": {
         "scrolls": true,
+        "panes": false,
+        "heroFade": false,
+        "faded": true,
         "seen": true,
-        "gap": 12
+        "gap": 12,
+        "footMeets": 0
       },
       "edge1180": {
         "still": true,
         "apart": true,
+        "faded": true,
+        "heroFade": true,
         "seen": true,
         "queueMoved": true,
         "recordKept": true,
         "heroKept": true,
+        "lastClear": true,
         "recordMoved": true,
         "queueKept": true,
-        "pillFromFoot": 24
+        "pillFromFoot": 24,
+        "queue": 340,
+        "record": 544
       },
       "edge1440": {
         "still": true,
         "apart": true,
+        "faded": true,
+        "heroFade": true,
         "seen": true,
         "queueMoved": true,
         "recordKept": true,
         "heroKept": true,
+        "lastClear": true,
         "recordMoved": true,
         "queueKept": true,
-        "pillFromFoot": 24
+        "pillFromFoot": 24,
+        "queue": 340,
+        "record": 804
+      },
+      "edge1180short": {
+        "scrolls": true,
+        "panes": false,
+        "heroFade": false,
+        "faded": true,
+        "seen": true,
+        "gap": 24,
+        "footMeets": 0
       },
       "webkit390": {
         "scrolls": true,
+        "panes": false,
+        "heroFade": false,
+        "faded": true,
         "seen": true,
-        "gap": 12
+        "gap": 12,
+        "footMeets": 0
       },
       "webkit1180": {
         "still": true,
         "apart": true,
+        "faded": true,
+        "heroFade": true,
         "seen": true,
         "queueMoved": true,
         "recordKept": true,
         "heroKept": true,
+        "lastClear": true,
         "recordMoved": true,
         "queueKept": true,
-        "pillFromFoot": 24
+        "pillFromFoot": 24,
+        "queue": 340,
+        "record": 544
       },
       "webkit1440": {
         "still": true,
         "apart": true,
+        "faded": true,
+        "heroFade": true,
         "seen": true,
         "queueMoved": true,
         "recordKept": true,
         "heroKept": true,
+        "lastClear": true,
         "recordMoved": true,
         "queueKept": true,
-        "pillFromFoot": 24
+        "pillFromFoot": 24,
+        "queue": 340,
+        "record": 804
+      },
+      "webkit1180short": {
+        "scrolls": true,
+        "panes": false,
+        "heroFade": false,
+        "faded": true,
+        "seen": true,
+        "gap": 24,
+        "footMeets": 0
       },
       "pass": true
     },

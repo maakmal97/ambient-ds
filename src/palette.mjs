@@ -66,12 +66,19 @@ export const SERIES = {
    kinds of a list. Ambient takes jobs, not brands, so a kind names no thing: an app maps its own list to the
    kinds by order, its first thing kind-1, its second kind-2. A kind is a mark's colour and never text's: a
    chip's dot, a thumb's ring. Each keeps its seed's hue and chroma (giving up chroma only where the gamut
-   ends), and the build sets its lightness where its worst ratio on the four grounds a mark stands on (the
-   base, a surface, a raised face, a well) meets the edge's target, and no further, in every mood and mode.
-   The first is a neutral of the mood's own hue, at the chroma of the series' neutral fourth; the second is
-   a gold, the third a rose, the fourth an indigo, the fifth a flame, and the sixth, a teal, is held for the
-   next thing the list gains. */
-export const KINDS = ["neutral", "#c5a059", "#cf8fb4", "#7b86cc", "#e8794d", "#3fa98f"];
+   ends), and the build sets its lightness on a ladder of contrast against the four grounds a mark stands on
+   (the base, a surface, a raised face, a well), as the series' ladder does: rung 0 meets the edge's target
+   and each rung after it is the series' step further, and no further, in every mood and mode. Hue alone
+   does not tell every eye two kinds apart, so they stand on rungs as well: the gold, the indigo and the
+   teal on rung 0, the rose and the flame on rung 1, so the gold and the flame part by lightness too (under
+   deuteranopia and protanopia the closest two on one rung stay about 16 apart in CIEDE2000). The first
+   kind stands alone, three rungs up and well away from the line that carries meaning: near-white in dark,
+   as the salt coin is, and a deep neutral in light. The teal, the sixth, is held for the next thing the
+   list gains. */
+export const KINDS = {
+  step: SERIES.step,
+  seeds: [{ seed: "#e4e9ec", rung: 3 }, { seed: "#c5a059", rung: 0 }, { seed: "#cf8fb4", rung: 1 }, { seed: "#7b86cc", rung: 0 }, { seed: "#e8794d", rung: 1 }, { seed: "#3fa98f", rung: 0 }],
+};
 
 /* A map's water. The land is a surface, so a map needs one colour more: water, the same blue in every
    mood, set darker than the land as far as APART and no further than what is drawn over it allows (a

@@ -682,11 +682,13 @@ for (const n of find(top, is("amb-thumb--ring"))) {
   if (!n.cls.includes("amb-thumb")) bad(n, 'amb-thumb--ring on its own: the ring is a thumb\'s, <span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">');
   else if (n.cls.includes("amb-thumb--bare")) bad(n, "a thumb that is bare and ringed: a bare thumb has no edge and no ground, and a ringed one sets what it holds on the surface inside its ring. It is one or the other");
 }
+/* what may stand above the panes, for both: a row of filters or a notice, bare or in a stack of their own */
+const overPanes = (x) => ["amb-segment--wrap", "amb-notice"].some((c) => x.cls.includes(c)) || (x.cls.includes("amb-stack") && els(x).length > 0 && els(x).every((y) => ["amb-segment--wrap", "amb-notice"].some((c) => y.cls.includes(c))));
 for (const sp of find(top, is("amb-split--panes"))) {
-  const k = els(sp), screen = sp.parent, sib = els(screen);
+  const k = els(sp), screen = sp.parent, sib = els(screen), before = sib.slice(0, sib.indexOf(sp));
   if (!sp.cls.includes("amb-split")) { bad(sp, 'amb-split--panes on its own: panes are a split\'s, <div class="amb-split amb-split--panes">'); continue; }
-  if (k.length !== 2 || k.some((x) => x.tag !== "div" || !x.cls.includes("amb-stack"))) bad(sp, 'a split of panes holds two <div class="amb-stack">, the queue first and the record that is open second: from 960px each scrolls on its own');
-  if (!screen.cls.includes("amb-screen") || sib[sib.length - 1] !== sp || sib.some((x) => x !== sp && !x.cls.includes("amb-hero"))) bad(sp, "a split of panes stands straight in the screen, after the hero and last: from 960px the screen stops scrolling and the split fills what the hero leaves, so anything else in the screen would be cut off. Put it in one of the two stacks");
+  if (k.length !== 2 || k.some((x) => !["div", "form"].includes(x.tag) || !x.cls.includes("amb-stack"))) bad(sp, 'a split of panes holds two <div class="amb-stack">, the queue first and the record that is open second (a record its foot submits is <form class="amb-stack">): from 960px each scrolls on its own');
+  if (!screen.cls.includes("amb-screen") || sib[sib.length - 1] !== sp || before.some((x, i) => !(i === 0 && x.cls.includes("amb-hero")) && !overPanes(x))) bad(sp, 'a split of panes stands straight in the screen, after the hero and last: from 960px the screen stops scrolling and the split fills what is left, so anything else in the screen would be cut off. Between the hero and the split only a row of filters or a notice for both panes may stand, in <div class="amb-stack">; everything else goes in one of the two stacks');
 }
 for (const f of find(top, is("amb-foot"))) {
   const stack = f.parent, kids = els(f), one = kids[0], feet = els(stack).filter(is("amb-foot"));
@@ -695,7 +697,7 @@ for (const f of find(top, is("amb-foot"))) {
   if (els(stack)[els(stack).length - 1] !== f) bad(f, "a foot that is not the last thing in its stack: it pins the stack's main action at the stack's foot, so it comes after everything else the stack holds");
   if (find(f, is("amb-action--danger")).length) bad(f, 'what ends or removes a record is never its foot: it is a <button type="button" class="amb-action amb-action--danger"> and stands last in the record\'s settings, under everything that can be undone');
   else if (kids.length !== 1 || !(one.cls.includes("amb-compose") ? one.tag === "form" : ["button", "a"].includes(one.tag) && one.cls.includes("amb-pill") && one.cls.includes("amb-pill--block") && !one.cls.includes("amb-pill--quiet")))
-    bad(f, 'a foot holds one thing: the record\'s main action as <button type="button" class="amb-pill amb-pill--block">Save the order</button>, or one <form class="amb-compose">. It draws nothing of its own, so a quiet pill, which has no fill, would show what scrolls under it through its words');
+    bad(f, 'a foot holds one thing: the record\'s main action as <button type="button" class="amb-pill amb-pill--block">Save the order</button>, or one <form class="amb-compose">. A quiet pill is a second choice, never the main action');
 }
 
 if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " + w); console.log(`  FAIL  ${wrong.length} thing${wrong.length > 1 ? "s" : ""} to put right in ${bodyPath}; nothing was written`); process.exit(1); }

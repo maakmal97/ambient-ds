@@ -26,6 +26,9 @@ const swap = (fig) => dash.replace(/<figure class="amb-chart">[\s\S]*?<\/figure>
 const HEAD = '<div class="amb-task__head"><span class="amb-task__kind">Approval</span></div>', TP = '<span class="amb-thumb" aria-hidden="true">TP</span>';
 const kinded = work.replace(HEAD, HEAD.replace("</div>", '<span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span></div>')).replace(TP, '<span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">TP</span>');
 const foot = /<div class="amb-foot">[\s\S]*?<\/div>/.exec(work)[0], compose = /<form class="amb-compose">[\s\S]*?<\/form>/.exec(work)[0];
+/* what may stand between the hero and the panes, for both: the filters, or a notice, in a stack of their own */
+const filters = /<div class="amb-segment amb-segment--wrap"[\s\S]*?<\/div>/.exec(work)[0], PANES = '<div class="amb-split amb-split--panes">';
+const abovePanes = (inner) => work.replace(PANES, `<div class="amb-stack">${inner}</div>\n${PANES}`);
 const CASES = [
   ["report as it stands", report, null],
   ["plan as it stands", plan, null],
@@ -244,6 +247,10 @@ const CASES = [
   ["panes that are not a split", work.replace('<div class="amb-split amb-split--panes">', '<div class="amb-split--panes">'), "amb-split--panes on its own"],
   ["panes holding three parts", work.replace('<div class="amb-split amb-split--panes">', '<div class="amb-split amb-split--panes"><ul class="amb-list amb-list--ruled"><li class="amb-row"><span class="amb-row__text"><span class="amb-row__title">A third</span></span></li></ul>'), "a split of panes holds two"],
   ["something under the panes", work.replace("</div>\n</div>\n</main>", '</div>\n</div>\n<div class="amb-stack"><p class="amb-blurb">Under the panes.</p></div>\n</main>'), "after the hero and last"],
+  ["the filters for both panes, over them", abovePanes(filters).replace(filters + "\n<h2", "<h2"), null],
+  ["a notice for both panes, over them", abovePanes('<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Prices change at 17:00</span>An order agreed before then keeps today\'s price.</span></div>'), null],
+  ["a blurb over the panes", abovePanes('<p class="amb-blurb">Six things wait.</p>'), "after the hero and last"],
+  ["a record that its foot submits, a form", work.replace(compose + "\n", "").replace('<div class="amb-stack">\n<h2 class="amb-section">Order 0418', '<form class="amb-stack">\n<h2 class="amb-section">Order 0418').replace(foot + "\n</div>\n</div>\n</main>", foot.replace('type="button"', 'type="submit"') + "\n</form>\n</div>\n</main>"), null],
   ["a foot that holds the box to write in", work.replace(compose + "\n", "").replace(foot, `<div class="amb-foot">${compose}</div>`), null],
   ["a second foot in one stack", work.replace(foot, foot + "\n" + foot), "a second foot in one stack"],
   ["a foot that is not last", work.replace(foot + "\n", "").replace('<h2 class="amb-section">Journal</h2>', foot + '\n<h2 class="amb-section">Journal</h2>'), "not the last thing in its stack"],

@@ -156,45 +156,52 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "map", engines: engines.map((e) => e[0]), ...got, pass: ok });
 }
-/* panes (0.7): from 960px the work screen holds still, its queue and its order scroll apart, and the
-   order's one main action is in view at its foot without scrolling; on a phone the screen scrolls and the
-   foot stands a dock's inset above the dock. Read in the shooting browser and in WebKit; the shooting
+/* panes (0.7): from 960px wide and 640px tall the work screen holds still, its queue and its order scroll
+   apart, and the order's one main action is in view at its foot without scrolling, over a fade of the
+   ground, with a fade under the hero too; scrolled to its end, the order's last part rests clear above the
+   fade. In a shorter window, and on a phone, the screen scrolls as one; on a phone the foot meets the dock
+   and its pill stands a dock's inset above it. Read in the shooting browser and in WebKit; the shooting
    browser keeps a shot of each width as it is left, both panes scrolled or the phone half way down. */
 {
   const got = {};
   const engines = [["edge", browser]];
   try { engines.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the panes are read in the shooting browser alone"); }
-  for (const [engine, b] of engines) for (const [width, height] of [[390, 844], [1180, 820], [1440, 900]]) {
+  for (const [engine, b] of engines) for (const [width, height] of [[390, 844], [1180, 820], [1440, 900], [1180, 560]]) {
     const context = await b.newContext({ viewport: { width, height } }), page = await context.newPage();
     await page.goto(URL + "work.html", { waitUntil: "load" });
     await page.waitForTimeout(400);
-    got[engine + width] = await page.evaluate(async () => {
+    got[engine + width + (height < 640 ? "short" : "")] = await page.evaluate(async () => {
       const wait = (n) => new Promise((r) => setTimeout(r, n)), box = (el) => el.getBoundingClientRect(), seen = (r) => r.top >= 0 && r.bottom <= innerHeight + 0.5;
       const screen = document.querySelector(".amb-screen"), [queue, record] = document.querySelectorAll(".amb-split--panes > .amb-stack");
-      const pill = document.querySelector(".amb-foot > .amb-pill"), hero = document.querySelector(".amb-hero");
-      if (innerWidth < 960) {
-        const scrolls = screen.scrollHeight > screen.clientHeight + 1;
+      const foot = document.querySelector(".amb-foot"), pill = foot.querySelector(".amb-pill"), hero = document.querySelector(".amb-hero");
+      const faded = /gradient/.test(getComputedStyle(foot).backgroundImage), heroFade = /gradient/.test(getComputedStyle(document.querySelector(".amb-split--panes"), "::before").backgroundImage);
+      if (innerWidth < 960 || innerHeight < 640) {
+        const scrolls = screen.scrollHeight > screen.clientHeight + 1, panes = getComputedStyle(record).overflowY !== "visible";
         record.querySelector(".amb-journal").scrollIntoView({ block: "center" });
         await wait(200);
-        const p = box(pill);
-        return { scrolls, seen: seen(p), gap: Math.round(box(document.querySelector(".amb-tabbar")).top - p.bottom) };
+        const p = box(pill), tab = innerWidth < 960 ? box(document.querySelector(".amb-tabbar")).top : innerHeight;
+        return { scrolls, panes, heroFade, faded, seen: seen(p), gap: Math.round(tab - p.bottom), footMeets: Math.round(tab - box(foot).bottom) };
       }
       const still = screen.scrollHeight <= screen.clientHeight + 1, apart = queue.scrollHeight > queue.clientHeight + 1 && record.scrollHeight > record.clientHeight + 1;
       const p0 = box(pill), seen0 = seen(p0) && p0.bottom <= box(record).bottom + 0.5, heroAt = box(hero).top, recordAt = box(record.firstElementChild).top;
       queue.scrollTop = 400;
       await wait(150);
       const queueMoved = queue.scrollTop > 0, recordKept = record.scrollTop === 0 && Math.abs(box(record.firstElementChild).top - recordAt) < 0.5, heroKept = Math.abs(box(hero).top - heroAt) < 0.5;
+      record.scrollTop = record.scrollHeight;
+      await wait(150);
+      const lastClear = box(foot.previousElementSibling).bottom <= box(foot).top + 0.5;
       record.scrollTop = 600;
       await wait(150);
-      return { still, apart, seen: seen0 && seen(box(pill)), queueMoved, recordKept, heroKept, recordMoved: record.scrollTop > 0, queueKept: Math.abs(queue.scrollTop - 400) < 1, pillFromFoot: Math.round(innerHeight - p0.bottom) };
+      return { still, apart, faded, heroFade, seen: seen0 && seen(box(pill)), queueMoved, recordKept, heroKept, lastClear, recordMoved: record.scrollTop > 0, queueKept: Math.abs(queue.scrollTop - 400) < 1, pillFromFoot: Math.round(innerHeight - p0.bottom), queue: Math.round(box(queue).width), record: Math.round(box(record).width) };
     });
-    if (engine === "edge") await page.screenshot({ path: resolve(SHOTS, `${width}-work-${width < 960 ? "foot" : "panes"}.jpg`), type: "jpeg", quality: 80 });
+    if (engine === "edge" && height >= 640) await page.screenshot({ path: resolve(SHOTS, `${width}-work-${width < 960 ? "foot" : "panes"}.jpg`), type: "jpeg", quality: 80 });
     await context.close();
   }
   for (const [, b] of engines.slice(1)) await b.close();
-  const ok = Object.entries(got).every(([k, g]) => k.endsWith("390") ? g.scrolls && g.seen && g.gap >= 8 && g.gap <= 16
-    : g.still && g.apart && g.seen && g.queueMoved && g.recordKept && g.heroKept && g.recordMoved && g.queueKept);
-  console.log(`  ${ok ? "ok  " : "FAIL"}  panes: at 1180px and 1440px the work screen holds still, its queue and its order scroll apart, and the order's main action is in view at its foot without scrolling, ${got.edge1180.pillFromFoot}px from the window's foot; on a phone the screen scrolls and the foot stands ${got.edge390.gap}px above the dock, in ${engines.map((e) => e[0]).join(" and ")}${ok ? "" : " " + JSON.stringify(got)}`);
+  const ok = Object.entries(got).every(([k, g]) => k.endsWith("390") ? g.scrolls && !g.panes && g.faded && g.seen && g.gap >= 8 && g.gap <= 16 && Math.abs(g.footMeets) <= 1
+    : k.endsWith("short") ? g.scrolls && !g.panes && !g.heroFade && g.faded && g.seen
+    : g.still && g.apart && g.faded && g.heroFade && g.seen && g.queueMoved && g.recordKept && g.heroKept && g.lastClear && g.recordMoved && g.queueKept && g.queue <= 340);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  panes: at 1180px and 1440px the work screen holds still, its queue (${got.edge1180.queue}px) and its order scroll apart under a fade, and the order's main action is in view at its foot without scrolling, ${got.edge1180.pillFromFoot}px from the window's foot over a fade of the ground, its last part clear above it at the end; 560px tall, the screen scrolls as one; on a phone the foot meets the dock and its pill stands ${got.edge390.gap}px above it, in ${engines.map((e) => e[0]).join(" and ")}${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "panes", engines: engines.map((e) => e[0]), ...got, pass: ok });
 }

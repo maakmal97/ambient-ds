@@ -43,11 +43,11 @@
      "series-3": "#007c59",
      "series-4": "#728892",
      "water": "#cee8ff",
-     "kind-1": "#728892",
+     "kind-1": "#3e4245",
      "kind-2": "#a37f38",
-     "kind-3": "#af7296",
+     "kind-3": "#965a7e",
      "kind-4": "#7680c6",
-     "kind-5": "#d26539",
+     "kind-5": "#b64c1d",
      "kind-6": "#26957c"
     },
     "glass": {
@@ -974,26 +974,56 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 3.44,
+      "ratio": 9.39,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 3.71,
+      "ratio": 10.14,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 3.71,
+      "ratio": 10.14,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 3.11,
+      "ratio": 8.51,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-2 (on another rung)",
+      "ratio": 2.72,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.96,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.95,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
      },
      {
       "fg": "kind-2",
@@ -1020,28 +1050,52 @@
       "min": 3
      },
      {
+      "fg": "kind-2",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 3.42,
+      "ratio": 4.78,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 3.7,
+      "ratio": 5.17,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 3.7,
+      "ratio": 5.17,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 4.34,
       "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
      },
      {
       "fg": "kind-4",
@@ -1068,28 +1122,40 @@
       "min": 3
      },
      {
+      "fg": "kind-4",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 3.43,
+      "ratio": 4.81,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 3.7,
+      "ratio": 5.19,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 3.7,
+      "ratio": 5.19,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 3.11,
+      "ratio": 4.36,
       "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-6",
@@ -1113,6 +1179,18 @@
       "fg": "kind-6",
       "bg": "well",
       "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "line-field (the line that carries meaning)",
+      "ratio": 2.58,
+      "min": 1.3
+     },
+     {
+      "fg": "pill (a record's foot, over the base its fade lays)",
+      "bg": "base",
+      "ratio": 13.79,
       "min": 3
      }
     ]
@@ -1142,11 +1220,11 @@
      "series-3": "#30b385",
      "series-4": "#718891",
      "water": "#002744",
-     "kind-1": "#7f96a0",
+     "kind-1": "#ecf2f5",
      "kind-2": "#b18d45",
-     "kind-3": "#be7fa3",
+     "kind-3": "#db9bc0",
      "kind-4": "#828ed4",
-     "kind-5": "#e17346",
+     "kind-5": "#ff9166",
      "kind-6": "#37a389"
     },
     "glass": {
@@ -2073,26 +2151,56 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 4.42,
+      "ratio": 12.15,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 3.73,
+      "ratio": 10.25,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 3.11,
+      "ratio": 8.55,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 4.99,
+      "ratio": 13.69,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-2 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.96,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.95,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
      },
      {
       "fg": "kind-2",
@@ -2119,28 +2227,52 @@
       "min": 3
      },
      {
+      "fg": "kind-2",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 4.41,
+      "ratio": 6.18,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 3.72,
+      "ratio": 5.22,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 3.1,
+      "ratio": 4.35,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 4.97,
+      "ratio": 6.97,
       "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
      },
      {
       "fg": "kind-4",
@@ -2167,28 +2299,40 @@
       "min": 3
      },
      {
+      "fg": "kind-4",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 4.4,
+      "ratio": 6.2,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 3.72,
+      "ratio": 5.23,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 3.1,
+      "ratio": 4.36,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 4.96,
+      "ratio": 6.99,
       "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-6",
@@ -2212,6 +2356,18 @@
       "fg": "kind-6",
       "bg": "well",
       "ratio": 4.98,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "line-field (the line that carries meaning)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "pill (a record's foot, over the base its fade lays)",
+      "bg": "base",
+      "ratio": 13.73,
       "min": 3
      }
     ]
@@ -2253,11 +2409,11 @@
      "series-3": "#886800",
      "series-4": "#977f7a",
      "water": "#cae6ff",
-     "kind-1": "#977f7a",
+     "kind-1": "#3d4144",
      "kind-2": "#a37f38",
-     "kind-3": "#af7196",
+     "kind-3": "#955a7d",
      "kind-4": "#7580c5",
-     "kind-5": "#d16538",
+     "kind-5": "#b64b1c",
      "kind-6": "#24947b"
     },
     "glass": {
@@ -3184,26 +3340,56 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 3.43,
+      "ratio": 9.48,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 3.72,
+      "ratio": 10.3,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 3.72,
+      "ratio": 10.3,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 3.11,
+      "ratio": 8.59,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-2 (on another rung)",
+      "ratio": 2.77,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.98,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.77,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.96,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
      },
      {
       "fg": "kind-2",
@@ -3230,28 +3416,52 @@
       "min": 3
      },
      {
+      "fg": "kind-2",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 3.43,
+      "ratio": 4.78,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 3.73,
+      "ratio": 5.2,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 3.73,
+      "ratio": 5.2,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 3.11,
+      "ratio": 4.34,
       "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.38,
+      "min": 1.3
      },
      {
       "fg": "kind-4",
@@ -3278,28 +3488,40 @@
       "min": 3
      },
      {
+      "fg": "kind-4",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 3.43,
+      "ratio": 4.81,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 3.73,
+      "ratio": 5.23,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 3.73,
+      "ratio": 5.23,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 3.11,
+      "ratio": 4.36,
       "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
      },
      {
       "fg": "kind-6",
@@ -3323,6 +3545,18 @@
       "fg": "kind-6",
       "bg": "well",
       "ratio": 3.13,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "line-field (the line that carries meaning)",
+      "ratio": 2.57,
+      "min": 1.3
+     },
+     {
+      "fg": "pill (a record's foot, over the base its fade lays)",
+      "bg": "base",
+      "ratio": 16.13,
       "min": 3
      }
     ]
@@ -3352,11 +3586,11 @@
      "series-3": "#c29700",
      "series-4": "#957e78",
      "water": "#002642",
-     "kind-1": "#a38c86",
+     "kind-1": "#eaeff2",
      "kind-2": "#af8b43",
-     "kind-3": "#bc7ea2",
+     "kind-3": "#d999be",
      "kind-4": "#808cd2",
-     "kind-5": "#e07145",
+     "kind-5": "#ff8d61",
      "kind-6": "#35a187"
     },
     "glass": {
@@ -4283,26 +4517,56 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 4.41,
+      "ratio": 12.02,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 3.75,
+      "ratio": 10.22,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 3.12,
+      "ratio": 8.51,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 5,
+      "ratio": 13.63,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-2 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.95,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.96,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
      },
      {
       "fg": "kind-2",
@@ -4329,28 +4593,52 @@
       "min": 3
      },
      {
+      "fg": "kind-2",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 4.4,
+      "ratio": 6.13,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 3.74,
+      "ratio": 5.21,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 3.12,
+      "ratio": 4.34,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 4.99,
+      "ratio": 6.96,
       "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-4",
@@ -4377,28 +4665,40 @@
       "min": 3
      },
      {
+      "fg": "kind-4",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 4.38,
+      "ratio": 6.12,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 3.73,
+      "ratio": 5.2,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 3.11,
+      "ratio": 4.34,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 4.97,
+      "ratio": 6.94,
       "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
      },
      {
       "fg": "kind-6",
@@ -4422,6 +4722,18 @@
       "fg": "kind-6",
       "bg": "well",
       "ratio": 4.96,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "line-field (the line that carries meaning)",
+      "ratio": 2.72,
+      "min": 1.3
+     },
+     {
+      "fg": "pill (a record's foot, over the base its fade lays)",
+      "bg": "base",
+      "ratio": 13.92,
       "min": 3
      }
     ]
@@ -4463,11 +4775,11 @@
      "series-3": "#9536ed",
      "series-4": "#818397",
      "water": "#cde7ff",
-     "kind-1": "#818397",
+     "kind-1": "#3d4244",
      "kind-2": "#a37f38",
-     "kind-3": "#af7196",
+     "kind-3": "#955a7d",
      "kind-4": "#7580c6",
-     "kind-5": "#d26539",
+     "kind-5": "#b64c1d",
      "kind-6": "#24957b"
     },
     "glass": {
@@ -5394,26 +5706,56 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 3.43,
+      "ratio": 9.37,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 3.73,
+      "ratio": 10.18,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 3.73,
+      "ratio": 10.18,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 3.11,
+      "ratio": 8.51,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-2 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.95,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.96,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
      },
      {
       "fg": "kind-2",
@@ -5440,28 +5782,52 @@
       "min": 3
      },
      {
+      "fg": "kind-2",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 3.43,
+      "ratio": 4.78,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 3.73,
+      "ratio": 5.2,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 3.73,
+      "ratio": 5.2,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 3.12,
+      "ratio": 4.34,
       "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-4",
@@ -5488,28 +5854,40 @@
       "min": 3
      },
      {
+      "fg": "kind-4",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 3.41,
+      "ratio": 4.78,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 3.7,
+      "ratio": 5.19,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 3.7,
+      "ratio": 5.19,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 4.34,
       "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-6",
@@ -5533,6 +5911,18 @@
       "fg": "kind-6",
       "bg": "well",
       "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "line-field (the line that carries meaning)",
+      "ratio": 2.57,
+      "min": 1.3
+     },
+     {
+      "fg": "pill (a record's foot, over the base its fade lays)",
+      "bg": "base",
+      "ratio": 17.25,
       "min": 3
      }
     ]
@@ -5562,11 +5952,11 @@
      "series-3": "#ba83ff",
      "series-4": "#808296",
      "water": "#002642",
-     "kind-1": "#8d90a4",
+     "kind-1": "#eaf0f3",
      "kind-2": "#b08c44",
-     "kind-3": "#bc7ea2",
+     "kind-3": "#da9abf",
      "kind-4": "#818dd3",
-     "kind-5": "#e07245",
+     "kind-5": "#ff8e61",
      "kind-6": "#36a288"
     },
     "glass": {
@@ -6493,26 +6883,56 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 4.42,
+      "ratio": 12.13,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 3.72,
+      "ratio": 10.2,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 3.1,
+      "ratio": 8.52,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 4.97,
+      "ratio": 13.64,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-2 (on another rung)",
+      "ratio": 2.73,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.95,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.73,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.96,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.73,
+      "min": 1.3
      },
      {
       "fg": "kind-2",
@@ -6539,28 +6959,52 @@
       "min": 3
      },
      {
+      "fg": "kind-2",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 4.41,
+      "ratio": 6.22,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 3.71,
+      "ratio": 5.22,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 3.1,
+      "ratio": 4.36,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 4.96,
+      "ratio": 6.99,
       "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-4",
@@ -6587,28 +7031,40 @@
       "min": 3
      },
      {
+      "fg": "kind-4",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 4.42,
+      "ratio": 6.17,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 3.72,
+      "ratio": 5.19,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 3.11,
+      "ratio": 4.34,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 4.98,
+      "ratio": 6.94,
       "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
      },
      {
       "fg": "kind-6",
@@ -6632,6 +7088,18 @@
       "fg": "kind-6",
       "bg": "well",
       "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "line-field (the line that carries meaning)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "pill (a record's foot, over the base its fade lays)",
+      "bg": "base",
+      "ratio": 13.96,
       "min": 3
      }
     ]
@@ -6673,11 +7141,11 @@
      "series-3": "#666d7b",
      "series-4": "#7c8598",
      "water": "#cde7ff",
-     "kind-1": "#7c8598",
+     "kind-1": "#3e4244",
      "kind-2": "#a37f38",
-     "kind-3": "#af7296",
+     "kind-3": "#955a7d",
      "kind-4": "#7680c6",
-     "kind-5": "#d26539",
+     "kind-5": "#b64c1d",
      "kind-6": "#26957c"
     },
     "glass": {
@@ -7604,26 +8072,56 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 3.42,
+      "ratio": 9.38,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 3.7,
+      "ratio": 10.15,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 3.7,
+      "ratio": 10.15,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 8.51,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-2 (on another rung)",
+      "ratio": 2.73,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.95,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.95,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
      },
      {
       "fg": "kind-2",
@@ -7650,28 +8148,52 @@
       "min": 3
      },
      {
+      "fg": "kind-2",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 3.42,
+      "ratio": 4.8,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 3.7,
+      "ratio": 5.2,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 3.7,
+      "ratio": 5.2,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 4.36,
       "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-4",
@@ -7698,28 +8220,40 @@
       "min": 3
      },
      {
+      "fg": "kind-4",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 3.42,
+      "ratio": 4.8,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 3.7,
+      "ratio": 5.19,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 3.7,
+      "ratio": 5.19,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 4.35,
       "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-6",
@@ -7743,6 +8277,18 @@
       "fg": "kind-6",
       "bg": "well",
       "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "line-field (the line that carries meaning)",
+      "ratio": 2.56,
+      "min": 1.3
+     },
+     {
+      "fg": "pill (a record's foot, over the base its fade lays)",
+      "bg": "base",
+      "ratio": 13.12,
       "min": 3
      }
     ]
@@ -7772,11 +8318,11 @@
      "series-3": "#979fad",
      "series-4": "#7c8597",
      "water": "#002745",
-     "kind-1": "#8a93a6",
+     "kind-1": "#ecf2f5",
      "kind-2": "#b28d46",
-     "kind-3": "#be80a4",
+     "kind-3": "#dc9bc0",
      "kind-4": "#838ed4",
-     "kind-5": "#e27347",
+     "kind-5": "#ff9166",
      "kind-6": "#38a38a"
     },
     "glass": {
@@ -8703,26 +9249,56 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 4.41,
+      "ratio": 12.05,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 3.75,
+      "ratio": 10.24,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 3.11,
+      "ratio": 8.5,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 5.04,
+      "ratio": 13.77,
       "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-2 (on another rung)",
+      "ratio": 2.73,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.95,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.73,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.95,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.74,
+      "min": 1.3
      },
      {
       "fg": "kind-2",
@@ -8749,28 +9325,52 @@
       "min": 3
      },
      {
+      "fg": "kind-2",
+      "bg": "kind-3 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 4.41,
+      "ratio": 6.15,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 3.75,
+      "ratio": 5.23,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 3.11,
+      "ratio": 4.34,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 5.04,
+      "ratio": 7.03,
       "min": 3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-4",
@@ -8797,28 +9397,40 @@
       "min": 3
      },
      {
+      "fg": "kind-4",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.39,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 4.39,
+      "ratio": 6.15,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 3.73,
+      "ratio": 5.23,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 3.1,
+      "ratio": 4.34,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 5.02,
+      "ratio": 7.03,
       "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.4,
+      "min": 1.3
      },
      {
       "fg": "kind-6",
@@ -8842,6 +9454,18 @@
       "fg": "kind-6",
       "bg": "well",
       "ratio": 5.01,
+      "min": 3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "line-field (the line that carries meaning)",
+      "ratio": 2.73,
+      "min": 1.3
+     },
+     {
+      "fg": "pill (a record's foot, over the base its fade lays)",
+      "bg": "base",
+      "ratio": 13.62,
       "min": 3
      }
     ]

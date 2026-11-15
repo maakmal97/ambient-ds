@@ -80,16 +80,16 @@ function ground(key, mode, A) {
   };
   const hues = [...SERIES.hues[key].map((n) => oklch(n[0] === "#" ? parse(n) : s[n])), { h: oklch(s.mid).h, c: SERIES.neutral }];
   const series = hues.map((o, i) => rung(o.h, o.c, SERIES.floor * SERIES.step ** (hues.length - 1 - i) * (i ? 1 : SERIES.lead)));
-  /* A kind: its seed's hue and chroma (the first a neutral of the mood's own hue), at the lightness where
-     its worst ratio on the four grounds a mark stands on meets the edge's target, and no further. */
+  /* A kind: its seed's hue and chroma, at the lightness where its worst ratio on the four grounds a mark
+     stands on meets its rung of the ladder (the edge's target, times the step for each rung), and no further. */
   const marks = [g.base, g.surface, g.raised, g.well];
-  const kinds = KINDS.map((seed, i) => {
-    const o = seed === "neutral" ? { h: oklch(s.mid).h, c: SERIES.neutral } : oklch(parse(seed));
+  const kinds = KINDS.seeds.map(({ seed, rung }, i) => {
+    const o = oklch(parse(seed)), t = TARGET.edge * KINDS.step ** rung;
     const at = (l) => srgb({ l, c: o.c, h: o.h });
     let lo = 0, hi = 1;
-    for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2, pass = worst(at(mid), marks) >= TARGET.edge; if (dark ? pass : !pass) hi = mid; else lo = mid; }
+    for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2, pass = worst(at(mid), marks) >= t; if (dark ? pass : !pass) hi = mid; else lo = mid; }
     const c = at(dark ? hi : lo);
-    if (worst(c, marks) < TARGET.edge) throw new Error(`${key} ${mode}: kind-${i + 1} (${seed}) cannot reach ${TARGET.edge}:1 on the grounds a mark stands on`);
+    if (worst(c, marks) < t) throw new Error(`${key} ${mode}: kind-${i + 1} (${seed}) cannot reach rung ${rung}, ${t.toFixed(2)}:1, on the grounds a mark stands on`);
     return c;
   });
   /* the furthest thing from a glass that can pass under it */
@@ -216,8 +216,17 @@ function measure(m, sh) {
     if (m.series[i + 1]) add("series-" + (i + 1), c, "series-" + (i + 2) + " (the next series)", m.series[i + 1], TARGET.floorApart);
   });
   /* 0.7, kinds: a kind is a mark's colour and never text's. A chip's dot stands on the chip's well; a
-     thumb's ring on its face, which is a surface, and on whatever ground the thumb stands on */
-  m.kinds.forEach((c, i) => { for (const [n, gr] of named.slice(0, 4)) add("kind-" + (i + 1), c, n, gr, E); });
+     thumb's ring on its face, which is a surface, and on whatever ground the thumb stands on. Two kinds on
+     different rungs read apart by lightness, whatever the eye makes of their hues; the first, on a rung of
+     its own, so stands apart from every other kind, and from the line that carries meaning */
+  m.kinds.forEach((c, i) => {
+    for (const [n, gr] of named.slice(0, 4)) add("kind-" + (i + 1), c, n, gr, E);
+    m.kinds.forEach((d, j) => { if (j > i && KINDS.seeds[i].rung !== KINDS.seeds[j].rung) add("kind-" + (i + 1), c, "kind-" + (j + 1) + " (on another rung)", d, TARGET.floorApart); });
+  });
+  add("kind-1", m.kinds[0], "line-field (the line that carries meaning)", m.edge, TARGET.floorApart);
+  /* a record's foot: the fade behind it turns whatever scrolls under it into the base before it reaches
+     the pill, so the base is the one ground the pill meets */
+  add("pill (a record's foot, over the base its fade lays)", m.pill, "base", m.g.base, E);
   return pairs;
 }
 
@@ -317,7 +326,11 @@ if (process.argv.includes("--check")) {
 for (const f of fails) console.log("  FAIL  " + f);
 if (fails.length) process.exit(1);
 console.log(`  ok    tokens ${VERSION}: ${KEYS.length} moods in ${MODES.length} modes, ${count} pairs measured, none under its floor`);
+/* a kind's lowest on the grounds, by rung, and its lowest from a kind on another rung or from the line-field */
+const kindLow = (pairs, test) => Math.min(...pairs.filter((p) => /^kind-\d$/.test(p.fg) && test(p)).map((p) => p.ratio)).toFixed(2);
+const RUNGS = [...new Set(KINDS.seeds.map((x) => x.rung))].sort();
 for (const [k, v] of Object.entries(report.moods)) for (const mode of MODES) {
-  const g = v[mode].glass, kind = Math.min(...v[mode].pairs.filter((p) => /^kind-/.test(p.fg)).map((p) => p.ratio));
-  console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} text ${String(v[mode].lowestText).padEnd(5)} edge ${String(v[mode].lowestEdge).padEnd(5)} kind ${String(kind).padEnd(5)} glass ${g.capsule} ${g.mini} ${g.sheet} ${g.circle}`);
+  const g = v[mode].glass, ps = v[mode].pairs;
+  const byRung = RUNGS.map((r) => kindLow(ps, (p) => p.min === TARGET.floorEdge && KINDS.seeds[+p.fg.slice(5) - 1].rung === r)).join(" ");
+  console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} text ${String(v[mode].lowestText).padEnd(5)} edge ${String(v[mode].lowestEdge).padEnd(5)} kinds by rung ${byRung}, apart ${kindLow(ps, (p) => p.min === TARGET.floorApart)}  glass ${g.capsule} ${g.mini} ${g.sheet} ${g.circle}`);
 }
