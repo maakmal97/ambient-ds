@@ -4,27 +4,36 @@ Correct in place. History is the git log.
 
 ## State
 
-- Version 0.7.0 "Salt", 14 and 15 Nov 2026: committed on `main` (`b5b10ca`, then the review's
-  revision on top) and not pushed, propagated or published, so the director can review it first. The
+- Version 0.7.0 "Salt", 14 and 15 Nov 2026: committed on `main` (`b5b10ca`, then the reviews'
+  revisions on top) and not pushed, propagated or published, so the director can review it first. The
   owner decided on 14 Nov 2026 that his Salt apps move onto Ambient, Salt Admin first, and answered:
   five book hues on marks only, light and dark follow the device. 0.7 adds the two jobs Salt Admin
   draws that Ambient lacked. Kinds: `KINDS` in `src/palette.mjs`, six seeds on a ladder of contrast
   against the base, a surface, a raised face and a well (rung 0 the edge's 3.1:1, each rung 1.35
-  further: not the series' 1.4, at which light flame on rung 1 stood 1.29:1 and CIEDE2000 10.7 from
-  neg in Flare, which no rung of 1.4 cleared), its rungs set PER MODE so no kind sits on a state's
-  colour and the gold and the flame (oil and gas, which a deuteranope saw about 2.3 apart) always
-  differ: in light the gold `#c5a059`, indigo `#7b86cc` and teal `#3fa98f` on rung 0 and the rose
-  `#cf8fb4` and flame `#e8794d` on rung 1 (the gold on rung 1 sat on warn, 6.8); in dark the flame
-  on rung 0 (on rung 1 it was neg's lightness, 1.06:1 and 8.9) and the gold and rose on rung 1. The
-  closest two sharing a rung stay about 15 apart in CIEDE2000 under deuteranopia and protanopia. Kind
-  1, seed `#e4e9ec` (the salt coin), on rung 3: about `#e0e5e7` in dark, `#44494b` in light. Lowest
-  by rung, all moods and both modes: 3.10, 4.18 and 7.63:1; two kinds on different rungs 1.33:1 or
-  more apart; kind 1 from the line-field 2.30:1 in light and 2.44:1 in dark (it had been the
-  line-field's own hex in dark). A kind against pos, neg and warn (`measure()`, CIEDE2000 in
-  `scripts/colour.mjs`, proved on Sharma's published pairs): 1.3:1 apart by lightness, or, where it
-  shares a state's lightness, 12 apart by hue; in light every kind clears every state by lightness
-  (1.33:1 or more), in dark the gold stands 12.6 from warn and the rose 19.6 from neg by hue, the
-  rest 1.38:1 or more by lightness (dark flame 1.49:1, 13.9 from neg). Tokens `--amb-kind-1` to
+  further: not the series' 1.4, whose top rung in dark, 8.5:1, leaves the salt and the flame too
+  little hue to part, 10.1 for a protanope), rungs set PER MODE by one rule for every eye
+  (`measure()`): a kind 1.3:1 from pos, neg and warn, and from a kind on its own rung, by lightness,
+  or 12 apart in CIEDE2000 where they share a lightness, as normal vision, a deuteranope and a
+  protanope see them (`seen()` in `scripts/colour.mjs`: Machado, Oliveira and Fernandes 2009, full
+  severity, on linear sRGB; CIEDE2000 proved on Sharma's published pairs); five mutations of the
+  placement each fail the build. Kinds on different rungs are held 1.3:1 apart as normal vision sees
+  them, not as a dichromat does: the teal stands about 1.2:1 and 9 from the rose for a deuteranope in
+  light, 1.21:1 and 4.5 from the flame for a protanope in dark (no Salt book uses the teal). Placed
+  from the bands where each clears every state for every eye: in light the gold `#c5a059`, indigo
+  `#7b86cc` and teal `#3fa98f` on rung 0, the rose `#cf8fb4` on 1, kind 1 on 3 and the flame
+  `#e8794d` on 4, a deep brick about `#611f00` (it clears the states only at 3.25:1 or under or
+  9.15:1 or over; on rung 1 a protanope saw it as pos, 1.00:1 and 0.3); in dark the gold and rose on
+  rung 0, indigo 1, teal 2, kind 1 and the flame 3, the flame a pale peach about `#ffded1` (it clears
+  them only at 6.45:1 or over; the gold on rung 1 was pos to a deuteranope, 1.02:1 and 0.6). Kind 1
+  is the salt coin `#e4e9ec` at the series' neutral chroma, 0.03, its hue kept, seed `#d6ecfa`: about
+  `#d2e8f5` in dark, `#384b56` in light (at the coin's own grey it stood 8.9 from the dark flame for a
+  protanope). Lowest by rung: 3.10, 4.18, 5.65 (dark), 7.63 and 10.29 (light); kinds on different
+  rungs 1.33:1 or more apart; kind 1 from the line-field 2.30:1 in light, 2.45:1 in dark. The nearest
+  a kind comes to a state for a dichromat: 1.43:1 and 9.1 in light (the flame from neg, a
+  protanope), 1.37:1 and 8.0 in dark (the gold from pos, a deuteranope); two kinds on one rung 14.7
+  or more apart for every eye. Owed in prose (the files carried another session's uncommitted
+  edits on 15 Nov 2026, so were left alone): the Kinds rule in `artifact/components.mjs`, the Kinds
+  note and the panel's rungs in `scripts/build-specimen.mjs`, which still name the old rungs. Tokens `--amb-kind-1` to
   `--amb-kind-6`; `amb-kind-N` sets `--amb-kind`, which colours a plain chip's dot, 8px (not a glass
   chip's: its ground is the mesh), and the 2px ring of `amb-thumb--ring` (a thumb on the surface for
   an app's own drawing; with no kind the hairline, `--amb-line`). Panes (`amb-split--panes`, the
@@ -38,8 +47,9 @@ Correct in place. History is the git log.
   pill's height, then the ground, across the stack's full width: no box, no edge), so the base is the
   one ground the pill meets (measured); in a pane 24px from its foot, on a phone its box meets the
   dock and its pill stands 12px above it, and scrolled to its end the stack's last part rests clear
-  above the fade. 1656 pairs measured (1636 by contrast and 20 a kind against a state at its
-  lightness, by hue), none under its floor; every pair and token of 0.6 is unchanged. The builder has 15 new refusals (prove: 226 cases, 211 faults, 15
+  above the fade. 2016 pairs measured (1646 by contrast, 22 a kind against a state at its
+  lightness by hue, and 348 as a deuteranope or a protanope sees a kind against a state, or as any
+  eye sees two kinds on one rung), none under its floor; every pair and token of 0.6 is unchanged. The builder has 15 new refusals (prove: 226 cases, 211 faults, 15
   pages that stand), and `scripts/propagate.mjs` a third consumer, `salt-command` (pull
   `tools/ambientsync.mjs`, then `node tools/stmt-style.mjs --sync` and `npm run build`), skipped
   until that tool exists and names ambient-ds. It adds and does not alter: the diff of

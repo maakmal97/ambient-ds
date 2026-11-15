@@ -51,6 +51,20 @@ export function deLab([L1, a1, b1], [L2, a2, b2]) {
   return Math.sqrt(l * l + c * c + h * h + RT * c * h);
 }
 
+/* ---- What an eye missing one kind of cone sees: the two common ones, which fold red and green together.
+   Machado, Oliveira and Fernandes's model (2009) at full severity, its matrix applied to linear sRGB (not
+   Brettel's two half-planes); the colour that comes out is then measured like any other. ---- */
+const MACHADO = {
+  deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+};
+export const DICHROMATS = Object.keys(MACHADO);
+/** A colour as a deuteranope or a protanope sees it, in 0..255. */
+export function seen(eye, c) {
+  const v = c.slice(0, 3).map(toLin);
+  return MACHADO[eye].map((m) => toGam(Math.min(1, Math.max(0, m[0] * v[0] + m[1] * v[1] + m[2] * v[2]))));
+}
+
 /* ---- OKLCH (Ottosson's OKLab) ---- */
 const toLin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const toGam = (c) => 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);

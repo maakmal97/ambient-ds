@@ -69,28 +69,35 @@ export const SERIES = {
    ends), and the build sets its lightness on a ladder of contrast against the four grounds a mark stands on
    (the base, a surface, a raised face, a well), as the series' ladder does: rung 0 meets the edge's target
    and each rung after it is STEP further, and no further, in every mood and mode. Hue alone does not tell
-   every eye two kinds apart, so they stand on rungs as well, set for each mode: the gold and the flame
-   (oil and gas) always on different rungs, so they part by lightness too, and no kind on the colour of a
-   state. A kind stands FLOORAPART from pos, neg and warn by lightness, or, where it shares a state's
-   lightness, HUE apart in CIEDE2000, so a kind never reads as a state. In light the gold, the indigo and
-   the teal stand on rung 0 and the rose and the flame on rung 1 (the gold one rung up would sit on warn);
-   in dark the flame comes down to rung 0, off neg, and the gold goes up to rung 1, where it stands about
-   12.7 from warn by hue. Under deuteranopia and protanopia the closest two on one rung stay about 15
-   apart in CIEDE2000. STEP is 1.35, not the series' 1.4: at 1.4 the flame on rung 1 in light stands
-   1.29:1 and 10.7 from neg, which no rung of 1.4 clears; at 1.35 it clears neg by lightness, and kinds on
-   different rungs stay 1.34:1 apart. The first kind stands alone, three rungs up and well away from the
-   line that carries meaning: near-white in dark, as the salt coin is, and a deep neutral in light. The
-   teal, the sixth, is held for the next thing the list gains. */
+   every eye two kinds apart, so they stand on rungs as well, set for each mode, and the build holds every
+   eye to one rule (measure() in scripts/build-tokens.mjs): a kind stands FLOORAPART from pos, neg and warn,
+   and from a kind on its own rung, by lightness, or HUE apart in CIEDE2000 where they share a lightness, as
+   normal vision, a deuteranope and a protanope each see them. So no kind reads as a state for anyone, and
+   two kinds on one rung part by hue for everyone. Two kinds on different rungs part by lightness, 1.3:1 or
+   more as normal vision sees them; the gold and the flame (oil and gas) fold together for a deuteranope, so
+   they never share a rung. A dichromat sees kinds on different rungs apart too, but for the teal beside the
+   rose (light, a deuteranope, about 1.2:1 and 9) and beside the flame (dark, a protanope, 1.21:1 and 4.5).
+   The rungs follow from the rule. In light the flame clears every state for every eye only at about 3.25:1
+   or under or 9.15:1 or over, and the gold at 3.7:1 or under or 10.25:1 or over, so the gold stands on
+   rung 0 and the flame on rung 4, a deep brick; the indigo and the teal on rung 0, the rose on rung 1. In
+   dark the flame clears them only at 6.45:1 or over, so it stands on rung 3, a pale peach; the gold at
+   3.25:1 or under or 7.35:1 or over, and never on the flame's rung, so on rung 0, with the rose; the teal
+   only at 4.95:1 or over, so on rung 2; the indigo on rung 1. The first kind is the salt coin (#e4e9ec) at
+   the series' neutral chroma, 0.03, its hue kept: in light a deep blue-grey three rungs up, alone; in dark
+   near-white on the top rung beside the flame, 14.7 or more apart for every eye (at the coin's own grey it
+   stood 8.9 from the flame for a protanope). STEP is 1.35,
+   not the series' 1.4: at 1.4 that top rung is 8.5:1, where the salt and the flame keep too little hue to
+   part (10.1 for a protanope). The teal, the sixth, is held for the next thing the list gains. */
 export const KINDS = {
   step: 1.35,
   hue: 12,
   seeds: [
-    { seed: "#e4e9ec", rung: { light: 3, dark: 3 } },
-    { seed: "#c5a059", rung: { light: 0, dark: 1 } },
-    { seed: "#cf8fb4", rung: { light: 1, dark: 1 } },
-    { seed: "#7b86cc", rung: { light: 0, dark: 0 } },
-    { seed: "#e8794d", rung: { light: 1, dark: 0 } },
-    { seed: "#3fa98f", rung: { light: 0, dark: 0 } },
+    { seed: "#d6ecfa", rung: { light: 3, dark: 3 } },
+    { seed: "#c5a059", rung: { light: 0, dark: 0 } },
+    { seed: "#cf8fb4", rung: { light: 1, dark: 0 } },
+    { seed: "#7b86cc", rung: { light: 0, dark: 1 } },
+    { seed: "#e8794d", rung: { light: 4, dark: 3 } },
+    { seed: "#3fa98f", rung: { light: 0, dark: 2 } },
   ],
 };
 

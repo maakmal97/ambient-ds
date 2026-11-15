@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP, KINDS } from "../src/palette.mjs";
-import { parse, hex, rgba, ratio, over, oklch, srgb, atL, solveL, lum, de2000 } from "./colour.mjs";
+import { parse, hex, rgba, ratio, over, oklch, srgb, atL, solveL, lum, de2000, seen, DICHROMATS } from "./colour.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).version;
@@ -236,10 +236,24 @@ function measure(m, sh) {
       else hues.push({ fg: "kind-" + (i + 1), bg: n + " (a state at its lightness, apart by hue)", ratio: Math.floor(ratio(c, s) * 100) / 100, de: Math.floor(de2000(c, s) * 10) / 10, min: KINDS.hue });
     }
   });
+  /* Every eye, one rule. A kind against pos, neg and warn as a deuteranope and a protanope see them, and two
+     kinds on one rung as any of the three eyes sees them, each colour simulated first (Machado's model, not
+     Brettel's: seen() in scripts/colour.mjs). A pair passes FLOORAPART apart by lightness or, where they
+     share a lightness, KINDS.hue apart in CIEDE2000, so a placement that one eye cannot read fails the build.
+     Two kinds on different rungs are held by lightness as normal vision sees them, above, not here. */
+  const eyes = [];
+  const look = (eye, fg, a, bg, b) => {
+    const [x, y] = eye === "normal" ? [a, b] : [seen(eye, a), seen(eye, b)];
+    eyes.push({ eye, fg, bg, ratio: Math.floor(ratio(x, y) * 100) / 100, de: Math.floor(de2000(x, y) * 10) / 10, min: TARGET.floorApart, hue: KINDS.hue });
+  };
+  m.kinds.forEach((c, i) => {
+    for (const eye of DICHROMATS) for (const [n, s] of [["pos", sh.pos], ["neg", sh.neg], ["warn", sh.warn]]) look(eye, "kind-" + (i + 1), c, n + " (a state)", s);
+    m.kinds.forEach((d, j) => { if (j > i && rungOf(i) === rungOf(j)) for (const eye of ["normal", ...DICHROMATS]) look(eye, "kind-" + (i + 1), c, "kind-" + (j + 1) + " (on its rung)", d); });
+  });
   /* a record's foot: the fade behind it turns whatever scrolls under it into the base before it reaches
      the pill, so the base is the one ground the pill meets */
   add("pill (a record's foot, over the base its fade lays)", m.pill, "base", m.g.base, E);
-  return { pairs, hues };
+  return { pairs, hues, eyes };
 }
 
 /* ---- write the CSS ---- */
@@ -270,7 +284,7 @@ function build() {
     const { moods, sh } = out[mode];
     for (const m of moods) m.water = water(m, sh);
     for (const m of moods) {
-      const { pairs, hues } = measure(m, sh);
+      const { pairs, hues, eyes } = measure(m, sh);
       (report.moods[m.key] ||= { name: MOODS[m.key].name, was: MOODS[m.key].was, saltqr: MOODS[m.key].saltqr, vault: MOODS[m.key].vault, seeds: MOODS[m.key].seeds })[mode] = {
         tokens: { base: hex(m.g.base), surface: hex(m.g.surface), raised: hex(m.g.raised), well: hex(m.g.well),
           "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]), ink: hex(m.ink), "ink-2": hex(m.ink2),
@@ -283,6 +297,7 @@ function build() {
         lowestEdge: Math.min(...pairs.filter((p) => p.min === TARGET.floorEdge).map((p) => p.ratio)),
         pairs,
         hues,
+        eyes,
       };
     }
   }
@@ -321,11 +336,14 @@ function build() {
 }
 
 const { css, report } = build();
+const WHO = { normal: "normal vision", deuteranopia: "a deuteranope", protanopia: "a protanope" };
 const fails = Object.entries(report.moods).flatMap(([k, v]) => MODES.flatMap((mode) => [
   ...v[mode].pairs.filter((p) => p.ratio < p.min).map((p) => `${k} ${mode}: ${p.fg} on ${p.bg} is ${p.ratio}:1, under ${p.min}:1`),
-  ...v[mode].hues.filter((p) => p.de < p.min).map((p) => `${k} ${mode}: ${p.fg} and ${p.bg} are ${p.ratio}:1 and ${p.de} apart in CIEDE2000, under ${p.min}: a kind would read as a state`)]));
+  ...v[mode].hues.filter((p) => p.de < p.min).map((p) => `${k} ${mode}: ${p.fg} and ${p.bg} are ${p.ratio}:1 and ${p.de} apart in CIEDE2000, under ${p.min}: a kind would read as a state`),
+  ...v[mode].eyes.filter((p) => p.ratio < p.min && p.de < p.hue).map((p) => `${k} ${mode}, as ${WHO[p.eye]} sees them: ${p.fg} and ${p.bg} are ${p.ratio}:1 and ${p.de} apart in CIEDE2000, under ${p.min}:1 and under ${p.hue}: that eye cannot tell them apart`)]));
 const count = Object.values(report.moods).reduce((n, v) => n + v.light.pairs.length + v.dark.pairs.length, 0);
 const hueCount = Object.values(report.moods).reduce((n, v) => n + v.light.hues.length + v.dark.hues.length, 0);
+const eyeCount = Object.values(report.moods).reduce((n, v) => n + v.light.eyes.length + v.dark.eyes.length, 0);
 const TOKENS = resolve(ROOT, "src", "tokens.css"), REPORT = resolve(ROOT, "docs", "contrast.json");
 const json = JSON.stringify(report, null, 1) + "\n";
 
@@ -340,13 +358,17 @@ if (process.argv.includes("--check")) {
 }
 for (const f of fails) console.log("  FAIL  " + f);
 if (fails.length) process.exit(1);
-console.log(`  ok    tokens ${VERSION}: ${KEYS.length} moods in ${MODES.length} modes, ${count + hueCount} pairs measured (${hueCount} of them a kind against a state at its lightness, in CIEDE2000), none under its floor`);
-/* a kind's lowest on the grounds, by rung in this mode; its lowest from a kind on another rung; and the
-   nearest state, by lightness or, where they share one, by hue */
+console.log(`  ok    tokens ${VERSION}: ${KEYS.length} moods in ${MODES.length} modes, ${count + hueCount + eyeCount} pairs measured (${hueCount} of them a kind against a state at its lightness, in CIEDE2000; ${eyeCount} a kind against a state as a deuteranope or a protanope sees it, or against a kind on its rung as any eye does), none under its floor`);
+/* a kind's lowest on the grounds, by rung in this mode; its lowest from a kind on another rung; the nearest
+   state, by lightness or, where they share one, by hue; the same as a deuteranope or a protanope sees it;
+   and the nearest two kinds on one rung come, in CIEDE2000, for any eye */
 const kindLow = (pairs, test) => Math.min(...pairs.filter((p) => /^kind-\d$/.test(p.fg) && test(p)).map((p) => p.ratio)).toFixed(2);
 for (const [k, v] of Object.entries(report.moods)) for (const mode of MODES) {
   const g = v[mode].glass, ps = v[mode].pairs, rungs = [...new Set(KINDS.seeds.map((x) => x.rung[mode]))].sort();
   const byRung = rungs.map((r) => kindLow(ps, (p) => p.min === TARGET.floorEdge && KINDS.seeds[+p.fg.slice(5) - 1].rung[mode] === r)).join(" ");
   const state = v[mode].hues.length ? Math.min(...v[mode].hues.map((h) => h.de)) + " by hue" : kindLow(ps, (p) => / \(a state/.test(p.bg)) + ":1";
-  console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} text ${String(v[mode].lowestText).padEnd(5)} edge ${String(v[mode].lowestEdge).padEnd(5)} kinds by rung ${byRung}, apart ${kindLow(ps, (p) => p.min === TARGET.floorApart && /^kind-/.test(p.bg))}, nearest state ${state}  glass ${g.capsule} ${g.mini} ${g.sheet} ${g.circle}`);
+  const seenStates = v[mode].eyes.filter((p) => / \(a state\)$/.test(p.bg)), lit = seenStates.filter((p) => p.ratio >= p.min), hued = seenStates.filter((p) => p.ratio < p.min);
+  const dichromat = [lit.length ? Math.min(...lit.map((p) => p.ratio)).toFixed(2) + ":1" : "", hued.length ? Math.min(...hued.map((p) => p.de)) + " by hue" : ""].filter(Boolean).join(" or ");
+  const mates = v[mode].eyes.filter((p) => / \(on its rung\)$/.test(p.bg)).map((p) => p.de);
+  console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} text ${String(v[mode].lowestText).padEnd(5)} edge ${String(v[mode].lowestEdge).padEnd(5)} kinds by rung ${byRung}, apart ${kindLow(ps, (p) => p.min === TARGET.floorApart && /^kind-/.test(p.bg))}, nearest state ${state}, to a dichromat ${dichromat}, one rung ${mates.length ? Math.min(...mates) : "none"}  glass ${g.capsule} ${g.mini} ${g.sheet} ${g.circle}`);
 }
