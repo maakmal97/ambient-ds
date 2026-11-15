@@ -707,6 +707,25 @@ for (const c of find(top, is("amb-tab__count"))) {
   const label = attr(tab, "aria-label") || "", lead = (word ? said(word) : "") + ", " + n.replace("+", "") ;
   if (!label.startsWith(lead)) bad(tab, `a tab with a count carries its whole name, its own word first: aria-label="${lead}${n.endsWith("+") ? " or more" : ""} waiting" (it reads "${label}")`);
 }
+/* 0.7.3: a call in the app bar, and the page width */
+for (const bar of find(top, is("amb-appbar"))) {
+  const calls = find(bar, is("amb-pill--bar"));
+  if (calls.length > 1) bad(calls[1], "one call in the app bar at most: a second thing to do goes on the screen, as a notice or a row");
+  if (calls.length && find(bar, is("amb-chip--glass")).length) bad(calls[0], "a call and a glass chip in one app bar: together they overflow a narrow phone. Put the chip's words on the screen, under the hero");
+}
+for (const p of find(top, is("amb-pill--bar"))) {
+  let up = p.parent; while (up && !up.cls.includes("amb-appbar")) up = up.parent;
+  if (!up) { bad(p, 'a call stands in the app bar, beside its circle: <div class="amb-appbar__group"><button type="button" class="amb-pill amb-pill--bar">Turn on</button><button type="button" class="amb-circle" aria-label="Notifications">...</button></div>. Elsewhere it is a pill'); continue; }
+  if (!["button", "a"].includes(p.tag)) bad(p, 'a call acts: <button type="button" class="amb-pill amb-pill--bar">, or an <a> when it goes somewhere');
+  if (p.cls.some((c) => /^amb-pill--(accent|quiet|sm|block)$/.test(c))) bad(p, "a call in the app bar is quiet glass: amb-pill amb-pill--bar and nothing more. The solid or accent pill is the screen's one main action");
+  if (find(p, (x) => x.tag === "svg").length) bad(p, "a call is words: the circle beside it holds the glyph");
+  const words = said(p).trim(), label = attr(p, "aria-label");
+  if (!words || words.split(/\s+/).length > 2 || words.length > 14) bad(p, `a call says what it does in a word or two, 14 letters at most (it reads "${words}"): Turn on, Update, Sign in. Its aria-label may say the rest: aria-label="Turn on notifications"`);
+  if (label && !label.toLowerCase().startsWith(words.toLowerCase())) bad(p, `a call's name starts with the words it shows, so a voice can say them: aria-label="${words} ..." (it reads "${label}")`);
+  const sib = els(p.parent), next = sib[sib.indexOf(p) + 1];
+  if (!next || !next.cls.includes("amb-circle")) bad(p, "a call stands beside the circle it belongs to, in the same group: the call, then its circle");
+}
+for (const s of find(top, is("amb-shell--page"))) if (!s.cls.includes("amb-shell")) bad(s, 'amb-shell--page goes on the shell: <div class="amb-shell amb-shell--rail amb-shell--page">');
 for (const t of find(top, is("amb-thumb--mark"))) {
   const k = els(t), shape = k[0], word = k[1], md = t.cls.includes("amb-thumb--md");
   if (!t.cls.includes("amb-thumb") || !t.cls.includes("amb-thumb--ring") || attr(t, "aria-hidden") !== "true") bad(t, 'a mark thumb is a ringed thumb: <span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2" aria-hidden="true">, its name standing beside it in ink');

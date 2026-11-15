@@ -451,7 +451,7 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 - Every control measures at least 44px by 44px (`--amb-tap`). A row's thumb is 56px.
 - Glass is four materials, each a fill behind a blur: the tab bar and save bar, the mini bar, a sheet, a circle. Use the part; never write `backdrop-filter`.
 - Motion has two tiers: `--amb-dur` (300ms) moves a surface, `--amb-dur-fast` (140ms) answers a finger. Only transform and opacity move, and both tiers become nothing under reduced motion.
-- A shell answers to its own width, not the window's: from 720px a sheet becomes a card; from 960px `amb-shell--rail` stands the dock up as a rail, `.amb-split` sets two columns, and `amb-split--panes` lets them scroll apart. Never write a media query.
+- A shell answers to its own width, not the window's: from 720px a sheet becomes a card; from 960px `amb-shell--rail` stands the dock up as a rail, `.amb-split` sets two columns, and `amb-split--panes` lets them scroll apart; from 1080px `amb-shell--page` holds an app to one page width. Never write a media query.
 
 ## 6. Words
 

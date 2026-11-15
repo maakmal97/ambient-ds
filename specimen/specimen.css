@@ -85,3 +85,5 @@ html, body { height: 100%; }
 .spec-frame figcaption { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); text-align: center; }
 .spec-code { image-rendering: pixelated; }
 .spec-pad { padding-top: var(--amb-space-4); }
+/* 0.7.3: an app bar shown on a stage stands in it, not over it */
+.spec-stage > .amb-appbar { position: static; flex: 1 1 100%; padding: 0; }

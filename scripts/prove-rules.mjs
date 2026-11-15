@@ -36,7 +36,10 @@ const SHOWN = cut(/<p class="amb-rating amb-rating--shown">[\s\S]*?<\/p>/), LG =
 const MARKROWS = cut(/<ul class="amb-list amb-list--ruled">\n<li class="amb-row"><span class="amb-thumb amb-thumb--ring amb-thumb--mark[\s\S]*?<\/ul>/);
 const SIZE = cut(/<div class="amb-field"><label class="amb-field__label" for="size-part">[\s\S]*?<\/span><\/div>/);
 const BAGS = '<div class="amb-field"><label class="amb-field__label" for="work-bags">';
-const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE].join("\n") + "\n" + BAGS);
+/* 0.7.3: the call beside its bell in the work screen's bar, and the shell held to the page */
+const CALLBAR = cut(/<div class="amb-appbar"><button type="button" class="amb-circle" aria-label="Home">[\s\S]*?<\/div><\/div>/), CALL = /<button type="button" class="amb-pill amb-pill--bar"[\s\S]*?<\/button>/.exec(CALLBAR)[0];
+const SEARCH = /<div class="amb-appbar">[\s\S]*?<\/div>/.exec(work)[0];
+const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE].join("\n") + "\n" + BAGS).replace(SEARCH, CALLBAR).replace('class="amb-shell amb-shell--rail"', 'class="amb-shell amb-shell--rail amb-shell--page"');
 const salt = (a, b) => salted.replace(a, b);
 const CASES = [
   ["report as it stands", report, null],
@@ -290,6 +293,16 @@ const CASES = [
   ["a word in a 44px mark thumb", salt(LG, LG.replace("amb-thumb--lg", "amb-thumb--md")), "a word in a 44px mark thumb"],
   ["a mark's word too long", salt(LG, LG.replace(">OIL<", ">OLIVE<")), "one to four letters"],
   ["a mark thumb with no ring", salt(LG, LG.replace("amb-thumb--ring ", "")), "a mark thumb is a ringed thumb"],
+  ["two calls in one bar", salt(CALL, CALL + CALL.replace("Turn on", "Update").replace("Turn on notifications", "Update the app")), "one call in the app bar"],
+  ["a call outside the app bar", salt(BAGS, CALL + BAGS), "a call stands in the app bar"],
+  ["a call with a glyph", salt(">Turn on</button>", '><svg class="amb-icon" aria-hidden="true"><use href="#amb-bell"/></svg>Turn on</button>'), "a call is words"],
+  ["a call of many words", salt(">Turn on</button>", ">Turn on notifications</button>"), "a word or two"],
+  ["a call whose name says other words", salt('aria-label="Turn on notifications"', 'aria-label="Allow alerts"'), "starts with the words it shows"],
+  ["a call with no circle beside it", salt(CALLBAR, '<div class="amb-appbar"><span></span><div class="amb-appbar__group">' + CALL + "</div></div>"), "beside the circle it belongs to"],
+  ["a call after its circle", salt(CALLBAR, CALLBAR.replace(CALL, "").replace("</div></div>", CALL + "</div></div>")), "the call, then its circle"],
+  ["a call beside a glass chip", salt(CALLBAR, CALLBAR.replace('<div class="amb-appbar__group">', '<span class="amb-chip amb-chip--glass">Open</span><div class="amb-appbar__group">')), "a call and a glass chip"],
+  ["a call in the accent", salt('amb-pill amb-pill--bar"', 'amb-pill amb-pill--bar amb-pill--accent"'), "quiet glass"],
+  ["the page on what is not a shell", salt('<main class="amb-screen', '<main class="amb-shell--page amb-screen'), "goes on the shell"],
   ["a mark's shape in a hue", salt(LG, LG.replace('amb-thumb__shape"', 'amb-thumb__shape amb-thumb__shape--kind"')), "drawn in the ink"],
   ["a carried day's words that leave the night out", salt("Until 02:00 from Fri, then 10:00 to 02:00", "10:00 to 02:00"), "its words say nothing of it"],
   ["a carried day that names the wrong night", salt("Until 02:00 from Fri, then", "Until 02:00 from Thu, then"), "the night before Sat is Fri"],

@@ -661,6 +661,8 @@ ${[["HM", "Order 0418, Harbour Mart", "120 bags, for Tue 17 Nov 2026", 0], ["KG"
 const tabCount = (n) => `<span class="amb-tab__count" aria-hidden="true">${n}</span>`;
 const countTabs = `<nav class="amb-tabbar" aria-label="Places">${[["home", "Home"], ["doc", "Orders", 3], ["check", "Approve", 12, "to approve"], ["chart", "Prices"], ["search", "Search"]]
   .map(([i, l, n, w = "waiting"]) => `<button type="button" class="amb-tab"${l === "Orders" ? ' aria-current="page"' : ""}${n ? ` aria-label="${l}, ${n} ${w}"` : ""}>${ic(i)}<span>${l}</span>${n ? tabCount(n) : ""}</button>`).join("")}</nav>`;
+/* a call in the app bar, beside its circle: shown while notifications are off, gone once they are on */
+const barCall = (on) => `<div class="amb-appbar">${circle("back", "Home")}<div class="amb-appbar__group">${on ? "" : '<button type="button" class="amb-pill amb-pill--bar" aria-label="Turn on notifications">Turn on</button>'}${circle("bell", on ? "Notifications, on" : "Notifications, off")}</div></div>`;
 const SHAPES = {
   grain: "M12 2.5c4.2 3.1 6 7 6 10.4S15.3 21.5 12 21.5 6 16.3 6 12.9 7.8 5.6 12 2.5z",
   drop: "M12 2.5c3.8 5 6.5 8.6 6.5 11.9a6.5 6.5 0 0 1-13 0c0-3.3 2.7-6.9 6.5-11.9z",
@@ -870,11 +872,12 @@ ${part("Wi-Fi card", "One network as a guest meets it: each name and the passwor
 ${part("Kinds", "A kind is a mark's colour and never text's: the dot of a chip, whose words stay in the ink, or the ring of a thumb, round what the thumb holds. Here each book of an invented desk, on hand and on its orders, in the mood chosen above.", `${kindStock}\n${kindOrders}`, "spec-stage--col")}
 <div class="spec-stage spec-stage--col spec-kinds">${kindPanels}</div>
 <h3 class="spec-h3">Parts for the Salt apps</h3>
-<p class="spec-note">What the Salt apps draw that the parts above did not: a count of what waits on a tab, a thumb that holds the app's own mark, a week of open hours, a stepper that walks a list of sizes, and a rating. Each takes the mood chosen above.</p>
+<p class="spec-note">What the Salt apps draw that the parts above did not: a count of what waits on a tab, a thumb that holds the app's own mark, a week of open hours, a stepper that walks a list of sizes, a rating, and a call in the app bar. A shell with <code>amb-shell--page</code> also holds its screen to one page width from 1080px, so every app that carries it stands in the same box. Each takes the mood chosen above.</p>
 ${part("Tab count", "How many things wait in a place, on its tab: a small count over the glyph on the tab bar, and from 960px the figure at the end of the rail's row. Drawn only while one or more waits; read with the tab's name, Orders, 3 waiting.", countTabs, "spec-stage--col")}
 ${part("Mark thumb", "A ringed thumb that holds the app's own mark: its shape in the ink, the ring in the thumb's kind, and a word of one to four letters under it. 72px on a start tile, 56px by default, and 44px in a row or a card, where the word is dropped and the shape stands alone beside its name.", `${markSizes}\n${markRows}`, "spec-stage--col")}
 ${part("Week", "A week of open hours, a row a day and then any dated days: a bar of the day's 24 hours drawn in hours, and the day's hours in words under it. A close earlier than its open runs past midnight, so the hours after it lead the next day's bar as a thinner strip. The day open beside it is marked.", week, "spec-stage--col")}
 ${part("Stepper of sizes", "A stepper that walks a list of sizes rather than one fixed step: one size smaller and one larger. A figure typed between two sizes stands, for the app to check, and the next step lands on a size.", sizeStepper("size-part"), "spec-stage--col")}
+${part("Bar call", "A call in the app bar: a word or two in the circle's glass, beside the circle it belongs to, shown only while what it calls for is still to do. Here notifications are off, so Turn on stands beside the bell; once they are on the call goes and the bell stands alone.", `${barCall(false)}\n${barCall(true)}`, "spec-stage--mesh amb-mesh")}
 ${part("Rating", "One to five stars, chosen once about an order: five real radios under stars 44px across. Once chosen it is shown and not asked again: the stars, smaller, then the figure in words.", `${rateAsk("rate-part")}\n${rateShown(4)}`, "spec-stage--col")}
 </div>
 </section>`;
@@ -980,7 +983,7 @@ const contract = `<section id="contract" class="spec-anchor">
 <tr><td data-label="File">src/tokens.css</td><td data-label="What it is">Every token. Generated from the palette.</td><td data-label="How an app carries it">Whole, between the DESIGN markers in its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.css</td><td data-label="What it is">The parts on this page, as plain classes</td><td data-label="How an app carries it">As a file beside its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.js</td><td data-label="What it is">Their behaviour. No dependency.</td><td data-label="How an app carries it">As a file, loaded from its own origin</td></tr>
-<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">37 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
+<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">38 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
 </tbody></table>
 <p class="spec-note">In an app, after copying consumer/designsync.mjs to its tools folder:</p>
 <pre class="amb-code">node tools/designsync.mjs --pull

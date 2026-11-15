@@ -193,7 +193,7 @@ const scale = [...root.matchAll(/^\s*--amb-([a-z0-9-]+):\s*([^;]+);(?:\s*\/\*\s*
 const plain = (v) => !/env\(|calc\(|min\(|max\(|var\(/.test(v);
 const fam = (re, usage) => scale.filter((t) => re.test(t.name) && plain(t.value)).map((t) => ({ name: t.name, value: t.value, usage: (t.note ? t.note.charAt(0).toUpperCase() + t.note.slice(1) + ". " : "") + usage(t) }));
 const css = (t) => `In CSS: \`var(--amb-${t.name})\`.`;
-const SIZES = /^(tap|thumb|row-h|hairline-inset|pill-h|mini-h|peek|tabbar-h|dock-inset|rail-w|measure)$/;
+const SIZES = /^(tap|thumb|row-h|hairline-inset|pill-h|mini-h|peek|tabbar-h|dock-inset|rail-w|measure|page-max|page-gutter)$/;
 const COLOUR_USE = {
   base: "The ground of a screen.", surface: "A plate, a pane, a tile.", raised: "A card's face; a control lifted off a surface.", well: "A recessed fill: a meter's track, an action's icon, a code block.",
   "mesh-1": "First stop of the mood's mesh. Only the ink reads on it.", "mesh-2": "Second stop of the mood's mesh. Only the ink reads on it.", "mesh-3": "Third stop of the mood's mesh. Only the ink reads on it.",

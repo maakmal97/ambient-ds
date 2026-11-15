@@ -4,6 +4,17 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.3, 16 Nov 2026: three more parts the Salt move asked for, on branch `parts/salt-move-2`, merged to
+  `main`. Adds; alters nothing drawn, but the screen's right inset is now a variable (`--amb-inset-r`) as its left
+  one was, read by the hero's bleed and the document hero's padding, the same value as before. The bell glyph
+  (`amb-bell`, 38 in all). A call in the app bar (`amb-pill amb-pill--bar`: the circle's glass and ink, a word or two,
+  before the circle it belongs to, one a bar, no glass chip beside it; the builder refuses each fault by name).
+  One page width (`amb-shell--page` on the shell; tokens `--amb-page-max` 1376px and `--amb-page-gutter` 18px): from
+  a 1080px shell the bar's ends, the screen's insets and the rail are held to one box, min(width less 36px, 1376px),
+  centred, the ground and mesh the whole width; a side safe area counts towards the gutter. The shoot reads the box
+  off the work screen at 1080, 1180, 1440 and 1920 (1044, 1144, 1376, 1376px). Fable reviewed (five Low, four applied,
+  the 18px step at 1080px kept as Salt's own rule; its residual on the bar's safe area applied) and re-checked: Ship.
+  Prove: 270 cases, 254 faults. Not republished as the Design System artifact.
 - Version 0.7.2, 16 Nov 2026: the parts the Salt apps' move asked for (Salt Counter and Salt Admin move together,
   the owner's choice of 15 Nov 2026), built by the parts session on branch `parts/salt-move` and merged to `main`.
   It adds and does not alter, but for one selector made narrower (the large-text rule that hides a tab's word
@@ -319,7 +330,7 @@ Correct in place. History is the git log.
   20rem) a tab shows its glyph alone, keeps its name for a screen reader, and the current one
   carries a bar under its glyph so it is not told by colour alone.
 - A layout of its own between 720 and 959px: a tablet held upright keeps the phone's dock.
-- An icon beyond the 37 in `src/icons.svg`.
+- An icon beyond the 38 in `src/icons.svg`.
 - In panes and kinds (0.7): a third pane, a divider to drag, a pane that opens and shuts; a bar of
   several actions at a record's foot; a seventh kind; a kind on words or a fill, or as any rule or
   border but a thumb's ring; a measure of two kinds on one rung against each other (they part by hue

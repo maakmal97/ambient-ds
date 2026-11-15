@@ -357,7 +357,7 @@ export const COMPONENTS = [
     gives: "The mood that matches the content, and nothing else: every colour follows from it.",
   },
   {
-    name: "Icon", group: "Foundations", height: 240, subtitle: "37 glyphs in one sprite",
+    name: "Icon", group: "Foundations", height: 240, subtitle: "38 glyphs in one sprite",
     summary: "An icon is one of 37 glyphs in `icons.svg`, drawn in the colour of the text around it.",
     icons: true,
     rules: [
@@ -404,10 +404,11 @@ export const COMPONENTS = [
       "Order inside the shell: `.amb-appbar`, then `<main class=\"amb-screen\">`, then `.amb-dock`. The app bar and the dock are optional.",
       "The direct children of `.amb-screen` are only: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer` and `.amb-section`. Put anything else (a plate, a notice, a card, a code frame, a segment, a drop zone) inside an `.amb-stack`.",
       "Add `amb-screen--docked` whenever there is a dock, so the last row clears it.",
-      "The app bar has two ends. A single control sits opposite an empty `<span></span>`. Only `.amb-circle` buttons and an `.amb-chip amb-chip--glass` go in it.",
+      "The app bar has two ends. A single control sits opposite an empty `<span></span>`. Only `.amb-circle` buttons, an `.amb-chip amb-chip--glass` and one call (see BarCall) go in it.",
       "The tab bar holds two to five `.amb-tab`, each one icon and a `<span>` label of ten letters or fewer. The current tab has `aria-current=\"page\"`.",
       "The mini bar shows one thing in progress, with one control. The save bar (`.amb-savebar`) holds a status line and one `.amb-pill amb-pill--sm`; it replaces the tab bar, it does not join it.",
       "For a laptop add `amb-shell--rail` to the shell and lay the screen out with `.amb-split`: from 960px the dock stands up as a side rail and two columns sit side by side. With `amb-split amb-split--panes` the two columns scroll apart and the screen holds still (see Foot). Never write a media query: the shell answers to its own width.",
+      "For an app that stands in one page width on a laptop, add `amb-shell--page` to the shell: from 1080px the app bar's two ends, the hero's words, the splits, the panes and the rail are held to one box at most 1376px wide (`--amb-page-max`), centred, with at least 18px of ground either side (`--amb-page-gutter`), while the ground and the mesh run the whole width. Every app with the class stands in the same box at every width; narrower than 1080px nothing changes. The box is the outer bound: a column keeps its own measure inside it, so a screen that must fill the box (a wide table) uses a part that fills, such as `amb-wrap--wide`.",
       "Never give the shell or the screen a height, a scroll or a background of your own.",
     ],
     gives: "The mood, the app bar's controls, the screen's parts, and which dock it has: tabs, a save bar, or none.",
@@ -471,7 +472,7 @@ export const COMPONENTS = [
       "A chip names a count (`14 accounts`), a kind (`Cards and spending`) or a state (`Settled`).",
       "A state is always a word: `amb-chip--pos`, `amb-chip--warn` and `amb-chip--neg` colour a word, never replace it.",
       "On the mesh and in the app bar a chip is `amb-chip--glass`. `<span class=\"amb-chip__dot\"></span>` first inside it marks something live.",
-      "A chip does nothing when tapped. A choice is a Segment; an action is a Pill.",
+      "A chip does nothing when tapped. A choice is a Segment; an action is a Pill; an action in the app bar is a call (see BarCall).",
     ],
     gives: "Two or three words.",
   },
@@ -1142,6 +1143,17 @@ export const COMPONENTS = [
       "Each move fires `input`, `change` and `amb:change` (`detail.value`) on the field. The controls' labels say what they do: `A size smaller`, `A size larger`. The hint says the sizes in words, and the field names it: `aria-describedby=\"size-hint\"`.",
     ],
     gives: "The sizes that can be sold, in order, and the one chosen now.",
+  },
+  {
+    name: "BarCall", group: "Actions", part: "Bar call", height: 200, subtitle: "a word or two that acts, in the app bar beside its circle",
+    rules: [
+      "A call is the one control in the app bar that is not a circle: `<div class=\"amb-appbar__group\"><button type=\"button\" class=\"amb-pill amb-pill--bar\" aria-label=\"Turn on notifications\">Turn on</button><button type=\"button\" class=\"amb-circle\" aria-label=\"Notifications, off\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-bell\"/></svg></button></div>`.",
+      "It stands beside the circle it belongs to, the call first. It is words alone, a word or two and 14 letters at most; its `aria-label` starts with those words and may say the rest.",
+      "One call in a bar at most, shown only while what it calls for is still to do: once done, take it out and the circle stands alone.",
+      "It is quiet glass, never `amb-pill--accent`, `--quiet`, `--sm` or `--block`: the screen's main action is its own pill, on the screen.",
+      "No glass chip in a bar that holds a call: together they overflow a narrow phone, so the chip's words go on the screen.",
+    ],
+    gives: "What the call does, in a word or two, and the circle it belongs to.",
   },
   {
     name: "Rating", group: "Work", part: "Rating", height: 260, subtitle: "one to five stars, chosen once, then shown",

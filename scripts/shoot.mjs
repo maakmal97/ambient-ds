@@ -219,6 +219,31 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "panes", engines: engines.map((e) => e[0]), ...got, pass: ok });
 }
+/* the page width (0.7.3): the work screen with amb-shell--page, from 1080px to 1920px. The box is the screen's
+   width less a side each way, the side the gutter or half of what passes the page's width; the rail stands a
+   dock's inset in from the box, the split runs from the rail to the box's right edge, the bar's last circle
+   a space in from it, the hero's ground still runs the whole width, and nothing scrolls sideways */
+{
+  const got = {};
+  for (const [width, height] of [[1080, 820], [1180, 820], [1440, 900], [1920, 1080]]) {
+    const context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    await page.evaluate(() => document.querySelector(".amb-shell").classList.add("amb-shell--page"));
+    await page.waitForTimeout(300);
+    got[width] = await page.evaluate(() => {
+      const W = document.querySelector(".amb-shell").clientWidth, side = Math.max(18, (W - 1376) / 2), r = (s) => document.querySelector(s).getBoundingClientRect();
+      const bar = [...document.querySelectorAll(".amb-appbar > *")].pop().getBoundingClientRect(), screen = document.querySelector(".amb-screen");
+      const rail = r(".amb-dock").left, split = r(".amb-split"), hero = r(".amb-hero");
+      return { W, side, box: Math.round(W - 2 * side), rail: Math.round(rail - side), splitL: Math.round(split.left - side), splitR: Math.round(W - side - split.right), bar: Math.round(W - side - bar.right), heroL: Math.round(hero.left), heroR: Math.round(W - hero.right), wide: screen.scrollWidth - screen.clientWidth };
+    });
+    if (width === 1180 || width === 1920) await page.screenshot({ path: resolve(SHOTS, `${width}-work-page.jpg`), type: "jpeg", quality: 80 });
+    await context.close();
+  }
+  const ok = Object.values(got).every((g) => g.box === Math.min(g.W - 36, 1376) && g.rail === 12 && g.splitL === 272 && Math.abs(g.splitR) <= 1 && g.bar === 16 && g.heroL === 0 && g.heroR === 0 && g.wide <= 0);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  page: at 1080, 1180, 1440 and 1920 the work screen with amb-shell--page stands in one box (${Object.values(got).map((g) => g.box).join(", ")}px), the rail and the split in it, the bar's ends at its edges, the hero's ground the whole width, nothing scrolling sideways${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "page", ...got, pass: ok });
+}
 /* print, read from the page as the printer lays it out, on a device held to dark: the mode is
    light, the shell is no longer a window, the sheet is a table whose head is a header group, and
    the floating parts are gone. A PDF of the paper and of the deck goes to a folder outside the
