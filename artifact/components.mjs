@@ -378,7 +378,7 @@ export const COMPONENTS = [
       "A ringed thumb holds the app's own drawing or two letters, on the surface inside a ring 2px wide: in its kind's hue, or with no kind in the hairline, which no kind can be taken for. It is never bare as well. `amb-thumb--round` makes the ring round, `amb-thumb--sm` small.",
       "One kind a mark: a thing is of one kind. The hue is never the only way to tell: the chip says the thing's name, and a row says it in its title.",
       "A kind's chip may trail a row as its one trailing thing, as the book an order is for. A row of the thing itself (its stock, its price) leads with its ringed thumb instead.",
-      "The kinds stand on rungs of lightness as well as hues, so they part for every eye: the gold, the indigo and the teal at 3:1 on the base, a surface, a raised face and a well, the rose and the flame a step further, the first further still. Two kinds on different rungs are measured at 1.3:1 or more apart, in every mood and mode.",
+      "The kinds stand on rungs of lightness as well as hues, set for each mode, so they part for every eye and none reads as a state: in light the gold, the indigo and the teal at 3:1 on the base, a surface, a raised face and a well and the rose and the flame a step further; in dark the flame down at 3:1 and the gold a step up; the first further still. Two kinds on different rungs are measured at 1.3:1 or more apart, and each kind 1.3:1 from pos, neg and warn, or 12 apart in CIEDE2000 where it shares a state's lightness, in every mood and mode.",
       "Never write a kind's colour, never put a kind on text or a fill, and draw no rule or border in it but the ring.",
     ],
     gives: "The app's own list of things, in its order, and for each its name and what its thumb holds.",

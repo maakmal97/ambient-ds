@@ -68,16 +68,30 @@ export const SERIES = {
    chip's dot, a thumb's ring. Each keeps its seed's hue and chroma (giving up chroma only where the gamut
    ends), and the build sets its lightness on a ladder of contrast against the four grounds a mark stands on
    (the base, a surface, a raised face, a well), as the series' ladder does: rung 0 meets the edge's target
-   and each rung after it is the series' step further, and no further, in every mood and mode. Hue alone
-   does not tell every eye two kinds apart, so they stand on rungs as well: the gold, the indigo and the
-   teal on rung 0, the rose and the flame on rung 1, so the gold and the flame part by lightness too (under
-   deuteranopia and protanopia the closest two on one rung stay about 16 apart in CIEDE2000). The first
-   kind stands alone, three rungs up and well away from the line that carries meaning: near-white in dark,
-   as the salt coin is, and a deep neutral in light. The teal, the sixth, is held for the next thing the
-   list gains. */
+   and each rung after it is STEP further, and no further, in every mood and mode. Hue alone does not tell
+   every eye two kinds apart, so they stand on rungs as well, set for each mode: the gold and the flame
+   (oil and gas) always on different rungs, so they part by lightness too, and no kind on the colour of a
+   state. A kind stands FLOORAPART from pos, neg and warn by lightness, or, where it shares a state's
+   lightness, HUE apart in CIEDE2000, so a kind never reads as a state. In light the gold, the indigo and
+   the teal stand on rung 0 and the rose and the flame on rung 1 (the gold one rung up would sit on warn);
+   in dark the flame comes down to rung 0, off neg, and the gold goes up to rung 1, where it stands about
+   12.7 from warn by hue. Under deuteranopia and protanopia the closest two on one rung stay about 15
+   apart in CIEDE2000. STEP is 1.35, not the series' 1.4: at 1.4 the flame on rung 1 in light stands
+   1.29:1 and 10.7 from neg, which no rung of 1.4 clears; at 1.35 it clears neg by lightness, and kinds on
+   different rungs stay 1.34:1 apart. The first kind stands alone, three rungs up and well away from the
+   line that carries meaning: near-white in dark, as the salt coin is, and a deep neutral in light. The
+   teal, the sixth, is held for the next thing the list gains. */
 export const KINDS = {
-  step: SERIES.step,
-  seeds: [{ seed: "#e4e9ec", rung: 3 }, { seed: "#c5a059", rung: 0 }, { seed: "#cf8fb4", rung: 1 }, { seed: "#7b86cc", rung: 0 }, { seed: "#e8794d", rung: 1 }, { seed: "#3fa98f", rung: 0 }],
+  step: 1.35,
+  hue: 12,
+  seeds: [
+    { seed: "#e4e9ec", rung: { light: 3, dark: 3 } },
+    { seed: "#c5a059", rung: { light: 0, dark: 1 } },
+    { seed: "#cf8fb4", rung: { light: 1, dark: 1 } },
+    { seed: "#7b86cc", rung: { light: 0, dark: 0 } },
+    { seed: "#e8794d", rung: { light: 1, dark: 0 } },
+    { seed: "#3fa98f", rung: { light: 0, dark: 0 } },
+  ],
 };
 
 /* A map's water. The land is a surface, so a map needs one colour more: water, the same blue in every

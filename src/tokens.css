@@ -128,11 +128,11 @@
   --amb-l-series-3: #007c59;
   --amb-l-series-4: #728892;
   --amb-l-water: #cee8ff;
-  --amb-l-kind-1: #3e4245;
+  --amb-l-kind-1: #45494c;
   --amb-l-kind-2: #a37f38;
-  --amb-l-kind-3: #965a7e;
+  --amb-l-kind-3: #985d80;
   --amb-l-kind-4: #7680c6;
-  --amb-l-kind-5: #b64c1d;
+  --amb-l-kind-5: #b94f21;
   --amb-l-kind-6: #26957c;
   --amb-d-base: #1b2d4d;
   --amb-d-surface: #263959;
@@ -159,11 +159,11 @@
   --amb-d-series-3: #30b385;
   --amb-d-series-4: #718891;
   --amb-d-water: #002744;
-  --amb-d-kind-1: #ecf2f5;
-  --amb-d-kind-2: #b18d45;
-  --amb-d-kind-3: #db9bc0;
+  --amb-d-kind-1: #e1e6e8;
+  --amb-d-kind-2: #cba65e;
+  --amb-d-kind-3: #d898bd;
   --amb-d-kind-4: #828ed4;
-  --amb-d-kind-5: #ff9166;
+  --amb-d-kind-5: #e17346;
   --amb-d-kind-6: #37a389;
 }
 /* ---- Flare: text never under 4.54:1 in light, 4.52:1 in dark ---- */
@@ -193,11 +193,11 @@
   --amb-l-series-3: #886800;
   --amb-l-series-4: #977f7a;
   --amb-l-water: #cae6ff;
-  --amb-l-kind-1: #3d4144;
+  --amb-l-kind-1: #44484b;
   --amb-l-kind-2: #a37f38;
-  --amb-l-kind-3: #955a7d;
+  --amb-l-kind-3: #985c80;
   --amb-l-kind-4: #7580c5;
-  --amb-l-kind-5: #b64b1c;
+  --amb-l-kind-5: #b94e20;
   --amb-l-kind-6: #24947b;
   --amb-d-base: #48211a;
   --amb-d-surface: #552c25;
@@ -224,11 +224,11 @@
   --amb-d-series-3: #c29700;
   --amb-d-series-4: #957e78;
   --amb-d-water: #002642;
-  --amb-d-kind-1: #eaeff2;
-  --amb-d-kind-2: #af8b43;
-  --amb-d-kind-3: #d999be;
+  --amb-d-kind-1: #dee3e6;
+  --amb-d-kind-2: #c9a45c;
+  --amb-d-kind-3: #d696bb;
   --amb-d-kind-4: #808cd2;
-  --amb-d-kind-5: #ff8d61;
+  --amb-d-kind-5: #e07145;
   --amb-d-kind-6: #35a187;
 }
 /* ---- Dusk: text never under 4.56:1 in light, 4.55:1 in dark ---- */
@@ -258,11 +258,11 @@
   --amb-l-series-3: #9536ed;
   --amb-l-series-4: #818397;
   --amb-l-water: #cde7ff;
-  --amb-l-kind-1: #3d4244;
+  --amb-l-kind-1: #44494b;
   --amb-l-kind-2: #a37f38;
-  --amb-l-kind-3: #955a7d;
+  --amb-l-kind-3: #985c80;
   --amb-l-kind-4: #7580c6;
-  --amb-l-kind-5: #b64c1d;
+  --amb-l-kind-5: #b94e20;
   --amb-l-kind-6: #24957b;
   --amb-d-base: #312649;
   --amb-d-surface: #3d3256;
@@ -289,11 +289,11 @@
   --amb-d-series-3: #ba83ff;
   --amb-d-series-4: #808296;
   --amb-d-water: #002642;
-  --amb-d-kind-1: #eaf0f3;
-  --amb-d-kind-2: #b08c44;
-  --amb-d-kind-3: #da9abf;
+  --amb-d-kind-1: #dfe4e6;
+  --amb-d-kind-2: #caa45d;
+  --amb-d-kind-3: #d796bb;
   --amb-d-kind-4: #818dd3;
-  --amb-d-kind-5: #ff8e61;
+  --amb-d-kind-5: #e07245;
   --amb-d-kind-6: #36a288;
 }
 /* ---- Slate: text never under 4.55:1 in light, 4.55:1 in dark ---- */
@@ -323,11 +323,11 @@
   --amb-l-series-3: #666d7b;
   --amb-l-series-4: #7c8598;
   --amb-l-water: #cde7ff;
-  --amb-l-kind-1: #3e4244;
+  --amb-l-kind-1: #44494b;
   --amb-l-kind-2: #a37f38;
-  --amb-l-kind-3: #955a7d;
+  --amb-l-kind-3: #985c80;
   --amb-l-kind-4: #7680c6;
-  --amb-l-kind-5: #b64c1d;
+  --amb-l-kind-5: #b94f21;
   --amb-l-kind-6: #26957c;
   --amb-d-base: #2c2d39;
   --amb-d-surface: #373845;
@@ -354,11 +354,11 @@
   --amb-d-series-3: #979fad;
   --amb-d-series-4: #7c8597;
   --amb-d-water: #002745;
-  --amb-d-kind-1: #ecf2f5;
-  --amb-d-kind-2: #b28d46;
-  --amb-d-kind-3: #dc9bc0;
+  --amb-d-kind-1: #e1e6e8;
+  --amb-d-kind-2: #cba65e;
+  --amb-d-kind-3: #d898bd;
   --amb-d-kind-4: #838ed4;
-  --amb-d-kind-5: #ff9166;
+  --amb-d-kind-5: #e27347;
   --amb-d-kind-6: #38a38a;
 }
 /* ==== The tokens a component reads. Worked out again on every element that sets a mood or a

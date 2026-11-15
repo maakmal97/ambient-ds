@@ -23,6 +23,34 @@ export function ratio(a, b) {
 /** A translucent layer [r,g,b,a] laid over an opaque ground, as a browser composites it. */
 export const over = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3]));
 
+/* ---- CIEDE2000: how far apart two colours look when their lightness is close. Contrast measures only
+   lightness, so two colours at one lightness need this to be told apart by their hue. ---- */
+const D65 = [0.95047, 1, 1.08883];
+/** CIELAB under D65. */
+export function lab(c) {
+  const [r, g, b] = c.map(toLin);
+  const xyz = [0.4124 * r + 0.3576 * g + 0.1805 * b, 0.2126 * r + 0.7152 * g + 0.0722 * b, 0.0193 * r + 0.1192 * g + 0.9505 * b];
+  const [x, y, z] = xyz.map((v, i) => { const t = v / D65[i]; return t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116; });
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+/** CIEDE2000 between two colours (Sharma, Wu and Dalal's formula). */
+export const de2000 = (p, q) => deLab(lab(p), lab(q));
+/** The same, between two CIELAB triples. */
+export function deLab([L1, a1, b1], [L2, a2, b2]) {
+  const rad = Math.PI / 180, deg = (y, x) => { const v = Math.atan2(y, x) / rad; return v < 0 ? v + 360 : v; };
+  const Cbar = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2, G = 0.5 * (1 - Math.sqrt(Cbar ** 7 / (Cbar ** 7 + 25 ** 7)));
+  const A1 = a1 * (1 + G), A2 = a2 * (1 + G), C1 = Math.hypot(A1, b1), C2 = Math.hypot(A2, b2), h1 = deg(b1, A1), h2 = deg(b2, A2);
+  let dh = C1 * C2 === 0 ? 0 : h2 - h1;
+  if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
+  const dH = 2 * Math.sqrt(C1 * C2) * Math.sin((dh / 2) * rad), L = (L1 + L2) / 2, C = (C1 + C2) / 2;
+  const H = C1 * C2 === 0 ? h1 + h2 : Math.abs(h1 - h2) <= 180 ? (h1 + h2) / 2 : h1 + h2 < 360 ? (h1 + h2 + 360) / 2 : (h1 + h2 - 360) / 2;
+  const T = 1 - 0.17 * Math.cos((H - 30) * rad) + 0.24 * Math.cos(2 * H * rad) + 0.32 * Math.cos((3 * H + 6) * rad) - 0.2 * Math.cos((4 * H - 63) * rad);
+  const SL = 1 + (0.015 * (L - 50) ** 2) / Math.sqrt(20 + (L - 50) ** 2), SC = 1 + 0.045 * C, SH = 1 + 0.015 * C * T;
+  const RT = -2 * Math.sqrt(C ** 7 / (C ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((H - 275) / 25) ** 2)) * rad);
+  const [l, c, h] = [(L2 - L1) / SL, (C2 - C1) / SC, dH / SH];
+  return Math.sqrt(l * l + c * c + h * h + RT * c * h);
+}
+
 /* ---- OKLCH (Ottosson's OKLab) ---- */
 const toLin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const toGam = (c) => 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
