@@ -500,6 +500,16 @@ const settings = `<div class="amb-settings">
 </ul>
 <p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>
 </div>`;
+/* 0.7.4: questions that open in place, one at a time, in a group of settings */
+const help = (name) => `<div class="amb-settings">
+<h3 class="amb-settings__head">Help</h3>
+<ul class="amb-settings__list">
+<li><details class="amb-disclose" name="${name}" open><summary class="amb-setting"><span class="amb-setting__name">When do orders close?</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><p class="amb-disclose__text">At the hour the shop's hours give for that day. An order placed after it waits for the next opening.</p></details></li>
+<li><details class="amb-disclose" name="${name}"><summary class="amb-setting"><span class="amb-setting__name">Can a customer change an order?</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><p class="amb-disclose__text">Until you agree it, they change it themselves.</p><p class="amb-disclose__text">Once it is agreed, they ask in its thread and you amend it.</p></details></li>
+<li><details class="amb-disclose" name="${name}"><summary class="amb-setting"><span class="amb-setting__name">What does Hold the shop do?</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><p class="amb-disclose__text">It stops new orders for the time you choose, and orders already placed carry on.</p></details></li>
+</ul>
+<p class="amb-settings__foot">One answer stands open at a time.</p>
+</div>`;
 const otpSheet = `<dialog class="amb-sheet" id="sheet-otp" aria-labelledby="sheet-otp-title">
 <div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-otp-title">Approve order 0418</h2>${circle("close", "Close", "", "data-amb-close")}</div>
 <div class="amb-sheet__body">
@@ -862,6 +872,7 @@ ${part("Filters", "More choices than a segment holds, each with its count. They 
 ${part("Choice with a figure", "Real radios, each a tile carrying its figure and a line on what it means. The one chosen is marked by its edge and a filled mark, never by a fill.", `${options("pay-part")}`, "spec-stage--col")}
 ${more("Choice with a figure", `<!-- a decision in a document. This one is a record: nothing on the page saves a change -->${decision("decide-part")}`)}
 ${part("Settings", "A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.", `${settings}`, "spec-stage--col")}
+${part("Questions that open", "A row that opens in place to its answer, a sentence or two, in a group of settings: the question is the row, the chevron turns as it opens, and with one name on the group one answer stands open at a time. Tap, Enter or Space opens it; the answer stands at once.", `${help("spec-help")}`, "spec-stage--col")}
 <h3 class="spec-h3">Parts for places</h3>
 <p class="spec-note">What a brief for a stay or a visit is built from: a map drawn in the page and the key it is read against, a path of stops, and a Wi-Fi card. No map tile and nothing from another origin: the map is an SVG on a frame of its own, in the mood chosen above. The finished stay brief under Screens shows them together.</p>
 ${part("Map", "A place drawn in the page: land, water, roads and streets, the route as a line of dots, the stay as the one solid mark and each place as a numbered ring. The land and the water scale with the map; a road's line and a mark keep their size. Beside it, or under it on a phone, the key: each mark as a row, in words, with how far it is and how long it takes.", placeMap, "spec-stage--col")}

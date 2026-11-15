@@ -491,6 +491,8 @@ if (papers.length) {
   }
   const shut = find(paper, (x) => x.cls.includes("amb-chart__figures") && !/(^|\s)open\b/.test(x.attrs))[0];
   if (shut) bad(shut, 'a chart on a paper keeps its figures shut: nothing on paper can be opened, so write <details class="amb-chart__figures" open>');
+  const fold = find(paper, is("amb-disclose"))[0];
+  if (fold) bad(fold, "a row that opens on a paper: nothing on paper can be opened, so write the question as a heading and its answer under it");
   const press = find(paper, (x) => x.tag === "button" || /\bdata-amb-(open|copy)\b/.test(x.attrs))[0];
   if (press) bad(press, `${open(press)} on a paper: nothing on paper can be pressed. Say the value in words, and leave what is pressed to a screen`);
   if (secs[0] && secs[0].cls.includes("amb-sec--page")) bad(secs[0], "the first section asks for a new page, which would leave the page before it to the headline alone: amb-sec--page is for a later section that must start a page");
@@ -621,6 +623,10 @@ for (const fs of find(top, is("amb-options"))) {
   const money = opts.map((o) => find(o, is("amb-option__figure"))[0]).filter(Boolean).find((f) => !moneyOk(f));
   if (money) bad(money, MONEY_FIX(money));
 }
+/* a row that opens: its name read as the attribute alone (never data-name), in either quotes; open as the bare attribute */
+const nameOf = (x) => (/(?:^|\s)name=(?:"([^"]*)"|'([^']*)')/.exec(x.attrs) || []).slice(1).find((v) => v !== undefined) || "";
+const isOpen = (x) => /(^|\s)open(?=\s|=|$)/.test(x.attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
+const groupOf = new Map();
 for (const st of find(top, is("amb-settings"))) {
   const k = els(st), head = k[0], list = k[1], rest = k.slice(2);
   if (!head || !head.cls.includes("amb-settings__head") || !/^h[2-4]$/.test(head.tag) || !said(head) || !list || list.tag !== "ul" || !list.cls.includes("amb-settings__list") || rest.length > 1 || (rest[0] && (rest[0].tag !== "p" || !rest[0].cls.includes("amb-settings__foot")))) { bad(st, 'a group of settings holds, in this order: <h3 class="amb-settings__head">, <ul class="amb-settings__list"> and at most one <p class="amb-settings__foot">'); continue; }
@@ -629,13 +635,27 @@ for (const st of find(top, is("amb-settings"))) {
   let danger = -1;
   rows.forEach((li, i) => {
     const r = els(li), row = r[0];
-    if (li.tag !== "li" || r.length !== 1 || !(row.cls.includes("amb-setting") || row.cls.includes("amb-action"))) { bad(li, 'each <li> of a settings list holds one row: an .amb-setting (one name and one control or value) or a <button type="button" class="amb-action">'); return; }
+    if (li.tag !== "li" || r.length !== 1 || !(row.cls.includes("amb-setting") || row.cls.includes("amb-action") || row.cls.includes("amb-disclose"))) { bad(li, 'each <li> of a settings list holds one row: an .amb-setting (one name and one control or value), a <details class="amb-disclose"> that opens to its answer, or a <button type="button" class="amb-action">'); return; }
+    if (row.cls.includes("amb-disclose")) {
+      const d = els(row), q = d[0], text = d.slice(1), mark = q && els(q)[els(q).length - 1], use = mark && find(mark, (n) => n.tag === "use")[0];
+      if (row.tag !== "details" || !q || q.tag !== "summary" || !q.cls.includes("amb-setting") || !words(q, "amb-setting__name")) { bad(row, 'a row that opens is <details class="amb-disclose"><summary class="amb-setting"><span class="amb-setting__name">The question</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>, then its answer'); return; }
+      if (!mark || mark.tag !== "svg" || !mark.cls.includes("amb-disclose__mark") || !use || attr(use, "href") !== "#amb-chevron") bad(q, 'a row that opens ends with its chevron, which turns as it opens: <svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg>');
+      if (find(q, (n) => ["input", "select", "button", "a", "textarea", "label"].includes(n.tag)).length) bad(q, "a control in the question of a row that opens: the whole row is the one control, and it opens the answer");
+      if (text.length < 1 || text.length > 2 || text.some((p) => p.tag !== "p" || !p.cls.includes("amb-disclose__text") || !said(p)) || text.map((p) => said(p)).join(" ").length > 280) bad(row, 'the answer of a row that opens is one or two <p class="amb-disclose__text">, a sentence or two in all, 280 letters at most; more than that is a page of its own');
+      else if (text.some((p) => find(p, (n) => ["input", "select", "button", "textarea", "label"].includes(n.tag)).length)) bad(row, "a control in the answer of a row that opens: an answer is words, and a link at most");
+      return;
+    }
     if (row.cls.includes("amb-action")) { if (row.tag !== "button") bad(row, 'an action in a group of settings is a <button type="button" class="amb-action">'); if (row.cls.includes("amb-action--danger")) danger = i; return; }
     const ctl = find(row, (n) => ["input", "select", "button", "a", "textarea"].includes(n.tag)).length;
     if (!words(row, "amb-setting__name") || (["button", "a"].includes(row.tag) ? ctl > 0 : row.tag === "label" ? ctl !== 1 : ctl > 1)) bad(row, 'a settings row is one name and at most one control: <label class="amb-setting"><span class="amb-setting__name">What it sets</span><input class="amb-switch" type="checkbox" role="switch" aria-label="What it sets"></label>, a <button type="button" class="amb-setting"> with its name and value, or a <div class="amb-setting"> with its name and value');
   });
   if (danger >= 0 && danger !== rows.length - 1) bad(rows[danger], "an action that cannot be undone stands last in its group, under everything that can be");
+  const opens = rows.map((li) => els(li)[0]).filter((x) => x && x.tag === "details" && x.cls.includes("amb-disclose")), names = new Set(opens.map(nameOf));
+  for (const nm of names) if (nm) { if (groupOf.has(nm) && groupOf.get(nm) !== st) bad(opens[0], `two groups of rows that open share the name "${nm}": a name belongs to one group, or opening a row in one closes the row open in the other`); groupOf.set(nm, st); }
+  if (names.size > 1) bad(opens[0], 'the rows that open in one group carry one name, or none: give each the same name="shop-help", so opening one closes the one open before it');
+  else if (opens.length && [...names][0] && opens.filter(isOpen).length > 1) bad(opens[0], "two rows of one named group stand open: with one name, one row is open at a time, so mark one open at most");
 }
+for (const d of find(top, is("amb-disclose"))) if (d.parent.tag !== "li" || !d.parent.parent.cls.includes("amb-settings__list")) bad(d, 'a row that opens outside a group of settings: <details class="amb-disclose"> is a row of <ul class="amb-settings__list">, one to an <li>');
 
 /* ---- places: what stands where a map, a key, a path, a Wi-Fi card and a drawn code belong ---- */
 for (const m of find(top, is("amb-map"))) if (m.parent.tag !== "figure" || !m.parent.cls.includes("amb-chart")) bad(m, 'a map stands in a figure of its own: <figure class="amb-chart">, then its title, the map, its key and its basis');

@@ -4,6 +4,12 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.4, 16 Nov 2026: a row that opens (R10 of the Salt move), on branch `parts/salt-move-3`, merged to `main`.
+  `<details class="amb-disclose" name="...">` in a group of settings: the question a `summary.amb-setting` ending in the turning
+  chevron (`amb-disclose__mark`), the answer one or two `p.amb-disclose__text`, 280 letters at most; one name a group,
+  never shared with another group, one open at most; never on a paper. A row of settings now draws its focus ring
+  inside it (`outline-offset: -2px`). The shoot reads it by keyboard, at 320px and with reduced motion. Fable
+  reviewed (two Medium, seven Low, all applied) and re-checked: Ship. Prove: 282 cases, 265 faults.
 - Version 0.7.3, 16 Nov 2026: three more parts the Salt move asked for, on branch `parts/salt-move-2`, merged to
   `main`. Adds; alters nothing drawn, but the screen's right inset is now a variable (`--amb-inset-r`) as its left
   one was, read by the hero's bleed and the document hero's padding, the same value as before. The bell glyph

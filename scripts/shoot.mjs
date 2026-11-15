@@ -367,6 +367,45 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   await context.close();
 }
 
+/* questions that open (0.7.4): each row a tap target at the group's row height, the chevron turned on the
+   open one, Enter opening the next and closing the first (one name), Space closing it, the answer under its
+   question inside the group, and with reduced motion the chevron's turn running 0s */
+{
+  const got = {};
+  for (const motion of ["no-preference", "reduce"]) {
+    const { context, page } = await open(390, 844, 2, { reducedMotion: motion });
+    const g = page.locator(".amb-settings", { has: page.locator(".amb-disclose") }).first();
+    await g.scrollIntoViewIfNeeded();
+    const read = () => g.evaluate((st) => [...st.querySelectorAll(".amb-disclose")].map((d) => { const s = d.querySelector("summary").getBoundingClientRect(), m = getComputedStyle(d.querySelector(".amb-disclose__mark")); return { open: d.open, h: Math.round(s.height), turn: m.transform, dur: m.transitionDuration }; }));
+    const before = await read();
+    await g.locator("summary").nth(1).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(250);
+    const entered = await read();
+    const inside = await g.evaluate((st) => { const l = st.querySelector(".amb-settings__list").getBoundingClientRect(), t = [...st.querySelectorAll(".amb-disclose[open] > .amb-disclose__text")].map((p) => p.getBoundingClientRect()); return t.length > 0 && t.every((r) => r.left >= l.left && r.right <= l.right && r.bottom <= l.bottom); });
+    if (motion === "no-preference") await g.screenshot({ path: resolve(SHOTS, "390-disclose.jpg"), type: "jpeg", quality: 85 });
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(250);
+    const spaced = await read();
+    got[motion] = { before, entered, spaced, inside };
+    await context.close();
+  }
+  {
+    const { context, page } = await open(320, 700, 2);
+    const g = page.locator(".amb-settings", { has: page.locator(".amb-disclose") }).first();
+    await g.evaluate((st) => { const s = st.querySelectorAll(".amb-setting__name")[1]; s.textContent = "Can a customer change an order after you have agreed it with them?"; });
+    got.narrow = await g.evaluate((st) => [...st.querySelectorAll(".amb-disclose > summary")].map((s) => { const r = s.getBoundingClientRect(), m = s.querySelector(".amb-disclose__mark").getBoundingClientRect(), n = s.querySelector(".amb-setting__name").getBoundingClientRect(); return { right: Math.round(r.right - m.right), beside: m.left >= n.right - 1 }; }));
+    await context.close();
+  }
+  const a = got["no-preference"], b = got.reduce, turned = (x) => x.turn !== "none";
+  const ok = a.before.every((r) => r.h >= 44) && a.before[0].open && turned(a.before[0]) && !turned(a.before[1])
+    && !a.entered[0].open && a.entered[1].open && turned(a.entered[1]) && !a.spaced[1].open && a.inside
+    && a.before[0].dur !== "0s" && b.before.every((r) => r.dur === "0s") && b.entered[1].open && got.narrow.every((r) => r.right <= 1 && r.beside);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  questions that open: rows ${a.before.map((r) => r.h).join(", ")}px, the open one's chevron turned, Enter opens the next and closes the first, Space closes it, the answer inside its group, the chevron beside a long question at 320px, still with reduced motion${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "disclose", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

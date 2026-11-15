@@ -40,7 +40,10 @@ const BAGS = '<div class="amb-field"><label class="amb-field__label" for="work-b
 const CALLBAR = cut(/<div class="amb-appbar"><button type="button" class="amb-circle" aria-label="Home">[\s\S]*?<\/div><\/div>/), CALL = /<button type="button" class="amb-pill amb-pill--bar"[\s\S]*?<\/button>/.exec(CALLBAR)[0];
 const SEARCH = /<div class="amb-appbar">[\s\S]*?<\/div>/.exec(work)[0];
 const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE].join("\n") + "\n" + BAGS).replace(SEARCH, CALLBAR).replace('class="amb-shell amb-shell--rail"', 'class="amb-shell amb-shell--rail amb-shell--page"');
-const salt = (a, b) => salted.replace(a, b);
+/* 0.7.4: questions that open, a group of their own under the order's settings */
+const HELP = cut(/<div class="amb-settings">\n<h3 class="amb-settings__head">Help<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/);
+const Q1 = /<li><details class="amb-disclose"[\s\S]*?<\/li>/.exec(HELP)[0], SETFOOT = '<p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>\n</div>';
+const salt = (a, b) => salted.replace(SETFOOT, SETFOOT + "\n" + HELP).replace(a, b);
 const CASES = [
   ["report as it stands", report, null],
   ["plan as it stands", plan, null],
@@ -279,6 +282,7 @@ const CASES = [
   ["a quiet pill as the foot", work.replace(foot, foot.replace("amb-pill amb-pill--block", "amb-pill amb-pill--block amb-pill--quiet")), "a foot holds one thing"],
   /* 0.7.2: a tab's count, a week, a mark thumb, a rating, a stepper that walks a list */
   ["the Salt move's parts as they stand", salted, null],
+  ["questions that open as they stand", salt("", ""), null],
   ["a tab's count at nought", work.replace('aria-hidden="true">6</span>', 'aria-hidden="true">0</span>'), "a whole number from 1"],
   ["a tab's count with no name for it", work.replace(' aria-label="Queue, 6 waiting"', ""), "carries its whole name"],
   ["a tab's count read twice", work.replace('<span class="amb-tab__count" aria-hidden="true">', '<span class="amb-tab__count">'), "for the eye"],
@@ -302,6 +306,17 @@ const CASES = [
   ["a call after its circle", salt(CALLBAR, CALLBAR.replace(CALL, "").replace("</div></div>", CALL + "</div></div>")), "the call, then its circle"],
   ["a call beside a glass chip", salt(CALLBAR, CALLBAR.replace('<div class="amb-appbar__group">', '<span class="amb-chip amb-chip--glass">Open</span><div class="amb-appbar__group">')), "a call and a glass chip"],
   ["a call in the accent", salt('amb-pill amb-pill--bar"', 'amb-pill amb-pill--bar amb-pill--accent"'), "quiet glass"],
+  ["a row that opens with no chevron", salt(Q1, Q1.replace(/<svg[\s\S]*?<\/svg>/, "")), "ends with its chevron"],
+  ["a row that opens with no summary", salt(Q1, Q1.replace('<summary class="amb-setting">', '<div class="amb-setting">').replace("</summary>", "</div>")), "a row that opens is"],
+  ["a control in a question", salt(Q1, Q1.replace("</span><svg", '</span><button type="button" class="amb-pill">Edit</button><svg')), "a control in the question"],
+  ["an answer of three paragraphs", salt("you amend it.</p>", 'you amend it.</p><p class="amb-disclose__text">Then they are told.</p>'), "one or two"],
+  ["a control in an answer", salt("waits for the next opening.</p>", 'waits for the next opening. <button type="button" class="amb-pill">Set hours</button></p>'), "a control in the answer"],
+  ["rows of one group under two names", salt(Q1, Q1.replace('name="spec-help"', 'name="spec-other"')), "carry one name, or none"],
+  ["two rows of one named group open", salt('name="spec-help"><summary class="amb-setting"><span class="amb-setting__name">Can', 'name="spec-help" open><summary class="amb-setting"><span class="amb-setting__name">Can'), "two rows of one named group"],
+  ["two groups of rows that open under one name", salt(BAGS, HELP.replace(">Help</h3>", ">More help</h3>") + BAGS), "share the name"],
+  ["an answer of a page", salt("waits for the next opening.</p>", "waits for the next opening. " + "An order placed after it waits. ".repeat(8) + "</p>"), "280 letters at most"],
+  ["a row that opens on a paper", paper.replace('<section class="amb-sec" id="figures">', HELP + '\n<section class="amb-sec" id="figures">'), "a row that opens on a paper"],
+  ["a row that opens outside a group", salt(BAGS, '<ul class="amb-list">' + Q1 + "</ul>" + BAGS), "outside a group of settings"],
   ["the page on what is not a shell", salt('<main class="amb-screen', '<main class="amb-shell--page amb-screen'), "goes on the shell"],
   ["a mark's shape in a hue", salt(LG, LG.replace('amb-thumb__shape"', 'amb-thumb__shape amb-thumb__shape--kind"')), "drawn in the ink"],
   ["a carried day's words that leave the night out", salt("Until 02:00 from Fri, then 10:00 to 02:00", "10:00 to 02:00"), "its words say nothing of it"],

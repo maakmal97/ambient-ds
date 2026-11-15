@@ -58,7 +58,7 @@
 <div class="amb-appbar"><span></span><button type="button" class="amb-circle" id="theme" aria-label="Switch between light and dark"><svg class="amb-icon" aria-hidden="true"><use href="#amb-moon"/></svg></button></div>
 <main class="amb-screen amb-screen--docked spec-page" id="top">
 <header class="amb-hero amb-mesh">
-<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.3</span>
+<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.4</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
 <p class="amb-hero__time">0.7 Salt, 14 Nov 2026</p>
@@ -630,6 +630,15 @@
 <li><button type="button" class="amb-action amb-action--danger" data-spec-toast="Nothing was cancelled: this is a specimen">Cancel this order</button></li>
 </ul>
 <p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>
+</div></div>
+<h3 class="spec-h3">Questions that open</h3><p class="spec-note">A row that opens in place to its answer, a sentence or two, in a group of settings: the question is the row, the chevron turns as it opens, and with one name on the group one answer stands open at a time. Tap, Enter or Space opens it; the answer stands at once.</p><div class="spec-stage spec-stage--col"><div class="amb-settings">
+<h3 class="amb-settings__head">Help</h3>
+<ul class="amb-settings__list">
+<li><details class="amb-disclose" name="spec-help" open><summary class="amb-setting"><span class="amb-setting__name">When do orders close?</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><p class="amb-disclose__text">At the hour the shop's hours give for that day. An order placed after it waits for the next opening.</p></details></li>
+<li><details class="amb-disclose" name="spec-help"><summary class="amb-setting"><span class="amb-setting__name">Can a customer change an order?</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><p class="amb-disclose__text">Until you agree it, they change it themselves.</p><p class="amb-disclose__text">Once it is agreed, they ask in its thread and you amend it.</p></details></li>
+<li><details class="amb-disclose" name="spec-help"><summary class="amb-setting"><span class="amb-setting__name">What does Hold the shop do?</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><p class="amb-disclose__text">It stops new orders for the time you choose, and orders already placed carry on.</p></details></li>
+</ul>
+<p class="amb-settings__foot">One answer stands open at a time.</p>
 </div></div>
 <h3 class="spec-h3">Parts for places</h3>
 <p class="spec-note">What a brief for a stay or a visit is built from: a map drawn in the page and the key it is read against, a path of stops, and a Wi-Fi card. No map tile and nothing from another origin: the map is an SVG on a frame of its own, in the mood chosen above. The finished stay brief under Screens shows them together.</p>

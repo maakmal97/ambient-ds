@@ -1202,12 +1202,24 @@ export const COMPONENTS = [
   {
     name: "Settings", group: "Work", part: "Settings", height: 520, subtitle: "a group of rows, one control each",
     rules: [
-      "A group of settings is `<div class=\"amb-settings\">`: `<h3 class=\"amb-settings__head\">This order</h3>`, then `<ul class=\"amb-settings__list\">`, then at most one `<p class=\"amb-settings__foot\">`.",
+      "A group of settings is `<div class=\"amb-settings\">` (a row that opens to its answer: see Disclose): `<h3 class=\"amb-settings__head\">This order</h3>`, then `<ul class=\"amb-settings__list\">`, then at most one `<p class=\"amb-settings__foot\">`.",
       "Each `<li>` holds one row. A switch: `<label class=\"amb-setting\"><span class=\"amb-setting__name\">Tell Harbour Mart when it leaves</span><input class=\"amb-switch\" type=\"checkbox\" role=\"switch\" aria-label=\"Tell Harbour Mart when it leaves\"></label>`. A value that opens: `<button type=\"button\" class=\"amb-setting\">` with the name, `<span class=\"amb-setting__value\">` and the `next` icon. A value only read: `<div class=\"amb-setting\">` with the name and the value.",
       "An action is `<button type=\"button\" class=\"amb-action\">Hold this order</button>`; one that cannot be undone is `<button type=\"button\" class=\"amb-action amb-action--danger\">Cancel this order</button>`, and stands last. Each says what it does.",
       "One name and at most one control a row. A head is one to three words; the foot is one sentence on what the group does, or what a danger row leaves behind.",
     ],
     gives: "The group's name, each row's name and its control or value, and the one line under it.",
+  },
+  {
+    name: "Disclose", group: "Work", part: "Questions that open", height: 380, subtitle: "a row of settings that opens in place to its answer",
+    rules: [
+      "A row that opens is a row of a group of settings: `<li><details class=\"amb-disclose\" name=\"shop-help\"><summary class=\"amb-setting\"><span class=\"amb-setting__name\">When do orders close?</span><svg class=\"amb-icon amb-icon--sm amb-disclose__mark\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></summary><p class=\"amb-disclose__text\">At the hour the shop's hours give for that day.</p></details></li>`.",
+      "The question is the whole row, at the group's row height, and the one control in it: nothing else in the summary acts. The chevron, last, turns as it opens.",
+      "The answer is one or two `<p class=\"amb-disclose__text\">`, a sentence or two in all (280 letters at most), words and a link at most. More than that is a page of its own, reached by a row that opens it.",
+      "Give every row of the group the same `name`, one no other group on the page uses, and the browser keeps one open at a time (an older browser opens each on its own); with no name each opens on its own. In a named group mark one `open` at most.",
+      "Never on a paper: nothing printed opens. Write the question as a heading and its answer under it.",
+      "The browser's own details and summary: a tap, Enter or Space opens and closes it, and a screen reader says whether it is open. The answer stands at once; only the chevron moves, and not at all with reduced motion.",
+    ],
+    gives: "Each question, its answer, and whether the group opens one at a time.",
   },
   {
     name: "Foot", group: "Work", height: 720, width: 1180, subtitle: "the record's one main action, in view; panes that scroll apart",
