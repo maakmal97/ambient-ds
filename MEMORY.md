@@ -5,7 +5,12 @@ Correct in place. History is the git log.
 ## State
 
 - Version 0.7.0 "Salt", 14 and 15 Nov 2026: committed on `main` (`b5b10ca`, then the reviews'
-  revisions on top) and not pushed, propagated or published, so the director can review it first. The
+  revisions on top, `8133201` the last) and pushed on 15 Nov 2026 after Fable's review said Ship (an
+  Opus stand-in reviewed it twice while Fable was rate-limited; Fable then found seven, all closed on
+  its re-check). Two residuals Fable named, recorded and not fixed: dark teal (kind 6, no book holds it
+  yet) is `#f4fffb`, white in effect and 1.44:1 from the dark indigo, so look again when a sixth book
+  takes it; dark salt against rose for a deuteranope stands apart by lightness alone (1.37:1, CIEDE2000
+  8.9), carried by the names in ink. Not yet propagated or published at the push. The
   owner decided on 14 Nov 2026 that his Salt apps move onto Ambient, Salt Admin first, and answered:
   five book hues on marks only, light and dark follow the device. 0.7 adds the two jobs Salt Admin
   draws that Ambient lacked. Kinds: `KINDS` in `src/palette.mjs`, six seeds on a ladder of contrast
