@@ -18,7 +18,11 @@ Correct in place. History is the git log.
   severity, on linear sRGB; CIEDE2000 proved on Sharma's published pairs); five mutations of the
   placement each fail the build. Kinds on different rungs are held 1.3:1 apart as normal vision sees
   them, not as a dichromat does: the teal stands about 1.2:1 and 9 from the rose for a deuteranope in
-  light, 1.21:1 and 4.5 from the flame for a protanope in dark (no Salt book uses the teal). Placed
+  light, 1.21:1 and 4.5 from the flame for a protanope in dark (no Salt book uses the teal). That hold
+  was weighed on 15 Nov 2026 and not added: no dark placement of the six seeds passes it (0 of the
+  4,096 on rungs 0 to 3), since the teal must stand 4.95:1 or over to stay off neg for a protanope and
+  the flame 6.45:1 or over, and a protanope sees the teal lighter and the flame darker; the only teals
+  that pass are a grey-blue at chroma 0.06 or a yellow-green, by under 1%. Placed
   from the bands where each clears every state for every eye: in light the gold `#c5a059`, indigo
   `#7b86cc` and teal `#3fa98f` on rung 0, the rose `#cf8fb4` on 1, kind 1 on 3 and the flame
   `#e8794d` on 4, a deep brick about `#611f00` (it clears the states only at 3.25:1 or under or
@@ -31,9 +35,8 @@ Correct in place. History is the git log.
   rungs 1.33:1 or more apart; kind 1 from the line-field 2.30:1 in light, 2.45:1 in dark. The nearest
   a kind comes to a state for a dichromat: 1.43:1 and 9.1 in light (the flame from neg, a
   protanope), 1.37:1 and 8.0 in dark (the gold from pos, a deuteranope); two kinds on one rung 14.7
-  or more apart for every eye. Owed in prose (the files carried another session's uncommitted
-  edits on 15 Nov 2026, so were left alone): the Kinds rule in `artifact/components.mjs`, the Kinds
-  note and the panel's rungs in `scripts/build-specimen.mjs`, which still name the old rungs. Tokens `--amb-kind-1` to
+  or more apart for every eye; the specimen's Kinds panels say each rung a mode uses and what a
+  dichromat sees. Tokens `--amb-kind-1` to
   `--amb-kind-6`; `amb-kind-N` sets `--amb-kind`, which colours a plain chip's dot, 8px (not a glass
   chip's: its ground is the mesh), and the 2px ring of `amb-thumb--ring` (a thumb on the surface for
   an app's own drawing; with no kind the hairline, `--amb-line`). Panes (`amb-split--panes`, the
