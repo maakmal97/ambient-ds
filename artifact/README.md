@@ -524,7 +524,7 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 - `.amb-handle` fires `amb:move` on the up and down arrow keys; so does a click on anything with `data-amb-move`.
 - `.amb-contents` takes a link to its section and marks the link of the section on screen.
 - In a `.amb-deck` the right and left arrow keys go to the next slide and the one before.
-- In a `.amb-stepper`, a control with `data-amb-step="-1"` or `"1"` takes the field one step down or up, between its `min` and `max`, and a control at either end carries `aria-disabled="true"`.
+- In a `.amb-stepper`, a control with `data-amb-step="-1"` or `"1"` takes the field one step down or up, between its `min` and `max`, and a control at either end carries `aria-disabled="true"`. A field with `data-amb-values="0.5 1 6.25 12.5"` walks that list instead, its arrow keys too. Each move fires `amb:change`.
 - In an `.amb-input--code`, spaces and hyphens in what is typed or pasted are taken out.
 - By hand: `Ambient.toast("Saved")`, `Ambient.say("Moved up")` (spoken only), `Ambient.copy(text)`, `Ambient.mood(name, element)`, `Ambient.theme("dark" | "light" | null, element)`.
 

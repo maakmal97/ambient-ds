@@ -1,5 +1,5 @@
 {
- "version": "0.7.1",
+ "version": "0.7.2",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -879,6 +879,120 @@
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
       "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a tab's count)",
+      "bg": "accent (a tab's count)",
+      "ratio": 6.7,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tab's count)",
+      "bg": "capsule glass on base (the tab bar)",
+      "ratio": 6.61,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a tab's count on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 9.46,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the count of the tab one is on, on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 6.61,
+      "min": 4.5
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "well (a week's bar)",
+      "ratio": 10.29,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 12.26,
+      "min": 3
+     },
+     {
+      "fg": "line-field (that bar's edge)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 3.92,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "base",
+      "ratio": 8.89,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "surface",
+      "ratio": 9.6,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "base",
+      "ratio": 6.21,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "surface",
+      "ratio": 3.92,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "surface",
+      "ratio": 3.92,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "well (the day open in the record)",
+      "ratio": 3.29,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.63,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 3.29,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the day open in the record)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.63,
       "min": 4.5
      },
      {
@@ -2921,6 +3035,120 @@
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
       "ratio": 11.58,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a tab's count)",
+      "bg": "accent (a tab's count)",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tab's count)",
+      "bg": "capsule glass on base (the tab bar)",
+      "ratio": 7.33,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a tab's count on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 11.07,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the count of the tab one is on, on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 7.33,
+      "min": 4.5
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "well (a week's bar)",
+      "ratio": 13.69,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 10.25,
+      "min": 3
+     },
+     {
+      "fg": "line-field (that bar's edge)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "base",
+      "ratio": 9.99,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "surface",
+      "ratio": 8.43,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "base",
+      "ratio": 6.61,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "surface",
+      "ratio": 5.58,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "well (the day open in the record)",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 7.45,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the day open in the record)",
+      "bg": "well (the day open in the record)",
+      "ratio": 7.45,
       "min": 4.5
      },
      {
@@ -4974,6 +5202,120 @@
       "min": 4.5
      },
      {
+      "fg": "on-accent (a tab's count)",
+      "bg": "accent (a tab's count)",
+      "ratio": 6.7,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tab's count)",
+      "bg": "capsule glass on base (the tab bar)",
+      "ratio": 6.61,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a tab's count on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 10.07,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the count of the tab one is on, on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 6.61,
+      "min": 4.5
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "well (a week's bar)",
+      "ratio": 10.23,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 12.26,
+      "min": 3
+     },
+     {
+      "fg": "line-field (that bar's edge)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 4,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "base",
+      "ratio": 9.41,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "surface",
+      "ratio": 10.22,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "base",
+      "ratio": 3.68,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "base",
+      "ratio": 6.17,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "base",
+      "ratio": 3.68,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "surface",
+      "ratio": 4,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "surface",
+      "ratio": 4,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "well (the day open in the record)",
+      "ratio": 3.34,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.59,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 3.34,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the day open in the record)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.59,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.29,
@@ -7013,6 +7355,120 @@
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
       "ratio": 11.84,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a tab's count)",
+      "bg": "accent (a tab's count)",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tab's count)",
+      "bg": "capsule glass on base (the tab bar)",
+      "ratio": 7.46,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a tab's count on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 10.99,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the count of the tab one is on, on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 7.46,
+      "min": 4.5
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "well (a week's bar)",
+      "ratio": 13.64,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 10.23,
+      "min": 3
+     },
+     {
+      "fg": "line-field (that bar's edge)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "base",
+      "ratio": 9.88,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "surface",
+      "ratio": 8.4,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "base",
+      "ratio": 6.71,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "surface",
+      "ratio": 5.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 7.61,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the day open in the record)",
+      "bg": "well (the day open in the record)",
+      "ratio": 7.61,
       "min": 4.5
      },
      {
@@ -9066,6 +9522,120 @@
       "min": 4.5
      },
      {
+      "fg": "on-accent (a tab's count)",
+      "bg": "accent (a tab's count)",
+      "ratio": 6.7,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tab's count)",
+      "bg": "capsule glass on base (the tab bar)",
+      "ratio": 6.61,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a tab's count on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 9.63,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the count of the tab one is on, on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 6.61,
+      "min": 4.5
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "well (a week's bar)",
+      "ratio": 10.24,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 12.25,
+      "min": 3
+     },
+     {
+      "fg": "line-field (that bar's edge)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "base",
+      "ratio": 8.98,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "surface",
+      "ratio": 9.77,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "base",
+      "ratio": 6.17,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "well (the day open in the record)",
+      "ratio": 3.3,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.6,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 3.3,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the day open in the record)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.6,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.27,
@@ -11105,6 +11675,120 @@
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
       "ratio": 11.73,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a tab's count)",
+      "bg": "accent (a tab's count)",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tab's count)",
+      "bg": "capsule glass on base (the tab bar)",
+      "ratio": 7.43,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a tab's count on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 11.01,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the count of the tab one is on, on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 7.43,
+      "min": 4.5
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "well (a week's bar)",
+      "ratio": 13.72,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 10.26,
+      "min": 3
+     },
+     {
+      "fg": "line-field (that bar's edge)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "base",
+      "ratio": 9.97,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "surface",
+      "ratio": 8.38,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "base",
+      "ratio": 6.72,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "surface",
+      "ratio": 5.65,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "well (the day open in the record)",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 7.56,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the day open in the record)",
+      "bg": "well (the day open in the record)",
+      "ratio": 7.56,
       "min": 4.5
      },
      {
@@ -13158,6 +13842,120 @@
       "min": 4.5
      },
      {
+      "fg": "on-accent (a tab's count)",
+      "bg": "accent (a tab's count)",
+      "ratio": 6.7,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tab's count)",
+      "bg": "capsule glass on base (the tab bar)",
+      "ratio": 6.6,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a tab's count on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 9.43,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the count of the tab one is on, on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 6.6,
+      "min": 4.5
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "well (a week's bar)",
+      "ratio": 10.23,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 12.21,
+      "min": 3
+     },
+     {
+      "fg": "line-field (that bar's edge)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "base",
+      "ratio": 8.85,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "surface",
+      "ratio": 9.58,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "base",
+      "ratio": 3.65,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "base",
+      "ratio": 6.19,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "base",
+      "ratio": 3.65,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "well (the day open in the record)",
+      "ratio": 3.31,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.62,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 3.31,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the day open in the record)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.62,
+      "min": 4.5
+     },
+     {
       "fg": "series-1",
       "bg": "base",
       "ratio": 11.28,
@@ -15197,6 +15995,120 @@
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
       "ratio": 11.57,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a tab's count)",
+      "bg": "accent (a tab's count)",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tab's count)",
+      "bg": "capsule glass on base (the tab bar)",
+      "ratio": 7.35,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a tab's count on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 11.18,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the count of the tab one is on, on the rail)",
+      "bg": "capsule glass on base (the rail)",
+      "ratio": 7.35,
+      "min": 4.5
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "well (a week's bar)",
+      "ratio": 13.72,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a week's open hours)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 10.21,
+      "min": 3
+     },
+     {
+      "fg": "line-field (that bar's edge)",
+      "bg": "surface (the bar of the day open in the record)",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "base",
+      "ratio": 9.97,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a rating's stars under a pointer)",
+      "bg": "surface",
+      "ratio": 8.47,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "base",
+      "ratio": 6.56,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "surface",
+      "ratio": 5.57,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar, its edge)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "accent (a rating's star, chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 7.49,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a rating's star, not chosen)",
+      "bg": "well (the day open in the record)",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the day open in the record)",
+      "bg": "well (the day open in the record)",
+      "ratio": 7.49,
       "min": 4.5
      },
      {

@@ -509,7 +509,7 @@ ${otpField("otp-sheet")}
 </div>
 </dialog>`;
 const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
-  .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page"' : ""}>${ic(i)}<span>${l}</span></button>`).join("")}</nav>`;
+  .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page" aria-label="Queue, 6 waiting"' : ""}>${ic(i)}<span>${l}</span>${l === "Queue" ? '<span class="amb-tab__count" aria-hidden="true">6</span>' : ""}</button>`).join("")}</nav>`;
 /* the work screen: one shell, the window, as an app draws it. From 960px a rail, and the queue and the
    order as panes that scroll apart, the order's one main action at its foot */
 const workScreen = (h) => `<div class="amb-shell amb-shell--rail" data-mood="flare">
@@ -655,6 +655,51 @@ const kindOrders = `<ul class="amb-list amb-list--ruled">
 ${[["HM", "Order 0418, Harbour Mart", "120 bags, for Tue 17 Nov 2026", 0], ["KG", "Order 0421, Kite Grocers", "30 tins, for Wed 18 Nov 2026", 1], ["TP", "Order 0422, Tide Provisions", "8 cases, for Thu 19 Nov 2026", 4]]
   .map(([t, title, sub, k]) => `<li><button type="button" class="amb-row">${thumb(t, "")}${text(title, sub)}<span class="amb-row__trail">${kindChip(k)}</span></button></li>`).join("\n")}
 </ul>`;
+
+/* ---- 0.7.2, the Salt apps' move: a tab's count, a ringed thumb that holds the app's own mark, a week of
+   open hours, a stepper that walks a list of sizes, and a rating. The marks are invented shapes ---- */
+const tabCount = (n) => `<span class="amb-tab__count" aria-hidden="true">${n}</span>`;
+const countTabs = `<nav class="amb-tabbar" aria-label="Places">${[["home", "Home"], ["doc", "Orders", 3], ["check", "Approve", 12, "to approve"], ["chart", "Prices"], ["search", "Search"]]
+  .map(([i, l, n, w = "waiting"]) => `<button type="button" class="amb-tab"${l === "Orders" ? ' aria-current="page"' : ""}${n ? ` aria-label="${l}, ${n} ${w}"` : ""}>${ic(i)}<span>${l}</span>${n ? tabCount(n) : ""}</button>`).join("")}</nav>`;
+const SHAPES = {
+  grain: "M12 2.5c4.2 3.1 6 7 6 10.4S15.3 21.5 12 21.5 6 16.3 6 12.9 7.8 5.6 12 2.5z",
+  drop: "M12 2.5c3.8 5 6.5 8.6 6.5 11.9a6.5 6.5 0 0 1-13 0c0-3.3 2.7-6.9 6.5-11.9z",
+  crystal: "M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z",
+};
+const markThumb = (shape, word, k, c = "") => `<span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-${k}${c ? " " + c : ""}" aria-hidden="true"><svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="${SHAPES[shape]}"/></svg>${c.includes("amb-thumb--md") ? "" : `<span class="amb-thumb__word">${word}</span>`}</span>`;
+const markSizes = `<div class="spec-row">${markThumb("drop", "OIL", 2, "amb-thumb--lg")}${markThumb("drop", "OIL", 2)}${markThumb("drop", "OIL", 2, "amb-thumb--md")}${markThumb("crystal", "SA", 1, "amb-thumb--round")}${markThumb("grain", "RICE", 4)}</div>`;
+const markRows = `<ul class="amb-list amb-list--ruled">
+${[["crystal", 1, "Salt", "Half a unit to 100 units", "212 units"], ["drop", 2, "Oil", "5 litre tins", "40 tins"], ["grain", 4, "Rice", "10 kg bags", "140 bags"]]
+  .map(([s, k, name, sub, on]) => `<li class="amb-row">${markThumb(s, "", k, "amb-thumb--md")}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${on}</span></span></li>`).join("\n")}
+</ul>`;
+/* a week: each day's spans as [open, close] in hours; a close at or before its open runs past midnight */
+const WEEK = [["Mon", [[9, 13], [15, 22]]], ["Tue", [[9, 13], [15, 22]]], ["Wed", [[0, 24]]], ["Thu", [[9, 13], [15, 22]]], ["Fri", [[9, 13], [15, 2]]], ["Sat", [[10, 2]]], ["Sun", []]];
+const DATED = [["Fri 25 Dec", []]];
+const hhmm = (h) => String(Math.floor(h)).padStart(2, "0") + ":" + String(Math.round((h % 1) * 60)).padStart(2, "0");
+const ownSaid = (spans) => !spans.length ? "Closed" : spans.length === 1 && spans[0][0] === 0 && spans[0][1] === 24 ? "All day" : spans.map(([o, c]) => `${hhmm(o)} to ${hhmm(c)}`).join(", ");
+/* a day the night before runs into opens its words with it, so the words say all the bar shows */
+const daySaid = (spans, before, from) => { const late = (before || []).find(([o, c]) => c < o && c > 0), own = ownSaid(spans); return late ? `Until ${hhmm(late[1])} from ${from}, then ${own === "Closed" ? "closed" : own === "All day" ? "all day" : own}` : own; };
+const dayRects = (spans, before) => [
+  ...(before || []).filter(([o, c]) => c < o && c > 0).map(([, c]) => `<rect x="0" y="0.3" width="${c}" height="0.4"/>`),
+  ...spans.map(([o, c]) => `<rect x="${o}" y="0" width="${(c > o ? c : 24) - o}" height="1"/>`)].join("");
+const weekDay = (name, spans, before, on, from = "", dated = false) => `<li${dated ? ' class="amb-week__dated"' : ""}><button type="button" class="amb-week__day"${on ? ' aria-current="true"' : ""}><span class="amb-week__name">${name}</span><svg class="amb-week__bar" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true">${dayRects(spans, before)}</svg><span class="amb-week__said">${daySaid(spans, before, from)}</span></button></li>`;
+const week = `<figure class="amb-chart"><figcaption class="amb-chart__title">Open hours, local time<span class="amb-chart__note">Closed on Sundays and on Fri 25 Dec.</span></figcaption>
+<ol class="amb-week">
+${WEEK.map(([n, s], i) => weekDay(n, s, WEEK[(i + 6) % 7][1], n === "Fri", WEEK[(i + 6) % 7][0])).join("\n")}
+${DATED.map(([n, s], i) => weekDay(n, s, null, false, "", i === 0)).join("\n")}
+</ol>
+<ol class="amb-week__axis" aria-hidden="true"><li>00</li><li>06</li><li>12</li><li>18</li><li>24</li></ol>
+<ul class="amb-legend"><li><span class="amb-week__key"></span><span class="amb-legend__name">Open</span></li><li><span class="amb-week__key amb-week__key--carry"></span><span class="amb-legend__name">Open past midnight, from the day before</span></li></ul>
+</figure>`;
+const SIZES = "0.5 1 1.5 2 2.5 3 3.5 4 4.5 5 6.25 12.5 25 50 100";
+const sizeStepper = (id) => `<div class="amb-field"><label class="amb-field__label" for="${id}">Size, in units</label>
+<div class="amb-stepper">${circle("minus", "A size smaller", "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="decimal" min="0.5" max="100" step="any" data-amb-values="${SIZES}" value="6.25" aria-describedby="${id}-hint">${circle("plus", "A size larger", "amb-circle--lg", 'data-amb-step="1"')}</div>
+<span class="amb-field__hint" id="${id}-hint">Sold in halves up to 5, then 6.25, 12.5, 25, 50 and 100.</span></div>`;
+const STAR = ic("star");
+const rateAsk = (name) => `<fieldset class="amb-rating"><legend class="amb-field__label">How was order 0418?</legend><span class="amb-rating__stars">
+${[1, 2, 3, 4, 5].map((v) => `<label class="amb-rating__star"><input class="amb-rating__input" type="radio" name="${name}" value="${v}">${STAR}<span class="amb-vh">${v} ${v === 1 ? "star" : "stars"}</span></label>`).join("\n")}
+</span></fieldset>`;
+const rateShown = (n) => `<p class="amb-rating amb-rating--shown"><span class="amb-rating__stars" aria-hidden="true">${[1, 2, 3, 4, 5].map((v) => ic("star", v <= n ? "is-on" : "")).join("")}</span><span class="amb-rating__said">${n} of 5<span class="amb-vh"> stars</span></span></p>`;
 /* the six kinds in every mood and mode, as the build solved them: a chip's dot and a thumb's ring each, and
    how far each rung (this mode's) stands from the grounds, the rungs from each other, and the kinds from a state */
 const kindPanel = (key, mode) => {
@@ -824,6 +869,13 @@ ${part("Wi-Fi card", "One network as a guest meets it: each name and the passwor
 <p class="spec-note">A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. An app numbers its own list in order, its first thing kind 1, and each takes the kind of its number. Six, each solved in every mood and mode on a ladder of contrast against the four grounds a mark stands on, its rungs set for each mode by the same rules for every eye: in light the gold and the rose at 3:1, the first a step further, the indigo and the teal two, and the flame three, a deep brick; in dark the gold and the rose at 3:1, the first a step further, the indigo and the flame two, the flame a pale peach, and the teal three, near-white. So no kind reads as a state or as another kind for normal vision, a deuteranope or a protanope, and one kind at most stands near the ink. The first, the salt coin's grey, stands alone on its step and well apart from the line that carries meaning.</p>
 ${part("Kinds", "A kind is a mark's colour and never text's: the dot of a chip, whose words stay in the ink, or the ring of a thumb, round what the thumb holds. Here each book of an invented desk, on hand and on its orders, in the mood chosen above.", `${kindStock}\n${kindOrders}`, "spec-stage--col")}
 <div class="spec-stage spec-stage--col spec-kinds">${kindPanels}</div>
+<h3 class="spec-h3">Parts for the Salt apps</h3>
+<p class="spec-note">What the Salt apps draw that the parts above did not: a count of what waits on a tab, a thumb that holds the app's own mark, a week of open hours, a stepper that walks a list of sizes, and a rating. Each takes the mood chosen above.</p>
+${part("Tab count", "How many things wait in a place, on its tab: a small count over the glyph on the tab bar, and from 960px the figure at the end of the rail's row. Drawn only while one or more waits; read with the tab's name, Orders, 3 waiting.", countTabs, "spec-stage--col")}
+${part("Mark thumb", "A ringed thumb that holds the app's own mark: its shape in the ink, the ring in the thumb's kind, and a word of one to four letters under it. 72px on a start tile, 56px by default, and 44px in a row or a card, where the word is dropped and the shape stands alone beside its name.", `${markSizes}\n${markRows}`, "spec-stage--col")}
+${part("Week", "A week of open hours, a row a day and then any dated days: a bar of the day's 24 hours drawn in hours, and the day's hours in words under it. A close earlier than its open runs past midnight, so the hours after it lead the next day's bar as a thinner strip. The day open beside it is marked.", week, "spec-stage--col")}
+${part("Stepper of sizes", "A stepper that walks a list of sizes rather than one fixed step: one size smaller and one larger. A figure typed between two sizes stands, for the app to check, and the next step lands on a size.", sizeStepper("size-part"), "spec-stage--col")}
+${part("Rating", "One to five stars, chosen once about an order: five real radios under stars 44px across. Once chosen it is shown and not asked again: the stars, smaller, then the figure in words.", `${rateAsk("rate-part")}\n${rateShown(4)}`, "spec-stage--col")}
 </div>
 </section>`;
 
@@ -928,7 +980,7 @@ const contract = `<section id="contract" class="spec-anchor">
 <tr><td data-label="File">src/tokens.css</td><td data-label="What it is">Every token. Generated from the palette.</td><td data-label="How an app carries it">Whole, between the DESIGN markers in its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.css</td><td data-label="What it is">The parts on this page, as plain classes</td><td data-label="How an app carries it">As a file beside its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.js</td><td data-label="What it is">Their behaviour. No dependency.</td><td data-label="How an app carries it">As a file, loaded from its own origin</td></tr>
-<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">30 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
+<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">37 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
 </tbody></table>
 <p class="spec-note">In an app, after copying consumer/designsync.mjs to its tools folder:</p>
 <pre class="amb-code">node tools/designsync.mjs --pull

@@ -4,6 +4,27 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.2, 16 Nov 2026: the parts the Salt apps' move asked for (Salt Counter and Salt Admin move together,
+  the owner's choice of 15 Nov 2026), built by the parts session on branch `parts/salt-move` and merged to `main`.
+  It adds and does not alter, but for one selector made narrower (the large-text rule that hides a tab's word
+  leaves its count alone). A tab's count (`amb-tab__count`, `aria-hidden`, the tab's whole name in `aria-label`,
+  "Orders, 3 waiting": hidden words gave "Orders , 3 waiting" in Edge and WebKit, since a flex item's text is
+  joined with a space); an accent badge clear of the glyph on the tab bar, ringed in the bar's ground, the plain
+  figure on the rail. A mark thumb (`amb-thumb--mark` on a ringed thumb: the app's own shape as path data, in the
+  ink, a word of one to four letters) and two thumb sizes for any thumb, `amb-thumb--md` 44px (the word dropped,
+  the name beside) and `amb-thumb--lg` 72px. A week of open hours (`ol.amb-week` in a chart: a bar a day in hours,
+  viewBox 0 0 24 1; a close past midnight carries a strip, y 0.3 height 0.4, to the next day, whose words open
+  "Until 02:00 from Fri, then ..."; dated days after Sun, the first `amb-week__dated`); the builder reads every bar
+  against its words and each strip against the night before. A stepper that walks a list (`data-amb-values` on its
+  field, step any; the arrow keys walk it; each move fires `amb:change`, and so does the plain stepper's now). A
+  rating (`fieldset.amb-rating`, five radios under 44px stars; shown as `amb-rating--shown`, "4 of 5 stars").
+  Seven glyphs (37 in all): inbox, person, people, edit, store, tag, star. 2472 pairs measured, none under its
+  floor. The builder refuses each new part drawn wrong (prove: 260 cases, 244 faults, 25 of them new, 16 pages that stand). Fable reviewed the
+  design from the shots (nine findings, four Medium: the badge on the glyph, a carried day's words saying Closed
+  under an open strip, the open day's bar losing its closed hours on the well, a kind-filled shape, which was cut)
+  and re-checked its own findings: "Ship". Not propagated: the Salt session pulls it by its own tool. Not
+  republished as the Design System artifact (once at the end of the move, or on request). Not verified: the rating
+  and the count in Firefox; a Haiku test of the new part pages.
 - Version 0.7.1, 15 Nov 2026: Choice serves a decision in a document. Built on the pushed 0.7.0
   (`406f43b`), committed on `main` and pushed the same day. It closes a gap the vault session
   logged on 14 Nov 2026: a document had no part for a decision put to the reader, and the figure
@@ -298,7 +319,7 @@ Correct in place. History is the git log.
   20rem) a tab shows its glyph alone, keeps its name for a screen reader, and the current one
   carries a bar under its glyph so it is not told by colour alone.
 - A layout of its own between 720 and 959px: a tablet held upright keeps the phone's dock.
-- An icon beyond the 27 in `src/icons.svg`.
+- An icon beyond the 37 in `src/icons.svg`.
 - In panes and kinds (0.7): a third pane, a divider to drag, a pane that opens and shuts; a bar of
   several actions at a record's foot; a seventh kind; a kind on words or a fill, or as any rule or
   border but a thumb's ring; a measure of two kinds on one rung against each other (they part by hue

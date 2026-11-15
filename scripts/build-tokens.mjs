@@ -210,6 +210,26 @@ function measure(m, sh) {
     add("pill (the stay's disc)", m.pill, n, gr, E);
   }
   add("ink (a place's number)", m.ink, "surface (a mark's face)", m.g.surface, T);
+  /* 0.7.2, the Salt apps' move: a tab's count (the accent's own ink on the accent, the accent on the tab
+     bar's glass, and on the rail the figure alone); a week's open hours and its bar's edge, on the bar's
+     well and on the grounds a week stands on, the current day's well among them; a rating's stars, the
+     chosen in the accent, the rest in the field's line, and before a choice the stars a pointer would choose
+     in the second ink */
+  add("on-accent (a tab's count)", sh.onAccent, "accent (a tab's count)", sh.accent, T);
+  add("accent (a tab's count)", sh.accent, "capsule glass on base (the tab bar)", m.solid.capsule, E);
+  add("ink-2 (a tab's count on the rail)", m.ink2, "capsule glass on base (the rail)", m.solid.capsule, T);
+  add("accent (the count of the tab one is on, on the rail)", sh.accent, "capsule glass on base (the rail)", m.solid.capsule, T);
+  add("series-1 (a week's open hours)", m.series[0], "well (a week's bar)", m.g.well, E);
+  add("series-1 (a week's open hours)", m.series[0], "surface (the bar of the day open in the record)", m.g.surface, E);
+  add("line-field (that bar's edge)", m.edge, "surface (the bar of the day open in the record)", m.g.surface, E);
+  add("ink-2 (a rating's stars under a pointer)", m.ink2, "base", m.g.base, E);
+  add("ink-2 (a rating's stars under a pointer)", m.ink2, "surface", m.g.surface, E);
+  for (const [n, gr] of [["base", m.g.base], ["surface", m.g.surface], ["well (the day open in the record)", m.g.well]]) {
+    add("line-field (a week's bar, its edge)", m.edge, n, gr, E);
+    add("accent (a rating's star, chosen)", sh.accent, n, gr, E);
+    add("line-field (a rating's star, not chosen)", m.edge, n, gr, E);
+  }
+  add("accent (the name of the day open in the record)", sh.accent, "well (the day open in the record)", m.g.well, T);
   /* a chart's series: a bar, a line, a piece of a share bar and a legend's key on the grounds a
      chart stands on, and each series against the next, which is how they read apart without hue */
   m.series.forEach((c, i) => {

@@ -357,8 +357,8 @@ export const COMPONENTS = [
     gives: "The mood that matches the content, and nothing else: every colour follows from it.",
   },
   {
-    name: "Icon", group: "Foundations", height: 240, subtitle: "30 glyphs in one sprite",
-    summary: "An icon is one of 30 glyphs in `icons.svg`, drawn in the colour of the text around it.",
+    name: "Icon", group: "Foundations", height: 240, subtitle: "37 glyphs in one sprite",
+    summary: "An icon is one of 37 glyphs in `icons.svg`, drawn in the colour of the text around it.",
     icons: true,
     rules: [
       "Use an icon only by name: `<svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-NAME\"/></svg>`. The sprite `icons.svg` must be the first thing in the page's body.",
@@ -1094,6 +1094,64 @@ export const COMPONENTS = [
       "Say the limit in the hint (`140 in stock, in tens.`). A typed figure over it is refused in one sentence in `.amb-field__error`, by the app.",
     ],
     gives: "What is counted, its least, its most and its step, and the figure now.",
+  },
+  {
+    name: "TabCount", group: "Structure", part: "Tab count", height: 160, subtitle: "how many wait in a place, on its tab",
+    rules: [
+      "A count is the last child of its tab: `<button type=\"button\" class=\"amb-tab\" aria-label=\"Orders, 3 waiting\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-doc\"/></svg><span>Orders</span><span class=\"amb-tab__count\" aria-hidden=\"true\">3</span></button>`.",
+      "The count is for the eye, so it is `aria-hidden`, and the tab carries its whole name in `aria-label`: its own word first, a comma, then the figure and what it counts (`Orders, 3 waiting`, `Approve, 12 to approve`). Change both together.",
+      "Draw it only while one or more waits: at nought leave the span out. A whole number to 99, then `99+` (its name then says `99 or more waiting`). On the tab bar it stands clear of the glyph's upper right, ringed in the bar's ground.",
+      "On the tab bar it stands over the glyph; from 960px, in a shell with `amb-shell--rail`, it is the figure at the end of the rail's row. Nothing to add for either.",
+      "It counts what waits on the person in that place, never a total of things there.",
+    ],
+    gives: "Each place's word, glyph and how many wait there.",
+  },
+  {
+    name: "MarkThumb", group: "Lists", part: "Mark thumb", height: 520, subtitle: "a ringed thumb that holds the app's own mark",
+    rules: [
+      "A mark thumb is a ringed thumb holding the app's own shape and a word: `<span class=\"amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2\" aria-hidden=\"true\"><svg class=\"amb-thumb__shape\" viewBox=\"0 0 24 24\"><path d=\"...\"/></svg><span class=\"amb-thumb__word\">OIL</span></span>`.",
+      "The shape is the app's own mark, supplied by the app as path data, like a card network's: the one SVG drawn by hand that the system takes. No `fill`, `stroke` or `color` on it: its class fills it in the ink. The kind's hue is the ring's alone, so a set of marks reads even.",
+      "The word is one to four letters or figures, never under 12px. A thumb's sizes, in order: `amb-thumb--sm` 36px, `amb-thumb--md` 44px (a mark in a row or a card), the default 56px, and `amb-thumb--lg` 72px (a start tile).",
+      "At 44px the word is dropped: the shape stands alone and the thing's name always stands beside it in ink (the row's title), since two shapes can be near twins. Leave the word out there; the builder refuses it. A round 56px thumb (`amb-thumb--round`) holds three letters at most; four take the squircle or 72px.",
+      "A row led by a 44px thumb starts its hairline where its text does, by itself.",
+    ],
+    gives: "The app's list of things in its order, each one's shape as path data on a 24 by 24 grid and its word.",
+  },
+  {
+    name: "Week", group: "Work", part: "Week", height: 760, subtitle: "open hours, a row a day, each drawn in hours",
+    rules: [
+      "A week is a chart: `<figure class=\"amb-chart\">` opening with `<figcaption class=\"amb-chart__title\">Open hours, local time<span class=\"amb-chart__note\">Closed on Sundays.</span></figcaption>`, then `<ol class=\"amb-week\">`, then `<ol class=\"amb-week__axis\" aria-hidden=\"true\"><li>00</li><li>06</li><li>12</li><li>18</li><li>24</li></ol>`, then the legend.",
+      "A row a day, Mon to Sun in that order, then any dated days (`Fri 25 Dec`): `<li><button type=\"button\" class=\"amb-week__day\"><span class=\"amb-week__name\">Mon</span><svg class=\"amb-week__bar\" viewBox=\"0 0 24 1\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect x=\"9\" y=\"0\" width=\"4\" height=\"1\"/></svg><span class=\"amb-week__said\">09:00 to 13:00</span></button></li>`. A `<div class=\"amb-week__day\">` where a tap opens nothing.",
+      "The bar is in hours: a span's `x` is the hour it opens and its `width` how long it stays open (09:30 is 9.5). Six spans a day at most.",
+      "The words say each span as `HH:MM to HH:MM`, parted by a comma and a space; a day with none is `Closed`, one open throughout `All day` (drawn 0 to 24).",
+      "A close earlier than its open runs past midnight: draw the evening to 24 on its own day, and the hours after midnight at the head of the next day's bar as a strip, `<rect x=\"0\" y=\"0.3\" width=\"2\" height=\"0.4\"/>` for a close at 02:00. The words of the day it was set say `22:00 to 02:00`; the next day's words open with it, `Until 02:00 from Fri, then 10:00 to 22:00` (or `then closed`, `then all day`), so the words say all the bar shows. Sun's carries to Mon.",
+      "With any strip, the legend says both: `<ul class=\"amb-legend\"><li><span class=\"amb-week__key\"></span><span class=\"amb-legend__name\">Open</span></li><li><span class=\"amb-week__key amb-week__key--carry\"></span><span class=\"amb-legend__name\">Open past midnight, from the day before</span></li></ul>`.",
+      "The day open in the record beside the week carries `aria-current=\"true\"` on its button; one at most. Its bar turns to the surface by itself, so its closed hours still show.",
+      "Dated days come after Sun and stand apart: the first of them is `<li class=\"amb-week__dated\">`.",
+      "The builder reads every bar against its words, and each strip against the day before's: a drawing that disagrees is refused.",
+    ],
+    gives: "Each day's open and close times, in order, and any dated days with theirs.",
+  },
+  {
+    name: "SizeStepper", group: "Work", part: "Stepper of sizes", height: 220, subtitle: "a stepper that walks a list of sizes",
+    rules: [
+      "The Stepper's markup with a list on its field: `<input class=\"amb-input\" id=\"size\" type=\"number\" inputmode=\"decimal\" min=\"0.5\" max=\"100\" step=\"any\" data-amb-values=\"0.5 1 1.5 2 2.5 3 3.5 4 4.5 5 6.25 12.5 25 50 100\" value=\"6.25\">`.",
+      "`data-amb-values` lists the sizes smallest first, parted by spaces. `min` and `max` are its first and last, `step=\"any\"`, and `value` one of the list.",
+      "The two controls take the field to the next size above the figure or the last below it; the up and down arrow keys do the same. Each end's control carries `aria-disabled`.",
+      "A figure typed between two sizes stands: the app checks it and says in `.amb-field__error`, in one sentence, if it cannot be sold. The next step lands on a size.",
+      "Each move fires `input`, `change` and `amb:change` (`detail.value`) on the field. The controls' labels say what they do: `A size smaller`, `A size larger`. The hint says the sizes in words, and the field names it: `aria-describedby=\"size-hint\"`.",
+    ],
+    gives: "The sizes that can be sold, in order, and the one chosen now.",
+  },
+  {
+    name: "Rating", group: "Work", part: "Rating", height: 260, subtitle: "one to five stars, chosen once, then shown",
+    rules: [
+      "To choose: `<fieldset class=\"amb-rating\"><legend class=\"amb-field__label\">How was order 0418?</legend><span class=\"amb-rating__stars\">` and five `<label class=\"amb-rating__star\"><input class=\"amb-rating__input\" type=\"radio\" name=\"rate-0418\" value=\"1\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-star\"/></svg><span class=\"amb-vh\">1 star</span></label>`, values 1 to 5, words `1 star`, `2 stars` and so on, then `</span></fieldset>`.",
+      "Each star is a 44px target; the stars up to the one chosen fill in the accent. Before a choice, a pointer shows what a tap would choose in the second ink. The radios' `change` is the app's to send.",
+      "It is chosen once. Once sent, show it instead, not a control: `<p class=\"amb-rating amb-rating--shown\"><span class=\"amb-rating__stars\" aria-hidden=\"true\">` five star icons, the first ones `class=\"amb-icon is-on\"`, then `</span><span class=\"amb-rating__said\">4 of 5<span class=\"amb-vh\"> stars</span></span></p>`.",
+      "The figure in words is what a screen reader reads; the stars are for the eye and agree with it.",
+    ],
+    gives: "What is rated, and the rating once there is one.",
   },
   {
     name: "Select", group: "Work", part: "Select", height: 180, subtitle: "one of many, in the device's own list",

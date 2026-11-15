@@ -267,9 +267,10 @@ for (const m of body.matchAll(/<(svg|g|rect|polyline|polygon|path|line|circle|te
 for (const f of find(top, is("amb-chart"))) {
   const kids = els(f), cap = kids[0], plot = kids.find(is("amb-chart__plot")), shareBar = kids.find(is("amb-chart__share")), cal = kids.find(is("amb-cal")), leg = kids.find(is("amb-legend"));
   if (f.tag !== "figure" || !cap || cap.tag !== "figcaption" || !cap.cls.includes("amb-chart__title") || !said(cap, "amb-chart__note")) { bad(f, 'a chart with no title: a chart is <figure class="amb-chart"> and opens with <figcaption class="amb-chart__title">What is measured, its unit</figcaption>'); continue; }
-  const map = kids.find(is("amb-map"));
-  if ([plot, shareBar, cal, map].filter(Boolean).length !== 1) { bad(f, 'a chart holds one drawing, straight after its title: <div class="amb-chart__plot"> (bars or lines), <svg class="amb-chart__share"> (a share bar), <table class="amb-cal"> (a calendar strip) or <div class="amb-map"> (a map)'); continue; }
+  const map = kids.find(is("amb-map")), week = kids.find(is("amb-week"));
+  if ([plot, shareBar, cal, map, week].filter(Boolean).length !== 1) { bad(f, 'a chart holds one drawing, straight after its title: <div class="amb-chart__plot"> (bars or lines), <svg class="amb-chart__share"> (a share bar), <table class="amb-cal"> (a calendar strip), <div class="amb-map"> (a map) or <ol class="amb-week"> (a week of open hours)'); continue; }
   if (map) placeMap(f, kids, map);
+  if (week) weekOf(f, kids, week, leg);
   if (!cal && !map && !said(cap, "amb-chart__note").includes(", ")) bad(cap, `the chart's title reads "${said(cap, "amb-chart__note")}": it says what is measured, then a comma and the unit (Sales by month, MYR '000)`);
   if ((within(f, "amb-doc") || within(f, "amb-dash") || within(f, "amb-slide")) && !kids[kids.length - 1].cls.includes("amb-basis")) bad(f, 'a chart with no basis: its last child is <p class="amb-basis">, an evidence word and what the figures rest on, in one line');
   const keyed = (li, i) => { const k = find(li, is("amb-legend__key"))[0]; return k && seriesOf(k) === i && !!words(li, "amb-legend__name"); };
@@ -695,6 +696,48 @@ for (const n of find(top, is("amb-thumb--ring"))) {
   else if (find(n, (x) => x.cls.some((c) => /^amb-codeframe/.test(c)) || (["canvas", "img", "svg"].includes(x.tag) && /\bcode\b/i.test(attr(x, "aria-label") || attr(x, "alt") || ""))).length)
     bad(n, 'a ringed thumb holding a code: its 2px ring would eat into the code\'s frame, and a payment code is drawn by the app in <figure class="amb-codeframe">, its <div class="amb-codeframe__field"> and nothing over or round it. Take the ring (and the kind) off the thumb, or show the code in its frame');
 }
+
+/* ---- 0.7.2, the Salt apps' move: a tab's count, a thumb that holds the app's own mark, a rating, a stepper
+   that walks a list. The week is read with the charts (weekOf, above) ---- */
+for (const c of find(top, is("amb-tab__count"))) {
+  const tab = c.parent, word = tab && els(tab).find((x) => x.tag === "span" && !x.cls.length), n = said(c);
+  if (!tab.cls.includes("amb-tab")) { bad(c, 'a count outside a tab: <span class="amb-tab__count" aria-hidden="true">3</span> is the last child of its <button class="amb-tab">'); continue; }
+  if (!/^([1-9]\d?|99\+)$/.test(n)) bad(c, `a tab's count reads "${n}": a whole number from 1 to 99, then 99+. At nought there is no count: leave the span out`);
+  if (attr(c, "aria-hidden") !== "true") bad(c, 'a tab\'s count is for the eye: <span class="amb-tab__count" aria-hidden="true">, and the tab says it in its name');
+  const label = attr(tab, "aria-label") || "", lead = (word ? said(word) : "") + ", " + n.replace("+", "") ;
+  if (!label.startsWith(lead)) bad(tab, `a tab with a count carries its whole name, its own word first: aria-label="${lead}${n.endsWith("+") ? " or more" : ""} waiting" (it reads "${label}")`);
+}
+for (const t of find(top, is("amb-thumb--mark"))) {
+  const k = els(t), shape = k[0], word = k[1], md = t.cls.includes("amb-thumb--md");
+  if (!t.cls.includes("amb-thumb") || !t.cls.includes("amb-thumb--ring") || attr(t, "aria-hidden") !== "true") bad(t, 'a mark thumb is a ringed thumb: <span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2" aria-hidden="true">, its name standing beside it in ink');
+  if (!shape || shape.tag !== "svg" || !shape.cls.includes("amb-thumb__shape") || !attr(shape, "viewBox") || !find(shape, (x) => ["path", "circle", "rect", "polygon", "ellipse"].includes(x.tag)).length) { bad(t, 'a mark thumb opens with the app\'s own shape: <svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="..."/></svg>, filled by its class'); continue; }
+  if (shape.cls.some((c) => c.startsWith("amb-thumb__shape--"))) bad(shape, "a mark's shape is drawn in the ink: <svg class=\"amb-thumb__shape\"> and nothing more. The ring carries the kind's hue");
+  if (k.length > 2 || (word && !word.cls.includes("amb-thumb__word"))) { bad(t, 'a mark thumb holds its shape and, under it, one <span class="amb-thumb__word">OIL</span>; nothing else'); continue; }
+  if (word && md) bad(word, 'a word in a 44px mark thumb: at 44px the word is dropped and the shape stands alone, its name beside it in ink. Take the <span class="amb-thumb__word"> out, or use the 56px thumb');
+  else if (word && !/^[A-Za-z0-9]{1,4}$/.test(said(word))) bad(word, `a mark's word reads "${said(word)}": one to four letters or figures, no space`);
+  else if (word && t.cls.includes("amb-thumb--round") && !t.cls.includes("amb-thumb--lg") && said(word).length > 3) bad(word, `a round 56px mark thumb with the word "${said(word)}": a circle's foot holds three letters at that size. Use three, the squircle, or the 72px thumb`);
+}
+for (const r of find(top, is("amb-rating"))) {
+  const shown = r.cls.includes("amb-rating--shown"), k = els(r);
+  if (!shown) {
+    const stars = k[1], marks = stars ? els(stars) : [], radios = marks.map((l) => els(l).find((x) => x.tag === "input"));
+    if (r.tag !== "fieldset" || !k[0] || k[0].tag !== "legend" || !said(k[0]) || !stars || !stars.cls.includes("amb-rating__stars")) { bad(r, 'a rating to choose is <fieldset class="amb-rating"> opening with <legend class="amb-field__label">How was order 0418?</legend>, then <span class="amb-rating__stars"> holding its five stars'); continue; }
+    const ok = marks.length === 5 && marks.every((l, i) => l.tag === "label" && l.cls.includes("amb-rating__star") && radios[i] && attr(radios[i], "type") === "radio" && radios[i].cls.includes("amb-rating__input") && attr(radios[i], "value") === String(i + 1) && attr(radios[i], "name") === attr(radios[0], "name")
+      && find(l, (x) => x.tag === "use" && attr(x, "href") === "#amb-star").length && words(l, "amb-vh") === `${i + 1} ${i ? "stars" : "star"}`);
+    if (!ok) bad(stars, 'a rating\'s five stars, in order, each <label class="amb-rating__star"><input class="amb-rating__input" type="radio" name="rate-0418" value="1"><svg class="amb-icon" aria-hidden="true"><use href="#amb-star"/></svg><span class="amb-vh">1 star</span></label>, the values 1 to 5 under one name, the words 1 star, 2 stars and so on');
+  } else {
+    const stars = k[0], marks = stars ? els(stars) : [], on = marks.filter(is("is-on")).length, m = k[1] ? /^([1-5]) of 5 stars$/.exec(spoken(k[1])) : null;
+    if (!stars || !stars.cls.includes("amb-rating__stars") || attr(stars, "aria-hidden") !== "true" || marks.length !== 5 || marks.some((s) => s.tag !== "svg" || !find(s, (x) => x.tag === "use" && attr(x, "href") === "#amb-star").length) || !m || !k[1].cls.includes("amb-rating__said")) { bad(r, 'a rating shown is <p class="amb-rating amb-rating--shown"><span class="amb-rating__stars" aria-hidden="true"> five star icons, the first ones class="amb-icon is-on" </span><span class="amb-rating__said">4 of 5<span class="amb-vh"> stars</span></span></p>, the noun for a reader since the stars are hidden'); continue; }
+    if (on !== +m[1] || marks.some((s, i) => s.cls.includes("is-on") !== i < on)) bad(stars, `a rating that says ${m[1]} of 5 and fills ${on} stars${on === +m[1] ? " not from the first" : ""}: the first ${m[1]} carry is-on and the rest none`);
+  }
+}
+for (const f of find(top, (x) => x.tag === "input" && attr(x, "data-amb-values") !== undefined)) {
+  const list = (attr(f, "data-amb-values") || "").trim().split(/[\s,]+/).map(num);
+  if (!within(f, "amb-stepper")) bad(f, "data-amb-values outside a stepper: it is the list a stepper's two controls walk");
+  if (list.length < 2 || list.some(isNaN) || list.some((v, i) => i && v <= list[i - 1])) { bad(f, `a stepper's values read "${attr(f, "data-amb-values")}": two or more figures, smallest first, each larger than the last, parted by spaces`); continue; }
+  if (attr(f, "step") !== "any" || num(attr(f, "min") || "") !== list[0] || num(attr(f, "max") || "") !== list[list.length - 1]) bad(f, `a stepper that walks a list takes step="any", min="${list[0]}" and max="${list[list.length - 1]}", so the device takes any figure in between and the steps land on the list`);
+  if (!list.some((v) => near(v, num(attr(f, "value") || "")))) bad(f, `a stepper that walks a list starts on one of its values: value="${attr(f, "value")}" is not in the list`);
+}
 /* what may stand above the panes, for both: a row of filters or a notice, bare or in a stack of their own */
 const overPanes = (x) => ["amb-segment--wrap", "amb-notice"].some((c) => x.cls.includes(c)) || (x.cls.includes("amb-stack") && els(x).length > 0 && els(x).every((y) => ["amb-segment--wrap", "amb-notice"].some((c) => y.cls.includes(c))));
 for (const sp of find(top, is("amb-split--panes"))) {
@@ -711,6 +754,58 @@ for (const f of find(top, is("amb-foot"))) {
   if (find(f, is("amb-action--danger")).length) bad(f, 'what ends or removes a record is never its foot: it is a <button type="button" class="amb-action amb-action--danger"> and stands last in the record\'s settings, under everything that can be undone');
   else if (kids.length !== 1 || !(one.cls.includes("amb-compose") ? one.tag === "form" : ["button", "a"].includes(one.tag) && one.cls.includes("amb-pill") && one.cls.includes("amb-pill--block") && !one.cls.includes("amb-pill--quiet")))
     bad(f, 'a foot holds one thing: the record\'s main action as <button type="button" class="amb-pill amb-pill--block">Save the order</button> (in a record that is a <form class="amb-stack">, <button type="submit" class="amb-pill amb-pill--block">, so it submits the record), or one <form class="amb-compose">. A quiet pill is a second choice, never the main action');
+}
+
+/* ---- 0.7.2: a week of open hours. Its bars are read against its words: each day's spans in hours, and the
+   hours a close past midnight carries to the head of the next day's bar. Called from the chart loop, so it
+   uses only what is defined above that loop ---- */
+function weekOf(f, kids, week, leg) {
+  const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], R = (n) => Math.round(n * 1000) / 1000, key = (a) => a.map(([x, w]) => x + "+" + w).sort().join(" ");
+  const hhmmOf = (h) => String(Math.floor(h)).padStart(2, "0") + ":" + String(Math.round((h % 1) * 60)).padStart(2, "0");
+  if (week.tag !== "ol") { bad(week, 'a week is <ol class="amb-week">, a <li> a day'); return; }
+  const axis = kids[kids.indexOf(week) + 1];
+  if (!axis || axis.tag !== "ol" || !axis.cls.includes("amb-week__axis") || els(axis).map((x) => said(x)).join(" ") !== "00 06 12 18 24") bad(week, 'a week with no hours under it: straight after the week comes <ol class="amb-week__axis" aria-hidden="true"><li>00</li><li>06</li><li>12</li><li>18</li><li>24</li></ol>');
+  const rows = [];
+  for (const li of els(week)) {
+    const d = els(li);
+    if (li.tag !== "li" || d.length !== 1 || !d[0].cls.includes("amb-week__day") || !["button", "div"].includes(d[0].tag)) { bad(li, 'each day of a week is <li> holding one <button type="button" class="amb-week__day"> (a tap opens that day) or one <div class="amb-week__day">'); return; }
+    const day = d[0], k = els(day), name = k[0], svg = k[1], words = k[2];
+    if (k.length !== 3 || !name.cls.includes("amb-week__name") || !said(name) || svg.tag !== "svg" || !svg.cls.includes("amb-week__bar") || !words.cls.includes("amb-week__said")) { bad(day, 'a day of a week holds three things, in this order: <span class="amb-week__name">Mon</span>, <svg class="amb-week__bar" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true"> and <span class="amb-week__said">09:00 to 13:00</span>'); return; }
+    if ((attr(svg, "viewBox") || "").trim() !== "0 0 24 1" || attr(svg, "preserveAspectRatio") !== "none" || attr(svg, "aria-hidden") !== "true") bad(svg, 'a day\'s bar is <svg class="amb-week__bar" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true">: its width is the day\'s 24 hours, so a span\'s x is the hour it opens and its width how long it stays open');
+    let t = said(words), late = null;
+    const spans = [], m0 = /^Until (\d\d):(\d\d) from (.+?), then (.+)$/.exec(t);
+    if (m0) { late = { c: R(+m0[1] + m0[2] / 60), from: m0[3] }; t = m0[4] === "closed" ? "Closed" : m0[4] === "all day" ? "All day" : m0[4]; }
+    if (t === "Closed") {}
+    else if (t === "All day") spans.push([0, 24]);
+    else for (const part of t.split(", ")) {
+      const m = /^(\d\d):(\d\d) to (\d\d):(\d\d)$/.exec(part), o = m && +m[1] + m[2] / 60, c = m && +m[3] + m[4] / 60;
+      if (!m || +m[2] > 59 || +m[4] > 59 || o >= 24 || c > 24 || o === c) { bad(words, `a day's hours read "${t}": each span is HH:MM to HH:MM, spans parted by a comma and a space, in the day's order (09:00 to 13:00, 17:00 to 02:00). A close earlier than its open runs past midnight; a day with none is Closed, and one open the whole day All day`); spans.length = 0; break; }
+      spans.push([o, c]);
+    }
+    if (spans.length > 6) bad(words, `${spans.length} spans in a day: six at most`);
+    const rects = els(svg), full = [], carry = [];
+    for (const r of rects) {
+      const [x, y, w, h] = ["x", "y", "width", "height"].map((a) => num(attr(r, a) || ""));
+      if (r.tag !== "rect" || [x, y, w, h].some(isNaN) || w <= 0 || x < 0 || x + w > 24 + 1e-6) { bad(r, 'a day\'s bar holds only <rect x="9" y="0" width="4" height="1"/>: x and width in hours, inside the day\'s 24'); continue; }
+      if (y === 0 && h === 1) full.push([R(x), R(w)]); else if (near(y, 0.3) && near(h, 0.4)) carry.push([R(x), R(w)]);
+      else bad(r, `a span drawn y="${attr(r, "y")}" height="${attr(r, "height")}": the day's own hours are y="0" height="1", and the hours a close past midnight carries from the day before are a strip, y="0.3" height="0.4"`);
+    }
+    const want = spans.map(([o, c]) => [R(o), R((c > o ? c : 24) - o)]);
+    if (key(full) !== key(want)) bad(svg, `${said(name)}'s bar draws ${key(full) || "nothing"} (hour + length) and its words say ${key(want) || "closed"}: draw each span its words give, y="0" height="1", an evening that runs past midnight to 24`);
+    if (key(carry) !== key(late ? [[0, late.c]] : [])) bad(svg, `${said(name)}'s bar carries ${key(carry) || "nothing"} from the night before and its words ${late ? "say until " + late.c : "say nothing of it"}: a day the night before runs into draws those hours as a strip, <rect x="0" y="0.3" width="2" height="0.4"/>, and its words open with them, Until 02:00 from Fri, then 10:00 to 22:00 (or then closed)`);
+    if (rows.length >= 7 && (rows.length === 7) !== li.cls.includes("amb-week__dated")) bad(li, rows.length === 7 ? 'the first dated day stands apart from the week: <li class="amb-week__dated">' : "amb-week__dated on a day that is not the first dated one: it goes on the first day after Sun, once");
+    rows.push({ day, name: said(name), spans, carry, svg, late });
+  }
+  const wk = rows.slice(0, 7);
+  if (wk.length < 7 || wk.some((r, i) => r.name !== DAYS[i])) bad(week, `a week runs ${DAYS.join(", ")}, in that order, a row each and named so, then any dated days (Fri 25 Dec); it reads ${rows.map((r) => r.name).join(", ")}`);
+  else for (let i = 0; i < 7; i++) {
+    const before = wk[(i + 6) % 7].spans.filter(([o, c]) => c < o && c > 0).map(([, c]) => [0, R(c)]);
+    const prev = wk[(i + 6) % 7].name;
+    if (wk[i].late && before.length && wk[i].late.from !== prev) bad(wk[i].svg, `${wk[i].name}'s words carry hours from ${wk[i].late.from}: the night before ${wk[i].name} is ${prev}, so Until ${hhmmOf(before[0][1])} from ${prev}, then ...`);
+    if (key(wk[i].carry) !== key(before)) bad(wk[i].svg, `${wk[i].name}'s bar carries ${key(wk[i].carry) || "nothing"} from the night before, and ${wk[(i + 6) % 7].name}'s words carry ${key(before) || "nothing"} past midnight: draw the hours after midnight at the head of ${wk[i].name}'s bar, <rect x="0" y="0.3" width="2" height="0.4"/> for a close at 02:00`);
+  }
+  if (rows.filter((r) => attr(r.day, "aria-current") === "true").length > 1) bad(week, "more than one day is aria-current: one day is open in the record beside the week");
+  if (rows.some((r) => r.carry.length) && !(leg && find(leg, is("amb-week__key--carry")).length && find(leg, is("amb-week__key")).some((k) => !k.cls.includes("amb-week__key--carry")))) bad(leg || week, 'a week that carries hours past midnight says what the strip means: under the hours, <ul class="amb-legend"> with <li><span class="amb-week__key"></span><span class="amb-legend__name">Open</span></li> and <li><span class="amb-week__key amb-week__key--carry"></span><span class="amb-legend__name">Open past midnight, from the day before</span></li>');
 }
 
 if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " + w); console.log(`  FAIL  ${wrong.length} thing${wrong.length > 1 ? "s" : ""} to put right in ${bodyPath}; nothing was written`); process.exit(1); }

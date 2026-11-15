@@ -29,6 +29,15 @@ const foot = /<div class="amb-foot">[\s\S]*?<\/div>/.exec(work)[0], compose = /<
 /* what may stand between the hero and the panes, for both: the filters, or a notice, in a stack of their own */
 const filters = /<div class="amb-segment amb-segment--wrap"[\s\S]*?<\/div>/.exec(work)[0], PANES = '<div class="amb-split amb-split--panes">';
 const abovePanes = (inner) => work.replace(PANES, `<div class="amb-stack">${inner}</div>\n${PANES}`);
+/* 0.7.2, the Salt apps' move: the parts as the specimen shows them, put into the work screen's order */
+const INDEX = readFileSync(resolve(ROOT, "specimen", "index.html"), "utf8"), cut = (re) => re.exec(INDEX)[0];
+const WEEKFIG = cut(/<figure class="amb-chart"><figcaption class="amb-chart__title">Open hours[\s\S]*?<\/figure>/), RATE = cut(/<fieldset class="amb-rating">[\s\S]*?<\/fieldset>/);
+const SHOWN = cut(/<p class="amb-rating amb-rating--shown">[\s\S]*?<\/p>/), LG = cut(/<span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2 amb-thumb--lg"[\s\S]*?<\/span><\/span>/);
+const MARKROWS = cut(/<ul class="amb-list amb-list--ruled">\n<li class="amb-row"><span class="amb-thumb amb-thumb--ring amb-thumb--mark[\s\S]*?<\/ul>/);
+const SIZE = cut(/<div class="amb-field"><label class="amb-field__label" for="size-part">[\s\S]*?<\/span><\/div>/);
+const BAGS = '<div class="amb-field"><label class="amb-field__label" for="work-bags">';
+const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE].join("\n") + "\n" + BAGS);
+const salt = (a, b) => salted.replace(a, b);
 const CASES = [
   ["report as it stands", report, null],
   ["plan as it stands", plan, null],
@@ -265,6 +274,33 @@ const CASES = [
   ["a foot outside a stack", work.replace(foot + "\n", "").replace("</div>\n</div>\n</main>", "</div>\n</div>\n" + foot + "\n</main>"), "a foot outside a stack"],
   ["the record's end as its foot", work.replace(foot, '<div class="amb-foot"><button type="button" class="amb-action amb-action--danger">Cancel this order</button></div>'), "never its foot"],
   ["a quiet pill as the foot", work.replace(foot, foot.replace("amb-pill amb-pill--block", "amb-pill amb-pill--block amb-pill--quiet")), "a foot holds one thing"],
+  /* 0.7.2: a tab's count, a week, a mark thumb, a rating, a stepper that walks a list */
+  ["the Salt move's parts as they stand", salted, null],
+  ["a tab's count at nought", work.replace('aria-hidden="true">6</span>', 'aria-hidden="true">0</span>'), "a whole number from 1"],
+  ["a tab's count with no name for it", work.replace(' aria-label="Queue, 6 waiting"', ""), "carries its whole name"],
+  ["a tab's count read twice", work.replace('<span class="amb-tab__count" aria-hidden="true">', '<span class="amb-tab__count">'), "for the eye"],
+  ["a week whose bar is not its words", salt('<rect x="9" y="0" width="4" height="1"/>', '<rect x="8" y="0" width="5" height="1"/>'), "bar draws"],
+  ["a week that drops the hours past midnight", salt('<span class="amb-week__name">Sat</span><svg class="amb-week__bar" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0.3" width="2" height="0.4"/>', '<span class="amb-week__name">Sat</span><svg class="amb-week__bar" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true">'), "from the night before"],
+  ["a week's hours in other words", salt("09:00 to 13:00, 15:00 to 22:00", "9am to 1pm, 15:00 to 22:00"), "HH:MM to HH:MM"],
+  ["a week out of its order", salt('<span class="amb-week__name">Mon</span>', '<span class="amb-week__name">Monday</span>'), "a week runs"],
+  ["two days open in the record", salt('<button type="button" class="amb-week__day">', '<button type="button" class="amb-week__day" aria-current="true">'), "more than one day is aria-current"],
+  ["a week with no hours under it", salt(/<ol class="amb-week__axis"[\s\S]*?<\/ol>\n/, ""), "no hours under it"],
+  ["a strip with nothing to say what it means", salt(/<li><span class="amb-week__key amb-week__key--carry">[\s\S]*?<\/li>/, ""), "says what the strip means"],
+  ["a day's bar not in hours", salt('viewBox="0 0 24 1"', 'viewBox="0 0 100 1"'), "a day's bar is"],
+  ["a word in a 44px mark thumb", salt(LG, LG.replace("amb-thumb--lg", "amb-thumb--md")), "a word in a 44px mark thumb"],
+  ["a mark's word too long", salt(LG, LG.replace(">OIL<", ">OLIVE<")), "one to four letters"],
+  ["a mark thumb with no ring", salt(LG, LG.replace("amb-thumb--ring ", "")), "a mark thumb is a ringed thumb"],
+  ["a mark's shape in a hue", salt(LG, LG.replace('amb-thumb__shape"', 'amb-thumb__shape amb-thumb__shape--kind"')), "drawn in the ink"],
+  ["a carried day's words that leave the night out", salt("Until 02:00 from Fri, then 10:00 to 02:00", "10:00 to 02:00"), "its words say nothing of it"],
+  ["a carried day that names the wrong night", salt("Until 02:00 from Fri, then", "Until 02:00 from Thu, then"), "the night before Sat is Fri"],
+  ["dated days run on from the week", salt('<li class="amb-week__dated">', "<li>"), "stands apart from the week"],
+  ["a rating shown with no noun", salt(SHOWN, SHOWN.replace('<span class="amb-vh"> stars</span>', "")), "the noun for a reader"],
+  ["a rating of six", salt(RATE, RATE.replace('value="5"', 'value="6"')), "the values 1 to 5"],
+  ["a rating that asks nothing", salt(RATE, RATE.replace(/<legend[^>]*>[^<]*<\/legend>/, "")), "a rating to choose"],
+  ["a rating shown that disagrees with its stars", salt(SHOWN, SHOWN.replace(">4 of 5<", ">3 of 5<")), "says 3 of 5 and fills 4"],
+  ["a list of sizes out of order", salt(SIZE, SIZE.replace('data-amb-values="0.5 1', 'data-amb-values="1 0.5')), "smallest first"],
+  ["a list of sizes walked by a fixed step", salt(SIZE, SIZE.replace('step="any"', 'step="0.5"')), 'step="any"'],
+  ["a list of sizes that starts off the list", salt(SIZE, SIZE.replace('value="6.25"', 'value="7"')), "starts on one of its values"],
   ["two pills in a foot", work.replace(foot, foot.replace("</button></div>", '</button><button type="button" class="amb-pill amb-pill--block">Send it</button></div>')), "a foot holds one thing"],
 ];
 let wrong = 0;
