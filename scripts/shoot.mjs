@@ -244,6 +244,52 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "page", ...got, pass: ok });
 }
+/* places and a save bar (0.7.5), on the work screen. At 1180 the split moved into the one place shown, beside a
+   hidden place: the screen holds still, the queue and the record scroll apart, and the record's foot stays at its
+   pane's foot. With its foot taken out and a save bar over its tab bar: at 390 the bar stands a peek over the tab
+   bar; at 1180 it stands at the screen's foot beside the rail, at the rail's inset, and the panes end above it */
+{
+  const got = {};
+  {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 820 } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    await page.evaluate(() => {
+      const sc = document.querySelector(".amb-screen"), sp = sc.querySelector(":scope > .amb-split--panes"), hid = document.createElement("div"), pl = document.createElement("div");
+      hid.className = "amb-place"; hid.hidden = true; hid.innerHTML = '<div class="amb-stack"><p class="amb-empty">No group orders open.</p></div>'; pl.className = "amb-place";
+      sc.insertBefore(hid, sp); sc.insertBefore(pl, sp); pl.appendChild(sp);
+    });
+    await page.waitForTimeout(300);
+    got.places = await page.evaluate(() => {
+      const sc = document.querySelector(".amb-screen"), [q, r] = [...document.querySelectorAll(".amb-place > .amb-split--panes > .amb-stack")], foot = r.querySelector(".amb-foot").getBoundingClientRect();
+      r.scrollTop = 400;
+      return { screen: getComputedStyle(sc).overflowY, still: sc.scrollHeight - sc.clientHeight, panes: [getComputedStyle(q).overflowY, getComputedStyle(r).overflowY], scrolled: [q.scrollTop, r.scrollTop], footGap: Math.round(r.getBoundingClientRect().bottom - foot.bottom) };
+    });
+    await page.screenshot({ path: resolve(SHOTS, "1180-work-places.jpg"), type: "jpeg", quality: 80 });
+    await context.close();
+  }
+  for (const [width, height] of [[390, 844], [1180, 820]]) {
+    const context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    await page.evaluate(() => {
+      document.querySelector(".amb-foot").remove();
+      const d = document.createElement("div"); d.className = "amb-savebar"; d.innerHTML = '<span class="amb-savebar__text">2 approvals ticked</span><button type="button" class="amb-pill amb-pill--accent amb-pill--sm">Confirm</button>';
+      const dock = document.querySelector(".amb-dock"); dock.insertBefore(d, dock.querySelector(".amb-tabbar"));
+    });
+    await page.waitForTimeout(300);
+    got["save" + width] = await page.evaluate(() => {
+      const R = (s) => document.querySelector(s).getBoundingClientRect(), sb = R(".amb-savebar"), tb = R(".amb-tabbar"), dock = R(".amb-dock"), shell = R(".amb-shell"), sc = document.querySelector(".amb-screen"), split = R(".amb-split");
+      return { over: Math.round(tb.top - sb.bottom), besideRail: Math.round(sb.left - dock.right), fromFoot: Math.round(shell.bottom - sb.bottom), w: Math.round(sb.width), h: Math.round(sb.height), pad: parseFloat(getComputedStyle(sc).paddingBottom), splitClear: Math.round(sb.top - split.bottom), content: Math.round(sb.left - document.querySelector(".amb-split > .amb-stack > *").getBoundingClientRect().left), dim: (() => { const o = document.querySelector('.amb-segment__opt[aria-disabled="true"]'), ink3 = getComputedStyle(document.querySelector(".amb-shell")).getPropertyValue("--amb-ink-3"), t = document.createElement("i"); t.style.color = ink3; o.appendChild(t); const r = [getComputedStyle(o).color, getComputedStyle(o.querySelector(".amb-segment__count")).color, getComputedStyle(t).color]; t.remove(); return r; })() };
+    });
+    await page.screenshot({ path: resolve(SHOTS, width + "-work-savebar.jpg"), type: "jpeg", quality: 80 });
+    await context.close();
+  }
+  const P = got.places, s3 = got.save390, s1 = got.save1180;
+  const ok = P.screen === "hidden" && P.still <= 0 && P.panes.join() === "auto,auto" && P.scrolled[0] === 0 && P.scrolled[1] > 0 && Math.abs(P.footGap) <= 24
+    && s3.over === 6 && s3.pad >= s3.h + 6 + 62 && s1.besideRail === 28 && s1.content === 0 && s1.fromFoot === 12 && s3.dim[0] === s3.dim[2] && s3.dim[1] === s3.dim[2] && s1.w === 520 && s1.splitClear >= 0;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  places and a save bar: the panes in the one place shown scroll apart with the foot at the record's foot; the save bar ${s3.over}px over the tab bar at 390, at 1180 ${s1.besideRail}px beside the rail on the content's edge and ${s1.fromFoot}px from the foot, the panes ending above it, a dimmed filter's words and count in the third ink${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "places and save bar", ...got, pass: ok });
+}
 /* print, read from the page as the printer lays it out, on a device held to dark: the mode is
    light, the shell is no longer a window, the sheet is a table whose head is a header group, and
    the floating parts are gone. A PDF of the paper and of the deck goes to a folder outside the

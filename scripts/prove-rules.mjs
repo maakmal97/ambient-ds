@@ -44,7 +44,32 @@ const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE].joi
 const HELP = cut(/<div class="amb-settings">\n<h3 class="amb-settings__head">Help<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/);
 const Q1 = /<li><details class="amb-disclose"[\s\S]*?<\/li>/.exec(HELP)[0], SETFOOT = '<p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>\n</div>';
 const salt = (a, b) => salted.replace(SETFOOT, SETFOOT + "\n" + HELP).replace(a, b);
+/* 0.7.5: the work screen's panes in the one place shown, a save bar over its tab bar, and a to-do to Watch */
+const PANES5 = '<div class="amb-split amb-split--panes">', HIDDEN = '<div class="amb-place" hidden><div class="amb-stack"><p class="amb-empty">No group orders open.</p></div></div>';
+const PLACED = work.replace(PANES5, HIDDEN + '\n<div class="amb-place">\n' + PANES5).replace("</main>", "</div>\n</main>");
+const SAVEBAR = '<div class="amb-savebar"><span class="amb-savebar__text">2 approvals ticked</span><button type="button" class="amb-pill amb-pill--accent amb-pill--sm">Confirm</button></div>';
+const DOCK = '<div class="amb-dock"><nav class="amb-tabbar"', unfooted = work.replace(foot, ""), SAVED = unfooted.replace(DOCK, '<div class="amb-dock">' + SAVEBAR + '<nav class="amb-tabbar"');
+const WARN = '<article class="amb-task amb-task--warn">', WATCH = '<article class="amb-task">\n<div class="amb-task__head"><span class="amb-task__kind">To do</span><span class="amb-chip">Watch</span></div>\n<h3 class="amb-task__title">Kite Grocers is a day past its usual order</h3>\n<p class="amb-task__text">Nothing to do yet.</p>\n</article>\n';
+const WATCHED = work.replace(WARN, WATCH + WARN), DIM = 'aria-pressed="false" aria-disabled="true">Group orders <span class="amb-segment__count">0</span>';
 const CASES = [
+  ["places as they stand", PLACED, null],
+  ["two places shown", PLACED.replace('<div class="amb-place" hidden>', '<div class="amb-place">'), "2 places shown"],
+  ["no place shown", PLACED.replace('<div class="amb-place">\n' + PANES5, '<div class="amb-place" hidden>\n' + PANES5), "0 places shown"],
+  ["a stack beside the places", PLACED.replace(HIDDEN, '<div class="amb-stack"><p class="amb-empty">Loose.</p></div>' + HIDDEN), "only places"],
+  ["a place outside the screen", work.replace(foot, '<div class="amb-place"></div>' + foot), "a place outside the screen"],
+  ["panes not last in their place", PLACED.replace("</div>\n</main>", '<div class="amb-stack"><p class="amb-empty">After.</p></div>\n</div>\n</main>'), "after the hero and last"],
+  ["a save bar over the tab bar as it stands", SAVED, null],
+  ["a save bar under the tab bar", unfooted.replace("</nav>", "</nav>" + SAVEBAR), "over the tab bar"],
+  ["a save bar that replaces the rail's tab bar", SAVED.replace(/<nav class="amb-tabbar"[\s\S]*?<\/nav>/, ""), "replaces the tab bar"],
+  ["a save bar and a foot", work.replace(DOCK, '<div class="amb-dock">' + SAVEBAR + '<nav class="amb-tabbar"'), "a save bar and a foot"],
+  ["a save bar beside a mini bar", unfooted.replace(DOCK, '<div class="amb-dock">' + cut(/<div class="amb-mini">[\s\S]*?<\/button><\/div>/) + SAVEBAR + '<nav class="amb-tabbar"'), "a save bar and a mini bar"],
+  ["a save bar outside the dock", unfooted.replace(BAGS, SAVEBAR + BAGS), "a save bar outside the dock"],
+  ["a dimmed option pressed", work.replace(DIM, DIM.replace('aria-pressed="false"', 'aria-pressed="true"')), "a dimmed option pressed"],
+  ["a dimmed option that counts", work.replace(DIM, DIM.replace(">0<", ">2<")), "counts 2"],
+  ["a dimmed option disabled", work.replace(DIM, DIM.replace('aria-disabled="true"', "disabled")), "never disabled"],
+  ["a to-do to Watch as it stands", WATCHED, null],
+  ["a to-do to Watch with a control", work.replace(WARN, WATCH.replace("</article>", '<div class="amb-task__acts"><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Remind them</button></div>\n</article>') + WARN), "a to-do to Watch with a control"],
+  ["a to-do to Watch with a rule", work.replace(WARN, WATCH.replace('<article class="amb-task">', '<article class="amb-task amb-task--warn">') + WARN), "drawn another way"],
   ["report as it stands", report, null],
   ["plan as it stands", plan, null],
   ["evidence word not one of four", report.replace(">Verified</span>", ">Confirmed</span>"), "evidence word"],

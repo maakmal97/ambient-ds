@@ -156,12 +156,12 @@ for (const t of find(top, is("amb-table"))) {
   if (register) {
     if (heads.map((h) => said(h)).join("|") !== "Action|Owner|Due|State") bad(t, "an action register's four headings are Action, Owner, Due, State, in that order");
     if (!stack) bad(t, "an action register also takes amb-table--stack, so it reads on a phone");
-    const TONE = { Overdue: "amb-chip--neg", Due: "amb-chip--warn", Open: "", Done: "amb-chip--pos" };
+    const TONE = { Overdue: "amb-chip--neg", Due: "amb-chip--warn", Open: "", Watch: "", Done: "amb-chip--pos" };
     for (const tr of rows) {
       const c = els(tr);
       if (c.length !== 4 || c[0].tag !== "th" || !said(c[0]) || !said(c[1]) || !DATE.test(said(c[2])) || !find(c[3], is("amb-chip")).some((x) => said(x))) { bad(tr, 'a line of the action register is <th scope="row">what</th>, then who (a name or a role), then the date as DD Mon YYYY, then its state as a word in an .amb-chip'); break; }
       const chip = find(c[3], is("amb-chip"))[0], word = said(chip), tone = chip.cls.filter((x) => x.startsWith("amb-chip--")).join(" ");
-      if (word in TONE ? tone !== TONE[word] : false) { bad(tr, `the state ${word} is drawn another way here: one word, one look. <span class="amb-chip amb-chip--neg">Overdue</span>, <span class="amb-chip amb-chip--warn">Due</span>, <span class="amb-chip">Open</span>, <span class="amb-chip amb-chip--pos">Done</span>. An action that is pressing and not yet late is Due`); break; }
+      if (word in TONE ? tone !== TONE[word] : false) { bad(tr, `the state ${word} is drawn another way here: one word, one look. <span class="amb-chip amb-chip--neg">Overdue</span>, <span class="amb-chip amb-chip--warn">Due</span>, <span class="amb-chip">Open</span>, <span class="amb-chip">Watch</span>, <span class="amb-chip amb-chip--pos">Done</span>. An action that is pressing and not yet late is Due`); break; }
       if (!(word in TONE)) TONE[word] = tone;
     }
   }
@@ -510,7 +510,7 @@ for (const s of find(top, is("amb-stack"))) if (s.parent.cls.includes("amb-stack
 const spoken = (n) => (n.text !== undefined ? n.text : n.kids.map(spoken).join(" ")).replace(/\s+/g, " ").trim();
 const moneyOk = (n) => { const t = spoken(n); return !/^[A-Z]{3}\b/.test(t) || /^[A-Z]{3} \d{1,3}(,\d{3})*\.\d{2}$/.test(t); };
 const MONEY_FIX = (n) => `a figure reads "${spoken(n)}": money is the code, commas in the thousands and two decimals, MYR 4,944.00`;
-const TODO = { Overdue: "neg", Due: "warn", Open: "", Done: "pos" };
+const TODO = { Overdue: "neg", Due: "warn", Open: "", Watch: "", Done: "pos" };
 for (const t of find(top, is("amb-task"))) {
   const k = els(t), head = k[0], kind = head && head.cls.includes("amb-task__head") ? words(head, "amb-task__kind") : "";
   if (!kind) { bad(t, 'a task opens with its head: <div class="amb-task__head"><span class="amb-task__kind">Approval</span></div>, then <h3 class="amb-task__title">'); continue; }
@@ -534,10 +534,10 @@ for (const t of find(top, is("amb-task"))) {
     }
   } else {
     const chip = els(head).find(is("amb-chip")), w = chip ? said(chip) : "";
-    if (!(w in TODO)) bad(t, `a to-do's state reads "${w}": its head ends with one of <span class="amb-chip amb-chip--neg">Overdue</span>, <span class="amb-chip amb-chip--warn">Due</span>, <span class="amb-chip">Open</span>, <span class="amb-chip amb-chip--pos">Done</span>. A task whose kind reads Approval is an approval`);
+    if (!(w in TODO)) bad(t, `a to-do's state reads "${w}": its head ends with one of <span class="amb-chip amb-chip--neg">Overdue</span>, <span class="amb-chip amb-chip--warn">Due</span>, <span class="amb-chip">Open</span>, <span class="amb-chip">Watch</span>, <span class="amb-chip amb-chip--pos">Done</span>. A task whose kind reads Approval is an approval`);
     else if (rule !== TODO[w] || (TODO[w] ? !chip.cls.includes("amb-chip--" + TODO[w]) : chip.cls.some((x) => x.startsWith("amb-chip--")))) bad(t, `the state ${w} is drawn another way here: one word, one look, and the rule down the edge goes with it. ${w} is <article class="amb-task${TODO[w] ? " amb-task--" + TODO[w] : ""}"> with <span class="amb-chip${TODO[w] ? " amb-chip--" + TODO[w] : ""}">${w}</span>`);
     if (decided.length) bad(decided[0], "a to-do with a decision: Approved and Refused belong to an approval. A to-do that is finished is Done");
-    if (buttons.length > 1 || (w === "Done" && buttons.length)) bad(acts[0], w === "Done" ? "a to-do that is Done with a control: there is nothing left to press" : "a to-do with two controls: it has one, named by what it does");
+    if (buttons.length > 1 || ((w === "Done" || w === "Watch") && buttons.length)) bad(acts[0], w === "Done" ? "a to-do that is Done with a control: there is nothing left to press" : w === "Watch" ? "a to-do to Watch with a control: nothing is to be done yet, so it has none. Once something is, it is Open or Due" : "a to-do with two controls: it has one, named by what it does");
   }
 }
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;
@@ -599,8 +599,8 @@ for (const g of find(top, is("amb-segment--wrap"))) {
   const bare = opts.find((o) => { const c = find(o, is("amb-segment__count")); return c.length !== 1 || !/^\d{1,3}(,\d{3})*$/.test(said(c[0])); });
   /* All counts what waits on the screen: an approval not yet decided, a to-do not Done, an item that waits */
   const all = opts[0] && /^All\b/.test(said(opts[0], "amb-segment__count")) ? num(words(opts[0], "amb-segment__count")) : NaN;
-  const waits = find(top, is("amb-task")).filter((x) => !find(x, is("amb-task__decided")).length && !find(x, (n) => n.cls.includes("amb-chip") && said(n) === "Done" && n.parent.cls.includes("amb-task__head")).length).length + find(top, is("amb-row__age")).length;
-  if (!isNaN(all) && waits && all !== waits) bad(opts[0], `All reads ${all} and ${waits} things wait on the screen: a filter counts what still waits (an approval not yet decided, a to-do not Done, an item that waits for an answer). A decided approval or a Done to-do stays on the screen and is not counted`);
+  const waits = find(top, is("amb-task")).filter((x) => !find(x, is("amb-task__decided")).length && !find(x, (n) => n.cls.includes("amb-chip") && ["Done", "Watch"].includes(said(n)) && n.parent.cls.includes("amb-task__head")).length).length + find(top, is("amb-row__age")).length;
+  if (!isNaN(all) && waits && all !== waits) bad(opts[0], `All reads ${all} and ${waits} things wait on the screen: a filter counts what still waits (an approval not yet decided, a to-do neither Done nor Watch, an item that waits for an answer). A decided approval, and a to-do that is Done or only to Watch, stays on the screen and is not counted`);
   if (bare) bad(bare, 'a filter with no count: <button type="button" class="amb-segment__opt" aria-pressed="false">Approvals <span class="amb-segment__count">1</span></button>, a whole number, with its comma from 1,000');
 }
 for (const fs of find(top, is("amb-options"))) {
@@ -783,7 +783,31 @@ for (const sp of find(top, is("amb-split--panes"))) {
   const k = els(sp), screen = sp.parent, sib = els(screen), before = sib.slice(0, sib.indexOf(sp));
   if (!sp.cls.includes("amb-split")) { bad(sp, 'amb-split--panes on its own: panes are a split\'s, <div class="amb-split amb-split--panes">'); continue; }
   if (k.length !== 2 || k.some((x) => !["div", "form"].includes(x.tag) || !x.cls.includes("amb-stack"))) bad(sp, 'a split of panes holds two <div class="amb-stack">, the queue first and the record that is open second (a record its foot submits is <form class="amb-stack">, and the pill in its foot is type="submit"): from 960px each scrolls on its own');
-  if (!screen.cls.includes("amb-screen") || sib[sib.length - 1] !== sp || before.some((x, i) => !(i === 0 && x.cls.includes("amb-hero")) && !overPanes(x))) bad(sp, 'a split of panes stands straight in the screen, after the hero and last: from 960px the screen stops scrolling and the split fills what is left, so anything else in the screen would be cut off. Between the hero and the split only a row of filters or a notice for both panes may stand, in <div class="amb-stack">; everything else goes in one of the two stacks');
+  if (!(screen.cls.includes("amb-screen") || (screen.cls.includes("amb-place") && screen.parent.cls.includes("amb-screen"))) || sib[sib.length - 1] !== sp || before.some((x, i) => !(i === 0 && x.cls.includes("amb-hero")) && !overPanes(x))) bad(sp, 'a split of panes stands straight in the screen, or in a place of it (<div class="amb-place">), after the hero and last: from 960px the screen stops scrolling and the split fills what is left, so anything else in the screen would be cut off. Between the hero and the split only a row of filters or a notice for both panes may stand, in <div class="amb-stack">; everything else goes in one of the two stacks');
+}
+/* places (0.7.5): an app's places in its one screen, one shown */
+const flagged = (x, a) => new RegExp("(^|\\s)" + a + "(?=\\s|=|$)").test(x.attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
+for (const pl of find(top, is("amb-place"))) if (!pl.parent.cls.includes("amb-screen")) bad(pl, 'a place outside the screen: a place stands straight in <main class="amb-screen">, after its hero, one <div class="amb-place"> a place and every one but the place shown hidden');
+for (const sc of find(top, is("amb-screen")).filter((s) => els(s).some(is("amb-place")))) {
+  const k = els(sc), shown = k.filter((x) => x.cls.includes("amb-place") && !flagged(x, "hidden"));
+  if (k.some((x, i) => !x.cls.includes("amb-place") && !(i === 0 && x.cls.includes("amb-hero")))) bad(sc, "a screen of places holds its hero and then only places: what belongs to one place goes inside it");
+  if (shown.length !== 1) bad(sc, `${shown.length} places shown: one place is shown at a time and every other one carries hidden`);
+}
+/* a save bar (0.7.5): in the dock, over the tab bar, the screen's one main action */
+for (const sb of find(top, is("amb-savebar"))) {
+  const dock = sb.parent, shell = dock.parent, kids = els(dock), bar = kids.find(is("amb-tabbar")), screen = shell && els(shell).find(is("amb-screen"));
+  if (!dock.cls.includes("amb-dock")) { bad(sb, 'a save bar outside the dock: <div class="amb-dock"><div class="amb-savebar">'); continue; }
+  if (bar && kids[kids.indexOf(sb) + 1] !== bar) bad(sb, 'a save bar stands over the tab bar, straight before it: <div class="amb-dock"><div class="amb-savebar">...</div><nav class="amb-tabbar">');
+  if (kids.some(is("amb-mini"))) bad(sb, "a save bar and a mini bar in one dock: the dock holds one thing over the tab bar. While there is something to save, the mini bar goes");
+  if (!bar && shell.cls.includes("amb-shell--rail")) bad(sb, "a save bar that replaces the tab bar of a shell with a rail: from 960px the tab bar is the rail, so the save bar stands over it, and beside the rail");
+  if (screen && find(screen, is("amb-foot")).length) bad(sb, "a save bar and a foot on one screen: each is the screen's one main action. Saving is the main action while there is something to save, so the record's foot goes");
+}
+/* a dimmed option (0.7.5): aria-disabled, never pressed, counting nothing */
+for (const o of find(top, (n) => n.cls.includes("amb-segment__opt") && (/\baria-disabled="true"/.test(n.attrs) || flagged(n, "disabled")))) {
+  if (!/\baria-disabled="true"/.test(o.attrs)) { bad(o, 'a dimmed option is aria-disabled="true", never disabled: it stays where a reader and the keyboard find it, and pressing it does nothing'); continue; }
+  if (attr(o, "aria-pressed") === "true") bad(o, "a dimmed option pressed: an option with nothing behind it is never the one shown");
+  const c = find(o, is("amb-segment__count"))[0];
+  if (c && said(c) !== "0") bad(o, `a dimmed option that counts ${said(c)}: an option is dimmed when it counts nothing, so its count reads 0`);
 }
 for (const f of find(top, is("amb-foot"))) {
   const stack = f.parent, kids = els(f), one = kids[0], feet = els(stack).filter(is("amb-foot"));

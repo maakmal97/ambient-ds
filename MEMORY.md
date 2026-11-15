@@ -4,6 +4,15 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.5, 16 Nov 2026: five more parts for the Salt move (R11 to R15), on branch `parts/salt-move-4`, merged to
+  `main`. Places: `div.amb-place` straight in the screen after its hero, one shown and the rest `hidden`, drawn as
+  `display: contents`, so a split of panes in the place shown fills the screen. A chip's dot takes the chip's tone (a
+  plain glass chip keeps the green live mark). A save bar stands in the dock straight before the tab bar: a peek over it
+  on a phone, from 960px at the screen's foot beside the rail on the content's edge, the screen keeping its room; never
+  beside a mini bar or with a foot on the screen; its status line one line. A dimmed filter: `aria-disabled="true"`,
+  never pressed, count 0, the third ink; ambient.js leaves it unpressed. A fifth to-do state, Watch: plain, no rule, no
+  control, not counted in All. Fable reviewed (three Medium, five Low, all applied) and re-checked: Ship.
+  Prove: 300 cases, 280 faults; shoot 62 audits.
 - Version 0.7.4, 16 Nov 2026: a row that opens (R10 of the Salt move), on branch `parts/salt-move-3`, merged to `main`.
   `<details class="amb-disclose" name="...">` in a group of settings: the question a `summary.amb-setting` ending in the turning
   chevron (`amb-disclose__mark`), the answer one or two `p.amb-disclose__text`, 280 letters at most; one name a group,
