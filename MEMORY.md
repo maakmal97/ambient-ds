@@ -9,8 +9,13 @@ Correct in place. History is the git log.
   logged on 14 Nov 2026: a document had no part for a decision put to the reader, and the figure
   rule forced made-up figures on choices of policy. Choice was extended, not doubled. Fable
   reviewed its design (five findings, all applied and re-checked: ship). Not propagated: each app
-  pulls it by its own rules. The artifact was not republished at the push; 0.7.0's republish goes
-  first. Not verified: the chosen option on paper.
+  pulls it by its own rules. The Design System artifact was republished once for both releases on
+  15 Nov 2026 (its Versions 20 and 21, built at `27cbcde`: sixteen files changed or added over
+  the live 0.6.0, then the index, whose `lastChange` names 0.7.0 and 0.7.1); twelve of the sixteen
+  were read back and match the build byte for byte. To find what changed without reading 171
+  live files, the 0.6.0 artifact was rebuilt from `36943b9` in a detached worktree, held against
+  the live listing's sizes and three live files, and diffed against the new build. Not verified:
+  the chosen option on paper; the artifact's page in a browser.
 - Version 0.7.0 "Salt", 14 and 15 Nov 2026: committed on `main` (`b5b10ca`, then the reviews'
   revisions on top, `8133201` the last) and pushed on 15 Nov 2026 after Fable's review said Ship (an
   Opus stand-in reviewed it twice while Fable was rate-limited; Fable then found seven, all closed on
