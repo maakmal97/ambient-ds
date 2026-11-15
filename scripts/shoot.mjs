@@ -166,7 +166,7 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   const got = {};
   const engines = [["edge", browser]];
   try { engines.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the panes are read in the shooting browser alone"); }
-  for (const [engine, b] of engines) for (const [width, height] of [[390, 844], [1180, 820], [1440, 900], [1180, 560]]) {
+  for (const [engine, b] of engines) for (const [width, height] of [[390, 844], [1180, 820], [1440, 900], [1180, 560], [960, 640], [1920, 1080]]) {
     const context = await b.newContext({ viewport: { width, height } }), page = await context.newPage();
     await page.goto(URL + "work.html", { waitUntil: "load" });
     await page.waitForTimeout(400);
@@ -180,7 +180,15 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
         record.querySelector(".amb-journal").scrollIntoView({ block: "center" });
         await wait(200);
         const p = box(pill), tab = innerWidth < 960 ? box(document.querySelector(".amb-tabbar")).top : innerHeight;
-        return { scrolls, panes, heroFade, faded, seen: seen(p), gap: Math.round(tab - p.bottom), footMeets: Math.round(tab - box(foot).bottom) };
+        /* the fade lets a tap through to what shows in it, the pill takes its own, and on a phone the ground runs
+           on under the dock to the screen's foot, taking the taps meant for what it hides */
+        const f = box(foot), inFade = document.elementFromPoint(p.left + p.width / 2, f.top + 6), onPill = document.elementFromPoint(p.left + p.width / 2, p.top + p.height / 2);
+        const tapsThrough = !!inFade && !foot.contains(inFade), pillTaps = pill.contains(onPill);
+        const under = innerWidth < 960 ? document.elementFromPoint(4, innerHeight - 6) : null, after = getComputedStyle(foot, "::after");
+        const probe = document.createElement("i"); probe.style.background = "var(--amb-base)"; foot.parentElement.append(probe);
+        const base = getComputedStyle(probe).backgroundColor; probe.remove();
+        const groundUnder = innerWidth < 960 ? under === foot && after.backgroundColor === base && Math.abs(box(foot).bottom + parseFloat(after.height) - innerHeight) <= 1 : true;
+        return { scrolls, panes, heroFade, faded, seen: seen(p), gap: Math.round(tab - p.bottom), footMeets: Math.round(tab - box(foot).bottom), tapsThrough, pillTaps, groundUnder };
       }
       const still = screen.scrollHeight <= screen.clientHeight + 1, apart = queue.scrollHeight > queue.clientHeight + 1 && record.scrollHeight > record.clientHeight + 1;
       const p0 = box(pill), seen0 = seen(p0) && p0.bottom <= box(record).bottom + 0.5, heroAt = box(hero).top, recordAt = box(record.firstElementChild).top;
@@ -190,18 +198,24 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
       record.scrollTop = record.scrollHeight;
       await wait(150);
       const lastClear = box(foot.previousElementSibling).bottom <= box(foot).top + 0.5;
+      /* a control the keyboard takes to, scrolled out of view above, comes to rest below the fade under the hero */
+      const offs = (x) => x.getBoundingClientRect().top - box(record).top + record.scrollTop;
+      const ctl = [...record.querySelectorAll("button, input, select, textarea, a[href]")].find((x) => x.getBoundingClientRect().height > 0 && !x.closest(".amb-foot") && offs(x) > 200);
+      if (ctl) { record.scrollTop = offs(ctl) + 120; await wait(150); ctl.focus(); await wait(250); }
+      const focusClear = !!ctl && box(ctl).top >= box(record).top + 24 - 0.5, padTop = parseFloat(getComputedStyle(record).scrollPaddingTop);
+      const p1 = box(pill), tapsThrough = !foot.contains(document.elementFromPoint(p1.left + p1.width / 2, box(foot).top + 6)), pillTaps = pill.contains(document.elementFromPoint(p1.left + p1.width / 2, p1.top + p1.height / 2));
       record.scrollTop = 600;
       await wait(150);
-      return { still, apart, faded, heroFade, seen: seen0 && seen(box(pill)), queueMoved, recordKept, heroKept, lastClear, recordMoved: record.scrollTop > 0, queueKept: Math.abs(queue.scrollTop - 400) < 1, pillFromFoot: Math.round(innerHeight - p0.bottom), queue: Math.round(box(queue).width), record: Math.round(box(record).width) };
+      return { still, apart, faded, heroFade, seen: seen0 && seen(box(pill)), queueMoved, recordKept, heroKept, lastClear, recordMoved: record.scrollTop > 0, queueKept: Math.abs(queue.scrollTop - 400) < 1, pillFromFoot: Math.round(innerHeight - p0.bottom), queue: Math.round(box(queue).width), record: Math.round(box(record).width), focusClear, padTop, tapsThrough, pillTaps };
     });
     if (engine === "edge" && height >= 640) await page.screenshot({ path: resolve(SHOTS, `${width}-work-${width < 960 ? "foot" : "panes"}.jpg`), type: "jpeg", quality: 80 });
     await context.close();
   }
   for (const [, b] of engines.slice(1)) await b.close();
-  const ok = Object.entries(got).every(([k, g]) => k.endsWith("390") ? g.scrolls && !g.panes && g.faded && g.seen && g.gap >= 8 && g.gap <= 16 && Math.abs(g.footMeets) <= 1
-    : k.endsWith("short") ? g.scrolls && !g.panes && !g.heroFade && g.faded && g.seen
-    : g.still && g.apart && g.faded && g.heroFade && g.seen && g.queueMoved && g.recordKept && g.heroKept && g.lastClear && g.recordMoved && g.queueKept && g.queue <= 340);
-  console.log(`  ${ok ? "ok  " : "FAIL"}  panes: at 1180px and 1440px the work screen holds still, its queue (${got.edge1180.queue}px) and its order scroll apart under a fade, and the order's main action is in view at its foot without scrolling, ${got.edge1180.pillFromFoot}px from the window's foot over a fade of the ground, its last part clear above it at the end; 560px tall, the screen scrolls as one; on a phone the foot meets the dock and its pill stands ${got.edge390.gap}px above it, in ${engines.map((e) => e[0]).join(" and ")}${ok ? "" : " " + JSON.stringify(got)}`);
+  const ok = Object.entries(got).every(([k, g]) => k.endsWith("390") ? g.scrolls && !g.panes && g.faded && g.seen && g.gap >= 8 && g.gap <= 16 && Math.abs(g.footMeets) <= 1 && g.tapsThrough && g.pillTaps && g.groundUnder
+    : k.endsWith("short") ? g.scrolls && !g.panes && !g.heroFade && g.faded && g.seen && g.tapsThrough && g.pillTaps
+    : g.still && g.apart && g.faded && g.heroFade && g.seen && g.queueMoved && g.recordKept && g.heroKept && g.lastClear && g.recordMoved && g.queueKept && g.queue <= 340 && g.record > g.queue && g.focusClear && g.padTop >= 24 && g.tapsThrough && g.pillTaps);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  panes: at 960 by 640, 1180, 1440 and 1920 by 1080 the work screen holds still, its queue (${got.edge1180.queue}px) and its order scroll apart under a fade, a control the keyboard takes to rests below it, and the order's main action is in view at its foot without scrolling, ${got.edge1180.pillFromFoot}px from the window's foot over a fade of the ground that lets taps through, its last part clear above it at the end; 560px tall, the screen scrolls as one; on a phone the foot meets the dock, its pill stands ${got.edge390.gap}px above it and the ground runs on under the dock to the screen's foot, in ${engines.map((e) => e[0]).join(" and ")}${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "panes", engines: engines.map((e) => e[0]), ...got, pass: ok });
 }

@@ -244,6 +244,7 @@ const CASES = [
   ["a kind on a thumb with no ring", kinded.replace("amb-thumb amb-thumb--ring amb-kind-2", "amb-thumb amb-kind-2"), "a kind on a thumb with no ring"],
   ["a thumb bare and ringed", kinded.replace("amb-thumb amb-thumb--ring", "amb-thumb amb-thumb--bare amb-thumb--ring"), "bare and ringed"],
   ["a ring that is not a thumb", kinded.replace("amb-thumb amb-thumb--ring amb-kind-2", "amb-thumb--ring"), "amb-thumb--ring on its own"],
+  ["a ringed thumb holding a payment code", kinded.replace('<span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">TP</span>', '<span class="amb-thumb amb-thumb--ring amb-kind-2"><canvas role="img" aria-label="Payment code for Harbour Mart"></canvas></span>'), "a ringed thumb holding a code"],
   ["panes that are not a split", work.replace('<div class="amb-split amb-split--panes">', '<div class="amb-split--panes">'), "amb-split--panes on its own"],
   ["panes holding three parts", work.replace('<div class="amb-split amb-split--panes">', '<div class="amb-split amb-split--panes"><ul class="amb-list amb-list--ruled"><li class="amb-row"><span class="amb-row__text"><span class="amb-row__title">A third</span></span></li></ul>'), "a split of panes holds two"],
   ["something under the panes", work.replace("</div>\n</div>\n</main>", '</div>\n</div>\n<div class="amb-stack"><p class="amb-blurb">Under the panes.</p></div>\n</main>'), "after the hero and last"],

@@ -1271,7 +1271,10 @@
         "faded": true,
         "seen": true,
         "gap": 12,
-        "footMeets": 0
+        "footMeets": 0,
+        "tapsThrough": true,
+        "pillTaps": true,
+        "groundUnder": true
       },
       "edge1180": {
         "still": true,
@@ -1287,7 +1290,11 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 544
+        "record": 544,
+        "focusClear": true,
+        "padTop": 28,
+        "tapsThrough": true,
+        "pillTaps": true
       },
       "edge1440": {
         "still": true,
@@ -1303,7 +1310,11 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 804
+        "record": 804,
+        "focusClear": true,
+        "padTop": 28,
+        "tapsThrough": true,
+        "pillTaps": true
       },
       "edge1180short": {
         "scrolls": true,
@@ -1312,7 +1323,50 @@
         "faded": true,
         "seen": true,
         "gap": 24,
-        "footMeets": 0
+        "footMeets": 0,
+        "tapsThrough": true,
+        "pillTaps": true,
+        "groundUnder": true
+      },
+      "edge960": {
+        "still": true,
+        "apart": true,
+        "faded": true,
+        "heroFade": true,
+        "seen": true,
+        "queueMoved": true,
+        "recordKept": true,
+        "heroKept": true,
+        "lastClear": true,
+        "recordMoved": true,
+        "queueKept": true,
+        "pillFromFoot": 24,
+        "queue": 310,
+        "record": 354,
+        "focusClear": true,
+        "padTop": 28,
+        "tapsThrough": true,
+        "pillTaps": true
+      },
+      "edge1920": {
+        "still": true,
+        "apart": true,
+        "faded": true,
+        "heroFade": true,
+        "seen": true,
+        "queueMoved": true,
+        "recordKept": true,
+        "heroKept": true,
+        "lastClear": true,
+        "recordMoved": true,
+        "queueKept": true,
+        "pillFromFoot": 24,
+        "queue": 340,
+        "record": 1284,
+        "focusClear": true,
+        "padTop": 28,
+        "tapsThrough": true,
+        "pillTaps": true
       },
       "webkit390": {
         "scrolls": true,
@@ -1321,7 +1375,10 @@
         "faded": true,
         "seen": true,
         "gap": 12,
-        "footMeets": 0
+        "footMeets": 0,
+        "tapsThrough": true,
+        "pillTaps": true,
+        "groundUnder": true
       },
       "webkit1180": {
         "still": true,
@@ -1337,7 +1394,11 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 544
+        "record": 544,
+        "focusClear": true,
+        "padTop": 28,
+        "tapsThrough": true,
+        "pillTaps": true
       },
       "webkit1440": {
         "still": true,
@@ -1353,7 +1414,11 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 804
+        "record": 804,
+        "focusClear": true,
+        "padTop": 28,
+        "tapsThrough": true,
+        "pillTaps": true
       },
       "webkit1180short": {
         "scrolls": true,
@@ -1362,7 +1427,50 @@
         "faded": true,
         "seen": true,
         "gap": 24,
-        "footMeets": 0
+        "footMeets": 0,
+        "tapsThrough": true,
+        "pillTaps": true,
+        "groundUnder": true
+      },
+      "webkit960": {
+        "still": true,
+        "apart": true,
+        "faded": true,
+        "heroFade": true,
+        "seen": true,
+        "queueMoved": true,
+        "recordKept": true,
+        "heroKept": true,
+        "lastClear": true,
+        "recordMoved": true,
+        "queueKept": true,
+        "pillFromFoot": 24,
+        "queue": 310,
+        "record": 354,
+        "focusClear": true,
+        "padTop": 28,
+        "tapsThrough": true,
+        "pillTaps": true
+      },
+      "webkit1920": {
+        "still": true,
+        "apart": true,
+        "faded": true,
+        "heroFade": true,
+        "seen": true,
+        "queueMoved": true,
+        "recordKept": true,
+        "heroKept": true,
+        "lastClear": true,
+        "recordMoved": true,
+        "queueKept": true,
+        "pillFromFoot": 24,
+        "queue": 340,
+        "record": 1284,
+        "focusClear": true,
+        "padTop": 28,
+        "tapsThrough": true,
+        "pillTaps": true
       },
       "pass": true
     },

@@ -70,34 +70,41 @@ export const SERIES = {
    (the base, a surface, a raised face, a well), as the series' ladder does: rung 0 meets the edge's target
    and each rung after it is STEP further, and no further, in every mood and mode. Hue alone does not tell
    every eye two kinds apart, so they stand on rungs as well, set for each mode, and the build holds every
-   eye to one rule (measure() in scripts/build-tokens.mjs): a kind stands FLOORAPART from pos, neg and warn,
-   and from a kind on its own rung, by lightness, or HUE apart in CIEDE2000 where they share a lightness, as
-   normal vision, a deuteranope and a protanope each see them. So no kind reads as a state for anyone, and
-   two kinds on one rung part by hue for everyone. Two kinds on different rungs part by lightness, 1.3:1 or
-   more as normal vision sees them; the gold and the flame (oil and gas) fold together for a deuteranope, so
-   they never share a rung. A dichromat sees kinds on different rungs apart too, but for the teal beside the
-   rose (light, a deuteranope, about 1.2:1 and 9) and beside the flame (dark, a protanope, 1.21:1 and 4.5).
-   The rungs follow from the rule. In light the flame clears every state for every eye only at about 3.25:1
-   or under or 9.15:1 or over, and the gold at 3.7:1 or under or 10.25:1 or over, so the gold stands on
-   rung 0 and the flame on rung 4, a deep brick; the indigo and the teal on rung 0, the rose on rung 1. In
-   dark the flame clears them only at 6.45:1 or over, so it stands on rung 3, a pale peach; the gold at
-   3.25:1 or under or 7.35:1 or over, and never on the flame's rung, so on rung 0, with the rose; the teal
-   only at 4.95:1 or over, so on rung 2; the indigo on rung 1. The first kind is the salt coin (#e4e9ec) at
-   the series' neutral chroma, 0.03, its hue kept: in light a deep blue-grey three rungs up, alone; in dark
-   near-white on the top rung beside the flame, 14.7 or more apart for every eye (at the coin's own grey it
-   stood 8.9 from the flame for a protanope). STEP is 1.35,
-   not the series' 1.4: at 1.4 that top rung is 8.5:1, where the salt and the flame keep too little hue to
-   part (10.1 for a protanope). The teal, the sixth, is held for the next thing the list gains. */
+   eye, normal vision, a deuteranope's and a protanope's, to three rules (measure() in
+   scripts/build-tokens.mjs):
+   - a kind stands FLOORAPART from pos, neg and warn by lightness, or HUE apart from one in CIEDE2000 where
+     they share a lightness, so no kind reads as a state;
+   - two kinds stand FLOORAPART by lightness, or MARK apart in CIEDE2000 where that eye sees them within it.
+     MARK is 18, half as far again as the 12 that parts two swatches: a chip's dot is 8px and a ring 2px, a
+     quarter of a degree or less at arm's length, and the smaller a mark the less of a colour difference
+     reads, the blue-yellow part most (Stone, Szafir and Setlur, 2014). The figure is an estimate, not
+     theirs;
+   - one kind at most stands INK (7:1, secondary text's target) or more from the grounds: further off them
+     a mark reads as the ink, near-black in light and near-white in dark, so two there read as one.
+   The rungs follow from the rules. The flame clears every state for every eye only at 3.25:1 or under or
+   9.15:1 or over in light, and at 6.45:1 or over in dark; the gold at 3.7:1 or under (or 10.25 or over) in
+   light and 3.25:1 or under (or 7.35 or over) in dark; the teal at 4.95:1 or over in dark, never the
+   flame's rung, which a protanope cannot tell from it. So in light the gold and the rose stand on rung 0,
+   the first kind on 1, the indigo and the teal on 2, and the flame on 3, a deep brick, the one near the
+   ink; in dark the gold and the rose on 0, the first on 1, the indigo and the flame on 2, the flame a pale
+   peach, and the teal on 3, near-white, the one near the ink. A device that changes mode changes the
+   flame and the teal the most. The first kind is the salt coin (#e4e9ec), a mid grey in both modes, alone
+   on its rung and well off the line that carries meaning. STEP is 1.45, not the series' 1.4: it is the
+   step at which rung 2 reaches the 6.45:1 the dark flame needs while staying under INK, and rung 3, 9.45:1,
+   stays within reach of the grounds (white reaches 9.61:1 at worst); any step from about 1.443 to 1.458
+   does both. The teal, the sixth, is held for the next thing the list gains. */
 export const KINDS = {
-  step: 1.35,
+  step: 1.45,
   hue: 12,
+  mark: 18,
+  ink: 7,
   seeds: [
-    { seed: "#d6ecfa", rung: { light: 3, dark: 3 } },
+    { seed: "#e4e9ec", rung: { light: 1, dark: 1 } },
     { seed: "#c5a059", rung: { light: 0, dark: 0 } },
-    { seed: "#cf8fb4", rung: { light: 1, dark: 0 } },
-    { seed: "#7b86cc", rung: { light: 0, dark: 1 } },
-    { seed: "#e8794d", rung: { light: 4, dark: 3 } },
-    { seed: "#3fa98f", rung: { light: 0, dark: 2 } },
+    { seed: "#cf8fb4", rung: { light: 0, dark: 0 } },
+    { seed: "#7b86cc", rung: { light: 2, dark: 2 } },
+    { seed: "#e8794d", rung: { light: 3, dark: 2 } },
+    { seed: "#3fa98f", rung: { light: 2, dark: 3 } },
   ],
 };
 

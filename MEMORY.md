@@ -9,50 +9,56 @@ Correct in place. History is the git log.
   owner decided on 14 Nov 2026 that his Salt apps move onto Ambient, Salt Admin first, and answered:
   five book hues on marks only, light and dark follow the device. 0.7 adds the two jobs Salt Admin
   draws that Ambient lacked. Kinds: `KINDS` in `src/palette.mjs`, six seeds on a ladder of contrast
-  against the base, a surface, a raised face and a well (rung 0 the edge's 3.1:1, each rung 1.35
-  further: not the series' 1.4, whose top rung in dark, 8.5:1, leaves the salt and the flame too
-  little hue to part, 10.1 for a protanope), rungs set PER MODE by one rule for every eye
-  (`measure()`): a kind 1.3:1 from pos, neg and warn, and from a kind on its own rung, by lightness,
-  or 12 apart in CIEDE2000 where they share a lightness, as normal vision, a deuteranope and a
-  protanope see them (`seen()` in `scripts/colour.mjs`: Machado, Oliveira and Fernandes 2009, full
-  severity, on linear sRGB; CIEDE2000 proved on Sharma's published pairs); five mutations of the
-  placement each fail the build. Kinds on different rungs are held 1.3:1 apart as normal vision sees
-  them, not as a dichromat does: the teal stands about 1.2:1 and 9 from the rose for a deuteranope in
-  light, 1.21:1 and 4.5 from the flame for a protanope in dark (no Salt book uses the teal). That hold
-  was weighed on 15 Nov 2026 and not added: no dark placement of the six seeds passes it (0 of the
-  4,096 on rungs 0 to 3), since the teal must stand 4.95:1 or over to stay off neg for a protanope and
-  the flame 6.45:1 or over, and a protanope sees the teal lighter and the flame darker; the only teals
-  that pass are a grey-blue at chroma 0.06 or a yellow-green, by under 1%. Placed
-  from the bands where each clears every state for every eye: in light the gold `#c5a059`, indigo
-  `#7b86cc` and teal `#3fa98f` on rung 0, the rose `#cf8fb4` on 1, kind 1 on 3 and the flame
-  `#e8794d` on 4, a deep brick about `#611f00` (it clears the states only at 3.25:1 or under or
-  9.15:1 or over; on rung 1 a protanope saw it as pos, 1.00:1 and 0.3); in dark the gold and rose on
-  rung 0, indigo 1, teal 2, kind 1 and the flame 3, the flame a pale peach about `#ffded1` (it clears
-  them only at 6.45:1 or over; the gold on rung 1 was pos to a deuteranope, 1.02:1 and 0.6). Kind 1
-  is the salt coin `#e4e9ec` at the series' neutral chroma, 0.03, its hue kept, seed `#d6ecfa`: about
-  `#d2e8f5` in dark, `#384b56` in light (at the coin's own grey it stood 8.9 from the dark flame for a
-  protanope). Lowest by rung: 3.10, 4.18, 5.65 (dark), 7.63 and 10.29 (light); kinds on different
-  rungs 1.33:1 or more apart; kind 1 from the line-field 2.30:1 in light, 2.45:1 in dark. The nearest
-  a kind comes to a state for a dichromat: 1.43:1 and 9.1 in light (the flame from neg, a
-  protanope), 1.37:1 and 8.0 in dark (the gold from pos, a deuteranope); two kinds on one rung 14.7
-  or more apart for every eye; the specimen's Kinds panels say each rung a mode uses and what a
-  dichromat sees. Tokens `--amb-kind-1` to
+  against the base, a surface, a raised face and a well (rung 0 the edge's 3.1:1, each rung 1.45
+  further: rung 2, 6.52:1, is as far as the dark flame needs and under INK, and rung 3, 9.45:1, within
+  reach of the grounds; any step from about 1.443 to 1.458 does both), rungs set PER MODE, every eye
+  (normal vision, a deuteranope's and a protanope's, `seen()` in `scripts/colour.mjs`: Machado,
+  Oliveira and Fernandes 2009, full severity, on linear sRGB; CIEDE2000 proved on Sharma's published
+  pairs) held by `measure()` to three rules: a kind 1.3:1 from pos, neg and warn by lightness, or 12
+  apart in CIEDE2000 where it shares a state's lightness; two kinds, whatever their rungs, 1.3:1 apart
+  or MARK (18) apart where that eye sees them within it (the second review, 15 Nov 2026: the salt and
+  the dark flame both on the top rung read as one near-white mark at 8px, CIEDE2000 23; 18 is half as
+  far again as a swatch's 12, an estimate after Stone, Szafir and Setlur 2014 on colour difference by
+  size); and one kind at most at INK (7:1, secondary text's target) or more from the grounds, where a
+  mark reads as the ink. Mutations of each fail the build. Placed (Lagoon's hexes): light, the gold
+  `#a37f38` and rose `#af7296` on rung 0, kind 1 `#676b6e` on 1, the indigo `#454d8d` and teal
+  `#005d4c` on 2, the flame `#6a2300` on 3, a deep brick and the one near the ink; dark, the gold
+  `#b18d45` and rose `#be7fa3` on 0, kind 1 `#adb2b4` on 1, the indigo `#cad2ff` and flame `#ffc8b4`
+  on 2, the teal `#f4fffb` on 3, near-white and the one near the ink. A device that changes mode
+  changes the gas mark from a deep brick to a pale peach, and the teal from a deep teal to near-white:
+  both follow from the bands where they clear every state for every eye (the flame only at 3.25:1 or
+  under or 9.15:1 or over in light and 6.45:1 or over in dark; the teal at 4.95:1 or over in dark,
+  off neg for a protanope, and never on the flame's rung). Kind 1 is the salt coin `#e4e9ec` again, a
+  mid grey alone on its rung in both modes, 1.34:1 from the line-field in light and 1.44:1 in dark.
+  Lowest by rung, all moods: 3.10, 4.49, 6.51 and 9.45:1; kinds on different rungs 1.43:1 or more
+  apart; the nearest two kinds come for any eye is the light flame and teal, 1.25:1 and 19.9 for a
+  deuteranope; the nearest a kind comes to a state for a dichromat is 1.30:1 by lightness, or 14.2
+  by hue where they share one. There is no exception: every pair of kinds holds for every eye. The
+  specimen's Kinds panels say each rung a mode uses, what a dichromat sees and which kind stands near
+  the ink. Tokens `--amb-kind-1` to
   `--amb-kind-6`; `amb-kind-N` sets `--amb-kind`, which colours a plain chip's dot, 8px (not a glass
   chip's: its ground is the mesh), and the 2px ring of `amb-thumb--ring` (a thumb on the surface for
   an app's own drawing; with no kind the hairline, `--amb-line`). Panes (`amb-split--panes`, the
   owner's word of 5 Nov 2026: like Mail or Messages on a Mac): from 960px wide and 640px tall (a
   height media query inside the container query: a shell is a container of its width alone) the
   screen holds still (a flex column, chosen by `:has()`), the hero keeps its place, the queue is
-  280 to 340px, and each stack scrolls on its own under a 24px fade of the base where it meets the
-  hero; shorter or narrower, the screen scrolls as one. A stack of filters or a notice may stand
-  between the hero and the split, and a pane may be `form.amb-stack`. The foot (`amb-foot`): the
-  record's one main action, its pill over a fade of the base behind it (clear to the ground over the
-  pill's height, then the ground, across the stack's full width: no box, no edge), so the base is the
-  one ground the pill meets (measured); in a pane 24px from its foot, on a phone its box meets the
-  dock and its pill stands 12px above it, and scrolled to its end the stack's last part rests clear
-  above the fade. 2016 pairs measured (1646 by contrast, 22 a kind against a state at its
-  lightness by hue, and 348 as a deuteranope or a protanope sees a kind against a state, or as any
-  eye sees two kinds on one rung), none under its floor; every pair and token of 0.6 is unchanged. The builder has 15 new refusals (prove: 226 cases, 211 faults, 15
+  280 to 340px and gives way first (at most 45% of the split, so at 960 by 640 it is 310px against the
+  record's 354), and each stack scrolls on its own under a 24px fade of the base where it meets the
+  hero, with a scroll padding so a control the keyboard takes to rests below the fade; shorter or
+  narrower, the screen scrolls as one. A stack of filters or a notice may stand between the hero and
+  the split, and a pane may be `form.amb-stack`, its foot's pill then `type="submit"`. The foot
+  (`amb-foot`): the record's one main action, its pill over a fade of the base behind it (clear to the
+  ground over the pill's height, then the ground, across the stack's full width: no box, no edge), so
+  the base is the one ground the pill meets (measured); it lets taps through its fade
+  (`pointer-events` none, its child auto, as the app bar and the dock); in a pane 24px from its foot,
+  on a phone its box meets the dock, its pill stands 12px above it, and where its record ends the
+  screen the base runs on under the dock to the screen's foot (its `::after`, which takes the taps
+  meant for what it hides); scrolled to its end the stack's last part rests clear above the fade. The
+  shoot reads it at 390, 960 by 640, 1180, 1440, 1920 by 1080 and 1180 by 560, in Edge and WebKit.
+  2320 pairs measured (1616 by contrast, 56 a kind against a state at its lightness by hue, and 648
+  as a deuteranope or a protanope sees a kind against a state, or as any eye sees two kinds), none
+  under its floor; every pair and token of 0.6 is unchanged. A ringed thumb holding a payment code is
+  refused (its 2px ring would eat into the code's frame). The builder has 16 new refusals (prove: 227 cases, 212 faults, 15
   pages that stand), and `scripts/propagate.mjs` a third consumer, `salt-command` (pull
   `tools/ambientsync.mjs`, then `node tools/stmt-style.mjs --sync` and `npm run build`), skipped
   until that tool exists and names ambient-ds. It adds and does not alter: the diff of

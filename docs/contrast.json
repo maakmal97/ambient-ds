@@ -43,12 +43,12 @@
      "series-3": "#007c59",
      "series-4": "#728892",
      "water": "#cee8ff",
-     "kind-1": "#384b56",
+     "kind-1": "#676b6e",
      "kind-2": "#a37f38",
-     "kind-3": "#985d80",
-     "kind-4": "#7680c6",
-     "kind-5": "#611f00",
-     "kind-6": "#26957c"
+     "kind-3": "#af7296",
+     "kind-4": "#454d8d",
+     "kind-5": "#6a2300",
+     "kind-6": "#005d4c"
     },
     "glass": {
      "capsule": 0.81,
@@ -974,55 +974,55 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 8.42,
+      "ratio": 4.97,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 9.09,
+      "ratio": 5.37,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 9.09,
+      "ratio": 5.37,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 7.63,
+      "ratio": 4.51,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "kind-2 (on another rung)",
-      "ratio": 2.44,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-3 (on another rung)",
-      "ratio": 1.82,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-4 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-5 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-6 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 1.46,
       "min": 1.3
      },
      {
@@ -1051,164 +1051,152 @@
      },
      {
       "fg": "kind-2",
-      "bg": "kind-3 (on another rung)",
-      "ratio": 1.34,
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-5 (on another rung)",
-      "ratio": 3.31,
+      "ratio": 3.04,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.11,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 4.61,
+      "ratio": 3.42,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 4.98,
+      "ratio": 3.7,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 4.98,
+      "ratio": 3.7,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 4.18,
+      "ratio": 3.1,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.47,
+      "ratio": 3.05,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 2.12,
       "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "base",
-      "ratio": 3.42,
+      "ratio": 7.2,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "surface",
-      "ratio": 3.7,
+      "ratio": 7.78,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "raised",
-      "ratio": 3.7,
+      "ratio": 7.78,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 6.53,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "kind-5 (on another rung)",
-      "ratio": 3.32,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 11.41,
+      "ratio": 10.49,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 12.32,
+      "ratio": 11.33,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 12.32,
+      "ratio": 11.33,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 10.34,
+      "ratio": 9.51,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "kind-6 (on another rung)",
-      "ratio": 3.32,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-6",
       "bg": "base",
-      "ratio": 3.42,
+      "ratio": 7.28,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "surface",
-      "ratio": 3.7,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "raised",
-      "ratio": 3.7,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 6.6,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "line-field (the line that carries meaning)",
-      "ratio": 2.31,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.35,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.34,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.34,
+      "ratio": 1.37,
       "min": 1.3
      },
      {
@@ -1232,73 +1220,37 @@
      {
       "fg": "kind-3",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.34,
+      "ratio": 1.81,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.35,
+      "ratio": 1.81,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.35,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.81,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.82,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "warn (a state, apart by lightness)",
       "ratio": 1.82,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.83,
+      "ratio": 1.68,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.82,
+      "ratio": 1.68,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.82,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.81,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.82,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.82,
+      "ratio": 1.67,
       "min": 1.3
      },
      {
@@ -1308,14 +1260,78 @@
       "min": 3
      }
     ],
-    "hues": [],
+    "hues": [
+     {
+      "fg": "kind-1",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.24,
+      "de": 26.9,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.25,
+      "de": 31.8,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.25,
+      "de": 26.5,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.15,
+      "de": 45.4,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.15,
+      "de": 40.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.15,
+      "de": 46.4,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.17,
+      "de": 14.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 55.6,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 33.6,
+      "min": 12
+     }
+    ],
     "eyes": [
      {
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.31,
-      "de": 27.7,
+      "ratio": 1.3,
+      "de": 21.1,
       "min": 1.3,
       "hue": 12
      },
@@ -1323,8 +1339,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.66,
-      "de": 35.6,
+      "ratio": 1.03,
+      "de": 26.6,
       "min": 1.3,
       "hue": 12
      },
@@ -1332,8 +1348,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.45,
-      "de": 33.7,
+      "ratio": 1.18,
+      "de": 25.9,
       "min": 1.3,
       "hue": 12
      },
@@ -1341,8 +1357,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.4,
-      "de": 30.1,
+      "ratio": 1.17,
+      "de": 23.6,
       "min": 1.3,
       "hue": 12
      },
@@ -1350,8 +1366,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.11,
-      "de": 28.5,
+      "ratio": 1.83,
+      "de": 26.5,
       "min": 1.3,
       "hue": 12
      },
@@ -1359,10 +1375,145 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.19,
-      "de": 30.8,
+      "ratio": 1.38,
+      "de": 25.8,
       "min": 1.3,
       "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.44,
+      "de": 26.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.51,
+      "de": 27.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.33,
+      "de": 25.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.45,
+      "de": 23,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.53,
+      "de": 12.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.33,
+      "de": 12.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.44,
+      "de": 19.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.48,
+      "de": 20.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.38,
+      "de": 20,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.1,
+      "de": 31.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.91,
+      "de": 27.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.46,
+      "de": 28.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.46,
+      "de": 22.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.53,
+      "de": 10.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.37,
+      "de": 11.1,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -1421,117 +1572,252 @@
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
-      "de": 46,
+      "de": 39.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
-      "ratio": 1.07,
-      "de": 47.6,
+      "bg": "kind-3 (another kind)",
+      "ratio": 1,
+      "de": 29.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
-      "ratio": 1.13,
-      "de": 47.2,
+      "bg": "kind-3 (another kind)",
+      "ratio": 1,
+      "de": 35.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1,
-      "de": 32.9,
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.09,
+      "de": 49.9,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.1,
-      "de": 20.9,
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.25,
+      "de": 52,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.17,
-      "de": 16.2,
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.83,
+      "de": 49.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.04,
+      "de": 32.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.91,
+      "de": 26.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.28,
+      "de": 28.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.11,
+      "de": 36.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.32,
+      "de": 30.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.82,
+      "de": 23.3,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-3",
       "bg": "pos (a state)",
-      "ratio": 1.49,
-      "de": 26.5,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-3",
-      "bg": "neg (a state)",
-      "ratio": 1.17,
-      "de": 31.4,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-3",
-      "bg": "warn (a state)",
-      "ratio": 1.35,
+      "ratio": 2,
       "de": 31,
       "min": 1.3,
       "hue": 12
      },
      {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "neg (a state)",
+      "ratio": 1.58,
+      "de": 33.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "warn (a state)",
+      "ratio": 1.81,
+      "de": 34.4,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
       "eye": "protanopia",
       "fg": "kind-3",
       "bg": "pos (a state)",
-      "ratio": 1.16,
-      "de": 34.2,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-3",
-      "bg": "neg (a state)",
-      "ratio": 1.81,
-      "de": 35.9,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-3",
-      "bg": "warn (a state)",
-      "ratio": 1.36,
+      "ratio": 1.57,
       "de": 36.2,
       "min": 1.3,
       "hue": 12
      },
      {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "pos (a state)",
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "neg (a state)",
+      "ratio": 2.45,
+      "de": 39.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "warn (a state)",
       "ratio": 1.84,
-      "de": 45,
+      "de": 38.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.1,
+      "de": 27.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.27,
+      "de": 26.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.84,
+      "de": 18.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.05,
+      "de": 38.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.94,
+      "de": 38.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.28,
+      "de": 41.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.12,
+      "de": 45.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.34,
+      "de": 23.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.83,
+      "de": 23.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "pos (a state)",
+      "ratio": 1.13,
+      "de": 41.9,
       "min": 1.3,
       "hue": 12
      },
@@ -1539,8 +1825,8 @@
       "eye": "deuteranopia",
       "fg": "kind-4",
       "bg": "neg (a state)",
-      "ratio": 1.46,
-      "de": 50.7,
+      "ratio": 1.43,
+      "de": 50.2,
       "min": 1.3,
       "hue": 12
      },
@@ -1548,8 +1834,8 @@
       "eye": "deuteranopia",
       "fg": "kind-4",
       "bg": "warn (a state)",
-      "ratio": 1.67,
-      "de": 50.4,
+      "ratio": 1.25,
+      "de": 48.6,
       "min": 1.3,
       "hue": 12
      },
@@ -1557,8 +1843,8 @@
       "eye": "protanopia",
       "fg": "kind-4",
       "bg": "pos (a state)",
-      "ratio": 1.78,
-      "de": 48.3,
+      "ratio": 1.17,
+      "de": 45.4,
       "min": 1.3,
       "hue": 12
      },
@@ -1566,8 +1852,8 @@
       "eye": "protanopia",
       "fg": "kind-4",
       "bg": "neg (a state)",
-      "ratio": 2.78,
-      "de": 51.6,
+      "ratio": 1.33,
+      "de": 44.8,
       "min": 1.3,
       "hue": 12
      },
@@ -1575,44 +1861,71 @@
       "eye": "protanopia",
       "fg": "kind-4",
       "bg": "warn (a state)",
-      "ratio": 2.09,
-      "de": 51.1,
+      "ratio": 1,
+      "de": 46.8,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
       "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1,
-      "de": 34.6,
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.45,
+      "de": 38.9,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.03,
-      "de": 22.8,
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.29,
+      "de": 45.3,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.03,
-      "de": 30.2,
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.78,
+      "de": 42.8,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.01,
+      "de": 32.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.02,
+      "de": 21.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1,
+      "de": 27.7,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-5",
       "bg": "pos (a state)",
-      "ratio": 1.61,
-      "de": 10.6,
+      "ratio": 1.47,
+      "de": 9,
       "min": 1.3,
       "hue": 12
      },
@@ -1620,62 +1933,89 @@
       "eye": "deuteranopia",
       "fg": "kind-5",
       "bg": "neg (a state)",
-      "ratio": 2.03,
+      "ratio": 1.85,
+      "de": 14.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.62,
+      "de": 11.2,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 2.09,
+      "de": 16.7,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.34,
+      "de": 7.1,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.78,
+      "de": 13.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 44.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.25,
+      "de": 19.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.79,
+      "de": 17.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "pos (a state)",
+      "ratio": 1.17,
       "de": 17,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.77,
-      "de": 13.3,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 2.24,
-      "de": 18.5,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 1.43,
-      "de": 9.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.91,
-      "de": 15.8,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "pos (a state)",
-      "ratio": 1.79,
-      "de": 22.2,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 1.41,
-      "de": 24.6,
+      "ratio": 1.48,
+      "de": 24.9,
       "min": 1.3,
       "hue": 12
      },
@@ -1683,8 +2023,8 @@
       "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 1.62,
-      "de": 25.2,
+      "ratio": 1.29,
+      "de": 22.8,
       "min": 1.3,
       "hue": 12
      },
@@ -1692,8 +2032,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.84,
-      "de": 22.2,
+      "ratio": 1.16,
+      "de": 16.2,
       "min": 1.3,
       "hue": 12
      },
@@ -1701,8 +2041,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 2.88,
-      "de": 30.1,
+      "ratio": 1.33,
+      "de": 16.4,
       "min": 1.3,
       "hue": 12
      },
@@ -1710,11 +2050,14 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 2.16,
-      "de": 26.2,
+      "ratio": 1,
+      "de": 17.4,
       "min": 1.3,
       "hue": 12
      }
+    ],
+    "nearInk": [
+     "kind-5"
     ]
    },
    "dark": {
@@ -1742,12 +2085,12 @@
      "series-3": "#30b385",
      "series-4": "#718891",
      "water": "#002744",
-     "kind-1": "#d2e8f5",
+     "kind-1": "#adb2b4",
      "kind-2": "#b18d45",
      "kind-3": "#be7fa3",
-     "kind-4": "#9aa7ef",
-     "kind-5": "#ffded1",
-     "kind-6": "#72d9bd"
+     "kind-4": "#cad2ff",
+     "kind-5": "#ffc8b4",
+     "kind-6": "#f4fffb"
     },
     "glass": {
      "capsule": 0.85,
@@ -2673,49 +3016,55 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 10.85,
+      "ratio": 6.41,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 9.16,
+      "ratio": 5.41,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 7.63,
+      "ratio": 4.51,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 12.23,
+      "ratio": 7.22,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "kind-2 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-3 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.81,
+      "ratio": 1.44,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
@@ -2745,19 +3094,19 @@
      {
       "fg": "kind-2",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.82,
+      "ratio": 3.03,
       "min": 1.3
      },
      {
@@ -2787,133 +3136,109 @@
      {
       "fg": "kind-3",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.46,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.83,
+      "ratio": 3.04,
       "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "base",
-      "ratio": 5.98,
+      "ratio": 9.26,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "surface",
-      "ratio": 5.04,
+      "ratio": 7.82,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "raised",
-      "ratio": 4.2,
+      "ratio": 6.52,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "well",
-      "ratio": 6.74,
+      "ratio": 10.44,
       "min": 3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "kind-5 (on another rung)",
-      "ratio": 1.81,
-      "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 10.86,
+      "ratio": 9.26,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 9.17,
+      "ratio": 7.82,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 7.64,
+      "ratio": 6.52,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 12.25,
+      "ratio": 10.44,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-6",
       "bg": "base",
-      "ratio": 8.09,
+      "ratio": 13.43,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "surface",
-      "ratio": 6.83,
+      "ratio": 11.33,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "raised",
-      "ratio": 5.69,
+      "ratio": 9.45,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "well",
-      "ratio": 9.12,
+      "ratio": 15.14,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "line-field (the line that carries meaning)",
-      "ratio": 2.45,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.59,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.64,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.41,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
@@ -2953,21 +3278,45 @@
       "min": 1.3
      },
      {
+      "fg": "kind-4",
+      "bg": "pos (a state, apart by lightness)",
+      "ratio": 1.36,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "neg (a state, apart by lightness)",
+      "ratio": 1.4,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.6,
+      "ratio": 1.36,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.64,
+      "ratio": 1.4,
       "min": 1.3
      },
      {
-      "fg": "kind-5",
+      "fg": "kind-6",
+      "bg": "pos (a state, apart by lightness)",
+      "ratio": 1.97,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "neg (a state, apart by lightness)",
+      "ratio": 2.03,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-6",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.42,
+      "ratio": 1.75,
       "min": 1.3
      },
      {
@@ -2979,45 +3328,38 @@
     ],
     "hues": [
      {
-      "fg": "kind-4",
+      "fg": "kind-1",
       "bg": "pos (a state at its lightness, apart by hue)",
-      "ratio": 1.13,
-      "de": 50.1,
-      "min": 12
-     },
-     {
-      "fg": "kind-4",
-      "bg": "neg (a state at its lightness, apart by hue)",
-      "ratio": 1.1,
-      "de": 34.9,
-      "min": 12
-     },
-     {
-      "fg": "kind-4",
-      "bg": "warn (a state at its lightness, apart by hue)",
-      "ratio": 1.27,
-      "de": 52.7,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
-      "bg": "pos (a state at its lightness, apart by hue)",
-      "ratio": 1.19,
-      "de": 18.1,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
-      "bg": "neg (a state at its lightness, apart by hue)",
-      "ratio": 1.22,
-      "de": 52.4,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
-      "bg": "warn (a state at its lightness, apart by hue)",
       "ratio": 1.05,
-      "de": 41,
+      "de": 29.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.03,
+      "de": 25.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.19,
+      "de": 31.3,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.21,
+      "de": 46.1,
+      "min": 12
+     },
+     {
+      "fg": "kind-5",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.21,
+      "de": 24.4,
       "min": 12
      }
     ],
@@ -3026,8 +3368,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.67,
-      "de": 34,
+      "ratio": 1,
+      "de": 24.1,
       "min": 1.3,
       "hue": 12
      },
@@ -3035,8 +3377,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.48,
-      "de": 28.4,
+      "ratio": 1.12,
+      "de": 19.7,
       "min": 1.3,
       "hue": 12
      },
@@ -3044,8 +3386,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.3,
-      "de": 38.9,
+      "ratio": 1.28,
+      "de": 31.3,
       "min": 1.3,
       "hue": 12
      },
@@ -3053,8 +3395,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.51,
-      "de": 35,
+      "ratio": 1.14,
+      "de": 27.2,
       "min": 1.3,
       "hue": 12
      },
@@ -3062,8 +3404,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.94,
-      "de": 25.7,
+      "ratio": 1.13,
+      "de": 14.3,
       "min": 1.3,
       "hue": 12
      },
@@ -3071,37 +3413,145 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.63,
-      "de": 38.2,
+      "ratio": 1.05,
+      "de": 29.8,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1,
-      "de": 23.5,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.44,
+      "de": 25.8,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1.03,
-      "de": 18.2,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.38,
+      "de": 25.5,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1.05,
-      "de": 14.8,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.56,
+      "de": 26.3,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.45,
+      "de": 21.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.37,
+      "de": 8.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.57,
+      "de": 15,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.44,
+      "de": 17.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.43,
+      "de": 16.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.46,
+      "de": 16.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.44,
+      "de": 23.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.51,
+      "de": 18.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.34,
+      "de": 14.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.09,
+      "de": 18,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.09,
+      "de": 17.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.09,
+      "de": 17.7,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -3160,29 +3610,110 @@
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 39.6,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 29.1,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 35.2,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.09,
+      "de": 43.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.98,
+      "de": 44,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.29,
+      "de": 44.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.09,
+      "de": 25.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.09,
+      "de": 20.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.1,
+      "de": 22.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.03,
+      "de": 35.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.89,
+      "de": 33.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.29,
+      "de": 35.5,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -3239,11 +3770,92 @@
       "hue": 12
      },
      {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.09,
+      "de": 27,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.97,
+      "de": 19.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.31,
+      "de": 21.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.09,
+      "de": 27,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.08,
+      "de": 27.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.12,
+      "de": 29.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.04,
+      "de": 34.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.87,
+      "de": 26,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.31,
+      "de": 31.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
       "eye": "deuteranopia",
       "fg": "kind-4",
       "bg": "pos (a state)",
-      "ratio": 1.09,
-      "de": 47.5,
+      "ratio": 1.43,
+      "de": 41.6,
       "min": 1.3,
       "hue": 12
      },
@@ -3251,8 +3863,8 @@
       "eye": "deuteranopia",
       "fg": "kind-4",
       "bg": "neg (a state)",
-      "ratio": 1.23,
-      "de": 42.2,
+      "ratio": 1.26,
+      "de": 36,
       "min": 1.3,
       "hue": 12
      },
@@ -3260,71 +3872,125 @@
       "eye": "deuteranopia",
       "fg": "kind-4",
       "bg": "warn (a state)",
-      "ratio": 1.41,
-      "de": 55.9,
+      "ratio": 1.11,
+      "de": 48,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "protanopia",
       "fg": "kind-4",
+      "bg": "pos (a state)",
+      "ratio": 1.28,
+      "de": 43.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "neg (a state)",
+      "ratio": 1.65,
+      "de": 31.6,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "warn (a state)",
+      "ratio": 1.39,
+      "de": 47,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1,
+      "de": 27.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.05,
+      "de": 31.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.09,
+      "de": 27.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 20.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.46,
+      "de": 18.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.43,
+      "de": 18.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 1.5,
+      "de": 13.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.33,
+      "de": 8.1,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.17,
+      "de": 19,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
       "bg": "pos (a state)",
       "ratio": 1.17,
-      "de": 51.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "neg (a state)",
-      "ratio": 1.09,
-      "de": 35.5,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "warn (a state)",
-      "ratio": 1.08,
-      "de": 53.9,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 1.73,
-      "de": 19.2,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 1.54,
-      "de": 13.4,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.35,
-      "de": 23.3,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 1.42,
-      "de": 21.5,
+      "de": 17.2,
       "min": 1.3,
       "hue": 12
      },
@@ -3332,8 +3998,8 @@
       "eye": "protanopia",
       "fg": "kind-5",
       "bg": "neg (a state)",
-      "ratio": 1.83,
-      "de": 15.5,
+      "ratio": 1.52,
+      "de": 10.3,
       "min": 1.3,
       "hue": 12
      },
@@ -3341,26 +4007,53 @@
       "eye": "protanopia",
       "fg": "kind-5",
       "bg": "warn (a state)",
-      "ratio": 1.54,
-      "de": 25.3,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "pos (a state)",
-      "ratio": 1.2,
+      "ratio": 1.27,
       "de": 21.1,
       "min": 1.3,
       "hue": 12
      },
      {
+      "eye": "normal",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 26,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.38,
+      "de": 15.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.56,
+      "de": 14.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "pos (a state)",
+      "ratio": 2.08,
+      "de": 27.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
       "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 1.06,
-      "de": 16,
+      "ratio": 1.85,
+      "de": 22.4,
       "min": 1.3,
       "hue": 12
      },
@@ -3368,8 +4061,8 @@
       "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 1.06,
-      "de": 27.6,
+      "ratio": 1.62,
+      "de": 30.5,
       "min": 1.3,
       "hue": 12
      },
@@ -3377,8 +4070,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.18,
-      "de": 19.7,
+      "ratio": 1.84,
+      "de": 28.3,
       "min": 1.3,
       "hue": 12
      },
@@ -3386,8 +4079,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 1.52,
-      "de": 11.2,
+      "ratio": 2.37,
+      "de": 23.4,
       "min": 1.3,
       "hue": 12
      },
@@ -3395,11 +4088,14 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 1.28,
-      "de": 23.4,
+      "ratio": 1.99,
+      "de": 31.8,
       "min": 1.3,
       "hue": 12
      }
+    ],
+    "nearInk": [
+     "kind-6"
     ]
    }
   },
@@ -3439,12 +4135,12 @@
      "series-3": "#886800",
      "series-4": "#977f7a",
      "water": "#cae6ff",
-     "kind-1": "#384a56",
+     "kind-1": "#666b6d",
      "kind-2": "#a37f38",
-     "kind-3": "#985c80",
-     "kind-4": "#7580c5",
-     "kind-5": "#601f00",
-     "kind-6": "#24947b"
+     "kind-3": "#af7196",
+     "kind-4": "#454c8d",
+     "kind-5": "#6a2300",
+     "kind-6": "#005d4c"
     },
     "glass": {
      "capsule": 0.82,
@@ -4370,55 +5066,55 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 8.47,
+      "ratio": 4.97,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 9.2,
+      "ratio": 5.4,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 9.2,
+      "ratio": 5.4,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 7.67,
+      "ratio": 4.5,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "kind-2 (on another rung)",
-      "ratio": 2.47,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-3 (on another rung)",
-      "ratio": 1.83,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-4 (on another rung)",
-      "ratio": 2.47,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-5 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-6 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
@@ -4447,164 +5143,152 @@
      },
      {
       "fg": "kind-2",
-      "bg": "kind-3 (on another rung)",
-      "ratio": 1.35,
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.11,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-5 (on another rung)",
-      "ratio": 3.33,
+      "ratio": 3.04,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.11,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 4.62,
+      "ratio": 3.43,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 5.02,
+      "ratio": 3.73,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 5.02,
+      "ratio": 3.73,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 4.19,
+      "ratio": 3.11,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.46,
+      "ratio": 3.03,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.33,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "base",
-      "ratio": 3.42,
+      "ratio": 7.23,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "surface",
-      "ratio": 3.71,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "raised",
-      "ratio": 3.71,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 6.55,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "kind-5 (on another rung)",
-      "ratio": 3.33,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 11.41,
+      "ratio": 10.43,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 12.4,
+      "ratio": 11.33,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 12.4,
+      "ratio": 11.33,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 10.34,
+      "ratio": 9.45,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "kind-6 (on another rung)",
-      "ratio": 3.3,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-6",
       "bg": "base",
-      "ratio": 3.45,
+      "ratio": 7.23,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "surface",
-      "ratio": 3.75,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "raised",
-      "ratio": 3.75,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "well",
-      "ratio": 3.13,
+      "ratio": 6.56,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "line-field (the line that carries meaning)",
-      "ratio": 2.29,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.37,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.36,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.36,
+      "ratio": 1.34,
       "min": 1.3
      },
      {
@@ -4628,73 +5312,37 @@
      {
       "fg": "kind-3",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.33,
+      "ratio": 1.79,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.34,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-3",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.34,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "pos (a state, apart by lightness)",
       "ratio": 1.8,
       "min": 1.3
      },
      {
-      "fg": "kind-4",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.81,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
+      "fg": "kind-3",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.81,
+      "ratio": 1.8,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.84,
+      "ratio": 1.68,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.84,
+      "ratio": 1.68,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.83,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.78,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.79,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.79,
+      "ratio": 1.67,
       "min": 1.3
      },
      {
@@ -4704,14 +5352,78 @@
       "min": 3
      }
     ],
-    "hues": [],
+    "hues": [
+     {
+      "fg": "kind-1",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.24,
+      "de": 26.1,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.24,
+      "de": 31.9,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.25,
+      "de": 26.1,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.17,
+      "de": 45.6,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 40.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 46.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.17,
+      "de": 14.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 55.6,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 33.6,
+      "min": 12
+     }
+    ],
     "eyes": [
      {
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.33,
-      "de": 28.1,
+      "ratio": 1.29,
+      "de": 20.7,
       "min": 1.3,
       "hue": 12
      },
@@ -4719,8 +5431,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.68,
-      "de": 36.1,
+      "ratio": 1.02,
+      "de": 26.1,
       "min": 1.3,
       "hue": 12
      },
@@ -4728,8 +5440,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.46,
-      "de": 34.1,
+      "ratio": 1.17,
+      "de": 25.4,
       "min": 1.3,
       "hue": 12
      },
@@ -4737,8 +5449,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.41,
-      "de": 30.6,
+      "ratio": 1.17,
+      "de": 23,
       "min": 1.3,
       "hue": 12
      },
@@ -4746,8 +5458,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.1,
-      "de": 28.9,
+      "ratio": 1.83,
+      "de": 26,
       "min": 1.3,
       "hue": 12
      },
@@ -4755,10 +5467,145 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.2,
-      "de": 31.3,
+      "ratio": 1.37,
+      "de": 25.2,
       "min": 1.3,
       "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.45,
+      "de": 26.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.52,
+      "de": 27.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.33,
+      "de": 25.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.44,
+      "de": 21.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.53,
+      "de": 12.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.32,
+      "de": 12.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.45,
+      "de": 20.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.49,
+      "de": 21.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.39,
+      "de": 20.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.09,
+      "de": 31.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.9,
+      "de": 26.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.46,
+      "de": 27.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.45,
+      "de": 21.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.52,
+      "de": 10.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.36,
+      "de": 10.7,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -4817,117 +5664,252 @@
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
-      "de": 45.7,
+      "de": 39.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1,
+      "de": 29.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1,
+      "de": 35.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.11,
+      "de": 50.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.28,
+      "de": 52.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.85,
+      "de": 49.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.04,
+      "de": 32.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.91,
+      "de": 26.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.28,
+      "de": 28.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.11,
+      "de": 36.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.32,
+      "de": 30.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.82,
+      "de": 23.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "pos (a state)",
+      "ratio": 1.98,
+      "de": 31.1,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
-      "ratio": 1.07,
-      "de": 47.5,
+      "fg": "kind-3",
+      "bg": "neg (a state)",
+      "ratio": 1.57,
+      "de": 34,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "warn (a state)",
+      "ratio": 1.8,
+      "de": 34.6,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "protanopia",
-      "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
-      "ratio": 1.13,
-      "de": 47,
+      "fg": "kind-3",
+      "bg": "pos (a state)",
+      "ratio": 1.55,
+      "de": 36.3,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "neg (a state)",
+      "ratio": 2.42,
+      "de": 39.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "warn (a state)",
+      "ratio": 1.82,
+      "de": 39,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
-      "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1,
-      "de": 32.9,
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.1,
+      "de": 27.7,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.12,
-      "de": 21,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.16,
-      "de": 16.1,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-3",
-      "bg": "pos (a state)",
-      "ratio": 1.47,
-      "de": 26.6,
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.28,
+      "de": 26.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.84,
+      "de": 18.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.03,
+      "de": 38.2,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-3",
-      "bg": "neg (a state)",
-      "ratio": 1.17,
-      "de": 31.6,
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.92,
+      "de": 38.5,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.25,
+      "de": 41.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.1,
+      "de": 44.9,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-3",
-      "bg": "warn (a state)",
-      "ratio": 1.34,
-      "de": 31.2,
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.33,
+      "de": 23.2,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-3",
-      "bg": "pos (a state)",
-      "ratio": 1.14,
-      "de": 34.5,
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.81,
+      "de": 23.7,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-3",
-      "bg": "neg (a state)",
-      "ratio": 1.79,
-      "de": 36.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-3",
-      "bg": "warn (a state)",
-      "ratio": 1.34,
-      "de": 36.4,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-4",
       "bg": "pos (a state)",
-      "ratio": 1.84,
-      "de": 44.8,
+      "ratio": 1.15,
+      "de": 42.1,
       "min": 1.3,
       "hue": 12
      },
@@ -4936,7 +5918,7 @@
       "fg": "kind-4",
       "bg": "neg (a state)",
       "ratio": 1.45,
-      "de": 50.6,
+      "de": 50.4,
       "min": 1.3,
       "hue": 12
      },
@@ -4944,8 +5926,8 @@
       "eye": "deuteranopia",
       "fg": "kind-4",
       "bg": "warn (a state)",
-      "ratio": 1.67,
-      "de": 50.2,
+      "ratio": 1.26,
+      "de": 48.8,
       "min": 1.3,
       "hue": 12
      },
@@ -4953,8 +5935,8 @@
       "eye": "protanopia",
       "fg": "kind-4",
       "bg": "pos (a state)",
-      "ratio": 1.77,
-      "de": 48.1,
+      "ratio": 1.18,
+      "de": 45.6,
       "min": 1.3,
       "hue": 12
      },
@@ -4962,8 +5944,8 @@
       "eye": "protanopia",
       "fg": "kind-4",
       "bg": "neg (a state)",
-      "ratio": 2.77,
-      "de": 51.4,
+      "ratio": 1.31,
+      "de": 45,
       "min": 1.3,
       "hue": 12
      },
@@ -4971,80 +5953,107 @@
       "eye": "protanopia",
       "fg": "kind-4",
       "bg": "warn (a state)",
-      "ratio": 2.08,
-      "de": 50.9,
+      "ratio": 1.01,
+      "de": 47,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
       "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1,
-      "de": 34.4,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.04,
-      "de": 22.7,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.02,
-      "de": 30.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 1.62,
-      "de": 10.7,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 2.05,
-      "de": 17.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.79,
-      "de": 13.5,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 2.25,
-      "de": 18.6,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
+      "bg": "kind-5 (another kind)",
       "ratio": 1.44,
-      "de": 9.2,
+      "de": 39,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.27,
+      "de": 45.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.76,
+      "de": 42.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1,
+      "de": 32.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.01,
+      "de": 21.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.01,
+      "de": 27.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 1.47,
+      "de": 9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.85,
+      "de": 14.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.62,
+      "de": 11.2,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 2.09,
+      "de": 16.7,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.34,
+      "de": 7.1,
       "min": 1.3,
       "hue": 12
      },
@@ -5052,17 +6061,44 @@
       "eye": "protanopia",
       "fg": "kind-5",
       "bg": "warn (a state)",
-      "ratio": 1.91,
-      "de": 15.9,
+      "ratio": 1.78,
+      "de": 13.9,
       "min": 1.3,
       "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 44.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.25,
+      "de": 19.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.79,
+      "de": 17.4,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.76,
-      "de": 21.9,
+      "ratio": 1.17,
+      "de": 17,
       "min": 1.3,
       "hue": 12
      },
@@ -5070,8 +6106,8 @@
       "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 1.39,
-      "de": 24.4,
+      "ratio": 1.48,
+      "de": 24.9,
       "min": 1.3,
       "hue": 12
      },
@@ -5079,8 +6115,8 @@
       "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 1.6,
-      "de": 25,
+      "ratio": 1.29,
+      "de": 22.8,
       "min": 1.3,
       "hue": 12
      },
@@ -5088,8 +6124,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.82,
-      "de": 21.9,
+      "ratio": 1.16,
+      "de": 16.2,
       "min": 1.3,
       "hue": 12
      },
@@ -5097,8 +6133,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 2.84,
-      "de": 29.7,
+      "ratio": 1.33,
+      "de": 16.4,
       "min": 1.3,
       "hue": 12
      },
@@ -5106,11 +6142,14 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 2.13,
-      "de": 25.9,
+      "ratio": 1,
+      "de": 17.4,
       "min": 1.3,
       "hue": 12
      }
+    ],
+    "nearInk": [
+     "kind-5"
     ]
    },
    "dark": {
@@ -5138,12 +6177,12 @@
      "series-3": "#c29700",
      "series-4": "#957e78",
      "water": "#002642",
-     "kind-1": "#d0e6f3",
+     "kind-1": "#abb0b2",
      "kind-2": "#af8b43",
      "kind-3": "#bc7ea2",
-     "kind-4": "#98a5ed",
-     "kind-5": "#ffdbcd",
-     "kind-6": "#70d6bb"
+     "kind-4": "#c7d0ff",
+     "kind-5": "#ffc6b0",
+     "kind-6": "#e9fff8"
     },
     "glass": {
      "capsule": 0.83,
@@ -6069,49 +7108,55 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 10.8,
+      "ratio": 6.35,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 9.18,
+      "ratio": 5.4,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 7.65,
+      "ratio": 4.5,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 12.26,
+      "ratio": 7.21,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "kind-2 (on another rung)",
-      "ratio": 2.47,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-3 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.82,
+      "ratio": 1.44,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
@@ -6141,19 +7186,19 @@
      {
       "fg": "kind-2",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.46,
+      "ratio": 2.11,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.82,
+      "ratio": 3.05,
       "min": 1.3
      },
      {
@@ -6183,133 +7228,109 @@
      {
       "fg": "kind-3",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.44,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.8,
+      "ratio": 3.02,
       "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "base",
-      "ratio": 5.92,
+      "ratio": 9.21,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "surface",
-      "ratio": 5.04,
+      "ratio": 7.83,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "raised",
-      "ratio": 4.2,
+      "ratio": 6.53,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "well",
-      "ratio": 6.72,
+      "ratio": 10.45,
       "min": 3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "kind-5 (on another rung)",
-      "ratio": 1.81,
-      "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 10.78,
+      "ratio": 9.25,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 9.17,
+      "ratio": 7.87,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 7.64,
+      "ratio": 6.55,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 12.23,
+      "ratio": 10.5,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-6",
       "bg": "base",
-      "ratio": 7.97,
+      "ratio": 13.34,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "surface",
-      "ratio": 6.78,
+      "ratio": 11.34,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "raised",
-      "ratio": 5.65,
+      "ratio": 9.45,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "well",
-      "ratio": 9.04,
+      "ratio": 15.14,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "line-field (the line that carries meaning)",
-      "ratio": 2.44,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.56,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.61,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.39,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
@@ -6350,26 +7371,44 @@
      },
      {
       "fg": "kind-4",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.3,
+      "bg": "pos (a state, apart by lightness)",
+      "ratio": 1.33,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "neg (a state, apart by lightness)",
+      "ratio": 1.37,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.56,
+      "ratio": 1.34,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.6,
+      "ratio": 1.38,
       "min": 1.3
      },
      {
-      "fg": "kind-5",
+      "fg": "kind-6",
+      "bg": "pos (a state, apart by lightness)",
+      "ratio": 1.93,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "neg (a state, apart by lightness)",
+      "ratio": 1.99,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-6",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.39,
+      "ratio": 1.72,
       "min": 1.3
      },
      {
@@ -6381,38 +7420,38 @@
     ],
     "hues": [
      {
-      "fg": "kind-4",
+      "fg": "kind-1",
       "bg": "pos (a state at its lightness, apart by hue)",
-      "ratio": 1.16,
-      "de": 50.1,
+      "ratio": 1.08,
+      "de": 29.7,
       "min": 12
      },
      {
-      "fg": "kind-4",
+      "fg": "kind-1",
       "bg": "neg (a state at its lightness, apart by hue)",
-      "ratio": 1.13,
-      "de": 35,
+      "ratio": 1.05,
+      "de": 25.7,
       "min": 12
      },
      {
-      "fg": "kind-6",
-      "bg": "pos (a state at its lightness, apart by hue)",
-      "ratio": 1.15,
-      "de": 18.2,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
-      "bg": "neg (a state at its lightness, apart by hue)",
-      "ratio": 1.18,
-      "de": 52.1,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
+      "fg": "kind-1",
       "bg": "warn (a state at its lightness, apart by hue)",
-      "ratio": 1.02,
-      "de": 41,
+      "ratio": 1.22,
+      "de": 31.3,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.18,
+      "de": 46.6,
+      "min": 12
+     },
+     {
+      "fg": "kind-5",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.19,
+      "de": 23.8,
       "min": 12
      }
     ],
@@ -6421,8 +7460,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.64,
-      "de": 33.8,
+      "ratio": 1.02,
+      "de": 24.1,
       "min": 1.3,
       "hue": 12
      },
@@ -6430,8 +7469,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.45,
-      "de": 28.3,
+      "ratio": 1.15,
+      "de": 19.8,
       "min": 1.3,
       "hue": 12
      },
@@ -6439,8 +7478,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.27,
-      "de": 38.9,
+      "ratio": 1.31,
+      "de": 31.4,
       "min": 1.3,
       "hue": 12
      },
@@ -6448,8 +7487,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.48,
-      "de": 34.9,
+      "ratio": 1.16,
+      "de": 27.3,
       "min": 1.3,
       "hue": 12
      },
@@ -6457,8 +7496,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.91,
-      "de": 25.4,
+      "ratio": 1.1,
+      "de": 14.2,
       "min": 1.3,
       "hue": 12
      },
@@ -6466,37 +7505,145 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.6,
-      "de": 38.1,
+      "ratio": 1.07,
+      "de": 29.8,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1,
-      "de": 24.5,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.45,
+      "de": 25.8,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1.03,
-      "de": 19,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.38,
+      "de": 25.5,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1.06,
-      "de": 15.4,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.57,
+      "de": 26.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.44,
+      "de": 21.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.36,
+      "de": 8.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.56,
+      "de": 14.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.44,
+      "de": 18,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.43,
+      "de": 16.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.47,
+      "de": 16.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.45,
+      "de": 23.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.52,
+      "de": 19.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.34,
+      "de": 15.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.09,
+      "de": 19.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.08,
+      "de": 17.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.12,
+      "de": 18.1,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -6555,29 +7702,110 @@
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 39.6,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1.01,
       "de": 29.3,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 35.3,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.1,
+      "de": 43.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.98,
+      "de": 44.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.31,
+      "de": 45.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.11,
+      "de": 25.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.11,
+      "de": 20.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.12,
+      "de": 22.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.05,
+      "de": 36.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.89,
+      "de": 33.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.33,
+      "de": 35.4,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -6634,146 +7862,308 @@
       "hue": 12
      },
      {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "pos (a state)",
-      "ratio": 1.12,
-      "de": 47.6,
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.09,
+      "de": 27.1,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "neg (a state)",
-      "ratio": 1.26,
-      "de": 42.3,
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.96,
+      "de": 19.6,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "warn (a state)",
-      "ratio": 1.44,
-      "de": 56,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "pos (a state)",
-      "ratio": 1.2,
-      "de": 51.1,
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.3,
+      "de": 21.2,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "neg (a state)",
-      "ratio": 1.07,
-      "de": 35.5,
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.1,
+      "de": 27.7,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "warn (a state)",
-      "ratio": 1.1,
-      "de": 54,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 1.7,
-      "de": 18.4,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 1.51,
-      "de": 12.6,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.32,
-      "de": 22.7,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 1.38,
-      "de": 20.9,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 1.79,
-      "de": 14.8,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.5,
-      "de": 24.7,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "pos (a state)",
-      "ratio": 1.16,
-      "de": 21.3,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "neg (a state)",
-      "ratio": 1.03,
-      "de": 16.3,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "warn (a state)",
-      "ratio": 1.1,
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.08,
       "de": 27.9,
       "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.11,
+      "de": 30.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.02,
+      "de": 37.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.85,
+      "de": 25.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.32,
+      "de": 31.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "pos (a state)",
+      "ratio": 1.4,
+      "de": 42.1,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "neg (a state)",
+      "ratio": 1.24,
+      "de": 36.5,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "warn (a state)",
+      "ratio": 1.08,
+      "de": 48.6,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "pos (a state)",
+      "ratio": 1.26,
+      "de": 44.4,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "neg (a state)",
+      "ratio": 1.63,
+      "de": 31.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "warn (a state)",
+      "ratio": 1.37,
+      "de": 47.5,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1,
+      "de": 28.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.06,
+      "de": 32.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.09,
+      "de": 29,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 23.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.45,
+      "de": 18.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.43,
+      "de": 19.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 1.48,
+      "de": 13.1,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.32,
+      "de": 7.5,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.15,
+      "de": 18.3,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 1.15,
+      "de": 16.4,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.49,
+      "de": 9.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.25,
+      "de": 20.4,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 30.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.36,
+      "de": 15.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.57,
+      "de": 14.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "pos (a state)",
+      "ratio": 2.03,
+      "de": 27.5,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "neg (a state)",
+      "ratio": 1.8,
+      "de": 22.1,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "warn (a state)",
+      "ratio": 1.58,
+      "de": 30.4,
+      "min": 1.3,
       "hue": 12
      },
      {
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.14,
-      "de": 19.8,
+      "ratio": 1.81,
+      "de": 27.7,
       "min": 1.3,
       "hue": 12
      },
@@ -6781,8 +8171,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 1.48,
-      "de": 10.7,
+      "ratio": 2.34,
+      "de": 22.8,
       "min": 1.3,
       "hue": 12
      },
@@ -6790,11 +8180,14 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 1.24,
-      "de": 23.5,
+      "ratio": 1.97,
+      "de": 31.2,
       "min": 1.3,
       "hue": 12
      }
+    ],
+    "nearInk": [
+     "kind-6"
     ]
    }
   },
@@ -6834,12 +8227,12 @@
      "series-3": "#9536ed",
      "series-4": "#818397",
      "water": "#cde7ff",
-     "kind-1": "#384a56",
+     "kind-1": "#676b6d",
      "kind-2": "#a37f38",
-     "kind-3": "#985c80",
-     "kind-4": "#7580c6",
-     "kind-5": "#611f00",
-     "kind-6": "#24957b"
+     "kind-3": "#af7196",
+     "kind-4": "#454c8d",
+     "kind-5": "#6a2300",
+     "kind-6": "#005d4c"
     },
     "glass": {
      "capsule": 0.83,
@@ -7765,55 +9158,55 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 8.46,
+      "ratio": 4.95,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 9.2,
+      "ratio": 5.38,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 9.2,
+      "ratio": 5.38,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 7.69,
+      "ratio": 4.49,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "kind-2 (on another rung)",
-      "ratio": 2.47,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-3 (on another rung)",
-      "ratio": 1.83,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-4 (on another rung)",
-      "ratio": 2.48,
+      "ratio": 1.46,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-5 (on another rung)",
-      "ratio": 1.33,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-6 (on another rung)",
-      "ratio": 2.48,
+      "ratio": 1.46,
       "min": 1.3
      },
      {
@@ -7842,163 +9235,151 @@
      },
      {
       "fg": "kind-2",
-      "bg": "kind-3 (on another rung)",
-      "ratio": 1.35,
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.11,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-5 (on another rung)",
-      "ratio": 3.31,
+      "ratio": 3.04,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-2",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.11,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "base",
-      "ratio": 4.62,
+      "ratio": 3.43,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "surface",
-      "ratio": 5.02,
+      "ratio": 3.73,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "raised",
-      "ratio": 5.02,
+      "ratio": 3.73,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "well",
-      "ratio": 4.2,
+      "ratio": 3.12,
       "min": 3
      },
      {
       "fg": "kind-3",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 3.03,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "base",
-      "ratio": 3.41,
+      "ratio": 7.23,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "surface",
-      "ratio": 3.71,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "raised",
-      "ratio": 3.71,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 6.57,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "kind-5 (on another rung)",
-      "ratio": 3.32,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "base",
+      "ratio": 10.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
       "ratio": 11.33,
       "min": 3
      },
      {
       "fg": "kind-5",
-      "bg": "surface",
-      "ratio": 12.32,
-      "min": 3
-     },
-     {
-      "fg": "kind-5",
       "bg": "raised",
-      "ratio": 12.32,
+      "ratio": 11.33,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 10.29,
+      "ratio": 9.47,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "kind-6 (on another rung)",
-      "ratio": 3.32,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-6",
       "bg": "base",
-      "ratio": 3.41,
+      "ratio": 7.23,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "surface",
-      "ratio": 3.71,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "raised",
-      "ratio": 3.71,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "well",
-      "ratio": 3.1,
+      "ratio": 6.57,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "line-field (the line that carries meaning)",
-      "ratio": 2.32,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.37,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.36,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "warn (a state, apart by lightness)",
       "ratio": 1.36,
       "min": 1.3
      },
@@ -8023,73 +9404,37 @@
      {
       "fg": "kind-3",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.33,
+      "ratio": 1.79,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.34,
+      "ratio": 1.8,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.34,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "pos (a state, apart by lightness)",
       "ratio": 1.8,
       "min": 1.3
      },
      {
-      "fg": "kind-4",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.81,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.81,
-      "min": 1.3
-     },
-     {
       "fg": "kind-5",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.83,
+      "ratio": 1.68,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.82,
+      "ratio": 1.68,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.82,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.8,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.81,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.81,
+      "ratio": 1.67,
       "min": 1.3
      },
      {
@@ -8099,14 +9444,78 @@
       "min": 3
      }
     ],
-    "hues": [],
+    "hues": [
+     {
+      "fg": "kind-1",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.24,
+      "de": 26.2,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.25,
+      "de": 31.5,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.25,
+      "de": 25.9,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.17,
+      "de": 45.6,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 40.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 46.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.17,
+      "de": 14.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 55.6,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 33.6,
+      "min": 12
+     }
+    ],
     "eyes": [
      {
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.33,
-      "de": 28.1,
+      "ratio": 1.3,
+      "de": 20.5,
       "min": 1.3,
       "hue": 12
      },
@@ -8114,8 +9523,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.68,
-      "de": 36.1,
+      "ratio": 1.03,
+      "de": 25.9,
       "min": 1.3,
       "hue": 12
      },
@@ -8123,8 +9532,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.46,
-      "de": 34.1,
+      "ratio": 1.18,
+      "de": 25.3,
       "min": 1.3,
       "hue": 12
      },
@@ -8132,8 +9541,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.41,
-      "de": 30.6,
+      "ratio": 1.17,
+      "de": 22.9,
       "min": 1.3,
       "hue": 12
      },
@@ -8141,8 +9550,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.1,
-      "de": 28.9,
+      "ratio": 1.83,
+      "de": 25.9,
       "min": 1.3,
       "hue": 12
      },
@@ -8150,10 +9559,145 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.2,
-      "de": 31.3,
+      "ratio": 1.37,
+      "de": 25.2,
       "min": 1.3,
       "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.44,
+      "de": 26.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.52,
+      "de": 26.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.33,
+      "de": 25.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.44,
+      "de": 21.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.52,
+      "de": 12.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.32,
+      "de": 12.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.46,
+      "de": 20.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.49,
+      "de": 21.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.39,
+      "de": 20.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.1,
+      "de": 31,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.91,
+      "de": 26.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.46,
+      "de": 27.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.46,
+      "de": 22.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.52,
+      "de": 10.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.37,
+      "de": 10.6,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -8212,117 +9756,252 @@
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
-      "de": 45.9,
+      "de": 39.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1,
+      "de": 29.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1,
+      "de": 35.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.11,
+      "de": 50.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.28,
+      "de": 52.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.85,
+      "de": 49.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.04,
+      "de": 32.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.91,
+      "de": 26.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.28,
+      "de": 28.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.11,
+      "de": 36.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.32,
+      "de": 30.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.82,
+      "de": 23.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "pos (a state)",
+      "ratio": 1.98,
+      "de": 31.1,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
-      "ratio": 1.07,
-      "de": 47.7,
+      "fg": "kind-3",
+      "bg": "neg (a state)",
+      "ratio": 1.57,
+      "de": 34,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "warn (a state)",
+      "ratio": 1.8,
+      "de": 34.6,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "protanopia",
-      "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
-      "ratio": 1.13,
-      "de": 47.2,
+      "fg": "kind-3",
+      "bg": "pos (a state)",
+      "ratio": 1.55,
+      "de": 36.3,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "neg (a state)",
+      "ratio": 2.42,
+      "de": 39.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "warn (a state)",
+      "ratio": 1.82,
+      "de": 39,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
-      "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1,
-      "de": 32.9,
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.1,
+      "de": 27.7,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.1,
-      "de": 20.6,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.17,
-      "de": 15.9,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-3",
-      "bg": "pos (a state)",
-      "ratio": 1.47,
-      "de": 26.6,
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.28,
+      "de": 26.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.84,
+      "de": 18.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.03,
+      "de": 38.2,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-3",
-      "bg": "neg (a state)",
-      "ratio": 1.17,
-      "de": 31.6,
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.92,
+      "de": 38.5,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.25,
+      "de": 41.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.1,
+      "de": 44.9,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-3",
-      "bg": "warn (a state)",
-      "ratio": 1.34,
-      "de": 31.2,
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.33,
+      "de": 23.2,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-3",
-      "bg": "pos (a state)",
-      "ratio": 1.14,
-      "de": 34.5,
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.81,
+      "de": 23.7,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-3",
-      "bg": "neg (a state)",
-      "ratio": 1.79,
-      "de": 36.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-3",
-      "bg": "warn (a state)",
-      "ratio": 1.34,
-      "de": 36.4,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-4",
       "bg": "pos (a state)",
-      "ratio": 1.84,
-      "de": 45,
+      "ratio": 1.15,
+      "de": 42.1,
       "min": 1.3,
       "hue": 12
      },
@@ -8331,7 +10010,7 @@
       "fg": "kind-4",
       "bg": "neg (a state)",
       "ratio": 1.45,
-      "de": 50.8,
+      "de": 50.4,
       "min": 1.3,
       "hue": 12
      },
@@ -8339,8 +10018,8 @@
       "eye": "deuteranopia",
       "fg": "kind-4",
       "bg": "warn (a state)",
-      "ratio": 1.67,
-      "de": 50.4,
+      "ratio": 1.26,
+      "de": 48.8,
       "min": 1.3,
       "hue": 12
      },
@@ -8348,8 +10027,8 @@
       "eye": "protanopia",
       "fg": "kind-4",
       "bg": "pos (a state)",
-      "ratio": 1.78,
-      "de": 48.3,
+      "ratio": 1.18,
+      "de": 45.6,
       "min": 1.3,
       "hue": 12
      },
@@ -8357,8 +10036,8 @@
       "eye": "protanopia",
       "fg": "kind-4",
       "bg": "neg (a state)",
-      "ratio": 2.78,
-      "de": 51.6,
+      "ratio": 1.31,
+      "de": 45,
       "min": 1.3,
       "hue": 12
      },
@@ -8366,44 +10045,71 @@
       "eye": "protanopia",
       "fg": "kind-4",
       "bg": "warn (a state)",
-      "ratio": 2.09,
-      "de": 51.1,
+      "ratio": 1.01,
+      "de": 47,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
       "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1,
-      "de": 34.8,
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.44,
+      "de": 39,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.03,
-      "de": 23.4,
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.27,
+      "de": 45.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.03,
-      "de": 30.6,
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.76,
+      "de": 42.9,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1,
+      "de": 32.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.01,
+      "de": 21.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.01,
+      "de": 27.9,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-5",
       "bg": "pos (a state)",
-      "ratio": 1.61,
-      "de": 10.6,
+      "ratio": 1.47,
+      "de": 9,
       "min": 1.3,
       "hue": 12
      },
@@ -8411,80 +10117,107 @@
       "eye": "deuteranopia",
       "fg": "kind-5",
       "bg": "neg (a state)",
-      "ratio": 2.03,
+      "ratio": 1.85,
+      "de": 14.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.62,
+      "de": 11.2,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 2.09,
+      "de": 16.7,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.34,
+      "de": 7.1,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.78,
+      "de": 13.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 44.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.25,
+      "de": 19.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.79,
+      "de": 17.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "pos (a state)",
+      "ratio": 1.17,
       "de": 17,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.77,
-      "de": 13.3,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 2.24,
-      "de": 18.5,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 1.43,
-      "de": 9.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.91,
-      "de": 15.8,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "pos (a state)",
-      "ratio": 1.78,
-      "de": 21.9,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 1.41,
-      "de": 24.3,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "warn (a state)",
-      "ratio": 1.62,
+      "ratio": 1.48,
       "de": 24.9,
       "min": 1.3,
       "hue": 12
      },
      {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "warn (a state)",
+      "ratio": 1.29,
+      "de": 22.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.84,
-      "de": 21.9,
+      "ratio": 1.16,
+      "de": 16.2,
       "min": 1.3,
       "hue": 12
      },
@@ -8492,8 +10225,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 2.87,
-      "de": 29.9,
+      "ratio": 1.33,
+      "de": 16.4,
       "min": 1.3,
       "hue": 12
      },
@@ -8501,11 +10234,14 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 2.16,
-      "de": 26,
+      "ratio": 1,
+      "de": 17.4,
       "min": 1.3,
       "hue": 12
      }
+    ],
+    "nearInk": [
+     "kind-5"
     ]
    },
    "dark": {
@@ -8533,12 +10269,12 @@
      "series-3": "#ba83ff",
      "series-4": "#808296",
      "water": "#002642",
-     "kind-1": "#d1e6f4",
+     "kind-1": "#acb1b3",
      "kind-2": "#b08c44",
      "kind-3": "#bc7ea2",
-     "kind-4": "#99a5ee",
-     "kind-5": "#ffdcce",
-     "kind-6": "#70d7bb"
+     "kind-4": "#c7d1ff",
+     "kind-5": "#ffc6b0",
+     "kind-6": "#ecfff9"
     },
     "glass": {
      "capsule": 0.84,
@@ -9464,49 +11200,55 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 10.86,
+      "ratio": 6.44,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 9.13,
+      "ratio": 5.41,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 7.63,
+      "ratio": 4.52,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 12.21,
+      "ratio": 7.24,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "kind-2 (on another rung)",
-      "ratio": 2.44,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-3 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.82,
+      "ratio": 1.44,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.43,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 2.08,
       "min": 1.3
      },
      {
@@ -9536,19 +11278,19 @@
      {
       "fg": "kind-2",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 2.08,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.81,
+      "ratio": 3.02,
       "min": 1.3
      },
      {
@@ -9578,133 +11320,109 @@
      {
       "fg": "kind-3",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.46,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.82,
+      "ratio": 3.04,
       "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "base",
-      "ratio": 5.96,
+      "ratio": 9.3,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "surface",
-      "ratio": 5.01,
+      "ratio": 7.82,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "raised",
-      "ratio": 4.19,
+      "ratio": 6.53,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "well",
-      "ratio": 6.7,
+      "ratio": 10.45,
       "min": 3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "kind-5 (on another rung)",
-      "ratio": 1.82,
-      "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 10.89,
+      "ratio": 9.27,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 9.15,
+      "ratio": 7.8,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 7.65,
+      "ratio": 6.51,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 12.24,
+      "ratio": 10.43,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-6",
       "bg": "base",
-      "ratio": 8.06,
+      "ratio": 13.45,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "surface",
-      "ratio": 6.77,
+      "ratio": 11.31,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "raised",
-      "ratio": 5.66,
+      "ratio": 9.45,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "well",
-      "ratio": 9.06,
+      "ratio": 15.12,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "line-field (the line that carries meaning)",
-      "ratio": 2.45,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.57,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.61,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.39,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
@@ -9745,26 +11463,44 @@
      },
      {
       "fg": "kind-4",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.3,
+      "bg": "pos (a state, apart by lightness)",
+      "ratio": 1.34,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "neg (a state, apart by lightness)",
+      "ratio": 1.38,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.57,
+      "ratio": 1.34,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.62,
+      "ratio": 1.38,
       "min": 1.3
      },
      {
-      "fg": "kind-5",
+      "fg": "kind-6",
+      "bg": "pos (a state, apart by lightness)",
+      "ratio": 1.94,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "neg (a state, apart by lightness)",
+      "ratio": 2,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-6",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.4,
+      "ratio": 1.72,
       "min": 1.3
      },
      {
@@ -9776,38 +11512,38 @@
     ],
     "hues": [
      {
-      "fg": "kind-4",
+      "fg": "kind-1",
       "bg": "pos (a state at its lightness, apart by hue)",
-      "ratio": 1.15,
-      "de": 50.2,
+      "ratio": 1.07,
+      "de": 29.7,
       "min": 12
      },
      {
-      "fg": "kind-4",
+      "fg": "kind-1",
       "bg": "neg (a state at its lightness, apart by hue)",
-      "ratio": 1.12,
-      "de": 35,
+      "ratio": 1.04,
+      "de": 25.7,
       "min": 12
      },
      {
-      "fg": "kind-6",
-      "bg": "pos (a state at its lightness, apart by hue)",
-      "ratio": 1.16,
-      "de": 18,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
-      "bg": "neg (a state at its lightness, apart by hue)",
-      "ratio": 1.19,
-      "de": 52.4,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
+      "fg": "kind-1",
       "bg": "warn (a state at its lightness, apart by hue)",
-      "ratio": 1.03,
-      "de": 41,
+      "ratio": 1.2,
+      "de": 31.3,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.19,
+      "de": 46.3,
+      "min": 12
+     },
+     {
+      "fg": "kind-5",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.19,
+      "de": 23.8,
       "min": 12
      }
     ],
@@ -9816,8 +11552,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.64,
-      "de": 34.1,
+      "ratio": 1.01,
+      "de": 24.1,
       "min": 1.3,
       "hue": 12
      },
@@ -9825,8 +11561,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.46,
-      "de": 28.6,
+      "ratio": 1.14,
+      "de": 19.7,
       "min": 1.3,
       "hue": 12
      },
@@ -9834,8 +11570,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.28,
-      "de": 39.2,
+      "ratio": 1.3,
+      "de": 31.4,
       "min": 1.3,
       "hue": 12
      },
@@ -9843,8 +11579,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.48,
-      "de": 35.3,
+      "ratio": 1.15,
+      "de": 27.2,
       "min": 1.3,
       "hue": 12
      },
@@ -9852,8 +11588,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.91,
-      "de": 25.7,
+      "ratio": 1.11,
+      "de": 14.2,
       "min": 1.3,
       "hue": 12
      },
@@ -9861,37 +11597,145 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.61,
-      "de": 38.5,
+      "ratio": 1.06,
+      "de": 29.8,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1,
-      "de": 23.7,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.45,
+      "de": 25.8,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1.04,
-      "de": 19.1,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.38,
+      "de": 25.5,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1.06,
-      "de": 15.6,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.56,
+      "de": 26.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.45,
+      "de": 21.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.38,
+      "de": 9.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.58,
+      "de": 15.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.44,
+      "de": 17.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.42,
+      "de": 16.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.46,
+      "de": 16.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.43,
+      "de": 23.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.5,
+      "de": 19.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.33,
+      "de": 15,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.08,
+      "de": 18.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.07,
+      "de": 17.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.1,
+      "de": 17.9,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -9950,29 +11794,110 @@
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 39.6,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 29.3,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 35.3,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.09,
+      "de": 43.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.97,
+      "de": 44.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.3,
+      "de": 45.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.08,
+      "de": 25,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.08,
+      "de": 20.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.09,
+      "de": 21.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.02,
+      "de": 36.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.87,
+      "de": 33.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.3,
+      "de": 35.4,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -10029,92 +11954,227 @@
       "hue": 12
      },
      {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "pos (a state)",
-      "ratio": 1.11,
-      "de": 47.7,
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.1,
+      "de": 27.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "neg (a state)",
-      "ratio": 1.26,
-      "de": 42.4,
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.97,
+      "de": 19.6,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "warn (a state)",
-      "ratio": 1.43,
-      "de": 56.1,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "pos (a state)",
-      "ratio": 1.19,
-      "de": 51.3,
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.32,
+      "de": 21.3,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "neg (a state)",
-      "ratio": 1.07,
-      "de": 35.7,
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.1,
+      "de": 27.7,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "warn (a state)",
-      "ratio": 1.1,
-      "de": 54.1,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 1.71,
-      "de": 18.6,
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.08,
+      "de": 27.9,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 1.52,
-      "de": 12.8,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.33,
-      "de": 22.8,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
-      "fg": "kind-5",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.11,
+      "de": 30.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.04,
+      "de": 36.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.87,
+      "de": 26,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.33,
+      "de": 31.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
       "bg": "pos (a state)",
       "ratio": 1.4,
-      "de": 21,
+      "de": 41.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "neg (a state)",
+      "ratio": 1.25,
+      "de": 36.3,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "warn (a state)",
+      "ratio": 1.09,
+      "de": 48.4,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "pos (a state)",
+      "ratio": 1.27,
+      "de": 44.2,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "neg (a state)",
+      "ratio": 1.64,
+      "de": 31.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "warn (a state)",
+      "ratio": 1.38,
+      "de": 47.3,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1,
+      "de": 28.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.05,
+      "de": 32.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.1,
+      "de": 28.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 22.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.45,
+      "de": 18.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.43,
+      "de": 19.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 1.48,
+      "de": 13.1,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.32,
+      "de": 7.5,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.15,
+      "de": 18.3,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 1.15,
+      "de": 16.4,
       "min": 1.3,
       "hue": 12
      },
@@ -10122,8 +12182,8 @@
       "eye": "protanopia",
       "fg": "kind-5",
       "bg": "neg (a state)",
-      "ratio": 1.8,
-      "de": 15,
+      "ratio": 1.49,
+      "de": 9.8,
       "min": 1.3,
       "hue": 12
      },
@@ -10131,44 +12191,71 @@
       "eye": "protanopia",
       "fg": "kind-5",
       "bg": "warn (a state)",
-      "ratio": 1.51,
-      "de": 24.8,
+      "ratio": 1.25,
+      "de": 20.4,
       "min": 1.3,
       "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.45,
+      "de": 29.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.37,
+      "de": 16,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.57,
+      "de": 14.6,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.17,
-      "de": 21,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "neg (a state)",
-      "ratio": 1.04,
-      "de": 15.9,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "warn (a state)",
-      "ratio": 1.09,
+      "ratio": 2.05,
       "de": 27.6,
       "min": 1.3,
       "hue": 12
      },
      {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "neg (a state)",
+      "ratio": 1.81,
+      "de": 22.2,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "warn (a state)",
+      "ratio": 1.59,
+      "de": 30.5,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.15,
-      "de": 19.6,
+      "ratio": 1.82,
+      "de": 27.9,
       "min": 1.3,
       "hue": 12
      },
@@ -10176,8 +12263,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 1.49,
-      "de": 10.8,
+      "ratio": 2.35,
+      "de": 23,
       "min": 1.3,
       "hue": 12
      },
@@ -10185,11 +12272,14 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 1.25,
-      "de": 23.3,
+      "ratio": 1.97,
+      "de": 31.4,
       "min": 1.3,
       "hue": 12
      }
+    ],
+    "nearInk": [
+     "kind-6"
     ]
    }
   },
@@ -10229,12 +12319,12 @@
      "series-3": "#666d7b",
      "series-4": "#7c8598",
      "water": "#cde7ff",
-     "kind-1": "#384a56",
+     "kind-1": "#676b6e",
      "kind-2": "#a37f38",
-     "kind-3": "#985c80",
-     "kind-4": "#7680c6",
-     "kind-5": "#611f00",
-     "kind-6": "#26957c"
+     "kind-3": "#af7296",
+     "kind-4": "#454d8d",
+     "kind-5": "#6a2300",
+     "kind-6": "#005d4c"
     },
     "glass": {
      "capsule": 0.8,
@@ -11160,55 +13250,55 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 8.5,
+      "ratio": 4.96,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 9.2,
+      "ratio": 5.37,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 9.2,
+      "ratio": 5.37,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 7.71,
+      "ratio": 4.5,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "kind-2 (on another rung)",
-      "ratio": 2.47,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-3 (on another rung)",
-      "ratio": 1.83,
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-4 (on another rung)",
-      "ratio": 2.48,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-5 (on another rung)",
-      "ratio": 1.33,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-6 (on another rung)",
-      "ratio": 2.48,
+      "ratio": 1.46,
       "min": 1.3
      },
      {
@@ -11237,164 +13327,152 @@
      },
      {
       "fg": "kind-2",
-      "bg": "kind-3 (on another rung)",
-      "ratio": 1.35,
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-5 (on another rung)",
-      "ratio": 3.31,
+      "ratio": 3.04,
       "min": 1.3
      },
      {
-      "fg": "kind-3",
-      "bg": "base",
-      "ratio": 4.64,
-      "min": 3
-     },
-     {
-      "fg": "kind-3",
-      "bg": "surface",
-      "ratio": 5.02,
-      "min": 3
-     },
-     {
-      "fg": "kind-3",
-      "bg": "raised",
-      "ratio": 5.02,
-      "min": 3
-     },
-     {
-      "fg": "kind-3",
-      "bg": "well",
-      "ratio": 4.21,
-      "min": 3
-     },
-     {
-      "fg": "kind-3",
-      "bg": "kind-4 (on another rung)",
-      "ratio": 1.35,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-3",
-      "bg": "kind-5 (on another rung)",
-      "ratio": 2.45,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-3",
+      "fg": "kind-2",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.11,
       "min": 1.3
      },
      {
-      "fg": "kind-4",
-      "bg": "base",
-      "ratio": 3.41,
-      "min": 3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "surface",
-      "ratio": 3.7,
-      "min": 3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "raised",
-      "ratio": 3.7,
-      "min": 3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "well",
-      "ratio": 3.1,
-      "min": 3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "kind-5 (on another rung)",
-      "ratio": 3.32,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-5",
-      "bg": "base",
-      "ratio": 11.38,
-      "min": 3
-     },
-     {
-      "fg": "kind-5",
-      "bg": "surface",
-      "ratio": 12.32,
-      "min": 3
-     },
-     {
-      "fg": "kind-5",
-      "bg": "raised",
-      "ratio": 12.32,
-      "min": 3
-     },
-     {
-      "fg": "kind-5",
-      "bg": "well",
-      "ratio": 10.32,
-      "min": 3
-     },
-     {
-      "fg": "kind-5",
-      "bg": "kind-6 (on another rung)",
-      "ratio": 3.32,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
+      "fg": "kind-3",
       "bg": "base",
       "ratio": 3.42,
       "min": 3
      },
      {
-      "fg": "kind-6",
+      "fg": "kind-3",
       "bg": "surface",
       "ratio": 3.7,
       "min": 3
      },
      {
-      "fg": "kind-6",
+      "fg": "kind-3",
       "bg": "raised",
       "ratio": 3.7,
       "min": 3
      },
      {
-      "fg": "kind-6",
+      "fg": "kind-3",
       "bg": "well",
       "ratio": 3.1,
       "min": 3
      },
      {
+      "fg": "kind-3",
+      "bg": "kind-4 (on another rung)",
+      "ratio": 2.1,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 3.05,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-3",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 2.12,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "base",
+      "ratio": 7.18,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "surface",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "raised",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "well",
+      "ratio": 6.52,
+      "min": 3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.45,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "base",
+      "ratio": 10.46,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "raised",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "well",
+      "ratio": 9.49,
+      "min": 3
+     },
+     {
+      "fg": "kind-5",
+      "bg": "kind-6 (on another rung)",
+      "ratio": 1.44,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "base",
+      "ratio": 7.26,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "well",
+      "ratio": 6.59,
+      "min": 3
+     },
+     {
       "fg": "kind-1",
       "bg": "line-field (the line that carries meaning)",
-      "ratio": 2.32,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.37,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.36,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.36,
+      "ratio": 1.35,
       "min": 1.3
      },
      {
@@ -11418,73 +13496,37 @@
      {
       "fg": "kind-3",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.33,
+      "ratio": 1.81,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.34,
+      "ratio": 1.81,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.34,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.81,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.82,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "warn (a state, apart by lightness)",
       "ratio": 1.82,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.83,
+      "ratio": 1.68,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.82,
+      "ratio": 1.68,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.82,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.81,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.82,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-6",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.82,
+      "ratio": 1.67,
       "min": 1.3
      },
      {
@@ -11494,14 +13536,78 @@
       "min": 3
      }
     ],
-    "hues": [],
+    "hues": [
+     {
+      "fg": "kind-1",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.24,
+      "de": 26.9,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.25,
+      "de": 31.8,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.25,
+      "de": 26.5,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.15,
+      "de": 45.4,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.15,
+      "de": 40.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.15,
+      "de": 46.4,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "pos (a state at its lightness, apart by hue)",
+      "ratio": 1.17,
+      "de": 14.7,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 55.6,
+      "min": 12
+     },
+     {
+      "fg": "kind-6",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.16,
+      "de": 33.6,
+      "min": 12
+     }
+    ],
     "eyes": [
      {
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.33,
-      "de": 28.1,
+      "ratio": 1.3,
+      "de": 21.1,
       "min": 1.3,
       "hue": 12
      },
@@ -11509,8 +13615,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.68,
-      "de": 36.1,
+      "ratio": 1.03,
+      "de": 26.6,
       "min": 1.3,
       "hue": 12
      },
@@ -11518,8 +13624,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.46,
-      "de": 34.1,
+      "ratio": 1.18,
+      "de": 25.9,
       "min": 1.3,
       "hue": 12
      },
@@ -11527,8 +13633,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.41,
-      "de": 30.6,
+      "ratio": 1.17,
+      "de": 23.6,
       "min": 1.3,
       "hue": 12
      },
@@ -11536,8 +13642,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.1,
-      "de": 28.9,
+      "ratio": 1.83,
+      "de": 26.5,
       "min": 1.3,
       "hue": 12
      },
@@ -11545,10 +13651,145 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.2,
-      "de": 31.3,
+      "ratio": 1.38,
+      "de": 25.8,
       "min": 1.3,
       "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.44,
+      "de": 26.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.51,
+      "de": 27.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.33,
+      "de": 25.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.45,
+      "de": 23,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.53,
+      "de": 12.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.33,
+      "de": 12.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.44,
+      "de": 19.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.48,
+      "de": 20.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.38,
+      "de": 20,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.1,
+      "de": 31.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.91,
+      "de": 27.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.46,
+      "de": 28.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.46,
+      "de": 22.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.53,
+      "de": 10.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.37,
+      "de": 11.1,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -11607,261 +13848,450 @@
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
-      "de": 46,
+      "de": 39.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
-      "ratio": 1.07,
-      "de": 47.6,
+      "bg": "kind-3 (another kind)",
+      "ratio": 1,
+      "de": 29.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-2",
-      "bg": "kind-4 (on its rung)",
-      "ratio": 1.13,
-      "de": 47.2,
+      "bg": "kind-3 (another kind)",
+      "ratio": 1,
+      "de": 35.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1,
-      "de": 32.9,
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.09,
+      "de": 49.9,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.1,
-      "de": 20.9,
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.25,
+      "de": 52,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-2",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.17,
-      "de": 16.2,
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.83,
+      "de": 49.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.04,
+      "de": 32.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.91,
+      "de": 26.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.28,
+      "de": 28.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.11,
+      "de": 36.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.32,
+      "de": 30.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.82,
+      "de": 23.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "pos (a state)",
+      "ratio": 2,
+      "de": 31,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-3",
+      "bg": "neg (a state)",
+      "ratio": 1.58,
+      "de": 33.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "warn (a state)",
+      "ratio": 1.81,
+      "de": 34.4,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "pos (a state)",
+      "ratio": 1.57,
+      "de": 36.2,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "neg (a state)",
+      "ratio": 2.45,
+      "de": 39.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "warn (a state)",
+      "ratio": 1.84,
+      "de": 38.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.1,
+      "de": 27.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.27,
+      "de": 26.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.84,
+      "de": 18.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.05,
+      "de": 38.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.94,
+      "de": 38.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 3.28,
+      "de": 41.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.12,
+      "de": 45.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.34,
+      "de": 23.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.83,
+      "de": 23.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "pos (a state)",
+      "ratio": 1.13,
+      "de": 41.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "neg (a state)",
+      "ratio": 1.43,
+      "de": 50.2,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "warn (a state)",
+      "ratio": 1.25,
+      "de": 48.6,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "pos (a state)",
+      "ratio": 1.17,
+      "de": 45.4,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "neg (a state)",
+      "ratio": 1.33,
+      "de": 44.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "warn (a state)",
+      "ratio": 1,
+      "de": 46.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.45,
+      "de": 38.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.29,
+      "de": 45.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.78,
+      "de": 42.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.01,
+      "de": 32.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.02,
+      "de": 21.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1,
+      "de": 27.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
       "bg": "pos (a state)",
       "ratio": 1.47,
-      "de": 26.6,
+      "de": 9,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-3",
+      "fg": "kind-5",
       "bg": "neg (a state)",
-      "ratio": 1.17,
-      "de": 31.6,
+      "ratio": 1.85,
+      "de": 14.8,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-3",
+      "fg": "kind-5",
       "bg": "warn (a state)",
-      "ratio": 1.34,
-      "de": 31.2,
+      "ratio": 1.62,
+      "de": 11.2,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "protanopia",
-      "fg": "kind-3",
+      "fg": "kind-5",
       "bg": "pos (a state)",
-      "ratio": 1.14,
-      "de": 34.5,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-3",
-      "bg": "neg (a state)",
-      "ratio": 1.79,
-      "de": 36.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-3",
-      "bg": "warn (a state)",
-      "ratio": 1.34,
-      "de": 36.4,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "pos (a state)",
-      "ratio": 1.84,
-      "de": 45,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "neg (a state)",
-      "ratio": 1.46,
-      "de": 50.7,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "warn (a state)",
-      "ratio": 1.67,
-      "de": 50.4,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "pos (a state)",
-      "ratio": 1.78,
-      "de": 48.3,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "neg (a state)",
-      "ratio": 2.78,
-      "de": 51.6,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "warn (a state)",
       "ratio": 2.09,
-      "de": 51.1,
+      "de": 16.7,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.34,
+      "de": 7.1,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.78,
+      "de": 13.9,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
-      "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1,
-      "de": 34.6,
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 44.1,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.03,
-      "de": 22.8,
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.25,
+      "de": 19.9,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "kind-6 (on its rung)",
-      "ratio": 1.03,
-      "de": 30.2,
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.79,
+      "de": 17.4,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-5",
+      "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.61,
-      "de": 10.6,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 2.03,
+      "ratio": 1.17,
       "de": 17,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.77,
-      "de": 13.3,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 2.24,
-      "de": 18.5,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 1.43,
-      "de": 9.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.91,
-      "de": 15.8,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "pos (a state)",
-      "ratio": 1.79,
-      "de": 22.2,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 1.41,
-      "de": 24.6,
+      "ratio": 1.48,
+      "de": 24.9,
       "min": 1.3,
       "hue": 12
      },
@@ -11869,8 +14299,8 @@
       "eye": "deuteranopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 1.62,
-      "de": 25.2,
+      "ratio": 1.29,
+      "de": 22.8,
       "min": 1.3,
       "hue": 12
      },
@@ -11878,8 +14308,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "pos (a state)",
-      "ratio": 1.84,
-      "de": 22.2,
+      "ratio": 1.16,
+      "de": 16.2,
       "min": 1.3,
       "hue": 12
      },
@@ -11887,8 +14317,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 2.88,
-      "de": 30.1,
+      "ratio": 1.33,
+      "de": 16.4,
       "min": 1.3,
       "hue": 12
      },
@@ -11896,11 +14326,14 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 2.16,
-      "de": 26.2,
+      "ratio": 1,
+      "de": 17.4,
       "min": 1.3,
       "hue": 12
      }
+    ],
+    "nearInk": [
+     "kind-5"
     ]
    },
    "dark": {
@@ -11928,12 +14361,12 @@
      "series-3": "#979fad",
      "series-4": "#7c8597",
      "water": "#002745",
-     "kind-1": "#d3e9f6",
+     "kind-1": "#aeb2b5",
      "kind-2": "#b28d46",
      "kind-3": "#be80a4",
-     "kind-4": "#9aa7ef",
-     "kind-5": "#ffdfd2",
-     "kind-6": "#72d9bd"
+     "kind-4": "#cad3ff",
+     "kind-5": "#ffc9b4",
+     "kind-6": "#f7fffc"
     },
     "glass": {
      "capsule": 0.85,
@@ -12859,49 +15292,55 @@
      {
       "fg": "kind-1",
       "bg": "base",
-      "ratio": 10.86,
+      "ratio": 6.38,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "surface",
-      "ratio": 9.23,
+      "ratio": 5.42,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "raised",
-      "ratio": 7.67,
+      "ratio": 4.5,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "well",
-      "ratio": 12.41,
+      "ratio": 7.28,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "kind-2 (on another rung)",
-      "ratio": 2.46,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-3 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.83,
+      "ratio": 1.45,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-1",
+      "bg": "kind-5 (on another rung)",
+      "ratio": 1.45,
       "min": 1.3
      },
      {
       "fg": "kind-1",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
@@ -12931,19 +15370,19 @@
      {
       "fg": "kind-2",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.46,
+      "ratio": 2.1,
       "min": 1.3
      },
      {
       "fg": "kind-2",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.82,
+      "ratio": 3.04,
       "min": 1.3
      },
      {
@@ -12973,133 +15412,109 @@
      {
       "fg": "kind-3",
       "bg": "kind-4 (on another rung)",
-      "ratio": 1.34,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-5 (on another rung)",
-      "ratio": 2.45,
+      "ratio": 2.09,
       "min": 1.3
      },
      {
       "fg": "kind-3",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.81,
+      "ratio": 3.03,
       "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "base",
-      "ratio": 5.93,
+      "ratio": 9.25,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "surface",
-      "ratio": 5.04,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "raised",
-      "ratio": 4.18,
+      "ratio": 6.53,
       "min": 3
      },
      {
       "fg": "kind-4",
       "bg": "well",
-      "ratio": 6.77,
+      "ratio": 10.57,
       "min": 3
-     },
-     {
-      "fg": "kind-4",
-      "bg": "kind-5 (on another rung)",
-      "ratio": 1.82,
-      "min": 1.3
      },
      {
       "fg": "kind-4",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "base",
-      "ratio": 10.85,
+      "ratio": 9.25,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "surface",
-      "ratio": 9.22,
+      "ratio": 7.86,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "raised",
-      "ratio": 7.66,
+      "ratio": 6.53,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "well",
-      "ratio": 12.4,
+      "ratio": 10.57,
       "min": 3
      },
      {
       "fg": "kind-5",
       "bg": "kind-6 (on another rung)",
-      "ratio": 1.35,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
       "fg": "kind-6",
       "bg": "base",
-      "ratio": 8.02,
+      "ratio": 13.4,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "surface",
-      "ratio": 6.82,
+      "ratio": 11.39,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "raised",
-      "ratio": 5.66,
+      "ratio": 9.46,
       "min": 3
      },
      {
       "fg": "kind-6",
       "bg": "well",
-      "ratio": 9.17,
+      "ratio": 15.31,
       "min": 3
      },
      {
       "fg": "kind-1",
       "bg": "line-field (the line that carries meaning)",
-      "ratio": 2.46,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.61,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.65,
-      "min": 1.3
-     },
-     {
-      "fg": "kind-1",
-      "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.43,
+      "ratio": 1.44,
       "min": 1.3
      },
      {
@@ -13139,21 +15554,45 @@
       "min": 1.3
      },
      {
+      "fg": "kind-4",
+      "bg": "pos (a state, apart by lightness)",
+      "ratio": 1.37,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-4",
+      "bg": "neg (a state, apart by lightness)",
+      "ratio": 1.41,
+      "min": 1.3
+     },
+     {
       "fg": "kind-5",
       "bg": "pos (a state, apart by lightness)",
-      "ratio": 1.61,
+      "ratio": 1.37,
       "min": 1.3
      },
      {
       "fg": "kind-5",
       "bg": "neg (a state, apart by lightness)",
-      "ratio": 1.65,
+      "ratio": 1.41,
       "min": 1.3
      },
      {
-      "fg": "kind-5",
+      "fg": "kind-6",
+      "bg": "pos (a state, apart by lightness)",
+      "ratio": 1.98,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-6",
+      "bg": "neg (a state, apart by lightness)",
+      "ratio": 2.04,
+      "min": 1.3
+     },
+     {
+      "fg": "kind-6",
       "bg": "warn (a state, apart by lightness)",
-      "ratio": 1.43,
+      "ratio": 1.76,
       "min": 1.3
      },
      {
@@ -13165,45 +15604,38 @@
     ],
     "hues": [
      {
-      "fg": "kind-4",
+      "fg": "kind-1",
       "bg": "pos (a state at its lightness, apart by hue)",
-      "ratio": 1.13,
-      "de": 50.1,
-      "min": 12
-     },
-     {
-      "fg": "kind-4",
-      "bg": "neg (a state at its lightness, apart by hue)",
-      "ratio": 1.1,
-      "de": 34.9,
-      "min": 12
-     },
-     {
-      "fg": "kind-4",
-      "bg": "warn (a state at its lightness, apart by hue)",
-      "ratio": 1.27,
-      "de": 52.7,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
-      "bg": "pos (a state at its lightness, apart by hue)",
-      "ratio": 1.19,
-      "de": 18.1,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
-      "bg": "neg (a state at its lightness, apart by hue)",
-      "ratio": 1.22,
-      "de": 52.4,
-      "min": 12
-     },
-     {
-      "fg": "kind-6",
-      "bg": "warn (a state at its lightness, apart by hue)",
       "ratio": 1.05,
-      "de": 41,
+      "de": 30.4,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "neg (a state at its lightness, apart by hue)",
+      "ratio": 1.02,
+      "de": 26,
+      "min": 12
+     },
+     {
+      "fg": "kind-1",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.18,
+      "de": 31.8,
+      "min": 12
+     },
+     {
+      "fg": "kind-4",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.21,
+      "de": 45.8,
+      "min": 12
+     },
+     {
+      "fg": "kind-5",
+      "bg": "warn (a state at its lightness, apart by hue)",
+      "ratio": 1.21,
+      "de": 23.9,
       "min": 12
      }
     ],
@@ -13212,8 +15644,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.68,
-      "de": 34,
+      "ratio": 1,
+      "de": 24.5,
       "min": 1.3,
       "hue": 12
      },
@@ -13221,8 +15653,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.49,
-      "de": 28.5,
+      "ratio": 1.12,
+      "de": 20,
       "min": 1.3,
       "hue": 12
      },
@@ -13230,8 +15662,8 @@
       "eye": "deuteranopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.31,
-      "de": 39,
+      "ratio": 1.28,
+      "de": 31.7,
       "min": 1.3,
       "hue": 12
      },
@@ -13239,8 +15671,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "pos (a state)",
-      "ratio": 1.52,
-      "de": 35.1,
+      "ratio": 1.13,
+      "de": 27.7,
       "min": 1.3,
       "hue": 12
      },
@@ -13248,8 +15680,8 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "neg (a state)",
-      "ratio": 1.96,
-      "de": 25.8,
+      "ratio": 1.13,
+      "de": 14.8,
       "min": 1.3,
       "hue": 12
      },
@@ -13257,37 +15689,145 @@
       "eye": "protanopia",
       "fg": "kind-1",
       "bg": "warn (a state)",
-      "ratio": 1.65,
-      "de": 38.3,
+      "ratio": 1.04,
+      "de": 30.3,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "normal",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1,
-      "de": 23.2,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.44,
+      "de": 26.1,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1.03,
-      "de": 18.1,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.38,
+      "de": 25.8,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-1",
-      "bg": "kind-5 (on its rung)",
-      "ratio": 1.06,
-      "de": 14.7,
+      "bg": "kind-2 (another kind)",
+      "ratio": 1.56,
+      "de": 26.7,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.44,
+      "de": 22.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.37,
+      "de": 8.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-3 (another kind)",
+      "ratio": 1.56,
+      "de": 14.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.45,
+      "de": 16.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.43,
+      "de": 16,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.47,
+      "de": 16,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.45,
+      "de": 22.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.51,
+      "de": 19.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.35,
+      "de": 15.1,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.1,
+      "de": 18,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.1,
+      "de": 17.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-1",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.1,
+      "de": 17.8,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -13346,29 +15886,110 @@
      {
       "eye": "normal",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 39.2,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 29.2,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
       "fg": "kind-2",
-      "bg": "kind-3 (on its rung)",
+      "bg": "kind-3 (another kind)",
       "ratio": 1,
       "de": 35.1,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.1,
+      "de": 43,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.98,
+      "de": 43.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.31,
+      "de": 44.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.1,
+      "de": 24.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.09,
+      "de": 20.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.11,
+      "de": 22.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.04,
+      "de": 35.2,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.9,
+      "de": 33.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-2",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.29,
+      "de": 35.6,
+      "min": 1.3,
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
@@ -13425,146 +16046,308 @@
       "hue": 12
      },
      {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "pos (a state)",
-      "ratio": 1.09,
-      "de": 47.5,
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.09,
+      "de": 27,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "neg (a state)",
-      "ratio": 1.23,
-      "de": 42.2,
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 1.96,
+      "de": 19.2,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-4",
-      "bg": "warn (a state)",
-      "ratio": 1.41,
-      "de": 55.9,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "pos (a state)",
-      "ratio": 1.17,
-      "de": 51.1,
+      "fg": "kind-3",
+      "bg": "kind-4 (another kind)",
+      "ratio": 2.3,
+      "de": 21,
       "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "neg (a state)",
-      "ratio": 1.09,
-      "de": 35.5,
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.09,
+      "de": 27.4,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-4",
-      "bg": "warn (a state)",
-      "ratio": 1.08,
-      "de": 53.9,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "pos (a state)",
-      "ratio": 1.74,
-      "de": 19.4,
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.07,
+      "de": 27.4,
       "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 1.55,
-      "de": 13.6,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.36,
-      "de": 23.4,
-      "min": 1.3,
-      "hue": 12
+      "hue": 18
      },
      {
       "eye": "protanopia",
-      "fg": "kind-5",
+      "fg": "kind-3",
+      "bg": "kind-5 (another kind)",
+      "ratio": 2.11,
+      "de": 30,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.03,
+      "de": 33.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 2.87,
+      "de": 26,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-3",
+      "bg": "kind-6 (another kind)",
+      "ratio": 3.28,
+      "de": 31,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
       "bg": "pos (a state)",
       "ratio": 1.43,
-      "de": 21.6,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "neg (a state)",
-      "ratio": 1.85,
-      "de": 15.7,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "protanopia",
-      "fg": "kind-5",
-      "bg": "warn (a state)",
-      "ratio": 1.55,
-      "de": 25.4,
+      "de": 41.4,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "deuteranopia",
-      "fg": "kind-6",
+      "fg": "kind-4",
+      "bg": "neg (a state)",
+      "ratio": 1.27,
+      "de": 35.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "warn (a state)",
+      "ratio": 1.12,
+      "de": 47.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
       "bg": "pos (a state)",
-      "ratio": 1.2,
-      "de": 21.1,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "neg (a state)",
-      "ratio": 1.06,
-      "de": 16,
-      "min": 1.3,
-      "hue": 12
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "kind-6",
-      "bg": "warn (a state)",
-      "ratio": 1.06,
-      "de": 27.6,
+      "ratio": 1.29,
+      "de": 43.7,
       "min": 1.3,
       "hue": 12
      },
      {
       "eye": "protanopia",
-      "fg": "kind-6",
+      "fg": "kind-4",
+      "bg": "neg (a state)",
+      "ratio": 1.67,
+      "de": 31.5,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "warn (a state)",
+      "ratio": 1.4,
+      "de": 46.8,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1,
+      "de": 27.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.05,
+      "de": 31.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-5 (another kind)",
+      "ratio": 1.09,
+      "de": 27.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 19.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.46,
+      "de": 17.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-4",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.42,
+      "de": 17.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "pos (a state)",
+      "ratio": 1.51,
+      "de": 13.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.34,
+      "de": 8.1,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.18,
+      "de": 18.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
       "bg": "pos (a state)",
       "ratio": 1.18,
-      "de": 19.7,
+      "de": 17,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "neg (a state)",
+      "ratio": 1.53,
+      "de": 10.4,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "warn (a state)",
+      "ratio": 1.28,
+      "de": 21,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "normal",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.44,
+      "de": 24.3,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.38,
+      "de": 15.5,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-5",
+      "bg": "kind-6 (another kind)",
+      "ratio": 1.55,
+      "de": 14.6,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "pos (a state)",
+      "ratio": 2.1,
+      "de": 27.9,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "neg (a state)",
+      "ratio": 1.86,
+      "de": 22.5,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "kind-6",
+      "bg": "warn (a state)",
+      "ratio": 1.63,
+      "de": 30.6,
+      "min": 1.3,
+      "hue": 12
+     },
+     {
+      "eye": "protanopia",
+      "fg": "kind-6",
+      "bg": "pos (a state)",
+      "ratio": 1.84,
+      "de": 28.6,
       "min": 1.3,
       "hue": 12
      },
@@ -13572,8 +16355,8 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "neg (a state)",
-      "ratio": 1.52,
-      "de": 11.2,
+      "ratio": 2.38,
+      "de": 23.6,
       "min": 1.3,
       "hue": 12
      },
@@ -13581,11 +16364,14 @@
       "eye": "protanopia",
       "fg": "kind-6",
       "bg": "warn (a state)",
-      "ratio": 1.28,
-      "de": 23.4,
+      "ratio": 2,
+      "de": 32,
       "min": 1.3,
       "hue": 12
      }
+    ],
+    "nearInk": [
+     "kind-6"
     ]
    }
   }
