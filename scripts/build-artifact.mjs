@@ -40,7 +40,7 @@ const strip = (h) => h.replace(/ data-spec-reveal="[^"]*"/g, "").replace(/ data-
 const clean = (h) => strip(h).replace(/ data-spec-toast="[^"]*"/g, "").replace(/<canvas class="spec-code" role="img" aria-label="[^"]*">/g, '<canvas role="img" aria-label="Payment code">');
 /* as the preview runs it: a button that shows a toast still does, and a code is a specimen pattern */
 const live = (h) => strip(h).replace(/data-spec-toast=/g, "data-demo-toast=").replace(/<canvas class="spec-code"/g, "<canvas data-specimen");
-const BLOCK = new Set(["div", "ul", "li", "button", "label", "header", "main", "nav", "form", "p", "table", "thead", "tbody", "tr", "td", "th", "dialog", "figure", "figcaption", "h1", "h2", "h3", "input", "progress", "canvas", "a", "section", "nav", "ol", "caption", "tfoot", "g", "rect", "polyline", "details", "summary"]);
+const BLOCK = new Set(["fieldset", "legend", "div", "ul", "li", "button", "label", "header", "main", "nav", "form", "p", "table", "thead", "tbody", "tr", "td", "th", "dialog", "figure", "figcaption", "h1", "h2", "h3", "input", "progress", "canvas", "a", "section", "nav", "ol", "caption", "tfoot", "g", "rect", "polyline", "details", "summary"]);
 const VOID = new Set(["input", "br", "img"]);
 function pretty(html) {
   const toks = html.match(/<!--[\s\S]*?-->|<[^>]+>|[^<]+/g) || [], stack = [];

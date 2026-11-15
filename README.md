@@ -10,7 +10,7 @@ over both. It began as the "Ambient Finance v2.0" reference page kept in `qr-vau
 so that it passes Salt QR's rules: no inline script or style, nothing from another origin,
 every colour pair measured.
 
-Version 0.7.0 (Salt), 14 Nov 2026. It is the owner's main design system, published on Claude as a
+Version 0.7.1, 15 Nov 2026, on 0.7.0 (Salt). It is the owner's main design system, published on Claude as a
 Design System artifact (https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb), which is built from
 this repository by `npm run artifact`. A page in its look is a body in its classes, built and
 checked by `node scripts/build-page.mjs`.

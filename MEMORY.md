@@ -4,6 +4,13 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.1, 15 Nov 2026: Choice serves a decision in a document. Built on the pushed 0.7.0
+  (`406f43b`), committed on `main` and pushed the same day. It closes a gap the vault session
+  logged on 14 Nov 2026: a document had no part for a decision put to the reader, and the figure
+  rule forced made-up figures on choices of policy. Choice was extended, not doubled. Fable
+  reviewed its design (five findings, all applied and re-checked: ship). Not propagated: each app
+  pulls it by its own rules. The artifact was not republished at the push; 0.7.0's republish goes
+  first. Not verified: the chosen option on paper.
 - Version 0.7.0 "Salt", 14 and 15 Nov 2026: committed on `main` (`b5b10ca`, then the reviews'
   revisions on top, `8133201` the last) and pushed on 15 Nov 2026 after Fable's review said Ship (an
   Opus stand-in reviewed it twice while Fable was rate-limited; Fable then found seven, all closed on
@@ -105,7 +112,12 @@ Correct in place. History is the git log.
   spaces and hyphens). A stepper (`amb-stepper`, `data-amb-step`, held to min and max by
   ambient.js). A select (`amb-select`, the chevron icon). Filters (`amb-segment--wrap`, the
   segment wrapping, each counted; `All` counts what still waits). A choice with its figure
-  (`amb-options`, `amb-option`, real radios). Settings (`amb-settings`, head, list of
+  (`amb-options`, `amb-option`, real radios). From 0.7.1 the same part is a decision in a
+  document: a figure on every option or on none (a choice of policy says what each brings in its
+  one line), a state line after the last option that opens with `Decided`, `Proposed` or `Saved`
+  in `strong` (required in a document), and a record (`amb-options--record`, every radio
+  disabled) for a page that saves nothing, in which only the option in force keeps its mark and
+  nothing dims. In a document and in a record the legend is the question, at 16px in the ink. Settings (`amb-settings`, head, list of
   `amb-setting` rows, actions are `amb-action` rows, at most one foot). Three icons: minus, send,
   chevron (30 in all). A stack holds its own `amb-section` headings and lists level with its parts.
   1136 pairs measured, none under its floor. One finished work screen (`specimen/work.html`): one
@@ -299,6 +311,16 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 
 ## How models use it (tested 12 Nov 2026)
 
+- 0.7.1 (15 Nov 2026): Haiku, given only the guide and a plan with two decisions on a page that
+  saves nothing, wrote both as records in one run, one with a price on every option and one
+  with none. It missed the record on the Choice page, because two fieldsets ran on one line:
+  the page's markup now sets each fieldset on lines of its own, under a comment. When the state
+  line's form changed, it put its page right from the builder's refusal alone.
+- A check made before a pause is stale after it. On 15 Nov 2026 a patch written against a clean
+  0.6.0 tree was applied a day later onto another session's held, unpushed 0.7.0. Run
+  `git status -sb` and `git log -1` in the same command as the first write, and when `main` is
+  ahead of origin or another session is in the checkout, work in a worktree on a branch and
+  carry only the hand-written source across: everything generated is rebuilt on the new tip.
 - Haiku and Sonnet were each given only the guide and a two-screen task. Both built a page the
   builder passed. What they got wrong became refusals in `scripts/build-page.mjs`, not more
   prose: a bare field (30px tall), two `h1` or none, frames stacked with no board.
@@ -387,7 +409,7 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and
   shoot on another port, `node scripts/serve.mjs 4174` then `node scripts/shoot.mjs 4174`.
 - `npm run prove` breaks the finished pages (two documents and the dashboard) one way at a time
-  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, 163 at 0.5.0, 203 at 0.6.0, 226 at 0.7.0 with the stay brief, the work screen, the deck
+  and expects the refusal that names each fault (34 at 0.2.0, 81 at 0.3.0, 129 at 0.4.0, 163 at 0.5.0, 203 at 0.6.0, 227 at 0.7.0, 234 at 0.7.1 with the stay brief, the work screen, the deck
   and the paper among the pages it breaks): add a case with every
   new rule. Run the artifact build
   after any new rule too: it puts every

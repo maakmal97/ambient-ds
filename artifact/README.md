@@ -128,6 +128,7 @@ D3. Give each section one job, and build it from the part that does that job. Re
 | Show a sequence of stages and which one is in hand | `Steps` | an `.amb-stack` |
 | Show events with their dates | `Timeline` | an `.amb-stack` |
 | Say who does what by when | `Register` | an `.amb-stack` |
+| Put a decision to the reader, or record one taken: the options, what each brings, the one in force | `Choice` | an `.amb-stack` |
 | Say how far each figure can be trusted, and its source | `Evidence` | where the figure is |
 | Show what changed since the last draft | `ChangeMarks` | an `.amb-stack` |
 | Say a caveat the page needs said | `Notice` | an `.amb-stack` |
@@ -150,6 +151,7 @@ D4. Hold to these rules. The builder refuses a body that breaks one, and names t
 9. A state is a word in an `.amb-chip`, one or two words: a finding's severity is `High`, `Medium` or `Low`; a step that is done or in hand says `Done` or `Now`; a verdict is `Proceed`, `Conditional` (go ahead once a condition is met), `Hold` or `Decline`; an action is `Overdue`, `Due`, `Open` or `Done`. One word has one look everywhere on the page: copy the chip's class with its word from the part's page.
 10. An evidence word opens its basis, a space follows it, and a basis has one: `<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Sales held flat through 2027.</p>`. What stands differently gets a basis of its own, or a finding.
 11. Write each source whole at least once (rule 7). Anywhere else its number alone is enough: `(#014)`. Where nothing is filed, the cell under `Source` reads `None filed`, and that line is an `Assumption` or `Unverified`, never `Verified`.
+12. A decision is a `Choice`: read its page. Its legend is the question, every option says what it brings (a figure on every option, or one line on each and no figure), exactly one is checked, and one line after the last option says its state, opening with `Decided`, `Proposed` or `Saved` in `<strong>`: `<p class="amb-field__hint"><strong>Decided</strong> 12 Nov 2026</p>`. If a tap on the page saves nothing, it is a record: `<fieldset class="amb-options amb-options--record">`, with `disabled` on every radio.
 
 D5. Work every figure out before you write it: lines add up to their totals, a saving is the difference of the two figures beside it, and a figure that appears twice on the page is the same both times. The headline, the verdict's basis and the first tile give the same figure. State a saving net of what it costs to get, or say what it is before (`before the cost of moving`). If you were given no figure for something, do not invent one: say what is missing.
 
@@ -246,7 +248,7 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | Ask for a code sent to a phone | `OneTimeCode`, in a sheet the control opens |
 | Ask how many | `Stepper` |
 | Ask for one of six or more | `Select` |
-| Ask for one of two to five, each with what it costs | `Choice` |
+| Ask for one of two to five, each with what it costs or brings | `Choice` |
 | Show and change how one record behaves | `Settings` |
 | Keep the record's one main action in view, and let the queue and the record scroll apart | `Foot` |
 | Tell apart a few kinds of thing (the books a desk sells) by hue | `Kinds`: section 4 |

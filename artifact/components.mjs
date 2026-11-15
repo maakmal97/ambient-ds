@@ -1115,14 +1115,19 @@ export const COMPONENTS = [
     gives: "Each filter's name and how many it matches, and the one pressed.",
   },
   {
-    name: "Choice", group: "Work", part: "Choice with a figure", height: 320, subtitle: "real radios, each a tile with its figure",
+    name: "Choice", group: "Work", part: "Choice with a figure", height: 320, subtitle: "real radios, each a tile; a decision in a document",
     rules: [
-      "A choice is `<fieldset class=\"amb-options\">` opening with `<legend class=\"amb-field__label\">How Harbour Mart pays</legend>`, then two to five `<label class=\"amb-option\">`.",
+      "A choice is `<fieldset class=\"amb-options\">` opening with `<legend class=\"amb-field__label\">How Harbour Mart pays</legend>`, then two to five `<label class=\"amb-option\">`. The legend says what is chosen; for a decision it is the question, in a few words.",
       "Each option holds, in this order: `<input class=\"amb-vh amb-option__input\" type=\"radio\" name=\"pay\" value=\"transfer\">`, `<span class=\"amb-option__mark\" aria-hidden=\"true\"></span>`, `<span class=\"amb-option__title\">Bank transfer</span>`, `<span class=\"amb-option__figure\">MYR 4,944.00</span>` and `<span class=\"amb-option__sub\">Before delivery, from their banking app</span>`.",
-      "Every radio of one choice has the same `name`, and exactly one is `checked`. The builder refuses a choice with none chosen or two.",
+      "Every radio of one choice has the same `name`, and exactly one is `checked`: the one in force (in a decision that is only proposed, the one proposed). The builder refuses a choice with none chosen or two.",
       "The figure is what that option costs or brings, in the same unit as the others, so they can be read against each other: `MYR 4,993.44`, never `+1%`. Say the difference in the line under it.",
+      "Give every option a figure, or none. Where nothing can be counted (a choice of policy), leave `amb-option__figure` out of every option and say what each brings in its `amb-option__sub`. Never make up a number to fill the place.",
+      "A decision's state is one line after the last option, opening with the state in `<strong>`: `<p class=\"amb-field__hint\"><strong>Decided</strong> 12 Nov 2026</p>`. The state is one of three words: `Decided` (taken and in force), `Proposed` (put to the reader; the checked option is the one proposed) or `Saved` (what a page that saves writes after a change: `<strong>Saved</strong> 14 Nov 2026, 09:12`). In a document the line is required; on a work screen it may be left out.",
+      "Where the page saves a change, give the state line `role=\"status\"` and rewrite it each time. A change that was not saved is `<p class=\"amb-field__error\" role=\"status\"><strong>Not saved</strong> Try again.</p>` in the same place.",
+      "A decision the page cannot change is a record: `<fieldset class=\"amb-options amb-options--record\">`, with `disabled` on every radio, the checked one too. Only the option in force keeps its mark; the others stay fully readable. Use it wherever a tap would save nothing.",
+      "In a document a choice stands in an `.amb-stack` inside its section, one choice for one question.",
     ],
-    gives: "What is chosen, each option with its figure and one line, and the one in force.",
+    gives: "What is chosen or decided, each option with its figure or its one line, the one in force, and for a decision its state.",
   },
   {
     name: "Settings", group: "Work", part: "Settings", height: 520, subtitle: "a group of rows, one control each",
@@ -1208,7 +1213,7 @@ export const COMPONENTS = [
    the documents */
 export const DOCUMENTS = [
   { name: "DocReport", use: "A report, a review, a paper that ends in a judgement", notes: "Dusk, because it is about a loan. Four figures at its head, then four sections, each a different form: a verdict over prose, two tables, findings, and the evidence as a table of claims." },
-  { name: "DocPlan", use: "A plan, a memo, a board of what is to be done", notes: "Lagoon, because it is about savings. Five sections: where it stands (figures, a meter row, prose), steps, a timeline, the action register, and the changes since the last draft." },
+  { name: "DocPlan", use: "A plan, a memo, a board of what is to be done", notes: "Lagoon, because it is about savings. Six sections: where it stands (figures, a meter row, prose), a decision taken, steps, a timeline, the action register, and the changes since the last draft." },
   { name: "DocDeck", kind: "deck", use: "A deck: slides for a meeting", notes: "Dusk, because it is about a loan. Seven slides in two parts: the cover; a verdict over three tiles; a break; a chart; a table beside a notice; a break; and four steps. Every slide holds the same shape at any width from 960px." },
   { name: "DocPaper", kind: "paper", use: "A paper: a document made for print", notes: "Dusk, because it is about a loan. A cover, then the sheet: the running head, contents, four tiles and five sections. The second section holds a chart with its figures shown; the fourth, the evidence, starts a new printed page because here it is read apart. Take `amb-sec--page` off a section that need not start a page." },
   { name: "WorkScreen", kind: "work", use: "A working screen of an app: a queue, the record that is open, a conversation", notes: "The hero's chip is the heat said in a word for staff; a neutral market is Lagoon with no chip (the guide, section 3). Under 960px one column: the queue, then the order, and the order's `Save the order` over the dock while the order is on screen. From 960px wide and 640px tall a rail, and the queue and the order as panes that scroll apart, the order's `Save the order` in view at its foot over a soft fade of the ground. The approval's pill opens a sheet that asks for a one-time code." },

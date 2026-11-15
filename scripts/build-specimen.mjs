@@ -476,10 +476,17 @@ const stepper = (id) => `<div class="amb-field"><label class="amb-field__label" 
 <div class="amb-stepper">${circle("minus", "Ten bags fewer", "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="10" max="${WK.stock}" step="10" value="${WK.bags}">${circle("plus", "Ten bags more", "amb-circle--lg", 'data-amb-step="1"')}</div>
 <span class="amb-field__hint">${WK.stock} in stock, in tens.</span></div>`;
 const select = `<label class="amb-field"><span class="amb-field__label">Deliver from</span><span class="amb-select"><select class="amb-input"><option>North store</option><option selected>Port store</option><option>South store</option></select>${ic("chevron", "amb-icon--sm")}</span></label>`;
-const option = (name, value, title, figure, sub, on) => `<label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="${name}" value="${value}"${on ? " checked" : ""}><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">${title}</span><span class="amb-option__figure">${figure}</span><span class="amb-option__sub">${sub}</span></label>`;
+const option = (name, value, title, figure, sub, on, off) => `<label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="${name}" value="${value}"${on ? " checked" : ""}${off ? " disabled" : ""}><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">${title}</span>${figure ? `<span class="amb-option__figure">${figure}</span>` : ""}<span class="amb-option__sub">${sub}</span></label>`;
 const options = (name) => `<fieldset class="amb-options"><legend class="amb-field__label">How Harbour Mart pays</legend>
 ${option(name, "transfer", "Bank transfer", "MYR " + f2(WK.value), "Before delivery, from their banking app", true)}
 ${option(name, "account", "On account", "MYR " + f2(WK.account), "In 30 days, at 1.0% more", false)}
+</fieldset>`;
+/* a decision in a document: the same choice with no figure, each option saying what it brings, and its state under it.
+   This one is a record: the page saves nothing, so nothing in it can be changed */
+const decision = (name) => `<fieldset class="amb-options amb-options--record"><legend class="amb-field__label">Where the reserve is kept</legend>
+${option(name, "one", "One account at Harbour Savings", "", "One statement to read. All of it sits with one bank.", true, true)}
+${option(name, "two", "Split between two banks", "", "Half is in reach if one bank is not. Two statements to read.", false, true)}
+<p class="amb-field__hint"><strong>Decided</strong> 12 Nov 2026</p>
 </fieldset>`;
 const otpField = (id) => `<label class="amb-field"><span class="amb-field__label">Code from the desk lead's phone</span><input class="amb-input amb-input--code" id="${id}" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000"><span class="amb-field__hint">Six digits. A code pasted with spaces lands whole.</span></label>`;
 const settings = `<div class="amb-settings">
@@ -686,9 +693,9 @@ ${sec("figures", "The figures", "in thousands of ringgit", `<div class="amb-stac
 ${sec("findings", "Findings", "three, the most severe first", `<div class="amb-stack">${findings}</div>`)}
 ${sec("evidence", "Evidence", "how far each figure can be trusted", `<p class="amb-blurb">Every figure in this report carries one of four words: verified, estimate, assumption or unverified. The sources are numbered as they are filed.</p>\n<div class="amb-stack">${evidenceTable}</div>`)}
 </div></div>` },
-  { file: "plan", name: "DocPlan", title: "A plan", attrs: 'data-mood="lagoon"', says: "A contents rail, where the plan stands in four figures, the steps with one in hand, a dated timeline, the action register, and what changed since the last draft.",
+  { file: "plan", name: "DocPlan", title: "A plan", attrs: 'data-mood="lagoon"', says: "A contents rail, where the plan stands in four figures, a decision taken, the steps with one in hand, a dated timeline, the action register, and what changed since the last draft.",
     body: `${docHero("Plan, 12 Nov 2026", "The six-month reserve can be full by 01 Jun 2027", `${m2(R.held)} is already held. One move from the wallet and seven monthly transfers of ${m2(R.each)} find the other ${m2(R.find)}, and no loan repayment changes.`, "Household accounts. Figures as at 31 Oct 2026.")}
-<div class="amb-doc">${contents([["stands", "Where it stands"], ["steps", "The steps"], ["timeline", "Timeline"], ["actions", "Actions"], ["changes", "Changes"]])}
+<div class="amb-doc">${contents([["stands", "Where it stands"], ["decisions", "Decisions"], ["steps", "The steps"], ["timeline", "Timeline"], ["actions", "Actions"], ["changes", "Changes"]])}
 <div class="amb-doc__body">
 ${sec("stands", "Where it stands", "as at 31 Oct 2026", `<div class="amb-tiles">
 ${docTile("Target", figure(f2(R.target)), `Six months at ${m2(R.month)} a month`, "muted", `${claim("estimate")} Average outgoings, August to October 2026 statements.`)}
@@ -698,6 +705,7 @@ ${docTile("Each month", figure(f2(R.each)), "Seven transfers, Dec 2026 to Jun 20
 </div>
 <ul class="amb-list">${meterRow(thumb("HS", "lagoon"), "Harbour Savings", `Savings pocket, ${R.share}% of the target`, m2(R.held), 100, R.share, `${R.share} per cent of the target is held`)}</ul>
 <div class="amb-prose"><p>The reserve is money set aside to meet six months of outgoings if income stops. It is kept apart from the current account, at Harbour Savings, and nothing is spent from it while the plan runs.</p><p>Nothing here touches the home or car financing: both instalments are paid before the monthly transfer is made.</p></div>`)}
+${sec("decisions", "Decisions", "one, taken", `<div class="amb-stack">${decision("plan-reserve")}</div>`)}
 ${sec("steps", "The steps", "five, one in hand", `<div class="amb-stack">${steps}</div>`)}
 ${sec("timeline", "Timeline", "the dates that matter", `<div class="amb-stack">${timeline}</div>`)}
 ${sec("actions", "Actions", "by consequence: due first, done last", `<div class="amb-stack">${register}</div>`)}
@@ -805,6 +813,7 @@ ${part("Stepper", "How many, a step at a time: one fewer and one more round the 
 ${part("Select", "One of many, in the device's own list, with the system's chevron at its end. For a few choices that should all be seen, a segment or a choice with its figure.", `${select}`, "spec-stage--col")}
 ${part("Filters", "More choices than a segment holds, each with its count. They wrap onto a second line and never slide sideways; the one pressed is the pill.", `${filters}`, "spec-stage--col")}
 ${part("Choice with a figure", "Real radios, each a tile carrying its figure and a line on what it means. The one chosen is marked by its edge and a filled mark, never by a fill.", `${options("pay-part")}`, "spec-stage--col")}
+${more("Choice with a figure", `<!-- a decision in a document. This one is a record: nothing on the page saves a change -->${decision("decide-part")}`)}
 ${part("Settings", "A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.", `${settings}`, "spec-stage--col")}
 <h3 class="spec-h3">Parts for places</h3>
 <p class="spec-note">What a brief for a stay or a visit is built from: a map drawn in the page and the key it is read against, a path of stops, and a Wi-Fi card. No map tile and nothing from another origin: the map is an SVG on a frame of its own, in the mood chosen above. The finished stay brief under Screens shows them together.</p>

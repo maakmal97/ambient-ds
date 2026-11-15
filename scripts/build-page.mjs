@@ -601,13 +601,23 @@ for (const g of find(top, is("amb-segment--wrap"))) {
   if (bare) bad(bare, 'a filter with no count: <button type="button" class="amb-segment__opt" aria-pressed="false">Approvals <span class="amb-segment__count">1</span></button>, a whole number, with its comma from 1,000');
 }
 for (const fs of find(top, is("amb-options"))) {
-  const k = els(fs), opts = k.slice(1), radios = opts.map((o) => find(o, (n) => n.tag === "input")[0]);
+  const k = els(fs), last = k[k.length - 1], state = k.length > 1 && last.tag === "p" && (last.cls.includes("amb-field__hint") || last.cls.includes("amb-field__error")) ? last : null;
+  const opts = k.slice(1, state ? -1 : undefined), radios = opts.map((o) => find(o, (n) => n.tag === "input")[0]);
   if (fs.tag !== "fieldset" || !k[0] || k[0].tag !== "legend" || !said(k[0])) { bad(fs, 'a choice is <fieldset class="amb-options"> opening with <legend class="amb-field__label">what is chosen</legend>'); continue; }
-  if (opts.length < 2 || opts.length > 5 || opts.some((o, i) => o.tag !== "label" || !o.cls.includes("amb-option") || !radios[i] || attr(radios[i], "type") !== "radio" || !radios[i].cls.includes("amb-option__input") || !find(o, is("amb-option__mark")).length || !words(o, "amb-option__title") || !words(o, "amb-option__figure"))) { bad(fs, 'a choice holds two to five <label class="amb-option">, each: <input class="amb-vh amb-option__input" type="radio" name="pay" value="transfer">, <span class="amb-option__mark" aria-hidden="true"></span>, <span class="amb-option__title">, <span class="amb-option__figure"> and <span class="amb-option__sub">'); continue; }
+  if (opts.length < 2 || opts.length > 5 || opts.some((o, i) => o.tag !== "label" || !o.cls.includes("amb-option") || !radios[i] || attr(radios[i], "type") !== "radio" || !radios[i].cls.includes("amb-option__input") || !find(o, is("amb-option__mark")).length || !words(o, "amb-option__title"))) { bad(fs, 'a choice holds two to five <label class="amb-option">, each: <input class="amb-vh amb-option__input" type="radio" name="pay" value="transfer">, <span class="amb-option__mark" aria-hidden="true"></span>, <span class="amb-option__title">, then <span class="amb-option__figure"> (on every option or on none) and <span class="amb-option__sub">. After the last option only one line may stand, its state: <p class="amb-field__hint"><strong>Decided</strong> 12 Nov 2026</p>'); continue; }
   if (!attr(radios[0], "name") || new Set(radios.map((r) => attr(r, "name"))).size !== 1) bad(fs, "the radios of one choice carry different names, or none: give each the same name, so choosing one lets go of the others");
   const on = radios.filter((r) => /(^|\s)checked\b/.test(r.attrs)).length;
   if (on !== 1) bad(fs, `a choice with ${on ? "two" : "none"} chosen: exactly one radio is checked, the one in force`);
-  const money = opts.map((o) => find(o, is("amb-option__figure"))[0]).find((f) => !moneyOk(f));
+  const figs = opts.filter((o) => words(o, "amb-option__figure")).length;
+  if (figs && figs !== opts.length) bad(fs, 'some options of this choice carry a figure and some do not: give every option a figure in one unit, or none. Where nothing can be counted, leave the figure out of each and say what each brings in its <span class="amb-option__sub">');
+  if (!figs && opts.some((o) => !words(o, "amb-option__sub"))) bad(fs, 'an option with no figure and no line: each option says what it brings, as a figure or in <span class="amb-option__sub">one line</span>');
+  const STATES = state && state.cls.includes("amb-field__error") ? ["Not saved"] : ["Decided", "Proposed", "Saved"], lead = state && els(state)[0];
+  if (state && !(lead && lead.tag === "strong" && STATES.includes(said(lead)) && said(state).startsWith(said(lead)))) bad(state, `a state line opens with its state in <strong>, one of ${STATES.join(", ")}: <p class="amb-field__hint"><strong>Decided</strong> 12 Nov 2026</p>. Decided is taken and in force; Proposed is put to the reader, and its checked option is the one proposed; Saved is what a page that saves writes after a change. A change that was not saved is <p class="amb-field__error" role="status"><strong>Not saved</strong> Try again.</p>`);
+  const record = fs.cls.includes("amb-options--record"), locked = radios.filter((r) => /(^|\s)disabled\b/.test(r.attrs)).length;
+  if (record && locked !== radios.length) bad(fs, 'a record whose radios can still be chosen: in <fieldset class="amb-options amb-options--record"> every radio is disabled, the one in force too');
+  if (!record && locked === radios.length) bad(fs, 'every radio of this choice is disabled, so it is a record: write <fieldset class="amb-options amb-options--record">, which keeps every option readable');
+  if (within(fs, "amb-sec") && !state) bad(fs, 'a decision in a document with no state: after the last option write one line, <p class="amb-field__hint"><strong>Decided</strong> 12 Nov 2026</p> (with role="status" where the page saves a change)');
+  const money = opts.map((o) => find(o, is("amb-option__figure"))[0]).filter(Boolean).find((f) => !moneyOk(f));
   if (money) bad(money, MONEY_FIX(money));
 }
 for (const st of find(top, is("amb-settings"))) {
