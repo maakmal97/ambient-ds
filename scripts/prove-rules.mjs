@@ -106,6 +106,7 @@ const CASES = [
   ["a save bar beside a mini bar", unfooted.replace(DOCK, '<div class="amb-dock">' + cut(/<div class="amb-mini">[\s\S]*?<\/button><\/div>/) + SAVEBAR + '<nav class="amb-tabbar"'), "a save bar and a mini bar"],
   ["a hidden save bar beside a foot", work.replace(DOCK, '<div class="amb-dock">' + SAVEBAR.replace('class="amb-savebar"', 'class="amb-savebar" hidden') + '<nav class="amb-tabbar"'), null],
   ["a hidden save bar beside a mini bar", unfooted.replace(DOCK, '<div class="amb-dock">' + cut(/<div class="amb-mini">[\s\S]*?<\/button><\/div>/) + SAVEBAR.replace('class="amb-savebar"', 'class="amb-savebar" hidden') + '<nav class="amb-tabbar"'), null],
+  ["a save bar beside a hidden mini bar", unfooted.replace(DOCK, '<div class="amb-dock">' + cut(/<div class="amb-mini">[\s\S]*?<\/button><\/div>/).replace('class="amb-mini"', 'class="amb-mini" hidden') + SAVEBAR + '<nav class="amb-tabbar"'), null],
   ["a save bar outside the dock", unfooted.replace(BAGS, SAVEBAR + BAGS), "a save bar outside the dock"],
   ["a dimmed option pressed", work.replace(DIM, DIM.replace('aria-pressed="false"', 'aria-pressed="true"')), "a dimmed option pressed"],
   ["a dimmed option that counts", work.replace(DIM, DIM.replace(">0<", ">2<")), "counts 2"],

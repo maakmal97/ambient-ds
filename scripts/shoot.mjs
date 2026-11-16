@@ -612,6 +612,29 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "hidden save bar", ...got, pass: ok });
 }
+/* a hidden mini bar (0.7.14): at 390 a mini carrying hidden keeps no room above the foot nor in the screen's
+   scroll padding, as with no mini, and a shown one keeps its height and peek */
+{
+  const { context, page } = await open(390, 844, 1, {}, URL + "work.html");
+  const got = await page.evaluate(async () => {
+    const wait = () => new Promise((f) => setTimeout(f, 150)), sc = document.querySelector(".amb-screen"), dock = document.querySelector(".amb-dock"), foot = document.querySelector(".amb-foot");
+    dock.querySelectorAll(".amb-mini").forEach((m) => m.remove()); await wait();
+    const read = () => ({ foot: Math.round(parseFloat(getComputedStyle(foot).bottom)), pad: parseFloat(getComputedStyle(sc).scrollPaddingBottom), screen: parseFloat(getComputedStyle(sc).paddingBottom) });
+    const none = read(), m = document.createElement("div");
+    m.className = "amb-mini"; m.hidden = true; m.innerHTML = '<span class="amb-mini__text"><span class="amb-mini__title">Sealing 2 statements</span></span>';
+    dock.insertBefore(m, dock.querySelector(".amb-tabbar")); await wait();
+    const hidden = { ...read(), shows: m.getClientRects().length };
+    m.hidden = false; await wait();
+    const shown = read(), room = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--amb-mini-h")) + parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--amb-peek"));
+    return { none, hidden, shown, room };
+  });
+  await context.close();
+  const { none, hidden, shown, room } = got;
+  const ok = hidden.shows === 0 && hidden.foot === none.foot && hidden.pad === none.pad && hidden.screen === none.screen && shown.foot - none.foot === room && shown.pad - none.pad === room && shown.screen === none.screen;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a hidden mini bar at 390: the foot held ${hidden.foot}px from the screen's foot and ${hidden.pad}px of scroll padding, as with none; shown, ${shown.foot - none.foot}px higher and ${shown.pad - none.pad}px more${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "hidden mini bar", ...got, pass: ok });
+}
 /* the sheet as a card (0.7.7): at 390 it rises from the foot, the window's width; from 720px it is a card in the
    middle, 480px wide, clear of every edge, a full one min(720px, the window less 96px) tall, a short window too */
 {
