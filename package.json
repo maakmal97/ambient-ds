@@ -1,6 +1,6 @@
 {
   "name": "ambient-ds",
-  "version": "0.7.12",
+  "version": "0.7.13",
   "private": true,
   "description": "Ambient: one design system for app screens, documents, pages of data, decks, print, the working screens of apps, places (a map, its key, a path of stops and a Wi-Fi card), and what the Salt apps draw: a hue for each kind of thing, and panes that scroll apart with a main action at their foot.",
   "type": "module",

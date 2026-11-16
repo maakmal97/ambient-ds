@@ -849,9 +849,10 @@ for (const sb of find(top, is("amb-savebar"))) {
   const dock = sb.parent, shell = dock.parent, kids = els(dock), bar = kids.find(is("amb-tabbar")), screen = shell && els(shell).find(is("amb-screen"));
   if (!dock.cls.includes("amb-dock")) { bad(sb, 'a save bar outside the dock: <div class="amb-dock"><div class="amb-savebar">'); continue; }
   if (bar && kids[kids.indexOf(sb) + 1] !== bar) bad(sb, 'a save bar stands over the tab bar, straight before it: <div class="amb-dock"><div class="amb-savebar">...</div><nav class="amb-tabbar">');
-  if (kids.some(is("amb-mini"))) bad(sb, "a save bar and a mini bar in one dock: the dock holds one thing over the tab bar. While there is something to save, the mini bar goes");
+  const shownBar = !flagged(sb, "hidden");
+  if (shownBar && kids.some(is("amb-mini"))) bad(sb, "a save bar and a mini bar in one dock: the dock holds one thing over the tab bar. While there is something to save, the mini bar goes");
   if (!bar && shell.cls.includes("amb-shell--rail")) bad(sb, "a save bar that replaces the tab bar of a shell with a rail: from 960px the tab bar is the rail, so the save bar stands over it, and beside the rail");
-  if (screen && find(screen, is("amb-foot")).length) bad(sb, "a save bar and a foot on one screen: each is the screen's one main action. Saving is the main action while there is something to save, so the record's foot goes");
+  if (shownBar && screen && find(screen, is("amb-foot")).length) bad(sb, "a save bar and a foot on one screen: each is the screen's one main action. Saving is the main action while there is something to save, so the record's foot goes");
 }
 /* a dimmed option (0.7.5): aria-disabled, never pressed, counting nothing */
 for (const o of find(top, (n) => n.cls.includes("amb-segment__opt") && (/\baria-disabled="true"/.test(n.attrs) || flagged(n, "disabled")))) {

@@ -581,6 +581,37 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "fold", ...got, pass: ok });
 }
+/* a hidden save bar (0.7.13): with hidden on the bar the screen keeps no room for it (a pane reaches the foot from
+   960px, the screen's own padding on a phone), and the room comes back once it shows */
+{
+  const got = {};
+  for (const [width, height] of [[390, 844], [1180, 820]]) {
+    const context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got[width] = await page.evaluate(async () => {
+      const wait = () => new Promise((f) => setTimeout(f, 150)), sc = document.querySelector(".amb-screen"), dock = document.querySelector(".amb-dock"), d = document.createElement("div");
+      const rec = () => { const s = document.querySelectorAll(".amb-split--panes > .amb-stack")[1]; return s ? Math.round(sc.getBoundingClientRect().bottom - s.getBoundingClientRect().bottom) : null; };
+      d.className = "amb-savebar"; d.hidden = true; d.innerHTML = '<span class="amb-savebar__text">2 ticked</span><button type="button" class="amb-pill amb-pill--accent amb-pill--sm">Confirm</button>';
+      /* a foot standing beside a hidden bar keeps its place */
+      const foot = document.querySelector(".amb-foot"), f0 = Math.round(foot.getBoundingClientRect().bottom);
+      dock.insertBefore(d, dock.querySelector(".amb-tabbar")); await wait();
+      const footSame = Math.round(foot.getBoundingClientRect().bottom) === f0;
+      d.remove(); foot.remove(); await wait();
+      const bare = { pad: parseFloat(getComputedStyle(sc).paddingBottom), foot: rec() };
+      dock.insertBefore(d, dock.querySelector(".amb-tabbar")); await wait();
+      const hidden = { pad: parseFloat(getComputedStyle(sc).paddingBottom), foot: rec(), shows: d.getClientRects().length, footSame };
+      d.hidden = false; await wait();
+      const shown = { pad: parseFloat(getComputedStyle(sc).paddingBottom), foot: rec(), clear: Math.round(d.getBoundingClientRect().top - document.querySelectorAll(".amb-split--panes > .amb-stack")[1].getBoundingClientRect().bottom) };
+      return { bare, hidden, shown };
+    });
+    await context.close();
+  }
+  const P = got[390], L = got[1180];
+  const ok = P.hidden.pad === P.bare.pad && P.shown.pad > P.bare.pad && L.hidden.pad === L.bare.pad && L.hidden.foot === L.bare.foot && L.hidden.foot <= 0 && P.hidden.shows === 0 && L.hidden.shows === 0 && P.hidden.footSame && L.hidden.footSame && L.shown.pad > L.bare.pad && L.shown.clear >= 0;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a hidden save bar: no room kept while hidden (${P.hidden.pad}px at 390 as with none, the record ${L.hidden.foot}px from the foot at 1180), the room kept once it shows${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "hidden save bar", ...got, pass: ok });
+}
 /* the sheet as a card (0.7.7): at 390 it rises from the foot, the window's width; from 720px it is a card in the
    middle, 480px wide, clear of every edge, a full one min(720px, the window less 96px) tall, a short window too */
 {

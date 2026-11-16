@@ -4,6 +4,11 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.13, 17 Nov 2026: a hidden save bar keeps no room (found by Fable in the Salt redraw), on branch
+  `parts/savebar-hidden`, merged to `main`. Both room rules read `.amb-savebar:not([hidden]) + .amb-tabbar`; only the
+  `hidden` attribute is read, and leaving the bar out of the dock (Salt's markup) still works. The builder lets a hidden
+  bar stand beside a foot or a mini bar. Fable reviewed (five Low, all applied) and re-checked: Ship. Prove 332 cases;
+  shoot 70 audits (under 0.7.12 a hidden bar left the record 98px short of the foot).
 - Version 0.7.12, 17 Nov 2026: a fold (R26, from Fable's review of the Salt redraw), on branch `parts/fold`, merged
   to `main`. One part, extended: `details.amb-disclose.amb-disclose--fold` stands in a stack, its head a section's head
   with the turning chevron (`summary.amb-disclose__head` > `.amb-disclose__title` h2-h4 or span, then the mark), its

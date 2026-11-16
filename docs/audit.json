@@ -2078,6 +2078,44 @@
     },
     {
       "390": {
+        "bare": {
+          "pad": 158,
+          "foot": -2352
+        },
+        "hidden": {
+          "pad": 158,
+          "foot": -2352,
+          "shows": 0,
+          "footSame": true
+        },
+        "shown": {
+          "pad": 166,
+          "foot": -2352,
+          "clear": -2494
+        }
+      },
+      "1180": {
+        "bare": {
+          "pad": 0,
+          "foot": 0
+        },
+        "hidden": {
+          "pad": 0,
+          "foot": 0,
+          "shows": 0,
+          "footSame": true
+        },
+        "shown": {
+          "pad": 98,
+          "foot": 98,
+          "clear": 12
+        }
+      },
+      "what": "hidden save bar",
+      "pass": true
+    },
+    {
+      "390": {
         "plain": {
           "w": 390,
           "left": 0,
