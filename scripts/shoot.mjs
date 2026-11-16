@@ -612,26 +612,44 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "hidden save bar", ...got, pass: ok });
 }
-/* a hidden mini bar (0.7.14): at 390 a mini carrying hidden keeps no room above the foot nor in the screen's
-   scroll padding, as with no mini, and a shown one keeps its height and peek */
+/* a hidden mini bar (0.7.14, 0.7.15): at 390, with a foot on the record, a mini carrying hidden keeps no room at all,
+   in the screen's padding, its scroll padding or the bleed, so the screen reads as with no mini: pinned, the foot sits
+   on the tab bar, and at the scroll's end it stands as near the tab bar as it stands to a shown mini. A shown mini
+   keeps what it had in 0.7.14, and a shown save bar's room does not move */
 {
   const { context, page } = await open(390, 844, 1, {}, URL + "work.html");
   const got = await page.evaluate(async () => {
-    const wait = () => new Promise((f) => setTimeout(f, 150)), sc = document.querySelector(".amb-screen"), dock = document.querySelector(".amb-dock"), foot = document.querySelector(".amb-foot");
+    const wait = () => new Promise((f) => setTimeout(f, 150)), sc = document.querySelector(".amb-screen"), dock = document.querySelector(".amb-dock"), foot = document.querySelector(".amb-foot"), tab = dock.querySelector(".amb-tabbar");
+    const px = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--amb-" + n));
     dock.querySelectorAll(".amb-mini").forEach((m) => m.remove()); await wait();
-    const read = () => ({ foot: Math.round(parseFloat(getComputedStyle(foot).bottom)), pad: parseFloat(getComputedStyle(sc).scrollPaddingBottom), screen: parseFloat(getComputedStyle(sc).paddingBottom) });
-    const none = read(), m = document.createElement("div");
-    m.className = "amb-mini"; m.hidden = true; m.innerHTML = '<span class="amb-mini__text"><span class="amb-mini__title">Sealing 2 statements</span></span>';
-    dock.insertBefore(m, dock.querySelector(".amb-tabbar")); await wait();
-    const hidden = { ...read(), shows: m.getClientRects().length };
-    m.hidden = false; await wait();
-    const shown = read(), room = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--amb-mini-h")) + parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--amb-peek"));
-    return { none, hidden, shown, room };
+    const m = document.createElement("div");
+    m.className = "amb-mini"; m.innerHTML = '<span class="amb-mini__text"><span class="amb-mini__title">Sealing 2 statements</span></span>';
+    const over = () => Math.round((m.isConnected && !m.hidden ? m : tab).getBoundingClientRect().top);
+    const read = async () => {
+      sc.scrollTop = sc.scrollHeight; await wait();
+      const end = over() - Math.round(foot.getBoundingClientRect().bottom);
+      sc.scrollTop = sc.scrollHeight - sc.clientHeight - 400; await wait();
+      const pinned = over() - Math.round(foot.getBoundingClientRect().bottom);
+      return { end, pinned, pad: parseFloat(getComputedStyle(sc).scrollPaddingBottom), screen: parseFloat(getComputedStyle(sc).paddingBottom) };
+    };
+    const none = await read();
+    m.hidden = true; dock.insertBefore(m, tab); await wait();
+    const hidden = { ...(await read()), shows: m.getClientRects().length };
+    const s = document.createElement("div");
+    s.className = "amb-savebar"; s.innerHTML = '<span class="amb-savebar__text">2 ticked</span><button type="button" class="amb-pill amb-pill--accent amb-pill--sm">Confirm</button>';
+    foot.hidden = true; dock.insertBefore(s, tab); await wait();
+    const saving = parseFloat(getComputedStyle(sc).paddingBottom);
+    s.remove(); foot.hidden = false; m.hidden = false; await wait();
+    const shown = await read();
+    const room = px("mini-h") + px("peek"), was = room + px("tabbar-h") + 2 * px("dock-inset") + 12;
+    return { none, hidden, shown, saving, room, was, wasSaving: was + px("tabbar-h") - px("mini-h") };
   });
   await context.close();
-  const { none, hidden, shown, room } = got;
-  const ok = hidden.shows === 0 && hidden.foot === none.foot && hidden.pad === none.pad && hidden.screen === none.screen && shown.foot - none.foot === room && shown.pad - none.pad === room && shown.screen === none.screen;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a hidden mini bar at 390: the foot held ${hidden.foot}px from the screen's foot and ${hidden.pad}px of scroll padding, as with none; shown, ${shown.foot - none.foot}px higher and ${shown.pad - none.pad}px more${ok ? "" : " " + JSON.stringify(got)}`);
+  const { none, hidden, shown, saving, room, was, wasSaving } = got;
+  const same = (a, b) => a.end === b.end && a.pinned === b.pinned && a.pad === b.pad && a.screen === b.screen;
+  const ok = hidden.shows === 0 && same(hidden, none) && none.pinned === 0 && shown.pinned === 0 && none.end === shown.end && none.end > 0
+    && shown.screen === was && shown.screen - none.screen === room && shown.pad - none.pad === room && saving === wasSaving;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a hidden mini bar at 390: as with none, the screen keeps ${hidden.screen}px under itself, the pinned foot sits on the tab bar and at the end stands ${hidden.end}px above it, as a shown mini's ${shown.end}px; shown, ${shown.screen}px as before, and a save bar's ${saving}px unmoved${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "hidden mini bar", ...got, pass: ok });
 }

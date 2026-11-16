@@ -23,7 +23,8 @@
   --amb-safe-right: env(safe-area-inset-right, 0px);
   --amb-safe-bottom: env(safe-area-inset-bottom, 0px);
   --amb-safe-left: env(safe-area-inset-left, 0px);
-  /* what a scrolling screen leaves clear under itself so its last row clears the dock */
+  /* what a scrolling screen leaves clear under itself so its last row clears the dock; inside a shell
+     the mini's height and peek count only while a mini shows (ambient.css, beside --amb-foot-mini) */
   --amb-bleed: calc(var(--amb-mini-h) + var(--amb-peek) + var(--amb-tabbar-h) + 2 * var(--amb-dock-inset) + var(--amb-safe-bottom) + 12px);
 
   /* Space, on a 4px grid. */

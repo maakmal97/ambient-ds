@@ -2079,11 +2079,11 @@
     {
       "390": {
         "bare": {
-          "pad": 158,
+          "pad": 98,
           "foot": -2352
         },
         "hidden": {
-          "pad": 158,
+          "pad": 98,
           "foot": -2352,
           "shows": 0,
           "footSame": true
@@ -2117,22 +2117,28 @@
     {
       "what": "hidden mini bar",
       "none": {
-        "foot": -84,
+        "end": 24,
+        "pinned": 0,
         "pad": 182,
-        "screen": 158
+        "screen": 98
       },
       "hidden": {
-        "foot": -84,
+        "end": 24,
+        "pinned": 0,
         "pad": 182,
-        "screen": 158,
+        "screen": 98,
         "shows": 0
       },
       "shown": {
-        "foot": -24,
+        "end": 24,
+        "pinned": 0,
         "pad": 242,
         "screen": 158
       },
+      "saving": 166,
       "room": 60,
+      "was": 158,
+      "wasSaving": 166,
       "pass": true
     },
     {
