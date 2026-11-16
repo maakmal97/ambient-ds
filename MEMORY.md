@@ -287,7 +287,8 @@ Correct in place. History is the git log.
   and the tokens' stamp). Then 0.7.10 from `212f3e3` (versions 33 and 34: the guide, Shell, the stylesheet and the tokens; read back
   equal). Then 0.7.11 from `9a291eb` (versions 36 and 37: the guide, Shell, the stylesheet and the tokens; read back
   equal). Then 0.7.12 from `d3023de` (versions 39 and 40: the guide, Blurb, Disclose and its preview, the stylesheet and
-  the tokens; read back equal). The published commit to diff against next is `d3023de`. 0.7.4's specimen named its help group
+  the tokens; read back equal). Then 0.7.13 from `3e69d53` (versions 41 and 42: the guide, Shell, the stylesheet and the tokens; read back
+  equal). The published commit to diff against next is `3e69d53`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
