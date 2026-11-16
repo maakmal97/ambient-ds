@@ -7,7 +7,7 @@
       "pass": true,
       "controls": 207,
       "fields": 10,
-      "texts": 2988,
+      "texts": 2995,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -27,7 +27,7 @@
       "pass": true,
       "controls": 212,
       "fields": 10,
-      "texts": 2997,
+      "texts": 3004,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -47,7 +47,7 @@
       "pass": true,
       "controls": 207,
       "fields": 10,
-      "texts": 2988,
+      "texts": 2995,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -67,7 +67,7 @@
       "pass": true,
       "controls": 207,
       "fields": 10,
-      "texts": 2988,
+      "texts": 2995,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -87,7 +87,7 @@
       "pass": true,
       "controls": 212,
       "fields": 10,
-      "texts": 2997,
+      "texts": 3004,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -107,7 +107,7 @@
       "pass": true,
       "controls": 207,
       "fields": 10,
-      "texts": 2988,
+      "texts": 2995,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -127,7 +127,7 @@
       "pass": true,
       "controls": 207,
       "fields": 10,
-      "texts": 2988,
+      "texts": 2995,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -147,7 +147,7 @@
       "pass": true,
       "controls": 212,
       "fields": 10,
-      "texts": 2997,
+      "texts": 3004,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -167,7 +167,7 @@
       "pass": true,
       "controls": 207,
       "fields": 10,
-      "texts": 2988,
+      "texts": 2995,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -1574,6 +1574,66 @@
       "pass": true
     },
     {
+      "what": "sheets chips filters glyphs",
+      "360light": {
+        "stacked": "grid",
+        "chip": 14.63
+      },
+      "390light": {
+        "stacked": "grid",
+        "chip": 14.63
+      },
+      "1180light": {
+        "stacked": "grid",
+        "chip": 14.63
+      },
+      "1180dark": {
+        "stacked": "grid",
+        "chip": 15.8
+      },
+      "filters": {
+        "max": "none",
+        "w": 1168,
+        "lines": 1,
+        "words": true
+      },
+      "glyph390": [
+        {
+          "gap1": 12,
+          "gap2": 12,
+          "size": 24
+        },
+        {
+          "gap1": 12,
+          "gap2": 12,
+          "size": 24
+        },
+        {
+          "gap1": 12,
+          "gap2": 12,
+          "size": 24
+        }
+      ],
+      "glyph320": [
+        {
+          "gap1": 12,
+          "gap2": 12,
+          "size": 24
+        },
+        {
+          "gap1": 12,
+          "gap2": 12,
+          "size": 24
+        },
+        {
+          "gap1": 12,
+          "gap2": 12,
+          "size": 24
+        }
+      ],
+      "pass": true
+    },
+    {
       "what": "print",
       "paper": {
         "slides": 0,
@@ -1785,7 +1845,7 @@
       "pass": true,
       "controls": 207,
       "fields": 10,
-      "texts": 2988,
+      "texts": 2995,
       "small": [],
       "thin": [],
       "tiny": [],

@@ -479,6 +479,12 @@ const stepper = (id) => `<div class="amb-field"><label class="amb-field__label" 
 <span class="amb-field__hint">${WK.stock} in stock, in tens.</span></div>`;
 const select = `<label class="amb-field"><span class="amb-field__label">Deliver from</span><span class="amb-select"><select class="amb-input"><option>North store</option><option selected>Port store</option><option>South store</option></select>${ic("chevron", "amb-icon--sm")}</span></label>`;
 const option = (name, value, title, figure, sub, on, off) => `<label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="${name}" value="${value}"${on ? " checked" : ""}${off ? " disabled" : ""}><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">${title}</span>${figure ? `<span class="amb-option__figure">${figure}</span>` : ""}<span class="amb-option__sub">${sub}</span></label>`;
+const glyphed = (o, g) => o.replace('<span class="amb-option__mark" aria-hidden="true"></span>', '<span class="amb-option__mark" aria-hidden="true"></span>' + ic(g, "amb-option__glyph"));
+const ways = (name) => `<fieldset class="amb-options"><legend class="amb-field__label">How to pay</legend>
+${glyphed(option(name, "code", "Scan a code", "", "With any bank or wallet app", true), "qr")}
+${glyphed(option(name, "transfer", "Transfer", "", "To our account, with your username as the reference", false), "bank")}
+${glyphed(option(name, "bill", "Pay a bill", "", "From your bank's bill payments", false), "card")}
+</fieldset>`;
 const options = (name) => `<fieldset class="amb-options"><legend class="amb-field__label">How Harbour Mart pays</legend>
 ${option(name, "transfer", "Bank transfer", "MYR " + f2(WK.value), "Before delivery, from their banking app", true)}
 ${option(name, "account", "On account", "MYR " + f2(WK.account), "In 30 days, at 1.0% more", false)}
@@ -872,6 +878,7 @@ ${part("Stepper", "How many, a step at a time: one fewer and one more round the 
 ${part("Select", "One of many, in the device's own list, with the system's chevron at its end. For a few choices that should all be seen, a segment or a choice with its figure.", `${select}`, "spec-stage--col")}
 ${part("Filters", "More choices than a segment holds, each with its count. They wrap onto a second line and never slide sideways; the one pressed is the pill.", `${filters}`, "spec-stage--col")}
 ${part("Choice with a figure", "Real radios, each a tile carrying its figure and a line on what it means. The one chosen is marked by its edge and a filled mark, never by a fill.", `${options("pay-part")}`, "spec-stage--col")}
+${more("Choice with a figure", `<!-- a choice whose options lead with a glyph: on every option or none, straight after the mark -->${ways("ways-part")}`)}
 ${more("Choice with a figure", `<!-- a decision in a document. This one is a record: nothing on the page saves a change -->${decision("decide-part")}`)}
 ${part("Settings", "A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.", `${settings}`, "spec-stage--col")}
 ${part("Questions that open", "A row that opens in place to its answer, a sentence or two, in a group of settings: the question is the row, the chevron turns as it opens, and with one name on the group one answer stands open at a time. Tap, Enter or Space opens it; the answer stands at once.", `${help("spec-help")}`, "spec-stage--col")}

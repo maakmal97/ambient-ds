@@ -51,7 +51,16 @@ const SAVEBAR = '<div class="amb-savebar"><span class="amb-savebar__text">2 appr
 const DOCK = '<div class="amb-dock"><nav class="amb-tabbar"', unfooted = work.replace(foot, ""), SAVED = unfooted.replace(DOCK, '<div class="amb-dock">' + SAVEBAR + '<nav class="amb-tabbar"');
 const WARN = '<article class="amb-task amb-task--warn">', WATCH = '<article class="amb-task">\n<div class="amb-task__head"><span class="amb-task__kind">To do</span><span class="amb-chip">Watch</span></div>\n<h3 class="amb-task__title">Kite Grocers is a day past its usual order</h3>\n<p class="amb-task__text">Nothing to do yet.</p>\n</article>\n';
 const WATCHED = work.replace(WARN, WATCH + WARN), DIM = 'aria-pressed="false" aria-disabled="true">Group orders <span class="amb-segment__count">0</span>';
+/* 0.7.6: the work screen's choice with a lead glyph on each option */
+const MARK6 = '<span class="amb-option__mark" aria-hidden="true"></span>', G6 = (g) => '<svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-' + g + '"/></svg>';
+const GLYPHED = work.replace(MARK6, MARK6 + G6("bank")).replace(new RegExp(MARK6 + '(?!<svg)'), MARK6 + G6("card"));
 const CASES = [
+  ["a choice whose options lead with a glyph", GLYPHED, null],
+  ["a glyph on one option only", work.replace(MARK6, MARK6 + G6("bank")), "lead with a glyph and some do not"],
+  ["a glyph a reader hears", GLYPHED.replace(G6("bank"), G6("bank").replace(' aria-hidden="true"', "")), "hidden from a reader"],
+  ["a glyph before its mark", GLYPHED.replace(MARK6 + G6("bank"), G6("bank") + MARK6), "straight after its mark"],
+  ["a glyph styled a colour", GLYPHED.replace(G6("bank"), G6("bank").replace("<use ", '<use style="fill:#c00" ')), "drawn in the ink"],
+  ["a glyph in a colour of its own", GLYPHED.replace(G6("bank"), G6("bank").replace("<use ", '<use fill="#c00" ')), "drawn in the ink"],
   ["places as they stand", PLACED, null],
   ["two places shown", PLACED.replace('<div class="amb-place" hidden>', '<div class="amb-place">'), "2 places shown"],
   ["no place shown", PLACED.replace('<div class="amb-place">\n' + PANES5, '<div class="amb-place" hidden>\n' + PANES5), "0 places shown"],

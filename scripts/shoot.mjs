@@ -290,6 +290,57 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "places and save bar", ...got, pass: ok });
 }
+/* sheets, chips, filters and glyphs (0.7.6): a stacking table in a full sheet stacks, at 390 and at 1180, as the
+   sheet answers to its own width; a kind chip on a pressed filter keeps 4.5:1, light and dark; seven filters at 1440
+   take their row, uncapped; a choice that leads with glyphs keeps mark, glyph and words apart at 390 and at 320 */
+{
+  const got = {}, lum = (s) => { const [r, g, b] = s.match(/\d+(\.\d+)?/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (x, y) => { const [h, l] = [lum(x), lum(y)].sort((m, n) => n - m); return Math.round(((h + 0.05) / (l + 0.05)) * 100) / 100; };
+  for (const [width, scheme] of [[360, "light"], [390, "light"], [1180, "light"], [1180, "dark"]]) {
+    const context = await browser.newContext({ viewport: { width, height: 860 }, colorScheme: scheme }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    const r = await page.evaluate(() => {
+      const d = document.querySelector("dialog.amb-sheet"); d.classList.add("amb-sheet--full");
+      (d.querySelector(".amb-sheet__body") || d).insertAdjacentHTML("beforeend", '<table class="amb-table amb-table--stack"><thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col" class="is-num">Amount</th></tr></thead><tbody><tr><th scope="row">Order 0418</th><td data-label="Date">14 Nov 2026</td><td class="is-num" data-label="Amount">MYR 4,944.00</td></tr></tbody></table>');
+      d.showModal();
+      const tr = d.querySelector(".amb-table--stack tbody tr"), stacked = getComputedStyle(tr).display;
+      d.close();
+      const seg = document.querySelector(".amb-segment--wrap"), on = seg.querySelector('[aria-pressed="true"]');
+      on.insertAdjacentHTML("beforeend", '<span class="amb-chip amb-kind-3"><span class="amb-chip__dot"></span>Oil</span>');
+      const ch = on.querySelector(".amb-chip"), cs = getComputedStyle(ch);
+      return { stacked, chip: [cs.color, cs.backgroundColor] };
+    });
+    got[width + scheme] = { stacked: r.stacked, chip: ratio(r.chip[0], r.chip[1]) };
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got.filters = await page.evaluate(() => {
+      const seg = document.querySelector(".amb-segment--wrap"), sp = document.querySelector(".amb-split--panes");
+      sp.before(seg); for (const w of ["Payments", "Customers", "Stock"]) seg.insertAdjacentHTML("beforeend", '<button type="button" class="amb-segment__opt" aria-pressed="false">' + w + ' <span class="amb-segment__count">0</span></button>');
+      const tops = new Set([...seg.children].map((o) => Math.round(o.getBoundingClientRect().top)));
+      return { max: getComputedStyle(seg).maxWidth, w: Math.round(seg.getBoundingClientRect().width), lines: tops.size, words: [...seg.children].every((o) => o.getBoundingClientRect().height < 50) };
+    });
+    await page.screenshot({ path: resolve(SHOTS, "1440-work-filters.jpg"), type: "jpeg", quality: 80 });
+    await context.close();
+  }
+  for (const width of [390, 320]) {
+    const context = await browser.newContext({ viewport: { width, height: 860 } }), page = await context.newPage();
+    await page.goto(URL + "index.html", { waitUntil: "load" });
+    const f = page.locator(".amb-options", { has: page.locator(".amb-option__glyph") }).first();
+    await f.scrollIntoViewIfNeeded();
+    got["glyph" + width] = await f.evaluate((fs) => [...fs.querySelectorAll(".amb-option")].map((o) => { const R = (s) => o.querySelector(s).getBoundingClientRect(), m = R(".amb-option__mark"), g = R(".amb-option__glyph"), t = R(".amb-option__title"); return { gap1: Math.round(g.left - m.right), gap2: Math.round(t.left - g.right), size: Math.round(g.width) }; }));
+    if (width === 390) await f.screenshot({ path: resolve(SHOTS, "390-options-glyph.jpg"), type: "jpeg", quality: 85 });
+    await context.close();
+  }
+  const ok = ["360light", "390light", "1180light", "1180dark"].every((k) => got[k].stacked === "grid" && got[k].chip >= 4.5)
+    && got.filters.max === "none" && got.filters.w > 480 && got.filters.words && got.filters.lines === 1
+    && [got.glyph390, got.glyph320].every((g) => g.length === 3 && g.every((x) => x.gap1 >= 8 && x.gap2 >= 8 && x.size === 24));
+  console.log(`  ${ok ? "ok  " : "FAIL"}  sheets, chips, filters and glyphs: a table stacks in a full sheet at 360, 390 and 1180, a kind chip on a pressed filter reads ${["360light", "390light", "1180light", "1180dark"].map((k) => got[k].chip).join(", ")}:1, seven filters at 1440 take ${got.filters.w}px on ${got.filters.lines} line(s), a glyph stands between mark and words at 390 and 320${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "sheets chips filters glyphs", ...got, pass: ok });
+}
 /* print, read from the page as the printer lays it out, on a device held to dark: the mode is
    light, the shell is no longer a window, the sheet is a table whose head is a header group, and
    the floating parts are gone. A PDF of the paper and of the deck goes to a folder outside the

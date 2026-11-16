@@ -4,6 +4,17 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.6, 16 Nov 2026: four small parts for the Salt move (R16 to R19), on branch `parts/salt-move-5`, merged
+  to `main`. An option may lead with a glyph (`svg.amb-option__glyph` straight after the mark, aria-hidden, in the ink,
+  on every option or none). A sheet is a container of its own (`container: amb / inline-size`): it stands after the
+  shell, so no container query reached its contents before; a stacking table now stacks in it, and on a phone of 360px
+  or less a choice, a row and a setting close up. Filters (`amb-segment--wrap`) take their row, uncapped. A chip in a
+  segment option keeps the ink (ink-3 when dimmed). Fable reviewed (two Medium, five Low; six applied) and re-checked:
+  Ship. Prove: 306 cases, 285 faults; shoot 63 audits.
+- Owed for 0.7.7 (Fable, 16 Nov 2026): the sheet's card in the middle from 720px is keyed to the shell, and a sheet stands
+  after the shell, so it never applies: a sheet is a 560px bottom sheet at every width. Fix: move the two `.amb-sheet`
+  and `.amb-sheet--full` lines of the 720px block into `@media (min-width: 720px)`; the card is then 440px inside, so
+  tables still stack. The Sheet page and the CSS comment say it happens by itself until then.
 - Version 0.7.5, 16 Nov 2026: five more parts for the Salt move (R11 to R15), on branch `parts/salt-move-4`, merged to
   `main`. Places: `div.amb-place` straight in the screen after its hero, one shown and the rest `hidden`, drawn as
   `display: contents`, so a split of panes in the place shown fills the screen. A chip's dot takes the chip's tone (a

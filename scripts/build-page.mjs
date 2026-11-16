@@ -611,6 +611,15 @@ for (const fs of find(top, is("amb-options"))) {
   if (!attr(radios[0], "name") || new Set(radios.map((r) => attr(r, "name"))).size !== 1) bad(fs, "the radios of one choice carry different names, or none: give each the same name, so choosing one lets go of the others");
   const on = radios.filter((r) => /(^|\s)checked\b/.test(r.attrs)).length;
   if (on !== 1) bad(fs, `a choice with ${on ? "two" : "none"} chosen: exactly one radio is checked, the one in force`);
+  const glyphs = opts.map((o) => els(o).find(is("amb-option__glyph"))), glyphed = glyphs.filter(Boolean).length;
+  if (glyphed && glyphed !== opts.length) bad(fs, 'some options of this choice lead with a glyph and some do not: give every option one, or none');
+  glyphs.forEach((g, i) => {
+    if (!g) return;
+    const k = els(opts[i]);
+    if (g.tag !== "svg" || attr(g, "aria-hidden") !== "true") bad(g, 'an option\'s glyph is <svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-qr"/></svg>: its words name the option, so the glyph is hidden from a reader');
+    else if (k[k.indexOf(g) - 1] !== k.find(is("amb-option__mark"))) bad(g, "an option's glyph stands straight after its mark, before its words");
+    else if (find(g, (n) => /\b(fill|stroke|color|style)=/.test(n.attrs)).length || /\b(fill|stroke|color|style)=/.test(g.attrs)) bad(g, "an option's glyph is drawn in the ink: no fill, stroke, color or style of its own, so it turns with the option and the mode");
+  });
   const figs = opts.filter((o) => words(o, "amb-option__figure")).length;
   if (figs && figs !== opts.length) bad(fs, 'some options of this choice carry a figure and some do not: give every option a figure in one unit, or none. Where nothing can be counted, leave the figure out of each and say what each brings in its <span class="amb-option__sub">');
   if (!figs && opts.some((o) => !words(o, "amb-option__sub"))) bad(fs, 'an option with no figure and no line: each option says what it brings, as a figure or in <span class="amb-option__sub">one line</span>');

@@ -58,7 +58,7 @@
 <div class="amb-appbar"><span></span><button type="button" class="amb-circle" id="theme" aria-label="Switch between light and dark"><svg class="amb-icon" aria-hidden="true"><use href="#amb-moon"/></svg></button></div>
 <main class="amb-screen amb-screen--docked spec-page" id="top">
 <header class="amb-hero amb-mesh">
-<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.5</span>
+<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.6</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
 <p class="amb-hero__time">0.7 Salt, 14 Nov 2026</p>
@@ -620,6 +620,11 @@
 <h3 class="spec-h3">Choice with a figure</h3><p class="spec-note">Real radios, each a tile carrying its figure and a line on what it means. The one chosen is marked by its edge and a filled mark, never by a fill.</p><div class="spec-stage spec-stage--col"><fieldset class="amb-options"><legend class="amb-field__label">How Harbour Mart pays</legend>
 <label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="pay-part" value="transfer" checked><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">Bank transfer</span><span class="amb-option__figure">MYR 4,944.00</span><span class="amb-option__sub">Before delivery, from their banking app</span></label>
 <label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="pay-part" value="account"><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">On account</span><span class="amb-option__figure">MYR 4,993.44</span><span class="amb-option__sub">In 30 days, at 1.0% more</span></label>
+</fieldset></div>
+<div class="spec-stage"><!-- a choice whose options lead with a glyph: on every option or none, straight after the mark --><fieldset class="amb-options"><legend class="amb-field__label">How to pay</legend>
+<label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="ways-part" value="code" checked><span class="amb-option__mark" aria-hidden="true"></span><svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-qr"/></svg><span class="amb-option__title">Scan a code</span><span class="amb-option__sub">With any bank or wallet app</span></label>
+<label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="ways-part" value="transfer"><span class="amb-option__mark" aria-hidden="true"></span><svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-bank"/></svg><span class="amb-option__title">Transfer</span><span class="amb-option__sub">To our account, with your username as the reference</span></label>
+<label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="ways-part" value="bill"><span class="amb-option__mark" aria-hidden="true"></span><svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-card"/></svg><span class="amb-option__title">Pay a bill</span><span class="amb-option__sub">From your bank's bill payments</span></label>
 </fieldset></div>
 <div class="spec-stage"><!-- a decision in a document. This one is a record: nothing on the page saves a change --><fieldset class="amb-options amb-options--record"><legend class="amb-field__label">Where the reserve is kept</legend>
 <label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="decide-part" value="one" checked disabled><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">One account at Harbour Savings</span><span class="amb-option__sub">One statement to read. All of it sits with one bank.</span></label>
