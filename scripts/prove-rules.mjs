@@ -55,6 +55,7 @@ const WATCHED = work.replace(WARN, WATCH + WARN), DIM = 'aria-pressed="false" ar
 const MARK6 = '<span class="amb-option__mark" aria-hidden="true"></span>', G6 = (g) => '<svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-' + g + '"/></svg>';
 const GLYPHED = work.replace(MARK6, MARK6 + G6("bank")).replace(new RegExp(MARK6 + '(?!<svg)'), MARK6 + G6("card"));
 /* 0.7.8: the panes three places deep, a hidden part at every step; and a split that is itself one part of a place */
+const SEG9 = '<div class="amb-segment" role="group" aria-label="Parts"><button type="button" class="amb-segment__opt" aria-pressed="true">Open</button><button type="button" class="amb-segment__opt" aria-pressed="false">Payments</button></div>';
 const H8 = (n) => '<div class="amb-place" hidden><div class="amb-stack"><p class="amb-empty">' + n + '</p></div></div>';
 const NESTED = work.replace(PANES5, H8("Shop") + '<div class="amb-place">' + H8("Payments") + '<div class="amb-place">' + H8("Ended") + '<div class="amb-place"> ' + PANES5).replace("</main>", "</div></div></div> " + H8("Messages") + "</main>");
 const PARTED = work.replace(PANES5, '<div class="amb-place"><div class="amb-place">' + H8("Ledger check") + " " + PANES5).replace("</main>", H8("Group orders") + "</div></div> " + H8("Shop") + "</main>");
@@ -66,6 +67,9 @@ const CASES = [
   ["panes under a hidden middle place", NESTED.replace(H8("Payments") + '<div class="amb-place">', H8("Payments").replace(" hidden", "") + '<div class="amb-place" hidden>'), null],
   ["filters before a place rather than the split", PARTED.replace('<div class="amb-place"><div class="amb-place">', '<div class="amb-place"><div class="amb-segment amb-segment--wrap" role="group" aria-label="Show"><button type="button" class="amb-segment__opt" aria-pressed="true">All <span class="amb-segment__count">6</span></button><button type="button" class="amb-segment__opt" aria-pressed="false">Paid <span class="amb-segment__count">0</span></button><button type="button" class="amb-segment__opt" aria-pressed="false">Owed <span class="amb-segment__count">6</span></button></div><div class="amb-place">'), "straight before the split"],
   ["a place whose one part, the split, is hidden", PLACED.replace(PANES5, PANES5.replace('panes">', 'panes" hidden>')), "0 parts of a place shown"],
+  ["a place's own segment before its parts", NESTED.replace(H8("Payments"), SEG9 + H8("Payments")), null],
+  ["two segments before a place's parts", NESTED.replace(H8("Payments"), SEG9 + SEG9 + H8("Payments")), "only straight before its child places"],
+  ["a segment after one of a place's parts", NESTED.replace(H8("Payments"), H8("Payments") + SEG9), "only straight before its child places"],
   ["a place four deep", NESTED.replace(PANES5, '<div class="amb-place">' + PANES5).replace("</div></div></div> " + H8("Messages"), "</div></div></div></div> " + H8("Messages")), "a place four deep"],
   ["two parts of a place shown", NESTED.replace(H8("Ended"), H8("Ended").replace(" hidden", "")), "2 parts of a place shown"],
   ["no part of a shown place shown", PARTED.replace(PANES5, PANES5.replace('panes">', 'panes" hidden>')), "0 parts of a place shown"],

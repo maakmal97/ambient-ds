@@ -797,7 +797,10 @@ const panesChain = (sp) => {
     const par = node.parent, sib = els(par), i = sib.indexOf(node), before = sib.slice(0, i);
     const part = (x) => x.cls.includes("amb-place") && (flagged(x, "hidden") || flagged(node, "hidden"));
     if (!sib.slice(i + 1).every(part)) return false;
-    if (before.some((x, j) => !part(x) && !(node === sp && overPanes(x) && before.slice(j + 1).every(overPanes)) && !(x.cls.includes("amb-hero") && before.slice(0, j).every(part)))) return false;
+    /* a place's own segment (a plain one, not filters), choosing which of its parts shows, stands before its child places: one, after a hero at most */
+    const plain = (x) => x.cls.includes("amb-segment") && !x.cls.includes("amb-segment--wrap"), seg = (x) => plain(x) || (x.cls.includes("amb-stack") && els(x).length === 1 && plain(els(x)[0]));
+    const own = (x, j) => node !== sp && par.cls.includes("amb-place") && seg(x) && before.filter(seg).length === 1 && before.slice(0, j).every((y) => y.cls.includes("amb-hero")) && before.slice(j + 1).every((y) => y.cls.includes("amb-place"));
+    if (before.some((x, j) => !part(x) && !own(x, j) && !(node === sp && overPanes(x) && before.slice(j + 1).every(overPanes)) && !(x.cls.includes("amb-hero") && before.slice(0, j).every(part)))) return false;
     if (par.cls.includes("amb-screen")) return true;
     if (!par.cls.includes("amb-place") || ++depth > 3) return false;
   }
@@ -807,7 +810,7 @@ for (const sp of find(top, is("amb-split--panes"))) {
   if (!sp.cls.includes("amb-split")) { bad(sp, 'amb-split--panes on its own: panes are a split\'s, <div class="amb-split amb-split--panes">'); continue; }
   if (k.length !== 2 || k.some((x) => !["div", "form"].includes(x.tag) || !x.cls.includes("amb-stack"))) bad(sp, 'a split of panes holds two <div class="amb-stack">, the queue first and the record that is open second (a record its foot submits is <form class="amb-stack">, and the pill in its foot is type="submit"): from 960px each scrolls on its own');
   if (sp.cls.includes("amb-place")) bad(sp, 'a split that is a place: a place draws no box, so the split would lose its two columns. Where the split is one part of a place, it stands among the hidden places as it is, carrying hidden itself when another part is shown');
-  if (!panesChain(sp)) bad(sp, 'a split of panes stands straight in the screen, or at the end of a chain of places three deep at most (<div class="amb-place">), after the hero and last, with only hidden places beside it at each step (any place, where the chain is the part hidden) and filters or a notice only straight before the split: from 960px the screen stops scrolling and the split fills what is left, so anything else in the screen would be cut off. Between the hero and the split only a row of filters or a notice for both panes may stand, in <div class="amb-stack">; everything else goes in one of the two stacks');
+  if (!panesChain(sp)) bad(sp, 'a split of panes stands straight in the screen, or at the end of a chain of places three deep at most (<div class="amb-place">), after the hero and last, with only hidden places beside it at each step (any place, where the chain is the part hidden), the segment of a place (one, choosing which of its parts shows) only straight before its child places, and filters or a notice only straight before the split: from 960px the screen stops scrolling and the split fills what is left, so anything else in the screen would be cut off. Between the hero and the split only a row of filters or a notice for both panes may stand, in <div class="amb-stack">; everything else goes in one of the two stacks');
 }
 /* places (0.7.5, nested 0.7.8): an app's places in its one screen, a place's own parts places in it, three deep at
    most, one shown at each step */
