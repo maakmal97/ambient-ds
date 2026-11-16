@@ -4,9 +4,16 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.15, 17 Nov 2026: the screen's bleed counts the mini only while it shows (R27b, from the moderator, after
+  the redraw measured 84px of empty ground under a foot on the live Counter), on branch `parts/bleed-mini`, merged to `main`.
+  In a shell `--amb-bleed` is `--amb-foot-mini` plus the tab bar's room (`.amb-shell`, beside the `--amb-foot-mini` rule); the
+  `:root` token keeps the mini and is the fallback outside a shell, and an override of it on `:root` no longer reaches inside a
+  shell. Every shell sets `--amb-foot-mini: 0px` first, so a nested shell never inherits an outer mini. The save bar's room takes
+  the mini's share off the bleed (166px as before). At 390: no mini or a hidden one 98px, a foot at its scroll's end 24px above
+  the tab bar (was 84px); a shown mini 158px and 24px, unchanged. Fable: Ship, three notes applied and re-checked.
 - Version 0.7.14, 17 Nov 2026: a hidden mini bar keeps no room (R27, from the moderator), on branch `parts/mini-hidden`,
-  merged to `main`. The one rule keyed on the mini, `--amb-foot-mini`, reads `.amb-mini:not([hidden])`; `--amb-bleed` is a
-  constant that always reserves the mini, so it is unchanged. The builder lets a save bar stand beside a hidden mini. Fable:
+  merged to `main`. The one rule keyed on the mini, `--amb-foot-mini`, reads `.amb-mini:not([hidden])`; `--amb-bleed` was left
+  constant, which 0.7.15 corrected. The builder lets a save bar stand beside a hidden mini. Fable:
   Ship, one wording note applied and re-checked. Prove 333 cases; shoot 71 audits (under 0.7.13 a hidden mini lifted the
   foot and the scroll padding by 60px).
 - Version 0.7.13, 17 Nov 2026: a hidden save bar keeps no room (found by Fable in the Salt redraw), on branch
@@ -294,7 +301,8 @@ Correct in place. History is the git log.
   equal). Then 0.7.12 from `d3023de` (versions 39 and 40: the guide, Blurb, Disclose and its preview, the stylesheet and
   the tokens; read back equal). Then 0.7.13 from `3e69d53` (versions 41 and 42: the guide, Shell, the stylesheet and the tokens; read back
   equal). Then 0.7.14 from `496524c` (versions 44 and 45: the guide, Shell, the stylesheet and the tokens; read back
-  equal). The published commit to diff against next is `496524c`. 0.7.4's specimen named its help group
+  equal). Then 0.7.15 from `5b5bdd2` (versions 46 and 47: the guide, Shell, the stylesheet and the tokens; read back
+  equal). The published commit to diff against next is `5b5bdd2`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
