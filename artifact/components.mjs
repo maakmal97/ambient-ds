@@ -618,7 +618,7 @@ export const COMPONENTS = [
       "Open it from any element with `data-amb-open=\"the-id\"`. It closes on the close circle, on Escape and on a tap outside. Write no open or close code.",
       "A list of things to do is `.amb-action` buttons: `.amb-action__icon` (an `amb-icon--sm`), the words, and an optional `.amb-action__hint`. `amb-action--danger` marks the one that cannot be undone.",
       "A sheet ends in one `.amb-pill amb-pill--block`. `amb-sheet--full` makes a tall sheet for a code.",
-      "On a phone a sheet rises from the foot; from 720px it is a card in the middle. That happens by itself.",
+      "On a phone a sheet rises from the foot; in a window of 720px or more it is a card in the middle of the window, 480px wide, whatever frame its shell stands in. That happens by itself.",
       "What a sheet holds answers to the sheet's own width, not the screen's: a stacking table always stacks in a sheet, and on a phone of 360px or less a choice, a row and a setting close up as they do at 320px. Write no container of your own.",
       "The toast is one element a page: `<div class=\"amb-toast\" data-amb-toast popover=\"manual\" aria-hidden=\"true\"><span class=\"amb-toast__dot\"></span><span class=\"amb-toast__text\"></span></div>`. Show it with `Ambient.toast(\"Saved\")`; the same words are spoken to a screen reader.",
       "A toast confirms what just happened in two to four words. It never asks a question and never carries the only copy of an error.",

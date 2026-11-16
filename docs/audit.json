@@ -1634,6 +1634,74 @@
       "pass": true
     },
     {
+      "390": {
+        "plain": {
+          "w": 390,
+          "left": 0,
+          "top": 491,
+          "under": 0,
+          "h": 353
+        },
+        "full": {
+          "w": 390,
+          "left": 0,
+          "top": 24,
+          "under": 0,
+          "h": 820
+        }
+      },
+      "1180": {
+        "plain": {
+          "w": 480,
+          "left": 0,
+          "top": 233,
+          "under": 233,
+          "h": 354
+        },
+        "full": {
+          "w": 480,
+          "left": 0,
+          "top": 50,
+          "under": 50,
+          "h": 720
+        }
+      },
+      "1440": {
+        "plain": {
+          "w": 480,
+          "left": 0,
+          "top": 273,
+          "under": 273,
+          "h": 354
+        },
+        "full": {
+          "w": 480,
+          "left": 0,
+          "top": 90,
+          "under": 90,
+          "h": 720
+        }
+      },
+      "what": "sheet card",
+      "short": {
+        "plain": {
+          "w": 480,
+          "left": 0,
+          "top": 123,
+          "under": 123,
+          "h": 354
+        },
+        "full": {
+          "w": 480,
+          "left": 0,
+          "top": 48,
+          "under": 48,
+          "h": 504
+        }
+      },
+      "pass": true
+    },
+    {
       "what": "print",
       "paper": {
         "slides": 0,

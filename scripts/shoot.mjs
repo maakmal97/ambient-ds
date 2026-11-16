@@ -341,6 +341,28 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "sheets chips filters glyphs", ...got, pass: ok });
 }
+/* the sheet as a card (0.7.7): at 390 it rises from the foot, the window's width; from 720px it is a card in the
+   middle, 480px wide, clear of every edge, a full one min(720px, the window less 96px) tall, a short window too */
+{
+  const got = {};
+  for (const [width, height] of [[390, 844], [1180, 820], [1440, 900], [1180, 600]]) {
+    const context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    const key = height === 600 ? "short" : width;
+    got[key] = await page.evaluate(async ([W, H]) => {
+      const d = document.querySelector("dialog.amb-sheet"), read = () => { const r = d.getBoundingClientRect(); return { w: Math.round(r.width), left: Math.round(r.left - (W - r.width) / 2), top: Math.round(r.top), under: Math.round(H - r.bottom), h: Math.round(r.height) }; };
+      d.showModal(); await new Promise((f) => setTimeout(f, 400)); const plain = read(); d.close();
+      d.classList.add("amb-sheet--full"); d.showModal(); await new Promise((f) => setTimeout(f, 400)); const full = read(); d.close();
+      return { plain, full };
+    }, [width, height]);
+    if (key === 1180) { await page.evaluate(() => { const d = document.querySelector("dialog.amb-sheet"); d.classList.remove("amb-sheet--full"); d.showModal(); }); await page.waitForTimeout(400); await page.screenshot({ path: resolve(SHOTS, "1180-sheet-card.jpg"), type: "jpeg", quality: 80 }); }
+    await context.close();
+  }
+  const p = got[390], ok = p.plain.w === 390 && p.plain.under === 0 && [[1180, 820], [1440, 900], ["short", 600]].every(([w, h]) => { const g = got[w]; return g.plain.w === 480 && Math.abs(g.plain.left) <= 1 && g.plain.top > 0 && g.plain.under > 0 && g.full.w === 480 && g.full.h === Math.min(720, h - 96) && g.full.top > 0 && g.full.under > 0; });
+  console.log(`  ${ok ? "ok  " : "FAIL"}  the sheet as a card: at 390 from the foot, ${p.plain.w}px; at 1180 and 1440 a card in the middle, ${got[1180].plain.w}px, a full one ${got[1180].full.h}, ${got[1440].full.h} and, in a window 600px tall, ${got.short.full.h}px tall${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "sheet card", ...got, pass: ok });
+}
 /* print, read from the page as the printer lays it out, on a device held to dark: the mode is
    light, the shell is no longer a window, the sheet is a table whose head is a header group, and
    the floating parts are gone. A PDF of the paper and of the deck goes to a folder outside the
