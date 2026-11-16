@@ -1482,7 +1482,7 @@
         "rail": 12,
         "splitL": 280,
         "splitR": 0,
-        "bar": 16,
+        "bar": 2,
         "heroL": 0,
         "heroR": 0,
         "wide": 0
@@ -1494,7 +1494,7 @@
         "rail": 12,
         "splitL": 280,
         "splitR": 0,
-        "bar": 16,
+        "bar": 2,
         "heroL": 0,
         "heroR": 0,
         "wide": 0
@@ -1506,7 +1506,7 @@
         "rail": 12,
         "splitL": 280,
         "splitR": 0,
-        "bar": 16,
+        "bar": 0,
         "heroL": 0,
         "heroR": 0,
         "wide": 0
@@ -1518,7 +1518,7 @@
         "rail": 12,
         "splitL": 280,
         "splitR": 0,
-        "bar": 16,
+        "bar": 0,
         "heroL": 0,
         "heroR": 0,
         "wide": 0
@@ -1722,47 +1722,67 @@
     {
       "what": "pane room",
       "plain1180": {
-        "barEnd": 4,
+        "barStart": 0,
+        "barEnd": 0,
         "fromRail": 20,
         "queueRoom": 20,
         "recordRoom": 20,
         "toEdge": 20
       },
       "plain1440": {
-        "barEnd": 4,
+        "barStart": 0,
+        "barEnd": 0,
         "fromRail": 20,
         "queueRoom": 20,
         "recordRoom": 20,
         "toEdge": 20
       },
       "plain1920": {
-        "barEnd": 4,
+        "barStart": 0,
+        "barEnd": 0,
         "fromRail": 20,
         "queueRoom": 20,
         "recordRoom": 20,
         "toEdge": 20
       },
       "page1180": {
-        "barEnd": -14,
+        "barStart": 0,
+        "barEnd": 0,
         "fromRail": 20,
         "queueRoom": 20,
         "recordRoom": 20,
         "toEdge": 20
       },
       "page1440": {
-        "barEnd": -16,
+        "barStart": 0,
+        "barEnd": 0,
         "fromRail": 20,
         "queueRoom": 20,
         "recordRoom": 20,
         "toEdge": 32
       },
       "page1920": {
-        "barEnd": -16,
+        "barStart": 0,
+        "barEnd": 0,
         "fromRail": 20,
         "queueRoom": 20,
         "recordRoom": 20,
         "toEdge": 272
       },
+      "page1024": {
+        "bar": {
+          "start": 0,
+          "end": 0
+        }
+      },
+      "pageNoRail1180": {
+        "bar": {
+          "start": 0,
+          "end": 0
+        }
+      },
+      "phone": "16px",
+      "short": "16px",
       "pass": true
     },
     {

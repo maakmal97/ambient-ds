@@ -4,6 +4,12 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.11, 17 Nov 2026: the app bar's ends on the card edges in panes (the owner's answer through the
+  moderator), on branch `parts/bar-ends`, merged to `main`. From 960px in panes the bar's first item stands over the
+  queue's card and its last circle over the record's, beside a rail or not, with the page box or not (its side falls back
+  to 0 below 1080px); phones and screens without panes keep 16px. The 0.7.3 page audit now reads the bar's end on the
+  card edge. Fable re-checked its own R24 finding: two gaps (the page side undefined from 960 to 1079px; a page shell
+  with no rail) applied, then Ship.
 - Version 0.7.10, 16 Nov 2026: R24 and R25 of the Salt move, on branch `parts/pane-room`, merged to `main`. R24:
   in panes from 960px a pane's outer side carries `--amb-pane-room` (20px) in place of the stack's 16px, so the queue's
   first card stands 20px from the rail (0.7.9 read 36px against live Salt Admin's 20px); the record's card on its column's

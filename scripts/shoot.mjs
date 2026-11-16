@@ -239,7 +239,7 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
     if (width === 1180 || width === 1920) await page.screenshot({ path: resolve(SHOTS, `${width}-work-page.jpg`), type: "jpeg", quality: 80 });
     await context.close();
   }
-  const ok = Object.values(got).every((g) => g.box === Math.min(g.W - 36, 1376) && g.rail === 12 && g.splitL === 280 && Math.abs(g.splitR) <= 1 && g.bar === 16 && g.heroL === 0 && g.heroR === 0 && g.wide <= 0);
+  const ok = Object.values(got).every((g) => g.box === Math.min(g.W - 36, 1376) && g.rail === 12 && g.splitL === 280 && Math.abs(g.splitR) <= 1 && g.bar === Math.max(g.side, 20) - g.side && g.heroL === 0 && g.heroR === 0 && g.wide <= 0);
   console.log(`  ${ok ? "ok  " : "FAIL"}  page: at 1080, 1180, 1440 and 1920 the work screen with amb-shell--page stands in one box (${Object.values(got).map((g) => g.box).join(", ")}px), the rail and the split in it, the bar's ends at its edges, the hero's ground the whole width, nothing scrolling sideways${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "page", ...got, pass: ok });
@@ -487,12 +487,36 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
     got[(page ? "page" : "plain") + width] = await pg.evaluate(() => {
       const R = (e) => e.getBoundingClientRect(), [q, r] = document.querySelectorAll(".amb-split--panes > .amb-stack"), rail = R(document.querySelector(".amb-dock")), sc = R(document.querySelector(".amb-screen"));
       const qc = [...q.children].find((x) => x.getClientRects().length && !x.classList.contains("amb-foot")), rc = [...r.children].find((x) => x.getClientRects().length && !x.classList.contains("amb-foot"));
-      const ends = [...document.querySelectorAll(".amb-appbar .amb-circle")]; return { barEnd: ends.length ? Math.round(R(ends[ends.length - 1]).right - R(rc).right) : null, fromRail: Math.round(R(qc).left - rail.right), queueRoom: Math.round(R(qc).left - R(q).left), recordRoom: Math.round(R(r).right - R(rc).right), toEdge: Math.round(sc.right - R(rc).right) };
+      const bar = document.querySelector(".amb-appbar"); if (bar.firstElementChild.tagName === "SPAN") bar.firstElementChild.outerHTML = '<button type="button" class="amb-circle" aria-label="Back"><svg class="amb-icon" aria-hidden="true"><use href="#amb-back"/></svg></button>';
+      const ends = [...bar.querySelectorAll(".amb-circle")]; return { barStart: Math.round(R(ends[0]).left - R(qc).left), barEnd: Math.round(R(ends[ends.length - 1]).right - R(rc).right), fromRail: Math.round(R(qc).left - rail.right), queueRoom: Math.round(R(qc).left - R(q).left), recordRoom: Math.round(R(r).right - R(rc).right), toEdge: Math.round(sc.right - R(rc).right) };
     });
     await context.close();
   }
-  const ok = Object.values(got).every((g) => g.fromRail === 20 && g.queueRoom === 20 && g.recordRoom === 20 && g.toEdge >= 20);
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a pane's room: the queue's first card 20px from the rail, 20px of room at each pane's outer side and no card nearer the screen's edge, at 1180, 1440 and 1920, with the page's box and without${ok ? "" : " " + JSON.stringify(got)}`);
+  /* the page box below 1080px, where its side is not yet set, and a page shell with panes and no rail */
+  for (const [key, width, height, rail] of [["page1024", 1024, 768, true], ["pageNoRail1180", 1180, 900, false]]) {
+    const context = await browser.newContext({ viewport: { width, height } }), pg = await context.newPage();
+    await pg.goto(URL + "work.html", { waitUntil: "load" });
+    await pg.evaluate((rail) => { const sh = document.querySelector(".amb-shell"); sh.classList.add("amb-shell--page"); if (!rail) sh.classList.remove("amb-shell--rail"); const bar = document.querySelector(".amb-appbar"); if (bar.firstElementChild.tagName === "SPAN") bar.firstElementChild.outerHTML = '<button type="button" class="amb-circle" aria-label="Back"><svg class="amb-icon" aria-hidden="true"><use href="#amb-back"/></svg></button>'; }, rail);
+    await pg.waitForTimeout(200);
+    got[key] = await pg.evaluate(() => { const R = (e) => e.getBoundingClientRect(), [q, r] = document.querySelectorAll(".amb-split--panes > .amb-stack"), first = (st) => [...st.children].find((x) => x.getClientRects().length && !x.classList.contains("amb-foot")), ends = [...document.querySelectorAll(".amb-appbar .amb-circle")];
+      return { bar: { start: Math.round(R(ends[0]).left - R(first(q)).left), end: Math.round(R(ends[ends.length - 1]).right - R(first(r)).right) } }; });
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), pg = await context.newPage();
+    await pg.goto(URL + "work.html", { waitUntil: "load" });
+    got.phone = await pg.evaluate(() => getComputedStyle(document.querySelector(".amb-appbar")).paddingLeft);
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 560 } }), pg = await context.newPage();
+    await pg.goto(URL + "work.html", { waitUntil: "load" });
+    got.short = await pg.evaluate(() => getComputedStyle(document.querySelector(".amb-appbar")).paddingLeft);
+    await context.close();
+  }
+  const ok = Object.values(got).filter((g) => g.fromRail !== undefined).every((g) => g.fromRail === 20 && g.queueRoom === 20 && g.recordRoom === 20 && g.toEdge >= 20 && g.barStart === 0 && g.barEnd === 0)
+    && got.phone === "16px" && got.short === "16px" && got.page1024.bar.start === 0 && got.page1024.bar.end === 0 && got.pageNoRail1180.bar.start === 0 && got.pageNoRail1180.bar.end === 0;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a pane's room: the queue's first card 20px from the rail, 20px of room at each pane's outer side, no card nearer the screen's edge and the app bar's ends on the card edges (16px on a phone and without panes), at 1180, 1440 and 1920, with the page's box and without${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "pane room", ...got, pass: ok });
 }
