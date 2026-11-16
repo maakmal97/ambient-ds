@@ -4,6 +4,16 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.9, 16 Nov 2026: the work screen's look (R21 to R23, the owner's answers of 16 Nov 2026, built on Salt
+  as v1522), on branch `parts/work-look`, merged to `main`. On a docked screen in a shell with an app bar, bounded by
+  `@scope` at the next shell: one shadow (a tile or a plate none, a pane, task, settings group or verdict inside another
+  none), panes and blocks 14px apart (`--amb-pane-gap`, off the 4px grid by his answer). The cap: ambient.js marks the
+  shell `data-amb-moved` once its hero has passed under the bar, or with no hero once it or a pane under the bar has
+  moved (re-read on resize, pageshow, any hidden change and load), and the screen is clipped from the bar's middle.
+  With no hero the screen, or panes standing first, open a bar and 20px down (`--amb-bar-h`); from 960px the panes have
+  room at their outer sides (`--amb-pane-room`). Every rail stands 24px above the foot (`--amb-rail-foot`) and 20px from
+  its column (`--amb-rail-gap`). The catalogue (#top) restores the document look in specimen.css. Fable reviewed (two
+  High, five Medium, five Low, all applied) and re-checked: Ship. Shoot 66 audits.
 - Version 0.7.8, 16 Nov 2026: nested places (R20 of the Salt move), on branch `parts/nested-places`, merged to
   `main`. A place may hold places, its parts, three deep at most; one part shown at each step; a split may stand among a
   place's parts as one of them (never a place itself). The panes take the screen only while every place in the chain

@@ -206,7 +206,7 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
       const p1 = box(pill), tapsThrough = !foot.contains(document.elementFromPoint(p1.left + p1.width / 2, box(foot).top + 6)), pillTaps = pill.contains(document.elementFromPoint(p1.left + p1.width / 2, p1.top + p1.height / 2));
       record.scrollTop = 600;
       await wait(150);
-      return { still, apart, faded, heroFade, seen: seen0 && seen(box(pill)), queueMoved, recordKept, heroKept, lastClear, recordMoved: record.scrollTop > 0, queueKept: Math.abs(queue.scrollTop - 400) < 1, pillFromFoot: Math.round(innerHeight - p0.bottom), queue: Math.round(box(queue).width), record: Math.round(box(record).width), focusClear, padTop, tapsThrough, pillTaps };
+      return { still, apart, faded, heroFade, seen: seen0 && seen(box(pill)), queueMoved, recordKept, heroKept, lastClear, recordMoved: record.scrollTop > 0, queueKept: Math.abs(queue.scrollTop - 400) < 1, pillFromFoot: Math.round(innerHeight - p0.bottom), queue: Math.round(box(queue).width + parseFloat(getComputedStyle(queue).marginLeft)), record: Math.round(box(record).width), focusClear, padTop, tapsThrough, pillTaps };
     });
     if (engine === "edge" && height >= 640) await page.screenshot({ path: resolve(SHOTS, `${width}-work-${width < 960 ? "foot" : "panes"}.jpg`), type: "jpeg", quality: 80 });
     await context.close();
@@ -239,7 +239,7 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
     if (width === 1180 || width === 1920) await page.screenshot({ path: resolve(SHOTS, `${width}-work-page.jpg`), type: "jpeg", quality: 80 });
     await context.close();
   }
-  const ok = Object.values(got).every((g) => g.box === Math.min(g.W - 36, 1376) && g.rail === 12 && g.splitL === 272 && Math.abs(g.splitR) <= 1 && g.bar === 16 && g.heroL === 0 && g.heroR === 0 && g.wide <= 0);
+  const ok = Object.values(got).every((g) => g.box === Math.min(g.W - 36, 1376) && g.rail === 12 && g.splitL === 280 && Math.abs(g.splitR) <= 1 && g.bar === 16 && g.heroL === 0 && g.heroR === 0 && g.wide <= 0);
   console.log(`  ${ok ? "ok  " : "FAIL"}  page: at 1080, 1180, 1440 and 1920 the work screen with amb-shell--page stands in one box (${Object.values(got).map((g) => g.box).join(", ")}px), the rail and the split in it, the bar's ends at its edges, the hero's ground the whole width, nothing scrolling sideways${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "page", ...got, pass: ok });
@@ -285,7 +285,7 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   }
   const P = got.places, s3 = got.save390, s1 = got.save1180;
   const ok = P.screen === "hidden" && P.still <= 0 && P.panes.join() === "auto,auto" && P.scrolled[0] === 0 && P.scrolled[1] > 0 && Math.abs(P.footGap) <= 24
-    && s3.over === 6 && s3.pad >= s3.h + 6 + 62 && s1.besideRail === 28 && s1.content === 0 && s1.fromFoot === 12 && s3.dim[0] === s3.dim[2] && s3.dim[1] === s3.dim[2] && s1.w === 520 && s1.splitClear >= 0;
+    && s3.over === 6 && s3.pad >= s3.h + 6 + 62 && s1.besideRail === 36 && s1.content === 0 && s1.fromFoot === 24 && s3.dim[0] === s3.dim[2] && s3.dim[1] === s3.dim[2] && s1.w === 520 && s1.splitClear >= 0;
   console.log(`  ${ok ? "ok  " : "FAIL"}  places and a save bar: the panes in the one place shown scroll apart with the foot at the record's foot; the save bar ${s3.over}px over the tab bar at 390, at 1180 ${s1.besideRail}px beside the rail on the content's edge and ${s1.fromFoot}px from the foot, the panes ending above it, a dimmed filter's words and count in the third ink${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "places and save bar", ...got, pass: ok });
@@ -378,6 +378,101 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   console.log(`  ${ok ? "ok  " : "FAIL"}  places three deep: the panes at the end of the chain scroll apart with the foot at the record's foot at the end of its scroll, no ground under it; a hidden place in the chain, or a hidden split, leaves the screen scrolling; on a phone the foot's ground runs under the dock${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "places three deep", ...got, pass: ok });
+}
+/* the work screen's look (0.7.9), the owner's answers of 16 Nov 2026: one shadow (a tile, a plate and anything in a
+   pane cast none, a task does, a document keeps its tile shadow), panes 14px apart; the cap (a moved screen marks its
+   shell and is drawn from the bar's middle down, at rest the mark goes; panes under a hero mark nothing; with no hero
+   the panes open a bar and 20px down and a moved pane marks it); the rail 24px above the foot and 20px from its column */
+{
+  const got = {};
+  const look = () => { const sc = document.querySelector(".amb-screen"), st = sc.querySelector(".amb-stack"), task = sc.querySelector(".amb-task"), add = document.createElement("div");
+    add.innerHTML = '<div class="amb-tile"><span class="amb-tile__label">Owed</span><span class="amb-tile__figure">3</span></div><div class="amb-plate"><div class="amb-plate__row"><span class="amb-plate__text"><span class="amb-plate__label">Ref</span><span class="amb-plate__value">INV-1</span></span></div></div><div class="amb-pane"><div class="amb-task"><div class="amb-task__head"><span class="amb-task__kind">To do</span><span class="amb-chip">Open</span></div><h3 class="amb-task__title">Inner</h3></div></div>';
+    [...add.children].forEach((x) => st.append(x));
+    const sh = (s) => getComputedStyle(st.querySelector(s)).boxShadow;
+    return { gap: getComputedStyle(st).rowGap, task: getComputedStyle(task).boxShadow !== "none", tile: sh(":scope > .amb-tile"), plate: sh(":scope > .amb-plate"), inner: sh(".amb-pane > .amb-task"), pane: getComputedStyle(st.querySelector(":scope > .amb-pane")).boxShadow !== "none" }; };
+  {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 820 } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got.look = await page.evaluate(look);
+    got.rail = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), dock = r(".amb-dock"), sh = r(".amb-shell"), split = r(".amb-split--panes"); return { foot: Math.round(sh.bottom - dock.bottom), gap: Math.round(split.left - dock.right) }; });
+    got.heroPanes = await page.evaluate(async () => { const r = document.querySelectorAll(".amb-split--panes > .amb-stack")[1]; r.scrollTop = 300; r.dispatchEvent(new Event("scroll")); await new Promise((f) => setTimeout(f, 100)); return document.querySelector(".amb-shell").hasAttribute("data-amb-moved"); });
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got.bare = await page.evaluate(async () => { document.querySelector(".amb-hero").remove(); await new Promise((f) => setTimeout(f, 200));
+      const bar = document.querySelector(".amb-appbar").getBoundingClientRect().bottom, [q, rec] = document.querySelectorAll(".amb-split--panes > .amb-stack"), first = q.firstElementChild.getBoundingClientRect().top;
+      rec.scrollTop = 300; rec.dispatchEvent(new Event("scroll")); await new Promise((f) => setTimeout(f, 100));
+      const shell = document.querySelector(".amb-shell"), sc = document.querySelector(".amb-screen");
+      return { below: Math.round(first - bar), moved: shell.hasAttribute("data-amb-moved"), clip: getComputedStyle(sc).clipPath, room: getComputedStyle(q).marginLeft };
+    });
+    await page.screenshot({ path: resolve(SHOTS, "1180-work-bare.jpg"), type: "jpeg", quality: 80 });
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got.phone = await page.evaluate(async () => { const sc = document.querySelector(".amb-screen"), shell = document.querySelector(".amb-shell"), wait = () => new Promise((f) => setTimeout(f, 120));
+      const rest = shell.hasAttribute("data-amb-moved"); sc.scrollTop = 400; sc.dispatchEvent(new Event("scroll")); await wait();
+      const moved = shell.hasAttribute("data-amb-moved"), clip = getComputedStyle(sc).clipPath; sc.scrollTop = 0; sc.dispatchEvent(new Event("scroll")); await wait();
+      return { rest, moved, clip, back: shell.hasAttribute("data-amb-moved") }; });
+    await page.evaluate(() => { const sc = document.querySelector(".amb-screen"); sc.scrollTop = 400; sc.dispatchEvent(new Event("scroll")); });
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: resolve(SHOTS, "390-work-cap.jpg"), type: "jpeg", quality: 80 });
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 820 } }), page = await context.newPage();
+    await page.goto(URL + "report.html", { waitUntil: "load" });
+    got.doc = await page.evaluate(() => { const st = document.querySelector(".amb-stack"), t = document.querySelector(".amb-tile"); return { gap: st ? getComputedStyle(st).rowGap : null, tile: t ? getComputedStyle(t).boxShadow !== "none" : null }; });
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 820 } }), page = await context.newPage(), wait = (n) => page.waitForTimeout(n);
+    /* a hidden place holds the split, the shown place a task, no hero: the task opens under the bar */
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got.hiddenSplit = await page.evaluate(async () => { const sc = document.querySelector(".amb-screen"), sp = sc.querySelector(":scope > .amb-split--panes"); sc.querySelector(".amb-hero").remove();
+      const off = document.createElement("div"), on = document.createElement("div"); off.className = on.className = "amb-place"; off.hidden = true; sc.insertBefore(off, sp); off.append(sp);
+      on.innerHTML = '<div class="amb-stack"><article class="amb-task"><div class="amb-task__head"><span class="amb-task__kind">To do</span><span class="amb-chip">Open</span></div><h3 class="amb-task__title">Shop</h3></article></div>'; sc.append(on);
+      await new Promise((f) => setTimeout(f, 150)); return Math.round(on.querySelector(".amb-task").getBoundingClientRect().top - document.querySelector(".amb-appbar").getBoundingClientRect().bottom); });
+    /* filters before the split, no hero: the filters open under the bar and the panes add nothing */
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got.filtersFirst = await page.evaluate(async () => { const sc = document.querySelector(".amb-screen"), sp = sc.querySelector(":scope > .amb-split--panes"), seg = document.querySelector(".amb-segment--wrap"), st = document.createElement("div"); sc.querySelector(".amb-hero").remove();
+      st.className = "amb-stack"; st.append(seg); sc.insertBefore(st, sp); await new Promise((f) => setTimeout(f, 150));
+      const bar = document.querySelector(".amb-appbar").getBoundingClientRect().bottom, q = sp.querySelector(".amb-stack");
+      return { below: Math.round(seg.getBoundingClientRect().top - bar), queuePad: getComputedStyle(q).paddingTop }; });
+    /* a pane scrolled, then its split hidden: the mark goes */
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got.stale = await page.evaluate(async () => { document.querySelector(".amb-hero").remove(); await new Promise((f) => setTimeout(f, 100));
+      const rec = document.querySelectorAll(".amb-split--panes > .amb-stack")[1], shell = document.querySelector(".amb-shell"); rec.scrollTop = 300; rec.dispatchEvent(new Event("scroll")); await new Promise((f) => setTimeout(f, 100));
+      const before = shell.hasAttribute("data-amb-moved"); document.querySelector(".amb-split--panes").hidden = true; await new Promise((f) => setTimeout(f, 150));
+      return { before, after: shell.hasAttribute("data-amb-moved") }; });
+    /* the catalogue keeps the document look */
+    await page.goto(URL + "index.html", { waitUntil: "load" });
+    got.catalogue = await page.evaluate(() => { const t = [...document.querySelectorAll("#top .amb-tile")].find((x) => !x.closest(".amb-tiles--strip") && !x.closest(".amb-frame")), st = [...document.querySelectorAll("#top .amb-stack")].find((x) => !x.closest(".amb-frame"));
+      return { tile: t ? getComputedStyle(t).boxShadow !== "none" : null, gap: st ? getComputedStyle(st).rowGap : null }; });
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    /* print, on a phone: no opening for a bar that is not printed */
+    await page.evaluate(() => document.querySelector(".amb-hero").remove());
+    await page.emulateMedia({ media: "print" }); await page.waitForTimeout(100);
+    got.print = await page.evaluate(() => getComputedStyle(document.querySelector(".amb-screen")).paddingTop);
+    await page.emulateMedia({ media: "screen" });
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got.small = await page.evaluate(async () => { const sc = document.querySelector(".amb-screen"); sc.scrollTop = 40; sc.dispatchEvent(new Event("scroll")); await new Promise((f) => setTimeout(f, 120)); return document.querySelector(".amb-shell").hasAttribute("data-amb-moved"); });
+    await context.close();
+  }
+  const L = got.look, B = got.bare, P = got.phone;
+  const ok = L.gap === "14px" && L.task && L.pane && L.tile === "none" && L.plate === "none" && L.inner === "none"
+    && got.rail.foot === 24 && got.rail.gap === 20 && got.heroPanes === false
+    && B.below >= 19 && B.moved && B.clip !== "none" && B.room === "-20px"
+    && !P.rest && P.moved && P.clip !== "none" && !P.back
+    && got.doc.gap === "16px" && got.doc.tile !== false
+    && got.hiddenSplit >= 19 && got.filtersFirst.below >= 19 && got.filtersFirst.queuePad === "28px" && got.stale.before && !got.stale.after
+    && got.print === "0px" && got.catalogue.tile === true && got.catalogue.gap === "16px" && got.small === false;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  the work screen's look: panes ${L.gap} apart, a task's shadow and no tile's, plate's or inner pane's; the rail ${got.rail.foot}px above the foot and ${got.rail.gap}px from its column; the cap on a moved screen and gone at rest, none from panes under a hero; with no hero the panes open ${B.below}px under the bar; a hidden place with the split, filters first, a stale mark, a 40px scroll, print and the catalogue each right; a document keeps its look${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "work screen look", ...got, pass: ok });
 }
 /* the sheet as a card (0.7.7): at 390 it rises from the foot, the window's width; from 720px it is a card in the
    middle, 480px wide, clear of every edge, a full one min(720px, the window less 96px) tall, a short window too */

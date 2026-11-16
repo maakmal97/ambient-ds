@@ -1290,7 +1290,7 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 544,
+        "record": 536,
         "focusClear": true,
         "padTop": 28,
         "tapsThrough": true,
@@ -1310,7 +1310,7 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 804,
+        "record": 796,
         "focusClear": true,
         "padTop": 28,
         "tapsThrough": true,
@@ -1341,8 +1341,8 @@
         "recordMoved": true,
         "queueKept": true,
         "pillFromFoot": 24,
-        "queue": 310,
-        "record": 354,
+        "queue": 306,
+        "record": 350,
         "focusClear": true,
         "padTop": 28,
         "tapsThrough": true,
@@ -1362,7 +1362,7 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 1284,
+        "record": 1276,
         "focusClear": true,
         "padTop": 28,
         "tapsThrough": true,
@@ -1394,7 +1394,7 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 544,
+        "record": 536,
         "focusClear": true,
         "padTop": 28,
         "tapsThrough": true,
@@ -1414,7 +1414,7 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 804,
+        "record": 796,
         "focusClear": true,
         "padTop": 28,
         "tapsThrough": true,
@@ -1445,8 +1445,8 @@
         "recordMoved": true,
         "queueKept": true,
         "pillFromFoot": 24,
-        "queue": 310,
-        "record": 354,
+        "queue": 306,
+        "record": 350,
         "focusClear": true,
         "padTop": 28,
         "tapsThrough": true,
@@ -1466,7 +1466,7 @@
         "queueKept": true,
         "pillFromFoot": 24,
         "queue": 340,
-        "record": 1284,
+        "record": 1276,
         "focusClear": true,
         "padTop": 28,
         "tapsThrough": true,
@@ -1480,7 +1480,7 @@
         "side": 18,
         "box": 1044,
         "rail": 12,
-        "splitL": 272,
+        "splitL": 280,
         "splitR": 0,
         "bar": 16,
         "heroL": 0,
@@ -1492,7 +1492,7 @@
         "side": 18,
         "box": 1144,
         "rail": 12,
-        "splitL": 272,
+        "splitL": 280,
         "splitR": 0,
         "bar": 16,
         "heroL": 0,
@@ -1504,7 +1504,7 @@
         "side": 32,
         "box": 1376,
         "rail": 12,
-        "splitL": 272,
+        "splitL": 280,
         "splitR": 0,
         "bar": 16,
         "heroL": 0,
@@ -1516,7 +1516,7 @@
         "side": 272,
         "box": 1376,
         "rail": 12,
-        "splitL": 272,
+        "splitL": 280,
         "splitR": 0,
         "bar": 16,
         "heroL": 0,
@@ -1548,7 +1548,7 @@
         "w": 366,
         "h": 62,
         "pad": 166,
-        "splitClear": -2526,
+        "splitClear": -2494,
         "content": -4,
         "dim": [
           "rgb(115, 93, 88)",
@@ -1557,12 +1557,12 @@
         ]
       },
       "save1180": {
-        "over": -796,
-        "besideRail": 28,
-        "fromFoot": 12,
+        "over": -784,
+        "besideRail": 36,
+        "fromFoot": 24,
         "w": 520,
         "h": 62,
-        "pad": 86,
+        "pad": 98,
         "splitClear": 12,
         "content": 0,
         "dim": [
@@ -1593,7 +1593,7 @@
       },
       "filters": {
         "max": "none",
-        "w": 1168,
+        "w": 1160,
         "lines": 1,
         "words": true
       },
@@ -1642,14 +1642,14 @@
         "panes": "auto,auto",
         "scrolled": [
           0,
-          1050
+          1030
         ],
         "footGap": 0
       },
       "long": {
         "ground": "none",
         "screen": "auto",
-        "still": 5914,
+        "still": 5836,
         "panes": "auto,auto",
         "scrolled": [
           0,
@@ -1660,7 +1660,7 @@
       "split": {
         "ground": "none",
         "screen": "auto",
-        "still": 5914,
+        "still": 5836,
         "panes": "auto,auto",
         "scrolled": [
           0,
@@ -1669,6 +1669,54 @@
         "footGap": null
       },
       "phone": "\"\"",
+      "pass": true
+    },
+    {
+      "what": "work screen look",
+      "look": {
+        "gap": "14px",
+        "task": true,
+        "tile": "none",
+        "plate": "none",
+        "inner": "none",
+        "pane": true
+      },
+      "rail": {
+        "foot": 24,
+        "gap": 20
+      },
+      "heroPanes": false,
+      "bare": {
+        "below": 20,
+        "moved": true,
+        "clip": "inset(30px 0px 0px)",
+        "room": "-20px"
+      },
+      "phone": {
+        "rest": false,
+        "moved": true,
+        "clip": "inset(30px 0px 0px)",
+        "back": false
+      },
+      "doc": {
+        "gap": "16px",
+        "tile": true
+      },
+      "hiddenSplit": 20,
+      "filtersFirst": {
+        "below": 20,
+        "queuePad": "28px"
+      },
+      "stale": {
+        "before": true,
+        "after": false
+      },
+      "catalogue": {
+        "tile": true,
+        "gap": "16px"
+      },
+      "print": "0px",
+      "small": false,
       "pass": true
     },
     {
