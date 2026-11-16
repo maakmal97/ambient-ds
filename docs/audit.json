@@ -1558,7 +1558,7 @@
       },
       "save1180": {
         "over": -784,
-        "besideRail": 36,
+        "besideRail": 20,
         "fromFoot": 24,
         "w": 520,
         "h": 62,
@@ -1675,11 +1675,11 @@
       "what": "work screen look",
       "look": {
         "gap": "14px",
-        "task": true,
+        "task": false,
         "tile": "none",
         "plate": "none",
         "inner": "none",
-        "pane": true
+        "pane": false
       },
       "rail": {
         "foot": 24,
@@ -1717,6 +1717,123 @@
       },
       "print": "0px",
       "small": false,
+      "pass": true
+    },
+    {
+      "what": "pane room",
+      "plain1180": {
+        "barEnd": 4,
+        "fromRail": 20,
+        "queueRoom": 20,
+        "recordRoom": 20,
+        "toEdge": 20
+      },
+      "plain1440": {
+        "barEnd": 4,
+        "fromRail": 20,
+        "queueRoom": 20,
+        "recordRoom": 20,
+        "toEdge": 20
+      },
+      "plain1920": {
+        "barEnd": 4,
+        "fromRail": 20,
+        "queueRoom": 20,
+        "recordRoom": 20,
+        "toEdge": 20
+      },
+      "page1180": {
+        "barEnd": -14,
+        "fromRail": 20,
+        "queueRoom": 20,
+        "recordRoom": 20,
+        "toEdge": 20
+      },
+      "page1440": {
+        "barEnd": -16,
+        "fromRail": 20,
+        "queueRoom": 20,
+        "recordRoom": 20,
+        "toEdge": 32
+      },
+      "page1920": {
+        "barEnd": -16,
+        "fromRail": 20,
+        "queueRoom": 20,
+        "recordRoom": 20,
+        "toEdge": 272
+      },
+      "pass": true
+    },
+    {
+      "390": {
+        "mini": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset, rgba(18, 22, 38, 0.24) 0px 10px 30px -8px",
+        "field": "rgba(18, 22, 38, 0.12) 0px 0px 0px 1px",
+        "cards": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "bar": [
+          "none",
+          "none"
+        ],
+        "tabbar": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset, rgba(18, 22, 38, 0.24) 0px 10px 30px -8px",
+        "savebar": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset, rgba(18, 22, 38, 0.24) 0px 10px 30px -8px"
+      },
+      "1180": {
+        "mini": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset",
+        "field": "rgba(18, 22, 38, 0.12) 0px 0px 0px 1px",
+        "cards": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "bar": [
+          "none",
+          "none"
+        ],
+        "tabbar": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset",
+        "savebar": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset"
+      },
+      "1440": {
+        "mini": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset",
+        "field": "rgba(18, 22, 38, 0.12) 0px 0px 0px 1px",
+        "cards": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "bar": [
+          "none",
+          "none"
+        ],
+        "tabbar": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset",
+        "savebar": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset"
+      },
+      "what": "no drop shadow",
+      "doc": [
+        "rgba(18, 22, 38, 0.05) 0px 1px 2px 0px, rgba(18, 22, 38, 0.18) 0px 8px 22px -12px",
+        "rgba(18, 22, 38, 0.05) 0px 1px 2px 0px, rgba(18, 22, 38, 0.18) 0px 8px 22px -12px",
+        "rgba(18, 22, 38, 0.05) 0px 1px 2px 0px, rgba(18, 22, 38, 0.18) 0px 8px 22px -12px",
+        "rgba(18, 22, 38, 0.05) 0px 1px 2px 0px, rgba(18, 22, 38, 0.18) 0px 8px 22px -12px"
+      ],
+      "catalogue": {
+        "task": "rgba(18, 22, 38, 0.05) 0px 1px 2px 0px, rgba(18, 22, 38, 0.18) 0px 8px 22px -12px",
+        "rail": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset, rgba(18, 22, 38, 0.24) 0px 10px 30px -8px"
+      },
       "pass": true
     },
     {

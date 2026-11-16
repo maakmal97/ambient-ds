@@ -94,5 +94,7 @@ html, body { height: 100%; }
   :scope .amb-stack { gap: var(--amb-space-4); }
   :scope > :where(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split) + :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split) { margin-top: var(--amb-space-4); }
   :scope .amb-tile:not(.amb-tiles--strip > .amb-tile), :scope .amb-plate { box-shadow: var(--amb-shadow-card); }
-  :scope :is(.amb-pane, .amb-task, .amb-settings__list, .amb-verdict) :is(.amb-pane, .amb-task, .amb-settings__list, .amb-verdict) { box-shadow: var(--amb-shadow-card); }
+  :scope :is(.amb-pane, .amb-task, .amb-settings__list, .amb-verdict), :scope .amb-tiles.amb-tiles--strip { box-shadow: var(--amb-shadow-card); }
+  :scope .amb-card, :scope .amb-codeframe__field { box-shadow: var(--amb-shadow-float); }
 }
+#page > .amb-dock > :is(.amb-tabbar, .amb-mini, .amb-savebar) { box-shadow: inset 0 1px 0 var(--amb-sheen), var(--amb-shadow-float); }

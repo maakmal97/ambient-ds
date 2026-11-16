@@ -4,6 +4,17 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.10, 16 Nov 2026: R24 and R25 of the Salt move, on branch `parts/pane-room`, merged to `main`. R24:
+  in panes from 960px a pane's outer side carries `--amb-pane-room` (20px) in place of the stack's 16px, so the queue's
+  first card stands 20px from the rail (0.7.9 read 36px against live Salt Admin's 20px); the record's card on its column's
+  edge, never nearer the screen's edge than 20px; the save bar on that edge. R25, superseding 0.7.9's one shadow (his
+  fix of 16 Nov 2026, Salt v1523): on a work screen no card casts a drop shadow (pane, task, settings group, verdict,
+  tile, plate, strip, bank card; a code's field keeps a hairline), nor from 960px the rail's bars and the save bar,
+  which keep their inset highlight; the dock and save bar on a phone, a sheet, a menu and a toast keep the float. The
+  catalogue restores the document look in specimen.css. Open with the moderator: the app bar's ends against the cards
+  (its last circle +4px past the record's card without the page box, 16px short with it), recorded by the room audit.
+  Fable reviewed R24 (Ship), then R24's fixes and R25 (two Medium, two Low, all applied) and re-checked: Ship.
+  Shoot 68 audits.
 - Version 0.7.9, 16 Nov 2026: the work screen's look (R21 to R23, the owner's answers of 16 Nov 2026, built on Salt
   as v1522), on branch `parts/work-look`, merged to `main`. On a docked screen in a shell with an app bar, bounded by
   `@scope` at the next shell: one shadow (a tile or a plate none, a pane, task, settings group or verdict inside another

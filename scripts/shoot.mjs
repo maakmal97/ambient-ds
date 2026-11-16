@@ -285,7 +285,7 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   }
   const P = got.places, s3 = got.save390, s1 = got.save1180;
   const ok = P.screen === "hidden" && P.still <= 0 && P.panes.join() === "auto,auto" && P.scrolled[0] === 0 && P.scrolled[1] > 0 && Math.abs(P.footGap) <= 24
-    && s3.over === 6 && s3.pad >= s3.h + 6 + 62 && s1.besideRail === 36 && s1.content === 0 && s1.fromFoot === 24 && s3.dim[0] === s3.dim[2] && s3.dim[1] === s3.dim[2] && s1.w === 520 && s1.splitClear >= 0;
+    && s3.over === 6 && s3.pad >= s3.h + 6 + 62 && s1.besideRail === 20 && s1.content === 0 && s1.fromFoot === 24 && s3.dim[0] === s3.dim[2] && s3.dim[1] === s3.dim[2] && s1.w === 520 && s1.splitClear >= 0;
   console.log(`  ${ok ? "ok  " : "FAIL"}  places and a save bar: the panes in the one place shown scroll apart with the foot at the record's foot; the save bar ${s3.over}px over the tab bar at 390, at 1180 ${s1.besideRail}px beside the rail on the content's edge and ${s1.fromFoot}px from the foot, the panes ending above it, a dimmed filter's words and count in the third ink${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "places and save bar", ...got, pass: ok });
@@ -379,8 +379,8 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "places three deep", ...got, pass: ok });
 }
-/* the work screen's look (0.7.9), the owner's answers of 16 Nov 2026: one shadow (a tile, a plate and anything in a
-   pane cast none, a task does, a document keeps its tile shadow), panes 14px apart; the cap (a moved screen marks its
+/* the work screen's look (0.7.9, 0.7.10), the owner's answers of 16 Nov 2026: no card casts a drop shadow (a task, a
+   tile, a plate and anything in a pane; a document keeps its tile shadow), panes 14px apart; the cap (a moved screen marks its
    shell and is drawn from the bar's middle down, at rest the mark goes; panes under a hero mark nothing; with no hero
    the panes open a bar and 20px down and a moved pane marks it); the rail 24px above the foot and 20px from its column */
 {
@@ -463,16 +463,72 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
     await context.close();
   }
   const L = got.look, B = got.bare, P = got.phone;
-  const ok = L.gap === "14px" && L.task && L.pane && L.tile === "none" && L.plate === "none" && L.inner === "none"
+  const ok = L.gap === "14px" && !L.task && !L.pane && L.tile === "none" && L.plate === "none" && L.inner === "none"
     && got.rail.foot === 24 && got.rail.gap === 20 && got.heroPanes === false
     && B.below >= 19 && B.moved && B.clip !== "none" && B.room === "-20px"
     && !P.rest && P.moved && P.clip !== "none" && !P.back
     && got.doc.gap === "16px" && got.doc.tile !== false
     && got.hiddenSplit >= 19 && got.filtersFirst.below >= 19 && got.filtersFirst.queuePad === "28px" && got.stale.before && !got.stale.after
     && got.print === "0px" && got.catalogue.tile === true && got.catalogue.gap === "16px" && got.small === false;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  the work screen's look: panes ${L.gap} apart, a task's shadow and no tile's, plate's or inner pane's; the rail ${got.rail.foot}px above the foot and ${got.rail.gap}px from its column; the cap on a moved screen and gone at rest, none from panes under a hero; with no hero the panes open ${B.below}px under the bar; a hidden place with the split, filters first, a stale mark, a 40px scroll, print and the catalogue each right; a document keeps its look${ok ? "" : " " + JSON.stringify(got)}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  the work screen's look: panes ${L.gap} apart, no shadow on a task, a pane, a tile, a plate or an inner pane; the rail ${got.rail.foot}px above the foot and ${got.rail.gap}px from its column; the cap on a moved screen and gone at rest, none from panes under a hero; with no hero the panes open ${B.below}px under the bar; a hidden place with the split, filters first, a stale mark, a 40px scroll, print and the catalogue each right; a document keeps its look${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "work screen look", ...got, pass: ok });
+}
+/* a pane's room (0.7.10): on a work screen with panes the queue's first card stands 20px from the rail, the room at
+   each pane's outer side is 20px alone, and no card stands nearer the screen's edge than 20px, at 1180, 1440 and 1920,
+   with the page's box and without */
+{
+  const got = {};
+  for (const page of [false, true]) for (const width of [1180, 1440, 1920]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } }), pg = await context.newPage();
+    await pg.goto(URL + "work.html", { waitUntil: "load" });
+    if (page) await pg.evaluate(() => document.querySelector(".amb-shell").classList.add("amb-shell--page"));
+    await pg.waitForTimeout(200);
+    got[(page ? "page" : "plain") + width] = await pg.evaluate(() => {
+      const R = (e) => e.getBoundingClientRect(), [q, r] = document.querySelectorAll(".amb-split--panes > .amb-stack"), rail = R(document.querySelector(".amb-dock")), sc = R(document.querySelector(".amb-screen"));
+      const qc = [...q.children].find((x) => x.getClientRects().length && !x.classList.contains("amb-foot")), rc = [...r.children].find((x) => x.getClientRects().length && !x.classList.contains("amb-foot"));
+      const ends = [...document.querySelectorAll(".amb-appbar .amb-circle")]; return { barEnd: ends.length ? Math.round(R(ends[ends.length - 1]).right - R(rc).right) : null, fromRail: Math.round(R(qc).left - rail.right), queueRoom: Math.round(R(qc).left - R(q).left), recordRoom: Math.round(R(r).right - R(rc).right), toEdge: Math.round(sc.right - R(rc).right) };
+    });
+    await context.close();
+  }
+  const ok = Object.values(got).every((g) => g.fromRail === 20 && g.queueRoom === 20 && g.recordRoom === 20 && g.toEdge >= 20);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a pane's room: the queue's first card 20px from the rail, 20px of room at each pane's outer side and no card nearer the screen's edge, at 1180, 1440 and 1920, with the page's box and without${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "pane room", ...got, pass: ok });
+}
+/* no drop shadow (0.7.10, R25): on a work screen no task, settings group, pane or tile casts one, nor the app bar's
+   circles; the tab bar and the save bar keep theirs on a phone, where they float over the page, and from 960px keep
+   only their top highlight; a document and the catalogue keep their shadows */
+{
+  const got = {}, outer = (s) => s !== "none" && s.split(/,(?![^(]*\))/).some((x) => { if (/inset/.test(x)) return false; const n = (x.replace(/(rgba?|hsla?|oklch|color)\([^)]*\)/g, "").match(/-?[\d.]+px/g) || []).map(parseFloat); return n.slice(0, 3).some((v) => v !== 0); });
+  for (const width of [390, 1180, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 860 } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    got[width] = await page.evaluate(() => {
+      const sh = (e) => e ? getComputedStyle(e).boxShadow : "none", sc = document.querySelector(".amb-screen"), d = document.createElement("div");
+      d.className = "amb-savebar"; d.innerHTML = '<span class="amb-savebar__text">2 ticked</span><button type="button" class="amb-pill amb-pill--accent amb-pill--sm">Confirm</button>';
+      const dock = document.querySelector(".amb-dock"); dock.insertBefore(d, dock.querySelector(".amb-tabbar"));
+      const mini = document.createElement("div"); mini.className = "amb-mini"; mini.innerHTML = '<span class="amb-mini__text"><span class="amb-mini__title">Sealing</span></span>'; dock.insertBefore(mini, d);
+      const more = document.createElement("div"); more.innerHTML = '<div class="amb-verdict"><p>Proceed</p></div><div class="amb-tiles amb-tiles--strip"><div class="amb-tile"><span class="amb-tile__label">A</span></div><div class="amb-tile"><span class="amb-tile__label">B</span></div></div><div class="amb-card"></div><figure class="amb-codeframe"><div class="amb-codeframe__field"></div></figure>';
+      const st = sc.querySelector(".amb-stack"); [...more.children].forEach((x) => st.append(x));
+      return { mini: sh(mini), field: sh(sc.querySelector(".amb-codeframe__field")), cards: [...sc.querySelectorAll(".amb-task, .amb-settings__list, .amb-pane, .amb-verdict, .amb-tiles--strip, .amb-card, .amb-tile:not(.amb-tiles--strip > .amb-tile), .amb-plate")].map(sh), bar: [...document.querySelectorAll(".amb-appbar > *, .amb-appbar__group > *")].map(sh), tabbar: sh(document.querySelector(".amb-tabbar")), savebar: sh(d) };
+    });
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 860 } }), page = await context.newPage();
+    await page.goto(URL + "report.html", { waitUntil: "load" });
+    got.doc = await page.evaluate(() => [...document.querySelectorAll(".amb-tile, .amb-pane, .amb-verdict")].slice(0, 4).map((e) => getComputedStyle(e).boxShadow));
+    await page.goto(URL + "index.html", { waitUntil: "load" });
+    got.catalogue = await page.evaluate(() => { const t = [...document.querySelectorAll("#top .amb-task")].find((x) => !x.closest(".amb-frame")); return { task: t ? getComputedStyle(t).boxShadow : null, rail: getComputedStyle(document.querySelector("#page > .amb-dock > .amb-tabbar")).boxShadow }; });
+    await context.close();
+  }
+  const ok = [390, 1180, 1440].every((w) => got[w].cards.length > 0 && got[w].cards.every((s) => s === "none") && !outer(got[w].field) && got[w].field !== "none" && got[w].bar.every((s) => !outer(s)))
+    && outer(got[390].tabbar) && outer(got[390].savebar) && !outer(got[1180].tabbar) && !outer(got[1440].tabbar) && !outer(got[1180].savebar) && !outer(got[1440].savebar) && !outer(got[1180].mini) && outer(got[390].mini) && got[1180].tabbar !== "none"
+    && got.doc.length > 0 && got.doc.every(outer) && outer(got.catalogue.task) && outer(got.catalogue.rail);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  no drop shadow: no card or app bar casts one at 390, 1180 and 1440; the dock and the save bar float on a phone and keep only their highlight beside the rail; a document and the catalogue keep their shadows${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "no drop shadow", ...got, pass: ok });
 }
 /* the sheet as a card (0.7.7): at 390 it rises from the foot, the window's width; from 720px it is a card in the
    middle, 480px wide, clear of every edge, a full one min(720px, the window less 96px) tall, a short window too */
