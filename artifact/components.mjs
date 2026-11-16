@@ -402,7 +402,7 @@ export const COMPONENTS = [
       "One `.amb-shell` is one screen. In an app, `class=\"amb\"` is on `<body>` and the shell is the screen. In a mock-up, wrap each shell in `.amb-frame` (a phone) or `.amb-frame amb-frame--wide` (a laptop); two or more frames stand in one `.amb-board` (see Board).",
       "A page has one `<h1>`. On a page of one screen it is that screen's `.amb-hero__title`. On a board it is the board's title, and each screen's `.amb-hero__title` is an `<h2>`.",
       "Order inside the shell: `.amb-appbar`, then `<main class=\"amb-screen\">`, then `.amb-dock`. The app bar and the dock are optional.",
-      "The direct children of `.amb-screen` are only: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer` and `.amb-section`. Put anything else (a plate, a notice, a card, a code frame, a segment, a drop zone) inside an `.amb-stack`.",
+      "The direct children of `.amb-screen` are only: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer`, `.amb-section` and `.amb-place` (an app's places, below; a place holds what a screen holds). Put anything else (a plate, a notice, a card, a code frame, a segment, a drop zone) inside an `.amb-stack`.",
       "Add `amb-screen--docked` whenever there is a dock, so the last row clears it.",
       "The app bar has two ends. A single control sits opposite an empty `<span></span>`. Only `.amb-circle` buttons, an `.amb-chip amb-chip--glass` and one call (see BarCall) go in it.",
       "The tab bar holds two to five `.amb-tab`, each one icon and a `<span>` label of ten letters or fewer. The current tab has `aria-current=\"page\"`.",

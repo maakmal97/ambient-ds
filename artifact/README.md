@@ -94,7 +94,7 @@ A page of two or more screens is one board. The board's title is the page's one 
 
 - Every screen is one `.amb-frame` holding one `.amb-shell`. A laptop is `.amb-frame amb-frame--wide` holding `.amb-shell amb-shell--rail`.
 - A page has one toast, the last thing in the body, however many screens it shows.
-- Inside `.amb-screen` only these stand directly: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer`, `.amb-section` and, in a document, `.amb-doc`, on a dashboard, `.amb-dash`, in a deck, `.amb-deck`, or for print, `.amb-paper` and its cover. Everything else (a plate, a notice, a card, a field, a segment, a chart) goes inside an `.amb-stack`.
+- Inside `.amb-screen` only these stand directly: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer`, `.amb-section`, in an app of several places `.amb-place` (each holding what a screen holds), and, in a document, `.amb-doc`, on a dashboard, `.amb-dash`, in a deck, `.amb-deck`, or for print, `.amb-paper` and its cover. Everything else (a plate, a notice, a card, a field, a segment, a chart) goes inside an `.amb-stack`.
 - A page that is read (a report, a plan, a memo) is a document: one `.amb-shell` with no frame. Follow "A document" below.
 - A page of figures that is watched (a dashboard) is one `.amb-shell` with no frame too. Follow "A page of data" below.
 - A deck and a paper are each one `.amb-shell` with no frame as well. Follow "A deck" and "A paper" below.
