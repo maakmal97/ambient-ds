@@ -229,11 +229,14 @@ Correct in place. History is the git log.
   the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
   and quotes are theirs and were not re-measured here).
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
-  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.6.0, built
-  from `main@36943b9` and republished on 14 Nov 2026 (versions 18 and 19, the index's `lastChange`
-  set): 63 parts, 12 screens, 7 finished pages (a report, a plan, a dashboard, a deck, a paper, a
-  work screen, a stay brief). Thirteen files changed against `6a48f03`: the guide, the bundle, the
-  tokens and the five new pages. The published commit to diff against next is `36943b9`. The
+  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.7.7, built
+  from `main@6676f11` and republished on 16 Nov 2026 (versions 22 and 23, the index's `lastChange`
+  naming 0.7.2 to 0.7.7): 72 parts, 12 screens, 7 finished pages. 116 files sent over the live
+  0.7.1 (`27cbcde`): 102 changed, 14 new (seven parts). The live files were held against a rebuild
+  of `27cbcde` (ten sizes and two files equal) before sending, and three were read back equal after.
+  The published commit to diff against next is `6676f11`. `npm run check` does not build the
+  artifact: 0.7.4's specimen named its help group `spec-help`, which the artifact build refuses,
+  and nothing caught it until the republish (fixed in `6676f11`). Build the artifact before a release. The
   consolidation plan at its own link (version 7, titled "Ambient Consolidation") was rebuilt the
   same day from `docs/plan/consolidation.body.html`, with 0.6 marked done: every release of the plan
   is done, and what is left is the move of the apps and the two retirements.
