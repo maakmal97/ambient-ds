@@ -4,6 +4,11 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.14, 17 Nov 2026: a hidden mini bar keeps no room (R27, from the moderator), on branch `parts/mini-hidden`,
+  merged to `main`. The one rule keyed on the mini, `--amb-foot-mini`, reads `.amb-mini:not([hidden])`; `--amb-bleed` is a
+  constant that always reserves the mini, so it is unchanged. The builder lets a save bar stand beside a hidden mini. Fable:
+  Ship, one wording note applied and re-checked. Prove 333 cases; shoot 71 audits (under 0.7.13 a hidden mini lifted the
+  foot and the scroll padding by 60px).
 - Version 0.7.13, 17 Nov 2026: a hidden save bar keeps no room (found by Fable in the Salt redraw), on branch
   `parts/savebar-hidden`, merged to `main`. Both room rules read `.amb-savebar:not([hidden]) + .amb-tabbar`; only the
   `hidden` attribute is read, and leaving the bar out of the dock (Salt's markup) still works. The builder lets a hidden
@@ -288,7 +293,8 @@ Correct in place. History is the git log.
   equal). Then 0.7.11 from `9a291eb` (versions 36 and 37: the guide, Shell, the stylesheet and the tokens; read back
   equal). Then 0.7.12 from `d3023de` (versions 39 and 40: the guide, Blurb, Disclose and its preview, the stylesheet and
   the tokens; read back equal). Then 0.7.13 from `3e69d53` (versions 41 and 42: the guide, Shell, the stylesheet and the tokens; read back
-  equal). The published commit to diff against next is `3e69d53`. 0.7.4's specimen named its help group
+  equal). Then 0.7.14 from `496524c` (versions 44 and 45: the guide, Shell, the stylesheet and the tokens; read back
+  equal). The published commit to diff against next is `496524c`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
