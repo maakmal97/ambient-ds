@@ -237,12 +237,13 @@ Correct in place. History is the git log.
   the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
   and quotes are theirs and were not re-measured here).
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb
-  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.7.7, built
-  from `main@6676f11` and republished on 16 Nov 2026 (versions 22 and 23, the index's `lastChange`
-  naming 0.7.2 to 0.7.7): 72 parts, 12 screens, 7 finished pages. 116 files sent over the live
+  (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). It stands at 0.7.8, built
+  from `main@0bb97c5` and republished on 16 Nov 2026 (versions 24 and 25: five files over 0.7.7, the
+  guide, Shell, Foot, the stylesheet and the tokens; read back equal). Before that, 0.7.7 from `main@6676f11`
+  (versions 22 and 23, the index's `lastChange` naming 0.7.2 to 0.7.7): 72 parts, 12 screens, 7 finished pages. 116 files sent over the live
   0.7.1 (`27cbcde`): 102 changed, 14 new (seven parts). The live files were held against a rebuild
   of `27cbcde` (ten sizes and two files equal) before sending, and three were read back equal after.
-  The published commit to diff against next is `6676f11`. 0.7.4's specimen named its help group
+  The published commit to diff against next is `0bb97c5`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
