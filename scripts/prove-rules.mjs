@@ -59,7 +59,19 @@ const SEG9 = '<div class="amb-segment" role="group" aria-label="Parts"><button t
 const H8 = (n) => '<div class="amb-place" hidden><div class="amb-stack"><p class="amb-empty">' + n + '</p></div></div>';
 const NESTED = work.replace(PANES5, H8("Shop") + '<div class="amb-place">' + H8("Payments") + '<div class="amb-place">' + H8("Ended") + '<div class="amb-place"> ' + PANES5).replace("</main>", "</div></div></div> " + H8("Messages") + "</main>");
 const PARTED = work.replace(PANES5, '<div class="amb-place"><div class="amb-place">' + H8("Ledger check") + " " + PANES5).replace("</main>", H8("Group orders") + "</div></div> " + H8("Shop") + "</main>");
+/* 0.7.12: a fold of size rows in the open record */
+const FOLD12 = '<details class="amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Prices by size</h3><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body"><ul class="amb-list amb-list--ruled amb-list--full"><li><button type="button" class="amb-row"><span class="amb-row__text"><span class="amb-row__title">1 bag</span></span><span class="amb-row__trail"><span class="amb-row__amount">MYR 44.50</span></span></button></li></ul></div></details>';
+const FOLDED = work.replace(foot, FOLD12 + foot);
 const CASES = [
+  ["a fold of rows in a record", FOLDED, null],
+  ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
+  ["a fold on a paper", paper.replace('<div class="amb-stack">', '<div class="amb-stack">' + FOLD12), "a row that opens on a paper"],
+  ["a fold inside a fold", FOLDED.replace('<div class="amb-disclose__body"><ul', '<div class="amb-disclose__body"><div class="amb-stack">' + FOLD12.replace("Prices by size", "Inner") + '</div><ul'), "a fold inside a fold"],
+  ["a fold with a pill as it stands", FOLDED.replace("</ul></div></details>", '</ul><button type="button" class="amb-pill amb-pill--quiet">Order this size</button></div></details>'), null],
+  ["a fold with no chevron", FOLDED.replace(/<svg class="amb-icon amb-icon--sm amb-disclose__mark"[\s\S]*?<\/svg><\/summary>/, "</summary>"), "ends with its chevron"],
+  ["a control in a fold's head", FOLDED.replace('Prices by size</h3>', 'Prices by size</h3><button type="button" class="amb-pill amb-pill--sm">Edit</button>'), "a control in a fold's head"],
+  ["a fold with no body", FOLDED.replace(/<div class="amb-disclose__body">[\s\S]*?<\/ul><\/div>/, ""), "one <div class=\"amb-disclose__body\">"],
+  ["a fold outside a stack", FOLDED.replace(FOLD12 + foot, foot).replace(foot, foot).replace('<div class="amb-split amb-split--panes">', FOLD12 + '<div class="amb-split amb-split--panes">'), "a fold stands in a stack"],
   ["places three deep as they stand", NESTED, null],
   ["a split that is one part of a place", PARTED, null],
   ["a hidden split beside the part shown", PARTED.replace(PANES5, PANES5.replace('panes">', 'panes" hidden>')).replace(H8("Group orders"), H8("Group orders").replace(" hidden", "")), null],

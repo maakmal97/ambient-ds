@@ -5,9 +5,9 @@
       "width": 390,
       "what": "light",
       "pass": true,
-      "controls": 207,
+      "controls": 213,
       "fields": 10,
-      "texts": 2995,
+      "texts": 3007,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -25,9 +25,9 @@
       "width": 390,
       "what": "sheet open",
       "pass": true,
-      "controls": 212,
+      "controls": 218,
       "fields": 10,
-      "texts": 3004,
+      "texts": 3016,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -45,9 +45,9 @@
       "width": 390,
       "what": "dark",
       "pass": true,
-      "controls": 207,
+      "controls": 213,
       "fields": 10,
-      "texts": 2995,
+      "texts": 3007,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -65,9 +65,9 @@
       "width": 1180,
       "what": "light",
       "pass": true,
-      "controls": 207,
+      "controls": 213,
       "fields": 10,
-      "texts": 2995,
+      "texts": 3007,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -85,9 +85,9 @@
       "width": 1180,
       "what": "sheet open",
       "pass": true,
-      "controls": 212,
+      "controls": 218,
       "fields": 10,
-      "texts": 3004,
+      "texts": 3016,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -105,9 +105,9 @@
       "width": 1180,
       "what": "dark",
       "pass": true,
-      "controls": 207,
+      "controls": 213,
       "fields": 10,
-      "texts": 2995,
+      "texts": 3007,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -125,9 +125,9 @@
       "width": 1440,
       "what": "light",
       "pass": true,
-      "controls": 207,
+      "controls": 213,
       "fields": 10,
-      "texts": 2995,
+      "texts": 3007,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -145,9 +145,9 @@
       "width": 1440,
       "what": "sheet open",
       "pass": true,
-      "controls": 212,
+      "controls": 218,
       "fields": 10,
-      "texts": 3004,
+      "texts": 3016,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -165,9 +165,9 @@
       "width": 1440,
       "what": "dark",
       "pass": true,
-      "controls": 207,
+      "controls": 213,
       "fields": 10,
-      "texts": 2995,
+      "texts": 3007,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -1857,6 +1857,226 @@
       "pass": true
     },
     {
+      "what": "fold",
+      "390light": {
+        "before": [
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [
+              72,
+              72,
+              72
+            ],
+            "pill": null
+          },
+          {
+            "open": false,
+            "head": 44,
+            "turned": false,
+            "rows": [],
+            "pill": {
+              "h": 48,
+              "narrow": true
+            }
+          }
+        ],
+        "entered": [
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [
+              72,
+              72,
+              72
+            ],
+            "pill": null
+          },
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [],
+            "pill": {
+              "h": 48,
+              "narrow": true
+            }
+          }
+        ],
+        "spaced": [
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [
+              72,
+              72,
+              72
+            ],
+            "pill": null
+          },
+          {
+            "open": false,
+            "head": 44,
+            "turned": false,
+            "rows": [],
+            "pill": {
+              "h": 48,
+              "narrow": true
+            }
+          }
+        ],
+        "contrast": 8.89
+      },
+      "390dark": {
+        "before": [
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [
+              72,
+              72,
+              72
+            ],
+            "pill": null
+          },
+          {
+            "open": false,
+            "head": 44,
+            "turned": false,
+            "rows": [],
+            "pill": {
+              "h": 48,
+              "narrow": true
+            }
+          }
+        ],
+        "entered": [
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [
+              72,
+              72,
+              72
+            ],
+            "pill": null
+          },
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [],
+            "pill": {
+              "h": 48,
+              "narrow": true
+            }
+          }
+        ],
+        "spaced": [
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [
+              72,
+              72,
+              72
+            ],
+            "pill": null
+          },
+          {
+            "open": false,
+            "head": 44,
+            "turned": false,
+            "rows": [],
+            "pill": {
+              "h": 48,
+              "narrow": true
+            }
+          }
+        ],
+        "contrast": 10
+      },
+      "1180light": {
+        "before": [
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [
+              72,
+              72,
+              72
+            ],
+            "pill": null
+          },
+          {
+            "open": false,
+            "head": 44,
+            "turned": false,
+            "rows": [],
+            "pill": {
+              "h": 48,
+              "narrow": true
+            }
+          }
+        ],
+        "entered": [
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [
+              72,
+              72,
+              72
+            ],
+            "pill": null
+          },
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [],
+            "pill": {
+              "h": 48,
+              "narrow": true
+            }
+          }
+        ],
+        "spaced": [
+          {
+            "open": true,
+            "head": 44,
+            "turned": true,
+            "rows": [
+              72,
+              72,
+              72
+            ],
+            "pill": null
+          },
+          {
+            "open": false,
+            "head": 44,
+            "turned": false,
+            "rows": [],
+            "pill": {
+              "h": 48,
+              "narrow": true
+            }
+          }
+        ],
+        "contrast": 8.89
+      },
+      "pass": true
+    },
+    {
       "390": {
         "plain": {
           "w": 390,
@@ -2134,9 +2354,9 @@
       "width": 390,
       "what": "reduced motion",
       "pass": true,
-      "controls": 207,
+      "controls": 213,
       "fields": 10,
-      "texts": 2995,
+      "texts": 3007,
       "small": [],
       "thin": [],
       "tiny": [],

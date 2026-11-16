@@ -4,6 +4,12 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.12, 17 Nov 2026: a fold (R26, from Fable's review of the Salt redraw), on branch `parts/fold`, merged
+  to `main`. One part, extended: `details.amb-disclose.amb-disclose--fold` stands in a stack, its head a section's head
+  with the turning chevron (`summary.amb-disclose__head` > `.amb-disclose__title` h2-h4 or span, then the mark), its
+  body (`div.amb-disclose__body`) rows to tap, words, or a pill as wide as its words. amb-more was not given a chevron:
+  its drawer holds facts, not actions. Never in a settings group, on a paper or in a fold. Fable reviewed (two Medium,
+  six Low, all applied) and re-checked: Ship. Prove: 330 cases, 301 faults; shoot 69 audits.
 - Version 0.7.11, 17 Nov 2026: the app bar's ends on the card edges in panes (the owner's answer through the
   moderator), on branch `parts/bar-ends`, merged to `main`. From 960px in panes the bar's first item stands over the
   queue's card and its last circle over the record's, beside a rail or not, with the page box or not (its side falls back

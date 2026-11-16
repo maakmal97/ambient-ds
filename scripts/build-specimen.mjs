@@ -518,6 +518,16 @@ const help = (name) => `<div class="amb-settings">
 </ul>
 <p class="amb-settings__foot">One answer stands open at a time.</p>
 </div>`;
+/* 0.7.12: a fold, the same part at a section's size: rows to tap in one, words in the other */
+const sizeRow = (n, f) => `<li><button type="button" class="amb-row"><span class="amb-row__text"><span class="amb-row__title">${n}</span></span><span class="amb-row__trail"><span class="amb-row__amount">${f}</span></span></button></li>`;
+const folds = `<div class="amb-stack">
+<details class="amb-disclose amb-disclose--fold" open><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Prices by size</h3><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body"><ul class="amb-list amb-list--ruled amb-list--full">
+${sizeRow("1 bag", "MYR 44.50")}
+${sizeRow("10 bags", "MYR 435.00")}
+${sizeRow("50 bags", "MYR 2,150.00")}
+</ul></div></details>
+<details class="amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">History</h3><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body"><p class="amb-disclose__text">Placed on 14 Nov 2026 at 09:40, and agreed at 14:20 the same day.</p><button type="button" class="amb-pill amb-pill--quiet" data-spec-toast="Nothing was opened: this is a specimen">Open the journal</button></div></details>
+</div>`;
 const otpSheet = `<dialog class="amb-sheet" id="sheet-otp" aria-labelledby="sheet-otp-title">
 <div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-otp-title">Approve order 0418</h2>${circle("close", "Close", "", "data-amb-close")}</div>
 <div class="amb-sheet__body">
@@ -881,6 +891,7 @@ ${part("Choice with a figure", "Real radios, each a tile carrying its figure and
 ${more("Choice with a figure", `<!-- a choice whose options lead with a glyph: on every option or none, straight after the mark -->${ways("ways-part")}`)}
 ${more("Choice with a figure", `<!-- a decision in a document. This one is a record: nothing on the page saves a change -->${decision("decide-part")}`)}
 ${part("Settings", "A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.", `${settings}`, "spec-stage--col")}
+${part("A fold", "The same part at a section\x27s size: a head with the turning chevron, the whole head the one control, and a body holding what opens: rows to tap, words, and a pill as wide as its words. Tap, Enter or Space opens it.", `${folds}`, "spec-stage--col")}
 ${part("Questions that open", "A row that opens in place to its answer, a sentence or two, in a group of settings: the question is the row, the chevron turns as it opens, and with one name on the group one answer stands open at a time. Tap, Enter or Space opens it; the answer stands at once.", `${help("shop-help")}`, "spec-stage--col")}
 <h3 class="spec-h3">Parts for places</h3>
 <p class="spec-note">What a brief for a stay or a visit is built from: a map drawn in the page and the key it is read against, a path of stops, and a Wi-Fi card. No map tile and nothing from another origin: the map is an SVG on a frame of its own, in the mood chosen above. The finished stay brief under Screens shows them together.</p>

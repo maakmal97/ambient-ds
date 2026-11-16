@@ -554,6 +554,33 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "no drop shadow", ...got, pass: ok });
 }
+/* a fold (0.7.12): each head and each row in a body 44px or more; the open fold's chevron turned and the shut one's
+   not; Enter opens the shut fold and Space shuts it; its mark reads 3:1 or more on its ground; light and dark */
+{
+  const got = {}, lum = (s) => { const [r, g, b] = s.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  for (const [width, scheme] of [[390, "light"], [390, "dark"], [1180, "light"]]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme }), page = await context.newPage();
+    await page.goto(URL + "index.html", { waitUntil: "load" });
+    const stage = page.locator("h3.spec-h3", { hasText: /^A fold$/ }).locator("xpath=following-sibling::div[contains(@class,'spec-stage')][1]");
+    await stage.scrollIntoViewIfNeeded();
+    const read = () => stage.evaluate((st) => [...st.querySelectorAll(".amb-disclose--fold")].map((d) => ({ open: d.open, head: Math.round(d.querySelector("summary").getBoundingClientRect().height), turned: getComputedStyle(d.querySelector(".amb-disclose__mark")).transform !== "none", rows: [...d.querySelectorAll(".amb-disclose__body .amb-row")].filter((r) => r.getClientRects().length).map((r) => Math.round(r.getBoundingClientRect().height)), pill: (() => { const p = d.querySelector(".amb-disclose__body > .amb-pill"), b = d.querySelector(".amb-disclose__body"); return p && p.getClientRects().length ? { h: Math.round(p.getBoundingClientRect().height), narrow: p.getBoundingClientRect().width < b.getBoundingClientRect().width - 40 } : null; })() })));
+    const before = await read();
+    await stage.locator(".amb-disclose--fold summary").nth(1).focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(150);
+    const entered = await read();
+    if (width === 390) await stage.screenshot({ path: resolve(SHOTS, "390-fold-" + scheme + ".jpg"), type: "jpeg", quality: 85 });
+    await stage.locator(".amb-disclose--fold summary").nth(1).focus(); await page.keyboard.press("Space"); await page.waitForTimeout(250);
+    const spaced = await read();
+    const contrast = await stage.evaluate((st) => { const m = getComputedStyle(st.querySelector(".amb-disclose__mark")).color; let e = st, bg = "rgba(0, 0, 0, 0)"; while (e && (bg === "rgba(0, 0, 0, 0)" || bg === "transparent")) { bg = getComputedStyle(e).backgroundColor; e = e.parentElement; } return [m, bg]; });
+    const [l1, l2] = [lum(contrast[0]), lum(contrast[1])].sort((x, y) => y - x);
+    got[width + scheme] = { before, entered, spaced, contrast: Math.round(((l1 + 0.05) / (l2 + 0.05)) * 100) / 100 };
+    await context.close();
+  }
+  const ok = Object.values(got).every((g) => g.before.length === 2 && g.before.every((f) => f.head >= 44) && g.before[0].open && g.before[0].turned && g.before[0].rows.length === 3 && g.before[0].rows.every((h) => h >= 44)
+    && !g.before[1].open && !g.before[1].turned && g.entered[1].open && g.entered[1].turned && g.entered[1].pill && g.entered[1].pill.h >= 44 && g.entered[1].pill.narrow && !g.spaced[1].open && !g.spaced[1].turned && g.contrast >= 3);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a fold: heads and rows 44px or more, the chevron turned only on the open one, Enter opens and Space shuts, a pill as wide as its words, its mark ${Object.values(got).map((g) => g.contrast).join(", ")}:1 on its ground, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "fold", ...got, pass: ok });
+}
 /* the sheet as a card (0.7.7): at 390 it rises from the foot, the window's width; from 720px it is a card in the
    middle, 480px wide, clear of every edge, a full one min(720px, the window less 96px) tall, a short window too */
 {

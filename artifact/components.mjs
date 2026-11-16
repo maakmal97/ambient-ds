@@ -633,7 +633,7 @@ export const COMPONENTS = [
       "`<p class=\"amb-blurb\">` is two or three plain lines under a hero that say what the screen holds.",
       "`<button type=\"button\" class=\"amb-more\" aria-expanded=\"false\" aria-controls=\"the-id\" data-amb-less=\"Less\">More</button>` opens the drawer with that id. The script flips `aria-expanded`, the label and `hidden`.",
       "The drawer is `<div class=\"amb-drawer\" id=\"the-id\" hidden>` holding up to four `.amb-stat`, each a `.amb-stat__label` and a `.amb-stat__value`.",
-      "A drawer holds facts, not actions.",
+      "A drawer holds facts, not actions: what opens to controls is a fold (see Disclose).",
     ],
     gives: "The lines, and up to four labelled facts.",
   },
@@ -1217,7 +1217,7 @@ export const COMPONENTS = [
     gives: "The group's name, each row's name and its control or value, and the one line under it.",
   },
   {
-    name: "Disclose", group: "Work", part: "Questions that open", height: 380, subtitle: "a row of settings that opens in place to its answer",
+    name: "Disclose", group: "Work", part: "Questions that open", height: 380, subtitle: "a row of settings that opens to its answer, and a fold that opens to controls",
     rules: [
       "A row that opens is a row of a group of settings: `<li><details class=\"amb-disclose\" name=\"shop-help\"><summary class=\"amb-setting\"><span class=\"amb-setting__name\">When do orders close?</span><svg class=\"amb-icon amb-icon--sm amb-disclose__mark\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></summary><p class=\"amb-disclose__text\">At the hour the shop's hours give for that day.</p></details></li>`.",
       "The question is the whole row, at the group's row height, and the one control in it: nothing else in the summary acts. The chevron, last, turns as it opens.",
@@ -1225,8 +1225,9 @@ export const COMPONENTS = [
       "Give every row of the group the same `name`, one no other group on the page uses, and the browser keeps one open at a time (an older browser opens each on its own); with no name each opens on its own. In a named group mark one `open` at most.",
       "Never on a paper: nothing printed opens. Write the question as a heading and its answer under it.",
       "The browser's own details and summary: a tap, Enter or Space opens and closes it, and a screen reader says whether it is open. The answer stands at once; only the chevron moves, and not at all with reduced motion.",
+      "A fold is the same part at a section's size, standing in a stack, for what holds controls: `<details class=\"amb-disclose amb-disclose--fold\"><summary class=\"amb-disclose__head\"><h3 class=\"amb-disclose__title\">Prices by size</h3><svg class=\"amb-icon amb-icon--sm amb-disclose__mark\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></summary><div class=\"amb-disclose__body\">…</div></details>`. Its head is a section's head with the turning chevron, at least 44px, and the one control in it; its body holds a list of rows to tap (`<ul class=\"amb-list amb-list--ruled amb-list--full\">`), words (`<p class=\"amb-disclose__text\">`), or a pill, which stands at the start as wide as its words. Its title is the heading the page's outline gives it (`h2` to `h4`), or a `<span>` under a heading that already names it; some screen readers read the head as a button only, so nothing depends on finding a fold by its heading. A fold never holds a fold. Add `open` for a fold that starts open. A fold never stands in a group of settings, and never on a paper.",
     ],
-    gives: "Each question, its answer, and whether the group opens one at a time.",
+    gives: "Each question, its answer, and whether the group opens one at a time, or a fold's title and what it opens to.",
   },
   {
     name: "Foot", group: "Work", height: 720, width: 1180, subtitle: "the record's one main action, in view; panes that scroll apart",
