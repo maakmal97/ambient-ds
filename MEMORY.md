@@ -234,9 +234,10 @@ Correct in place. History is the git log.
   naming 0.7.2 to 0.7.7): 72 parts, 12 screens, 7 finished pages. 116 files sent over the live
   0.7.1 (`27cbcde`): 102 changed, 14 new (seven parts). The live files were held against a rebuild
   of `27cbcde` (ten sizes and two files equal) before sending, and three were read back equal after.
-  The published commit to diff against next is `6676f11`. `npm run check` does not build the
-  artifact: 0.7.4's specimen named its help group `spec-help`, which the artifact build refuses,
-  and nothing caught it until the republish (fixed in `6676f11`). Build the artifact before a release. The
+  The published commit to diff against next is `6676f11`. 0.7.4's specimen named its help group
+  `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
+  in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
+  --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
   consolidation plan at its own link (version 7, titled "Ambient Consolidation") was rebuilt the
   same day from `docs/plan/consolidation.body.html`, with 0.6 marked done: every release of the plan
   is done, and what is left is the move of the apps and the two retirements.

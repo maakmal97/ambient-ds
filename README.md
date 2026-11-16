@@ -38,7 +38,8 @@ checked by `node scripts/build-page.mjs`.
 
 ```
 npm run build       tokens from the palette, then the specimen page
-npm run check       tokens are level with the palette, then the rules, read from the files
+npm run check       tokens are level with the palette, then the rules, read from the files,
+                    then the Design System artifact builds (into a temporary folder)
 npm run serve       the specimen on http://localhost:4173/specimen/ under Salt QR's policy
 npm run shoot       with the server up: audits, the nesting cases and screenshots at the three widths
 npm run propagate   run each consumer's own pull and build against this checkout

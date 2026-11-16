@@ -2,6 +2,7 @@
 /* build-artifact.mjs: the Design System artifact on Claude, built from this repo.
  *
  *   node scripts/build-artifact.mjs <out-dir> [--local]
+ *   node scripts/build-artifact.mjs --check
  *
  * Writes <out-dir>/project/...: the README, tokens.json, the bundle (tokens.css and ambient.css as
  * bundle.css, ambient.js as bundle.js, icons.svg), and for every part and screen a README and a
@@ -11,19 +12,26 @@
  *
  * --local also writes <out-dir>/local/<Name>.html, each preview with the bundle linked, to look
  * at before publishing. On Claude the page loads the bundle into every preview itself, so a
- * published preview links nothing. */
+ * published preview links nothing.
+ *
+ * --check builds into a temporary folder and removes it, pass or fail: `npm run check` runs it, so a
+ * fault the build refuses (a specimen hook in a part's page, a copyable block the builder refuses)
+ * fails the check, not the next republish. */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PARTS, FRAMES, SHEETS, SPRITE, VERSION, CONTRAST, DOCS, KIND_MARKS } from "./build-specimen.mjs";
 import { COMPONENTS, SCREENS, DOCUMENTS, DOC_SKELETON, DASH_SKELETON, DECK_SKELETON, PAPER_SKELETON, WORK_SKELETON, PLACE_SKELETON } from "../artifact/components.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const args = process.argv.slice(2), LOCAL = args.includes("--local"), OUT = args.find((a) => !a.startsWith("--"));
-if (!OUT) { console.log("usage: node scripts/build-artifact.mjs <out-dir> [--local]"); process.exit(2); }
+const args = process.argv.slice(2), LOCAL = args.includes("--local"), CHECK = args.includes("--check");
+const OUT = CHECK ? mkdtempSync(resolve(tmpdir(), "amb-artifact-")) : args.find((a) => !a.startsWith("--"));
+if (!OUT) { console.log("usage: node scripts/build-artifact.mjs <out-dir> [--local], or --check"); process.exit(2); }
+const tidy = () => { if (CHECK) rmSync(OUT, { recursive: true, force: true }); };
 const read = (...p) => readFileSync(resolve(ROOT, ...p), "utf8").replace(/\r\n/g, "\n");
-const fail = (m) => { console.log("  FAIL  " + m); process.exit(1); };
+const fail = (m) => { tidy(); console.log("  FAIL  artifact: " + m); process.exit(1); };
 const files = {};
 const put = (path, text) => { files[path] = text.endsWith("\n") ? text : text + "\n"; };
 
@@ -312,4 +320,5 @@ for (const [name, html] of copied) {
   catch (e) { fail("the builder refuses what " + name + " tells a model to copy:\n" + e.stdout); }
 }
 rmSync(proof, { recursive: true });
-console.log(`  ok    artifact ${VERSION} at ${sha}: ${Object.keys(files).length} files in ${out} (${COMPONENTS.length} parts, ${SCREENS.length} screens, ${DOCUMENTS.length} finished pages, ${copied.length} copyable blocks pass the builder, ${colours.length} colours, ${classes.length} classes${skipped.length ? "; not listed as tokens: " + skipped.join(", ") : ""})`);
+tidy();
+console.log(`  ok    artifact ${VERSION} at ${sha}: ${Object.keys(files).length} files ${CHECK ? "build" : "in " + out} (${COMPONENTS.length} parts, ${SCREENS.length} screens, ${DOCUMENTS.length} finished pages, ${copied.length} copyable blocks pass the builder, ${colours.length} colours, ${classes.length} classes${skipped.length ? "; not listed as tokens: " + skipped.join(", ") : ""})`);

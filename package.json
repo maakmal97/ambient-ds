@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-tokens.mjs && node scripts/build-specimen.mjs",
-    "check": "node scripts/build-tokens.mjs --check && node scripts/check.mjs",
+    "check": "node scripts/build-tokens.mjs --check && node scripts/check.mjs && node scripts/build-artifact.mjs --check",
     "serve": "node scripts/serve.mjs",
     "shoot": "node scripts/shoot.mjs",
     "prove": "node scripts/prove-rules.mjs",
