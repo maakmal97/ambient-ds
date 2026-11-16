@@ -341,6 +341,44 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "sheets chips filters glyphs", ...got, pass: ok });
 }
+/* places three deep (0.7.8), on the work screen: the split at the end of a chain of shown places, a hidden part
+   beside it at every step. At 1180 the screen holds still and the panes scroll apart, the foot at the record's foot; a
+   hidden place in the middle of the chain, or a hidden split, leaves the screen scrolling as one. At 390 the foot's
+   ground still runs under the dock with a hidden part after the split */
+{
+  const got = {};
+  const nest = (how) => {
+    const sc = document.querySelector(".amb-screen"), sp = sc.querySelector(":scope > .amb-split--panes");
+    const part = (words, hidden) => { const d = document.createElement("div"); d.className = "amb-place"; if (hidden) d.hidden = true; if (words) d.innerHTML = '<div class="amb-stack">' + ('<p class="amb-empty">' + words + "</p>").repeat(how !== "shown" ? 40 : 1) + "</div>"; return d; };
+    const p1 = part(), p2 = part(), p3 = part();
+    sc.insertBefore(part("Shop", true), sp); sc.insertBefore(p1, sp); sc.append(part("Messages", true));
+    p1.append(part("Payments", how !== "long"), p2); p2.append(part("Ended", true), p3); p3.append(sp, part("Group orders", true));
+    if (how === "long") p2.hidden = true;
+    if (how === "split") { sp.hidden = true; p3.lastChild.hidden = false; }
+  };
+  const read = () => { const sc = document.querySelector(".amb-screen"), st = [...document.querySelectorAll(".amb-split--panes > .amb-stack")], r = st[1] && st[1].querySelector(".amb-foot"); if (st[1]) st[1].scrollTop = st[1].scrollHeight;
+    return { ground: r ? getComputedStyle(r, "::after").content : null, screen: getComputedStyle(sc).overflowY, still: sc.scrollHeight - sc.clientHeight, panes: st.map((s) => getComputedStyle(s).overflowY).join(), scrolled: st.map((s) => s.scrollTop), footGap: r && !document.querySelector(".amb-split--panes").hidden ? Math.round(st[1].getBoundingClientRect().bottom - r.getBoundingClientRect().bottom) : null }; };
+  for (const how of ["shown", "long", "split"]) {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 820 } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    await page.evaluate(nest, how); await page.waitForTimeout(300);
+    got[how] = await page.evaluate(read);
+    if (how === "shown") await page.screenshot({ path: resolve(SHOTS, "1180-work-places-deep.jpg"), type: "jpeg", quality: 80 });
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await context.newPage();
+    await page.goto(URL + "work.html", { waitUntil: "load" });
+    await page.evaluate(nest, "shown"); await page.waitForTimeout(300);
+    got.phone = await page.evaluate(() => getComputedStyle(document.querySelector(".amb-foot"), "::after").content);
+    await context.close();
+  }
+  const s = got.shown, ok = s.screen === "hidden" && s.still <= 0 && s.panes === "auto,auto" && s.scrolled[0] === 0 && s.scrolled[1] > 0 && Math.abs(s.footGap) <= 24 && s.ground === "none"
+    && got.long.screen === "auto" && got.long.still > 0 && got.split.screen === "auto" && got.split.still > 0 && got.phone !== "none";
+  console.log(`  ${ok ? "ok  " : "FAIL"}  places three deep: the panes at the end of the chain scroll apart with the foot at the record's foot at the end of its scroll, no ground under it; a hidden place in the chain, or a hidden split, leaves the screen scrolling; on a phone the foot's ground runs under the dock${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "places three deep", ...got, pass: ok });
+}
 /* the sheet as a card (0.7.7): at 390 it rises from the foot, the window's width; from 720px it is a card in the
    middle, 480px wide, clear of every edge, a full one min(720px, the window less 96px) tall, a short window too */
 {

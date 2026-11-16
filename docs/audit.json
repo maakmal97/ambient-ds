@@ -1634,6 +1634,44 @@
       "pass": true
     },
     {
+      "what": "places three deep",
+      "shown": {
+        "ground": "none",
+        "screen": "hidden",
+        "still": 0,
+        "panes": "auto,auto",
+        "scrolled": [
+          0,
+          1050
+        ],
+        "footGap": 0
+      },
+      "long": {
+        "ground": "none",
+        "screen": "auto",
+        "still": 5914,
+        "panes": "auto,auto",
+        "scrolled": [
+          0,
+          0
+        ],
+        "footGap": 0
+      },
+      "split": {
+        "ground": "none",
+        "screen": "auto",
+        "still": 5914,
+        "panes": "auto,auto",
+        "scrolled": [
+          0,
+          0
+        ],
+        "footGap": null
+      },
+      "phone": "\"\"",
+      "pass": true
+    },
+    {
       "390": {
         "plain": {
           "w": 390,

@@ -4,6 +4,14 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.8, 16 Nov 2026: nested places (R20 of the Salt move), on branch `parts/nested-places`, merged to
+  `main`. A place may hold places, its parts, three deep at most; one part shown at each step; a split may stand among a
+  place's parts as one of them (never a place itself). The panes take the screen only while every place in the chain
+  and the split are shown (`.amb-screen:is(:has(> S, > P > S), :where(:has(deeper)))`, its weight fixed whatever the
+  depth; the save bar's rail rule raised to (0,7,0)). Filters or a notice stand only straight before the split. The
+  foot's ground under the dock keys on the last shown sibling, and its drawing rules now weigh nothing, which also
+  fixed an older fault: at 1180 the ground was drawn and the foot rested 74px above its pane's foot. Fable reviewed
+  (one High, two Medium, three Low, all applied) and re-checked: Ship. Prove: 318 cases, 292 faults; shoot 65 audits.
 - Version 0.7.7, 16 Nov 2026: the sheet is a card in the middle from 720px again, on branch `parts/sheet-card`,
   merged to `main`. Its two rules were keyed to the shell's container, and a sheet stands after the shell, so they never
   applied and every sheet was a 560px bottom sheet at every width. They now read the window (`@media`), with the card's
