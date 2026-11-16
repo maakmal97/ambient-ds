@@ -254,7 +254,8 @@ Correct in place. History is the git log.
   0.7.1 (`27cbcde`): 102 changed, 14 new (seven parts). The live files were held against a rebuild
   of `27cbcde` (ten sizes and two files equal) before sending, and three were read back equal after.
   Then the docs-only `bc5d20d` (versions 26 and 27: the guide, Shell and the tokens' stamp; `.amb-place` listed
-  among what stands straight in a screen). The published commit to diff against next is `bc5d20d`. 0.7.4's specimen named its help group
+  among what stands straight in a screen). Then 0.7.9 from `b41ecb5` (versions 29 and 30: the guide, Shell, the stylesheet, the script and the tokens; read
+  back equal). The published commit to diff against next is `b41ecb5`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
