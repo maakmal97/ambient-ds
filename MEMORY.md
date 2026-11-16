@@ -267,7 +267,8 @@ Correct in place. History is the git log.
   Then the docs-only `bc5d20d` (versions 26 and 27: the guide, Shell and the tokens' stamp; `.amb-place` listed
   among what stands straight in a screen). Then 0.7.9 from `b41ecb5` (versions 29 and 30: the guide, Shell, the stylesheet, the script and the tokens; read
   back equal). Then the rules-only `471bbfd` (versions 31 and 32: a place's own segment before its child places; the guide, Shell
-  and the tokens' stamp). The published commit to diff against next is `471bbfd`. 0.7.4's specimen named its help group
+  and the tokens' stamp). Then 0.7.10 from `212f3e3` (versions 33 and 34: the guide, Shell, the stylesheet and the tokens; read back
+  equal). The published commit to diff against next is `212f3e3`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
