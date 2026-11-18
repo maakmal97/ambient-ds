@@ -462,7 +462,7 @@ export const COMPONENTS = [
     name: "Pill", group: "Actions", part: "Pill and circle", height: 320, subtitle: "the one solid action, and glass circles",
     rules: [
       "`.amb-pill` is the main action: one per screen. Its label is a verb (`Unlock`, `Add statement`, `Show code`).",
-      "`amb-pill--accent` is the action that commits (Unlock, Save). `amb-pill--quiet` is a second choice beside or under it. `amb-pill--sm` is for bars, rows and tight places. `amb-pill--block` runs the full width in a form or a sheet.",
+      "`amb-pill--accent` is the action that commits (Unlock, Save). `amb-pill--danger` is the one that commits and cannot be taken back (Cancel order, Discard), beside a quiet pill that keeps things as they are. `amb-pill--quiet` is a second choice beside or under it. `amb-pill--sm` is for bars, rows and tight places. `amb-pill--block` runs the full width in a form or a sheet.",
       "An icon in a pill is `amb-icon amb-icon--sm` and comes before the label.",
       "`.amb-circle` is a glass button holding one icon. It always has an `aria-label`. `amb-circle--lg` (48px) is used only beside a pill in an `.amb-cluster`. `amb-circle--plain` (no glass) is used inside rows, sheets and the mini bar.",
       "Turn a button off with the `disabled` attribute, or `aria-disabled=\"true\"` when it must still take focus.",
