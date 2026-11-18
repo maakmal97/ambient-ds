@@ -4,6 +4,7 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.28, 18 Nov 2026: in a working shell with room for panes a bar keeps the room one circle takes whenever the app bar holds a circle, shown or not, so a place with no + keeps its buttons where the other places have them.
 - Version 0.7.27, 18 Nov 2026: in a working shell a plain split's outer columns start and end on the bar's edges too (Salt Counter's Home stood 16px inside its bar).
 - Version 0.7.26, 18 Nov 2026: in a working shell with room for panes the app bar's circles stand on the panes' edge whether panes show or not (0.7.25 moved the bar and left the circles, so a circle stood on the bar's last pill on a part with no panes).
 - Version 0.7.25, 18 Nov 2026: in a working shell with room for panes the bar and every block of a screen stand on the panes' edges whether panes show or not, so nothing moves sideways between a part with panes and one without; the bar's title and its line share a baseline; a tab with nothing behind it keeps the tabs' ink, its count alone dimmed; and the selector 0.7.24 broke is mended (a negative count edges its indicator again).
