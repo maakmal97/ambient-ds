@@ -17,20 +17,14 @@
   `main` here must always build a 0.2 document. The task has not yet run on the new prompt: the
   first run is Mon 16 Nov 2026. The quiet-week form (no table, no plate, no toast) was built by
   hand and passed.
-- Not turned: the `skill-roundup` routine's pages still build on the frozen Afif Studio through
-  `build()` in that same `build_latest.py`. The Skills Board is a dashboard, and from 0.3 Ambient
-  can hold it; moving it changes a second scheduled task and waits for his yes. The uploaded `house-style` skill on Claude
+- Turned (19 Nov 2026): the `skill-roundup` routine's page and the Skills Board were rebuilt on Ambient. The uploaded `house-style` skill on Claude
   still carries its old description: only its master here was changed.
 - The first page built on the document parts is the consolidation plan itself. Its headline
   became "One system from now on: Ambient" (a document's headline is a sentence of four words
   or more) and its four tiles gained a basis line. Its status lines were brought up to date on
   his word, 12 Nov 2026: 0.2.0 published, steps 1 to 4 done, 0.3 Data in hand.
 - Registered as `PRJ-AMBIENT` in `System\Code\Core\data\projects.json`.
-- Consumers: none has pulled yet. Salt QR moves at Stage 4 of the vault plan, on the owner's
-  yes, from the vault session. The vault (`PRJ-FIN09`, `Code\qr-vault`) builds on it from Stage 5.
-  Salt Command (`Code\salt-command`) is the third, from 0.7: Salt Admin moves first, through a tool
-  of its own, `tools/ambientsync.mjs`, which that repo has yet to write (its `designsync.mjs`
-  carries salt-ds until each Salt app has moved).
+- Consumers (checked with `git` 19 Nov 2026): Salt Command (`Code\salt-command`) has pulled: `origin/master` carries `tools/ambientsync.mjs` and `tools/ambient.lock.json` at 0.7.30 (`39b9fa2`); its `designsync.mjs` carries salt-ds until each Salt app has moved. Salt QR (`Code\qr-command`) moved onto Ambient 0.7.15 (`97ddc26`) in commit `ecfcdb6` (17 Nov 2026, live as rev `d9d89d433cb2`) with `tools/ambient.lock.json`, but that commit is on a side branch, not on its `main`. The vault (`PRJ-FIN09`, `Code\qr-vault`) has no code or Ambient copy yet (its README says Stage 5 onwards).
 - The reference page is `Code\qr-vault\apple_music_design_system.html`, read-only.
 
 ## Decisions (the owner's, 12 Nov 2026)
@@ -264,3 +258,7 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   drawing's own wrapper, keeps a mark one size at any width in Edge and WebKit. Put the mark's
   place in `cx`/`cy`, never in a `transform` attribute: CSS `transform` replaces the attribute.
 - Port 4174 may be held too (another session's server on 14 Nov 2026): 0.6 served on 4176, 0.7 on 4177.
+- Print an Ambient page (a paper or a deck) to PDF: Playwright on the Edge channel, `page.pdf({ preferCSSPageSize: true, printBackground: true })` with no format, scale or margin, since `ambient.css` sets A4, the slide's page, the margins and the page marks itself (13 Nov 2026, 0.4); `format`, `scale` or `margin` fight the page's own `@page` rules.
+- Browser pane captures to keep (12 Nov 2026): after `show_pane` a full-scale shot of a tab emulating 390x844 came back whole, cropped to its top-left or timed out, and a batched or scaled shot always cropped. For a look, re-apply `resize_window` and retry once; for files to keep, drive headless Chromium from the Bash tool with the global Playwright, loaded as `createRequire(import.meta.url)("playwright")` (an ESM `import` ignores `NODE_PATH`); its contexts give `colorScheme` and `reducedMotion`, so dark and reduced motion are proved by computed style.
+- Playwright's element screenshot of a figure inside an inner scroller with `scroll-padding` came out clipped under a blank band: set the scroller's `scrollTop` yourself and make the viewport taller than the element. A page under `style-src 'self'` takes no `addStyleTag`, so clear its floating chrome by scrolling, not by hiding.
+- `.x button { font: inherit }` weighs (0,1,1) and silently beat every one-class part's `font-size` on a `<button>` (tab labels drew at 17px, not 12px, and were cut): write a reset inside `:where()`. A wrapper's `> * { min-width: 0 }` beat a part's 44px `min-width` the same way; an in-page audit of every control's box caught it.
