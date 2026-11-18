@@ -4,6 +4,7 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.20, 18 Nov 2026: the working shell redrawn to the owner's four answers on Salt Admin's laptop layout ("so hectic"): the compact hero is a bar on the page's own ground, as wide as the content and closed by a hairline, with its time line and its cluster at the end before the app bar's circles; the mesh is a 4px strip along the top edge; `amb-segment--tabs` draws a place's parts as underlined text tabs across the content, so they never read as filter pills; `amb-tabbar__foot` is removed (the status's home is the bar). Nothing moves under 960px or outside `amb-shell--work`. 140 checks pass. The artifact is not republished.
 - Version 0.7.19, 18 Nov 2026: a filled `amb-pill` is the accent in every mood and mode (the owner's answer "In Ambient, everywhere" to his "uncoloured pills"); `--amb-pill` stays for a chosen segment, step and key. Salt QR and the finance vault take it when they next pull. Not yet reviewed by Fable; the artifact is not republished.
 - Version 0.7.18, 18 Nov 2026: `amb-pill--danger`, the commit that cannot be taken back (the owner's screenshot of Salt Admin's Undo sheet, whose action read as plain text). Not yet reviewed by Fable; the artifact is not republished.
 - Version 0.7.17, 18 Nov 2026: in a working shell a plain `amb-split` takes the panes' columns (up to 440px, then the rest), so every place shares one grid (the owner's answer on Salt Counter's page grids). Not yet reviewed by Fable as a design; the Design System artifact is not republished.
