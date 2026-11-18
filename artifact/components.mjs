@@ -617,7 +617,7 @@ export const COMPONENTS = [
   {
     name: "Sheet", group: "Feedback", part: "Sheet and toast", sheets: true, height: 640, subtitle: "a native dialog, and the toast",
     rules: [
-      "A sheet is a native dialog: `<dialog class=\"amb-sheet\" id=\"…\" aria-labelledby=\"…\">` holding `.amb-sheet__head` and `.amb-sheet__body`. Put it after the shell, not inside the screen. Standing outside the shell, it takes no mood from it: give it the same `data-mood` as the shell that opens it.",
+      "A sheet is a native dialog: `<dialog class=\"amb-sheet\" id=\"…\" aria-labelledby=\"…\">` holding `.amb-sheet__head` and `.amb-sheet__body`, and, when its answers must stay in view while a long body scrolls, `.amb-sheet__foot` after the body holding them (0.7.30). Put it after the shell, not inside the screen. Standing outside the shell, it takes no mood from it: give it the same `data-mood` as the shell that opens it.",
       "The head holds an optional thumb, `<h2 class=\"amb-sheet__title\" id=\"…\">` and a close circle carrying `data-amb-close`.",
       "Open it from any element with `data-amb-open=\"the-id\"`. It closes on the close circle, on Escape and on a tap outside. Write no open or close code.",
       "A list of things to do is `.amb-action` buttons: `.amb-action__icon` (an `amb-icon--sm`), the words, and an optional `.amb-action__hint`. `amb-action--danger` marks the one that cannot be undone.",

@@ -1064,8 +1064,8 @@ const sheets = `<dialog class="amb-sheet" id="sheet-actions" aria-labelledby="sh
 <div class="amb-segment" role="group" aria-label="Payment method"><button type="button" class="amb-segment__opt" aria-pressed="true">QR</button><button type="button" class="amb-segment__opt" aria-pressed="false">Transfer</button></div>
 ${code("A specimen pattern. It pays nobody.")}
 <div class="amb-plate">${plateRow("Amount", "MYR 250.00", true, { raw: "250.00" })}${plateRow("Reference", "INV-2041")}</div>
-<button type="button" class="amb-pill amb-pill--block" data-amb-close>Done</button>
 </div>
+<div class="amb-sheet__foot"><button type="button" class="amb-pill amb-pill--block" data-amb-close>Done</button></div>
 </dialog>
 ${otpSheet}
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
