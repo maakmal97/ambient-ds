@@ -4,6 +4,7 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.24, 18 Nov 2026: the bar's indicator keeps the quiet pill's edge (it read as disabled on the faint line) and, pressed, is ringed in the accent, since a well ground did not show on a dark page (the reviewer's re-check).
 - Version 0.7.23, 18 Nov 2026: in a working shell's bar the status chip is a dot and its word with no ground, and a pill carrying aria-pressed is an indicator: a step quieter than the bar's move, pressed while its view is open, edged in the negative ink while it holds a negative count (Fable's review of Salt Admin's bar).
 - Version 0.7.22, 18 Nov 2026: in a working shell a stack standing before shown panes (a notice, filters, a place's tabs) takes the panes' own edges, the rule Salt Admin's site layer wrote for itself until now, so an app reads none of Ambient's layout tokens to line its page up. Not yet reviewed by Fable as a part of Ambient; the artifact is not republished.
 - Version 0.7.21, 18 Nov 2026: the working shell's bar measured on Salt Admin and Salt Counter and corrected: its two sides are the content's own in every case (a stack's 16px inset, or over panes the edge their cards stand on, `--amb-bar-l` and `--amb-bar-r`), so the bar, the tabs, the content and the app bar's last circle share one edge at 1000, 1180, 1440, 1536 and 1920; from 960px to 1200px its line takes a row of its own under the title; its line is the subhead size; a tab is 44px wide at least. Not yet reviewed by Fable as a part of Ambient; the artifact is not republished.
