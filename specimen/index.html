@@ -58,7 +58,7 @@
 <div class="amb-appbar"><span></span><button type="button" class="amb-circle" id="theme" aria-label="Switch between light and dark"><svg class="amb-icon" aria-hidden="true"><use href="#amb-moon"/></svg></button></div>
 <main class="amb-screen amb-screen--docked spec-page" id="top">
 <header class="amb-hero amb-mesh">
-<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.15</span>
+<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.16</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
 <p class="amb-hero__time">0.7 Salt, 14 Nov 2026</p>
@@ -776,6 +776,17 @@
 <span class="amb-field__hint" id="size-part-hint">Sold in halves up to 5, then 6.25, 12.5, 25, 50 and 100.</span></div></div>
 <h3 class="spec-h3">Bar call</h3><p class="spec-note">A call in the app bar: a word or two in the circle's glass, beside the circle it belongs to, shown only while what it calls for is still to do. Here notifications are off, so Turn on stands beside the bell; once they are on the call goes and the bell stands alone.</p><div class="spec-stage spec-stage--mesh amb-mesh"><div class="amb-appbar"><button type="button" class="amb-circle" aria-label="Home"><svg class="amb-icon" aria-hidden="true"><use href="#amb-back"/></svg></button><div class="amb-appbar__group"><button type="button" class="amb-pill amb-pill--bar" aria-label="Turn on notifications">Turn on</button><button type="button" class="amb-circle" aria-label="Notifications, off"><svg class="amb-icon" aria-hidden="true"><use href="#amb-bell"/></svg></button></div></div>
 <div class="amb-appbar"><button type="button" class="amb-circle" aria-label="Home"><svg class="amb-icon" aria-hidden="true"><use href="#amb-back"/></svg></button><div class="amb-appbar__group"><button type="button" class="amb-circle" aria-label="Notifications, on"><svg class="amb-icon" aria-hidden="true"><use href="#amb-bell"/></svg></button></div></div></div>
+<h3 class="spec-h3">Working shell</h3><p class="spec-note">A shell with <code>amb-shell--work</code> gives a laptop's height and width to the work. From 960px its compact hero is one row at the app bar's height, the title first and its one action last; its rail runs to the screen's foot, where a foot in the tab bar says what is true in every place; and its panes give the queue up to 440px. On a phone nothing changes.</p><div class="spec-stage spec-stage--col"><figure class="spec-frame spec-frame--wide"><div class="amb-shell amb-shell--rail amb-shell--work" data-mood="lagoon">
+<div class="amb-appbar"><span></span><button type="button" class="amb-circle" aria-label="New entry"><svg class="amb-icon" aria-hidden="true"><use href="#amb-plus"/></svg></button></div>
+<main class="amb-screen amb-screen--docked">
+<header class="amb-hero amb-hero--compact amb-mesh"><h4 class="amb-hero__title">Orders</h4><p class="amb-hero__sub">Two wait on you.</p><p class="amb-hero__time">Updated 14:20</p><div class="amb-cluster"><button type="button" class="amb-pill amb-pill--quiet">Approve</button></div></header>
+<div class="amb-split amb-split--panes">
+<div class="amb-stack"><h5 class="amb-section">To do</h5><div class="amb-pane"><p>Ten bags of rice, to collect.</p></div><div class="amb-pane"><p>Four tins of oil, to deliver.</p></div></div>
+<div class="amb-stack"><h5 class="amb-section">The open order</h5><div class="amb-pane"><p>Ten bags of rice, to collect on Friday.</p></div></div>
+</div>
+</main>
+<div class="amb-dock"><nav class="amb-tabbar" aria-label="Places of the working shell"><button type="button" class="amb-tab"><svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg><span>Queue</span></button><button type="button" class="amb-tab" aria-current="page"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg><span>Orders</span></button><button type="button" class="amb-tab"><svg class="amb-icon" aria-hidden="true"><use href="#amb-chart"/></svg><span>Prices</span></button><div class="amb-tabbar__foot"><span>Updated 14:20</span><span class="amb-chip">Open</span></div></nav></div>
+</div><figcaption>A working shell from 960px</figcaption></figure></div>
 <h3 class="spec-h3">Rating</h3><p class="spec-note">One to five stars, chosen once about an order: five real radios under stars 44px across. Once chosen it is shown and not asked again: the stars, smaller, then the figure in words.</p><div class="spec-stage spec-stage--col"><fieldset class="amb-rating"><legend class="amb-field__label">How was order 0418?</legend><span class="amb-rating__stars">
 <label class="amb-rating__star"><input class="amb-rating__input" type="radio" name="rate-part" value="1"><svg class="amb-icon" aria-hidden="true"><use href="#amb-star"/></svg><span class="amb-vh">1 star</span></label>
 <label class="amb-rating__star"><input class="amb-rating__input" type="radio" name="rate-part" value="2"><svg class="amb-icon" aria-hidden="true"><use href="#amb-star"/></svg><span class="amb-vh">2 stars</span></label>

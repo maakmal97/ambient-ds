@@ -4,6 +4,14 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.16, 18 Nov 2026: a working shell (`amb-shell--work`), the owner's three answers on Salt Admin at a laptop's
+  width (his screenshots: the hero 250px before any work, the rail's column empty under five rows, the queue's rows cut).
+  Opt in, on the shell, from 960px: the compact hero is one row at the app bar's height (72px on Salt Admin, title at
+  `--amb-text-title2`, the cluster at the end before the bar's circles), the rail's tab bar grows to the screen's foot,
+  `amb-tabbar__foot` is drawn only there (the hero's time line then stands down), and the panes' queue is
+  `minmax(280px, min(440px, 40%))`. Nothing moves under 960px or in a shell without the class, so Salt QR and the
+  finance vault are unchanged until they opt in. Shown as the part "Working shell"; 140 checks and 71 audits pass. Not yet
+  reviewed by Fable as a design, and the Design System artifact is not yet republished at 0.7.16.
 - Version 0.7.15, 17 Nov 2026: the screen's bleed counts the mini only while it shows (R27b, from the moderator, after
   the redraw measured 84px of empty ground under a foot on the live Counter), on branch `parts/bleed-mini`, merged to `main`.
   In a shell `--amb-bleed` is `--amb-foot-mini` plus the tab bar's room (`.amb-shell`, beside the `--amb-foot-mini` rule); the

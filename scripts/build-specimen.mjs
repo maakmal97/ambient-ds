@@ -538,6 +538,19 @@ ${otpField("otp-sheet")}
 </dialog>`;
 const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
   .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page" aria-label="Queue, 6 waiting"' : ""}>${ic(i)}<span>${l}</span>${l === "Queue" ? '<span class="amb-tab__count" aria-hidden="true">6</span>' : ""}</button>`).join("")}</nav>`;
+/* a working shell (0.7.16): the same kind of screen with amb-shell--work, in a wide frame: the hero one row,
+   the rail to the foot with a foot of its own, the queue up to 440px */
+const workShell = `<figure class="spec-frame spec-frame--wide"><div class="amb-shell amb-shell--rail amb-shell--work" data-mood="lagoon">
+<div class="amb-appbar"><span></span>${circle("plus", "New entry")}</div>
+<main class="amb-screen amb-screen--docked">
+<header class="amb-hero amb-hero--compact amb-mesh"><h4 class="amb-hero__title">Orders</h4><p class="amb-hero__sub">Two wait on you.</p><p class="amb-hero__time">Updated 14:20</p><div class="amb-cluster"><button type="button" class="amb-pill amb-pill--quiet">Approve</button></div></header>
+<div class="amb-split amb-split--panes">
+<div class="amb-stack"><h5 class="amb-section">To do</h5><div class="amb-pane"><p>Ten bags of rice, to collect.</p></div><div class="amb-pane"><p>Four tins of oil, to deliver.</p></div></div>
+<div class="amb-stack"><h5 class="amb-section">The open order</h5><div class="amb-pane"><p>Ten bags of rice, to collect on Friday.</p></div></div>
+</div>
+</main>
+<div class="amb-dock"><nav class="amb-tabbar" aria-label="Places of the working shell">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"]].map(([i, l]) => `<button type="button" class="amb-tab"${l === "Orders" ? ' aria-current="page"' : ""}>${ic(i)}<span>${l}</span></button>`).join("")}<div class="amb-tabbar__foot"><span>Updated 14:20</span><span class="amb-chip">Open</span></div></nav></div>
+</div><figcaption>A working shell from 960px</figcaption></figure>`;
 /* the work screen: one shell, the window, as an app draws it. From 960px a rail, and the queue and the
    order as panes that scroll apart, the order's one main action at its foot */
 const workScreen = (h) => `<div class="amb-shell amb-shell--rail" data-mood="flare">
@@ -909,6 +922,7 @@ ${part("Mark thumb", "A ringed thumb that holds the app's own mark: its shape in
 ${part("Week", "A week of open hours, a row a day and then any dated days: a bar of the day's 24 hours drawn in hours, and the day's hours in words under it. A close earlier than its open runs past midnight, so the hours after it lead the next day's bar as a thinner strip. The day open beside it is marked.", week, "spec-stage--col")}
 ${part("Stepper of sizes", "A stepper that walks a list of sizes rather than one fixed step: one size smaller and one larger. A figure typed between two sizes stands, for the app to check, and the next step lands on a size.", sizeStepper("size-part"), "spec-stage--col")}
 ${part("Bar call", "A call in the app bar: a word or two in the circle's glass, beside the circle it belongs to, shown only while what it calls for is still to do. Here notifications are off, so Turn on stands beside the bell; once they are on the call goes and the bell stands alone.", `${barCall(false)}\n${barCall(true)}`, "spec-stage--mesh amb-mesh")}
+${part("Working shell", "A shell with <code>amb-shell--work</code> gives a laptop's height and width to the work. From 960px its compact hero is one row at the app bar's height, the title first and its one action last; its rail runs to the screen's foot, where a foot in the tab bar says what is true in every place; and its panes give the queue up to 440px. On a phone nothing changes.", workShell, "spec-stage--col")}
 ${part("Rating", "One to five stars, chosen once about an order: five real radios under stars 44px across. Once chosen it is shown and not asked again: the stars, smaller, then the figure in words.", `${rateAsk("rate-part")}\n${rateShown(4)}`, "spec-stage--col")}
 </div>
 </section>`;
