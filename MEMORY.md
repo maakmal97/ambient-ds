@@ -4,6 +4,7 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.17, 18 Nov 2026: in a working shell a plain `amb-split` takes the panes' columns (up to 440px, then the rest), so every place shares one grid (the owner's answer on Salt Counter's page grids). Not yet reviewed by Fable as a design; the Design System artifact is not republished.
 - Version 0.7.16, 18 Nov 2026: a working shell (`amb-shell--work`), the owner's three answers on Salt Admin at a laptop's
   width (his screenshots: the hero 250px before any work, the rail's column empty under five rows, the queue's rows cut).
   Opt in, on the shell, from 960px: the compact hero is one row at the app bar's height (72px on Salt Admin, title at
