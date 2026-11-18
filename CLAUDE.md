@@ -43,6 +43,8 @@ here first and pulled, never typed into an app.
 3. `npm run serve` in the background, then `npm run shoot`. Read the shots that changed.
 4. Raise the version in `package.json` (the token file's first line follows it) and rebuild.
 5. Commit on `main`, push, then `npm run propagate` for the apps that have moved on.
+   The standing yes to commit on `main` and push is granted in root `CLAUDE.md` section 7 (his yes of
+   19 Nov 2026), for this repo only; the propagate step runs nothing wider.
 
 ## 3. Adding a part an app asks for
 
@@ -91,7 +93,7 @@ or Skye Renewables (`docs/audits/`, `docs/plan/`):
 
 ## 7. Records
 
-Current facts are in `MEMORY.md`; history is the git log. A page for the owner to read is HTML,
-and this repo's page is the specimen.
+Current facts are in `MEMORY.md`. A page for the owner to read is HTML, and this repo's page is the
+specimen.
 
 @MEMORY.md
