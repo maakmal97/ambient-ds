@@ -4,6 +4,7 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.29, 18 Nov 2026: a slider (`amb-slider`), the owner's word on Salt Admin's customer % ("a smooth slider that moves in steps of 5 rather than a long options list", for every personalised %). A native range in even steps, 44px tall: the track the field's edge colour, the thumb a 28px accent disc, the figure in words in `output.amb-slider__value` and `aria-valuetext`, the ends under the track; with `data-amb-unit` ambient.js says the figure as it moves, signed when the range runs below nought. A figure not set is a switch beside it, never a place on the track. Item 29 is kept. The builder refuses a bare range and a slider with no step, a value off it, or no words (prove 338 cases, 306 faults). Shot in Chromium light and dark at 390 only; not shot by `npm run shoot`, not reviewed by Fable, and the artifact is not republished.
 - Version 0.7.28, 18 Nov 2026: in a working shell with room for panes a bar keeps the room one circle takes whenever the app bar holds a circle, shown or not, so a place with no + keeps its buttons where the other places have them.
 - Version 0.7.27, 18 Nov 2026: in a working shell a plain split's outer columns start and end on the bar's edges too (Salt Counter's Home stood 16px inside its bar).
 - Version 0.7.26, 18 Nov 2026: in a working shell with room for panes the app bar's circles stand on the panes' edge whether panes show or not (0.7.25 moved the bar and left the circles, so a circle stood on the bar's last pill on a part with no panes).
@@ -406,7 +407,7 @@ Correct in place. History is the git log.
   opacity for a line still sending (it would drop its text under 4.5:1: the word says it); a
   tinted ground for my lines in a thread (a new colour: mine stay the accent).
 - Tap to pay and NFC (items 53 and half of 34): only the issuing bank can do it.
-- A scanner and its mask (72, 73), a drawn keypad (27), a slider (29), split bill (67), a
+- A scanner and its mask (72, 73), a drawn keypad (27), split bill (67), a
   loyalty barcode (49), the EMV chip (44), the mesh allocation ribbons (85), simulation and
   FX-cycle controls (88, 89), top-up and rebalance (47, 48: they move money), the sheet's
   grabber (92), the offline cache as a part (98), the Dynamic Island pill (99).

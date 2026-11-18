@@ -587,6 +587,16 @@ for (const s of find(top, is("amb-stepper"))) {
   if (isNaN(lo) || isNaN(hi) || !(lo < hi) || isNaN(v) || v < lo || v > hi) bad(fld, `a stepper's field has a min, a max and a value between them: here min="${attr(fld, "min") ?? ""}" max="${attr(fld, "max") ?? ""}" value="${attr(fld, "value") ?? ""}"`);
   if (!field || !find(field, is("amb-field__label")).length) bad(s, 'a stepper stands in <div class="amb-field"> after its <label class="amb-field__label" for="the field\'s id">, which says what is counted');
 }
+for (const s of find(top, is("amb-slider"))) {
+  const fld = find(s, is("amb-slider__input"))[0], out = find(s, is("amb-slider__value"))[0], lab = find(s, is("amb-field__label"))[0];
+  if (!s.cls.includes("amb-field") || !fld || fld.tag !== "input" || attr(fld, "type") !== "range" || !out || out.tag !== "output" || !lab) { bad(s, 'a slider is <div class="amb-field amb-slider"> holding <span class="amb-slider__head"> (its <label class="amb-field__label" for="the range\'s id"> and <output class="amb-slider__value">), then <input class="amb-slider__input" type="range" min max step value>'); continue; }
+  const lo = num(attr(fld, "min") ?? ""), hi = num(attr(fld, "max") ?? ""), st = num(attr(fld, "step") ?? ""), v = num(attr(fld, "value") ?? "");
+  if (isNaN(lo) || isNaN(hi) || !(lo < hi) || isNaN(st) || !(st > 0) || isNaN(v) || v < lo || v > hi) bad(fld, `a slider's range has a min, a max, a step and a value between them: here min="${attr(fld, "min") ?? ""}" max="${attr(fld, "max") ?? ""}" step="${attr(fld, "step") ?? ""}" value="${attr(fld, "value") ?? ""}"`);
+  if (!attr(fld, "aria-valuetext") || !said(out)) bad(fld, "a slider says its figure in words: in its .amb-slider__value and in aria-valuetext, never as a bare position on the track");
+}
+for (const f of find(top, (n) => n.tag === "input" && attr(n, "type") === "range")) {
+  if (!f.cls.includes("amb-slider__input") || !within(f, "amb-slider")) bad(f, 'a range is <input class="amb-slider__input" type="range"> inside a <div class="amb-field amb-slider">, never a browser\'s own drawing');
+}
 for (const s of find(top, is("amb-select"))) {
   const k = els(s), use = k[1] && find(k[1], (n) => n.tag === "use")[0];
   if (k.length !== 2 || k[0].tag !== "select" || !k[0].cls.includes("amb-input") || !use || attr(use, "href") !== "#amb-chevron") bad(s, 'a select is <span class="amb-select"><select class="amb-input">...</select><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-chevron"/></svg></span>: the select, then its chevron');

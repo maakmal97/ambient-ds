@@ -39,7 +39,9 @@ const BAGS = '<div class="amb-field"><label class="amb-field__label" for="work-b
 /* 0.7.3: the call beside its bell in the work screen's bar, and the shell held to the page */
 const CALLBAR = cut(/<div class="amb-appbar"><button type="button" class="amb-circle" aria-label="Home">[\s\S]*?<\/div><\/div>/), CALL = /<button type="button" class="amb-pill amb-pill--bar"[\s\S]*?<\/button>/.exec(CALLBAR)[0];
 const SEARCH = /<div class="amb-appbar">[\s\S]*?<\/div>/.exec(work)[0];
-const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE].join("\n") + "\n" + BAGS).replace(SEARCH, CALLBAR).replace('class="amb-shell amb-shell--rail"', 'class="amb-shell amb-shell--rail amb-shell--page"');
+/* 0.7.29: a slider, the owner's word on Salt Admin's customer % */
+const SLIDE = '<div class="amb-field amb-slider"><span class="amb-slider__head"><label class="amb-field__label" for="start">Starting price</label><output class="amb-slider__value" for="start">+30%</output></span>\n<input class="amb-slider__input" id="start" type="range" min="-100" max="100" step="5" value="30" data-amb-unit="%" aria-valuetext="+30%">\n<span class="amb-slider__ends" aria-hidden="true"><span>-100%</span><span>+100%</span></span></div>';
+const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE, SLIDE].join("\n") + "\n" + BAGS).replace(SEARCH, CALLBAR).replace('class="amb-shell amb-shell--rail"', 'class="amb-shell amb-shell--rail amb-shell--page"');
 /* 0.7.4: questions that open, a group of their own under the order's settings */
 const HELP = cut(/<div class="amb-settings">\n<h3 class="amb-settings__head">Help<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/);
 const Q1 = /<li><details class="amb-disclose"[\s\S]*?<\/li>/.exec(HELP)[0], SETFOOT = '<p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>\n</div>';
@@ -352,6 +354,11 @@ const CASES = [
   /* 0.7.2: a tab's count, a week, a mark thumb, a rating, a stepper that walks a list */
   ["the Salt move's parts as they stand", salted, null],
   ["questions that open as they stand", salt("", ""), null],
+  ["a slider with no step", salt(' step="5" value="30"', ' value="30"'), "a min, a max, a step"],
+  ["a slider's value off the range", salt(' value="30" data-amb-unit', ' value="130" data-amb-unit'), "a min, a max, a step"],
+  ["a slider with no words for its figure", salt(' aria-valuetext="+30%"', ""), "says its figure in words"],
+  ["a slider with no figure beside it", salt('<output class="amb-slider__value" for="start">+30%</output>', ""), "a slider is"],
+  ["a bare range", salt(BAGS, '<input type="range" min="0" max="10" value="5">' + BAGS), "never a browser's own drawing"],
   ["a tab's count at nought", work.replace('aria-hidden="true">6</span>', 'aria-hidden="true">0</span>'), "a whole number from 1"],
   ["a tab's count with no name for it", work.replace(' aria-label="Queue, 6 waiting"', ""), "carries its whole name"],
   ["a tab's count read twice", work.replace('<span class="amb-tab__count" aria-hidden="true">', '<span class="amb-tab__count">'), "for the eye"],
