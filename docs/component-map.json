@@ -27,7 +27,7 @@
 {"id":26,"name":"Text Input: Memo Line","decision":"merged","now":".amb-field, .amb-input","why":"One field recipe for every line of text: 16px, 48px tall, an edge at 3:1."},
 {"id":27,"name":"Keypad Button","decision":"dropped","now":"","why":"The system keyboard does this (inputmode decimal) and keeps paste, dictation and the password manager. A drawn keypad loses all three."},
 {"id":28,"name":"Toggle Switch","decision":"kept","now":".amb-switch","why":"A native checkbox, 44px tall. It does not shift the mesh's saturation: a frozen card takes the Slate mood."},
-{"id":29,"name":"Budget Seeker Slider","decision":"dropped","now":"","why":"Nothing in the nine stages sets a value by sliding. A budget's progress is .amb-meter."},
+{"id":29,"name":"Budget Seeker Slider","decision":"kept","now":".amb-slider","why":"A native range in even steps, 44px tall, its figure in words beside its label (0.7.29, the owner's word on Salt Admin's customer %). A budget's progress is still .amb-meter."},
 {"id":30,"name":"Share Button (3-Node Glyph)","decision":"merged","now":".amb-circle","why":"The round control with the share glyph."},
 {"id":31,"name":"Detached Floating Bottom Nav Capsule","decision":"kept","now":".amb-tabbar in .amb-dock","why":"62px, detached. From 960px it stands up as a rail down the left."},
 {"id":32,"name":"Nav Item: Home (Active)","decision":"merged","now":".amb-tab[aria-current=page]","why":"One tab class. The active tab is the accent, solved to AA in both modes."},

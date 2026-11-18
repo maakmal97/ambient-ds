@@ -1104,6 +1104,16 @@ export const COMPONENTS = [
     gives: "What is counted, its least, its most and its step, and the figure now.",
   },
   {
+    name: "Slider", group: "Work", part: "Slider", height: 200, subtitle: "a figure between two ends, in even steps",
+    rules: [
+      "A slider is `<div class=\"amb-field amb-slider\">`: `<span class=\"amb-slider__head\"><label class=\"amb-field__label\" for=\"start\">Starting price</label><output class=\"amb-slider__value\" for=\"start\">+30%</output></span>`, then `<input class=\"amb-slider__input\" id=\"start\" type=\"range\" min=\"-100\" max=\"100\" step=\"5\" value=\"30\" data-amb-unit=\"%\" aria-valuetext=\"+30%\">`, then `<span class=\"amb-slider__ends\" aria-hidden=\"true\"><span>-100%</span><span>+100%</span></span>`.",
+      "Give the range its `min`, `max`, `step` and a `value` on a step between them. Use it where the place between the ends matters; a count the reader types is a `Stepper`.",
+      "The figure is said in words in `.amb-slider__value` and in `aria-valuetext`. With `data-amb-unit` ambient.js says it as it moves, signed when the range runs below nought; leave it out when the app says the figure in its own words (`Median Price` at nought).",
+      "A figure that is not set is not a place on the track: say it with a switch beside the slider, and disable the slider while it is off.",
+    ],
+    gives: "What is set, its two ends, its step, and the figure now.",
+  },
+  {
     name: "TabCount", group: "Structure", part: "Tab count", height: 160, subtitle: "how many wait in a place, on its tab",
     rules: [
       "A count is the last child of its tab: `<button type=\"button\" class=\"amb-tab\" aria-label=\"Orders, 3 waiting\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-doc\"/></svg><span>Orders</span><span class=\"amb-tab__count\" aria-hidden=\"true\">3</span></button>`.",

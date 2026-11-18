@@ -70,7 +70,7 @@ ok("the specimen loads nothing from another origin", !/(?:src|href|action)\s*=\s
 ok("the specimen's code canvases carry no radius and nothing is laid over the code", !/codeframe__field[^{]*\{[^}]*overflow:\s*hidden/.test(ambient)
   && /\.amb-codeframe__field > canvas[^{]*\{[^}]*border-radius: 0/.test(ambient));
 ok("every dialog, field and switch on the specimen has a name", [...html.matchAll(/<(dialog|input)\b[^>]*>/g)].every((m) =>
-  /aria-label(ledby)?=/.test(m[0]) || /class="amb-(input|vh|rating__input)/.test(m[0])), "a dialog or switch without aria-label");
+  /aria-label(ledby)?=/.test(m[0]) || /class="amb-(input|vh|rating__input|slider__input)/.test(m[0])), "a dialog or switch without aria-label");
 for (const js of ["src/ambient.js", "specimen/specimen.js", "specimen/audit.js"]) {
   const s = read(...js.split("/"));
   ok(js + " writes no markup, no style attribute and runs no string as code", !/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setAttribute\(\s*["']style|\.style\./.test(s));
