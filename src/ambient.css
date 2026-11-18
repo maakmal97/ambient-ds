@@ -1862,6 +1862,10 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   @media (min-height: 640px) {
     .amb-shell--work .amb-hero--compact { --amb-bar-l: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))); --amb-bar-r: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     /* 0.7.22: a stack standing before shown panes (a notice, filters, a place's tabs) takes the edges the panes' cards stand on, which are the bar's too, so one line runs down the page's two sides */
+    /* 0.7.26: the bar's circles stand where they stand over panes, so they do not move between a part with panes and one without */
+    .amb-shell--work:has(> .amb-appbar) > .amb-appbar { padding-left: max(var(--amb-safe-left), var(--amb-pane-room)); padding-right: max(var(--amb-safe-right), var(--amb-pane-room)); }
+    .amb-shell--work.amb-shell--page:has(> .amb-appbar) > .amb-appbar { padding-left: calc(max(var(--amb-safe-left), var(--amb-page-side, 0px), var(--amb-pane-room)) - max(0px, var(--amb-page-side, 0px) - var(--amb-safe-left))); padding-right: calc(max(var(--amb-safe-right), var(--amb-page-side, 0px), var(--amb-pane-room)) - max(0px, var(--amb-page-side, 0px) - var(--amb-safe-right))); }
+    .amb-shell--work.amb-shell--rail:has(> .amb-appbar) > .amb-appbar { padding-left: var(--amb-safe-left); }
     .amb-shell--work :is(.amb-screen, .amb-place) > :is(.amb-stack, .amb-list, .amb-tiles, .amb-form):not(.amb-split) { padding-inline: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))) calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split--panes { grid-template-columns: minmax(280px, min(440px, 40%)) minmax(0, 1fr); }
   }

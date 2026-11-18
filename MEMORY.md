@@ -4,6 +4,7 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.26, 18 Nov 2026: in a working shell with room for panes the app bar's circles stand on the panes' edge whether panes show or not (0.7.25 moved the bar and left the circles, so a circle stood on the bar's last pill on a part with no panes).
 - Version 0.7.25, 18 Nov 2026: in a working shell with room for panes the bar and every block of a screen stand on the panes' edges whether panes show or not, so nothing moves sideways between a part with panes and one without; the bar's title and its line share a baseline; a tab with nothing behind it keeps the tabs' ink, its count alone dimmed; and the selector 0.7.24 broke is mended (a negative count edges its indicator again).
 - Version 0.7.24, 18 Nov 2026: the bar's indicator keeps the quiet pill's edge (it read as disabled on the faint line) and, pressed, is ringed in the accent, since a well ground did not show on a dark page (the reviewer's re-check).
 - Version 0.7.23, 18 Nov 2026: in a working shell's bar the status chip is a dot and its word with no ground, and a pill carrying aria-pressed is an indicator: a step quieter than the bar's move, pressed while its view is open, edged in the negative ink while it holds a negative count (Fable's review of Salt Admin's bar).
