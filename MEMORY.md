@@ -4,6 +4,7 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.19, 18 Nov 2026: a filled `amb-pill` is the accent in every mood and mode (the owner's answer "In Ambient, everywhere" to his "uncoloured pills"); `--amb-pill` stays for a chosen segment, step and key. Salt QR and the finance vault take it when they next pull. Not yet reviewed by Fable; the artifact is not republished.
 - Version 0.7.18, 18 Nov 2026: `amb-pill--danger`, the commit that cannot be taken back (the owner's screenshot of Salt Admin's Undo sheet, whose action read as plain text). Not yet reviewed by Fable; the artifact is not republished.
 - Version 0.7.17, 18 Nov 2026: in a working shell a plain `amb-split` takes the panes' columns (up to 440px, then the rest), so every place shares one grid (the owner's answer on Salt Counter's page grids). Not yet reviewed by Fable as a design; the Design System artifact is not republished.
 - Version 0.7.16, 18 Nov 2026: a working shell (`amb-shell--work`), the owner's three answers on Salt Admin at a laptop's
