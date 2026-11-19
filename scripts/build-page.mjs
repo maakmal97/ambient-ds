@@ -26,7 +26,10 @@
  * else, and a code that is not square, has no name or has something laid over it; and, in the parts the
  * Salt apps draw, a kind on anything but a plain chip's dot or a thumb's ring, panes that hold anything but
  * two stacks or stand anywhere but last in their screen, and a foot that holds anything but one pill or one
- * box to write in, is not its stack's last, or holds what ends a record.
+ * box to write in, is not its stack's last, or holds what ends a record; and, in a system explained, a key given rather
+ * than named, a flow's stop with no place or hand-off, a time that is not one of its forms or goes back, a slow stop where
+ * the time does not go, and a diagram off its frame, with a road on a slant, crossing another, through a box or over a
+ * name, a number on an arrow, or a key and a table out of step with the drawing.
  *
  * --artifact writes the page as Claude's Artifact tool takes it: no doctype, html, head or body.
  * An app never uses this: an app carries the system by tools/designsync.mjs (docs/CONTRACT.md). */
@@ -43,7 +46,7 @@ const CSS = read(ROOT, "src", "tokens.css").trimEnd() + "\n" + read(ROOT, "src",
 const body = read(bodyPath);
 
 /* ---- the rules a page can be read for ---- */
-const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-on", "is-over", "is-copied", "is-done", "is-now"]));
+const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow"]));
 const icons = new Set([...SPRITE.matchAll(/id="amb-([a-z-]+)"/g)].map((m) => m[1]));
 const wrong = [];
 const line = (i) => body.slice(0, i).split("\n").length;
@@ -218,6 +221,123 @@ const FAR = /^([1-9]\d{0,2} m|[1-9]\.\d km|[1-9]\d+ km)$/, TAKES = /^((\d{1,2} h
 const farFix = (t) => `a distance reads "${t}": metres under 1,000 (650 m), kilometres to one decimal under 10 (1.4 km), whole kilometres from 10 (57 km)`;
 const takesFix = (t) => `a time reads "${t}": how long, then how, short: 8 min walk, 12 min drive, 33 min by train, 1 h 10 min by bus`;
 const pts = (n) => (attr(n, "points") || "").trim().split(/\s+/).map((p) => p.split(",").map(Number));
+/* the architecture map: lanes, then boxes, then roads, on a frame 320 units wide; its key and its table
+   say in words what it draws, and agree with it */
+const MARKER = (id) => `<defs><marker id="${id}" class="amb-diagram__head" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>`;
+const heads = new Set();
+const insideBox = (b, [x, y]) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + 44;
+const inName = (l, [x, y], m = 0) => x > 16 - m && x < 20 + l.name.length * 7.5 + m && y > l.y + 3 - m && y < l.y + 23 + m;
+const toRect = (b, [x, y]) => Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - 44));
+function diagramOf(f, kids, dg) {
+  const svg = els(dg)[0];
+  if (els(dg).length !== 1 || svg.tag !== "svg" || !svg.cls.includes("amb-diagram__drawing")) return bad(dg, 'a diagram holds its drawing and nothing else: <div class="amb-diagram"><svg class="amb-diagram__drawing" viewBox="0 0 320 396" aria-hidden="true">');
+  const vb = box(svg), H = vb[3];
+  if (vb.length !== 4 || vb[0] !== 0 || vb[1] !== 0 || vb[2] !== 320 || !Number.isInteger(H) || H < 120 || H > 480 || attr(svg, "aria-hidden") !== "true") return bad(svg, `a diagram's drawing is <svg class="amb-diagram__drawing" viewBox="0 0 320 H" aria-hidden="true">: 320 units wide, so a phone draws it about 1:1, and H, its height, from 120 to 480. A system that needs more is two diagrams. Its viewBox here is "${attr(svg, "viewBox") || ""}"`);
+  const parts = els(svg), defs = parts[0], id = defs && (/^<defs><marker id="([^"]*)"/.exec(body.slice(defs.at, defs.at + 80)) || [])[1];
+  if (!defs || defs.tag !== "defs" || !id || !body.slice(defs.at).startsWith(MARKER(id))) return bad(defs || svg, `a diagram's drawing opens with its arrowhead, written exactly so, its id the diagram's own: ${MARKER("shop-head")}`);
+  if (!/^[a-z][a-z0-9-]*-head$/.test(id) || heads.has(id)) return bad(defs, `the arrowhead's id is "${id}": a word of the diagram's own, then -head (shop-head), and no other diagram on the page uses it`);
+  heads.add(id);
+  const rest = parts.slice(1), kind = (n) => ["amb-diagram__lane", "amb-diagram__box", "amb-diagram__road"].findIndex((c) => n.tag === "g" && n.cls.includes(c));
+  const odd = rest.find((n) => kind(n) < 0);
+  if (odd) return bad(odd, `${open(odd)} in a diagram: after its arrowhead only <g class="amb-diagram__lane">, <g class="amb-diagram__box"> and <g class="amb-diagram__road"> stand in it, in that order. What a road carries is its row in the key, never a word on the drawing`);
+  if (rest.some((n, i) => i && kind(n) < kind(rest[i - 1]))) return bad(svg, "a diagram draws its lanes first, then its boxes, then its roads, so an arrow stands over the box it reaches");
+  const num = geo;
+  /* lanes: full-width bands, one under the other, each with its name at its top left */
+  const lanes = [];
+  for (const g of rest.filter((n) => kind(n) === 0)) {
+    const [r, t] = els(g), y = r ? num(r, "y") : NaN, h = r ? num(r, "height") : NaN;
+    if (els(g).length !== 2 || r.tag !== "rect" || t.tag !== "text" || num(r, "x") !== 8 || num(r, "width") !== 304 || isNaN(y) || isNaN(h) || num(t, "x") !== 18 || num(t, "y") !== y + 13 || !said(t)) return bad(g, `a lane is a band across the drawing with its name at its top left: <g class="amb-diagram__lane"><rect x="8" y="${isNaN(y) ? 100 : y}" width="304" height="84"/><text x="18" y="${isNaN(y) ? 113 : y + 13}">Build</text></g>, the name at the rect's y and 13`);
+    if (said(t).length > 20) return bad(t, `a lane's name reads "${said(t)}": 20 letters at most. It is the place: Laptop, Build service, Cloud`);
+    if (y < 0 || y + h > H) return bad(g, `a lane that runs off the frame: from y ${y} to ${y + h}, inside 0 to ${H}`);
+    lanes.push({ g, y, h, name: said(t) });
+  }
+  if (lanes.length < 1 || lanes.length > 4) return bad(svg, `a diagram of ${lanes.length} lanes: one to four places, each a band. More are two diagrams`);
+  const order = [...lanes].sort((a, b) => a.y - b.y), over = order.find((l, i) => i && l.y < order[i - 1].y + order[i - 1].h);
+  if (over) return bad(over.g, `the lane ${over.name} runs into the one above it: each band starts below the last one ends`);
+  /* boxes: 44 units tall, inside one lane under its name, the words at its middle */
+  const boxes = [];
+  for (const g of rest.filter((n) => kind(n) === 1)) {
+    const [r, nm, ln] = els(g), x = r ? num(r, "x") : NaN, y = r ? num(r, "y") : NaN, w = r ? num(r, "width") : NaN, mid = x + w / 2;
+    if (!r || r.tag !== "rect" || isNaN(x) || isNaN(y) || num(r, "height") !== 44 || !(w >= 96 && w <= 288) || els(g).length > 3 || !nm || nm.tag !== "text" || !nm.cls.includes("amb-diagram__name") || (ln && (ln.tag !== "text" || !ln.cls.includes("amb-diagram__line")))) return bad(g, 'a box is <g class="amb-diagram__box"><rect x="16" y="132" width="112" height="44"/><text class="amb-diagram__name" x="72" y="147">Build job</text><text class="amb-diagram__line" x="72" y="162">Tests, ships</text></g>: 44 units tall, 96 to 288 wide, its name and at most one line');
+    if (num(nm, "x") !== mid || num(nm, "y") !== y + (ln ? 15 : 22) || (ln && (num(ln, "x") !== mid || num(ln, "y") !== y + 30))) return bad(g, `a box's words stand at its middle: the name at x ${mid} and y ${y + (ln ? 15 : 22)}${ln ? `, the line at x ${mid} and y ${y + 30}` : ""} (the rect's x and half its width; its y and 15, and 30 for the line; a box with a name alone, its y and 22)`);
+    const name = said(nm), line = ln ? said(ln) : "";
+    if (!name || name.length > Math.floor((w - 12) / 8)) return bad(nm, `a box's name reads "${name}": ${Math.floor((w - 12) / 8)} letters at most in a box ${w} wide, or it runs over the box's edge on a phone. Shorten it, or widen the box (each 8 units is a letter more)`);
+    if (ln && (!line || line.length > Math.floor((w - 12) / 7.2))) return bad(ln, `a box's line reads "${line}": ${Math.floor((w - 12) / 7.2)} letters at most in a box ${w} wide. What it is, in a few words; the rest goes in the key or the text`);
+    const lane = lanes.find((l) => x >= 8 && x + w <= 312 && y >= l.y + 28 && y + 44 <= l.y + l.h);
+    if (!lane) return bad(g, `the box ${name} stands in no lane: each box stands wholly inside one band, 28 units or more under its top, so it clears the band's name`);
+    if (boxes.some((b) => b.name === name)) return bad(g, `two boxes called ${name}: a road's row names its boxes, so each name is said once`);
+    const hit = boxes.find((b) => x < b.x + b.w && b.x < x + w && y < b.y + 44 && b.y < y + 44);
+    if (hit) return bad(g, `the boxes ${hit.name} and ${name} overlap: move one`);
+    boxes.push({ g, x, y, w, name, line, lane: lane.name });
+  }
+  if (boxes.length < 2 || boxes.length > 8) return bad(svg, `a diagram of ${boxes.length} boxes: two to eight. More is two diagrams, or boxes joined into one`);
+  /* roads: right angles only, from the edge of one box to the edge of another, each with its number on it */
+  const roads = [], segs = [];
+  for (const g of rest.filter((n) => kind(n) === 2)) {
+    const n = roads.length + 1, [pl, mk] = els(g), both = g.cls.includes("amb-diagram__road--both"), locked = g.cls.includes("amb-diagram__road--locked");
+    const say = (what) => bad(g, `road ${n}: ${what}`);
+    if (els(g).length !== 2 || pl.tag !== "polyline" || mk.tag !== "g" || !mk.cls.includes("amb-diagram__mark")) return say('a road is <g class="amb-diagram__road"><polyline points="72,176 72,232" marker-end="url(#shop-head)"/><g class="amb-diagram__mark"><circle cx="72" cy="204" r="12"/><text x="72" y="204">2</text></g></g>: its line, then its number');
+    if (attr(pl, "marker-end") !== `url(#${id})` || (attr(pl, "marker-start") || "") !== (both ? `url(#${id})` : "")) return say(`its arrow: every road's polyline carries marker-end="url(#${id})"${both ? `, and a road both ways (amb-diagram__road--both) marker-start="url(#${id})" too` : ", and only a road both ways (amb-diagram__road--both) marker-start"}`);
+    const p = pts(pl);
+    if (p.length < 2 || p.some((q) => q.length !== 2 || q.some(isNaN) || q[0] < 0 || q[0] > 320 || q[1] < 0 || q[1] > H)) return say(`its points read "${(attr(pl, "points") || "").slice(0, 48)}": x,y pairs with a space between them, inside the frame, two at least`);
+    if (p.some((q, i) => i && (q[0] !== p[i - 1][0]) === (q[1] !== p[i - 1][1]))) return say("a slant, or a point twice: a road runs across and down only, each leg straight across or straight down, turning at its points");
+    const ends = [p[0], p.at(-1)].map((q, k) => {
+      const nb = p[k ? p.length - 2 : 1], b = boxes.find((b) => ((q[0] === b.x || q[0] === b.x + b.w) && q[1] >= b.y && q[1] <= b.y + 44) || ((q[1] === b.y || q[1] === b.y + 44) && q[0] >= b.x && q[0] <= b.x + b.w));
+      const back = b && [q[0] + Math.sign(nb[0] - q[0]), q[1] + Math.sign(nb[1] - q[1])];
+      return b && toRect(b, back) > 0 ? b : null;
+    });
+    if (!ends[0] || !ends[1]) return say(`its ${!ends[0] ? "first" : "last"} point is not on a box's edge, reached from outside: a road starts on the edge of one box and ends on the edge of another (${boxes.map((b) => `${b.name} x ${b.x} to ${b.x + b.w}, y ${b.y} to ${b.y + 44}`).join("; ")})`);
+    if (ends[0] === ends[1]) return say(`it starts and ends on ${ends[0].name}: a road runs between two boxes`);
+    const mine = p.slice(1).map((q, i) => [p[i], q]);
+    for (const [a, b] of mine) for (let s = 0; s <= 1; s += 1 / Math.max(2, 2 * Math.hypot(b[0] - a[0], b[1] - a[1]))) {
+      const q = [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s], through = boxes.find((x) => insideBox(x, q)), name = lanes.find((l) => inName(l, q, 2));
+      if (through) return say(`it runs through the box ${through.name}: draw it round, across and down`);
+      if (name) return say(`it runs over the lane's name ${name.name}: move the road, or the lane's boxes, so the name stands clear`);
+    }
+    const cross = segs.find(([a, b]) => mine.some(([c, d]) => Math.min(a[0], b[0]) <= Math.max(c[0], d[0]) && Math.min(c[0], d[0]) <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= Math.max(c[1], d[1]) && Math.min(c[1], d[1]) <= Math.max(a[1], b[1])));
+    if (cross) return say(`it crosses or touches road ${cross[2]}: two roads never meet, or the eye cannot tell which goes where. Move one`);
+    const [c, t] = els(mk), cx = c ? num(c, "cx") : NaN, cy = c ? num(c, "cy") : NaN;
+    if (els(mk).length !== 2 || c.tag !== "circle" || attr(c, "r") !== "12" || isNaN(cx) || isNaN(cy) || t.tag !== "text" || num(t, "x") !== cx || num(t, "y") !== cy || said(t) !== String(n)) return say(`its number is <g class="amb-diagram__mark"><circle cx="${isNaN(cx) ? 72 : cx}" cy="${isNaN(cy) ? 204 : cy}" r="12"/><text x="${isNaN(cx) ? 72 : cx}" y="${isNaN(cy) ? 204 : cy}">${n}</text></g>: its circle, r="12", and the road's number, ${n}, at the same point. Roads are numbered in the order they are drawn`);
+    let along = -1, run = 0;
+    for (const [a, b] of mine) { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), s = Math.max(0, Math.min(1, ((cx - a[0]) * (b[0] - a[0]) + (cy - a[1]) * (b[1] - a[1])) / (len * len))); if (along < 0 && Math.hypot(a[0] + (b[0] - a[0]) * s - cx, a[1] + (b[1] - a[1]) * s - cy) < 0.5) along = run + s * len; run += len; }
+    if (along < 0) return say(`its number at ${cx},${cy} is not on its line: put the circle's cx,cy on one of its legs`);
+    if (along < (both ? 28 : 16) || run - along < 28) return say(`its number stands ${Math.round(Math.min(along, run - along))} units from an end: 28 at least from an end with an arrow and 16 from a plain end, or the ring covers the arrow. Lengthen the road, or move the number`);
+    const nearBox = boxes.find((b) => toRect(b, [cx, cy]) < 12), nearName = lanes.find((l) => inName(l, [cx, cy], 12));
+    if (nearBox) return say(`its number at ${cx},${cy} covers the box ${nearBox.name}: a ring keeps 12 units clear of every box`);
+    if (nearName) return say(`its number at ${cx},${cy} covers the lane's name ${nearName.name}: move it along its road`);
+    const close = roads.find((r) => Math.hypot(r.cx - cx, r.cy - cy) < 28);
+    if (close) return say(`its number stands ${Math.round(Math.hypot(close.cx - cx, close.cy - cy))} units from road ${close.n}'s: two rings keep 28 units between their centres`);
+    mine.forEach(([a, b]) => segs.push([a, b, n]));
+    roads.push({ g, n, from: ends[0], to: ends[1], both, locked, cx, cy, at: [p[0], p.at(-1)] });
+  }
+  if (roads.length < 1 || roads.length > 10) return bad(svg, `a diagram of ${roads.length} roads: one to ten. More is two diagrams`);
+  for (const b of boxes) {
+    const at = roads.flatMap((r) => r.at.filter((q, k) => (k ? r.to : r.from) === b).map((q) => [q, r.n]));
+    const pair = at.flatMap((a, i) => at.slice(i + 1).map((c) => [a, c])).find(([a, c]) => Math.hypot(a[0][0] - c[0][0], a[0][1] - c[0][1]) < 16);
+    if (pair) return bad(b.g, `roads ${pair[0][1]} and ${pair[1][1]} meet ${b.name} ${Math.round(Math.hypot(pair[0][0][0] - pair[1][0][0], pair[0][0][1] - pair[1][0][1]))} units apart: two ends on one box keep 16 units between them, or their arrows run into one`);
+  }
+  /* the key: a row a road, in its number's order, saying what travels and the key that opens it */
+  const key = kids[kids.indexOf(dg) + 1];
+  if (!key || key.tag !== "ol" || !key.cls.includes("amb-list--keyed")) return bad(f, 'a diagram with no key: straight after it comes <ol class="amb-list amb-list--keyed">, a row for each road in the order of its number. The drawing is never the only way in');
+  const rows = els(key);
+  if (rows.length !== roads.length) return bad(key, `the key has ${rows.length} rows and the diagram ${roads.length} roads: one row a road`);
+  for (const [i, r] of roads.entries()) {
+    const row = rows[i], k = els(row)[0], want = `${r.from.name} ${r.both ? "and" : "to"} ${r.to.name}`, title = words(row, "amb-row__title"), sub = words(row, "amb-row__sub"), names = find(row, is("amb-row__key"));
+    const no = (what) => bad(row, `road ${r.n}'s row: ${what}`);
+    if (!row.cls.includes("amb-row") || !k || !k.cls.includes("amb-key") || said(k) !== String(r.n)) return no(`it is <li class="amb-row">, opening with <span class="amb-key${r.locked ? " amb-key--locked" : ""}">${r.n}</span>, the road's number`);
+    if (k.cls.includes("amb-key--locked") !== r.locked) return no(r.locked ? 'the road is locked (a key opens it), so its number is <span class="amb-key amb-key--locked">, filled as on the drawing' : 'the road is open, so its number is a plain <span class="amb-key">: amb-key--locked is for a road a key opens, amb-diagram__road--locked on the drawing');
+    if (title !== want) return no(`its title reads "${title}": it is the road's two boxes, "${want}"${r.both ? " (a road both ways says and)" : ", the way its arrow runs"}`);
+    if (!sub) return no('it says what travels and by what road in <span class="amb-row__sub">The code, by git push</span>');
+    if (r.locked !== (names.length === 1) || names.length > 1) return no(r.locked ? 'a locked road ends its row with the key that opens it, named: <span class="amb-row__trail"><code class="amb-row__key">DEPLOY_TOKEN</code></span>' : "an open road with a key: a road a key opens is amb-diagram__road--locked on the drawing and amb-key--locked in the key, and has one key");
+  }
+  /* the table: every word on the drawing, a line a box, in the order they are drawn */
+  const fig = kids.find(is("amb-chart__figures")), table = fig && els(fig).find((n) => n.tag === "table");
+  const shape = 'after the key comes <details class="amb-chart__figures"><summary>The boxes in words</summary><table class="amb-table">, its head Box, Group, What it is, and a line a box: <th scope="row">Build job</th><td>Build</td><td>Tests, ships</td>';
+  if (!fig || fig.tag !== "details" || !table) return bad(f, `a diagram whose words are only on the drawing: ${shape}`);
+  const hd = find(table, (n) => n.tag === "th" && n.parent.parent.tag === "thead").map((h) => said(h)), trs = find(table, (n) => n.tag === "tr" && n.parent.tag === "tbody");
+  if (hd.join("|") !== "Box|Group|What it is" || trs.length !== boxes.length) return bad(table, `the boxes in words: ${shape}. The diagram has ${boxes.length} boxes and the table ${trs.length} lines`);
+  trs.forEach((tr, i) => { const got = els(tr).map((c) => said(c)), b = boxes[i]; if (els(tr)[0].tag !== "th" || got.join("|") !== [b.name, b.lane, b.line].join("|")) bad(tr, `the table's line ${i + 1} reads [${got.join(", ")}] and the drawing's box ${i + 1} [${[b.name, b.lane, b.line].join(", ")}]: the same words, box by box in the order they are drawn`); });
+}
 function placeMap(f, kids, map) {
   const svg = els(map)[0], key = kids.find((k) => k.cls.includes("amb-list--keyed"));
   if (els(map).length !== 1 || svg.tag !== "svg" || !svg.cls.includes("amb-map__drawing")) { bad(map, 'a map holds its drawing and nothing else: <div class="amb-map"><svg class="amb-map__drawing" viewBox="0 0 320 240" aria-hidden="true">'); return; }
@@ -267,11 +387,12 @@ for (const m of body.matchAll(/<(svg|g|rect|polyline|polygon|path|line|circle|te
 for (const f of find(top, is("amb-chart"))) {
   const kids = els(f), cap = kids[0], plot = kids.find(is("amb-chart__plot")), shareBar = kids.find(is("amb-chart__share")), cal = kids.find(is("amb-cal")), leg = kids.find(is("amb-legend"));
   if (f.tag !== "figure" || !cap || cap.tag !== "figcaption" || !cap.cls.includes("amb-chart__title") || !said(cap, "amb-chart__note")) { bad(f, 'a chart with no title: a chart is <figure class="amb-chart"> and opens with <figcaption class="amb-chart__title">What is measured, its unit</figcaption>'); continue; }
-  const map = kids.find(is("amb-map")), week = kids.find(is("amb-week"));
-  if ([plot, shareBar, cal, map, week].filter(Boolean).length !== 1) { bad(f, 'a chart holds one drawing, straight after its title: <div class="amb-chart__plot"> (bars or lines), <svg class="amb-chart__share"> (a share bar), <table class="amb-cal"> (a calendar strip), <div class="amb-map"> (a map) or <ol class="amb-week"> (a week of open hours)'); continue; }
+  const map = kids.find(is("amb-map")), week = kids.find(is("amb-week")), dgm = kids.find(is("amb-diagram"));
+  if ([plot, shareBar, cal, map, week, dgm].filter(Boolean).length !== 1) { bad(f, 'a chart holds one drawing, straight after its title: <div class="amb-chart__plot"> (bars or lines), <svg class="amb-chart__share"> (a share bar), <table class="amb-cal"> (a calendar strip), <div class="amb-map"> (a map), <div class="amb-diagram"> (an architecture map) or <ol class="amb-week"> (a week of open hours)'); continue; }
   if (map) placeMap(f, kids, map);
   if (week) weekOf(f, kids, week, leg);
-  if (!cal && !map && !said(cap, "amb-chart__note").includes(", ")) bad(cap, `the chart's title reads "${said(cap, "amb-chart__note")}": it says what is measured, then a comma and the unit (Sales by month, MYR '000)`);
+  if (dgm) diagramOf(f, kids, dgm);
+  if (!cal && !map && !dgm && !said(cap, "amb-chart__note").includes(", ")) bad(cap, `the chart's title reads "${said(cap, "amb-chart__note")}": it says what is measured, then a comma and the unit (Sales by month, MYR '000)`);
   if ((within(f, "amb-doc") || within(f, "amb-dash") || within(f, "amb-slide")) && !kids[kids.length - 1].cls.includes("amb-basis")) bad(f, 'a chart with no basis: its last child is <p class="amb-basis">, an evidence word and what the figures rest on, in one line');
   const keyed = (li, i) => { const k = find(li, is("amb-legend__key"))[0]; return k && seriesOf(k) === i && !!words(li, "amb-legend__name"); };
   if (plot) {
@@ -690,7 +811,7 @@ for (const d of find(top, is("amb-disclose--fold"))) {
 
 /* ---- places: what stands where a map, a key, a path, a Wi-Fi card and a drawn code belong ---- */
 for (const m of find(top, is("amb-map"))) if (m.parent.tag !== "figure" || !m.parent.cls.includes("amb-chart")) bad(m, 'a map stands in a figure of its own: <figure class="amb-chart">, then its title, the map, its key and its basis');
-for (const k of find(top, is("amb-list--keyed"))) if (!els(k.parent).some(is("amb-map"))) bad(k, 'a key with no map beside it: <ol class="amb-list amb-list--keyed"> stands in the map\'s own figure, straight after <div class="amb-map">');
+for (const k of find(top, is("amb-list--keyed"))) if (!els(k.parent).some((x) => x.cls.includes("amb-map") || x.cls.includes("amb-diagram"))) bad(k, 'a key with no map beside it: <ol class="amb-list amb-list--keyed"> stands in the map\'s own figure, straight after <div class="amb-map">');
 for (const k of find(top, is("amb-key"))) if (!within(k, "amb-list--keyed")) { bad(k, "a key's mark outside a map's key: .amb-key opens a row of <ol class=\"amb-list amb-list--keyed\">"); break; }
 const HM = (t) => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(t); return m ? +m[1] * 60 + +m[2] : NaN; };
 const LEG = /^((?:(\d{1,2}) h )?(\d{1,2}) min|(\d{1,2}) h) [^,]+, (.+)$/;
@@ -710,6 +831,62 @@ for (const list of find(top, is("amb-steps--path"))) {
   }
 }
 for (const l of find(top, is("amb-step__leg"))) if (!within(l, "amb-steps--path")) { bad(l, 'a leg outside a path of stops: a list with legs is <ol class="amb-steps amb-steps--path">'); break; }
+
+/* ---- a system explained (0.7.31): a flow across places, an architecture map, and a key named, never given ---- */
+const KEYNAME = /^[A-Z][A-Z0-9_]{1,31}$/;
+for (const k of find(top, (n) => n.cls.includes("amb-step__key") || n.cls.includes("amb-row__key"))) {
+  const c = k.cls.includes("amb-step__key") ? "amb-step__key" : "amb-row__key", fig = within(k, "amb-chart");
+  if (k.tag !== "code" || !KEYNAME.test(said(k))) bad(k, `a key reads "${said(k)}": a key is named, never given: <code class="${c}">DEPLOY_TOKEN</code>, a capital, then capitals, digits and _, 32 at most. The name, never the value: a page is read by people the value must not reach`);
+  if (c === "amb-step__key" && !within(k, "amb-step__hand")) bad(k, 'a key outside a hand-off: <code class="amb-step__key"> stands in a flow\'s <span class="amb-step__hand">');
+  if (c === "amb-row__key" && !(within(k, "amb-list--keyed") && fig && find(fig, is("amb-diagram")).length) && !["th", "td"].includes(k.parent.tag)) bad(k, 'a key\'s name outside a diagram\'s key or a table: <code class="amb-row__key"> ends a road\'s row in a diagram\'s key, or stands alone in a table\'s cell');
+}
+/* the time a flow's stop is reached after the first: seconds under a minute, minutes under an hour, then hours */
+const AFTER = /^(?:(0) s|\+([1-9]\d?) s|\+([1-9]\d?(?:\.[1-9])?) min|\+([1-9]\d*(?:\.[1-9])?) h)$/;
+const after = (t) => { const m = AFTER.exec(t); if (!m) return NaN; if (m[1]) return 0; if (m[2]) return +m[2] < 60 ? +m[2] : NaN; if (m[3]) return +m[3] < 60 ? m[3] * 60 : NaN; return m[4] * 3600; };
+const FLOWCLS = ["amb-step__head", "amb-step__place", "amb-step__time", "amb-step__hand"];
+for (const n of find(top, (x) => x.cls.some((c) => FLOWCLS.includes(c)) || x.cls.includes("is-slow"))) if (!within(n, "amb-steps--flow") || (n.cls.includes("is-slow") && !n.cls.includes("amb-step"))) { bad(n, `${open(n)} outside a flow: a place, a time after the first, a hand-off and a slow stop are parts of <ol class="amb-steps amb-steps--flow">`); break; }
+for (const list of find(top, is("amb-steps--flow"))) {
+  if (list.cls.includes("amb-steps--path") || list.cls.includes("amb-steps--dated")) { bad(list, 'a flow is <ol class="amb-steps amb-steps--flow"> and nothing else: a path is a way travelled and a timeline is dated'); continue; }
+  const its = els(list).filter(is("amb-step")), at = [];
+  if (its.length < 2) bad(list, "a flow of one stop: a flow runs from where a thing starts to where it ends, two stops at least");
+  let broke = false;
+  its.forEach((st, i) => {
+    if (broke) return;
+    const kids = els(st), head = kids[0], hands = kids.filter(is("amb-step__hand")), last = i === its.length - 1, hk = head && head.cls.includes("amb-step__head") ? els(head) : null;
+    const no = (what) => { broke = true; bad(st, what); };
+    if (st.cls.includes("is-done") || st.cls.includes("is-now")) return no("a flow's stop is is-done or is-now: a flow says how a system works, not how far a plan has come. A plan with a stage in hand is plain Steps");
+    if (find(st, (n) => n.cls.includes("amb-step__date") || n.cls.includes("amb-step__leg")).length) return no('a date or a leg in a flow: its stop opens with <span class="amb-step__head">, the place and the time it is reached after the first (+50 s), and ends with a hand-off, not a leg');
+    if (!hk || !hk.length || hk.length > 2 || !hk[0].cls.includes("amb-step__place") || (hk[1] && !hk[1].cls.includes("amb-step__time"))) return no('a flow\'s stop opens with its head: <span class="amb-step__head"><span class="amb-step__place">Laptop</span><span class="amb-step__time">+50 s</span></span>, the place first, then the time it is reached, or no time');
+    const place = said(hk[0]);
+    if (!place || place.split(" ").length > 3 || place.length > 20) return no(`a place reads "${place}": where it happens, three words and 20 letters at most (Laptop, Build service, Customer). What happens there is the title`);
+    at.push(hk[1] ? said(hk[1]) : null);
+    const chips = kids.filter(is("amb-chip"));
+    if (chips.some((c) => said(c) !== "Slow" || !c.cls.includes("amb-chip--warn")) || chips.length > 1) return no('a flow\'s one state word is Slow, on the stop where the time goes: <span class="amb-chip amb-chip--warn">Slow</span>');
+    if (!!chips.length !== st.cls.includes("is-slow")) return no(st.cls.includes("is-slow") ? 'a slow stop that does not say so: is-slow rings the stop in the warn, and the stop says it in a word too, <span class="amb-chip amb-chip--warn">Slow</span> after its text' : 'Slow on a stop that is not is-slow: <li class="amb-step is-slow">, so its ring says it as well');
+    if (hands.length !== (last ? 0 : 1)) return no(last ? "a hand-off after the last stop: a hand-off is the road to the next stop, and the last has none" : `stop ${i + 1} has no hand-off to the next: it ends with <span class="amb-step__hand">The code, by git push, key <code class="amb-step__key">PUSH_KEY</code></span>: what travels, by what road, and the key that opens it if one does`);
+    const h = hands[0];
+    if (!h) return;
+    if (h !== kids[kids.length - 1]) return no("the hand-off is the stop's last part, after its words and any Slow: it is the road to the next stop, drawn on the line between them");
+    if (said(h).length > 72) return no(`a hand-off of ${said(h).length} letters: 72 at most, one line on a laptop. What travels, by what road, the key: The code, by git push, key PUSH_KEY. The rest goes in the next stop's text`);
+    if (find(h, is("amb-step__key")).length > 1) return no("two keys on one hand-off: a road is opened by one key. Two keys are two hand-offs, so two stops");
+  });
+  if (broke) continue;
+  const slow = its.map((s, i) => [s, i]).filter(([s]) => s.cls.includes("is-slow"));
+  if (slow.length > 1) { bad(slow[1][0], "two slow stops: Slow marks the one stop where the time goes. Say the second in its text"); continue; }
+  if (at.some((t) => t !== null)) {
+    if (at.some((x) => x === null)) { bad(list, 'a flow with a time at some stops and not others: every stop gives the time it is reached after the first, <span class="amb-step__time">+50 s</span>, or none does'); continue; }
+    const t = at.map(after), odd = t.findIndex(isNaN);
+    if (odd >= 0) { bad(its[odd], `a time reads "${at[odd]}": the time the stop is reached after the first, which is 0 s; then +N s under a minute (+50 s), +N min or +N.N min under an hour (+4.3 min), +N h or +N.N h after (+2 h). Never a .0`); continue; }
+    if (t[0] !== 0) { bad(its[0], `the first stop's time reads "${at[0]}": the first stop is where the clock starts, 0 s`); continue; }
+    const back = t.findIndex((v, i) => i && v < t[i - 1]);
+    if (back > 0) { bad(its[back], `stop ${back + 1} is reached at ${at[back]}, before stop ${back} at ${at[back - 1]}: a flow's times only go on`); continue; }
+    const gap = t.map((v, i) => (i ? v - t[i - 1] : -1)), most = Math.max(...gap);
+    if (slow.length && gap[slow[0][1]] < most) bad(slow[0][0], `the slow stop is stop ${slow[0][1] + 1}, ${slow[0][1] ? "reached " + Math.round(gap[slow[0][1]]) + " s after the one before" : "the first"}, and stop ${gap.indexOf(most) + 1} waits ${Math.round(most)} s: Slow marks the stop where the time goes, the largest wait from the stop before it`);
+  } else if (slow.length) bad(slow[0][0], 'a slow stop in a flow with no times: Slow is read against the times, so every stop gives the time it is reached, <span class="amb-step__time">+4.3 min</span>');
+}
+
+for (const d of find(top, is("amb-diagram"))) if (d.parent.tag !== "figure" || !d.parent.cls.includes("amb-chart")) bad(d, 'a diagram stands in a figure of its own: <figure class="amb-chart">, then its title, the diagram, its key, the boxes in words and its basis');
+for (const k of find(top, is("amb-key--locked"))) { const fig = within(k, "amb-chart"); if (!fig || !find(fig, is("amb-diagram")).length) { bad(k, "amb-key--locked outside a diagram's key: it numbers a road a key opens"); break; } }
 for (const w of find(top, is("amb-wifi"))) {
   const [plate, ...codes] = els(w), rows = plate ? els(plate).filter(is("amb-plate__row")) : [];
   if (!plate || !plate.cls.includes("amb-plate") || codes.length > 2 || codes.some((c) => c.tag !== "figure" || !c.cls.includes("amb-codeframe"))) { bad(w, 'a Wi-Fi card holds, in this order: one <div class="amb-plate"> of the network\'s names and its password, then one <figure class="amb-codeframe"> for each band, two at most'); continue; }

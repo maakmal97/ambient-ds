@@ -98,7 +98,7 @@ for (const [width, height, scale] of SIZES) {
 }
 
 /* the two documents, the dashboard, the deck and the paper, each whole: the window is made as tall as the page, so nothing is left unmeasured */
-for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "stay"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
+for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "stay", "system"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
   const { context, page, shot, audit } = await open(width, height, scale, { colorScheme: scheme }, URL + name + ".html");
   const tall = await page.evaluate(() => document.querySelector(".amb-screen").scrollHeight);
   await page.setViewportSize({ width, height: Math.min(tall, 12000) });

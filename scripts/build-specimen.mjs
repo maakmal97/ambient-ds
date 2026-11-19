@@ -641,6 +641,65 @@ ${stop("08:15", "Tower B lobby", "Leave by the river door, beside the lifts.", "
 ${stop("08:18", "The lights on Riverside Road", "Cross at the lights, turn left along the river and take the footbridge.", "5 min walk, 430 m")}
 ${stop("08:23", "Sample Hall, door C", "Show your badge at the desk inside the door.", "")}
 </ol>`;
+/* ---- a system explained (0.7.31): a flow across places and an architecture map ----
+   An invented shop: a laptop, a build service and a cloud. Each stop of the flow names its place, the
+   time it is reached after the first, and the hand-off to the next; each road of the diagram is a row
+   of its key, and each box a line of its table. A key is named, never given. */
+const KEY = (k) => `<code class="amb-step__key">${k}</code>`;
+const flowStop = (place, time, title, what, hand, slow) => `<li class="amb-step${slow ? " is-slow" : ""}"><span class="amb-step__head"><span class="amb-step__place">${place}</span>${time ? `<span class="amb-step__time">${time}</span>` : ""}</span><span class="amb-step__title">${title}</span><span class="amb-step__text">${what}</span>${slow ? '<span class="amb-chip amb-chip--warn">Slow</span>' : ""}${hand ? `<span class="amb-step__hand">${hand}</span>` : ""}</li>`;
+const shopFlow = `<ol class="amb-steps amb-steps--flow">
+${flowStop("Laptop", "0 s", "Push the change", "The owner pushes the code to the build service.", `The code, by git push, key ${KEY("PUSH_KEY")}`)}
+${flowStop("Build", "+20 s", "Test and deploy", "The build job runs the tests, then sends the release.", `A release, by the deploy API, key ${KEY("DEPLOY_TOKEN")}`)}
+${flowStop("Cloud", "+50 s", "The release goes live", "The Shop Worker serves the new code.", "The new prices, by a binding")}
+${flowStop("Cloud", "+4.3 min", "Receipts are sealed again", "A timer seals each receipt every few minutes: most of the wait is here.", "The sealed receipt, by HTTPS", true)}
+${flowStop("Customer", "+4.4 min", "The customer sees it", "The next page opened shows the change.", "")}
+</ol>`;
+const DG = {
+  id: "shop", h: 396,
+  lanes: [["Laptop", 8, 76], ["Build", 100, 84], ["Cloud", 200, 188]],
+  boxes: [["Editor", "The code", "Laptop", 16, 36], ["Browser", "Staff at work", "Laptop", 192, 36], ["Build job", "Tests, ships", "Build", 16, 132],
+    ["Shop Worker", "Runs the shop", "Cloud", 16, 232], ["Sign-in gate", "Lets staff in", "Cloud", 192, 232], ["Orders store", "Every order", "Cloud", 16, 336]],
+  roads: [
+    ["Editor", "Build job", "72,80 72,132", [72, 104], "The code, by git push", "PUSH_KEY"],
+    ["Build job", "Shop Worker", "72,176 72,232", [72, 204], "A release, by the deploy API", "DEPLOY_TOKEN"],
+    ["Browser", "Sign-in gate", "248,80 248,232", [248, 104], "A staff sign-in, by HTTPS", ""],
+    ["Sign-in gate", "Shop Worker", "192,254 128,254", [162, 254], "The signed-in request, with a signed header", "GATE_AUDIENCE"],
+    ["Shop Worker", "Orders store", "72,276 72,336", [72, 306], "Orders read and written, by a binding", "", true],
+    ["Build job", "Sign-in gate", "128,154 220,154 220,232", [160, 154], "Its rules, by the deploy API", "DEPLOY_TOKEN"],
+  ],
+};
+const HEAD = (id) => `<defs><marker id="${id}-head" class="amb-diagram__head" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>`;
+const dgBox = ([name, what, , x, y]) => `<g class="amb-diagram__box"><rect x="${x}" y="${y}" width="112" height="44"/><text class="amb-diagram__name" x="${x + 56}" y="${y + 15}">${name}</text><text class="amb-diagram__line" x="${x + 56}" y="${y + 30}">${what}</text></g>`;
+const dgRoad = ([, , points, [cx, cy], , key, both], i) => `<g class="amb-diagram__road${key ? " amb-diagram__road--locked" : ""}${both ? " amb-diagram__road--both" : ""}"><polyline points="${points}"${both ? ` marker-start="url(#${DG.id}-head)"` : ""} marker-end="url(#${DG.id}-head)"/><g class="amb-diagram__mark"><circle cx="${cx}" cy="${cy}" r="12"/><text x="${cx}" y="${cy}">${i + 1}</text></g></g>`;
+const dgRow = ([from, to, , , what, key, both], i) => `<li class="amb-row"><span class="amb-key${key ? " amb-key--locked" : ""}">${i + 1}</span>${text(`${from} ${both ? "and" : "to"} ${to}`, what)}${key ? `<span class="amb-row__trail"><code class="amb-row__key">${key}</code></span>` : ""}</li>`;
+const shopDiagram = `<figure class="amb-chart">${chartTitle("How the shop is wired", "An arrow runs the way the request goes. A filled number is a road a key opens.")}
+<div class="amb-diagram"><svg class="amb-diagram__drawing" viewBox="0 0 320 ${DG.h}" aria-hidden="true">
+${HEAD(DG.id)}
+${DG.lanes.map(([n, y, h]) => `<g class="amb-diagram__lane"><rect x="8" y="${y}" width="304" height="${h}"/><text x="18" y="${y + 13}">${n}</text></g>`).join("\n")}
+${DG.boxes.map(dgBox).join("\n")}
+${DG.roads.map(dgRoad).join("\n")}
+</svg></div>
+<ol class="amb-list amb-list--keyed">
+${DG.roads.map(dgRow).join("\n")}
+</ol>
+<details class="amb-chart__figures"><summary>The boxes in words</summary><table class="amb-table"><thead><tr><th scope="col">Box</th><th scope="col">Group</th><th scope="col">What it is</th></tr></thead><tbody>
+${DG.boxes.map(([n, w, l]) => `<tr><th scope="row">${n}</th><td>${l}</td><td>${w}</td></tr>`).join("\n")}
+</tbody></table></details>
+<p class="amb-basis"><span class="amb-claim amb-claim--assumption">Assumption</span> An invented shop, drawn as an example.</p></figure>`;
+const keyRows = [["PUSH_KEY", "The build service, to take the code", "The laptop"], ["DEPLOY_TOKEN", "The cloud, to replace a Worker or its rules", "The build service"], ["GATE_AUDIENCE", "The Shop Worker, to trust the sign-in gate", "The Shop Worker"]];
+const systemDoc = `<div class="amb-shell" data-mood="slate">
+<main class="amb-screen">
+${docHero("System explained, 20 Nov 2026", "A price change reaches a customer in about 4 minutes", "Three places, six boxes and three keys. Most of the wait is one timer in the cloud, not the build.", "An invented shop. As at 20 Nov 2026.")}
+<div class="amb-doc">${contents([["wired", "How it is wired"], ["change", "A change, step by step"], ["keys", "The keys"]])}
+<div class="amb-doc__body">
+${sec("wired", "How it is wired", "three places, six roads", `<div class="amb-stack">${shopDiagram}</div>`)}
+${sec("change", "A change, step by step", "about 4 minutes", `<div class="amb-stack">${shopFlow}</div>`)}
+${sec("keys", "The keys", "named, never given", `<div class="amb-stack"><table class="amb-table"><thead><tr><th scope="col">Key</th><th scope="col">Opens</th><th scope="col">Held by</th></tr></thead><tbody>
+${keyRows.map(([k, o, h]) => `<tr><th scope="row"><code class="amb-row__key">${k}</code></th><td>${o}</td><td>${h}</td></tr>`).join("\n")}
+</tbody></table></div>`)}
+</div></div>
+</main>
+</div>`;
 /* a code the page draws: the modules as one path, on the frame's field that always scans */
 const joinCode = (w, band) => `<figure class="amb-codeframe"><div class="amb-codeframe__field"><svg class="amb-codeframe__code" viewBox="-4 -4 ${w.size + 8} ${w.size + 8}" role="img" aria-label="Code to join ${w.ssid}"><path d="${w.d}"/></svg></div><figcaption class="amb-codeframe__caption">Scan to join, ${band}</figcaption></figure>`;
 const wifiCard = `<div class="amb-wifi">
@@ -824,6 +883,8 @@ ${ratesStrip}
     body: workScreen("h1") },
   { file: "stay", name: "DocStay", kind: "place", whole: true, title: "A stay brief", attrs: 'data-mood="lagoon"', says: "A guest's way from the airport to check-out: four figures, the path from the airport stop by stop, the door, a Wi-Fi card with a code for each band, a map read against its key with the walk to the venue drawn on it, that walk as a path, check-out, and the host.",
     body: stayBrief },
+  { file: "system", name: "DocSystem", whole: true, title: "A system explained", attrs: 'data-mood="slate"', says: "How an invented shop's parts talk: an architecture map of three places, six boxes and six roads read against its key, a change followed through those places step by step with the slow stop marked, and the keys named, never given.",
+    body: systemDoc },
 ];
 
 const parts = `<section id="parts" class="spec-anchor">
@@ -916,6 +977,8 @@ ${part("Questions that open", "A row that opens in place to its answer, a senten
 <p class="spec-note">What a brief for a stay or a visit is built from: a map drawn in the page and the key it is read against, a path of stops, and a Wi-Fi card. No map tile and nothing from another origin: the map is an SVG on a frame of its own, in the mood chosen above. The finished stay brief under Screens shows them together.</p>
 ${part("Map", "A place drawn in the page: land, water, roads and streets, the route as a line of dots, the stay as the one solid mark and each place as a numbered ring. The land and the water scale with the map; a road's line and a mark keep their size. Beside it, or under it on a phone, the key: each mark as a row, in words, with how far it is and how long it takes.", placeMap, "spec-stage--col")}
 ${part("Path of stops", "The steps, numbered in the order they are reached: when each is reached, what to do there, and under every stop but the last the leg to the next, how long, how and how far. The line between two stops is broken, as a way travelled is.", walkPath, "spec-stage--col")}
+${part("Flow across places", "The steps of a system, in the order they happen: each led by the place it happens in and the time it is reached after the first, what happens there, and under every stop but the last the hand-off to the next: what travels, by what road, opened by which key. The hand-off is the connector, solid, with an arrow on it. The stop where the time goes is ringed in the warn and says Slow.", `<div class="amb-stack">${shopFlow}</div>`, "spec-stage--col")}
+${part("Architecture map", "Places and the roads between them, drawn in the page: each place a band holding its boxes, each road an arrow with its number, filled where a key opens it. The frame is 320 units wide, so a phone draws it about 1:1; its words stay between 12px and 15px at any width. What travels on each road is its row in the key, and every word on the drawing is in the table under it.", `<div class="amb-stack">${shopDiagram}</div>`, "spec-stage--col")}
 ${part("Wi-Fi card", "One network as a guest meets it: each name and the password to copy whole, and beside them the code that joins each band. The page draws the code; the frame keeps it on the white field that always scans. On a phone the copies are the way in.", wifiCard, "spec-stage--col")}
 <h3 class="spec-h3">Parts for kinds</h3>
 <p class="spec-note">A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. An app numbers its own list in order, its first thing kind 1, and each takes the kind of its number. Six, each solved in every mood and mode on a ladder of contrast against the four grounds a mark stands on, its rungs set for each mode by the same rules for every eye: in light the gold and the rose at 3:1, the first a step further, the indigo and the teal two, and the flame three, a deep brick; in dark the gold and the rose at 3:1, the first a step further, the indigo and the flame two, the flame a pale peach, and the teal three, near-white. So no kind reads as a state or as another kind for normal vision, a deuteranope or a protanope, and one kind at most stands near the ink. The first, the salt coin's grey, stands alone on its step and well apart from the line that carries meaning.</p>
@@ -1006,7 +1069,7 @@ ${frame("Vault: home on a wide screen. This frame is as wide as the page gives i
 <div class="spec-block spec-pad">
 <h3 class="spec-h3">Documents, a dashboard, a deck, a paper, a work screen and a stay brief</h3>
 <p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. A deck is the same shell holding slides, and a paper the same shell holding a sheet for print. A stay brief is a document whose sections hold a place: a path of stops, a Wi-Fi card, and a map read against its key. Each opens as a page of its own.</p>
-<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : d.file === "deck" ? "grid" : d.file === "work" ? "check" : d.file === "stay" ? "home" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
+<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : d.file === "deck" ? "grid" : d.file === "work" ? "check" : d.file === "stay" ? "home" : d.file === "system" ? "laptop" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
 </div>
 </section>`;
 

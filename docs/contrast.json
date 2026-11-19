@@ -1,5 +1,5 @@
 {
- "version": "0.7.30",
+ "version": "0.7.31",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -878,6 +878,108 @@
      {
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
+      "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "base",
+      "ratio": 6.25,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "well",
+      "ratio": 5.66,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a hand-off)",
+      "bg": "well (a hand-off)",
+      "ratio": 8.06,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a hand-off's key)",
+      "bg": "well (a hand-off)",
+      "ratio": 12.5,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a hand-off's arrow)",
+      "bg": "base",
+      "ratio": 8.89,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 8.06,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 3.29,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 12.5,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 12.5,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 9.6,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 3.92,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 14.9,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 14.9,
+      "min": 3
+     },
+     {
+      "fg": "ink (a box's name)",
+      "bg": "surface (a box)",
+      "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a box's line)",
+      "bg": "surface (a box)",
+      "ratio": 9.6,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a locked road's number)",
+      "bg": "pill",
       "ratio": 14.9,
       "min": 4.5
      },
@@ -3035,6 +3137,108 @@
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
       "ratio": 11.58,
+      "min": 4.5
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "base",
+      "ratio": 7.65,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "surface",
+      "ratio": 6.45,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "well",
+      "ratio": 8.62,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a hand-off)",
+      "bg": "well (a hand-off)",
+      "ratio": 11.26,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a hand-off's key)",
+      "bg": "well (a hand-off)",
+      "ratio": 15.47,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a hand-off's arrow)",
+      "bg": "base",
+      "ratio": 9.99,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 11.26,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.47,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.47,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 8.43,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 11.58,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 11.58,
+      "min": 3
+     },
+     {
+      "fg": "ink (a box's name)",
+      "bg": "surface (a box)",
+      "ratio": 11.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a box's line)",
+      "bg": "surface (a box)",
+      "ratio": 8.43,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a locked road's number)",
+      "bg": "pill",
+      "ratio": 13.73,
       "min": 4.5
      },
      {
@@ -5202,6 +5406,108 @@
       "min": 4.5
      },
      {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "base",
+      "ratio": 6.21,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "well",
+      "ratio": 5.63,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a hand-off)",
+      "bg": "well (a hand-off)",
+      "ratio": 8.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a hand-off's key)",
+      "bg": "well (a hand-off)",
+      "ratio": 14.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a hand-off's arrow)",
+      "bg": "base",
+      "ratio": 9.41,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 8.53,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 3.34,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 14.62,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 14.62,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 10.22,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 4,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 17.53,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 17.53,
+      "min": 3
+     },
+     {
+      "fg": "ink (a box's name)",
+      "bg": "surface (a box)",
+      "ratio": 17.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a box's line)",
+      "bg": "surface (a box)",
+      "ratio": 10.22,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a locked road's number)",
+      "bg": "pill",
+      "ratio": 17.53,
+      "min": 4.5
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -7355,6 +7661,108 @@
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
       "ratio": 11.84,
+      "min": 4.5
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "base",
+      "ratio": 7.75,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "surface",
+      "ratio": 6.59,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "well",
+      "ratio": 8.8,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a hand-off)",
+      "bg": "well (a hand-off)",
+      "ratio": 11.21,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a hand-off's key)",
+      "bg": "well (a hand-off)",
+      "ratio": 15.8,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a hand-off's arrow)",
+      "bg": "base",
+      "ratio": 9.88,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 11.21,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 5,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.8,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.8,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 8.4,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 11.84,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 11.84,
+      "min": 3
+     },
+     {
+      "fg": "ink (a box's name)",
+      "bg": "surface (a box)",
+      "ratio": 11.84,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a box's line)",
+      "bg": "surface (a box)",
+      "ratio": 8.4,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a locked road's number)",
+      "bg": "pill",
+      "ratio": 13.92,
       "min": 4.5
      },
      {
@@ -9522,6 +9930,108 @@
       "min": 4.5
      },
      {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "base",
+      "ratio": 6.21,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "well",
+      "ratio": 5.64,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a hand-off)",
+      "bg": "well (a hand-off)",
+      "ratio": 8.16,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a hand-off's key)",
+      "bg": "well (a hand-off)",
+      "ratio": 15.67,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a hand-off's arrow)",
+      "bg": "base",
+      "ratio": 8.98,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 8.16,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 3.3,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.67,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.67,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 9.77,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 18.75,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 18.75,
+      "min": 3
+     },
+     {
+      "fg": "ink (a box's name)",
+      "bg": "surface (a box)",
+      "ratio": 18.75,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a box's line)",
+      "bg": "surface (a box)",
+      "ratio": 9.77,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a locked road's number)",
+      "bg": "pill",
+      "ratio": 18.75,
+      "min": 4.5
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -11675,6 +12185,108 @@
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
       "ratio": 11.73,
+      "min": 4.5
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "base",
+      "ratio": 7.77,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "surface",
+      "ratio": 6.53,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "well",
+      "ratio": 8.74,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a hand-off)",
+      "bg": "well (a hand-off)",
+      "ratio": 11.21,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a hand-off's key)",
+      "bg": "well (a hand-off)",
+      "ratio": 15.69,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a hand-off's arrow)",
+      "bg": "base",
+      "ratio": 9.97,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 11.21,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.69,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.69,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 8.38,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 11.73,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 11.73,
+      "min": 3
+     },
+     {
+      "fg": "ink (a box's name)",
+      "bg": "surface (a box)",
+      "ratio": 11.73,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a box's line)",
+      "bg": "surface (a box)",
+      "ratio": 8.38,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a locked road's number)",
+      "bg": "pill",
+      "ratio": 13.96,
       "min": 4.5
      },
      {
@@ -13842,6 +14454,108 @@
       "min": 4.5
      },
      {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "base",
+      "ratio": 6.23,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "well",
+      "ratio": 5.65,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a hand-off)",
+      "bg": "well (a hand-off)",
+      "ratio": 8.03,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a hand-off's key)",
+      "bg": "well (a hand-off)",
+      "ratio": 11.9,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a hand-off's arrow)",
+      "bg": "base",
+      "ratio": 8.85,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 8.03,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 3.31,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 11.9,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 11.9,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 9.58,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 14.2,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 14.2,
+      "min": 3
+     },
+     {
+      "fg": "ink (a box's name)",
+      "bg": "surface (a box)",
+      "ratio": 14.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a box's line)",
+      "bg": "surface (a box)",
+      "ratio": 9.58,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a locked road's number)",
+      "bg": "pill",
+      "ratio": 14.2,
+      "min": 4.5
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -15995,6 +16709,108 @@
       "fg": "ink (a place's number)",
       "bg": "surface (a mark's face)",
       "ratio": 11.57,
+      "min": 4.5
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "base",
+      "ratio": 7.58,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "surface",
+      "ratio": 6.44,
+      "min": 3
+     },
+     {
+      "fg": "warn (a flow's slow stop, its ring)",
+      "bg": "well",
+      "ratio": 8.67,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a hand-off)",
+      "bg": "well (a hand-off)",
+      "ratio": 11.39,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a hand-off's key)",
+      "bg": "well (a hand-off)",
+      "ratio": 15.56,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a hand-off's arrow)",
+      "bg": "base",
+      "ratio": 9.97,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 11.39,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.56,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "well (a diagram's lane)",
+      "ratio": 15.56,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a lane's name, a road, its arrow)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 8.47,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a box's edge)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "ink (a road's ring)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 11.57,
+      "min": 3
+     },
+     {
+      "fg": "pill (a locked road's disc)",
+      "bg": "surface (a diagram's ground)",
+      "ratio": 11.57,
+      "min": 3
+     },
+     {
+      "fg": "ink (a box's name)",
+      "bg": "surface (a box)",
+      "ratio": 11.57,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a box's line)",
+      "bg": "surface (a box)",
+      "ratio": 8.47,
+      "min": 4.5
+     },
+     {
+      "fg": "on-pill (a locked road's number)",
+      "bg": "pill",
+      "ratio": 13.62,
       "min": 4.5
      },
      {

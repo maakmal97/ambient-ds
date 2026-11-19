@@ -127,6 +127,8 @@ D3. Give each section one job, and build it from the part that does that job. Re
 | List what was found, by severity | `Findings` | an `.amb-stack` |
 | Show a sequence of stages and which one is in hand | `Steps` | an `.amb-stack` |
 | Show events with their dates | `Timeline` | an `.amb-stack` |
+| Follow a request or a change through a system: where each step happens, what each hands to the next and by which key, and where the time goes | `Flow` | an `.amb-stack` |
+| Draw how a system is wired: its places, the boxes in each, the roads between them and the keys that open them | `Diagram` | an `.amb-stack` |
 | Say who does what by when | `Register` | an `.amb-stack` |
 | Put a decision to the reader, or record one taken: the options, what each brings, the one in force | `Choice` | an `.amb-stack` |
 | Say how far each figure can be trusted, and its source | `Evidence` | where the figure is |
@@ -424,7 +426,7 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 | Lagoon | `data-mood="lagoon"` | Savings, deposits, current accounts. The default. | DuitNow QR |
 | Flare | `data-mood="flare"` | Cards and spending. | JomPAY |
 | Dusk | `data-mood="dusk"` | Loans and commitments. | DuitNow Transfer |
-| Slate | `data-mood="slate"` | The system at rest: locked, frozen, suspended, sign-in, admin, stored statements. | none |
+| Slate | `data-mood="slate"` | The system at rest: locked, frozen, suspended, sign-in, admin, stored statements, and a page that explains how a system works. | none |
 
 - Set `data-mood` on the `.amb-shell`. Two screens that hold the same kind of thing have the same mood. A mood is never decoration.
 - Give one part its own mood by setting `data-mood` on it: a `.amb-thumb` in a mixed list takes the mood of its own account kind; a `.amb-card` takes the mood of its kind.
@@ -531,7 +533,7 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 
 ## 12. Not in the system
 
-Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; a link inside a sentence. Of a place: a map tile or a picture of a map; a word or a label on the drawing; a scale bar or a compass; more than twelve places, or a second route, on one map; a map that moves, zooms or shows where the reader is; a frame of another shape than 4:3. Of a deck: a speaker's notes; a slide built up point by point; a strip of small slides to choose from; a slide that scrolls; a face of another shape than 16:9. Of a paper: a footnote; a page number in the contents; a size other than A4 upright; a first page with a different head; a page mark in a browser other than Edge and Chrome. And of charts: a pie or a donut; stacked bars; a negative bar; bars and a line in one plot; a second scale; a gap in a line; a value written on a mark; more than twelve points or four series; anything that shows on hover. Of work: one box a digit for a code; a swipe on a row; a read receipt, or a sign that someone is typing; a file sent in a thread; filters that combine; a list that loads more as it scrolls; a third pane, a divider to drag between panes, or a pane that opens and shuts; a bar of several actions at a record's foot. Of kinds: a seventh kind; a kind on words or a fill, or as any rule or border but a thumb's ring; a legend that says what each hue means.
+Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; a link inside a sentence. Of a place: a map tile or a picture of a map; a word or a label on the drawing; a scale bar or a compass; more than twelve places, or a second route, on one map; a map that moves, zooms or shows where the reader is; a frame of another shape than 4:3. Of a deck: a speaker's notes; a slide built up point by point; a strip of small slides to choose from; a slide that scrolls; a face of another shape than 16:9. Of a paper: a footnote; a page number in the contents; a size other than A4 upright; a first page with a different head; a page mark in a browser other than Edge and Chrome. Of a diagram: a road on a slant, roads that cross, a word on a road, more than four lanes, eight boxes or ten roads on one drawing, a key's value (name it, never give it). And of charts: a pie or a donut; stacked bars; a negative bar; bars and a line in one plot; a second scale; a gap in a line; a value written on a mark; more than twelve points or four series; anything that shows on hover. Of work: one box a digit for a code; a swipe on a row; a read receipt, or a sign that someone is typing; a file sent in a thread; filters that combine; a list that loads more as it scrolls; a third pane, a divider to drag between panes, or a pane that opens and shuts; a bar of several actions at a record's foot. Of kinds: a seventh kind; a kind on words or a fill, or as any rule or border but a thumb's ring; a legend that says what each hue means.
 
 Three things have a stand-in. Use it, and say in your reply that you did:
 

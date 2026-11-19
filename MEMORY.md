@@ -4,6 +4,20 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.31, 20 Nov 2026: a system explained, for Salt Command's page on its secrets and Workers (its gap:
+  `amb-steps--path` refused a system flow for want of clock times and travel legs, and nothing drew an architecture).
+  Two parts. A flow (`ol.amb-steps.amb-steps--flow`, Steps extended): each stop's head names its place and the time
+  it is reached after the first (`0 s`, `+50 s`, `+4.3 min`, `+2 h`), and every stop but the last ends with its
+  hand-off (`amb-step__hand`, 72 letters, one key); the slow stop is `is-slow` with the `Slow` warn chip, on the
+  largest wait only. A diagram (`div.amb-diagram`, a fifth drawing of the chart frame): a 320-wide frame up to 480
+  tall, 1 to 4 lanes as bands, 2 to 8 boxes 44 tall, 1 to 10 roads at right angles with per-drawing arrowheads
+  (`<defs><marker id="X-head">`, so a dark card's arrow takes its own ink), numbered rings, filled where a key opens
+  the road (`--locked`); its key a row a road, its boxes a table, both held to the drawing. Box words are on the
+  drawing (unlike a map's) at 12 to 15px at any width. A key is named, never given (`[A-Z][A-Z0-9_]{1,31}`).
+  Finished page `specimen/system.html` (`DocSystem`, Slate). 2608 pairs measured; prove 402 cases (64 new); shoot 77
+  audits. Fable reviewed the design (14 findings, two High) and the built parts (five Low), each applied and
+  re-checked. Haiku built a page from the guide alone, passing on run 3; its notes went into the guide. The
+  Design System artifact is not republished.
 - Version 0.7.29, 18 Nov 2026: a slider (`amb-slider`), the owner's word on Salt Admin's customer % ("a smooth slider that moves in steps of 5 rather than a long options list", for every personalised %). A native range in even steps, 44px tall: the track the field's edge colour, the thumb a 28px accent disc, the figure in words in `output.amb-slider__value` and `aria-valuetext`, the ends under the track; with `data-amb-unit` ambient.js says the figure as it moves, signed when the range runs below nought. A figure not set is a switch beside it, never a place on the track. Item 29 is kept. The builder refuses a bare range and a slider with no step, a value off it, or no words (prove 338 cases, 306 faults). Shot in Chromium light and dark at 390 only; not shot by `npm run shoot`, not reviewed by Fable, and the artifact is not republished.
 - Version 0.7.28, 18 Nov 2026: in a working shell with room for panes a bar keeps the room one circle takes whenever the app bar holds a circle, shown or not, so a place with no + keeps its buttons where the other places have them.
 - Version 0.7.27, 18 Nov 2026: in a working shell a plain split's outer columns start and end on the bar's edges too (Salt Counter's Home stood 16px inside its bar).
@@ -423,6 +437,10 @@ Correct in place. History is the git log.
   code the system draws (the page draws it, a tool makes it, a reader decodes it). Not checked by the
   builder, only said: that a path's legs add up to the route's row, that the marks stand where the
   places are, and that a code says what its caption says.
+- In a system explained (0.7.31): a road on a slant or crossing another, a word on a road, lanes side by side,
+  a box inside a box, more than four lanes, eight boxes or ten roads on one drawing, a flow that branches or runs
+  side by side, a key's value. Not checked, only said: that a name or line fits its box (an estimate by letters,
+  measured at 320px in Edge and WebKit only), and that the flow's places are the diagram's lanes.
 - In a deck: a speaker's notes, a slide built up point by point, a strip of small slides to choose
   from, a slide that scrolls, a face of another shape than 16:9, a chart's figures open on a
   slide. A check of a slide's height by the builder, which reads text and cannot measure: it caps

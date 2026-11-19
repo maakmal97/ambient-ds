@@ -210,6 +210,23 @@ function measure(m, sh) {
     add("pill (the stay's disc)", m.pill, n, gr, E);
   }
   add("ink (a place's number)", m.ink, "surface (a mark's face)", m.g.surface, T);
+  /* 0.7.31, a system explained: a flow's slow ring in the warn on the grounds a document stands on, and its
+     hand-off's words and arrow on the well; a diagram's lane is the well on its surface, holding a lane's
+     name, a box's edge, a road and its arrow, a mark's ring and a locked road's disc; a box's words stand
+     on the surface, and a locked number on the pill */
+  for (const [n, gr] of [["base", m.g.base], ["surface", m.g.surface], ["well", m.g.well]]) add("warn (a flow's slow stop, its ring)", sh.warn, n, gr, E);
+  add("ink-2 (a hand-off)", m.ink2, "well (a hand-off)", m.g.well, T);
+  add("ink (a hand-off's key)", m.ink, "well (a hand-off)", m.g.well, T);
+  add("ink-2 (a hand-off's arrow)", m.ink2, "base", m.g.base, E);
+  for (const [n, gr] of [["well (a diagram's lane)", m.g.well], ["surface (a diagram's ground)", m.g.surface]]) {
+    add("ink-2 (a lane's name, a road, its arrow)", m.ink2, n, gr, T);
+    add("line-field (a box's edge)", m.edge, n, gr, E);
+    add("ink (a road's ring)", m.ink, n, gr, E);
+    add("pill (a locked road's disc)", m.pill, n, gr, E);
+  }
+  add("ink (a box's name)", m.ink, "surface (a box)", m.g.surface, T);
+  add("ink-2 (a box's line)", m.ink2, "surface (a box)", m.g.surface, T);
+  add("on-pill (a locked road's number)", m.onPill, "pill", m.pill, T);
   /* 0.7.2, the Salt apps' move: a tab's count (the accent's own ink on the accent, the accent on the tab
      bar's glass, and on the rail the figure alone); a week's open hours and its bar's edge, on the bar's
      well and on the grounds a week stands on, the current day's well among them; a rating's stars, the

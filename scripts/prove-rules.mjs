@@ -9,7 +9,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), WORK = mkdtempSync(resolve(tmpdir(), "amb-prove-"));
 const body = (f) => /(<div class="amb-shell"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", f + ".html"), "utf8"))[1];
-const report = body("report"), plan = body("plan"), dash = body("dashboard"), deck = body("deck"), paper = body("paper"), stay = body("stay");
+const report = body("report"), plan = body("plan"), dash = body("dashboard"), deck = body("deck"), paper = body("paper"), stay = body("stay"), sys = body("system");
 /* the work screen is the whole window: its shell, its sheet and its toast */
 const work = /(<div class="amb-shell amb-shell--rail"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", "work.html"), "utf8"))[1];
 /* the paper's cover, to take away or to set inside the sheet */
@@ -406,6 +406,71 @@ const CASES = [
   ["a list of sizes walked by a fixed step", salt(SIZE, SIZE.replace('step="any"', 'step="0.5"')), 'step="any"'],
   ["a list of sizes that starts off the list", salt(SIZE, SIZE.replace('value="6.25"', 'value="7"')), "starts on one of its values"],
   ["two pills in a foot", work.replace(foot, foot.replace("</button></div>", '</button><button type="button" class="amb-pill amb-pill--block">Send it</button></div>')), "a foot holds one thing"],
+  /* a system explained (0.7.31): the flow across places and the architecture map, broken one way at a time */
+  ["system explained as it stands", sys, null],
+  ["a key's value in a hand-off", sys.replace('<code class="amb-step__key">PUSH_KEY</code>', '<code class="amb-step__key">ghp_x8Kq2</code>'), "a key is named, never given"],
+  ["a key's value in a road's row", sys.replace('<code class="amb-row__key">GATE_AUDIENCE</code>', '<code class="amb-row__key">aud=7f3a9</code>'), "a key is named, never given"],
+  ["a key outside a hand-off", sys.replace("The owner pushes the code to the build service.", 'The owner pushes with <code class="amb-step__key">PUSH_KEY</code>.'), "a key outside a hand-off"],
+  ["a key's name loose in the page", sys.replace("Three places, six boxes and three keys.", 'Three places and <code class="amb-row__key">PUSH_KEY</code>.'), "outside a diagram's key or a table"],
+  ["a flow that is also a path", sys.replace("amb-steps amb-steps--flow", "amb-steps amb-steps--flow amb-steps--path"), "and nothing else"],
+  ["a flow of one stop", sys.replace(/(<ol class="amb-steps amb-steps--flow">\n<li[\s\S]*?<\/li>)[\s\S]*?(<\/ol>)/, (m, a, b) => a + "\n" + b), "a flow of one stop"],
+  ["a flow's stop marked done", sys.replace('<li class="amb-step"><span class="amb-step__head"><span class="amb-step__place">Laptop</span>', '<li class="amb-step is-done"><span class="amb-step__head"><span class="amb-step__place">Laptop</span>'), "a flow says how a system works"],
+  ["a date in a flow", sys.replace('<span class="amb-step__title">Push the change', '<time class="amb-step__date">14:05</time><span class="amb-step__title">Push the change'), "a date or a leg in a flow"],
+  ["a flow's stop with no head", sys.replace('<span class="amb-step__head"><span class="amb-step__place">Laptop</span><span class="amb-step__time">0 s</span></span>', '<span class="amb-step__title">Laptop</span>'), "opens with its head"],
+  ["a place of five words", sys.replace(">Customer<", ">The customer on a phone<"), "a place reads"],
+  ["a stop with no hand-off", sys.replace('<span class="amb-step__hand">The new prices, by a binding</span>', ""), "has no hand-off to the next"],
+  ["a hand-off after the last stop", sys.replace("The next page opened shows the change.</span>", 'The next page opened shows the change.</span><span class="amb-step__hand">Nothing</span>'), "a hand-off after the last stop"],
+  ["a hand-off before Slow", sys.replace('<span class="amb-chip amb-chip--warn">Slow</span><span class="amb-step__hand">The sealed receipt, by HTTPS</span>', '<span class="amb-step__hand">The sealed receipt, by HTTPS</span><span class="amb-chip amb-chip--warn">Slow</span>'), "the stop's last part"],
+  ["a hand-off of two lines", sys.replace("The new prices, by a binding", "The new prices and every other change of the day, by a binding the Worker holds open"), "letters: 72 at most"],
+  ["two keys on one hand-off", sys.replace('key <code class="amb-step__key">DEPLOY_TOKEN</code>', 'keys <code class="amb-step__key">DEPLOY_TOKEN</code> <code class="amb-step__key">ZONE_ID</code>'), "two keys on one hand-off"],
+  ["a state word that is not Slow", sys.replace(">Slow<", ">Waits<"), "one state word is Slow"],
+  ["a slow stop that does not say so", sys.replace('<span class="amb-chip amb-chip--warn">Slow</span>', ""), "a slow stop that does not say so"],
+  ["Slow on a stop not is-slow", sys.replace('<li class="amb-step is-slow">', '<li class="amb-step">'), "Slow on a stop that is not is-slow"],
+  ["two slow stops", sys.replace('<li class="amb-step"><span class="amb-step__head"><span class="amb-step__place">Cloud</span><span class="amb-step__time">+50 s</span>', '<li class="amb-step is-slow"><span class="amb-step__head"><span class="amb-step__place">Cloud</span><span class="amb-step__time">+50 s</span>').replace("The Shop Worker serves the new code.</span>", 'The Shop Worker serves the new code.</span><span class="amb-chip amb-chip--warn">Slow</span>'), "two slow stops"],
+  ["a time at some stops", sys.replace('<span class="amb-step__time">+20 s</span>', ""), "a time at some stops and not others"],
+  ["ninety seconds", sys.replace(">+50 s<", ">+90 s<"), "a time reads"],
+  ["a time with .0", sys.replace(">+4.4 min<", ">+5.0 min<"), "a time reads"],
+  ["a first stop not at 0 s", sys.replace(">0 s<", ">+5 s<"), "where the clock starts"],
+  ["a time that goes back", sys.replace(">+50 s<", ">+10 s<"), "only go on"],
+  ["Slow where the time does not go", sys.replace(">+50 s<", ">+4 min<"), "the largest wait"],
+  ["a slow stop with no times", sys.replace(/<span class="amb-step__time">[^<]*<\/span>/g, ""), "a slow stop in a flow with no times"],
+  ["a place outside a flow", sys.replace("Three places, six boxes and three keys.", 'Three places: <span class="amb-step__place">Laptop</span>.'), "outside a flow"],
+  ["a diagram twice as wide", sys.replace('viewBox="0 0 320 396"', 'viewBox="0 0 640 396"'), "320 units wide"],
+  ["a diagram too tall for a phone", sys.replace('viewBox="0 0 320 396"', 'viewBox="0 0 320 600"'), "320 units wide"],
+  ["an arrowhead of another size", sys.replace('markerUnits="userSpaceOnUse"', 'markerUnits="strokeWidth"'), "opens with its arrowhead"],
+  ["an arrowhead's id of capitals", sys.replace('id="shop-head"', 'id="Shop-head"'), "the arrowhead's id"],
+  ["a word on a road", sys.replace('<g class="amb-diagram__lane"><rect x="8" y="8"', '<text x="200" y="300">HTTPS</text><g class="amb-diagram__lane"><rect x="8" y="8"'), "in a diagram: after its arrowhead"],
+  ["a lane drawn last", sys.replace('</svg></div>\n<ol class="amb-list amb-list--keyed">', '<g class="amb-diagram__lane"><rect x="8" y="388" width="304" height="4"/><text x="18" y="404">Late</text></g></svg></div>\n<ol class="amb-list amb-list--keyed">'), "draws its lanes first"],
+  ["a lane short of the width", sys.replace('<rect x="8" y="100" width="304" height="84"/>', '<rect x="8" y="100" width="200" height="84"/>'), "a lane is a band"],
+  ["a lane's name off its place", sys.replace('<text x="18" y="113">Build</text>', '<text x="18" y="120">Build</text>'), "a lane is a band"],
+  ["lanes that overlap", sys.replace('<rect x="8" y="100" width="304" height="84"/><text x="18" y="113">', '<rect x="8" y="70" width="304" height="114"/><text x="18" y="83">'), "runs into the one above"],
+  ["a box of another height", sys.replace('<rect x="16" y="132" width="112" height="44"/>', '<rect x="16" y="132" width="112" height="40"/>'), "a box is"],
+  ["a box's name off its middle", sys.replace('x="72" y="147">Build job', 'x="70" y="147">Build job'), "words stand at its middle"],
+  ["a box's name too long", sys.replace('y="351">Orders store<', 'y="351">Orders and refunds<'), "letters at most in a box"],
+  ["a box's line too long", sys.replace(">Runs the shop</text>", ">Runs the whole shop</text>"), "a box's line reads"],
+  ["a box under its lane's name", sys.replace('<rect x="16" y="36" width="112" height="44"/><text class="amb-diagram__name" x="72" y="51">Editor</text><text class="amb-diagram__line" x="72" y="66">', '<rect x="16" y="20" width="112" height="44"/><text class="amb-diagram__name" x="72" y="35">Editor</text><text class="amb-diagram__line" x="72" y="50">'), "stands in no lane"],
+  ["two boxes of one name", sys.replace('y="51">Browser<', 'y="51">Editor<'), "two boxes called"],
+  ["boxes that overlap", sys.replace('<rect x="192" y="36" width="112" height="44"/><text class="amb-diagram__name" x="248" y="51">Browser</text><text class="amb-diagram__line" x="248" y="66">', '<rect x="100" y="36" width="112" height="44"/><text class="amb-diagram__name" x="156" y="51">Browser</text><text class="amb-diagram__line" x="156" y="66">'), "overlap: move one"],
+  ["a road on a slant", sys.replace('points="72,80 72,132"', 'points="72,80 80,132"'), "a slant"],
+  ["a road that ends short of a box", sys.replace('points="248,80 248,232"', 'points="248,80 248,220"'), "not on a box's edge"],
+  ["a road through a box", sys.replace('points="72,80 72,132"', 'points="72,80 72,232"'), "runs through the box"],
+  ["a road over a lane's name", sys.replace('points="72,176 72,232"', 'points="40,176 40,232"'), "over the lane's name"],
+  ["roads that cross", sys.replace('points="128,154 220,154 220,232"', 'points="128,154 260,154 260,232"'), "crosses or touches road 3"],
+  ["a road with no arrow", sys.replace(' marker-end="url(#shop-head)"', ""), "its arrow"],
+  ["a road both ways with one arrow", sys.replace(' marker-start="url(#shop-head)"', ""), "its arrow"],
+  ["a road numbered out of turn", sys.replace('<text x="72" y="104">1</text>', '<text x="72" y="104">2</text>'), "the road's number, 1"],
+  ["a number off its road", sys.replace('<circle cx="248" cy="104" r="12"/><text x="248" y="104">', '<circle cx="250" cy="104" r="12"/><text x="250" y="104">'), "is not on its line"],
+  ["a number on an arrow", sys.replace('<circle cx="72" cy="104" r="12"/><text x="72" y="104">', '<circle cx="72" cy="120" r="12"/><text x="72" y="120">'), "units from an end"],
+  ["two ends close on one box", sys.replace('points="128,154 220,154 220,232"', 'points="128,154 236,154 236,232"'), "two ends on one box keep 16"],
+  ["a diagram with no key", sys.replace(/<ol class="amb-list amb-list--keyed">[\s\S]*?<\/ol>\n/, ""), "a diagram with no key"],
+  ["a key a row short", sys.replace(/\n<li class="amb-row"><span class="amb-key amb-key--locked">6<\/span>[^\n]*/, ""), "rows and the diagram 6 roads"],
+  ["a locked road numbered plain", sys.replace('<span class="amb-key amb-key--locked">1</span>', '<span class="amb-key">1</span>'), "the road is locked"],
+  ["a road's row the wrong way round", sys.replace(">Editor to Build job<", ">Build job to Editor<"), "its title reads"],
+  ["a road both ways said one way", sys.replace(">Shop Worker and Orders store<", ">Shop Worker to Orders store<"), "its title reads"],
+  ["a locked road with no key named", sys.replace('<span class="amb-row__trail"><code class="amb-row__key">PUSH_KEY</code></span>', ""), "a locked road ends its row"],
+  ["an open road with a key", sys.replace('<span class="amb-row__sub">A staff sign-in, by HTTPS</span></span>', '<span class="amb-row__sub">A staff sign-in, by HTTPS</span></span><span class="amb-row__trail"><code class="amb-row__key">GATE_AUDIENCE</code></span>'), "an open road with a key"],
+  ["a diagram with no table", sys.replace(/<details class="amb-chart__figures">[\s\S]*?<\/details>\n/, ""), "only on the drawing"],
+  ["a table out of step with the drawing", sys.replace("<tr><th scope=\"row\">Build job</th><td>Build</td>", "<tr><th scope=\"row\">Build job</th><td>Cloud</td>"), "the table's line 3"],
 ];
 let wrong = 0;
 const STANDING = CASES.filter((c) => c[2] === null).length;
@@ -415,7 +480,7 @@ for (const [name, html, expect] of CASES) {
   let out = "", ok = true;
   try { out = execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, resolve(WORK, "case.html"), "Case"], { encoding: "utf8" }); } catch (e) { ok = false; out = e.stdout; }
   const fails = out.split("\n").filter((l) => l.includes("FAIL") && !l.includes("to put right"));
-  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && ![report, plan, dash, deck, paper, work, stay].includes(html);
+  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && ![report, plan, dash, deck, paper, work, stay, sys].includes(html);
   if (!good) wrong++;
   if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
 }
