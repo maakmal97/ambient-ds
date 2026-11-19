@@ -16,8 +16,8 @@ Correct in place. History is the git log.
   drawing (unlike a map's) at 12 to 15px at any width. A key is named, never given (`[A-Z][A-Z0-9_]{1,31}`).
   Finished page `specimen/system.html` (`DocSystem`, Slate). 2608 pairs measured; prove 402 cases (64 new); shoot 77
   audits. Fable reviewed the design (14 findings, two High) and the built parts (five Low), each applied and
-  re-checked. Haiku built a page from the guide alone, passing on run 3; its notes went into the guide. The
-  Design System artifact is not republished.
+  re-checked. Haiku built a page from the guide alone, passing on run 3; its notes went into the guide.
+  Republished as the Design System artifact the same day (below). Not pulled by Salt Command: its own session pulls.
 - Version 0.7.29, 18 Nov 2026: a slider (`amb-slider`), the owner's word on Salt Admin's customer % ("a smooth slider that moves in steps of 5 rather than a long options list", for every personalised %). A native range in even steps, 44px tall: the track the field's edge colour, the thumb a 28px accent disc, the figure in words in `output.amb-slider__value` and `aria-valuetext`, the ends under the track; with `data-amb-unit` ambient.js says the figure as it moves, signed when the range runs below nought. A figure not set is a switch beside it, never a place on the track. Item 29 is kept. The builder refuses a bare range and a slider with no step, a value off it, or no words (prove 338 cases, 306 faults). Shot in Chromium light and dark at 390 only; not shot by `npm run shoot`, not reviewed by Fable, and the artifact is not republished.
 - Version 0.7.28, 18 Nov 2026: in a working shell with room for panes a bar keeps the room one circle takes whenever the app bar holds a circle, shown or not, so a place with no + keeps its buttons where the other places have them.
 - Version 0.7.27, 18 Nov 2026: in a working shell a plain split's outer columns start and end on the bar's edges too (Salt Counter's Home stood 16px inside its bar).
@@ -337,7 +337,10 @@ Correct in place. History is the git log.
   the tokens; read back equal). Then 0.7.13 from `3e69d53` (versions 41 and 42: the guide, Shell, the stylesheet and the tokens; read back
   equal). Then 0.7.14 from `496524c` (versions 44 and 45: the guide, Shell, the stylesheet and the tokens; read back
   equal). Then 0.7.15 from `5b5bdd2` (versions 46 and 47: the guide, Shell, the stylesheet and the tokens; read back
-  equal). The published commit to diff against next is `5b5bdd2`. 0.7.4's specimen named its help group
+  equal). Then 0.7.31 from `64f6d83` on 20 Nov 2026 (versions 50 and 51: 34 files over 0.7.15, 26 changed and 8 new, Flow, Diagram,
+  DocSystem and the never-published Slider among them; ten live sizes held against a rebuild of `5b5bdd2` first, three files
+  read back equal after; the index's `lastChange` names 0.7.31 and 0.7.16 to 0.7.30). The published commit to diff against next
+  is `64f6d83`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
