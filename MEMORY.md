@@ -24,7 +24,7 @@
   or more) and its four tiles gained a basis line. Its status lines were brought up to date on
   his word, 12 Nov 2026: 0.2.0 published, steps 1 to 4 done, 0.3 Data in hand.
 - Registered as `PRJ-AMBIENT` in `System\Code\Core\data\projects.json`.
-- Consumers (checked with `git` 19 Nov 2026): Salt Command (`Code\salt-command`) has pulled: `origin/master` carries `tools/ambientsync.mjs` and `tools/ambient.lock.json` at 0.7.30 (`39b9fa2`); its `designsync.mjs` carries salt-ds until each Salt app has moved. Salt QR (`Code\qr-command`) moved onto Ambient 0.7.15 (`97ddc26`) in commit `ecfcdb6` (17 Nov 2026, live as rev `d9d89d433cb2`) with `tools/ambient.lock.json`, but that commit is on a side branch, not on its `main`. The vault (`PRJ-FIN09`, `Code\qr-vault`) has no code or Ambient copy yet (its README says Stage 5 onwards).
+- Consumers (checked with `git` 22 Nov 2026): Salt Command (`Code\salt-command`) has pulled: `origin/master` carries `tools/ambientsync.mjs` and `tools/ambient.lock.json` at 0.7.34 (`ee7af18`); its `designsync.mjs` carries salt-ds until each Salt app has moved. Salt QR (`Code\qr-command`) moved onto Ambient in commit `ecfcdb6` (17 Nov 2026), now on its `main`; its `tools/ambient.lock.json` there is at 0.7.31 (`e0ac7d5`). The vault (`PRJ-FIN09`, `Code\qr-vault`) has no code or Ambient copy yet (its README says Stage 5 onwards).
 - The reference page is `Code\qr-vault\apple_music_design_system.html`, read-only.
 
 ## Decisions (the owner's, 12 Nov 2026)
