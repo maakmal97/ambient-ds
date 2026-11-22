@@ -425,6 +425,8 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-status__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .amb-status__time { flex: none; min-width: 5ch; overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-variant-numeric: tabular-nums; }
 /* a line of the status that is not a time (who is signed in): it gives way first too, ending in an ellipsis */
+.amb-status:not(:has(> :not([hidden]))) { display: none; }   /* a row with nothing to say takes no room (0.7.33) */
+.amb-status__text > .amb-icon { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
 .amb-status__text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .amb-status__end { display: flex; flex: none; align-items: center; gap: var(--amb-space-2); margin-left: auto; }
 .amb-status__end > .amb-pill { min-width: var(--amb-tap); min-height: var(--amb-tap); padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
