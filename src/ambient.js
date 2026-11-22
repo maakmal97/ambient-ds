@@ -288,7 +288,7 @@
     var word = on ? (on.querySelector(".amb-filter__word") || on).textContent.trim() : "";
     if (val.textContent !== word) val.textContent = word;
   }
-  /* the room under the pill: to the foot of what scrolls it, the window, or a dock standing under it; upward where that is short and above is not */
+  /* the room under the pill: to the foot of what scrolls it, the window, or a dock standing under it */
   function roomFor(btn, menu) {
     var b = btn.getBoundingClientRect(), lim = window.innerHeight, top = 0, n = btn.parentElement;
     for (; n && n !== document.body; n = n.parentElement) {
@@ -298,7 +298,8 @@
     var dock = document.querySelector(".amb-dock");
     if (dock && shown(dock)) { var d = dock.getBoundingClientRect(); if (d.top > b.bottom && d.left < b.right && d.right > b.left) lim = Math.min(lim, d.top); }
     var need = menu.getBoundingClientRect().height + 8, below = lim - b.bottom, above = b.top - top;
-    if (below < need && above > below) menu.setAttribute("data-amb-up", "");
+    /* upward only where the whole menu fits above; else downward, and the opener brings it into view */
+    if (below < need && above >= need) menu.setAttribute("data-amb-up", "");
   }
   function shutFilter(box, back) {
     var menu = box.querySelector(".amb-filter__menu"), btn = box.querySelector(".amb-filter__btn");
