@@ -53,6 +53,12 @@ const SAVEBAR = '<div class="amb-savebar"><span class="amb-savebar__text">2 appr
 const DOCK = '<div class="amb-dock"><nav class="amb-tabbar"', unfooted = work.replace(foot, ""), SAVED = unfooted.replace(DOCK, '<div class="amb-dock">' + SAVEBAR + '<nav class="amb-tabbar"');
 const WARN = '<article class="amb-task amb-task--warn">', WATCH = '<article class="amb-task">\n<div class="amb-task__head"><span class="amb-task__kind">To do</span><span class="amb-chip">Watch</span></div>\n<h3 class="amb-task__title">Kite Grocers is a day past its usual order</h3>\n<p class="amb-task__text">Nothing to do yet.</p>\n</article>\n';
 const WATCHED = work.replace(WARN, WATCH + WARN), DIM = 'aria-pressed="false" aria-disabled="true">Group orders <span class="amb-segment__count">0</span>';
+/* 0.7.36: a tree of introductions, and a chain of n generations, put before the work screen's inbox */
+const TBOX = (n, w) => `<div class="amb-tree__box"><span class="amb-tree__name">${n}</span><span class="amb-tree__word">${w}</span></div>`;
+const TREEP = `<ul class="amb-tree" role="list" aria-label="Who brought whom"><li>${TBOX("Harbour Mart", "Member")}<ul class="amb-tree__sub" role="list" aria-label="Brought by Harbour Mart"><li>${TBOX("Kite Grocers", "New this month")}</li></ul></li></ul>`;
+const deep = (n) => { let s = ""; for (let i = n; i >= 1; i--) s = `<li>${TBOX("Person " + i, "Member")}${s ? `<ul class="amb-tree__sub" role="list" aria-label="Brought by Person ${i}">${s}</ul>` : ""}</li>`; return `<ul class="amb-tree" role="list" aria-label="Who brought whom">${s}</ul>`; };
+const OPENS = (t) => t.replace(/<div class="amb-tree__box">([\s\S]*?)<\/div>/g, '<button type="button" class="amb-tree__box">$1</button>');
+const INBOXH = '<h2 class="amb-section">Waiting for an answer</h2>', treed = (t) => work.replace(INBOXH, t + "\n" + INBOXH);
 /* 0.7.6: the work screen's choice with a lead glyph on each option */
 const MARK6 = '<span class="amb-option__mark" aria-hidden="true"></span>', G6 = (g) => '<svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-' + g + '"/></svg>';
 const GLYPHED = work.replace(MARK6, MARK6 + G6("bank")).replace(new RegExp(MARK6 + '(?!<svg)'), MARK6 + G6("card"));
@@ -131,6 +137,29 @@ const CASES = [
   ["a to-do with one filled control among three", work.replace('class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing was sent', 'class="amb-pill amb-pill--sm" data-spec-toast="Nothing was sent'), "one of them filled"],
   ["a to-do with two controls of one name", work.replace(">Copy the reminder</button>", ">Send a Reminder</button>"), "both read"],
   ["a to-do's control that is not a pill", work.replace('<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#rows"', '<a href="#rows"'), "not a pill"],
+  /* 0.7.36: a tree of introductions, put in the work screen's queue */
+  ["a tree as it stands", treed(TREEP), null],
+  ["a tree six generations deep", treed(deep(6)), null],
+  ["a tree with a box that opens", treed(TREEP.replace('<div class="amb-tree__box"><span class="amb-tree__name">Kite', '<a class="amb-tree__box" href="#kite"><span class="amb-tree__name">Kite').replace('New this month</span></div>', 'New this month</span></a>')), null],
+  ["a tree seven generations deep", treed(deep(7)), "seven generations"],
+  ["a tree with no name", treed(TREEP.replace(' aria-label="Who brought whom"', "")), "a tree is <ul"],
+  ["a tree as an ordered list", treed(TREEP.replace('<ul class="amb-tree" ', '<ol class="amb-tree" ').replace(/<\/ul>$/, "</ol>")), "a tree is <ul"],
+  ["a person in a tree with no box", treed(TREEP.replace('<li><div class="amb-tree__box"><span class="amb-tree__name">Kite Grocers</span><span class="amb-tree__word">New this month</span></div></li>', '<li><span class="amb-tree__name">Kite Grocers</span></li>')), "opens with their box"],
+  ["a box with no word", treed(TREEP.replace('<span class="amb-tree__word">New this month</span>', "")), "the name, then one to three words"],
+  ["a box's word too long", treed(TREEP.replace("New this month", "Brought in at the spring fair")), "one to three words"],
+  ["a person twice in a tree", treed(TREEP.replace("Kite Grocers", "Harbour Mart")), "two people in one tree read"],
+  ["a tree named by its heading", treed('<h2 class="amb-section" id="who-brought">Who brought whom</h2>\n' + TREEP.replace('aria-label="Who brought whom"', 'aria-labelledby="who-brought"')), null],
+  ["a tree named by a heading that is not there", treed(TREEP.replace('aria-label="Who brought whom"', 'aria-labelledby="who-brought"')), "which no element on the page carries"],
+  ["a tree with one box current", treed(OPENS(TREEP).replace('<button type="button" class="amb-tree__box">', '<button type="button" class="amb-tree__box" aria-current="true">')), null],
+  ["a tree not kept a list", treed(TREEP.replace('<ul class="amb-tree" role="list" ', '<ul class="amb-tree" ')), "a tree is <ul"],
+  ["the people brought, not kept a list", treed(TREEP.replace('<ul class="amb-tree__sub" role="list" ', '<ul class="amb-tree__sub" ')), "hears who brought them"],
+  ["the people brought, named for another", treed(TREEP.replace('aria-label="Brought by Harbour Mart"', 'aria-label="Brought by Kite Grocers"')), "hears who brought them"],
+  ["words loose beside a box", treed(TREEP.replace("New this month</span></div>", "New this month</span></div> joined in March")), "words loose"],
+  ["two boxes current in a tree", treed(OPENS(TREEP).replace(/<button type="button" class="amb-tree__box">/g, '<button type="button" class="amb-tree__box" aria-current="true">')), "two boxes current"],
+  ["a box current that opens nothing", treed(TREEP.replace('<div class="amb-tree__box">', '<div class="amb-tree__box" aria-current="true">')), 'aria-current="true" marks'],
+  ["an empty list in a tree", treed(TREEP.replace("New this month</span></div></li>", 'New this month</span></div><ul class="amb-tree__sub"></ul></li>')), "an empty list"],
+  ["something after a box", treed(TREEP.replace("New this month</span></div>", "New this month</span></div><p>Joined in March</p>")), "after a box comes only"],
+  ["a box that is a link to nowhere", treed(TREEP.replace('<div class="amb-tree__box"><span class="amb-tree__name">Kite', '<a class="amb-tree__box"><span class="amb-tree__name">Kite').replace('New this month</span></div>', 'New this month</span></a>')), "when a tap opens that person"],
   ["a to-do to Watch with a rule", work.replace(WARN, WATCH.replace('<article class="amb-task">', '<article class="amb-task amb-task--warn">') + WARN), "drawn another way"],
   ["report as it stands", report, null],
   ["plan as it stands", plan, null],

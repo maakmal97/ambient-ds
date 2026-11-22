@@ -1108,7 +1108,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-shell { height: auto; overflow: visible; background: none; }
   .amb-screen { position: static; overflow: visible; padding: 0; }
   .amb-appbar, .amb-dock, .amb-toast { display: none; }
-  .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head { break-inside: avoid; }
+  .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head, .amb-tree__box { break-inside: avoid; }
   .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption { break-after: avoid; }
   /* a chart's picture, title and legend hold together; its open table of figures may run on */
   /* (blocks, not a grid: a browser keeps a block with the next and does not keep a grid's row) */
@@ -1438,6 +1438,30 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-chart:has(> .amb-diagram) > .amb-list--keyed .amb-row { flex-wrap: wrap; row-gap: 2px; }
 .amb-chart:has(> .amb-diagram) > .amb-list--keyed .amb-row > .amb-row__text { flex: 1 1 0; }
 .amb-chart:has(> .amb-diagram) > .amb-list--keyed .amb-row > .amb-row__trail { flex: 1 1 100%; padding-left: 40px; }
+/* 0.7.36: a tree of introductions, who brought whom, any number of people. Each person is a box, the name and a
+   word under it, and a line runs from each box up to the box of whoever brought them. Nested lists drawn down the
+   page at every width, so it never scrolls sideways: each generation stands 24px further in, six at most, and the
+   first people stand in columns where there is room. The lines and the boxes' edges are the edge's colour,
+   measured 3:1 on every ground; a box's words stand on the surface */
+.amb-tree, .amb-tree__sub { margin: 0; padding: 0; list-style: none; }
+.amb-tree { --amb-tree-in: 24px; columns: 18rem; column-gap: var(--amb-space-5); }
+.amb-tree > li { break-inside: avoid; padding-bottom: var(--amb-space-4); }
+.amb-tree__sub { padding-left: var(--amb-tree-in); }
+.amb-tree__sub > li { position: relative; padding-top: var(--amb-space-2); }
+/* the line up to whoever brought them: down from under their box, 12px in, turning into this box at its first line */
+.amb-tree__sub > li::before { content: ""; position: absolute; top: 0; left: calc(12px - var(--amb-tree-in)); width: calc(var(--amb-tree-in) - 12px); height: calc(var(--amb-space-2) + 26px); border-bottom: 1px solid var(--amb-line-field); border-left: 1px solid var(--amb-line-field); border-bottom-left-radius: 8px; }
+/* and on past this box, to the next person they brought */
+.amb-tree__sub > li:not(:last-child)::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(12px - var(--amb-tree-in)); border-left: 1px solid var(--amb-line-field); }
+.amb-tree__box { display: grid; align-content: center; gap: 2px; width: fit-content; min-width: min(9rem, 100%); max-width: 100%; min-height: 52px; margin: 0; padding: var(--amb-space-2) var(--amb-space-3); border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-sm); background: var(--amb-surface); color: var(--amb-ink); font: inherit; text-align: left; text-decoration: none; }
+/* a box that opens that person: pressed, pointed at, and the one open beside the tree, as a row is */
+:is(a, button).amb-tree__box { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; transition: transform var(--amb-dur-fast) var(--amb-ease-fast), background-color var(--amb-dur-fast) var(--amb-ease-fast); }
+:is(a, button).amb-tree__box:active { transform: scale(.985); }
+@media (hover: hover) { :is(a, button).amb-tree__box:hover > .amb-tree__name { color: var(--amb-accent); } }
+.amb-tree__box[aria-current="true"] { background: var(--amb-well); }
+/* in forced colours the current box is marked by its border, so the outline is left to show focus */
+@media (forced-colors: active) { .amb-tree__box[aria-current="true"] { border: 2px solid Highlight; padding: calc(var(--amb-space-2) - 1px) calc(var(--amb-space-3) - 1px); } }
+.amb-tree__name { font-size: var(--amb-text-subhead); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.amb-tree__word { font-size: var(--amb-text-footnote); line-height: 1.3; color: var(--amb-ink-2); overflow-wrap: anywhere; }
 /* a Wi-Fi card: one network as a guest meets it. The values to type, each copied whole, beside the code
    that joins it, one code a band. The page draws the code as an SVG of its modules; the frame keeps it
    on the field that always scans. On a phone the copies are the way in: a code is for another screen. */

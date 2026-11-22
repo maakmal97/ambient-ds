@@ -1127,6 +1127,18 @@ export const COMPONENTS = [
     gives: "For each entry: when, the record's reference, what kind of change, the change, and who made it.",
   },
   {
+    name: "Tree", group: "Work", part: "Tree of introductions", height: 520, subtitle: "who brought whom, any number of people",
+    rules: [
+      "A tree is `<ul class=\"amb-tree\" role=\"list\" aria-label=\"Who brought whom\">` inside an `.amb-stack` (or `aria-labelledby` the heading over it). Each first person is an `<li>` holding their box and, if they brought anyone, `<ul class=\"amb-tree__sub\" role=\"list\" aria-label=\"Brought by Kite Grocers\">` of the people they brought, each an `<li>` the same way. `role=\"list\"` keeps each a list for a screen reader on an iPhone, and the label says who brought them.",
+      "A box is `<div class=\"amb-tree__box\"><span class=\"amb-tree__name\">Kite Grocers</span><span class=\"amb-tree__word\">Member</span></div>`: the name, then one to three words under it, 24 characters at most counting spaces, that say where they stand (`Member`, `Paused`, `New this month`). Nothing else stands in a box or beside it.",
+      "When a tap opens that person, the box is a link to their page, `<a class=\"amb-tree__box\" href=\"#kite-grocers\">`, or a button that opens their sheet, `<button type=\"button\" class=\"amb-tree__box\" data-amb-open=\"sheet-kite-grocers\">`, holding the same two spans. Where their record stands open beside the tree, that one box carries `aria-current=\"true\"` and takes the well's ground.",
+      "The lines are drawn for you: each box joins whoever brought them. Never draw a line, an arrow or an indent of your own.",
+      "Six generations at most, so a phone keeps room for the names. A deeper branch goes on in a second tree, headed by the sixth, who stands in both: `<ul class=\"amb-tree\" role=\"list\" aria-label=\"Who Willow Bar brought\">`. Each person stands once in a tree, so two of one name are told apart in the name (`Kite Grocers, Port Street`). The builder refuses a seventh generation, a name twice, an empty `amb-tree__sub`, a list without its role or label, a box without its word, and two boxes current.",
+      "The tree runs down the page at every width and never scrolls sideways; where there is room, the first people stand in columns side by side.",
+    ],
+    gives: "Each person's name, a word for where they stand, and who brought them.",
+  },
+  {
     name: "Thread", group: "Work", part: "Thread", height: 520, subtitle: "a conversation about one record",
     rules: [
       "A thread is `<ol class=\"amb-thread\" aria-label=\"Messages with Harbour Mart\">` inside an `.amb-stack`. Each line is `<li class=\"amb-msg\">` (theirs) or `<li class=\"amb-msg amb-msg--mine\">` (mine), holding `<p class=\"amb-msg__text\">` and then `<p class=\"amb-msg__meta\">`.",

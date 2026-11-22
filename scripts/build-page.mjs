@@ -676,6 +676,44 @@ for (const t of find(top, is("amb-task"))) {
     else if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) bad(acts[0], `two controls on a to-do both read "${names.find((n, i) => names.findIndex((m) => m.toLowerCase() === n.toLowerCase()) !== i)}": each is named by what it does`);
   }
 }
+/* 0.7.36: a tree of introductions, who brought whom. Nested lists, each kept a list for a screen reader (role="list":
+   WebKit drops the role from a list drawn with no marker): each person a box (the name, then one to three words under
+   it), the people they brought in a list named for them, six generations at most, each person once, one box current */
+const TREE_BOX = '<div class="amb-tree__box"><span class="amb-tree__name">Kite Grocers</span><span class="amb-tree__word">Member</span></div>';
+const loose = (n) => n.kids.some((x) => x.text !== undefined && x.text.trim());
+const pageIds = new Set(find(top, (n) => attr(n, "id")).map((n) => attr(n, "id")));
+for (const t of find(top, is("amb-tree"))) {
+  if (t.tag !== "ul" || attr(t, "role") !== "list" || !(attr(t, "aria-label") || attr(t, "aria-labelledby"))) { bad(t, 'a tree is <ul class="amb-tree" role="list" aria-label="Who brought whom">, or aria-labelledby its heading: each first person an <li> holding their box and, if they brought anyone, <ul class="amb-tree__sub" role="list" aria-label="Brought by Kite Grocers">'); continue; }
+  if (attr(t, "aria-labelledby") && !pageIds.has(attr(t, "aria-labelledby"))) bad(t, `a tree named by "${attr(t, "aria-labelledby")}", which no element on the page carries as its id: give the heading over it that id, or name the tree with aria-label`);
+  const seen = new Set();
+  let current = 0;
+  const walk = (list, depth) => {
+    if (!els(list).length) { bad(list, 'an empty list in a tree: leave out <ul class="amb-tree__sub"> when they brought nobody'); return; }
+    if (loose(list)) bad(list, "words loose in a tree's list: every word stands in a box");
+    for (const li of els(list)) {
+      const k = li.tag === "li" ? els(li) : [], box = k[0], sub = k[1];
+      if (!box || !box.cls.includes("amb-tree__box")) { bad(li, "each person in a tree is an <li> that opens with their box: " + TREE_BOX); continue; }
+      if (loose(li) || loose(box)) bad(li, "words loose beside or inside a box: a box holds only its name and its word, " + TREE_BOX);
+      if (!["div", "a", "button"].includes(box.tag) || (box.tag === "a" && !attr(box, "href")) || (box.tag === "button" && attr(box, "type") !== "button")) bad(box, 'a box is <div class="amb-tree__box">, or, when a tap opens that person, <a class="amb-tree__box" href="#kite-grocers"> to their page or <button type="button" class="amb-tree__box" data-amb-open="sheet-kite-grocers"> to their sheet');
+      if (attr(box, "aria-current") !== undefined) { current++; if (box.tag === "div" || attr(box, "aria-current") !== "true") bad(box, 'aria-current="true" marks the one person open beside the tree, on a box that opens them: <a> or <button>'); }
+      const b = els(box), name = b[0] && b[0].cls.includes("amb-tree__name") ? spoken(b[0]) : "", word = b[1] && b[1].cls.includes("amb-tree__word") ? spoken(b[1]) : "";
+      if (b.length !== 2 || !name || !word) bad(box, "a box holds the name, then one to three words under it: " + TREE_BOX);
+      else {
+        if (word.length > 24 || word.split(" ").length > 3) bad(b[1], `the word under ${name} reads "${word}": one to three words, 24 characters at most counting spaces, such as Member, Paused or New this month`);
+        if (seen.has(name.toLowerCase())) bad(box, `two people in one tree read "${name}": a person stands once, under whoever brought them, so tell two of one name apart in the name itself (Kite Grocers, Port Street)`);
+        seen.add(name.toLowerCase());
+      }
+      if (k.length > 2 || (sub && (sub.tag !== "ul" || !sub.cls.includes("amb-tree__sub")))) bad(li, 'after a box comes only <ul class="amb-tree__sub">, the people they brought');
+      else if (sub) {
+        if (attr(sub, "role") !== "list" || attr(sub, "aria-label") !== "Brought by " + name) bad(sub, `the people ${name || "a person"} brought are <ul class="amb-tree__sub" role="list" aria-label="Brought by ${name || "Kite Grocers"}">, so a screen reader hears who brought them`);
+        if (depth >= 6) bad(sub, `a tree seven generations deep: six at most, so a phone keeps room for the names. The sixth heads a second tree and stands in both: <ul class="amb-tree" role="list" aria-label="Who ${name || "Willow Bar"} brought">`);
+        else walk(sub, depth + 1);
+      }
+    }
+  };
+  walk(t, 1);
+  if (current > 1) bad(t, "two boxes current in one tree: aria-current marks the one person open beside it");
+}
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;
 for (const r of find(top, (n) => n.cls.includes("amb-row") && find(n, (x) => x.cls.includes("amb-row__age") || x.cls.includes("amb-row__act")).length)) {
   const age = find(r, is("amb-row__age")), act = find(r, is("amb-row__act"));

@@ -227,6 +227,11 @@ function measure(m, sh) {
   add("ink (a box's name)", m.ink, "surface (a box)", m.g.surface, T);
   add("ink-2 (a box's line)", m.ink2, "surface (a box)", m.g.surface, T);
   add("on-pill (a locked road's number)", m.onPill, "pill", m.pill, T);
+  /* 0.7.36, a tree of introductions: its lines and its boxes' edges on every ground a tree stands on, and a box's
+     name and word on the box's own surface */
+  for (const [n, gr] of [["base", m.g.base], ["surface", m.g.surface], ["well", m.g.well]]) add("line-field (a tree's line, a box's edge)", m.edge, n, gr, E);
+  add("ink (a tree box's name)", m.ink, "surface (a tree's box)", m.g.surface, T);
+  add("ink-2 (a tree box's word)", m.ink2, "surface (a tree's box)", m.g.surface, T);
   /* 0.7.2, the Salt apps' move: a tab's count (the accent's own ink on the accent, the accent on the tab
      bar's glass, and on the rail the figure alone); a week's open hours and its bar's edge, on the bar's
      well and on the grounds a week stands on, the current day's well among them; a rating's stars, the

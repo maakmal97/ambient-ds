@@ -1,5 +1,5 @@
 {
- "version": "0.7.35",
+ "version": "0.7.36",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -981,6 +981,36 @@
       "fg": "on-pill (a locked road's number)",
       "bg": "pill",
       "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "surface",
+      "ratio": 3.92,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "well",
+      "ratio": 3.29,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tree box's name)",
+      "bg": "surface (a tree's box)",
+      "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a tree box's word)",
+      "bg": "surface (a tree's box)",
+      "ratio": 9.6,
       "min": 4.5
      },
      {
@@ -3239,6 +3269,36 @@
       "fg": "on-pill (a locked road's number)",
       "bg": "pill",
       "ratio": 13.73,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "well",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tree box's name)",
+      "bg": "surface (a tree's box)",
+      "ratio": 11.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a tree box's word)",
+      "bg": "surface (a tree's box)",
+      "ratio": 8.43,
       "min": 4.5
      },
      {
@@ -5508,6 +5568,36 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "base",
+      "ratio": 3.68,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "surface",
+      "ratio": 4,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "well",
+      "ratio": 3.34,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tree box's name)",
+      "bg": "surface (a tree's box)",
+      "ratio": 17.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a tree box's word)",
+      "bg": "surface (a tree's box)",
+      "ratio": 10.22,
+      "min": 4.5
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -7763,6 +7853,36 @@
       "fg": "on-pill (a locked road's number)",
       "bg": "pill",
       "ratio": 13.92,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "well",
+      "ratio": 5,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tree box's name)",
+      "bg": "surface (a tree's box)",
+      "ratio": 11.84,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a tree box's word)",
+      "bg": "surface (a tree's box)",
+      "ratio": 8.4,
       "min": 4.5
      },
      {
@@ -10032,6 +10152,36 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "well",
+      "ratio": 3.3,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tree box's name)",
+      "bg": "surface (a tree's box)",
+      "ratio": 18.75,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a tree box's word)",
+      "bg": "surface (a tree's box)",
+      "ratio": 9.77,
+      "min": 4.5
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -12287,6 +12437,36 @@
       "fg": "on-pill (a locked road's number)",
       "bg": "pill",
       "ratio": 13.96,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "well",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tree box's name)",
+      "bg": "surface (a tree's box)",
+      "ratio": 11.73,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a tree box's word)",
+      "bg": "surface (a tree's box)",
+      "ratio": 8.38,
       "min": 4.5
      },
      {
@@ -14556,6 +14736,36 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "base",
+      "ratio": 3.65,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "well",
+      "ratio": 3.31,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tree box's name)",
+      "bg": "surface (a tree's box)",
+      "ratio": 14.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a tree box's word)",
+      "bg": "surface (a tree's box)",
+      "ratio": 9.58,
+      "min": 4.5
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -16811,6 +17021,36 @@
       "fg": "on-pill (a locked road's number)",
       "bg": "pill",
       "ratio": 13.62,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a tree's line, a box's edge)",
+      "bg": "well",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tree box's name)",
+      "bg": "surface (a tree's box)",
+      "ratio": 11.57,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a tree box's word)",
+      "bg": "surface (a tree's box)",
+      "ratio": 8.47,
       "min": 4.5
      },
      {

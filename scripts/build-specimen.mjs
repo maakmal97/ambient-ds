@@ -465,6 +465,22 @@ const filters = `<div class="amb-segment amb-segment--wrap" role="group" aria-la
 <button type="button" class="amb-segment__opt" aria-pressed="false">Messages <span class="amb-segment__count">3</span></button>
 <button type="button" class="amb-segment__opt" aria-pressed="false" aria-disabled="true">Group orders <span class="amb-segment__count">0</span></button>
 </div>`;
+/* 0.7.36: a tree of introductions, who brought whom: [name, word, [brought...]] */
+const TREE = [
+  ["Harbour Mart", "Member", [
+    ["Kite Grocers", "Member", [["Tide Provisions", "New this month"], ["Larch Cafe", "Paused"]]],
+    ["Port Bakery", "Member", [["Maple Deli", "New this month"]]],
+  ]],
+  ["Juniper Kitchens", "Member", [
+    ["Cedar Diner", "Member", [["Fern Canteen", "Member", [["Willow Bar and Grill at the Harbour Steps", "New this month"]]]]],
+    ["Birch Pantry", "Paused"],
+  ]],
+  ["Moss Market", "Member"],
+];
+/* each box opens that person; the one open beside the tree is current */
+const treeBox = (n, w) => `<button type="button" class="amb-tree__box"${n === "Kite Grocers" ? ' aria-current="true"' : ""} data-spec-toast="This opens ${n}: this is a specimen"><span class="amb-tree__name">${n}</span><span class="amb-tree__word">${w}</span></button>`;
+const treeList = (people) => people.map(([n, w, kids]) => `<li>${treeBox(n, w)}${kids ? `<ul class="amb-tree__sub" role="list" aria-label="Brought by ${n}">${treeList(kids)}</ul>` : ""}</li>`).join("\n");
+const tree = `<ul class="amb-tree" role="list" aria-label="Who brought whom">\n${treeList(TREE)}\n</ul>`;
 const journal = `<ol class="amb-journal">
 <li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-14T14:12">14 Nov 2026, 14:12</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Price asked</span></p><p class="amb-journal__text">MYR ${f2(WK.ask)} a bag asked, MYR ${f2(WK.list - WK.ask)} under the list price of MYR ${f2(WK.list)}.</p><span class="amb-journal__by">Harbour Mart, by message</span></li>
 <li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-14T09:40">14 Nov 2026, 09:40</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Quantity changed</span></p><p class="amb-journal__text">${WK.bags} bags, up from 100.</p><span class="amb-journal__by">Desk lead</span></li>
@@ -973,6 +989,7 @@ ${part("Approval", "A decision put to a person with the figures that decide it: 
 ${part("To-do", "Something to do, how pressing it is in a word and on a rule down its left edge, why, what is at stake, and up to three small quiet controls, the way there first. The words are the action register's: Overdue, Due, Open, Watch, Done. Watch is something to keep an eye on, with nothing to do yet, so it keeps only links to look.", `${todos.join("\n")}${todoWatch}${todoDone}`, "spec-stage--col")}
 ${part("Inbox row", "An item that waits: what it waits on, from whom and of what kind, how long it has waited, and the one thing a tap on the whole row does.", inbox, "spec-stage--col")}
 ${part("Journal", "What was done to a record, newest first: when, its reference and what kind of change on one line, the change in a sentence, and who made it.", `${journal}`, "spec-stage--col")}
+${part("Tree of introductions", "Who brought whom, any number of people: each a box with the name and a word under it, and a line from each up to whoever brought them. It runs down the page at every width and never scrolls sideways, six generations at most, the first people in columns where there is room.", tree, "spec-stage--col")}
 ${part("Thread", "A conversation about one record. Theirs on the left, mine on the right; under each line who and when, and of mine where it is, Sending, Sent or Not sent, never whether it was read. A line not sent says so and can be sent again.", `${thread}`, "spec-stage--col")}
 ${part("One-time code", "One field for the whole code, in the mono face and spaced to be counted. The device can fill it from a message, and a code pasted with its spaces or hyphens lands whole.", `${otpField("code-part")}`, "spec-stage--col")}
 ${part("Stepper", "How many, a step at a time: one fewer and one more round the figure, which can also be typed. It holds between its least and its most, and a control at either end says it can go no further.", `${stepper("bags-part")}`, "spec-stage--col")}
