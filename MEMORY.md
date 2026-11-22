@@ -4,6 +4,14 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.32, 22 Nov 2026: one head for every place of an app, for Salt Admin and Salt Counter (the owner's word and four answers of
+  22 Nov 2026, salt-command `docs/plan-place-head.html`). `amb-hero--title` (the title alone, no room kept for an app bar), `amb-head` (row 1 the
+  parts, row 2 the status, one height, `--amb-head-row` 52px), `amb-segment--slide` (the one sideways scroll, inside its own box, the pressed part kept
+  in view, a cut end faded), `amb-status` (`__live`, `__time`, `__state` a quiet button whose `__label` alone gives way, `__flag`, `__text`, `__word`
+  not drawn under 480px, `__end`), `amb-filter` (a list's pull-down; opens upward only where it fits, shuts on focus leaving, arrow keys;
+  `--end`), `amb-lead`. A working shell with no app bar keeps a work screen's layout (pane room, the rail's no shadow, the cap). Reviewed by an Opus
+  stand-in at max over two rounds (Ship); the guide change tested on Haiku. Carried into salt-command as v1563. Session 6's G10 rebases over it as
+  0.7.33; G7 (several filters with one Clear) composes `amb-filter`.
 - Version 0.7.31, 20 Nov 2026: a system explained, for Salt Command's page on its secrets and Workers (its gap:
   `amb-steps--path` refused a system flow for want of clock times and travel legs, and nothing drew an architecture).
   Two parts. A flow (`ol.amb-steps.amb-steps--flow`, Steps extended): each stop's head names its place and the time
@@ -339,8 +347,9 @@ Correct in place. History is the git log.
   equal). Then 0.7.15 from `5b5bdd2` (versions 46 and 47: the guide, Shell, the stylesheet and the tokens; read back
   equal). Then 0.7.31 from `64f6d83` on 20 Nov 2026 (versions 50 and 51: 34 files over 0.7.15, 26 changed and 8 new, Flow, Diagram,
   DocSystem and the never-published Slider among them; ten live sizes held against a rebuild of `5b5bdd2` first, three files
-  read back equal after; the index's `lastChange` names 0.7.31 and 0.7.16 to 0.7.30). The published commit to diff against next
-  is `64f6d83`. 0.7.4's specimen named its help group
+  read back equal after; the index's `lastChange` names 0.7.31 and 0.7.16 to 0.7.30). Then 0.7.32 from `314ac37` on 22 Nov 2026 (versions 53 and 54: 10 files, 6 changed and 4 new, PlaceHead and Filter; diffed
+  against a rebuild of `e0ac7d5`, whose live tokens differed only in `meta.ref`; the index's `lastChange` names 0.7.32). The published commit to
+  diff against next is `314ac37`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
