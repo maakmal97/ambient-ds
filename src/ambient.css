@@ -391,6 +391,7 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
    ambient.js keeps the pressed part in view and marks the ends that are cut (data-amb-cut), and a cut end fades out */
 .amb-segment--slide { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
 .amb-segment--slide > .amb-segment__opt { flex: 1 0 auto; padding-inline: var(--amb-space-3); white-space: nowrap; scroll-snap-align: center; }
+.amb-segment--slide > .amb-segment__opt:focus-visible { outline-offset: -2px; }
 .amb-segment--slide[data-amb-cut="end"] { -webkit-mask-image: linear-gradient(to left, transparent, currentColor var(--amb-space-6)); mask-image: linear-gradient(to left, transparent, currentColor var(--amb-space-6)); }
 .amb-segment--slide[data-amb-cut="start"] { -webkit-mask-image: linear-gradient(to right, transparent, currentColor var(--amb-space-6)); mask-image: linear-gradient(to right, transparent, currentColor var(--amb-space-6)); }
 .amb-segment--slide[data-amb-cut="both"] { -webkit-mask-image: linear-gradient(to right, transparent, currentColor var(--amb-space-6), currentColor calc(100% - var(--amb-space-6)), transparent); mask-image: linear-gradient(to right, transparent, currentColor var(--amb-space-6), currentColor calc(100% - var(--amb-space-6)), transparent); }
@@ -408,16 +409,29 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
    chip for the state it is in, then at its end the place's indicators (amb-status__end). One line, never wrapping:
    the time gives way first, ending in an ellipsis */
 .amb-status { display: flex; align-items: center; gap: var(--amb-space-2); min-width: 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); white-space: nowrap; }
-.amb-status > .amb-chip { flex: none; }
-.amb-status__time { flex: 0 1 auto; min-width: 5ch; overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* the live mark, the state and a flag are a dot and a word on the ground, never a chip: Live says itself on every phone */
+.amb-status__live, .amb-status__flag { display: inline-flex; flex: none; align-items: center; gap: 6px; font-weight: 600; color: var(--amb-ink); }
+.amb-status__live > .amb-chip__dot { background: var(--amb-pos); }
+.amb-status__live--off > .amb-chip__dot { background: var(--amb-neg); }
+.amb-status__flag > .amb-chip__dot { background: var(--amb-warn); }
+/* the state (Open to 22:00, Closed, Paused): a dot and its words, a quiet button 44px tall where it acts, the one thing in the row that gives way
+   (amb-status__label ends in an ellipsis). Its dot: the gain's colour while open, a warning's while paused, the third ink while closed */
+.amb-status__state { -webkit-appearance: none; appearance: none; display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; min-height: var(--amb-tap); margin: 0; padding: 0 var(--amb-space-1); border: 0; border-radius: var(--amb-radius-md); background: none; font: inherit; font-weight: 600; color: var(--amb-ink); white-space: nowrap; }
+button.amb-status__state { cursor: pointer; touch-action: manipulation; transition: background-color var(--amb-dur-fast) var(--amb-ease-fast); }
+button.amb-status__state:hover { background: var(--amb-well); }
+.amb-status__state > .amb-chip__dot { flex: none; background: var(--amb-ink-3); }
+.amb-status__state--pos > .amb-chip__dot { background: var(--amb-pos); }
+.amb-status__state--warn > .amb-chip__dot { background: var(--amb-warn); }
+.amb-status__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.amb-status__time { flex: none; min-width: 5ch; overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* a line of the status that is not a time (who is signed in): it gives way first too, ending in an ellipsis */
+.amb-status__text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .amb-status__end { display: flex; flex: none; align-items: center; gap: var(--amb-space-2); margin-left: auto; }
 .amb-status__end > .amb-pill { min-width: var(--amb-tap); min-height: var(--amb-tap); padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
-/* a word of the status a narrow screen does without (the live chip's, an indicator's) stays for a reader and is not drawn
-   under 480px, so the row keeps to one line on a 360px phone: the dot, the time, the state, the tick or count, the action */
+/* a word of the status a narrow screen does without (when the state next changes, a flag's word, an indicator's once its tick or count
+   says it) stays for a reader and is not drawn under 480px, so the row keeps to one line on a 360px phone */
 @container amb (max-width: 479.98px) {
   .amb-status .amb-status__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* the live chip (amb-status__live) is then its dot alone, beside the time */
-  .amb-status > .amb-status__live { padding-inline: 2px; border-color: transparent; background: none; }
 }
 /* an indicator: a pill that carries aria-pressed says a state and opens its view; a step under an action, pressed while
    its view is open, and edged in the negative ink while it carries a negative count */
@@ -436,6 +450,9 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-filter__btn[aria-expanded="true"] > .amb-icon { transform: rotate(180deg); }
 .amb-filter__menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); left: 0; display: grid; gap: 2px; width: max-content; min-width: 14rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
 .amb-filter__menu[hidden] { display: none; }
+.amb-filter__menu { max-height: min(60dvh, 24rem); overflow-y: auto; overscroll-behavior: contain; }
+/* ambient.js opens it upward (data-amb-up) where the room under the pill is short and the room over it is not */
+.amb-filter__menu[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 /* a filter at the end of its row (beside a find field) opens its menu toward the start, so it never leaves the screen */
 .amb-filter--end > .amb-filter__menu { left: auto; right: 0; }
 .amb-filter__opt {
@@ -1934,6 +1951,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 .amb-shell[data-amb-moved]:has(> .amb-appbar) > .amb-screen--docked { clip-path: inset(calc(var(--amb-bar-h) - var(--amb-tap) / 2) 0 0 0); }
 .amb-shell[data-amb-moved]:not(:has(> .amb-appbar)) > .amb-screen--docked { clip-path: inset(var(--amb-safe-top) 0 0 0); }
 :where(.amb-shell:has(> .amb-appbar)) > .amb-screen--docked { scroll-padding-top: calc(var(--amb-bar-h) + var(--amb-space-2)); }
+:where(.amb-shell--work:not(:has(> .amb-appbar))) > .amb-screen--docked { scroll-padding-top: calc(var(--amb-safe-top) + var(--amb-space-2)); }
 @media not print {
   /* a work screen with no hero opens a bar and --amb-space-5 down */
   :where(.amb-shell:has(> .amb-appbar)) > .amb-screen--docked:not(:has(> .amb-hero, .amb-place:not([hidden]) > .amb-hero)) { padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); scroll-padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); }
@@ -1953,10 +1971,10 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
        the queue's first card stands --amb-rail-gap from the rail, its outer edge the column's; the room is never past the
        screen's own inset, so nothing scrolls sideways, and a card never stands nearer the screen's edge than the room.
        The inner sides keep their inset, and the foot's ground reaches across the same room */
-    :where(.amb-shell:has(> .amb-appbar) > .amb-screen--docked) .amb-split--panes > .amb-stack:first-child { margin-left: calc(-1 * min(var(--amb-pane-room), var(--amb-inset-l))); padding-left: var(--amb-pane-room); }
-    :where(.amb-shell:has(> .amb-appbar) > .amb-screen--docked) .amb-split--panes > .amb-stack:last-child { margin-right: calc(-1 * min(var(--amb-pane-room), var(--amb-inset-r))); padding-right: var(--amb-pane-room); }
-    :where(.amb-shell:has(> .amb-appbar) > .amb-screen--docked) .amb-split--panes > .amb-stack:first-child > .amb-foot { margin-left: calc(-1 * var(--amb-pane-room)); padding-left: var(--amb-pane-room); }
-    :where(.amb-shell:has(> .amb-appbar) > .amb-screen--docked) .amb-split--panes > .amb-stack:last-child > .amb-foot { margin-right: calc(-1 * var(--amb-pane-room)); padding-right: var(--amb-pane-room); }
+    :where(.amb-shell:is(:has(> .amb-appbar), .amb-shell--work) > .amb-screen--docked) .amb-split--panes > .amb-stack:first-child { margin-left: calc(-1 * min(var(--amb-pane-room), var(--amb-inset-l))); padding-left: var(--amb-pane-room); }
+    :where(.amb-shell:is(:has(> .amb-appbar), .amb-shell--work) > .amb-screen--docked) .amb-split--panes > .amb-stack:last-child { margin-right: calc(-1 * min(var(--amb-pane-room), var(--amb-inset-r))); padding-right: var(--amb-pane-room); }
+    :where(.amb-shell:is(:has(> .amb-appbar), .amb-shell--work) > .amb-screen--docked) .amb-split--panes > .amb-stack:first-child > .amb-foot { margin-left: calc(-1 * var(--amb-pane-room)); padding-left: var(--amb-pane-room); }
+    :where(.amb-shell:is(:has(> .amb-appbar), .amb-shell--work) > .amb-screen--docked) .amb-split--panes > .amb-stack:last-child > .amb-foot { margin-right: calc(-1 * var(--amb-pane-room)); padding-right: var(--amb-pane-room); }
     /* the app bar's ends stand on the panes' card edges (the owner's answer of 16 Nov 2026): its first item over the
        queue's card, its last circle over the record's. The queue's card stands on the column's edge beside a rail, or
        the room in from the screen's edge with none; the record's stands max(the screen's inset, the room) in from the
@@ -1966,7 +1984,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
     /* beside a rail the queue's card stands on the column's edge, where the bar already stands: after the page rule, so it wins */
     .amb-shell--rail:has(> .amb-appbar):has(> .amb-screen--docked > .amb-split--panes:not([hidden]), > .amb-screen--docked > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-screen--docked > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-screen--docked > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])) > .amb-appbar { padding-left: var(--amb-safe-left); }
     /* the save bar beside the rail stands on the panes' content edge */
-    .amb-shell--rail:has(> .amb-appbar):has(> .amb-screen--docked > .amb-split--panes:not([hidden]), > .amb-screen--docked > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-screen--docked > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-screen--docked > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])) > .amb-dock > .amb-savebar { left: calc(100% + var(--amb-rail-gap)); width: min(520px, calc(100cqi - 100% - 2 * var(--amb-dock-inset) - var(--amb-rail-gap) - var(--amb-pane-room) - var(--amb-safe-left) - var(--amb-safe-right))); }
+    .amb-shell--rail:is(:has(> .amb-appbar), .amb-shell--work):has(> .amb-screen--docked > .amb-split--panes:not([hidden]), > .amb-screen--docked > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-screen--docked > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-screen--docked > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])) > .amb-dock > .amb-savebar { left: calc(100% + var(--amb-rail-gap)); width: min(520px, calc(100cqi - 100% - 2 * var(--amb-dock-inset) - var(--amb-rail-gap) - var(--amb-pane-room) - var(--amb-safe-left) - var(--amb-safe-right))); }
   }
 }
 }
@@ -1974,7 +1992,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
    beside a work screen, its bars and the save bar beside it keep their rim and top highlight and cast none. On a
    phone the dock floats over the page, so keeps its shadow, as a sheet, a menu and a toast do */
 @container amb (min-width: 960px) {
-  .amb-shell--rail:has(> .amb-appbar):has(> .amb-screen--docked) > .amb-dock > :is(.amb-tabbar, .amb-mini, .amb-savebar) { box-shadow: inset 0 1px 0 var(--amb-sheen); }
+  .amb-shell--rail:is(:has(> .amb-appbar), .amb-shell--work):has(> .amb-screen--docked) > .amb-dock > :is(.amb-tabbar, .amb-mini, .amb-savebar) { box-shadow: inset 0 1px 0 var(--amb-sheen); }
 }
 @media print { .amb-shell[data-amb-moved] > .amb-screen--docked { clip-path: none; } }
 
@@ -2020,6 +2038,9 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .amb-shell--work .amb-segment--tabs > .amb-segment__opt:not([aria-pressed="true"]) > .amb-segment__count { color: inherit; }
   .amb-shell--work .amb-segment--tabs > .amb-segment__opt[aria-disabled="true"] { color: var(--amb-ink-2); }
   .amb-shell--work .amb-segment--tabs > .amb-segment__opt[aria-disabled="true"] > .amb-segment__count { color: var(--amb-ink-3); }
+  /* 0.7.32: tabs that slide clip both ways, so their hairline is drawn inside the box and the underline stands on it */
+  .amb-shell--work .amb-segment--tabs.amb-segment--slide { border-bottom: 0; box-shadow: inset 0 -1px 0 var(--amb-line); }
+  .amb-shell--work .amb-segment--tabs.amb-segment--slide > .amb-segment__opt[aria-pressed="true"]::after { inset: auto 0 0 0; }
   @media (min-height: 640px) {
     .amb-shell--work .amb-hero--compact { --amb-bar-l: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))); --amb-bar-r: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     /* 0.7.22: a stack standing before shown panes (a notice, filters, a place's tabs) takes the edges the panes' cards stand on, which are the bar's too, so one line runs down the page's two sides */

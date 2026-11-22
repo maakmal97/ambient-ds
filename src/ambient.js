@@ -142,7 +142,7 @@
   /* ---- clicks ---- */
   /* where the press began: a selection dragged out of a sheet ends on the scrim, and is no tap on it */
   var down = { on: null, x: 0, y: 0 };
-  document.addEventListener("pointerdown", function (e) { down = { on: e.target, x: e.clientX, y: e.clientY }; }, true);
+  document.addEventListener("pointerdown", function (e) { down = { on: e.target, x: e.clientX, y: e.clientY, at: Date.now() }; }, true);
 
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target : null, el;
@@ -190,10 +190,12 @@
       var fbox = el.closest(".amb-filter"), menu = fbox && fbox.querySelector(".amb-filter__menu");
       if (!menu) return;
       if (!menu.hidden) { shutFilter(fbox, false); return; }
+      menu.removeAttribute("data-amb-up");
       menu.hidden = false;
       el.setAttribute("aria-expanded", "true");
+      roomFor(el, menu);
       var first = menu.querySelector('.amb-filter__opt[aria-pressed="true"]') || menu.querySelector(".amb-filter__opt");
-      if (first) first.focus({ preventScroll: true });
+      if (first) first.focus();
       return;
     }
     if ((el = t.closest(".amb-filter__opt"))) {
@@ -247,7 +249,14 @@
   function shown(el) { return el && el.getClientRects().length > 0; }
   function cap(sc) {
     var shell = sc && sc.parentElement, bar = shell && shell.querySelector(":scope > .amb-appbar");
-    if (!bar || !sc.classList.contains("amb-screen--docked")) return;
+    if (!shell || !sc.classList.contains("amb-screen--docked")) return;
+    /* 0.7.32: a working shell with no app bar is marked once it or a pane has scrolled, so its clip keeps the safe area clear */
+    if (!bar) {
+      var off = sc.scrollTop > 4;
+      [].forEach.call(sc.querySelectorAll(".amb-split--panes > .amb-stack"), function (s) { if (shown(s) && s.scrollTop > 4) off = true; });
+      shell.toggleAttribute("data-amb-moved", off);
+      return;
+    }
     var foot = bar.getBoundingClientRect().bottom, hero = [].filter.call(sc.querySelectorAll(":scope > .amb-hero, :scope .amb-place:not([hidden]) > .amb-hero"), shown)[0];
     var moved = hero ? hero.getBoundingClientRect().bottom <= foot : sc.scrollTop > 4;
     [].forEach.call(sc.querySelectorAll(".amb-split--panes > .amb-stack"), function (s) { if (shown(s) && s.scrollTop > 4 && s.getBoundingClientRect().top < foot) moved = true; });
@@ -278,6 +287,18 @@
     var word = on ? (on.querySelector(".amb-filter__word") || on).textContent.trim() : "";
     if (val.textContent !== word) val.textContent = word;
   }
+  /* the room under the pill: to the foot of what scrolls it, the window, or a dock standing under it; upward where that is short and above is not */
+  function roomFor(btn, menu) {
+    var b = btn.getBoundingClientRect(), lim = window.innerHeight, top = 0, n = btn.parentElement;
+    for (; n && n !== document.body; n = n.parentElement) {
+      var o = getComputedStyle(n).overflowY;
+      if (o === "auto" || o === "scroll") { var r = n.getBoundingClientRect(); lim = Math.min(lim, r.bottom); top = Math.max(top, r.top); break; }
+    }
+    var dock = document.querySelector(".amb-dock");
+    if (dock && shown(dock)) { var d = dock.getBoundingClientRect(); if (d.top > b.bottom && d.left < b.right && d.right > b.left) lim = Math.min(lim, d.top); }
+    var need = menu.getBoundingClientRect().height + 8, below = lim - b.bottom, above = b.top - top;
+    if (below < need && above > below) menu.setAttribute("data-amb-up", "");
+  }
   function shutFilter(box, back) {
     var menu = box.querySelector(".amb-filter__menu"), btn = box.querySelector(".amb-filter__btn");
     if (!menu || menu.hidden) return;
@@ -288,6 +309,23 @@
     var open = document.querySelectorAll(".amb-filter__menu:not([hidden])");
     for (var i = 0; i < open.length; i++) { var box = open[i].closest(".amb-filter"); if (box && box !== keep) shutFilter(box, false); }
   }
+  /* the focus leaving the filter shuts it; a tap inside it (down within the moment) is the filter's own, and keeps it open for its click */
+  document.addEventListener("focusout", function (e) {
+    var box = e.target && e.target.closest ? e.target.closest(".amb-filter") : null;
+    if (!box || (e.relatedTarget && box.contains(e.relatedTarget))) return;
+    if (down.on && box.contains(down.on) && Date.now() - (down.at || 0) < 800) return;
+    shutFilter(box, false);
+  });
+  /* the arrow keys walk its choices, Home and End go to the ends; a dimmed choice is passed over */
+  document.addEventListener("keydown", function (e) {
+    var menu = e.target && e.target.closest ? e.target.closest(".amb-filter__menu") : null;
+    if (!menu || ["ArrowDown", "ArrowUp", "Home", "End"].indexOf(e.key) < 0) return;
+    var opts = [].filter.call(menu.querySelectorAll(".amb-filter__opt"), function (o) { return o.getAttribute("aria-disabled") !== "true"; });
+    if (!opts.length) return;
+    var at = opts.indexOf(document.activeElement), to = e.key === "Home" ? 0 : e.key === "End" ? opts.length - 1 : e.key === "ArrowDown" ? (at + 1) % opts.length : (at - 1 + opts.length) % opts.length;
+    e.preventDefault();
+    opts[to].focus();
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     var box = e.target && e.target.closest ? e.target.closest(".amb-filter") : null;
