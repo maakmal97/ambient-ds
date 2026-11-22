@@ -92,6 +92,7 @@ const DEMO_JS = `(function () {
   });
   document.addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("[data-demo-toast]") : null;
+    if (b && b.tagName === "A") e.preventDefault();
     if (b && self.Ambient) self.Ambient.toast(b.getAttribute("data-demo-toast"));
   });
 })();`;

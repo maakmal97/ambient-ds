@@ -261,7 +261,7 @@ W4. Hold to these rules. The builder refuses a body that breaks one, and names t
 
 1. Each group in a stack opens with `<h2 class="amb-section">` (`To decide`, `To do`, `Messages`), and each task's title is an `<h3 class="amb-task__title">`.
 2. An approval's kind reads `Approval`. It has one to four `.amb-stat` in `.amb-task__figures`, and then either the two controls, the small pill that approves and then the quiet pill that refuses, or the decision as `Approved` (`amb-chip--pos`) or `Refused` (`amb-chip--neg`). Never both, and no rule down its edge.
-3. A to-do's state is `Overdue`, `Due`, `Open`, `Watch` or `Done`, in the chip at its head, and its rule is the same tone: `amb-task--neg`, `amb-task--warn`, none, none, `amb-task--pos`. It has one control at most, and none when it is `Done` or `Watch`.
+3. A to-do's state is `Overdue`, `Due`, `Open`, `Watch` or `Done`, in the chip at its head, and its rule is the same tone: `amb-task--neg`, `amb-task--warn`, none, none, `amb-task--pos`. It has up to three controls, each a small quiet pill named by what it does, the way there first. It has none when it is `Done`, and only links (`<a href>`) when it is `Watch`.
 4. Nothing on a task is louder than its figure: its controls are `amb-pill amb-pill--sm`, never a large pill and never `amb-pill--accent`.
 5. Money on a task and in a choice is `MYR 4,944.00`: the code, commas in the thousands, two decimals.
 6. An inbox row is a `<button class="amb-row">` whole, with one age and one action in `amb-row__trail amb-row__trail--stack`. The age is `Now`, `12 min`, `3 h`, `2 d` or `1 wk`.
@@ -486,7 +486,7 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 4. A payment code stands in `.amb-codeframe__field` and is drawn by the app. Nothing is drawn over it, its canvas takes no radius, and the system never draws a code.
 5. A card's full number may be shown on any unlocked device. Its CVV and PIN are `data-state="sealed"` everywhere but the laptop, and say `Opens on the laptop`.
 6. A hidden secret is never read out or copied as dots: its button's `aria-label` says what it holds.
-7. A copied value carries what a bank's field takes in `data-amb-copy`: digits with no spaces, an amount with no currency.
+7. A copied value for a bank's field carries what that field takes in `data-amb-copy`: digits with no spaces, an amount with no currency. A copied message (a reminder on a to-do) carries the whole message as it is sent, money written as section 6 writes it.
 8. Tap to pay and NFC cannot be built by a page. Do not draw them.
 9. A screen's first heading is its `.amb-hero__title`. A page has one `<h1>`: that title on a page of one screen and in a document, the board's title on a board (each screen's title is then an `<h2>`).
 10. Every `<input>`, `<select>` and `<textarea>` carries an Ambient class (`amb-input`, `amb-switch`), so none is under 44px tall or under 16px in type.

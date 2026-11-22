@@ -50,6 +50,7 @@
   /* ---- buttons that only say something ---- */
   document.addEventListener("click", function (e) {
     var el = e.target.closest ? e.target.closest("[data-spec-toast]") : null;
+    if (el && el.tagName === "A") e.preventDefault();
     if (el) Ambient.toast(el.getAttribute("data-spec-toast"));
   });
 

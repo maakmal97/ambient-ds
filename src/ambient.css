@@ -1190,6 +1190,10 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-task__flags .amb-chip { white-space: normal; }
 .amb-task__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin-top: var(--amb-space-2); }
 .amb-task__acts > .amb-pill { flex: 1 1 7rem; max-width: 22rem; }
+/* 0.7.35: a to-do keeps up to three small quiet controls, the way there first, and a to-do to Watch its links.
+   With two or more shown, all quiet, they share their line from their words' own width and wrap where they must,
+   a control that wraps taking its line as a lone one does. Only shown pills count, so a hidden one moves nothing */
+.amb-task__acts:has(> .amb-pill:not([hidden]) ~ .amb-pill:not([hidden])):not(:has(> .amb-pill:not(.amb-pill--quiet))) > .amb-pill { flex: 1 1 auto; max-width: 22rem; }
 /* on a working screen a stack holds its own headings and lists: each stands level with the stack's parts */
 .amb-stack > .amb-section { padding: var(--amb-space-3) 0 0; }
 .amb-stack > .amb-section:first-child { padding-top: 0; }

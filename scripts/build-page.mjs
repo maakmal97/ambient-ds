@@ -642,6 +642,7 @@ for (const t of find(top, is("amb-task"))) {
   const money = find(t, is("amb-stat__value")).find((v) => !moneyOk(v));
   if (money) bad(money, MONEY_FIX(money));
   const rule = ["neg", "warn", "pos"].find((x) => t.cls.includes("amb-task--" + x)) || "";
+  if (acts.length > 1) bad(acts[1], 'a second row of controls on a task: its controls stand together in one <div class="amb-task__acts">');
   if (kind === "Approval") {
     const stats = find(t, is("amb-task__figures")).flatMap((f) => els(f));
     if (stats.length === 3) bad(t, "an approval with three figures: the third stands alone on a line of its own. Give it one, two or four, and say any other figure in its line of reasons");
@@ -658,7 +659,21 @@ for (const t of find(top, is("amb-task"))) {
     if (!(w in TODO)) bad(t, `a to-do's state reads "${w}": its head ends with one of <span class="amb-chip amb-chip--neg">Overdue</span>, <span class="amb-chip amb-chip--warn">Due</span>, <span class="amb-chip">Open</span>, <span class="amb-chip">Watch</span>, <span class="amb-chip amb-chip--pos">Done</span>. A task whose kind reads Approval is an approval`);
     else if (rule !== TODO[w] || (TODO[w] ? !chip.cls.includes("amb-chip--" + TODO[w]) : chip.cls.some((x) => x.startsWith("amb-chip--")))) bad(t, `the state ${w} is drawn another way here: one word, one look, and the rule down the edge goes with it. ${w} is <article class="amb-task${TODO[w] ? " amb-task--" + TODO[w] : ""}"> with <span class="amb-chip${TODO[w] ? " amb-chip--" + TODO[w] : ""}">${w}</span>`);
     if (decided.length) bad(decided[0], "a to-do with a decision: Approved and Refused belong to an approval. A to-do that is finished is Done");
-    if (buttons.length > 1 || ((w === "Done" || w === "Watch") && buttons.length)) bad(acts[0], w === "Done" ? "a to-do that is Done with a control: there is nothing left to press" : w === "Watch" ? "a to-do to Watch with a control: nothing is to be done yet, so it has none. Once something is, it is Open or Due" : "a to-do with two controls: it has one, named by what it does");
+    /* 0.7.35: up to three small quiet controls, the way there first; a to-do to Watch keeps links to look, never a button */
+    const names = buttons.map(spoken), PILL = '<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#orders">Their orders</a>';
+    const nowhere = buttons.find((b) => b.tag === "a" && !attr(b, "href")), stand = buttons.find((b) => b.tag === "a" && /^(#|\.\.\.|\.\.|#!?|\s*javascript:.*)$/i.test(attr(b, "href") || "x"));
+    /* an empty copy, written data-amb-copy="" or bare, copies the button's own words */
+    const away = buttons.find((b) => b.tag === "a" && attr(b, "target") !== undefined), blank = buttons.find((b) => /(^|\s)data-amb-copy(=""|(?=[\s>\/]|$))/.test(b.attrs || ""));
+    if (w === "Done" && buttons.length) bad(acts[0], "a to-do that is Done with a control: there is nothing left to press");
+    else if (buttons.length > 3) bad(acts[0], `a to-do with ${buttons.length} controls: it has three at most, the way there first, then what helps (copy a reminder, open its rows, record it in another app)`);
+    else if (buttons.find((b) => !b.cls.includes("amb-pill"))) bad(buttons.find((b) => !b.cls.includes("amb-pill")), "a control on a to-do that is not a pill: each is <button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\">, or a link drawn the same way, " + PILL);
+    else if (nowhere) bad(nowhere, `a link on a to-do that goes nowhere ("${spoken(nowhere)}" has no href): no key reaches it. A place in this app is ${PILL}; another app takes its whole address, href="https://accounts.example.com/new"`);
+    else if (stand) bad(stand, `a link on a to-do whose href is a stand-in ("${attr(stand, "href")}"): write where it goes. A place in this app is href="#orders"; another app takes its whole address, href="https://accounts.example.com/new"`);
+    else if (away) bad(away, "a link on a to-do that opens another window (target): it opens where it is, and its words name the app it leaves for, Record it in Accounts");
+    else if (blank) bad(blank, 'a copy on a to-do with nothing in data-amb-copy: it would copy its own words. Put the whole message as it is sent: data-amb-copy="Juniper Kitchens: order 0402, MYR 2,670.00, was due on 10 Nov 2026."');
+    else if (w === "Watch" && buttons.some((b) => b.tag !== "a")) bad(acts[0], "a to-do to Watch with a button: nothing is to be done yet, so it keeps only links to look, up to three, each " + PILL + ". Once something is to be done, it is Open or Due");
+    else if (buttons.length > 1 && buttons.some((b) => !b.cls.includes("amb-pill--quiet"))) bad(acts[0], "a to-do with several controls, one of them filled: with more than one, each is small and quiet (amb-pill amb-pill--sm amb-pill--quiet), the way there first, so none outranks another");
+    else if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) bad(acts[0], `two controls on a to-do both read "${names.find((n, i) => names.findIndex((m) => m.toLowerCase() === n.toLowerCase()) !== i)}": each is named by what it does`);
   }
 }
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;
