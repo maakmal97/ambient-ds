@@ -2,7 +2,10 @@
 
 ## State
 
-- Current version: read `package.json` (0.7.35 on 22 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
+- Current version: read `package.json` (0.7.36 on 23 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
+- Open on the agenda (`amb-agenda`, G6 of Salt Desk's move, 0.7.36): the reviewer measured its chips cramped from 720 to 819px of the
+  agenda's own width ("MYR 12,670.00" splits after MYR) and advised the grid from 820px; the owner's answer A6 said the list below 720px,
+  so the grid starts at 720 until he answers (asked through the moderator, 23 Nov 2026).
 - **Ambient is the owner's main design system** (his word, 12 Nov 2026). It is taking over the
   work of Afif Studio and of Salt Commodities, release by release: the plan is
   `docs/plan/consolidation.body.html`, published at https://claude.ai/artifact/KA1kSnVwY2hpNRW6aTPinV ;
@@ -229,6 +232,13 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 
 - The builder's `said()` joins an element's parts with no space (`MYR4944.00`): a rule that reads
   words as a reader hears them uses `spoken()`, which keeps them apart.
+- The builder's parser trims the edges of every text node, so neither `said()` nor `spoken()` can tell `Mon</span> 09 Nov` from
+  `Mon</span>09 Nov`: a rule about the space a reader sees reads the source, `body.slice(n.at, ...)` with its tags taken out, as the
+  agenda's date rule does (0.7.36).
+- A part whose own sheets stand after the shell gives them as `part()`'s fifth argument, `after`, in `scripts/build-specimen.mjs`;
+  the artifact puts them after its markup under `<!-- after the shell -->`, and the proof stands them there (0.7.36, the agenda).
+- The builder knows a state class only from its list in `scripts/build-page.mjs` (`known`): a new `is-*` goes there (0.7.36 added
+  `is-past` and `is-today`).
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`
   because an ESM `import` ignores `NODE_PATH`.
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and
