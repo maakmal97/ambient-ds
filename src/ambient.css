@@ -414,7 +414,11 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-status__end > .amb-pill { min-width: var(--amb-tap); min-height: var(--amb-tap); padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
 /* a word of the status a narrow screen does without (the live chip's, an indicator's) stays for a reader and is not drawn
    under 480px, so the row keeps to one line on a 360px phone: the dot, the time, the state, the tick or count, the action */
-@container amb (max-width: 479.98px) { .amb-status .amb-status__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@container amb (max-width: 479.98px) {
+  .amb-status .amb-status__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* the live chip (amb-status__live) is then its dot alone, beside the time */
+  .amb-status > .amb-status__live { padding-inline: 2px; border-color: transparent; background: none; }
+}
 /* an indicator: a pill that carries aria-pressed says a state and opens its view; a step under an action, pressed while
    its view is open, and edged in the negative ink while it carries a negative count */
 .amb-status__end > .amb-pill[aria-pressed] { font-weight: 500; color: var(--amb-ink-2); }
@@ -432,6 +436,8 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-filter__btn[aria-expanded="true"] > .amb-icon { transform: rotate(180deg); }
 .amb-filter__menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); left: 0; display: grid; gap: 2px; width: max-content; min-width: 14rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
 .amb-filter__menu[hidden] { display: none; }
+/* a filter at the end of its row (beside a find field) opens its menu toward the start, so it never leaves the screen */
+.amb-filter--end > .amb-filter__menu { left: auto; right: 0; }
 .amb-filter__opt {
   -webkit-appearance: none;
   appearance: none;
@@ -1724,6 +1730,8 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-segment { max-width: 30rem; }
   /* filters wrap, so they take their row's width rather than wrap their words */
   .amb-segment--wrap { max-width: none; }
+  /* 0.7.32: a place head's two rows run the content's width together */
+  .amb-head > .amb-segment { max-width: none; }
   .amb-list { max-width: var(--amb-measure); }
   .amb-drawer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .amb-tiles { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
