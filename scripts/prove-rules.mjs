@@ -32,7 +32,7 @@ const abovePanes = (inner) => work.replace(PANES, `<div class="amb-stack">${inne
 /* 0.7.2, the Salt apps' move: the parts as the specimen shows them, put into the work screen's order */
 const INDEX = readFileSync(resolve(ROOT, "specimen", "index.html"), "utf8"), cut = (re) => re.exec(INDEX)[0];
 const WEEKFIG = cut(/<figure class="amb-chart"><figcaption class="amb-chart__title">Open hours[\s\S]*?<\/figure>/), RATE = cut(/<fieldset class="amb-rating">[\s\S]*?<\/fieldset>/);
-const SHOWN = cut(/<p class="amb-rating amb-rating--shown">[\s\S]*?<\/p>/), LG = cut(/<span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2 amb-thumb--lg"[\s\S]*?<\/span><\/span>/);
+const SHOWN = cut(/<p class="amb-rating amb-rating--shown">[\s\S]*?<\/p>/), LG = cut(/<span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2 amb-thumb--lg"[\s\S]*?<\/svg><\/span>/);
 const MARKROWS = cut(/<ul class="amb-list amb-list--ruled">\n<li class="amb-row"><span class="amb-thumb amb-thumb--ring amb-thumb--mark[\s\S]*?<\/ul>/);
 const SIZE = cut(/<div class="amb-field"><label class="amb-field__label" for="size-part">[\s\S]*?<\/span><\/div>/);
 const BAGS = '<div class="amb-field"><label class="amb-field__label" for="work-bags">';
@@ -370,8 +370,13 @@ const CASES = [
   ["a week with no hours under it", salt(/<ol class="amb-week__axis"[\s\S]*?<\/ol>\n/, ""), "no hours under it"],
   ["a strip with nothing to say what it means", salt(/<li><span class="amb-week__key amb-week__key--carry">[\s\S]*?<\/li>/, ""), "says what the strip means"],
   ["a day's bar not in hours", salt('viewBox="0 0 24 1"', 'viewBox="0 0 100 1"'), "a day's bar is"],
-  ["a word in a 44px mark thumb", salt(LG, LG.replace("amb-thumb--lg", "amb-thumb--md")), "a word in a 44px mark thumb"],
-  ["a mark's word too long", salt(LG, LG.replace(">OIL<", ">OLIVE<")), "one to four letters"],
+  ["three letters in a 44px mark thumb", salt(LG, LG.replace("amb-thumb--lg", "amb-thumb--md").replace('amb-thumb__letter"', 'amb-thumb__letter amb-thumb__letter--3"').replace(">G<", ">POP<")), "three letters in a 44px mark thumb"],
+  ["a letter in a 36px mark thumb", salt(LG, LG.replace("amb-thumb--lg", "amb-thumb--sm")), "a letter in a 36px mark thumb"],
+  ["a mark's letter too long", salt(LG, LG.replace(">G<", ">OLIV<")), "one to three letters"],
+  ["a word under a mark's shape", salt(LG, LG.replace("</svg>", '</svg><span class="amb-thumb__word">OIL</span>')), "holds its shape and nothing else"],
+  ["a mark's letter off the grid", salt(LG, LG.replace('x="12"', 'x="10"')), "stands on the shape's 24 grid"],
+  ["a mark's letter with a fill", salt(LG, LG.replace('<text class', '<text fill="red" class')), "drawn by its class"],
+  ["a mark's letters sized by hand", salt(LG, LG.replace(">G<", ">GG<")), "sized by its class"],
   ["a mark thumb with no ring", salt(LG, LG.replace("amb-thumb--ring ", "")), "a mark thumb is a ringed thumb"],
   ["two calls in one bar", salt(CALL, CALL + CALL.replace("Turn on", "Update").replace("Turn on notifications", "Update the app")), "one call in the app bar"],
   ["a call outside the app bar", salt(BAGS, CALL + BAGS), "a call stands in the app bar"],

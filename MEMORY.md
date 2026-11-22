@@ -8,7 +8,14 @@ Correct in place. History is the git log.
   row": in a working shell from 960px the place head's status stands in the bar's row, at its end beside the title (`.amb-shell--work .amb-head
   > .amb-status` absolute, by the bar's own measures, 12rem kept for the title); a phone keeps it as the head's second row. A status row whose
   children are all hidden takes no room; a glyph may lead `amb-status__text`. CSS only. Carried into salt-command with Salt Counter's version.
-  Session 6's G10 rebases over it as 0.7.34.
+  Session 6's G10 rebases over 0.7.34, below, as 0.7.35.
+- Version 0.7.34, 22 Nov 2026: the owner's word of 22 Nov 2026 on Salt Counter's coins ("the letter inside the glyphs could work too", then
+  "Every coin size"): a mark thumb's letter stands INSIDE its shape, a `text.amb-thumb__letter` on the shape's 24 grid cut out in the thumb's
+  ground (`--amb-surface`), and the shape takes the thumb (24, 32, 40 and 52px in the 36, 44, 56 and 72px thumbs; it was 26, 24, 26 and 36).
+  One letter is 10 on the grid, two 9 (`amb-thumb__letter--2`), three 7.2 (`amb-thumb__letter--3`): none is drawn under 12px, so one or two
+  stand from 44px, three from 56px and none at 36px, and the builder refuses the rest. `amb-thumb__word`, the word under the shape, is
+  retired and refused. `scripts/check.mjs` measures the letter as drawn, since its size is in grid units. No app's markup used the word but
+  Salt's. The artifact republish is owed. Carried into salt-command with its next version.
 - Version 0.7.32, 22 Nov 2026: one head for every place of an app, for Salt Admin and Salt Counter (the owner's word and four answers of
   22 Nov 2026, salt-command `docs/plan-place-head.html`). `amb-hero--title` (the title alone, no room kept for an app bar), `amb-head` (row 1 the
   parts, row 2 the status, one height, `--amb-head-row` 52px), `amb-segment--slide` (the one sideways scroll, inside its own box, the pressed part kept
@@ -156,8 +163,10 @@ Correct in place. History is the git log.
   "Orders, 3 waiting": hidden words gave "Orders , 3 waiting" in Edge and WebKit, since a flex item's text is
   joined with a space); an accent badge clear of the glyph on the tab bar, ringed in the bar's ground, the plain
   figure on the rail. A mark thumb (`amb-thumb--mark` on a ringed thumb: the app's own shape as path data, in the
-  ink, a word of one to four letters) and two thumb sizes for any thumb, `amb-thumb--md` 44px (the word dropped,
-  the name beside) and `amb-thumb--lg` 72px. A week of open hours (`ol.amb-week` in a chart: a bar a day in hours,
+  ink, filling the thumb; since 0.7.34 its letter INSIDE the shape, a `text.amb-thumb__letter` on the 24 grid cut out in the
+  thumb's ground, one or two letters from 44px, three from 56px, none at 36px; the word under the shape,
+  `amb-thumb__word`, is retired, the owner's word of 22 Nov 2026) and two thumb sizes for any thumb, `amb-thumb--md` 44px
+  and `amb-thumb--lg` 72px. A week of open hours (`ol.amb-week` in a chart: a bar a day in hours,
   viewBox 0 0 24 1; a close past midnight carries a strip, y 0.3 height 0.4, to the next day, whose words open
   "Until 02:00 from Fri, then ..."; dated days after Sun, the first `amb-week__dated`); the builder reads every bar
   against its words and each strip against the night before. A stepper that walks a list (`data-amb-values` on its

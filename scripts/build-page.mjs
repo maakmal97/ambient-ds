@@ -955,14 +955,21 @@ for (const p of find(top, is("amb-pill--bar"))) {
 }
 for (const s of find(top, is("amb-shell--page"))) if (!s.cls.includes("amb-shell")) bad(s, 'amb-shell--page goes on the shell: <div class="amb-shell amb-shell--rail amb-shell--page">');
 for (const t of find(top, is("amb-thumb--mark"))) {
-  const k = els(t), shape = k[0], word = k[1], md = t.cls.includes("amb-thumb--md");
+  const k = els(t), shape = k[0], size = t.cls.includes("amb-thumb--sm") ? 36 : t.cls.includes("amb-thumb--md") ? 44 : t.cls.includes("amb-thumb--lg") ? 72 : 56;
   if (!t.cls.includes("amb-thumb") || !t.cls.includes("amb-thumb--ring") || attr(t, "aria-hidden") !== "true") bad(t, 'a mark thumb is a ringed thumb: <span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2" aria-hidden="true">, its name standing beside it in ink');
   if (!shape || shape.tag !== "svg" || !shape.cls.includes("amb-thumb__shape") || !attr(shape, "viewBox") || !find(shape, (x) => ["path", "circle", "rect", "polygon", "ellipse"].includes(x.tag)).length) { bad(t, 'a mark thumb opens with the app\'s own shape: <svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="..."/></svg>, filled by its class'); continue; }
   if (shape.cls.some((c) => c.startsWith("amb-thumb__shape--"))) bad(shape, "a mark's shape is drawn in the ink: <svg class=\"amb-thumb__shape\"> and nothing more. The ring carries the kind's hue");
-  if (k.length > 2 || (word && !word.cls.includes("amb-thumb__word"))) { bad(t, 'a mark thumb holds its shape and, under it, one <span class="amb-thumb__word">OIL</span>; nothing else'); continue; }
-  if (word && md) bad(word, 'a word in a 44px mark thumb: at 44px the word is dropped and the shape stands alone, its name beside it in ink. Take the <span class="amb-thumb__word"> out, or use the 56px thumb');
-  else if (word && !/^[A-Za-z0-9]{1,4}$/.test(said(word))) bad(word, `a mark's word reads "${said(word)}": one to four letters or figures, no space`);
-  else if (word && t.cls.includes("amb-thumb--round") && !t.cls.includes("amb-thumb--lg") && said(word).length > 3) bad(word, `a round 56px mark thumb with the word "${said(word)}": a circle's foot holds three letters at that size. Use three, the squircle, or the 72px thumb`);
+  if (k.length > 1) { bad(t, "a mark thumb holds its shape and nothing else: the letter goes inside the shape, as the svg's last child, <text class=\"amb-thumb__letter\" x=\"12\" y=\"12\">G</text>. The word under the shape (amb-thumb__word) is retired"); continue; }
+  const texts = find(shape, (x) => x.tag === "text"), letter = texts[0];
+  if (!letter) continue;
+  const w = said(letter), want = "amb-thumb__letter" + (w.length > 1 ? "--" + w.length : "");
+  if (texts.length > 1 || !letter.cls.includes("amb-thumb__letter")) { bad(shape, "a mark's shape holds one letter: <text class=\"amb-thumb__letter\" x=\"12\" y=\"12\">G</text>"); continue; }
+  if (!/^[A-Za-z0-9]{1,3}$/.test(w)) { bad(letter, `a mark's letter reads "${w}": one to three letters or figures, no space`); continue; }
+  if (attr(shape, "viewBox") !== "0 0 24 24" || attr(letter, "x") !== "12" || !/^\d+(\.\d+)?$/.test(attr(letter, "y") || "")) bad(letter, "a mark's letter stands on the shape's 24 grid, centred across: viewBox=\"0 0 24 24\" on the svg, x=\"12\" and a y (12 is the middle; a shape heavy at its foot takes more) on the text");
+  if (["fill", "font-size", "style", "font-weight"].some((a) => attr(letter, a) != null)) bad(letter, "a mark's letter is drawn by its class: no fill, font-size or font-weight on it. It is cut out in the thumb's ground");
+  if (w.length > 1 ? !letter.cls.includes(want) : letter.cls.some((c) => c.startsWith("amb-thumb__letter--"))) bad(letter, `a mark's letter of ${w.length} is sized by its class: class="amb-thumb__letter${w.length > 1 ? " " + want : ""}"`);
+  if (size === 36) bad(letter, "a letter in a 36px mark thumb: it would be drawn under 12px. Take the <text> out, so the shape stands alone, or use the 44px thumb");
+  else if (size === 44 && w.length > 2) bad(letter, `three letters in a 44px mark thumb ("${w}"): they would be drawn under 12px. Use one or two, take the <text> out, or use the 56px thumb`);
 }
 for (const r of find(top, is("amb-rating"))) {
   const shown = r.cls.includes("amb-rating--shown"), k = els(r);

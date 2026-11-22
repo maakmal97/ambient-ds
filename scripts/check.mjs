@@ -30,13 +30,22 @@ const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /* ---- 1. the stylesheets ---- */
 const ambient = strip(read("src", "ambient.css")), tokens = read("src", "tokens.css"), spec = strip(read("specimen", "specimen.css"));
+{
+  /* a mark's letter, as drawn: its size on the 24 grid times the shape's px over 24, in the smallest thumb the builder lets it stand in */
+  const num = (re) => +((ambient.match(re) || [])[1] || 0);
+  const one = num(/\.amb-thumb__letter \{[^}]*font-size:\s*([\d.]+)px/), two = num(/\.amb-thumb__letter--2 \{[^}]*font-size:\s*([\d.]+)px/), three = num(/\.amb-thumb__letter--3 \{[^}]*font-size:\s*([\d.]+)px/);
+  const md = num(/\.amb-thumb--md > \.amb-thumb__shape \{[^}]*width:\s*([\d.]+)px/), base = num(/\.amb-thumb__shape \{[^}]*width:\s*([\d.]+)px/);
+  const drawn = [["one letter at 44px", one * md / 24], ["two at 44px", two * md / 24], ["three at 56px", three * base / 24]].map(([n, v]) => [n, +v.toFixed(2)]);
+  ok("a mark's letter is never drawn under 12px in the smallest thumb that may hold it", drawn.every(([, v]) => v >= 12), drawn.map((d) => d.join(" ")).join(", "));
+}
 for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
   ok(name + " names no colour: every one is a token", !/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(css), (css.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []).slice(0, 4).join(" "));
   ok(name + " uses dvh, never vh", !/[\d.]v[hw]\b/.test(css));
   ok(name + " never scrolls sideways, but inside a sliding segment (0.7.32)", !/overflow-x:\s*(auto|scroll)/.test(css.replace(/\.amb-segment--slide \{[^}]*\}/, "")));
   ok(name + " puts no blur filter on a layer (glass is backdrop-filter)", !/(?<!backdrop-)filter:\s*blur/.test(css));
   ok(name + " draws no scrollbar back", !/scrollbar-(width|color|gutter)|::-webkit-scrollbar/.test(css));
-  const sizes = [...css.matchAll(/font-size:\s*([\d.]+)(px|rem)/g)].map((m) => +m[1] * (m[2] === "rem" ? 16 : 1));
+  /* 0.7.34: a mark's letter is sized on its shape's 24 grid, not in screen px, so it is left out here and measured as drawn, below */
+  const sizes = [...css.replace(/\.amb-thumb__letter[^{]*\{[^}]*\}/g, "").matchAll(/font-size:\s*([\d.]+)(px|rem)/g)].map((m) => +m[1] * (m[2] === "rem" ? 16 : 1));
   ok(name + " sets no text under 12px", sizes.every((s) => s >= 12), sizes.filter((s) => s < 12).join(" "));
   ok(name + " moves only transform and opacity (and colour on a press)", [...css.matchAll(/transition:\s*([^;]+);/g)].every((m) =>
     m[1].split(",").every((t) => /^\s*(transform|opacity|visibility|overlay|display|color|background-color|border-color|--amb-[\w-]+)\b/.test(t))),

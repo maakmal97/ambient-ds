@@ -1179,13 +1179,13 @@ export const COMPONENTS = [
   {
     name: "MarkThumb", group: "Lists", part: "Mark thumb", height: 520, subtitle: "a ringed thumb that holds the app's own mark",
     rules: [
-      "A mark thumb is a ringed thumb holding the app's own shape and a word: `<span class=\"amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2\" aria-hidden=\"true\"><svg class=\"amb-thumb__shape\" viewBox=\"0 0 24 24\"><path d=\"...\"/></svg><span class=\"amb-thumb__word\">OIL</span></span>`.",
+      "A mark thumb is a ringed thumb holding the app's own shape, its letter inside it: `<span class=\"amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2\" aria-hidden=\"true\"><svg class=\"amb-thumb__shape\" viewBox=\"0 0 24 24\"><path d=\"...\"/><text class=\"amb-thumb__letter\" x=\"12\" y=\"12\">G</text></svg></span>`.",
       "The shape is the app's own mark, supplied by the app as path data, like a card network's: the one SVG drawn by hand that the system takes. No `fill`, `stroke` or `color` on it: its class fills it in the ink. The kind's hue is the ring's alone, so a set of marks reads even.",
-      "The word is one to four letters or figures, never under 12px. A thumb's sizes, in order: `amb-thumb--sm` 36px, `amb-thumb--md` 44px (a mark in a row or a card), the default 56px, and `amb-thumb--lg` 72px (a start tile).",
-      "At 44px the word is dropped: the shape stands alone and the thing's name always stands beside it in ink (the row's title), since two shapes can be near twins. Leave the word out there; the builder refuses it. A round 56px thumb (`amb-thumb--round`) holds three letters at most; four take the squircle or 72px.",
+      "The letter is the svg's last child, cut out of the shape in the thumb's ground: one to three letters or figures, `x=\"12\"` and a `y` on the 24 grid (12 is the middle; a shape heavy at its foot, like a drop, takes 14 or so). Two letters add `amb-thumb__letter--2`, three `amb-thumb__letter--3`. No `fill` or `font-size` on it. There is no word under the shape.",
+      "No letter is drawn under 12px: one or two letters from 44px, three from 56px, and none at 36px, where the shape stands alone. The builder refuses the rest. A thumb's sizes, in order: `amb-thumb--sm` 36px, `amb-thumb--md` 44px (a mark in a row or a card), the default 56px, and `amb-thumb--lg` 72px (a start tile). The thing's name still stands beside a 44px mark in ink: two shapes can be near twins.",
       "A row led by a 44px thumb starts its hairline where its text does, by itself.",
     ],
-    gives: "The app's list of things in its order, each one's shape as path data on a 24 by 24 grid and its word.",
+    gives: "The app's list of things in its order, each one's shape as path data on a 24 by 24 grid and its letter.",
   },
   {
     name: "Week", group: "Work", part: "Week", height: 760, subtitle: "open hours, a row a day, each drawn in hours",
