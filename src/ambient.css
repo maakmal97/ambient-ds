@@ -1462,6 +1462,52 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 @media (forced-colors: active) { .amb-tree__box[aria-current="true"] { border: 2px solid Highlight; padding: calc(var(--amb-space-2) - 1px) calc(var(--amb-space-3) - 1px); } }
 .amb-tree__name { font-size: var(--amb-text-subhead); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .amb-tree__word { font-size: var(--amb-text-footnote); line-height: 1.3; color: var(--amb-ink-2); overflow-wrap: anywhere; }
+/* 0.7.36: a calendar of names, who falls due on which day. Rails first: rows of names that sit on no day, each
+   under its word (a tone on the rail's edge says it again, never alone); then weeks of Monday to Sunday, each day
+   holding the names that fall due on it. A name is a chip with its figure, and a tap opens its figures in a sheet:
+   nothing opens on hover. The calendar is its own container: under 720px of its own width the weeks are a list of
+   the days that hold a name, the weekday said beside each */
+.amb-agenda { container: amb-agenda / inline-size; display: grid; gap: var(--amb-space-4); min-width: 0; }
+.amb-agenda__rails { display: grid; gap: var(--amb-space-3); }
+.amb-agenda__rail { position: relative; display: grid; gap: var(--amb-space-2); padding-left: var(--amb-space-3); }
+.amb-agenda__rail::before { content: ""; position: absolute; inset: 2px auto 2px 0; width: 3px; border-radius: 2px; background: var(--amb-line-field); }
+.amb-agenda__rail--neg::before { background: var(--amb-neg); }
+.amb-agenda__rail--warn::before { background: var(--amb-warn); }
+.amb-agenda__head { display: flex; align-items: baseline; gap: var(--amb-space-2); margin: 0; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--amb-ink-2); }
+.amb-agenda__count { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.amb-agenda__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.amb-agenda__chips > li { display: flex; min-width: 0; max-width: 100%; }
+.amb-agenda__chip { -webkit-appearance: none; appearance: none; display: grid; align-content: center; gap: 1px; min-width: var(--amb-tap); min-height: var(--amb-tap); max-width: 100%; margin: 0; padding: 4px 10px; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-sm); background: var(--amb-surface); color: var(--amb-ink); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-agenda__chip:active { transform: scale(.97); }
+.amb-agenda__name { font-size: var(--amb-text-footnote); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.amb-agenda__figure { font-size: var(--amb-text-caption); line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+/* the weeks: a list first, the grid from 720px of the calendar's own width */
+.amb-agenda__dows { display: none; }
+.amb-agenda__days { display: grid; margin: 0; padding: 0; list-style: none; }
+.amb-agenda__day { display: flex; gap: var(--amb-space-3); align-items: flex-start; min-width: 0; padding: var(--amb-space-2) 0; border-top: 1px solid var(--amb-line); }
+/* in the list, a day that holds nobody and a day gone by stand down (kept as light as one class, so the grid's rules win) */
+.amb-agenda__day:where(:not(:has(.amb-agenda__chip)):not(.is-today), .is-past) { display: none; }
+.amb-agenda__date { flex: 0 0 7.5rem; padding-top: 12px; font-size: var(--amb-text-footnote); font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--amb-ink-2); }
+.amb-agenda__day.is-today > .amb-agenda__date { color: var(--amb-ink); font-weight: 700; }
+.amb-agenda__day > .amb-agenda__chips { flex: 1 1 0; min-width: 0; }
+@container amb-agenda (min-width: 720px) {
+  .amb-agenda__dows, .amb-agenda__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .amb-agenda__dows { margin: 0; padding: 0; list-style: none; }
+  .amb-agenda__dows > li { padding: 0 6px; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--amb-ink-2); }
+  .amb-agenda__day { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-height: 5.5rem; padding: 6px; border: 1px solid var(--amb-line); border-radius: var(--amb-radius-sm); background: var(--amb-surface); }
+  .amb-agenda__day.is-past { background: none; }
+  .amb-agenda__day.is-today { border-color: var(--amb-accent); }
+  .amb-agenda__date { flex: none; padding: 0; font-size: var(--amb-text-caption); }
+  .amb-agenda__dow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .amb-agenda__day > .amb-agenda__chips { flex: none; flex-flow: column nowrap; }
+  .amb-agenda__day > .amb-agenda__chips > li { width: 100%; }
+  .amb-agenda__day .amb-agenda__chip { width: 100%; padding-inline: 6px; }
+}
+/* in forced colours a rail keeps its edge and today its mark, in the system's own colours: its word still says it */
+@media (forced-colors: active) {
+  .amb-agenda__rail::before { background: CanvasText; }
+  @container amb-agenda (min-width: 720px) { .amb-agenda__day.is-today { border: 2px solid Highlight; padding: 5px; } }
+}
 /* a Wi-Fi card: one network as a guest meets it. The values to type, each copied whole, beside the code
    that joins it, one code a band. The page draws the code as an SVG of its modules; the frame keeps it
    on the field that always scans. On a phone the copies are the way in: a code is for another screen. */

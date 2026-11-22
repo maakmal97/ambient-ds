@@ -35,7 +35,8 @@ const code = (label) => `<figure class="amb-codeframe"><div class="amb-codeframe
    is built from this same markup and never retyped (scripts/build-artifact.mjs) */
 export const PARTS = [], FRAMES = [];
 const frame = (caption, attrs, body, c = "") => { FRAMES.push({ caption, attrs, body, wide: !!c }); return `<figure class="spec-frame${c ? " " + c : ""}"><div class="amb-shell${c ? " amb-shell--rail" : ""}" ${attrs}>${body}</div><figcaption>${caption}</figcaption></figure>`; };
-const part = (title, note, stage, c = "") => { PARTS.push({ title, note, stage, c }); return `<h3 class="spec-h3">${title}</h3><p class="spec-note">${note}</p><div class="spec-stage${c ? " " + c : ""}">${stage}</div>`; };
+/* after: what stands after the shell for this part alone (an agenda's sheets), given with its markup on its component page */
+const part = (title, note, stage, c = "", after = "") => { PARTS.push({ title, note, stage, c, after }); return `<h3 class="spec-h3">${title}</h3><p class="spec-note">${note}</p><div class="spec-stage${c ? " " + c : ""}">${stage}</div>`; };
 /* a second stage under a part already named */
 const more = (title, stage) => { PARTS.push({ title, note: "", stage, c: "" }); return `<div class="spec-stage">${stage}</div>`; };
 
@@ -481,6 +482,41 @@ const TREE = [
 const treeBox = (n, w) => `<button type="button" class="amb-tree__box"${n === "Kite Grocers" ? ' aria-current="true"' : ""} data-spec-toast="This opens ${n}: this is a specimen"><span class="amb-tree__name">${n}</span><span class="amb-tree__word">${w}</span></button>`;
 const treeList = (people) => people.map(([n, w, kids]) => `<li>${treeBox(n, w)}${kids ? `<ul class="amb-tree__sub" role="list" aria-label="Brought by ${n}">${treeList(kids)}</ul>` : ""}</li>`).join("\n");
 const tree = `<ul class="amb-tree" role="list" aria-label="Who brought whom">\n${treeList(TREE)}\n</ul>`;
+/* 0.7.36: an agenda, a calendar of names: who falls due on which day. Rails of names on no day ([tone, word, [[name,
+   figure]]]), then five weeks from a Monday, the days by their place from it; today is the sixth, Saturday 14 Nov 2026 */
+const AG = {
+  start: Date.UTC(2026, 10, 9), today: 5,
+  rails: [
+    ["neg", "Owes money", [["Juniper Kitchens", "MYR 2,670.00"]]],
+    ["warn", "Past their usual day", [["Kite Grocers", "MYR 410.00"], ["Harbour Mart", "MYR 1,120.00"]]],
+    ["", "Gone quiet", [["Larch Cafe", "MYR 95.00"]]],
+  ],
+  days: { 5: [["Tide Provisions", "MYR 240.00"]], 7: [["Port Bakery", "MYR 180.00"], ["Maple Deli", "MYR 75.00"]], 10: [["Cedar Diner", "MYR 320.00"]], 15: [["Fern Canteen", "MYR 140.00"]], 18: [["Willow Bar", "MYR 60.00"]], 24: [["Birch Pantry", "MYR 210.00"]], 31: [["Moss Market", "MYR 150.00"]] },
+};
+const AG_DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], AG_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const agId = (n) => "due-" + n.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const agChip = ([n, f]) => `<li><button type="button" class="amb-agenda__chip" data-amb-open="${agId(n)}"><span class="amb-agenda__name">${n}</span><span class="amb-agenda__figure">${f}</span></button></li>`;
+const agDay = (i) => {
+  const d = new Date(AG.start + i * 864e5), iso = d.toISOString().slice(0, 10), names = AG.days[i];
+  const state = i < AG.today ? " is-past" : i === AG.today ? " is-today" : "";
+  return `<li class="amb-agenda__day${state}"><time class="amb-agenda__date" datetime="${iso}">${i === AG.today ? "Today, " : ""}<span class="amb-agenda__dow">${AG_DOW[i % 7]}</span> ${String(d.getUTCDate()).padStart(2, "0")} ${AG_MON[d.getUTCMonth()]}</time>${names ? `<ul class="amb-agenda__chips" role="list">${names.map(agChip).join("")}</ul>` : ""}</li>`;
+};
+const agenda = `<div class="amb-agenda">
+<div class="amb-agenda__rails">
+${AG.rails.map(([tone, word, names]) => `<div class="amb-agenda__rail${tone ? " amb-agenda__rail--" + tone : ""}"><h3 class="amb-agenda__head">${word} <span class="amb-agenda__count">${names.length}</span></h3><ul class="amb-agenda__chips" role="list">${names.map(agChip).join("")}</ul></div>`).join("\n")}
+</div>
+<ol class="amb-agenda__dows" aria-hidden="true">${AG_DOW.map((d) => `<li>${d}</li>`).join("")}</ol>
+<ol class="amb-agenda__days" role="list" aria-label="Five weeks from Monday 09 Nov 2026">
+${Array.from({ length: 35 }, (_, i) => agDay(i)).join("\n")}
+</ol>
+</div>`;
+/* each name's figures, in the sheet its chip opens: what is owed on a name that owes, what the next order earns on the rest */
+const agSheet = ([n, f], what) => `<dialog class="amb-sheet" id="${agId(n)}" aria-labelledby="${agId(n)}-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="${agId(n)}-title">${n}</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">${what}</span><span class="amb-tile__figure">${f}</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>`;
+const agSheets = [...AG.rails.flatMap(([tone, , names]) => names.map((x) => agSheet(x, tone === "neg" ? "Owed" : "Next order earns"))), ...Object.values(AG.days).flat().map((x) => agSheet(x, "Next order earns"))].join("\n");
 const journal = `<ol class="amb-journal">
 <li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-14T14:12">14 Nov 2026, 14:12</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Price asked</span></p><p class="amb-journal__text">MYR ${f2(WK.ask)} a bag asked, MYR ${f2(WK.list - WK.ask)} under the list price of MYR ${f2(WK.list)}.</p><span class="amb-journal__by">Harbour Mart, by message</span></li>
 <li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-14T09:40">14 Nov 2026, 09:40</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Quantity changed</span></p><p class="amb-journal__text">${WK.bags} bags, up from 100.</p><span class="amb-journal__by">Desk lead</span></li>
@@ -990,6 +1026,7 @@ ${part("To-do", "Something to do, how pressing it is in a word and on a rule dow
 ${part("Inbox row", "An item that waits: what it waits on, from whom and of what kind, how long it has waited, and the one thing a tap on the whole row does.", inbox, "spec-stage--col")}
 ${part("Journal", "What was done to a record, newest first: when, its reference and what kind of change on one line, the change in a sentence, and who made it.", `${journal}`, "spec-stage--col")}
 ${part("Tree of introductions", "Who brought whom, any number of people: each a box with the name and a word under it, and a line from each up to whoever brought them. It runs down the page at every width and never scrolls sideways, six generations at most, the first people in columns where there is room.", tree, "spec-stage--col")}
+${part("Agenda", "A calendar of names: who falls due on which day. Rails of names that sit on no day, each under its word and its count, then weeks of Monday to Sunday, each day holding the names that fall due on it. A name is a chip with its figure, and a tap opens its figures in a sheet; nothing opens on hover. Under 720px of its own width the weeks are a list of the days that hold a name.", agenda, "spec-stage--col", agSheets)}
 ${part("Thread", "A conversation about one record. Theirs on the left, mine on the right; under each line who and when, and of mine where it is, Sending, Sent or Not sent, never whether it was read. A line not sent says so and can be sent again.", `${thread}`, "spec-stage--col")}
 ${part("One-time code", "One field for the whole code, in the mono face and spaced to be counted. The device can fill it from a message, and a code pasted with its spaces or hyphens lands whole.", `${otpField("code-part")}`, "spec-stage--col")}
 ${part("Stepper", "How many, a step at a time: one fewer and one more round the figure, which can also be typed. It holds between its least and its most, and a control at either end says it can go no further.", `${stepper("bags-part")}`, "spec-stage--col")}
@@ -1159,6 +1196,7 @@ ${code("A specimen pattern. It pays nobody.")}
 <div class="amb-sheet__foot"><button type="button" class="amb-pill amb-pill--block" data-amb-close>Done</button></div>
 </dialog>
 ${otpSheet}
+${agSheets}
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
 
 const html = `<!DOCTYPE html>

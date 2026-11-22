@@ -46,7 +46,7 @@ const CSS = read(ROOT, "src", "tokens.css").trimEnd() + "\n" + read(ROOT, "src",
 const body = read(bodyPath);
 
 /* ---- the rules a page can be read for ---- */
-const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow"]));
+const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow", "is-past", "is-today"]));
 const icons = new Set([...SPRITE.matchAll(/id="amb-([a-z-]+)"/g)].map((m) => m[1]));
 const wrong = [];
 const line = (i) => body.slice(0, i).split("\n").length;
@@ -713,6 +713,74 @@ for (const t of find(top, is("amb-tree"))) {
   };
   walk(t, 1);
   if (current > 1) bad(t, "two boxes current in one tree: aria-current marks the one person open beside it");
+}
+/* 0.7.36: an agenda, a calendar of names: who falls due on which day. Its parts in order: the rails of names on no day,
+   each under its word and its count; the weekday heads; the weeks of Monday to Sunday, each day dated with its day in two
+   digits, the days gone by marked and holding nobody. Every list kept a list for a screen reader (role="list"). A name is
+   a chip that opens its figures in a sheet on the page, on a tap; each name once, a figure on every chip or on none */
+const AG_DOWS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], AG_MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const AG_CHIPS = '<ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-kite-grocers"><span class="amb-agenda__name">Kite Grocers</span><span class="amb-agenda__figure">MYR 410.00</span></button></li></ul>';
+const agSheetIds = new Set(find(top, (n) => n.tag === "dialog" && n.cls.includes("amb-sheet")).map((d) => attr(d, "id")));
+for (const c of find(top, is("amb-agenda"))) {
+  const seen = new Set(), figured = [];
+  const chips = (list, where) => {
+    if (list.tag !== "ul" || !list.cls.includes("amb-agenda__chips") || attr(list, "role") !== "list" || !els(list).length || loose(list)) { bad(list, `the names ${where} are ${AG_CHIPS}, one <li> a name: role="list" keeps it a list for a screen reader. Leave the list out where there are none`); return 0; }
+    for (const li of els(list)) {
+      const b = li.tag === "li" && els(li).length === 1 && !loose(li) ? els(li)[0] : null;
+      if (!b || b.tag !== "button" || attr(b, "type") !== "button" || !b.cls.includes("amb-agenda__chip")) { bad(li, "a name on an agenda is one button, the whole chip, which opens its figures in a sheet: " + AG_CHIPS); continue; }
+      const open = attr(b, "data-amb-open");
+      if (!open || !agSheetIds.has(open)) bad(b, `the chip ${spoken(b)} opens ${open ? `"${open}", and no sheet on the page has that id` : "nothing"}: its figures stand in a sheet after the shell, <dialog class="amb-sheet" id="due-kite-grocers">, which data-amb-open opens on a tap (never on hover). An app may fill one sheet for every chip`);
+      const k = els(b), name = k[0] && k[0].cls.includes("amb-agenda__name") ? spoken(k[0]) : "", fig = k[1] && k[1].cls.includes("amb-agenda__figure") ? k[1] : null;
+      if (!name || k.length > 2 || (k[1] && !fig) || loose(b)) { bad(b, "a chip holds the name, then its figure if any, and nothing else: " + AG_CHIPS); continue; }
+      figured.push(!!fig);
+      if (fig && !moneyOk(fig)) bad(fig, MONEY_FIX(fig));
+      if (seen.has(name.toLowerCase())) bad(b, `${name} stands twice on one agenda: a name sits in one place, on its rail or on its day`);
+      seen.add(name.toLowerCase());
+    }
+    return els(list).length;
+  };
+  /* its parts, in their order: the rails if any, then the weekday heads and the weeks together, and nothing else */
+  const k = els(c), rails = k.find(is("amb-agenda__rails")), dows = k.find(is("amb-agenda__dows")), days = k.find(is("amb-agenda__days"));
+  const order = k.map((x) => ["amb-agenda__rails", "amb-agenda__dows", "amb-agenda__days"].findIndex((n) => x.cls.includes(n)));
+  if (!k.length || order.some((o, i) => o < 0 || (i && o <= order[i - 1])) || (dows && !days) || (days && !dows) || loose(c)) { bad(c, 'an agenda holds, in this order, its rails <div class="amb-agenda__rails">, then <ol class="amb-agenda__dows" aria-hidden="true"> and the weeks <ol class="amb-agenda__days" role="list">, each once and nothing else: the rails alone, or the weeks alone, is an agenda too'); continue; }
+  if (rails) {
+    if (!els(rails).length || loose(rails)) bad(rails, "rails with no rail in them: leave out <div class=\"amb-agenda__rails\"> when no name sits off the days");
+    for (const r of els(rails)) {
+      const h = els(r)[0], list = els(r)[1], count = h ? find(h, is("amb-agenda__count"))[0] : null;
+      if (!r.cls.includes("amb-agenda__rail") || !h || !/^h[2-4]$/.test(h.tag) || !h.cls.includes("amb-agenda__head") || !list || els(r).length !== 2 || loose(r)) { bad(r, 'a rail is <div class="amb-agenda__rail amb-agenda__rail--neg"><h3 class="amb-agenda__head">Owes money <span class="amb-agenda__count">1</span></h3>, then its chips'); continue; }
+      if (!said(h, "amb-agenda__count")) bad(h, "a rail's head with no word: its word says what holds the names on it, Owes money, Past their usual day, Gone quiet");
+      const n = chips(list, "on a rail");
+      if (!count || String(n) !== spoken(count)) bad(h, `the rail ${spoken(h)} counts ${count ? spoken(count) : "nothing"} and holds ${n}: its <span class="amb-agenda__count"> is the number of names on it`);
+    }
+  }
+  if (days) {
+    if (dows.tag !== "ol" || attr(dows, "aria-hidden") !== "true" || els(dows).map(spoken).join() !== AG_DOWS.join()) bad(dows, '<ol class="amb-agenda__dows" aria-hidden="true"> stands straight before the weeks, its seven heads Mon to Sun');
+    /* a day that is no day (2026-13-01), or one the parser rolls on (2026-11-31 to 01 Dec), is refused as such */
+    const list = els(days), t0 = list[0] && els(list[0])[0], first = t0 ? attr(t0, "datetime") || "" : "", parsed = /^\d{4}-\d{2}-\d{2}$/.test(first) ? Date.parse(first + "T00:00:00Z") : NaN;
+    const start = !isNaN(parsed) && new Date(parsed).toISOString().slice(0, 10) === first ? parsed : NaN;
+    if (days.tag !== "ol" || attr(days, "role") !== "list" || !attr(days, "aria-label") || !list.length || list.length % 7 || list.length > 42 || loose(days)) bad(days, `the weeks are <ol class="amb-agenda__days" role="list" aria-label="Five weeks from Monday 09 Nov 2026">, one to six whole weeks, seven days each: it holds ${list.length}`);
+    if (isNaN(start)) { bad(list[0] || days, `the first day's date reads "${first}": write it YYYY-MM-DD, a real day, datetime="2026-11-09"`); continue; }
+    let today = -1, held = 0;
+    list.forEach((d, i) => {
+      const t = els(d)[0], iso = t && t.tag === "time" && t.cls.includes("amb-agenda__date") ? attr(t, "datetime") : "", want = new Date(start + i * 864e5);
+      if (!d.cls.includes("amb-agenda__day") || !iso || iso !== want.toISOString().slice(0, 10)) { bad(d, 'a day is <li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-09"><span class="amb-agenda__dow">Mon</span> 09 Nov</time>, the days one after another from a Monday'); return; }
+      if (i === 0 && want.getUTCDay() !== 1) bad(d, `the weeks start on ${iso}, which is no Monday: an agenda runs Monday to Sunday`);
+      /* the date as drawn: the parser trims each text's edges, so read the source with its tags taken out */
+      const dow = find(t, is("amb-agenda__dow"))[0], reads = `${AG_DOWS[i % 7]} ${String(want.getUTCDate()).padStart(2, "0")} ${AG_MONS[want.getUTCMonth()]}`;
+      const drawn = body.slice(t.at, body.indexOf("</time>", t.at)).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+      if (!dow || spoken(dow) !== AG_DOWS[i % 7] || drawn.replace(/^Today, /, "") !== reads) bad(t, `the date ${iso} reads "${drawn}": write <span class="amb-agenda__dow">${AG_DOWS[i % 7]}</span> ${reads.slice(4)}, the day in two digits, and today's opens with Today,`);
+      if (d.cls.includes("is-today")) { if (today >= 0) bad(d, "two days marked today: one at most"); today = i; if (!/^Today, /.test(drawn)) bad(t, 'today\'s date opens with the word: Today, <span class="amb-agenda__dow">Sat</span> 14 Nov'); }
+      else if (/^Today/.test(drawn)) bad(t, "a date reads Today on a day not marked is-today");
+      if (d.cls.includes("is-past") && today >= 0) bad(d, "a day after today marked is-past");
+      const rest = els(d).slice(1);
+      if (rest.length > 1 || (rest[0] && !rest[0].cls.includes("amb-agenda__chips")) || loose(d)) bad(d, 'after a day\'s date come only its chips, <ul class="amb-agenda__chips" role="list">');
+      else if (rest[0]) { held++; if (d.cls.includes("is-past")) bad(d, "a name on a day gone by: what fell due before today goes on a rail"); chips(rest[0], "on a day"); }
+    });
+    if (today > 0) list.slice(0, today).forEach((d) => { if (!d.cls.includes("is-past")) bad(d, 'a day before today not marked is-past: the days gone by are <li class="amb-agenda__day is-past">'); });
+    if (today < 0 && list.some((d) => d.cls.includes("is-past"))) bad(days, "days gone by and no today: mark today's day is-today");
+    if (today < 0 && !held) bad(days, "weeks with nobody on them and no today: on a phone they read as nothing. Mark today, or leave the weeks out and keep the rails");
+  }
+  if (figured.length && figured.some((x) => x !== figured[0])) bad(c, "a figure on some chips and not others: every name carries its figure, or none does");
 }
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;
 for (const r of find(top, (n) => n.cls.includes("amb-row") && find(n, (x) => x.cls.includes("amb-row__age") || x.cls.includes("amb-row__act")).length)) {

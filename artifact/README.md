@@ -247,6 +247,7 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | Narrow a queue by kind, with a count for each | `Filters` |
 | Show what was done to a record, and when | `Journal` |
 | Show who brought whom, any number of people | `Tree` |
+| Show who falls due on which day, and who sits on no day, each name opening its figures | `Agenda`, its figures in a sheet each chip opens |
 | Hold a conversation about the record | `Thread` |
 | Ask for a code sent to a phone | `OneTimeCode`, in a sheet the control opens |
 | Ask how many | `Stepper` |

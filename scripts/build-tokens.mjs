@@ -232,6 +232,14 @@ function measure(m, sh) {
   for (const [n, gr] of [["base", m.g.base], ["surface", m.g.surface], ["well", m.g.well]]) add("line-field (a tree's line, a box's edge)", m.edge, n, gr, E);
   add("ink (a tree box's name)", m.ink, "surface (a tree's box)", m.g.surface, T);
   add("ink-2 (a tree box's word)", m.ink2, "surface (a tree's box)", m.g.surface, T);
+  /* 0.7.36, a calendar of names: a chip's edge, a rail's tone and today's edge on the grounds an agenda stands on, and
+     a day's cell; its words are the ink and ink-2 already measured on each */
+  for (const [n, gr] of [["base", m.g.base], ["surface", m.g.surface]]) {
+    add("line-field (a name chip's edge, a plain rail)", m.edge, n, gr, E);
+    add("neg (a rail of names that owe)", sh.neg, n, gr, E);
+    add("warn (a rail of names past their day)", sh.warn, n, gr, E);
+    add("accent (today's edge)", sh.accent, n, gr, E);
+  }
   /* 0.7.2, the Salt apps' move: a tab's count (the accent's own ink on the accent, the accent on the tab
      bar's glass, and on the rail the figure alone); a week's open hours and its bar's edge, on the bar's
      well and on the grounds a week stands on, the current day's well among them; a rating's stars, the

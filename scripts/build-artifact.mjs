@@ -155,7 +155,9 @@ for (const c of COMPONENTS) {
     }
   } else {
     const got = partsOf(c.part);
-    markup = got.map((p) => p.stage).join("\n") + (c.sheets ? "\n<!-- after the shell: the sheets, then the page's one toast -->\n" + SHEETS : "");
+    /* 0.7.36: a part whose own sheets stand after the shell (an agenda's chips open them) gives them with its markup */
+    const after = got.map((p) => p.after).filter(Boolean).join("\n");
+    markup = got.map((p) => p.stage).join("\n") + (c.sheets ? "\n<!-- after the shell: the sheets, then the page's one toast -->\n" + SHEETS : after ? "\n<!-- after the shell: the sheets its chips open -->\n" + after : "");
     body = got.map(stage).join("\n");
     /* the kinds: under the rows, the six in every mood and mode, as the build solved them */
     if (c.kinds) body += `\n<div class="stage">${MOODS.map((m) => ["light", "dark"].map((t) => `<div class="amb-pane" data-mood="${m}" data-theme="${t}"><span class="amb-chip">${CONTRAST.moods[m].name}, ${t}</span><div class="stage">${KIND_MARKS.chips}</div><div class="stage">${KIND_MARKS.thumbs}</div></div>`).join("")).join("")}</div>`;
@@ -311,7 +313,11 @@ for (const c of COMPONENTS) if (c.group === "Decks and print" && c.part) {
 /* and each part of a place, in a stack in a section of the smallest document there can be */
 for (const c of COMPONENTS) if (c.group === "Places" && c.part) copied.push([c.name, `<div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-hero--doc amb-mesh"><h1 class="amb-hero__title">A headline that states the finding</h1></header><div class="amb-doc"><div class="amb-doc__body"><section class="amb-sec" id="part"><h2 class="amb-section">Section</h2><div class="amb-stack">\n${/```html\n([\s\S]*?)```/.exec(files[`project/components/${c.name}/README.md`])[1]}</div></section></div></div></main></div>`]);
 /* and each part for work, and the kinds, in a screen of one frame */
-for (const c of COMPONENTS) if ((c.group === "Work" && c.part) || c.kinds) copied.push([c.name, `<div class="amb-frame"><div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-mesh"><h1 class="amb-hero__title">Title</h1></header><div class="amb-stack">\n${/```html\n([\s\S]*?)```/.exec(files[`project/components/${c.name}/README.md`])[1]}</div></main></div></div>`]);
+/* what a part gives to stand after the shell (an agenda's sheets) goes there, after the frame's shell */
+for (const c of COMPONENTS) if ((c.group === "Work" && c.part) || c.kinds) {
+  const [inside, after = ""] = /```html\n([\s\S]*?)```/.exec(files[`project/components/${c.name}/README.md`])[1].split(/\n?<!-- after the shell[^>]*-->\n?/);
+  copied.push([c.name, `<div class="amb-frame"><div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-mesh"><h1 class="amb-hero__title">Title</h1></header><div class="amb-stack">\n${inside}</div></main></div>${after ? "\n" + after : ""}</div>`]);
+}
 /* and the panes and their foot, straight in a screen after its hero, as the Foot page tells a model to set them */
 for (const c of COMPONENTS) if (c.name === "Foot") copied.push([c.name, `<div class="amb-shell amb-shell--rail" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-mesh"><h1 class="amb-hero__title">Title</h1></header>\n${/```html\n([\s\S]*?)```/.exec(files[`project/components/${c.name}/README.md`])[1]}</main></div>`]);
 for (const [name, html] of copied) {

@@ -1014,6 +1014,54 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "base",
+      "ratio": 6.23,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "base",
+      "ratio": 6.25,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "base",
+      "ratio": 6.21,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "surface",
+      "ratio": 3.92,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "surface",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -3300,6 +3348,54 @@
       "bg": "surface (a tree's box)",
       "ratio": 8.43,
       "min": 4.5
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "base",
+      "ratio": 6.61,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "base",
+      "ratio": 7.65,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "base",
+      "ratio": 6.61,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "surface",
+      "ratio": 5.57,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "surface",
+      "ratio": 6.45,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "surface",
+      "ratio": 5.58,
+      "min": 3
      },
      {
       "fg": "on-accent (a tab's count)",
@@ -5598,6 +5694,54 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "base",
+      "ratio": 3.68,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "base",
+      "ratio": 6.2,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "base",
+      "ratio": 6.21,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "base",
+      "ratio": 6.17,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "surface",
+      "ratio": 4,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "surface",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -7884,6 +8028,54 @@
       "bg": "surface (a tree's box)",
       "ratio": 8.4,
       "min": 4.5
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "base",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "base",
+      "ratio": 7.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "base",
+      "ratio": 6.71,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "surface",
+      "ratio": 5.7,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "surface",
+      "ratio": 6.59,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "surface",
+      "ratio": 5.7,
+      "min": 3
      },
      {
       "fg": "on-accent (a tab's count)",
@@ -10182,6 +10374,54 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "base",
+      "ratio": 6.19,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "base",
+      "ratio": 6.21,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "base",
+      "ratio": 6.17,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "surface",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -12468,6 +12708,54 @@
       "bg": "surface (a tree's box)",
       "ratio": 8.38,
       "min": 4.5
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "base",
+      "ratio": 6.72,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "base",
+      "ratio": 7.77,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "base",
+      "ratio": 6.72,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "surface",
+      "ratio": 5.65,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "surface",
+      "ratio": 6.53,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "surface",
+      "ratio": 5.65,
+      "min": 3
      },
      {
       "fg": "on-accent (a tab's count)",
@@ -14766,6 +15054,54 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "base",
+      "ratio": 3.65,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "base",
+      "ratio": 6.22,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "base",
+      "ratio": 6.23,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "base",
+      "ratio": 6.19,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "surface",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "surface",
+      "ratio": 6.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "surface",
+      "ratio": 6.7,
+      "min": 3
+     },
+     {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 6.7,
@@ -17052,6 +17388,54 @@
       "bg": "surface (a tree's box)",
       "ratio": 8.47,
       "min": 4.5
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "base",
+      "ratio": 6.55,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "base",
+      "ratio": 7.58,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "base",
+      "ratio": 6.56,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a name chip's edge, a plain rail)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "neg (a rail of names that owe)",
+      "bg": "surface",
+      "ratio": 5.57,
+      "min": 3
+     },
+     {
+      "fg": "warn (a rail of names past their day)",
+      "bg": "surface",
+      "ratio": 6.44,
+      "min": 3
+     },
+     {
+      "fg": "accent (today's edge)",
+      "bg": "surface",
+      "ratio": 5.57,
+      "min": 3
      },
      {
       "fg": "on-accent (a tab's count)",

@@ -67,7 +67,7 @@
 <div class="amb-wrap amb-wrap--wide">
 <p class="amb-blurb">Ambient takes the playlist screen of a music player and makes it a wallet. A mood floods the top of the screen, a solid ground carries the rows below, and glass floats over both. Every colour is solved from four seeds a mood, and every pair is measured before it ships.</p>
 <button type="button" class="amb-more" aria-expanded="false" aria-controls="lead-drawer" data-amb-less="Less">More</button>
-<div class="amb-drawer" id="lead-drawer" hidden><div class="amb-stat"><span class="amb-stat__label">Moods</span><span class="amb-stat__value">4, in 2 modes</span></div><div class="amb-stat"><span class="amb-stat__label">Pairs measured</span><span class="amb-stat__value">1944</span></div><div class="amb-stat"><span class="amb-stat__label">Of 100 in the reference</span><span class="amb-stat__value">42 kept, 43 merged</span></div><div class="amb-stat"><span class="amb-stat__label">Fonts shipped</span><span class="amb-stat__value">None</span></div></div>
+<div class="amb-drawer" id="lead-drawer" hidden><div class="amb-stat"><span class="amb-stat__label">Moods</span><span class="amb-stat__value">4, in 2 modes</span></div><div class="amb-stat"><span class="amb-stat__label">Pairs measured</span><span class="amb-stat__value">2008</span></div><div class="amb-stat"><span class="amb-stat__label">Of 100 in the reference</span><span class="amb-stat__value">42 kept, 43 merged</span></div><div class="amb-stat"><span class="amb-stat__label">Fonts shipped</span><span class="amb-stat__value">None</span></div></div>
 <div class="amb-stack"><div class="amb-segment" role="group" aria-label="Mood of this page">
 <button type="button" class="amb-segment__opt" aria-pressed="true" data-amb-mood="lagoon">Lagoon</button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="flare">Flare</button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="dusk">Dusk</button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="slate">Slate</button>
 </div></div>
@@ -81,7 +81,7 @@
 <tr><td data-label="Mood"><strong>Dusk</strong></td><td data-label="In the reference">Essentials</td><td data-label="In Salt QR">DuitNow Transfer</td><td data-label="In the vault">Loans and commitments</td></tr>
 <tr><td data-label="Mood"><strong>Slate</strong></td><td data-label="In the reference">Frozen state</td><td data-label="In Salt QR">Sign-in and admin</td><td data-label="In the vault">Locked, frozen and admin</td></tr>
 </tbody></table>
-<p class="spec-note">1944 pairs of colour are measured on every build, and a pair under its floor stops the build. Each panel below shows a mood's colours and, for every ink, the lowest ratio it reaches on any ground it may sit on.</p>
+<p class="spec-note">2008 pairs of colour are measured on every build, and a pair under its floor stops the build. Each panel below shows a mood's colours and, for every ink, the lowest ratio it reaches on any ground it may sit on.</p>
 <div class="spec-grid">
 <article class="amb-pane spec-mood" data-theme="light" data-mood="lagoon">
 <div class="amb-mesh spec-mood__mesh"><span>Lagoon, light</span><span class="amb-chip amb-chip--glass">text 4.57:1 or better</span></div>
@@ -611,6 +611,51 @@
 <li><button type="button" class="amb-tree__box" data-spec-toast="This opens Birch Pantry: this is a specimen"><span class="amb-tree__name">Birch Pantry</span><span class="amb-tree__word">Paused</span></button></li></ul></li>
 <li><button type="button" class="amb-tree__box" data-spec-toast="This opens Moss Market: this is a specimen"><span class="amb-tree__name">Moss Market</span><span class="amb-tree__word">Member</span></button></li>
 </ul></div>
+<h3 class="spec-h3">Agenda</h3><p class="spec-note">A calendar of names: who falls due on which day. Rails of names that sit on no day, each under its word and its count, then weeks of Monday to Sunday, each day holding the names that fall due on it. A name is a chip with its figure, and a tap opens its figures in a sheet; nothing opens on hover. Under 720px of its own width the weeks are a list of the days that hold a name.</p><div class="spec-stage spec-stage--col"><div class="amb-agenda">
+<div class="amb-agenda__rails">
+<div class="amb-agenda__rail amb-agenda__rail--neg"><h3 class="amb-agenda__head">Owes money <span class="amb-agenda__count">1</span></h3><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-juniper-kitchens"><span class="amb-agenda__name">Juniper Kitchens</span><span class="amb-agenda__figure">MYR 2,670.00</span></button></li></ul></div>
+<div class="amb-agenda__rail amb-agenda__rail--warn"><h3 class="amb-agenda__head">Past their usual day <span class="amb-agenda__count">2</span></h3><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-kite-grocers"><span class="amb-agenda__name">Kite Grocers</span><span class="amb-agenda__figure">MYR 410.00</span></button></li><li><button type="button" class="amb-agenda__chip" data-amb-open="due-harbour-mart"><span class="amb-agenda__name">Harbour Mart</span><span class="amb-agenda__figure">MYR 1,120.00</span></button></li></ul></div>
+<div class="amb-agenda__rail"><h3 class="amb-agenda__head">Gone quiet <span class="amb-agenda__count">1</span></h3><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-larch-cafe"><span class="amb-agenda__name">Larch Cafe</span><span class="amb-agenda__figure">MYR 95.00</span></button></li></ul></div>
+</div>
+<ol class="amb-agenda__dows" aria-hidden="true"><li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li><li>Sat</li><li>Sun</li></ol>
+<ol class="amb-agenda__days" role="list" aria-label="Five weeks from Monday 09 Nov 2026">
+<li class="amb-agenda__day is-past"><time class="amb-agenda__date" datetime="2026-11-09"><span class="amb-agenda__dow">Mon</span> 09 Nov</time></li>
+<li class="amb-agenda__day is-past"><time class="amb-agenda__date" datetime="2026-11-10"><span class="amb-agenda__dow">Tue</span> 10 Nov</time></li>
+<li class="amb-agenda__day is-past"><time class="amb-agenda__date" datetime="2026-11-11"><span class="amb-agenda__dow">Wed</span> 11 Nov</time></li>
+<li class="amb-agenda__day is-past"><time class="amb-agenda__date" datetime="2026-11-12"><span class="amb-agenda__dow">Thu</span> 12 Nov</time></li>
+<li class="amb-agenda__day is-past"><time class="amb-agenda__date" datetime="2026-11-13"><span class="amb-agenda__dow">Fri</span> 13 Nov</time></li>
+<li class="amb-agenda__day is-today"><time class="amb-agenda__date" datetime="2026-11-14">Today, <span class="amb-agenda__dow">Sat</span> 14 Nov</time><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-tide-provisions"><span class="amb-agenda__name">Tide Provisions</span><span class="amb-agenda__figure">MYR 240.00</span></button></li></ul></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-15"><span class="amb-agenda__dow">Sun</span> 15 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-16"><span class="amb-agenda__dow">Mon</span> 16 Nov</time><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-port-bakery"><span class="amb-agenda__name">Port Bakery</span><span class="amb-agenda__figure">MYR 180.00</span></button></li><li><button type="button" class="amb-agenda__chip" data-amb-open="due-maple-deli"><span class="amb-agenda__name">Maple Deli</span><span class="amb-agenda__figure">MYR 75.00</span></button></li></ul></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-17"><span class="amb-agenda__dow">Tue</span> 17 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-18"><span class="amb-agenda__dow">Wed</span> 18 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-19"><span class="amb-agenda__dow">Thu</span> 19 Nov</time><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-cedar-diner"><span class="amb-agenda__name">Cedar Diner</span><span class="amb-agenda__figure">MYR 320.00</span></button></li></ul></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-20"><span class="amb-agenda__dow">Fri</span> 20 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-21"><span class="amb-agenda__dow">Sat</span> 21 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-22"><span class="amb-agenda__dow">Sun</span> 22 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-23"><span class="amb-agenda__dow">Mon</span> 23 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-24"><span class="amb-agenda__dow">Tue</span> 24 Nov</time><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-fern-canteen"><span class="amb-agenda__name">Fern Canteen</span><span class="amb-agenda__figure">MYR 140.00</span></button></li></ul></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-25"><span class="amb-agenda__dow">Wed</span> 25 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-26"><span class="amb-agenda__dow">Thu</span> 26 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-27"><span class="amb-agenda__dow">Fri</span> 27 Nov</time><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-willow-bar"><span class="amb-agenda__name">Willow Bar</span><span class="amb-agenda__figure">MYR 60.00</span></button></li></ul></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-28"><span class="amb-agenda__dow">Sat</span> 28 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-29"><span class="amb-agenda__dow">Sun</span> 29 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-30"><span class="amb-agenda__dow">Mon</span> 30 Nov</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-01"><span class="amb-agenda__dow">Tue</span> 01 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-02"><span class="amb-agenda__dow">Wed</span> 02 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-03"><span class="amb-agenda__dow">Thu</span> 03 Dec</time><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-birch-pantry"><span class="amb-agenda__name">Birch Pantry</span><span class="amb-agenda__figure">MYR 210.00</span></button></li></ul></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-04"><span class="amb-agenda__dow">Fri</span> 04 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-05"><span class="amb-agenda__dow">Sat</span> 05 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-06"><span class="amb-agenda__dow">Sun</span> 06 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-07"><span class="amb-agenda__dow">Mon</span> 07 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-08"><span class="amb-agenda__dow">Tue</span> 08 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-09"><span class="amb-agenda__dow">Wed</span> 09 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-10"><span class="amb-agenda__dow">Thu</span> 10 Dec</time><ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-moss-market"><span class="amb-agenda__name">Moss Market</span><span class="amb-agenda__figure">MYR 150.00</span></button></li></ul></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-11"><span class="amb-agenda__dow">Fri</span> 11 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-12"><span class="amb-agenda__dow">Sat</span> 12 Dec</time></li>
+<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-12-13"><span class="amb-agenda__dow">Sun</span> 13 Dec</time></li>
+</ol>
+</div></div>
 <h3 class="spec-h3">Thread</h3><p class="spec-note">A conversation about one record. Theirs on the left, mine on the right; under each line who and when, and of mine where it is, Sending, Sent or Not sent, never whether it was read. A line not sent says so and can be sent again.</p><div class="spec-stage spec-stage--col"><ol class="amb-thread" aria-label="Messages with Harbour Mart">
 <li class="amb-msg"><p class="amb-msg__text">Can you do 120 bags at MYR 41.20? A rival has quoted us that.</p><p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time></p></li>
 <li class="amb-msg amb-msg--mine"><p class="amb-msg__text">I will put it to the desk lead now. You will have an answer by 15:00.</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:16">14:16</time><span class="amb-msg__state">Sent</span></p></li>
@@ -1109,6 +1154,66 @@ node tools/designsync.mjs --check</pre>
 <label class="amb-field"><span class="amb-field__label">Code from the desk lead's phone</span><input class="amb-input amb-input--code" id="otp-sheet" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000"><span class="amb-field__hint">Six digits. A code pasted with spaces lands whole.</span></label>
 <button type="button" class="amb-pill amb-pill--block" data-amb-close>Approve</button>
 </div>
+</dialog>
+<dialog class="amb-sheet" id="due-juniper-kitchens" aria-labelledby="due-juniper-kitchens-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-juniper-kitchens-title">Juniper Kitchens</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Owed</span><span class="amb-tile__figure">MYR 2,670.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-kite-grocers" aria-labelledby="due-kite-grocers-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-kite-grocers-title">Kite Grocers</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 410.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-harbour-mart" aria-labelledby="due-harbour-mart-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-harbour-mart-title">Harbour Mart</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 1,120.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-larch-cafe" aria-labelledby="due-larch-cafe-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-larch-cafe-title">Larch Cafe</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 95.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-tide-provisions" aria-labelledby="due-tide-provisions-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-tide-provisions-title">Tide Provisions</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 240.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-port-bakery" aria-labelledby="due-port-bakery-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-port-bakery-title">Port Bakery</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 180.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-maple-deli" aria-labelledby="due-maple-deli-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-maple-deli-title">Maple Deli</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 75.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-cedar-diner" aria-labelledby="due-cedar-diner-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-cedar-diner-title">Cedar Diner</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 320.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-fern-canteen" aria-labelledby="due-fern-canteen-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-fern-canteen-title">Fern Canteen</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 140.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-willow-bar" aria-labelledby="due-willow-bar-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-willow-bar-title">Willow Bar</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 60.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-birch-pantry" aria-labelledby="due-birch-pantry-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-birch-pantry-title">Birch Pantry</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 210.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
+</dialog>
+<dialog class="amb-sheet" id="due-moss-market" aria-labelledby="due-moss-market-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="due-moss-market-title">Moss Market</h2><button type="button" class="amb-circle" aria-label="Close" data-amb-close><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Next order earns</span><span class="amb-tile__figure">MYR 150.00</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
+<p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
 </dialog>
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>
 </div>

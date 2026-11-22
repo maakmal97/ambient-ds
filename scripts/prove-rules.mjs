@@ -59,6 +59,14 @@ const TREEP = `<ul class="amb-tree" role="list" aria-label="Who brought whom"><l
 const deep = (n) => { let s = ""; for (let i = n; i >= 1; i--) s = `<li>${TBOX("Person " + i, "Member")}${s ? `<ul class="amb-tree__sub" role="list" aria-label="Brought by Person ${i}">${s}</ul>` : ""}</li>`; return `<ul class="amb-tree" role="list" aria-label="Who brought whom">${s}</ul>`; };
 const OPENS = (t) => t.replace(/<div class="amb-tree__box">([\s\S]*?)<\/div>/g, '<button type="button" class="amb-tree__box">$1</button>');
 const INBOXH = '<h2 class="amb-section">Waiting for an answer</h2>', treed = (t) => work.replace(INBOXH, t + "\n" + INBOXH);
+/* 0.7.36: an agenda of one week from Monday 9 Nov 2026, today the Wednesday, its chips opening the work screen's one sheet */
+const AGC = (n, f = "MYR 410.00") => `<li><button type="button" class="amb-agenda__chip" data-amb-open="sheet-otp"><span class="amb-agenda__name">${n}</span><span class="amb-agenda__figure">${f}</span></button></li>`;
+const AGDAYS = (on = {}) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((w, i) => `<li class="amb-agenda__day${i < 2 ? " is-past" : i === 2 ? " is-today" : ""}"><time class="amb-agenda__date" datetime="2026-11-${String(9 + i).padStart(2, "0")}">${i === 2 ? "Today, " : ""}<span class="amb-agenda__dow">${w}</span> ${String(9 + i).padStart(2, "0")} Nov</time>${on[i] ? `<ul class="amb-agenda__chips" role="list">${on[i]}</ul>` : ""}</li>`).join("\n");
+const AGRAILS = `<div class="amb-agenda__rails"><div class="amb-agenda__rail amb-agenda__rail--neg"><h3 class="amb-agenda__head">Owes money <span class="amb-agenda__count">1</span></h3><ul class="amb-agenda__chips" role="list">${AGC("Juniper Kitchens", "MYR 2,670.00")}</ul></div></div>`;
+const AGWEEKS = (days) => `<ol class="amb-agenda__dows" aria-hidden="true">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<li>${d}</li>`).join("")}</ol>
+<ol class="amb-agenda__days" role="list" aria-label="One week from Monday 09 Nov 2026">${days}</ol>`;
+const AGENDA = (days = AGDAYS({ 4: AGC("Port Bakery") })) => `<div class="amb-agenda">${AGRAILS}
+${AGWEEKS(days)}</div>`;
 /* 0.7.6: the work screen's choice with a lead glyph on each option */
 const MARK6 = '<span class="amb-option__mark" aria-hidden="true"></span>', G6 = (g) => '<svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-' + g + '"/></svg>';
 const GLYPHED = work.replace(MARK6, MARK6 + G6("bank")).replace(new RegExp(MARK6 + '(?!<svg)'), MARK6 + G6("card"));
@@ -157,6 +165,36 @@ const CASES = [
   ["words loose beside a box", treed(TREEP.replace("New this month</span></div>", "New this month</span></div> joined in March")), "words loose"],
   ["two boxes current in a tree", treed(OPENS(TREEP).replace(/<button type="button" class="amb-tree__box">/g, '<button type="button" class="amb-tree__box" aria-current="true">')), "two boxes current"],
   ["a box current that opens nothing", treed(TREEP.replace('<div class="amb-tree__box">', '<div class="amb-tree__box" aria-current="true">')), 'aria-current="true" marks'],
+  /* 0.7.36: an agenda, a calendar of names, put in the work screen's queue */
+  ["an agenda as it stands", treed(AGENDA()), null],
+  ["an agenda of rails alone", treed(AGENDA().replace(/\n<ol class="amb-agenda__dows"[\s\S]*<\/ol><\/div>$/, "</div>")), null],
+  ["an agenda's rail that miscounts", treed(AGENDA().replace('<span class="amb-agenda__count">1</span>', '<span class="amb-agenda__count">2</span>')), "counts 2 and holds 1"],
+  ["an agenda's name twice", treed(AGENDA(AGDAYS({ 4: AGC("Juniper Kitchens") }))), "stands twice on one agenda"],
+  ["an agenda's weeks from a Tuesday", treed(AGENDA().replace('datetime="2026-11-09"', 'datetime="2026-11-10"')), "which is no Monday"],
+  ["an agenda's date that does not read its day", treed(AGENDA().replace('<span class="amb-agenda__dow">Thu</span> 12 Nov', '<span class="amb-agenda__dow">Thu</span> 13 Nov')), "write <span"],
+  ["an agenda's name on a day gone by", treed(AGENDA(AGDAYS({ 0: AGC("Port Bakery") }))), "a name on a day gone by"],
+  ["an agenda's day before today not gone by", treed(AGENDA().replace("amb-agenda__day is-past", "amb-agenda__day")), "not marked is-past"],
+  ["an agenda with two todays", treed(AGENDA().replace('<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-12">', '<li class="amb-agenda__day is-today"><time class="amb-agenda__date" datetime="2026-11-12">Today, ')), "two days marked today"],
+  ["an agenda's week of six days", treed(AGENDA(AGDAYS({ 4: AGC("Port Bakery") }).replace(/\n<li class="amb-agenda__day"><time class="amb-agenda__date" datetime="2026-11-15">[\s\S]*$/, ""))), "seven days each"],
+  ["an agenda with no weekday heads", treed(AGENDA().replace(/\n<ol class="amb-agenda__dows"[\s\S]*?<\/ol>/, "")), "in this order"],
+  /* the review of 22 Nov 2026 */
+  ["an agenda's chips on a page with no sheets", treed(AGENDA()).replace(/<dialog[\s\S]*?<\/dialog>\n?/g, ""), "no sheet on the page has that id"],
+  ["an agenda's weeks not kept a list", treed(AGENDA().replace('<ol class="amb-agenda__days" role="list" ', '<ol class="amb-agenda__days" ')), "the weeks are"],
+  ["an agenda's names not kept a list", treed(AGENDA().replace('<ul class="amb-agenda__chips" role="list">', '<ul class="amb-agenda__chips">')), 'role="list" keeps it a list'],
+  ["an agenda with a second run of weeks", treed(AGENDA().replace(/<\/div>$/, `\n<ol class="amb-agenda__days" role="list" aria-label="And more">${AGDAYS()}</ol></div>`)), "in this order"],
+  ["an agenda's rails after its weeks", treed(`<div class="amb-agenda">${AGWEEKS(AGDAYS({ 4: AGC("Port Bakery") }))}\n${AGRAILS}</div>`), "in this order"],
+  ["an agenda's rails with no rail", treed(AGENDA().replace(AGRAILS, '<div class="amb-agenda__rails"></div>')), "rails with no rail"],
+  ["an agenda's rail head that is only a count", treed(AGENDA().replace("Owes money <span", "<span")), "a rail's head with no word"],
+  ["an agenda's weekday heads not a list", treed(AGENDA().replace(/<ol class="amb-agenda__dows" aria-hidden="true">([\s\S]*?)<\/ol>/, '<div class="amb-agenda__dows" aria-hidden="true">$1</div>')), "stands straight before the weeks"],
+  ["an agenda's date run into its weekday", treed(AGENDA().replace('<span class="amb-agenda__dow">Thu</span> 12 Nov', '<span class="amb-agenda__dow">Thu</span>12 Nov')), "write <span"],
+  ["an agenda's day in one digit", treed(AGENDA().replace('<span class="amb-agenda__dow">Mon</span> 09 Nov', '<span class="amb-agenda__dow">Mon</span> 9 Nov')), "the day in two digits"],
+  ["an agenda's weeks with nobody and no today", treed(AGENDA(AGDAYS().replace(/ is-past| is-today/g, "").replace("Today, ", ""))), "weeks with nobody on them and no today"],
+  ["an agenda's first day that is no day", treed(AGENDA().replace('datetime="2026-11-09"', 'datetime="2026-13-01"')), "a real day"],
+  ["an agenda's first day past its month's end", treed(AGENDA().replace('datetime="2026-11-09"', 'datetime="2026-11-31"')), "a real day"],
+  ["an agenda's chip that is no button", treed(AGENDA().replace('type="button" class="amb-agenda__chip"', 'type="submit" class="amb-agenda__chip"')), "one button, the whole chip"],
+  ["an agenda's chip that opens nothing", treed(AGENDA().replace(' data-amb-open="sheet-otp"', "")), "opens nothing"],
+  ["an agenda's chip opening a sheet not there", treed(AGENDA().replace('data-amb-open="sheet-otp"', 'data-amb-open="due-nobody"')), "no sheet on the page has that id"],
+  ["an agenda with a figure on some chips", treed(AGENDA(AGDAYS({ 4: AGC("Port Bakery").replace(/<span class="amb-agenda__figure">[^<]*<\/span>/, "") }))), "a figure on some chips"],
   ["an empty list in a tree", treed(TREEP.replace("New this month</span></div></li>", 'New this month</span></div><ul class="amb-tree__sub"></ul></li>')), "an empty list"],
   ["something after a box", treed(TREEP.replace("New this month</span></div>", "New this month</span></div><p>Joined in March</p>")), "after a box comes only"],
   ["a box that is a link to nowhere", treed(TREEP.replace('<div class="amb-tree__box"><span class="amb-tree__name">Kite', '<a class="amb-tree__box"><span class="amb-tree__name">Kite').replace('New this month</span></div>', 'New this month</span></a>')), "when a tap opens that person"],
