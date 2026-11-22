@@ -4,26 +4,35 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.35, 22 Nov 2026: G10 of Salt Desk's move (salt-command `docs/plan-desk-ambient.html`, his answer A5 of 22 Nov 2026): a to-do
+  keeps up to three small quiet controls, the way there first, then what helps (`data-amb-copy` holding the whole message as sent, a link
+  to a place in the app, `href="#orders"`, or to another app by its whole address, its words naming the app), and a to-do to Watch keeps
+  links to look, never a button. With two or more shown, all quiet, they share their line from their words' width and a control that wraps
+  takes its line (`.amb-task__acts:has(> .amb-pill:not([hidden]) ~ .amb-pill:not([hidden]))`, only shown pills counted); one control and
+  an approval's pair are unchanged. The builder refuses a fourth, a filled pill beside another, two of one name, a control that is not a
+  pill, a button on Watch, a link with no href or a stand-in one (`#`, `...`, `javascript:`), `target`, an empty copy (`=""` or bare) and a
+  second row of controls on any task (prove 423 cases). The specimen's links are places in the page (`#rows`, `#orders`): the check refuses
+  another origin there, so another app's address is in the ToDo rule's text only. No external-link glyph: the words name the app. Reviewed by an Opus stand-in at max (seven findings, all applied)
+  and re-checked; the guide change tested on Haiku (first build passed). Built while 0.7.32 to 0.7.34 landed, so rebased over `ee7af18`.
 - Version 0.7.33, 22 Nov 2026: the owner's word of 22 Nov 2026 in the place-head session, "And on laptop, the third row should be in the first
   row": in a working shell from 960px the place head's status stands in the bar's row, at its end beside the title (`.amb-shell--work .amb-head
   > .amb-status` absolute, by the bar's own measures, 12rem kept for the title); a phone keeps it as the head's second row. A status row whose
   children are all hidden takes no room; a glyph may lead `amb-status__text`. CSS only. Carried into salt-command with Salt Counter's version.
-  Session 6's G10 rebases over 0.7.34, below, as 0.7.35.
 - Version 0.7.34, 22 Nov 2026: the owner's word of 22 Nov 2026 on Salt Counter's coins ("the letter inside the glyphs could work too", then
   "Every coin size"): a mark thumb's letter stands INSIDE its shape, a `text.amb-thumb__letter` on the shape's 24 grid cut out in the thumb's
   ground (`--amb-surface`), and the shape takes the thumb (24, 32, 40 and 52px in the 36, 44, 56 and 72px thumbs; it was 26, 24, 26 and 36).
   One letter is 10 on the grid, two 9 (`amb-thumb__letter--2`), three 7.2 (`amb-thumb__letter--3`, held to 13.5 on the grid by `textLength`), weight 700, the capitals centred by `translateY(.35em)` (an Opus stand-in review at max, three fixes applied): none is drawn under 12px, so one or two
   stand from 44px, three from 56px and none at 36px, and the builder refuses the rest. `amb-thumb__word`, the word under the shape, is
   retired and refused. `scripts/check.mjs` measures the letter as drawn, since its size is in grid units. No app's markup used the word but
-  Salt's. The artifact republish is owed. Carried into salt-command with its next version.
+  Salt's. Republished with 0.7.35 (versions 57 and 58). Carried into salt-command with its next version.
 - Version 0.7.32, 22 Nov 2026: one head for every place of an app, for Salt Admin and Salt Counter (the owner's word and four answers of
   22 Nov 2026, salt-command `docs/plan-place-head.html`). `amb-hero--title` (the title alone, no room kept for an app bar), `amb-head` (row 1 the
   parts, row 2 the status, one height, `--amb-head-row` 52px), `amb-segment--slide` (the one sideways scroll, inside its own box, the pressed part kept
   in view, a cut end faded), `amb-status` (`__live`, `__time`, `__state` a quiet button whose `__label` alone gives way, `__flag`, `__text`, `__word`
   not drawn under 480px, `__end`), `amb-filter` (a list's pull-down; opens upward only where it fits, shuts on focus leaving, arrow keys;
   `--end`), `amb-lead`. A working shell with no app bar keeps a work screen's layout (pane room, the rail's no shadow, the cap). Reviewed by an Opus
-  stand-in at max over two rounds (Ship); the guide change tested on Haiku. Carried into salt-command as v1563. Session 6's G10 rebases over it as
-  0.7.33; G7 (several filters with one Clear) composes `amb-filter`.
+  stand-in at max over two rounds (Ship); the guide change tested on Haiku. Carried into salt-command as v1563. G7 (several filters with one Clear)
+  composes `amb-filter`.
 - Version 0.7.31, 20 Nov 2026: a system explained, for Salt Command's page on its secrets and Workers (its gap:
   `amb-steps--path` refused a system flow for want of clock times and travel legs, and nothing drew an architecture).
   Two parts. A flow (`ol.amb-steps.amb-steps--flow`, Steps extended): each stop's head names its place and the time
@@ -364,7 +373,10 @@ Correct in place. History is the git log.
   read back equal after; the index's `lastChange` names 0.7.31 and 0.7.16 to 0.7.30). Then 0.7.32 from `314ac37` on 22 Nov 2026 (versions 53 and 54: 10 files, 6 changed and 4 new, PlaceHead and Filter; diffed
   against a rebuild of `e0ac7d5`, whose live tokens differed only in `meta.ref`; the index's `lastChange` names 0.7.32). The published commit to
   diff against next was `314ac37`; then 0.7.33 from `2dc441a` on 22 Nov 2026 (versions 55 and 56: the guide, PlaceHead, the stylesheet and
-  the tokens; the index's `lastChange` names 0.7.33). The published commit to diff against next is `2dc441a`. 0.7.4's specimen named its help group
+  the tokens; the index's `lastChange` names 0.7.33); then 0.7.35 with 0.7.34 from `2f48d6d` on 22 Nov 2026 (versions 57 and 58: 103 files,
+  every preview for its demo script, the guide, MarkThumb, ToDo and WorkScreen, the stylesheet and the tokens; nine live files held against a
+  rebuild of `2dc441a` first, equal but for the tokens' `meta.ref`; two read back equal after; the index's `lastChange` names 0.7.35 and
+  0.7.34). The published commit to diff against next is `2f48d6d`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
