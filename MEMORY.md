@@ -4,6 +4,11 @@ Correct in place. History is the git log.
 
 ## State
 
+- Version 0.7.33, 22 Nov 2026: the owner's word of 22 Nov 2026 in the place-head session, "And on laptop, the third row should be in the first
+  row": in a working shell from 960px the place head's status stands in the bar's row, at its end beside the title (`.amb-shell--work .amb-head
+  > .amb-status` absolute, by the bar's own measures, 12rem kept for the title); a phone keeps it as the head's second row. A status row whose
+  children are all hidden takes no room; a glyph may lead `amb-status__text`. CSS only. Carried into salt-command with Salt Counter's version.
+  Session 6's G10 rebases over it as 0.7.34.
 - Version 0.7.32, 22 Nov 2026: one head for every place of an app, for Salt Admin and Salt Counter (the owner's word and four answers of
   22 Nov 2026, salt-command `docs/plan-place-head.html`). `amb-hero--title` (the title alone, no room kept for an app bar), `amb-head` (row 1 the
   parts, row 2 the status, one height, `--amb-head-row` 52px), `amb-segment--slide` (the one sideways scroll, inside its own box, the pressed part kept
@@ -349,7 +354,8 @@ Correct in place. History is the git log.
   DocSystem and the never-published Slider among them; ten live sizes held against a rebuild of `5b5bdd2` first, three files
   read back equal after; the index's `lastChange` names 0.7.31 and 0.7.16 to 0.7.30). Then 0.7.32 from `314ac37` on 22 Nov 2026 (versions 53 and 54: 10 files, 6 changed and 4 new, PlaceHead and Filter; diffed
   against a rebuild of `e0ac7d5`, whose live tokens differed only in `meta.ref`; the index's `lastChange` names 0.7.32). The published commit to
-  diff against next is `314ac37`. 0.7.4's specimen named its help group
+  diff against next was `314ac37`; then 0.7.33 from `2dc441a` on 22 Nov 2026 (versions 55 and 56: the guide, PlaceHead, the stylesheet and
+  the tokens; the index's `lastChange` names 0.7.33). The published commit to diff against next is `2dc441a`. 0.7.4's specimen named its help group
   `spec-help`, which the artifact build refuses, and nothing caught it until the republish (fixed
   in `6676f11`). Since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs
   --check`, a temporary folder removed pass or fail), so such a fault fails the check. The
