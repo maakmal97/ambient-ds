@@ -968,6 +968,7 @@ for (const t of find(top, is("amb-thumb--mark"))) {
   if (attr(shape, "viewBox") !== "0 0 24 24" || attr(letter, "x") !== "12" || !/^\d+(\.\d+)?$/.test(attr(letter, "y") || "")) bad(letter, "a mark's letter stands on the shape's 24 grid, centred across: viewBox=\"0 0 24 24\" on the svg, x=\"12\" and a y (12 is the middle; a shape heavy at its foot takes more) on the text");
   if (["fill", "font-size", "style", "font-weight"].some((a) => attr(letter, a) != null)) bad(letter, "a mark's letter is drawn by its class: no fill, font-size or font-weight on it. It is cut out in the thumb's ground");
   if (w.length > 1 ? !letter.cls.includes(want) : letter.cls.some((c) => c.startsWith("amb-thumb__letter--"))) bad(letter, `a mark's letter of ${w.length} is sized by its class: class="amb-thumb__letter${w.length > 1 ? " " + want : ""}"`);
+  if (w.length === 3 ? attr(letter, "textLength") !== "13.5" || attr(letter, "lengthAdjust") !== "spacingAndGlyphs" : attr(letter, "textLength") != null) bad(letter, 'three letters in a mark are held to the shape whatever the face: textLength="13.5" lengthAdjust="spacingAndGlyphs" on the text, and on three letters only');
   if (size === 36) bad(letter, "a letter in a 36px mark thumb: it would be drawn under 12px. Take the <text> out, so the shape stands alone, or use the 44px thumb");
   else if (size === 44 && w.length > 2) bad(letter, `three letters in a 44px mark thumb ("${w}"): they would be drawn under 12px. Use one or two, take the <text> out, or use the 56px thumb`);
 }

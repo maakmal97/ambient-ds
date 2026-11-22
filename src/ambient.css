@@ -1848,7 +1848,10 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-row:has(> .amb-thumb--md) { --amb-hairline-inset: 56px; }
 .amb-thumb--mark { align-content: center; }
 .amb-thumb__shape { display: block; width: 40px; height: 40px; fill: currentColor; stroke: none; }
-.amb-thumb__letter { fill: var(--amb-surface); font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+/* the review's three (22 Nov 2026): 700, since 800 falls to a Black or Heavy face on some devices and fills a small letter in; the capitals
+   centred by a shift of their own half height (.35em), since `central` is the middle of a face's ascent and descent, which differs by face;
+   and three letters held to 13.5 on the grid by the text's own textLength, so a wider face never reaches the shape's edge */
+.amb-thumb__letter { fill: var(--amb-surface); font-size: 10px; font-weight: 700; text-anchor: middle; transform: translateY(.35em); }
 .amb-thumb__letter--2 { font-size: 9px; }
 .amb-thumb__letter--3 { font-size: 7.2px; }
 .amb-thumb--sm > .amb-thumb__shape { width: 24px; height: 24px; }

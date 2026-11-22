@@ -12,7 +12,7 @@ Correct in place. History is the git log.
 - Version 0.7.34, 22 Nov 2026: the owner's word of 22 Nov 2026 on Salt Counter's coins ("the letter inside the glyphs could work too", then
   "Every coin size"): a mark thumb's letter stands INSIDE its shape, a `text.amb-thumb__letter` on the shape's 24 grid cut out in the thumb's
   ground (`--amb-surface`), and the shape takes the thumb (24, 32, 40 and 52px in the 36, 44, 56 and 72px thumbs; it was 26, 24, 26 and 36).
-  One letter is 10 on the grid, two 9 (`amb-thumb__letter--2`), three 7.2 (`amb-thumb__letter--3`): none is drawn under 12px, so one or two
+  One letter is 10 on the grid, two 9 (`amb-thumb__letter--2`), three 7.2 (`amb-thumb__letter--3`, held to 13.5 on the grid by `textLength`), weight 700, the capitals centred by `translateY(.35em)` (an Opus stand-in review at max, three fixes applied): none is drawn under 12px, so one or two
   stand from 44px, three from 56px and none at 36px, and the builder refuses the rest. `amb-thumb__word`, the word under the shape, is
   retired and refused. `scripts/check.mjs` measures the letter as drawn, since its size is in grid units. No app's markup used the word but
   Salt's. The artifact republish is owed. Carried into salt-command with its next version.

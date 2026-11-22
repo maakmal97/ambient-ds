@@ -777,7 +777,7 @@ const SHAPES = {
   drop: "M12 2.5c3.8 5 6.5 8.6 6.5 11.9a6.5 6.5 0 0 1-13 0c0-3.3 2.7-6.9 6.5-11.9z",
   crystal: "M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z",
 };
-const markThumb = (shape, word, k, c = "") => `<span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-${k}${c ? " " + c : ""}" aria-hidden="true"><svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="${SHAPES[shape]}"/>${word ? `<text class="amb-thumb__letter${word.length > 1 ? " amb-thumb__letter--" + word.length : ""}" x="12" y="${shape === "drop" ? 14.5 : shape === "grain" ? 13 : 12}">${word}</text>` : ""}</svg></span>`;
+const markThumb = (shape, word, k, c = "") => `<span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-${k}${c ? " " + c : ""}" aria-hidden="true"><svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="${SHAPES[shape]}"/>${word ? `<text class="amb-thumb__letter${word.length > 1 ? " amb-thumb__letter--" + word.length : ""}" x="12" y="${shape === "drop" ? 14.5 : shape === "grain" ? 13 : 12}"${word.length === 3 ? ' textLength="13.5" lengthAdjust="spacingAndGlyphs"' : ""}>${word}</text>` : ""}</svg></span>`;
 const markSizes = `<div class="spec-row">${markThumb("drop", "G", 2, "amb-thumb--lg")}${markThumb("drop", "G", 2)}${markThumb("drop", "G", 2, "amb-thumb--md")}${markThumb("crystal", "SA", 1, "amb-thumb--round")}${markThumb("crystal", "POP", 4)}${markThumb("grain", "", 4, "amb-thumb--sm")}</div>`;
 const markRows = `<ul class="amb-list amb-list--ruled">
 ${[["crystal", 1, "Salt", "Half a unit to 100 units", "212 units"], ["drop", 2, "Oil", "5 litre tins", "40 tins"], ["grain", 4, "Rice", "10 kg bags", "140 bags"]]
