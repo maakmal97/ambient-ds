@@ -8,6 +8,10 @@
  *   .amb-segment__opt       presses itself and releases its neighbours, then fires amb:change
  *     data-amb-mood="name"  ...and takes the shell to that mood
  *   .amb-more               opens and closes the drawer named by aria-controls
+ *   .amb-filter             its pill (.amb-filter__btn) opens and closes its menu; a choice (.amb-filter__opt) presses
+ *                           itself and releases the others, fires amb:change, closes the menu and puts its word
+ *                           (.amb-filter__word) in the pill (.amb-filter__value). Escape and a tap elsewhere close it
+ *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
  *     data-amb-move="-1|1"  click on anything that carries this. The app does the moving.
@@ -143,6 +147,7 @@
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target : null, el;
     if (!t) return;
+    shutFilters(t.closest(".amb-filter"));
 
     if ((el = t.closest("[data-amb-open]"))) {
       var sheet = document.getElementById(el.getAttribute("data-amb-open"));
@@ -179,6 +184,24 @@
     }
     if ((el = t.closest("[data-amb-move]"))) {
       el.dispatchEvent(new CustomEvent("amb:move", { bubbles: true, detail: { by: parseInt(el.getAttribute("data-amb-move"), 10) < 0 ? -1 : 1 } }));
+      return;
+    }
+    if ((el = t.closest(".amb-filter__btn"))) {
+      var fbox = el.closest(".amb-filter"), menu = fbox && fbox.querySelector(".amb-filter__menu");
+      if (!menu) return;
+      if (!menu.hidden) { shutFilter(fbox, false); return; }
+      menu.hidden = false;
+      el.setAttribute("aria-expanded", "true");
+      var first = menu.querySelector('.amb-filter__opt[aria-pressed="true"]') || menu.querySelector(".amb-filter__opt");
+      if (first) first.focus({ preventScroll: true });
+      return;
+    }
+    if ((el = t.closest(".amb-filter__opt"))) {
+      if (el.getAttribute("aria-disabled") === "true") return;
+      var box2 = el.closest(".amb-filter"), fopts = box2 ? box2.querySelectorAll(".amb-filter__opt") : [];
+      for (var k = 0; k < fopts.length; k++) fopts[k].setAttribute("aria-pressed", fopts[k] === el ? "true" : "false");
+      el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: el.value || el.getAttribute("data-value") || "" } }));
+      if (box2) { sayFilter(box2); shutFilter(box2, true); }
       return;
     }
     if ((el = t.closest(".amb-segment__opt"))) {
@@ -246,6 +269,80 @@
     hush(live);
     if (unsaid) say(unsaid);
   }, true);
+
+  /* ---- a filter's menu (0.7.32): shut by a choice, by Escape and by a tap anywhere else; the pill always names the
+     pressed choice, whoever pressed it ---- */
+  function sayFilter(box) {
+    var val = box.querySelector(".amb-filter__value"), on = box.querySelector('.amb-filter__opt[aria-pressed="true"]');
+    if (!val) return;
+    var word = on ? (on.querySelector(".amb-filter__word") || on).textContent.trim() : "";
+    if (val.textContent !== word) val.textContent = word;
+  }
+  function shutFilter(box, back) {
+    var menu = box.querySelector(".amb-filter__menu"), btn = box.querySelector(".amb-filter__btn");
+    if (!menu || menu.hidden) return;
+    menu.hidden = true;
+    if (btn) { btn.setAttribute("aria-expanded", "false"); if (back) btn.focus({ preventScroll: true }); }
+  }
+  function shutFilters(keep) {
+    var open = document.querySelectorAll(".amb-filter__menu:not([hidden])");
+    for (var i = 0; i < open.length; i++) { var box = open[i].closest(".amb-filter"); if (box && box !== keep) shutFilter(box, false); }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var box = e.target && e.target.closest ? e.target.closest(".amb-filter") : null;
+    if (box && box.querySelector(".amb-filter__menu:not([hidden])")) { e.preventDefault(); shutFilter(box, true); }
+    else shutFilters(null);
+  });
+
+  /* ---- a sliding segment (0.7.32): the pressed part is brought into view inside the segment, never by scrolling the
+     page, and the ends that are cut are marked for their fade. Nothing here sets a size or a style ---- */
+  function slideCut(seg) {
+    var max = seg.scrollWidth - seg.clientWidth, at = Math.abs(seg.scrollLeft);
+    var cut = max <= 1 ? "" : at <= 1 ? "end" : at >= max - 1 ? "start" : "both";
+    if (cut) { if (seg.getAttribute("data-amb-cut") !== cut) seg.setAttribute("data-amb-cut", cut); }
+    else if (seg.hasAttribute("data-amb-cut")) seg.removeAttribute("data-amb-cut");
+  }
+  function slideShow(seg) {
+    var on = seg.querySelector('.amb-segment__opt[aria-pressed="true"]');
+    if (on && seg.scrollWidth > seg.clientWidth + 1) {
+      var r = on.getBoundingClientRect(), s = seg.getBoundingClientRect(), pad = 24;
+      if (r.width && r.left < s.left + pad) seg.scrollLeft += r.left - s.left - pad;
+      else if (r.width && r.right > s.right - pad) seg.scrollLeft += r.right - s.right + pad;
+    }
+    slideCut(seg);
+  }
+  document.addEventListener("scroll", function (e) {
+    var s = e.target;
+    if (s && s.classList && s.classList.contains("amb-segment--slide")) slideCut(s);
+  }, true);
+  var sized = typeof ResizeObserver === "function" ? new ResizeObserver(function (list) {
+    for (var i = 0; i < list.length; i++) slideShow(list[i].target);
+  }) : null;
+  function wire(rootEl) {
+    var slides = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-segment--slide") : [];
+    for (var i = 0; i < slides.length; i++) if (!slides[i].ambSlide) { slides[i].ambSlide = true; if (sized) sized.observe(slides[i]); slideShow(slides[i]); }
+    var boxes = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-filter") : [];
+    for (var j = 0; j < boxes.length; j++) sayFilter(boxes[j]);
+  }
+  /* what the app presses or draws itself is followed too: a pressed part brought into view, a filter's pill renamed */
+  if (typeof MutationObserver === "function") new MutationObserver(function (records) {
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i], n = r.target;
+      if (r.type === "childList") {
+        for (var a = 0; a < r.addedNodes.length; a++) {
+          var x = r.addedNodes[a];
+          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter") || x.querySelector(".amb-segment--slide, .amb-filter"))) wire(x.parentNode || x);
+        }
+        continue;
+      }
+      if (!n.closest) continue;
+      var box = n.closest(".amb-filter"), seg = n.closest(".amb-segment--slide");
+      if (box) sayFilter(box);
+      if (seg) slideShow(seg);
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed"] });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { wire(document); }); else wire(document);
 
   /* ---- a handle moves its row without a drag ---- */
   document.addEventListener("keydown", function (e) {

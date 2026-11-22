@@ -483,7 +483,7 @@ export const COMPONENTS = [
   {
     name: "Segment", group: "Actions", part: "Segment", height: 110, subtitle: "one choice of a few",
     rules: [
-      "Two to four choices that swap what the screen shows. More than four is a list.",
+      "Two to four choices that swap what the screen shows. More than four is a list, except a place's parts in its head, which take `amb-segment--slide` (see PlaceHead).",
       "The group is `<div class=\"amb-segment\" role=\"group\" aria-label=\"…\">`. Each choice is a `<button type=\"button\" class=\"amb-segment__opt\" aria-pressed=\"true|false\">`. Exactly one is `true`.",
       "The script presses the tapped choice and releases the others, then fires `amb:change` on it (`event.detail.value` is the button's `value`). Listen for that; do not toggle `aria-pressed` yourself.",
       "`data-amb-mood=\"dusk\"` on a choice also takes the shell to that mood. Salt QR's rails: QR is `lagoon`, Transfer is `dusk`, JomPAY is `flare`.",
@@ -492,6 +492,27 @@ export const COMPONENTS = [
       "A kind chip may stand in a choice, after its words and its count: it keeps its own ground and the ink on it, so it reads on the pressed choice too, and steps back with a dimmed one. The builder does not check where it stands.",
     ],
     gives: "The choices, which one is pressed, and what each one shows.",
+  },
+  {
+    name: "PlaceHead", group: "Actions", part: "Place head", height: 200, subtitle: "the parts, then the status, under every place's title",
+    rules: [
+      "Every place of an app opens the same way: `<header class=\"amb-hero amb-hero--compact amb-hero--title amb-mesh\">` holding only `<h1 class=\"amb-hero__title\">`, then `<div class=\"amb-head\">`, then the place's headline as `<p class=\"amb-lead\">`, then its first block. Nothing stands between the title and the head.",
+      "The head holds, in this order, the place's parts as a Segment and its status as `<div class=\"amb-status\">`. Both rows are one height on every place and width; a place with one view leaves the segment out and its status stands first.",
+      "The segment takes `amb-segment--slide` whenever a place may have more parts than fit: it stays on one row and slides sideways inside itself, the pressed part kept in view. It is the only thing in the system that scrolls sideways. In a working shell it may also take `amb-segment--tabs`.",
+      "The status is the same on every place: `<span class=\"amb-chip amb-chip--pos\"><span class=\"amb-chip__dot\"></span><span class=\"amb-status__word\">Live</span></span>`, `<span class=\"amb-status__time\">14:20</span>`, a chip for the state, then `<div class=\"amb-status__end\">` with the place's indicators and its one action as quiet pills. What does not apply on a place is said, never left out.",
+      "An indicator is a quiet pill carrying `aria-pressed`: a tick or a count and its word, pressed while its view is open. Its word and the live chip's word go in `amb-status__word`, which is not drawn under 480px, so the pill keeps an `aria-label`.",
+      "Never put a filter in a head. A filter is a Filter, at the head of the list it narrows.",
+    ],
+    gives: "The place's parts and which is open, whether it is live, the time, its state, and its indicators.",
+  },
+  {
+    name: "Filter", group: "Actions", part: "Filter", height: 120, subtitle: "a choice that narrows a list, as a pull-down menu",
+    rules: [
+      "A filter stands at the head of the list it narrows, never in a place's head: `<div class=\"amb-filter\">` holding a `<button type=\"button\" class=\"amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn\" aria-expanded=\"false\" aria-controls=\"…\">Show <span class=\"amb-filter__value\">All</span><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></button>` and its menu.",
+      "The menu is `<div class=\"amb-filter__menu\" id=\"…\" role=\"group\" aria-label=\"Show\" hidden>`. Each choice is `<button type=\"button\" class=\"amb-filter__opt\" aria-pressed=\"true|false\">` with the check glyph, `<span class=\"amb-filter__word\">Orders</span>` and `<span class=\"amb-segment__count\">2</span>`. Exactly one is pressed; a choice with nothing behind it is `aria-disabled`.",
+      "The script opens and closes the menu, presses a choice and releases the others, fires `amb:change`, closes the menu and writes the pressed choice's word into the pill. Escape and a tap elsewhere close it. Listen for `amb:change`.",
+    ],
+    gives: "The choices, how many each one holds, and which is chosen.",
   },
   {
     name: "Row", group: "Lists", part: "Row", height: 560, subtitle: "thumb, two lines, what trails",

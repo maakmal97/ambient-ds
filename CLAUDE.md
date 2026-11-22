@@ -19,7 +19,8 @@ here first and pulled, never typed into an app.
    12px. `dvh`, never `vh`. Safe-area insets through the `--amb-safe-*` tokens.
 6. Motion has two tiers (`--amb-dur`, `--amb-dur-fast`) and moves only transform, opacity and
    colour. Reduced motion sets both to nothing. No script waits on an animation ending.
-7. No scrollbar is drawn, no `overflow-x: auto`, no `filter: blur` on a layer. Glass is
+7. No scrollbar is drawn, no `overflow-x: auto` (but a sliding segment's own box, `amb-segment--slide`, the owner's
+   answer of 22 Nov 2026), no `filter: blur` on a layer. Glass is
    `backdrop-filter` with a solid ground first.
 8. The system frames a payment code and never draws, rounds or covers one. Its thumb is 56px.
 9. A reset is written inside `:where()`, so one class always outranks it.

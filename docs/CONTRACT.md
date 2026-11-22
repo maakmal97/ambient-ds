@@ -180,6 +180,7 @@ A change of source and an edit to its rule 7, then the redesign itself:
      Its intent (no filter on a full-screen layer) holds: the mesh uses none. Narrow it to
      `(?<!backdrop-)filter:\s*blur`;
    - the no-scrollbar assertion passes as it stands: the same two rules, once each;
-   - `overflow-x:auto` appears nowhere in Ambient.
+   - `overflow-x: auto` appears in Ambient once, on a sliding segment's own box (`amb-segment--slide`, 0.7.32),
+     never on a page, a pane or a table.
 5. `index.html`: `color-scheme` becomes `light dark`, and `theme-color` follows the base.
 6. `data.js` does not change shape. Salt Counter reads it, and nothing here touches it.

@@ -13,7 +13,8 @@
   --amb-rail-gap: 20px;       /* between the rail and the column beside it */
   --amb-rail-foot: 24px;      /* the rail's foot above the screen's foot */
   --amb-pane-gap: 14px;       /* panes stacked on a work screen; off the 4px grid by the owner's answer of 16 Nov 2026 */
-  --amb-pane-room: 20px;      /* room at a pane's outer side: its card stands this far from the rail and the screen's edge */
+  --amb-pane-room: 20px;
+  --amb-head-row: calc(var(--amb-tap) + 8px); /* each of a place's two head rows, a segment's height (0.7.32) */      /* room at a pane's outer side: its card stands this far from the rail and the screen's edge */
   --amb-bar-h: calc(var(--amb-safe-top) + var(--amb-space-2) + var(--amb-tap)); /* the app bar's foot, from the screen's top */
   --amb-mesh-h: min(45dvh, 430px); /* the mood floods the top 45 per cent of the screen */
   --amb-measure: 720px;       /* the widest a column of rows or prose runs */

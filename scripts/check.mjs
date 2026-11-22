@@ -33,7 +33,7 @@ const ambient = strip(read("src", "ambient.css")), tokens = read("src", "tokens.
 for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
   ok(name + " names no colour: every one is a token", !/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(css), (css.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []).slice(0, 4).join(" "));
   ok(name + " uses dvh, never vh", !/[\d.]v[hw]\b/.test(css));
-  ok(name + " never scrolls sideways", !/overflow-x:\s*(auto|scroll)/.test(css));
+  ok(name + " never scrolls sideways, but inside a sliding segment (0.7.32)", !/overflow-x:\s*(auto|scroll)/.test(css.replace(/\.amb-segment--slide \{[^}]*\}/, "")));
   ok(name + " puts no blur filter on a layer (glass is backdrop-filter)", !/(?<!backdrop-)filter:\s*blur/.test(css));
   ok(name + " draws no scrollbar back", !/scrollbar-(width|color|gutter)|::-webkit-scrollbar/.test(css));
   const sizes = [...css.matchAll(/font-size:\s*([\d.]+)(px|rem)/g)].map((m) => +m[1] * (m[2] === "rem" ? 16 : 1));
@@ -46,6 +46,7 @@ for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css
   const defined = new Set([...(tokens + css).matchAll(/(--amb-[\w-]+)\s*:/g)].map((m) => m[1]));
   ok(name + " reads only tokens that exist", [...used].every((u) => defined.has(u)), [...used].filter((u) => !defined.has(u)).join(" "));
 }
+ok("the one sideways scroll is a sliding segment's own box, on one row", /\.amb-segment--slide \{ flex-wrap: nowrap; overflow-x: auto;/.test(ambient) && (ambient.match(/overflow-x:\s*(auto|scroll)/g) || []).length === 1);
 ok("tokens.css carries the no-scrollbar rule once, in the words Salt QR's suite looks for",
   tokens.includes("* { scrollbar-width: none !important; }") && tokens.includes("::-webkit-scrollbar { display: none !important;")
   && (tokens.match(/scrollbar-width/g) || []).length === 1 && (tokens.match(/::-webkit-scrollbar/g) || []).length === 1);
