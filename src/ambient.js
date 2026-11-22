@@ -194,6 +194,7 @@
       menu.hidden = false;
       el.setAttribute("aria-expanded", "true");
       roomFor(el, menu);
+      if (menu.scrollIntoView) menu.scrollIntoView({ block: "nearest" });
       var first = menu.querySelector('.amb-filter__opt[aria-pressed="true"]') || menu.querySelector(".amb-filter__opt");
       if (first) first.focus();
       return;

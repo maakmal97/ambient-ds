@@ -405,9 +405,9 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-head > * { min-width: 0; }
 /* the headline: what the place says, one or two lines under its head, before the first block (it was the hero's line) */
 .amb-lead { margin: 0; padding-inline: var(--amb-space-4); font-size: var(--amb-text-body); font-weight: 500; line-height: 1.35; color: var(--amb-ink); text-wrap: pretty; }
-/* the status: what is true on every place, at one place on every place. A chip for whether it is live, the time, a
-   chip for the state it is in, then at its end the place's indicators (amb-status__end). One line, never wrapping:
-   the time gives way first, ending in an ellipsis */
+/* the status: what is true on every place, at one place on every place. Whether it is live, the time, the state it is in
+   and any flag, each a dot and a word, then at its end the place's indicators (amb-status__end). One line, never wrapping:
+   the state's label gives way first, ending in an ellipsis, and the time never does */
 .amb-status { display: flex; align-items: center; gap: var(--amb-space-2); min-width: 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); white-space: nowrap; }
 /* the live mark, the state and a flag are a dot and a word on the ground, never a chip: Live says itself on every phone */
 .amb-status__live, .amb-status__flag { display: inline-flex; flex: none; align-items: center; gap: 6px; font-weight: 600; color: var(--amb-ink); }
@@ -416,7 +416,7 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-status__flag > .amb-chip__dot { background: var(--amb-warn); }
 /* the state (Open to 22:00, Closed, Paused): a dot and its words, a quiet button 44px tall where it acts, the one thing in the row that gives way
    (amb-status__label ends in an ellipsis). Its dot: the gain's colour while open, a warning's while paused, the third ink while closed */
-.amb-status__state { -webkit-appearance: none; appearance: none; display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; min-height: var(--amb-tap); margin: 0; padding: 0 var(--amb-space-1); border: 0; border-radius: var(--amb-radius-md); background: none; font: inherit; font-weight: 600; color: var(--amb-ink); white-space: nowrap; }
+.amb-status__state { -webkit-appearance: none; appearance: none; display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: var(--amb-tap); min-height: var(--amb-tap); margin: 0; padding: 0 var(--amb-space-1); border: 0; border-radius: var(--amb-radius-md); background: none; font: inherit; font-weight: 600; color: var(--amb-ink); white-space: nowrap; }
 button.amb-status__state { cursor: pointer; touch-action: manipulation; transition: background-color var(--amb-dur-fast) var(--amb-ease-fast); }
 button.amb-status__state:hover { background: var(--amb-well); }
 .amb-status__state > .amb-chip__dot { flex: none; background: var(--amb-ink-3); }
@@ -432,6 +432,10 @@ button.amb-status__state:hover { background: var(--amb-well); }
    says it) stays for a reader and is not drawn under 480px, so the row keeps to one line on a 360px phone */
 @container amb (max-width: 479.98px) {
   .amb-status .amb-status__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* and the row draws closer, so the state keeps its word beside a flag, a count and Approve 12 on a 360px phone */
+  .amb-status { gap: 6px; }
+  .amb-status__end { gap: 6px; }
+  .amb-status__end > .amb-pill { padding-inline: var(--amb-space-2); }
 }
 /* an indicator: a pill that carries aria-pressed says a state and opens its view; a step under an action, pressed while
    its view is open, and edged in the negative ink while it carries a negative count */
