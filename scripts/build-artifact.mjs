@@ -74,6 +74,8 @@ function pretty(html) {
 /* ---- a preview: a small document the page runs with bundle.css and bundle.js already loaded.
    Its root is a size container named amb, as a shell is, so a part answers to the card it is shown in. ---- */
 const STAGE_CSS = read("specimen", "specimen.css").split("\n").filter((l) => /^\.spec-stage|^:where\(\.spec-stage/.test(l)).join("\n").replace(/\.spec-stage/g, ".stage")
+  /* 0.7.36: the page takes the ground to its edges, never the browser's canvas round an 8px margin (near-black in dark) */
+  + "\nbody{margin:0;background:var(--amb-base)}"
   + "\n.stage{border:0}\n.stage>.amb-pane{flex:1 1 300px}\n.stage--mesh{border-radius:var(--amb-radius-lg)}\ncanvas[data-specimen]{image-rendering:pixelated}\n.root{min-height:100%;padding:var(--amb-space-2);container:amb / inline-size}\n.root--screen{padding:var(--amb-space-4) var(--amb-space-2)}";
 /* the specimen's pattern for a code (it pays nobody), and a toast for the buttons that demonstrate one */
 const DEMO_JS = `(function () {

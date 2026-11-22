@@ -7,11 +7,12 @@
  * audit. It is a look for a person and a record for the next version, not part of the check:
  * it needs Playwright (a global install, found through NODE_PATH), which this repo does not
  * depend on. Nothing here reaches a consumer. */
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SHOTS = resolve(ROOT, "docs", "shots");
@@ -835,6 +836,24 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   console.log(`  ${ok ? "ok  " : "FAIL"}  questions that open: rows ${a.before.map((r) => r.h).join(", ")}px, the open one's chevron turned, Enter opens the next and closes the first, Space closes it, the answer inside its group, the chevron beside a long question at 320px, still with reduced motion${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "disclose", ...got, pass: ok });
+}
+
+/* 0.7.36: a part's preview in the Design System artifact takes the ground to its edges in dark, never the browser's
+   near-black canvas round a margin (found on 22 Nov 2026, against the owner's rule that dark is a twilight grey) */
+{
+  const dir = mkdtempSync(resolve(tmpdir(), "amb-cards-")), got = {};
+  execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-artifact.mjs"), dir, "--local"], { stdio: "ignore" });
+  for (const name of ["Approval", "ToDo", "Shell"]) {
+    const context = await browser.newContext({ viewport: { width: 720, height: 600 }, colorScheme: "dark" }), page = await context.newPage();
+    await page.goto(pathToFileURL(resolve(dir, "local", name + ".html")).href);
+    got[name] = await page.evaluate(() => { const b = getComputedStyle(document.body); return { margin: b.marginTop, body: b.backgroundColor, root: getComputedStyle(document.querySelector(".root")).backgroundColor }; });
+    await context.close();
+  }
+  rmSync(dir, { recursive: true, force: true });
+  const ok = Object.values(got).every((g) => g.margin === "0px" && g.body === g.root);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a card's preview in dark: no margin, and the page's ground is the root's own (${Object.keys(got).join(", ")})${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "card preview ground", ...got, pass: ok });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
