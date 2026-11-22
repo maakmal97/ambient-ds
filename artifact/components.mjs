@@ -508,6 +508,7 @@ export const COMPONENTS = [
   {
     name: "Filter", group: "Actions", part: "Filter", height: 120, subtitle: "a choice that narrows a list, as a pull-down menu",
     rules: [
+      "This is how an app narrows a list (the owner's word of 22 Nov 2026); the wrapping Filters stay for a page where every choice must be in sight. Several filters may stand side by side over one list, each saying what it holds: opening one shuts the others.",
       "A filter stands at the head of the list it narrows, never in a place's head: `<div class=\"amb-filter\">` holding a `<button type=\"button\" class=\"amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn\" aria-expanded=\"false\" aria-controls=\"…\">Show <span class=\"amb-filter__value\">All</span><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></button>` and its menu.",
       "The menu is `<div class=\"amb-filter__menu\" id=\"…\" role=\"group\" aria-label=\"Show\" hidden>`. Each choice is `<button type=\"button\" class=\"amb-filter__opt\" aria-pressed=\"true|false\">` with the check glyph, `<span class=\"amb-filter__word\">Orders</span>` and `<span class=\"amb-segment__count\">2</span>`. Exactly one is pressed; a choice with nothing behind it is `aria-disabled`.",
       "The script opens and closes the menu, presses a choice and releases the others, fires `amb:change`, closes the menu and writes the pressed choice's word into the pill. Escape and a tap elsewhere close it. Listen for `amb:change`.",
@@ -1245,6 +1246,7 @@ export const COMPONENTS = [
   {
     name: "Filters", group: "Work", part: "Filters", height: 160, subtitle: "more choices than a segment, each counted",
     rules: [
+      "Over a list in an app's place, a filter is the pull-down, Filter (the owner's word of 22 Nov 2026: filters leave the navigation): use these wrapping filters only where every choice must stay in sight, such as a page that is not an app's place, and never as a place's parts, which are a Segment in the PlaceHead.",
       "Filters are the segment's own markup and behaviour with one class more: `<div class=\"amb-segment amb-segment--wrap\" role=\"group\" aria-label=\"Show\">` holding three to eight `<button type=\"button\" class=\"amb-segment__opt\" aria-pressed=\"false\">Approvals <span class=\"amb-segment__count\">1</span></button>`. Exactly one is `aria-pressed=\"true\"`.",
       "Every filter carries its count, a whole number. `All` comes first and its count is every item, so it is the others added up when no item is counted twice.",
       "A filter with nothing in it stays, dimmed: `aria-disabled=\"true\"` (never `disabled`, so a reader and the keyboard still find it), never pressed, its count 0. ambient.js leaves it unpressed when tapped.",
