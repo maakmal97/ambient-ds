@@ -446,27 +446,22 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-status__end > .amb-pill[aria-pressed] { font-weight: 500; color: var(--amb-ink-2); }
 .amb-status__end > .amb-pill[aria-pressed]:has(> .amb-chip--neg:not([hidden])) { border-color: var(--amb-neg); color: var(--amb-ink); }
 .amb-status__end > .amb-pill[aria-pressed="true"] { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); color: var(--amb-ink); }
-/* 0.7.37: an end of four or five controls (G11): the place's indicators, a link to another app, then up to two plain
-   circles (the bell, the key), each pill its glyph, its word and its count, so a glyph beside its count names it
-   wherever its word is not drawn. Under 960px, where the row cannot hold the end beside Live, the time and the state,
-   the end takes a line of its own under them (the owner's answer of 23 Nov 2026), and the head's rows then keep their
-   own heights. Its words are not drawn under 640px, nor in a working shell's bar row from 960px to 1279px */
-.amb-head:has(> .amb-status > .amb-status__end > :nth-child(4)) { grid-auto-rows: minmax(var(--amb-head-row), auto); }
-.amb-status:has(> .amb-status__end > :nth-child(4)) { flex-wrap: wrap; row-gap: 2px; }
-.amb-status__end > .amb-pill > .amb-icon { flex: none; }
-@container amb (max-width: 639.98px) {
-  .amb-status:has(> .amb-status__end > :nth-child(4)) .amb-status__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .amb-status:has(> .amb-status__end > :nth-child(4)) > .amb-status__end { gap: 6px; }
-  .amb-status:has(> .amb-status__end > :nth-child(4)) > .amb-status__end > .amb-pill { padding-inline: var(--amb-space-2); }
-}
-@container amb (min-width: 960px) {
-  .amb-shell--work .amb-head > .amb-status:has(> .amb-status__end > :nth-child(4)) { flex-wrap: nowrap; }
-}
-@container amb (min-width: 960px) and (max-width: 1279.98px) {
-  .amb-shell--work .amb-head > .amb-status:has(> .amb-status__end > :nth-child(4)) .amb-status__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .amb-shell--work .amb-head > .amb-status:has(> .amb-status__end > :nth-child(4)) > .amb-status__end { gap: 6px; }
-  .amb-shell--work .amb-head > .amb-status:has(> .amb-status__end > :nth-child(4)) > .amb-status__end > .amb-pill { padding-inline: var(--amb-space-2); }
-}
+/* 0.7.37: a full end (G11): four or five controls, or any pill carrying a word and a count. The place's indicators, a link
+   to another app, then up to two plain circles (the bell, the key), each pill its glyph, its word and its count, so a glyph
+   beside its count names it wherever its word is not drawn. In a place's head, where the row cannot hold the end beside
+   Live, the time and the state, the end takes a line of its own under them (the owner's answer of 23 Nov 2026), and the
+   head's rows then keep their own heights. Where even that line cannot hold it, ambient.js marks the status
+   (data-amb-fit, read from what is drawn, in this order): words, the end's words are not drawn; title, in the bar's row
+   only, the bar's title ends in an ellipsis at 12rem; flag, the flag's word is not drawn; out, the status leaves the bar's
+   row for the head's, where the steps begin again. Every word stays for a reader; nothing here is sized by the script */
+.amb-head:where(:has(> .amb-status > .amb-status__end > :nth-child(4)), :has(> .amb-status > .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { grid-auto-rows: minmax(var(--amb-head-row), auto); }
+.amb-status:where(:has(> .amb-status__end > :nth-child(4)), :has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { flex-wrap: wrap; row-gap: 2px; }
+.amb-status[data-amb-fit~="words"] > .amb-status__end .amb-status__word,
+.amb-status[data-amb-fit~="flag"] > .amb-status__flag > .amb-status__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.amb-status[data-amb-fit~="words"] > .amb-status__end { gap: 6px; }
+.amb-status[data-amb-fit~="words"] > .amb-status__end > .amb-pill { padding-inline: var(--amb-space-2); }
+/* a dot whose word is not drawn is still seen under forced colours, where a ground would be lost */
+@media (forced-colors: active) { .amb-status .amb-chip__dot { background: CanvasText; } }
 
 /* ---- Filter (0.7.32): a choice that narrows a list, at the head of that list and never in a place's head. A quiet pill
    names the choice made and opens a menu of the choices under it, each counted, one pressed and ticked: the pull-down
@@ -2175,6 +2170,12 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      the title room by its label, which ends in an ellipsis first */
   .amb-shell--work .amb-head { position: relative; }
   .amb-shell--work .amb-head > .amb-status { position: absolute; right: var(--amb-space-4); bottom: calc(100% + var(--amb-space-4) + var(--amb-space-2) + 1px); max-width: calc(100% - 2 * var(--amb-space-4) - 12rem); min-height: var(--amb-tap); }
+  /* 0.7.37 (G11): a full end stands on one line here and may reach the title, which ambient.js keeps clear (data-amb-fit:
+     title cuts the title at 12rem; out takes the status back to the head's row) */
+  .amb-shell--work .amb-head > .amb-status:where(:has(> .amb-status__end > :nth-child(4)), :has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { flex-wrap: nowrap; max-width: calc(100% - 2 * var(--amb-space-4)); }
+  .amb-shell--work .amb-head > .amb-status[data-amb-fit~="title"] { max-width: calc(100% - 3 * var(--amb-space-4) - 12rem); }
+  .amb-shell--work .amb-head > .amb-status[data-amb-fit~="out"] { position: static; flex-wrap: wrap; max-width: none; }
+  .amb-shell--work .amb-hero--compact > .amb-hero__title[data-amb-fit] { display: block; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--amb-tap); }
   .amb-shell--work .amb-hero--compact { position: relative; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0 var(--amb-space-4); margin: 0 var(--amb-bar-r) var(--amb-space-4) var(--amb-bar-l); padding: calc(var(--amb-safe-top) + var(--amb-space-2)) 0 var(--amb-space-2); border-bottom: 1px solid var(--amb-line); background-image: none; text-align: start; }
   /* the bar's sides are the content's own: a stack's inset, or over panes the edge their cards stand on (below) */
   .amb-shell--work .amb-hero--compact { --amb-bar-l: var(--amb-space-4); --amb-bar-r: var(--amb-space-4); }

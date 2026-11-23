@@ -13,7 +13,7 @@ html, body { height: 100%; }
 .spec-stage--mesh { justify-content: center; min-height: 148px; border: 1px solid var(--amb-rim); }
 .spec-stage--col { display: grid; }
 .spec-stage > .amb-list, .spec-stage > .amb-tiles, .spec-stage > .amb-drawer { flex: 1 1 100%; margin-inline: 0; padding-inline: 0; }
-.spec-stage > .amb-blurb, .spec-stage > .amb-more, .spec-stage > .amb-stack, .spec-stage > .amb-prose { margin-inline: 0; padding-inline: 0; }
+.spec-stage > .amb-blurb, .spec-stage > .amb-more, .spec-stage > .amb-stack, .spec-stage > .amb-prose, .spec-stage > .amb-head { margin-inline: 0; padding-inline: 0; }
 .spec-block > .amb-list { margin-inline: 0; }
 .spec-stage > .amb-plate, .spec-stage > .amb-segment, .spec-stage > .amb-field, .spec-stage > .amb-drop, .spec-stage > .amb-notice, .spec-stage > .amb-search { flex: 1 1 280px; }
 .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--amb-space-4); }

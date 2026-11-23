@@ -491,11 +491,77 @@
   var sized = typeof ResizeObserver === "function" ? new ResizeObserver(function (list) {
     for (var i = 0; i < list.length; i++) slideShow(list[i].target);
   }) : null;
+
+  /* ---- a full status end (0.7.37, G11: four or five controls, or a pill with a word and a count): where what is drawn
+     does not fit, the status is marked by steps in this order (data-amb-fit), read from what is drawn and never sized:
+     words, the end's words are not drawn; title, in the bar's row and only for a title wider than 12rem, the title ends
+     in an ellipsis; flag, the flag's word is not drawn; out, the status leaves the bar's row for the head's, where the
+     steps begin again. It fits when nothing in it runs past its own box and, in the bar's row, nothing of the bar's own
+     stands within 12px of it. Read again when a status, its end, its head or the bar's title changes size ---- */
+  var FULL = ".amb-status:has(> .amb-status__end > :nth-child(4)), .amb-status:has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)";
+  function full(st) { try { return st.matches(FULL); } catch (x) { return false; } }
+  function heroOf(st) {
+    for (var p = st.closest(".amb-place, .amb-screen"); p; p = p.parentElement && p.parentElement.closest(".amb-place, .amb-screen")) {
+      var h = p.querySelector(":scope > .amb-hero--compact");
+      if (h && shown(h)) return h;
+    }
+    return null;
+  }
+  function fitsRow(st, hero, one) {
+    var s = st.getBoundingClientRect(), kids = st.querySelectorAll(":scope > *, :scope > .amb-status__end > *"), line = null;
+    for (var i = 0; i < kids.length; i++) {
+      var r = kids[i].getBoundingClientRect();
+      if (r.width && (r.right > s.right + 0.5 || r.left < s.left - 0.5)) return false;
+      /* in the bar's row it is one line: nothing starts under the first thing's foot */
+      if (one && r.width) { if (!line) line = r; else if (r.top >= line.bottom - 0.5) return false; }
+    }
+    for (var j = 0; hero && j < hero.children.length; j++) {
+      var t = hero.children[j].getBoundingClientRect();
+      if (t.width && t.right > s.left - 12 && t.left < s.right && t.bottom > s.top && t.top < s.bottom) return false;
+    }
+    return true;
+  }
+  function fitMark(st, title, step) {
+    if (step) st.setAttribute("data-amb-fit", step); else st.removeAttribute("data-amb-fit");
+    if (title) { if (/(^| )title( |$)/.test(step)) title.setAttribute("data-amb-fit", "title"); else title.removeAttribute("data-amb-fit"); }
+  }
+  function fitStatus(st) {
+    var lifted = getComputedStyle(st).position === "absolute", hero = lifted ? heroOf(st) : null;
+    var title = hero && hero.querySelector(":scope > .amb-hero__title");
+    var long = !!title && title.getBoundingClientRect().width > 12 * parseFloat(getComputedStyle(document.documentElement).fontSize) + 0.5;
+    var steps = lifted ? ["", "words"].concat(long ? ["words title", "words title flag"] : ["words flag"], ["out", "out words", "out words flag"]) : ["", "words", "words flag"];
+    for (var i = 0; i < steps.length; i++) {
+      fitMark(st, title, steps[i]);
+      var up = lifted && steps[i].indexOf("out") < 0;
+      if (fitsRow(st, up ? hero : null, up)) return;
+    }
+  }
+  /* every status is read at once, the marks cleared first, so a place shown or hidden leaves no mark on another's title */
+  function fitAll() {
+    var marked = document.querySelectorAll(".amb-status[data-amb-fit], .amb-hero__title[data-amb-fit]");
+    for (var i = 0; i < marked.length; i++) marked[i].removeAttribute("data-amb-fit");
+    var all = document.querySelectorAll(".amb-status");
+    for (var j = 0; j < all.length; j++) if (shown(all[j]) && full(all[j])) fitStatus(all[j]);
+  }
+  var fitAsked = false;
+  function fitSoon() { if (fitAsked) return; fitAsked = true; requestAnimationFrame(function () { fitAsked = false; fitAll(); }); }
+  /* the marks are set in the next frame, never inside the observer, so a mark that changes a size cannot loop it */
+  var fitSized = typeof ResizeObserver === "function" ? new ResizeObserver(fitSoon) : null;
+  function fitWire(st) {
+    if (st.ambFit || !fitSized) return;
+    st.ambFit = true;
+    var end = st.querySelector(":scope > .amb-status__end"), hero = heroOf(st) || (st.closest(".amb-screen") && st.closest(".amb-screen").querySelector(".amb-hero--compact")), title = hero && hero.querySelector(":scope > .amb-hero__title");
+    [st, st.parentElement, end, title].forEach(function (x) { if (x) fitSized.observe(x); });
+  }
+
   function wire(rootEl) {
     var slides = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-segment--slide") : [];
     for (var i = 0; i < slides.length; i++) if (!slides[i].ambSlide) { slides[i].ambSlide = true; if (sized) sized.observe(slides[i]); slideShow(slides[i]); }
     var boxes = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-filter") : [];
     for (var j = 0; j < boxes.length; j++) sayFilter(boxes[j]);
+    var stats = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-status") : [];
+    for (var k = 0; k < stats.length; k++) fitWire(stats[k]);
+    if (stats.length) fitAll();
   }
   /* what the app presses or draws itself is followed too: a pressed part brought into view, a filter's pill renamed */
   if (typeof MutationObserver === "function") new MutationObserver(function (records) {
@@ -504,7 +570,7 @@
       if (r.type === "childList") {
         for (var a = 0; a < r.addedNodes.length; a++) {
           var x = r.addedNodes[a];
-          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter") || x.querySelector(".amb-segment--slide, .amb-filter"))) wire(x.parentNode || x);
+          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status"))) wire(x.parentNode || x);
         }
         /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
            row (a Clear, a filter) the row; sayFilter writes nothing when the pill already says it, so this cannot loop */

@@ -258,6 +258,15 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   app in the specimen is a path on this origin (`/accounts/approve`), as the Desk's Approve is (`admin`) (0.7.37, G11).
 - A `node -e '...'` script in the Bash tool loses its backslashes here, as a heredoc's text can: a regex or an escaped quote in
   it reaches node bare. Edit such code with the Edit tool, or put it in a file (0.7.37).
+- A full status end (G11, 0.7.37) gives way by steps that `ambient.js` reads from what is drawn (`data-amb-fit`: words, title,
+  flag, out), never by width bands: counts, words, the title and the text size all move the room, and px bands sized on the
+  specimen ran over at 960 and 1280 (the review's H1). Without the script such a status keeps every word and may run over.
+- `:has()` weighs as its heaviest argument, so `.amb-status:has(a), .amb-status:has(b c d)` outweighed a later bar-row rule
+  and let the lifted status wrap (0.7.37, G11): a rule meant to give way to a later one wraps its `:has()` in `:where()`.
+- The specimen's frames have a border: a shell held at a width by an audit is held at its content box, the width its
+  container queries read (`2 * px - clientWidth less padding`), or "960" is 958 and never reaches the bar row (0.7.37, G11).
+- Under forced colours a clear ground computes as `rgba(255, 255, 255, 0)`, not `rgba(0, 0, 0, 0)`: a walk up to the first
+  drawn ground tests the alpha, or it stops at the first box and compares against nothing (0.7.37, G11's dot check).
 - The builder knows a state class only from its list in `scripts/build-page.mjs` (`known`): a new `is-*` goes there (0.7.36 added
   `is-past` and `is-today`).
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`

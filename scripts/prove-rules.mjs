@@ -87,7 +87,7 @@ const PAPEREX = '<thead><tr><th scope="col">Action</th><th scope="col"><span cla
 const STATUS5 = cut(/<div class="amb-status" role="group" aria-label="Status">[\s\S]*?<\/div><\/div>/), ST = (a, b) => { if (!STATUS5.includes(a)) throw new Error("not in the status: " + a); return treed(STATUS5.replace(a, () => b)); };
 const WAITP = '<button type="button" class="amb-pill amb-pill--quiet" aria-label="Waiting, 3"><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-inbox"/></svg><span class="amb-status__word">Waiting</span><span class="amb-segment__count">3</span></button>';
 const KEYC = '<button type="button" class="amb-circle amb-circle--plain" aria-label="Names and IDs"><svg class="amb-icon" aria-hidden="true"><use href="#amb-key"/></svg></button>';
-const APPR = '<a class="amb-pill amb-pill--quiet" href="/accounts/approve" aria-label="Approve in Accounts, 12">';
+const APPR = '<a class="amb-pill amb-pill--quiet" href="/accounts/approve" aria-label="Approve, 12, in Accounts">';
 /* 0.7.6: the work screen's choice with a lead glyph on each option */
 const MARK6 = '<span class="amb-option__mark" aria-hidden="true"></span>', G6 = (g) => '<svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-' + g + '"/></svg>';
 const GLYPHED = work.replace(MARK6, MARK6 + G6("bank")).replace(new RegExp(MARK6 + '(?!<svg)'), MARK6 + G6("card"));
@@ -233,8 +233,16 @@ const CASES = [
   ["a status count in words", ST('<span class="amb-segment__count">3</span>', '<span class="amb-segment__count">three</span>'), 'a count in a status end reads "three"'],
   ["a status link that opens another window", ST(APPR, APPR.replace(" aria-label", ' target="_blank" aria-label')), "the Approve link opens another window"],
   ["a status link to a stand-in", ST(APPR, APPR.replace("/accounts/approve", "#")), "the Approve link goes nowhere"],
-  ["a status link that does not name the app it opens", ST(APPR, APPR.replace("Approve in Accounts, 12", "Approve, 12")), "its name says for where"],
+  ["a status link that does not name the app it opens", ST(APPR, APPR.replace("Approve, 12, in Accounts", "Approve, 12")), "its name says for where"],
   ["two pills of one glyph in a status end", ST(WAITP, WAITP.replace("#amb-inbox", "#amb-check")), "carry the check glyph"],
+  /* G11's review: every pill and every link is read, a word span or none */
+  ["a status end of three worded pills", treed(STATUS5.replace(/<button type="button" class="amb-circle[\s\S]*?<\/button>/g, "")), null],
+  ["a status link named with its app before its count", ST("Approve, 12, in Accounts", "Approve in Accounts, 12"), 'the Approve pill says its word and its count to a reader whatever is drawn: aria-label="Approve, 12"'],
+  ["a status link with no word span that opens another window", ST(APPR, '<a class="amb-pill amb-pill--quiet" href="/accounts/approve" target="_blank" aria-label="Approve 12, in Accounts">').replace(/(target="_blank" aria-label="Approve 12, in Accounts">)[\s\S]*?<\/a>/, "$1Approve 12</a>"), "the Approve 12 link opens another window"],
+  ["a status link with no word span that does not say where", ST(APPR, '<a class="amb-pill amb-pill--quiet" href="/accounts/approve">').replace(/(href="\/accounts\/approve">)[\s\S]*?<\/a>/, "$1Approve 12</a>"), "the Approve 12 link leaves this app, so its name says for where"],
+  ["a pill with no word span named apart from what it shows", ST(WAITP, '<button type="button" class="amb-pill amb-pill--quiet" aria-label="Queue">Waiting 3</button>'), 'the pill named "Queue" shows "Waiting 3"'],
+  ["a status count with a bracket", ST('<span class="amb-segment__count">3</span>', '<span class="amb-segment__count">(3</span>'), 'a count in a status end reads "(3"'],
+  ["a status link with a data-target", ST(APPR, APPR.replace(" aria-label", ' data-target="approve" aria-label')), null],
   ["filters that combine with no role", FR('<div class="amb-filter-row" role="group"', '<div class="amb-filter-row"'), "filters that combine are <div"],
   ["a row of one filter", treed(FROW.replace(FMONTH, "").replace(FBOXOF(FROW, "kind"), "")), "a row of 1 filter"],
   ["a row of six filters", FR(FMONTH, FMONTH + ["Who", "Book", "Place"].map(FBOX).join("")), "a row of 6 filters"],

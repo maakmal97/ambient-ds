@@ -1028,48 +1028,109 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a head that explains itself", ...got, pass: ok });
 }
 
-/* 0.7.37: a status end of five (G11), at 390 and 600 by touch and at 720, 1180, 1440 and 1920, light and dark. In a page: every
-   control 44px each way, inside its row and the window, each pill and circle its glyph drawn; at 390 the end on a line of
-   its own and the words given way to glyph and count; at 600 one line in glyph and count (its words not drawn under 640); at 720 on its own line with its words; from 1180 one line with its
-   words; the segment's row its own height, never stretched to the status's two lines. In a working shell's bar row (the
-   wide frame, its shell 1014px): one line, glyph and count, nothing over; a long state's label gives way first and the
-   row stays one line; and with the shell held at 1300px, its words again. The link opens where it is. No page error */
+/* 0.7.37: a status end of five (G11). What always holds, wherever it stands: every control 44px each way, inside its
+   status and the window, its glyph drawn; in a working shell's bar row nothing of the bar within 12px of it and one line;
+   the segment's row its own height; the link a real address with no target. And where the room is, what it keeps: its
+   words at 720 (on a line of its own) and from 1180 (one line); in the bar row at 1300px its words, and from 960px the
+   flag's word. The part at 360, 390, 600, 720, 1180, 1440 and 1920 (by touch under 720), light and dark; the bar row
+   (the wide frame, its shell's own box held at 960, 1012, 1100, 1280 and 1300px) as it stands (the end's words go at
+   960, and only they), with counts of 128, 1,204 and 999 raised in place at 960 (read again the next frame: the flag's
+   word goes too), with a title of 23 letters (cut at 1100 and at 960, the status keeping the bar; whole at 1300), with
+   text at 125% (with the large counts at 960 the status takes the head's row), in Edge and in WebKit; under forced
+   colours the flag's dot, its word gone, drawn apart from its ground; an end of three worded pills (its circles taken
+   out) at 480 by touch; and the link, tapped, opens in its own tab. No page error */
 {
-  const got = {};
+  const got = {}, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
   const read = (st) => st.evaluate((st) => {
-    const R = (e) => e.getBoundingClientRect(), s = R(st), end = st.querySelector(".amb-status__end"), e = R(end), l = R(st.querySelector(".amb-status__live")), lab = st.querySelector(".amb-status__label"), seg = st.parentElement.querySelector(".amb-segment");
-    const ctl = [...end.children].map((x) => { const r = R(x), wd = x.querySelector(".amb-status__word"), g = x.querySelector(".amb-icon"); return { w: Math.round(r.width), h: Math.round(r.height), word: !!wd && getComputedStyle(wd).position !== "absolute", glyph: !!g && R(g).width > 0 && getComputedStyle(g).display !== "none", in: r.left >= s.left - 0.5 && r.right <= s.right + 0.5 && r.right <= document.documentElement.clientWidth }; });
-    const link = end.querySelector("a");
-    return { shell: Math.round(R(st.closest(".amb-shell")).width), h: Math.round(s.height), line2: e.top > l.bottom - 2, cut: lab.scrollWidth > lab.clientWidth + 1, seg: seg ? Math.round(R(seg).height) : 0, ctl, link: link ? { target: link.hasAttribute("target"), whole: /^[^#]./.test(link.getAttribute("href") || "") } : null };
+    const R = (e) => e.getBoundingClientRect(), s = R(st), end = st.querySelector(".amb-status__end"), e = R(end), l = R(st.querySelector(".amb-status__live")), lab = st.querySelector(".amb-status__label"), seg = st.parentElement.querySelector(".amb-segment"), vw = document.documentElement.clientWidth;
+    const ctl = [...end.children].map((x) => { const r = R(x), wd = x.querySelector(".amb-status__word"), g = x.querySelector(".amb-icon"); return { w: Math.round(r.width), h: Math.round(r.height), word: !!wd && getComputedStyle(wd).position !== "absolute", glyph: !!g && R(g).width > 0 && getComputedStyle(g).display !== "none", in: r.left >= s.left - 0.5 && r.right <= s.right + 0.5 && r.left >= -0.5 && r.right <= vw + 0.5 }; });
+    const kids = [...st.children].every((x) => { const r = R(x); return !r.width || (r.left >= s.left - 0.5 && r.right <= s.right + 0.5); });
+    const flag = st.querySelector(".amb-status__flag > .amb-status__word"), link = end.querySelector("a"), lifted = getComputedStyle(st).position === "absolute";
+    const hero = st.closest(".amb-screen") && st.closest(".amb-screen").querySelector(".amb-hero--compact"), title = hero && hero.querySelector(".amb-hero__title");
+    const clear = !lifted || !hero || [...hero.children].every((x) => { const t = R(x); return !t.width || t.right <= s.left - 11.5 || t.bottom <= s.top || t.top >= s.bottom; });
+    const sh = st.closest(".amb-shell"), scs = getComputedStyle(sh);
+    return { shell: Math.round(sh.clientWidth - parseFloat(scs.paddingLeft) - parseFloat(scs.paddingRight)), h: Math.round(s.height), line2: e.top > l.bottom - 2, cut: lab.scrollWidth > lab.clientWidth + 1, seg: seg ? Math.round(R(seg).height) : 0, ctl, kids, lifted, clear, mark: st.getAttribute("data-amb-fit") || "", titleCut: !!title && title.hasAttribute("data-amb-fit"), flagWord: !!flag && getComputedStyle(flag).position !== "absolute", link: link ? { target: link.hasAttribute("target"), whole: /^[^#]./.test(link.getAttribute("href") || "") } : null };
   });
-  for (const [w, h, touch] of [[390, 844, true], [600, 900, true], [720, 900, false], [1180, 820, false], [1440, 900, false], [1920, 1080, false]]) for (const scheme of ["light", "dark"]) {
+  const fit = (r, n = 5) => r.ctl.length === n && r.kids && r.ctl.every((c) => c.w >= 44 && c.h >= 44 && c.in && c.glyph), pills = (r) => r.ctl.filter((c, i) => i < 3);
+  const words = (r) => pills(r).every((c) => c.word), bare = (r) => pills(r).every((c) => !c.word);
+  for (const [w, h, touch] of [[360, 780, true], [390, 844, true], [600, 900, true], [720, 900, false], [1180, 820, false], [1440, 900, false], [1920, 1080, false]]) for (const scheme of ["light", "dark"]) {
     const { context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }), errs = [];
     page.on("pageerror", (e) => errs.push(String(e)));
-    const part = page.locator(".spec-stage .amb-status:has(> .amb-status__end > :nth-child(5))").first(), frame = page.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
-    await part.scrollIntoViewIfNeeded();
-    const g = { part: await read(part), errs };
-    if (w >= 1440) {
-      await frame.scrollIntoViewIfNeeded();
-      g.bar = await read(frame);
-      /* a long state: its label gives way first, and the bar's row stays one line */
-      await frame.evaluate((st) => { st.querySelector(".amb-status__label").firstChild.textContent = "Open on every weekday until late"; });
-      g.long = await read(frame);
-      /* the shell held at 1300px: the bar's row has room for the words again */
-      if (w === 1920) { await frame.evaluate((st) => { st.closest(".amb-shell").style.width = "1300px"; }); await page.waitForTimeout(150); g.wide = await read(frame); }
-    }
-    got[w + " " + scheme] = g;
+    const part = page.locator(".spec-stage .amb-status:has(> .amb-status__end > :nth-child(5))").first();
+    await part.scrollIntoViewIfNeeded(); await settle(page);
+    got[w + " " + scheme] = { part: await read(part), errs };
     await context.close();
   }
-  const fit = (r) => r.ctl.length === 5 && r.ctl.every((c) => c.w >= 44 && c.h >= 44 && c.in && c.glyph), pills = (r) => r.ctl.slice(0, 3);
-  const ok = Object.entries(got).every(([k, g]) => { const w = +k.split(" ")[0], p = g.part;
-    return fit(p) && p.seg <= 60 && p.link && !p.link.target && p.link.whole && !g.errs.length
-      && (w === 390 ? p.line2 && pills(p).every((c) => !c.word) : w === 600 ? !p.line2 && pills(p).every((c) => !c.word) : w === 720 ? p.line2 && pills(p).every((c) => c.word) : !p.line2 && pills(p).every((c) => c.word))
-      && (w < 1440 || (g.bar.shell >= 960 && g.bar.shell < 1280 && fit(g.bar) && !g.bar.line2 && g.bar.h <= 48 && pills(g.bar).every((c) => !c.word)
-        && fit(g.long) && !g.long.line2 && g.long.h <= 48 && g.long.cut))
-      && (w !== 1920 || (g.wide.shell === 1300 && fit(g.wide) && !g.wide.line2 && g.wide.h <= 48 && pills(g.wide).every((c) => c.word))); });
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a status end of five: every control 44px, inside the row and the window, its glyph drawn; at 390 a line of its own in glyph and count, at 600 one line in glyph and count, at 720 its own line with words, from 1180 one line with words, the segment's row never stretched; in a working shell's bar row one line of glyphs, a long state giving way first, and words again at 1300px; the link opens where it is; light and dark${ok ? "" : " " + JSON.stringify(got)}`);
+  /* the bar row and its cases, in Edge and in WebKit; the frame's shell held at a width by a script's own style */
+  const wk = await webkit.launch(), bar = {};
+  for (const kit of ["edge", "webkit"]) for (const scheme of ["light", "dark"]) {
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 1920, height: 1080 }, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300); }
+    else ({ context, page } = await open(1920, 1080, 1, { colorScheme: scheme }));
+    const errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const st = page.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
+    await st.scrollIntoViewIfNeeded();
+    /* the shell's own box held at px, the width its container queries read, whatever its frame's border */
+    const at = async (px) => { await st.evaluate((s, px) => { const sh = s.closest(".amb-shell"); sh.style.width = ""; if (!px) return; sh.style.width = px + "px"; const cs = getComputedStyle(sh), c = sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); sh.style.width = 2 * px - c + "px"; }, px); await settle(page); return read(st); };
+    const counts = (list) => st.evaluate((s, list) => s.querySelectorAll(".amb-status__end .amb-segment__count").forEach((n, i) => { n.textContent = list[i]; }), list);
+    const titled = (t) => st.evaluate((s, t) => { s.closest(".amb-screen").querySelector(".amb-hero__title").textContent = t; }, t);
+    const g = { errs };
+    for (const px of [960, 0, 1280, 1300]) g["at" + (px || "own")] = await at(px);
+    /* counts raised in place at 960, the width unmoved, so only the end's own size can bring the read again */
+    const BIG = ["128", "1,204", "999"], SMALL = ["12", "3", "12"];
+    await at(960); await counts(BIG); await settle(page); g.raised = await read(st);
+    g.big1280 = await at(1280);
+    await st.evaluate(() => { document.documentElement.style.fontSize = "125%"; }); g.outBig = await at(960);
+    await st.evaluate(() => { document.documentElement.style.fontSize = ""; }); await counts(SMALL);
+    await titled("Orders and payments due"); g.title960 = await at(960); g.title1100 = await at(1100); g.title1300 = await at(1300);
+    await titled("Orders");
+    await st.evaluate(() => { document.documentElement.style.fontSize = "125%"; }); g.text960 = await at(960); g.text1280 = await at(1280);
+    await st.evaluate(() => { document.documentElement.style.fontSize = ""; }); await settle(page);
+    bar[kit + " " + scheme] = g;
+    /* the link, tapped, opens where it is: one tab, at its address */
+    if (kit === "edge" && scheme === "light") {
+      await page.route("**/accounts/approve", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Approve</title>" }));
+      await at(1300);
+      await st.locator("a").click();
+      await page.waitForURL("**/accounts/approve", { timeout: 5000 }).catch(() => {});
+      g.opened = { here: page.url().endsWith("/accounts/approve"), tabs: context.pages().length };
+      /* under forced colours, the flag's word not drawn, its dot is still drawn apart from its ground */
+      const fc = await open(1920, 1080, 1, { forcedColors: "active" }), fst = fc.page.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
+      await fst.scrollIntoViewIfNeeded();
+      await fst.evaluate((s, BIG) => { const sh = s.closest(".amb-shell"); sh.style.width = "960px"; const cs = getComputedStyle(sh), c = sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); sh.style.width = 1920 - c + "px"; s.querySelectorAll(".amb-status__end .amb-segment__count").forEach((n, i) => { n.textContent = BIG[i]; }); }, BIG);
+      await settle(fc.page);
+      g.forced = await fst.evaluate((s) => { const d = s.querySelector(".amb-status__flag > .amb-chip__dot"), w = s.querySelector(".amb-status__flag > .amb-status__word"); let n = s, bg = ""; while (n && /^rgba\(.*,\s*0\)$|^transparent$/.test(bg = getComputedStyle(n).backgroundColor)) n = n.parentElement; return { hidden: getComputedStyle(w).position === "absolute", dot: getComputedStyle(d).backgroundColor, ground: bg }; });
+      await fc.context.close();
+    }
+    await context.close();
+  }
+  await wk.close();
+  /* an end of three worded pills, its circles taken out, at 480 by touch: the steps reach it too */
+  {
+    const { context, page } = await open(480, 900, 1, { hasTouch: true, isMobile: true }), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const part = await page.locator(".spec-stage .amb-status:has(> .amb-status__end > :nth-child(5))").first().elementHandle();
+    await part.scrollIntoViewIfNeeded();
+    await part.evaluate((s) => s.querySelectorAll(".amb-status__end > .amb-circle").forEach((c) => c.remove())); await settle(page);
+    got.three = { part: await read(part), errs };
+    await context.close();
+  }
+  const barOk = (r, n = 5) => fit(r, n) && r.clear && (r.lifted ? !r.line2 && r.h <= 48 : r.mark.includes("out"));
+  const ok = Object.entries(got).every(([k, g]) => { if (k === "three") return fit(g.part, 3) && !g.errs.length; const w = +k.split(" ")[0], p = g.part;
+      return fit(p) && p.seg <= 60 && p.link && !p.link.target && p.link.whole && !g.errs.length
+        && (w < 480 ? p.line2 && bare(p) : w === 720 ? p.line2 && words(p) : w < 720 ? true : w >= 1180 ? !p.line2 && words(p) : true); })
+    && Object.values(bar).every((g) => !g.errs.length
+      && ["at960", "atown", "at1280", "at1300", "raised", "big1280", "outBig", "title960", "title1100", "title1300", "text960", "text1280"].every((c) => g[c] && barOk(g[c]))
+      && [g.at960, g.atown, g.at1280, g.at1300, g.big1280, g.title1100].every((r) => r.lifted && r.flagWord)
+      && Object.entries({ at960: 960, raised: 960, outBig: 960, title960: 960, text960: 960, title1100: 1100, at1280: 1280, big1280: 1280, text1280: 1280, at1300: 1300, title1300: 1300 }).every(([c, px]) => g[c].shell === px)
+      && words(g.at1300) && !g.at1300.mark && g.at960.mark === "words" && g.raised.lifted && g.raised.mark === "words flag"
+      && g.title1100.titleCut && !g.title1300.titleCut && g.title960.lifted && g.title960.titleCut && !g.outBig.lifted && !g.outBig.titleCut)
+    && bar["edge light"].forced && bar["edge light"].forced.hidden && bar["edge light"].forced.dot !== bar["edge light"].forced.ground
+    && bar["edge light"].opened && bar["edge light"].opened.here && bar["edge light"].opened.tabs === 1;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a status end of five: every control 44px, inside its status and the window, its glyph drawn, the link a real address with no target; its words kept at 720 on its own line and from 1180 on one, given way under 480; in a working shell's bar row at 960, 1014, 1280 and 1300px one line clear of the title, its words at 1300 and the flag's word from 960, counts over 99 raised in place giving way at 960, a long title cut at 960 and 1100 and whole at 1300, at 125% text with large counts the head's row at 960, in Edge and WebKit; a dot seen under forced colours; an end of three worded pills at 480; the link opens in its own tab; light and dark${ok ? "" : " " + JSON.stringify({ got, bar })}`);
   if (!ok) failed++;
-  audits.push({ what: "a status end of five", ...got, pass: ok });
+  audits.push({ what: "a status end of five", ...got, bar, pass: ok });
 }
 
 /* 0.7.36: the agenda's weeks are a list up to 819px of its own width and a grid of seven from 820 (the owner's answer of

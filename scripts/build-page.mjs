@@ -892,18 +892,23 @@ for (const e of find(top, is("amb-status__end"))) {
   const glyphs = kids.filter(pill).map((k) => { const g = els(k)[0]; return g && g.tag === "svg" ? (/href="#amb-([a-z-]+)"/.exec(body.slice(g.at, body.indexOf("</svg>", g.at))) || [])[1] : ""; }).filter(Boolean);
   const twice = glyphs.find((g, i) => glyphs.indexOf(g) !== i);
   if (twice) bad(e, `two pills in one status end carry the ${twice} glyph: one glyph for one job, so a glyph beside its count names one pill (clock for Now, inbox for Waiting, check for Approve)`);
+  /* every pill, words or none: a name it is given starts with what the eye reads on it (speech input says what it sees),
+     compared with the commas between words dropped, never through a RegExp made of the page's words */
+  const flat = (s) => s.replace(/,(\s|$)/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
   for (const k of kids.filter(pill)) {
-    const wordEl = find(k, is("amb-status__word"))[0], countEl = find(k, is("amb-segment__count"))[0], label = attr(k, "aria-label") || "", n = countEl ? said(countEl) : "";
+    const wordEl = find(k, is("amb-status__word"))[0], countEl = find(k, is("amb-segment__count"))[0], label = attr(k, "aria-label"), n = countEl ? said(countEl) : "";
     if (countEl && !/^\d{1,3}(,\d{3})*$/.test(n)) bad(countEl, `a count in a status end reads "${n}": a whole number, with its comma from 1,000`);
-    if (!wordEl) continue;
-    const word = said(wordEl), first = els(k)[0];
-    if (!first || first.tag !== "svg" || !first.cls.includes("amb-icon")) bad(k, `the ${word} pill's word is not drawn on a narrow row, so a glyph leads it and names it there: ${END_PILL}`);
-    if (!label.startsWith(word) || (n && !new RegExp("(^|[^\\d,])" + n + "($|[^\\d,])").test(label))) bad(k, `the ${word} pill says its word${n ? " and its count" : ""} to a reader whatever is drawn: aria-label="${word}${n ? ", " + n : ""}"`);
+    const shows = spoken(k), word = wordEl ? said(wordEl) : shows, says = (word + (n ? ", " + n : "")).trim();
+    if (wordEl) {
+      const first = els(k)[0];
+      if (!first || first.tag !== "svg" || !first.cls.includes("amb-icon")) bad(k, `the ${word} pill's word is not drawn on a narrow row, so a glyph leads it and names it there: ${END_PILL}`);
+      if (!label || !flat(label).startsWith(flat(shows))) bad(k, `the ${word} pill says its word${n ? " and its count" : ""} to a reader whatever is drawn: aria-label="${says}"`);
+    } else if (label !== undefined && !flat(label).startsWith(flat(shows))) bad(k, `the pill named "${label}" shows "${shows}": a name starts with what the eye reads on it, aria-label="${shows}" and what more it says after, or no aria-label`);
     if (k.tag !== "a") continue;
-    const href = attr(k, "href");
-    if (attr(k, "target") !== undefined) bad(k, `the ${word} link opens another window (target): it opens where it is`);
-    if (!href || href === "#" || href === "...") bad(k, `the ${word} link goes nowhere: href="/accounts/approve", the address of the app it opens (its whole address on another origin), or #place for a place in this one`);
-    else if (!href.startsWith("#") && !new RegExp("^" + word + " (in|on) [A-Z]").test(label)) bad(k, `the ${word} link leaves this app, so its name says for where: aria-label="${word} in Accounts${n ? ", " + n : ""}"`);
+    const href = attr(k, "href"), name = label || shows;
+    if (/(^|\s)target=/.test(k.attrs)) bad(k, `the ${word} link opens another window (target): it opens where it is`);
+    if (!href || href === "#" || href === "...") bad(k, `the ${word} link goes nowhere: href="/accounts/approve", the address of the app it opens (its whole address on another origin), or href="#place" for a place in this one`);
+    else if (!href.startsWith("#") && !(flat(name).startsWith(flat(shows)) && /^ (in|on) \S/.test(flat(name).slice(flat(shows).length)))) bad(k, `the ${word} link leaves this app, so its name says for where after what it shows: aria-label="${says}, in Accounts"`);
   }
 }
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;
