@@ -131,7 +131,7 @@ for (const t of find(top, is("amb-table"))) {
   const heads = find(t, (n) => n.tag === "th" && n.parent.parent.tag === "thead"), rows = find(t, (n) => n.tag === "tr" && n.parent.tag !== "thead");
   const stack = t.cls.includes("amb-table--stack"), figures = t.cls.includes("amb-table--figures"), compare = t.cls.includes("amb-table--compare"), register = t.cls.includes("amb-table--register");
   if (stack) for (const td of find(t, (n) => n.tag === "td")) if (!attr(td, "data-label")) { bad(td, `a cell of an amb-table--stack with no data-label: every <td> carries data-label="its column's heading", word for word, or it has no label on a phone`); break; }
-  const src = heads.findIndex((h) => said(h) === "Source");
+  const src = heads.findIndex((h) => said(h, "amb-explain__line") === "Source");
   if (src >= 0) for (const tr of rows) {
     const c = els(tr)[src];
     if (c && !find(c, is("amb-cite")).length && said(c) !== "None filed") { bad(c, `a cell under Source reads "${said(c).slice(0, 50)}": it holds a <cite class="amb-cite">, or the two words None filed where nothing is filed`); break; }
@@ -839,6 +839,33 @@ for (const r of find(top, is("amb-filter-row"))) {
   const dimmed = attr(last, "aria-disabled");
   if (!["true", "false"].includes(dimmed)) bad(last, `Clear carries aria-disabled: "true" while every filter stands at All, "false" once one is set (here ${set ? set + " is set" : "none is set"})`);
   else if (whole && dimmed !== String(!set)) bad(last, set ? `Clear is dimmed while ${set} filter${set === 1 ? " is" : "s are"} set: aria-disabled="false"` : 'every filter stands at All, so Clear has nothing to clear: aria-disabled="true"');
+}
+/* ---- a head that explains itself (0.7.37, G3): a column's head in a stacking table whose word is a button, its line
+   under it on a tap or the focus a key brings, never a hover; each cell of its column is labelled with the same word ---- */
+const EXPLAIN_IS = '<th scope="col"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-cover" aria-describedby="explain-cover">Cover<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg></button><span class="amb-explain__line" id="explain-cover" hidden>How many days the inventory lasts.</span></span></th>';
+for (const th of find(top, (n) => n.tag === "th" && /\btitle="/.test(n.attrs))) bad(th, `a head's hint in title shows on a hover alone, which a phone and a key never reach: make it a head that explains itself, ${EXPLAIN_IS}`);
+{
+  const lineIds = new Map();
+  for (const x of find(top, is("amb-explain"))) {
+    const th = x.parent, tr = th && th.parent, table = tr && tr.parent && tr.parent.parent;
+    if (!th || th.tag !== "th" || attr(th, "scope") !== "col" || tr.parent.tag !== "thead" || !table || !table.cls.includes("amb-table") || !table.cls.includes("amb-table--stack") || els(th).length !== 1 || loose(th)) { bad(x, `a head that explains itself is the whole of a column's head, in the <thead> of an amb-table amb-table--stack: ${EXPLAIN_IS}`); continue; }
+    let held = false; for (let p = th; p && p !== top; p = p.parent) if (p.cls.includes("amb-slide") || p.cls.includes("amb-paper")) held = true;
+    if (held) { bad(x, "a head that explains itself on a slide or a sheet: neither can be tapped. Write the line in the table's basis under it"); continue; }
+    const [btn, ln, more] = els(x), id = ln && attr(ln, "id");
+    if (x.tag !== "span" || more || !btn || btn.tag !== "button" || attr(btn, "type") !== "button" || !btn.cls.includes("amb-explain__btn") || !ln || ln.tag !== "span" || !ln.cls.includes("amb-explain__line") || !id || !/(^|\s)hidden(\s|=|$)/.test(ln.attrs)) { bad(x, `a head that explains itself holds its word's button, then its line, hidden, and nothing else: ${EXPLAIN_IS}`); continue; }
+    if (attr(btn, "aria-expanded") !== "false" || attr(btn, "aria-controls") !== id || attr(btn, "aria-describedby") !== id) bad(btn, `the head's button opens and describes its own line, shut as the page loads: aria-expanded="false" aria-controls="${id}" aria-describedby="${id}"`);
+    const kids = els(btn), glyph = kids[kids.length - 1], word = said(btn), shown = btn.kids.filter((k) => k.tag || k.text.trim());
+    if (kids.length !== 1 || !glyph || glyph.tag !== "svg" || !glyph.cls.includes("amb-icon") || !/href="#amb-info"/.test(body.slice(glyph.at, body.indexOf("</svg>", glyph.at))) || shown[shown.length - 1] !== glyph || !word) { bad(btn, `the head's button holds its word, then the info glyph, and nothing else: <button ...>Cover<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg></button>`); continue; }
+    if (lineIds.has(id)) bad(ln, `two lines with the id "${id}": each head's line has an id of its own, so its button opens that line alone`);
+    lineIds.set(id, true);
+    const text = said(ln), n = text.split(" ").length;
+    if (els(ln).length || !/^[A-Z0-9]/.test(text) || !/\.$/.test(text) || n < 3 || n > 24) bad(ln, `the ${word} head's line reads "${text.slice(0, 60)}": it is one sentence of three to twenty-four words, plain words with no part inside, opening with a capital and ending with a full stop, that says what the column holds`);
+    const at = els(tr).indexOf(th);
+    for (const row of find(table, (r) => r.tag === "tr" && r.parent.tag !== "thead")) {
+      const c = els(row)[at];
+      if (c && c.tag === "td" && attr(c, "data-label") !== word) { bad(c, `a cell under the ${word} head is labelled "${attr(c, "data-label") || ""}": data-label="${word}", the head's word, so a phone shows the same word as the key over it`); break; }
+    }
+  }
 }
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;
 for (const r of find(top, (n) => n.cls.includes("amb-row") && find(n, (x) => x.cls.includes("amb-row__age") || x.cls.includes("amb-row__act")).length)) {

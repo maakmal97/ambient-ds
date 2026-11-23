@@ -5,9 +5,9 @@
       "width": 390,
       "what": "light",
       "pass": true,
-      "controls": 269,
+      "controls": 272,
       "fields": 11,
-      "texts": 3228,
+      "texts": 3251,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -25,9 +25,9 @@
       "width": 390,
       "what": "sheet open",
       "pass": true,
-      "controls": 274,
+      "controls": 277,
       "fields": 11,
-      "texts": 3237,
+      "texts": 3260,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -45,9 +45,9 @@
       "width": 390,
       "what": "dark",
       "pass": true,
-      "controls": 269,
+      "controls": 272,
       "fields": 11,
-      "texts": 3228,
+      "texts": 3251,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -65,9 +65,9 @@
       "width": 1180,
       "what": "light",
       "pass": true,
-      "controls": 269,
+      "controls": 272,
       "fields": 11,
-      "texts": 3291,
+      "texts": 3314,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -85,9 +85,9 @@
       "width": 1180,
       "what": "sheet open",
       "pass": true,
-      "controls": 274,
+      "controls": 277,
       "fields": 11,
-      "texts": 3300,
+      "texts": 3323,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -105,9 +105,9 @@
       "width": 1180,
       "what": "dark",
       "pass": true,
-      "controls": 269,
+      "controls": 272,
       "fields": 11,
-      "texts": 3291,
+      "texts": 3314,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -125,9 +125,9 @@
       "width": 1440,
       "what": "light",
       "pass": true,
-      "controls": 269,
+      "controls": 272,
       "fields": 11,
-      "texts": 3291,
+      "texts": 3314,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -145,9 +145,9 @@
       "width": 1440,
       "what": "sheet open",
       "pass": true,
-      "controls": 274,
+      "controls": 277,
       "fields": 11,
-      "texts": 3300,
+      "texts": 3323,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -165,9 +165,9 @@
       "width": 1440,
       "what": "dark",
       "pass": true,
-      "controls": 269,
+      "controls": 272,
       "fields": 11,
-      "texts": 3291,
+      "texts": 3314,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -2794,6 +2794,548 @@
       "pass": true
     },
     {
+      "what": "a head that explains itself",
+      "390 light": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": null,
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "390 dark": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": null,
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "1180 light": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 360,
+            "r": 648,
+            "w": 1180,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 617,
+            "r": 905,
+            "w": 1180,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 859,
+            "r": 1147,
+            "w": 1180,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": null,
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "1180 dark": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 360,
+            "r": 648,
+            "w": 1180,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 617,
+            "r": 905,
+            "w": 1180,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 859,
+            "r": 1147,
+            "w": 1180,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": null,
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "1440 light": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 473,
+            "r": 761,
+            "w": 1440,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 785,
+            "r": 1073,
+            "w": 1440,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 1079,
+            "r": 1367,
+            "w": 1440,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": {
+          "l": 1067,
+          "r": 1355,
+          "w": 1440,
+          "end": true
+        },
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "1440 dark": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 473,
+            "r": 761,
+            "w": 1440,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 785,
+            "r": 1073,
+            "w": 1440,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 1079,
+            "r": 1367,
+            "w": 1440,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": {
+          "l": 1067,
+          "r": 1355,
+          "w": 1440,
+          "end": true
+        },
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "1920 light": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 713,
+            "r": 1001,
+            "w": 1920,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 1025,
+            "r": 1313,
+            "w": 1920,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 1319,
+            "r": 1607,
+            "w": 1920,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": null,
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "1920 dark": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 713,
+            "r": 1001,
+            "w": 1920,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 1025,
+            "r": 1313,
+            "w": 1920,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 1319,
+            "r": 1607,
+            "w": 1920,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": null,
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "pass": true
+    },
+    {
       "what": "agenda at 819 and 820",
       "light 819": {
         "width": 819,
@@ -2856,9 +3398,9 @@
       "width": 390,
       "what": "reduced motion",
       "pass": true,
-      "controls": 269,
+      "controls": 272,
       "fields": 11,
-      "texts": 3228,
+      "texts": 3251,
       "small": [],
       "thin": [],
       "tiny": [],

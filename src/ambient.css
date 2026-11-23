@@ -725,6 +725,31 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--figures.amb-table--stack .is-num { text-align: right; }
   .amb-table--register.amb-table--stack td:last-child { white-space: normal; }
 }
+/* ---- 0.7.37: a head that explains itself (G3). A column's head whose word is a button: a tap, a click or the focus
+   from a key shows its line under it, never a hover alone. The word keeps the head's own type, the info glyph after it
+   says a line is there, and the line stands on a raised ground over the rows. The button is the head's whole height,
+   44px, by taking the head's own padding. ambient.js opens and shuts it, and turns a line that would leave the screen
+   toward its other side. A stacked table keeps these heads in sight as a key over its lines, each line spanning the
+   key, so a phone reaches every line the wide table has ---- */
+.amb-explain { position: relative; display: inline-flex; max-width: 100%; vertical-align: bottom; }
+.amb-explain__btn { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; gap: var(--amb-space-1); min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc(-1 * var(--amb-space-2)); padding: 0; border: 0; border-radius: var(--amb-radius-sm); background: none; font: inherit; letter-spacing: inherit; text-align: inherit; text-transform: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.is-num > .amb-explain > .amb-explain__btn { justify-content: flex-end; }
+.amb-explain__btn > .amb-icon { flex: none; width: 16px; height: 16px; color: var(--amb-ink-2); }
+.amb-explain__btn[aria-expanded="true"] > .amb-icon { color: var(--amb-ink); }
+.amb-explain__line { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-2) + var(--amb-space-1)); left: 0; width: max-content; max-width: min(18rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-2) var(--amb-space-3); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.4; letter-spacing: 0; text-align: start; text-transform: none; white-space: normal; color: var(--amb-ink); overflow-wrap: anywhere; }
+.amb-explain__line[hidden] { display: none; }
+.is-num > .amb-explain > .amb-explain__line { left: auto; right: 0; }
+.amb-explain > .amb-explain__line[data-amb-end] { left: auto; right: 0; }
+.amb-explain > .amb-explain__line[data-amb-start] { left: 0; right: auto; }
+@container amb (max-width: 719px) {
+  .amb-table--stack > thead:has(.amb-explain) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .amb-table--stack > thead:has(.amb-explain) > tr { position: relative; display: flex; flex-wrap: wrap; column-gap: var(--amb-space-4); padding: 0; border-bottom: 1px solid var(--amb-line-field); }
+  .amb-table--stack > thead:has(.amb-explain) > tr > th { padding: var(--amb-space-2) 0; border: 0; text-align: start; }
+  .amb-table--stack > thead:has(.amb-explain) > tr > th:not(:has(.amb-explain)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .amb-table--stack .amb-explain { position: static; }
+  .amb-table--stack .amb-explain > .amb-explain__btn { justify-content: flex-start; }
+  .amb-table--stack .amb-explain > .amb-explain__line { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
+}
 .amb-code { margin: 0; padding: var(--amb-space-3) var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- Documents: a page that is read, not operated (a report, a plan, a memo, a board) ---- */
@@ -1124,6 +1149,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-shell { height: auto; overflow: visible; background: none; }
   .amb-screen { position: static; overflow: visible; padding: 0; }
   .amb-appbar, .amb-dock, .amb-toast { display: none; }
+  /* a head that explains itself prints its word alone: paper cannot be tapped */
+  .amb-explain > .amb-explain__line, .amb-explain__btn > .amb-icon { display: none; }
   .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head, .amb-tree__box { break-inside: avoid; }
   .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption { break-after: avoid; }
   /* a chart's picture, title and legend hold together; its open table of figures may run on */
@@ -1822,6 +1849,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 /* ---- A pointer, where there is one ---- */
 @media (hover: hover) {
   .amb-disclose__head:hover > .amb-disclose__mark { color: var(--amb-ink); }
+  .amb-explain__btn:hover > .amb-icon { color: var(--amb-ink); }
   a.amb-row:hover .amb-row__title, button.amb-row:hover .amb-row__title, .amb-row__main:hover .amb-row__title, button.amb-plate__row:hover .amb-plate__value { color: var(--amb-accent); }
   .amb-action:hover, .amb-tab:hover, .amb-contents__link:hover { background: var(--amb-hover); }
   .amb-pill:hover:not(:disabled):not([aria-disabled="true"]) { opacity: .88; }

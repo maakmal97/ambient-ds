@@ -609,6 +609,15 @@ const frowFilter = ([kind, opts, on]) => `<div class="amb-filter"><button type="
 const filterRow = `<div class="amb-filter-row" role="group" aria-label="Filter the entries">
 ${FROW.map(frowFilter).join("\n")}
 <button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="${FROW.every((f) => !f[2])}">Clear</button></div>`;
+/* a head that explains itself (0.7.37): the word is the button, its line under it on a tap or the focus a key brings,
+   and on a phone the explained heads stand as a key over the stacked lines */
+const EXPLAIN = (word, id, line) => `<span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-${id}" aria-describedby="explain-${id}">${word}${ic("info")}</button><span class="amb-explain__line" id="explain-${id}" hidden>${line}</span></span>`;
+const EXHEADS = [["Book"], ["Held"], ["Out", "out", "Promised to customers and not yet handed over."], ["Cover, days", "cover", "How many days the inventory lasts at the last fortnight's rate."], ["Owed, MYR", "owed", "What customers owe on this book, due or not."]];
+const EXROWS = [["Grain", "120", "18", "21", "2,400.00"], ["Oil", "64", "6", "9", "860.00"], ["Sugar", "30", "0", "40", "0.00"]];
+const explainTable = `<table class="amb-table amb-table--stack"><caption>What each book holds</caption>
+<thead><tr>${EXHEADS.map(([w, id, l], i) => `<th scope="col"${i ? ' class="is-num"' : ""}>${id ? EXPLAIN(w, id, l) : w}</th>`).join("")}</tr></thead><tbody>
+${EXROWS.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, i) => `<td data-label="${EXHEADS[i + 1][0]}" class="is-num">${c}</td>`).join("")}</tr>`).join("\n")}
+</tbody></table>`;
 const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
   .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page" aria-label="Queue, 6 waiting"' : ""}>${ic(i)}<span>${l}</span>${l === "Queue" ? '<span class="amb-tab__count" aria-hidden="true">6</span>' : ""}</button>`).join("")}</nav>`;
 /* a working shell (0.7.16, redrawn 0.7.20): the same kind of screen with amb-shell--work, in a wide frame: the hero a
@@ -972,6 +981,7 @@ ${part("Segment", "One choice of a few: Salt QR's rail switch. Here each rail ca
 ${part("Place head", "What every place of an app opens with under its title, nothing between: its parts as a segment, sliding sideways inside itself where more than fit, then its status, a live chip, the time, the state and at its end the indicators. The two rows are one height on every place and every width. A place with one view has no parts, so its status stands first; a filter never stands here.", placeHead, "spec-stage--col")}
 ${part("Filter", "A choice that narrows a list, at the head of that list: a quiet pill that names the choice made and opens a menu of the choices, each counted, the pressed one ticked. Escape or a tap elsewhere closes it.", filterPart, "spec-stage--col")}
 ${part("Filters that combine", "Several filters of different kinds over one list, in one row: each pill names its kind and the choice made, a filter set to anything but All is edged, and one Clear at the row's end puts every filter back to All. Each choice is counted with the other filters as they stand, so every pressed choice holds the same number.", filterRow, "spec-stage--col")}
+${part("Head that explains", "A column's head whose word opens its line of explanation, on a tap, a click or the focus a key brings, never on a hover alone: the info glyph after the word says a line is there. A second tap, Escape or a tap elsewhere shuts it. On a phone the stacked table keeps these heads in sight as a key over its lines.", explainTable, "spec-stage--col")}
 ${part("Row", "A 56px thumb, two lines, what trails, and a hairline that starts where the text does. The thumb takes the mood of its own kind. A row is tappable whole and trails its amount, or it carries controls of its own and the amount moves to the second line. A suspended row says why in words.",
   `<ul class="amb-list amb-list--ruled">${ACCOUNTS.slice(0, 2).map(accountRow).join("")}${controlRow(ACCOUNTS[3])}
 ${loanRow("HF", "Home financing", "Instalment 4 of 61, MYR 2,450.00 a month", 4, 61, "MYR 139,650.00")}

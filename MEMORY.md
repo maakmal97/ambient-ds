@@ -241,6 +241,12 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   the artifact puts them after its markup under `<!-- after the shell -->`, and the proof stands them there (0.7.36, the agenda).
 - A Haiku test run from a worktree gives Haiku that worktree's `scripts/build-page.mjs` by its path: the built guide names the main
   checkout's builder, which has not got the new part yet and refuses its classes as not in Ambient (0.7.37, G7).
+- In Edge and Chromium a click or a tap focuses the button it lands on, so a part shut by "a tap elsewhere" is also shut by the
+  focus leaving, and an audit of the tap elsewhere stays green with that code taken out. Safari never focuses a clicked button:
+  open the part by `el.click()` from a script (no focus), then tap elsewhere (0.7.37, G3's mutation that first stayed green).
+- One audit can be proved red without the whole shoot: cut shoot's own set-up (to `for (const [width, height, scale] of SIZES)`)
+  and the one block into a runner of its own, its shots sent to a scratch folder. The specimen loads `../src/ambient.css` and
+  `../src/ambient.js` live, so a mutation of either needs no rebuild (0.7.37, G3: 35 s a run against the whole shoot's minutes).
 - The builder knows a state class only from its list in `scripts/build-page.mjs` (`known`): a new `is-*` goes there (0.7.36 added
   `is-past` and `is-today`).
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`

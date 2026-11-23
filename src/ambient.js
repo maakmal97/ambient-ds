@@ -15,6 +15,9 @@
  *                           and the row's Clear (.amb-filter-row__clear) is aria-disabled while none is (both read again
  *                           whenever the app draws or takes away anything inside a filter or the row); Clear presses
  *                           every filter's first choice, fires one amb:change (detail.clear: true) and says so
+ *   .amb-explain            a head that explains itself: its word (.amb-explain__btn) shows its line (.amb-explain__line)
+ *                           on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap
+ *                           elsewhere and the focus leaving shut it, and one line is open at a time
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
@@ -152,6 +155,12 @@
     var t = e.target && e.target.closest ? e.target : null, el;
     if (!t) return;
     shutFilters(t.closest(".amb-filter"));
+    shutLines(t.closest(".amb-explain"));
+    if ((el = t.closest(".amb-explain__btn"))) {
+      var ebox = el.closest(".amb-explain"), eline = ebox && ebox.querySelector(".amb-explain__line");
+      if (eline) { if (eline.hidden) lineOpen(el); else shutLine(ebox); }
+      return;
+    }
 
     if ((el = t.closest("[data-amb-open]"))) {
       var sheet = document.getElementById(el.getAttribute("data-amb-open"));
@@ -384,6 +393,61 @@
     var box = e.target && e.target.closest ? e.target.closest(".amb-filter") : null;
     if (box && box.querySelector(".amb-filter__menu:not([hidden])")) { e.preventDefault(); shutFilter(box, true); }
     else shutFilters(null);
+  });
+
+  /* ---- a head that explains itself (0.7.37, G3): its word shows its line on a tap, a click or the focus a key brings,
+     never on a hover; a second tap, Escape, a tap elsewhere and the focus leaving shut it. One line is open at a time ---- */
+  function lineOpen(btn) {
+    var box = btn.closest(".amb-explain"), line = box && box.querySelector(".amb-explain__line");
+    if (!line || !line.hidden) return;
+    shutLines(box);
+    line.removeAttribute("data-amb-end");
+    line.removeAttribute("data-amb-start");
+    line.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    lineSide(box, line);
+  }
+  function shutLine(box) {
+    var line = box.querySelector(".amb-explain__line"), btn = box.querySelector(".amb-explain__btn");
+    if (!line || line.hidden) return;
+    line.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  function shutLines(keep) {
+    var open = document.querySelectorAll(".amb-explain__line:not([hidden])");
+    for (var i = 0; i < open.length; i++) { var box = open[i].closest(".amb-explain"); if (box && box !== keep) shutLine(box); }
+  }
+  /* a line hangs from its head's start (from its end in a column of figures); one that would leave what holds it turns
+     to the other side where that side has the room. A line that spans a stacked table's key hangs from the key, and stays */
+  function lineSide(box, line) {
+    if (line.offsetParent !== box) return;
+    var m = line.getBoundingClientRect(), b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
+    for (; n && n !== document.body; n = n.parentElement) {
+      if (getComputedStyle(n).overflowX !== "visible") { var r = n.getBoundingClientRect(); left = Math.max(left, r.left); right = Math.min(right, r.right); break; }
+    }
+    var end = Math.abs(m.left - b.left) > 0.5;
+    if (!end && m.right > right + 0.5 && b.right - m.width >= left - 0.5) line.setAttribute("data-amb-end", "");
+    else if (end && m.left < left - 0.5 && b.left + m.width <= right + 0.5) line.setAttribute("data-amb-start", "");
+  }
+  /* the focus a key brings opens it (a tap's or a click's focus does not, so the click itself opens it once); the
+     focus leaving shuts it, but a tap on its own line keeps it */
+  document.addEventListener("focusin", function (e) {
+    var t = e.target, key = false;
+    if (!t || !t.matches || !t.matches(".amb-explain__btn")) return;
+    try { key = t.matches(":focus-visible"); } catch (x) { key = false; }
+    if (key) lineOpen(t);
+  });
+  document.addEventListener("focusout", function (e) {
+    var box = e.target && e.target.closest ? e.target.closest(".amb-explain") : null;
+    if (!box || (e.relatedTarget && box.contains(e.relatedTarget))) return;
+    if (down.on && box.contains(down.on) && Date.now() - (down.at || 0) < 800) return;
+    shutLine(box);
+  });
+  /* Escape shuts an open line before anything else, a sheet it stands in included */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !document.querySelector(".amb-explain__line:not([hidden])")) return;
+    e.preventDefault();
+    shutLines(null);
   });
 
   /* ---- a sliding segment (0.7.32): the pressed part is brought into view inside the segment, never by scrolling the

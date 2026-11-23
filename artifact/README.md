@@ -246,6 +246,7 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | List what waits for an answer, and for how long | `InboxRow` |
 | Narrow a queue by kind, with a count for each | `Filters` |
 | Narrow one list by several kinds at once (its state, its month, its kind), with one Clear | `FilterRow` |
+| Say what a column's head means, on a tap or a key, never on a hover | `ExplainHead`, in a stacking table |
 | Show what was done to a record, and when | `Journal` |
 | Show who brought whom, any number of people | `Tree` |
 | Show who falls due on which day, and who sits on no day, each name opening its figures | `Agenda`, its figures in a sheet each chip opens |
@@ -526,6 +527,7 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 - `data-amb-copy="value"` copies that value and shows the toast. Left empty, it copies the `.amb-plate__value` inside.
 - `.amb-segment__opt` presses itself, releases its neighbours and fires `amb:change`. With `data-amb-mood="name"` it also takes the shell to that mood.
 - `.amb-filter` opens its menu from its pill, presses the choice tapped, fires `amb:change` and names that choice in the pill; a menu that would leave the screen opens toward its start where the room is there, and in a row of filters where neither side holds it, it spans the row. In a `.amb-filter-row` it edges a filter set to anything but All, keeps Clear dimmed while every filter stands at All, and on Clear presses every All and fires one `amb:change` with `detail.clear` true.
+- `.amb-explain__btn` shows its head's line on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap elsewhere and the focus leaving shut it, and one line is open at a time.
 - `.amb-more[aria-controls]` opens and closes its drawer.
 - `.amb-drop` takes dropped files into its input and fires `amb:refused` for those it will not take.
 - `.amb-handle` fires `amb:move` on the up and down arrow keys; so does a click on anything with `data-amb-move`.

@@ -937,6 +937,70 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "filters that combine", ...got, pass: ok });
 }
 
+/* 0.7.37: a head that explains itself (G3), at 390 by touch (the table stacked, its explained heads a key over its lines)
+   and at 1180, 1440 and 1920 by mouse, light and dark, and by key at each: every head's button a 44px target, shown and
+   in the window; a hover alone opens nothing; a tap or a click opens its own line, one at a time, under its head, inside
+   the window, its words at 4.5:1 or more on its ground and the same words that describe its button; a line that would
+   leave the window at its end turns to its start; a second tap, a tap elsewhere and Escape shut it; the focus a key
+   brings opens it and the focus leaving shuts it; no page error */
+{
+  const got = {}, lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const [w, h, touch] of [[390, 844, true], [1180, 820, false], [1440, 900, false], [1920, 1080, false]]) for (const scheme of ["light", "dark"]) {
+    const { context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const t = page.locator("table:has(.amb-explain)").first(), btns = t.locator(".amb-explain__btn"), tap = (l) => (touch ? l.tap() : l.click()), wait = () => page.waitForTimeout(120);
+    await t.scrollIntoViewIfNeeded();
+    const state = () => t.evaluate((t) => [...t.querySelectorAll(".amb-explain__btn")].map((b) => (document.getElementById(b.getAttribute("aria-controls")).hidden ? "" : "open") + (b.getAttribute("aria-expanded") === "true" ? "+" : "")).join(","));
+    const boxes = await btns.evaluateAll((bs) => bs.map((b) => { const r = b.getBoundingClientRect(), hd = b.closest("thead").getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), in: r.left >= 0 && r.right <= document.documentElement.clientWidth, shown: hd.height > 2 && hd.width > 2 }; }));
+    let hovered = ",,";
+    if (!touch) { await btns.nth(1).hover(); await page.waitForTimeout(300); hovered = await state(); await page.mouse.move(1, 1); }
+    const lines = [];
+    for (let i = 0; i < 3; i++) {
+      await tap(btns.nth(i));
+      await wait();
+      lines.push(await t.evaluate((t, i) => { const b = t.querySelectorAll(".amb-explain__btn")[i], l = document.getElementById(b.getAttribute("aria-controls")), r = l.getBoundingClientRect(), s = getComputedStyle(l), d = document.getElementById(b.getAttribute("aria-describedby"));
+        return { l: Math.round(r.left), r: Math.round(r.right), w: document.documentElement.clientWidth, under: r.top >= b.getBoundingClientRect().bottom - 1, same: !!d && d === l, fg: s.color, bg: s.backgroundColor, open: [...t.querySelectorAll(".amb-explain__line")].filter((x) => !x.hidden).length, exp: b.getAttribute("aria-expanded") }; }, i));
+    }
+    await tap(btns.nth(2)); await wait();
+    const again = await state();
+    /* opened by a click that brings no focus, as Safari's does, so only the tap elsewhere can shut it */
+    await btns.nth(0).evaluate((b) => b.click()); await wait();
+    const opened = await state();
+    await tap(t.locator("caption")); await wait();
+    const elsewhere = await state();
+    await tap(btns.nth(1)); await wait();
+    await page.keyboard.press("Escape"); await wait();
+    const escaped = await state();
+    /* a line that hangs from its head's start and would leave the window at its end turns to its start: the last head's
+       word held at its cell's end with its line hung from its start (a script's own style, which the page's policy allows) */
+    let turned = null;
+    if (w === 1440) {
+      await t.evaluate((t) => { const th = [...t.querySelectorAll("thead th")].pop(); th.classList.remove("is-num"); th.style.textAlign = "right"; });
+      await tap(btns.nth(2)); await wait();
+      turned = await t.evaluate((t) => { const l = t.querySelectorAll(".amb-explain__line")[2], r = l.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), w: document.documentElement.clientWidth, end: l.hasAttribute("data-amb-end") }; });
+      await page.keyboard.press("Escape"); await wait();
+      await t.evaluate((t) => { const th = [...t.querySelectorAll("thead th")].pop(); th.classList.add("is-num"); th.style.textAlign = ""; });
+    }
+    await tap(t.locator("caption")); await page.waitForTimeout(900);
+    await btns.nth(1).focus();
+    await page.keyboard.press("Tab"); await wait();
+    const keyed = await state();
+    await page.keyboard.press("Tab"); await wait();
+    const left = await state();
+    got[w + " " + scheme] = { boxes, hovered, lines, again, opened, elsewhere, escaped, turned, keyed, left, errs };
+    await context.close();
+  }
+  const shut = (s) => s === ",,";
+  const ok = Object.entries(got).every(([k, g]) => g.boxes.length === 3 && g.boxes.every((b) => b.w >= 44 && b.h >= 44 && b.in && b.shown)
+    && shut(g.hovered) && g.lines.every((l) => l.l >= 0 && l.r <= l.w && l.under && l.same && l.open === 1 && l.exp === "true" && ratio(l.fg, l.bg) >= 4.5)
+    && shut(g.again) && g.opened === "open+,," && shut(g.elsewhere) && shut(g.escaped) && (!k.startsWith("1440") || (g.turned && g.turned.end && g.turned.l >= 0 && g.turned.r <= g.turned.w))
+    && g.keyed === ",,open+" && shut(g.left) && !g.errs.length);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a head that explains itself: each head a 44px target in sight (a key over the stack at 390), a hover alone opens nothing, a tap or a click opens its own line, one at a time, under its head and inside the window at 4.5:1, a line at the window's end turns, a second tap, a tap elsewhere and Escape shut it, a key's focus opens it and leaving shuts it, at 390, 1180, 1440 and 1920, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a head that explains itself", ...got, pass: ok });
+}
+
 /* 0.7.36: the agenda's weeks are a list up to 819px of its own width and a grid of seven from 820 (the owner's answer of
    23 Nov 2026, amending his 720), and at 820 each day's chip holds its figure whole, MYR 12,670.00 put on the first,
    breaks a name only between words, keeps to its cell and stays a 44px target, light and dark */

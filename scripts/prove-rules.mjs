@@ -75,6 +75,13 @@ const FPRESS = (src, k, word, v) => { const box = FBOXOF(src, k), to = box.repla
 const FVALUE = (src, k, word) => src.replace(new RegExp(`(aria-controls="row-${k}">[A-Za-z]+ <span class="amb-filter__value">)[^<]*`), `$1${word}`);
 const FMONTH = FBOXOF(FROW, "month"), FBOX = (k) => FMONTH.replaceAll("row-month", "row-" + k.toLowerCase()).replace("Month <span", k + " <span").replace('aria-label="Month"', `aria-label="${k}"`);
 const FCLEAR = '\n<button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="false">Clear</button>';
+/* 0.7.37: the specimen's head that explains itself, a stacking table of three explained heads, in the work screen. EX
+   swaps one exact string in it; EXOUT is the Out head as far as its word, EXLINE its line, EXGLYPH the info glyph */
+const EXT = cut(/<table class="amb-table amb-table--stack"><caption>What each book holds<\/caption>[\s\S]*?<\/table>/), EX = (a, b) => { if (!EXT.includes(a)) throw new Error("not in the table: " + a); return treed(EXT.replace(a, () => b)); };
+const EXOUT = '<th scope="col" class="is-num"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-out" aria-describedby="explain-out">Out';
+const EXLINE = '<span class="amb-explain__line" id="explain-out" hidden>Promised to customers and not yet handed over.</span>', EXGLYPH = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg>';
+const PAPERHEAD = '<thead><tr><th scope="col">Action</th><th scope="col">Owner</th>';
+const PAPEREX = '<thead><tr><th scope="col">Action</th><th scope="col"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-owner" aria-describedby="explain-owner">Owner' + EXGLYPH + '</button><span class="amb-explain__line" id="explain-owner" hidden>Who carries the action to its end.</span></span></th>';
 /* 0.7.6: the work screen's choice with a lead glyph on each option */
 const MARK6 = '<span class="amb-option__mark" aria-hidden="true"></span>', G6 = (g) => '<svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-' + g + '"/></svg>';
 const GLYPHED = work.replace(MARK6, MARK6 + G6("bank")).replace(new RegExp(MARK6 + '(?!<svg)'), MARK6 + G6("card"));
@@ -176,6 +183,26 @@ const CASES = [
   /* 0.7.36: an agenda, a calendar of names, put in the work screen's queue */
   ["an agenda as it stands", treed(AGENDA()), null],
   ["filters that combine as they stand", treed(FROW), null],
+  /* 0.7.37: a head that explains itself (G3) */
+  ["a head that explains itself as it stands", treed(EXT), null],
+  ["a head's hint in title", EX('<th scope="col" class="is-num">Held</th>', '<th scope="col" class="is-num" title="On the shelf today">Held</th>'), "shows on a hover alone"],
+  ["a head that explains in a table that does not stack", EX("amb-table amb-table--stack", "amb-table"), "is the whole of a column's head"],
+  ["a head that explains with words beside it", EX(EXOUT, EXOUT.replace('class="is-num">', 'class="is-num">Units ')), "is the whole of a column's head"],
+  ["a head that explains a line's head", EX(EXOUT, EXOUT.replace('<th scope="col"', '<th scope="row"')), "is the whole of a column's head"],
+  ["a head that explains itself on a sheet", paper.replace(PAPERHEAD, PAPEREX), "on a slide or a sheet"],
+  ["a head that explains with no line", EX(EXLINE, ""), "then its line, hidden"],
+  ["a head's line shown as the page loads", EX(EXLINE, EXLINE.replace(" hidden>", ">")), "then its line, hidden"],
+  ["a head's button that opens another line", EX('aria-controls="explain-out"', 'aria-controls="explain-outs"'), "opens and describes its own line"],
+  ["a head's button its line does not describe", EX(' aria-describedby="explain-out"', ""), "opens and describes its own line"],
+  ["a head's button open as the page loads", EX('aria-expanded="false" aria-controls="explain-out"', 'aria-expanded="true" aria-controls="explain-out"'), "opens and describes its own line"],
+  ["a head's button with no glyph", EX(EXOUT + EXGLYPH, EXOUT), "then the info glyph"],
+  ["a head's button with another glyph", EX(EXOUT + EXGLYPH, EXOUT + EXGLYPH.replace("amb-info", "amb-chevron")), "then the info glyph"],
+  ["a head's glyph before its word", EX(EXOUT + EXGLYPH, EXOUT.replace(/Out$/, "") + EXGLYPH + "Out"), "then the info glyph"],
+  ["two lines with one id", EX('"explain-cover" aria-describedby="explain-cover"', '"explain-out" aria-describedby="explain-out"').replace('id="explain-cover"', 'id="explain-out"'), 'two lines with the id "explain-out"'],
+  ["a head's line of two words", EX("Promised to customers and not yet handed over.", "Not handed."), "one sentence of three to twenty-four words"],
+  ["a head's line with no full stop", EX("not yet handed over.", "not yet handed over"), "ending with a full stop"],
+  ["a head's line with a part inside", EX("What customers owe on this book, due or not.", 'What customers owe on this book, in <span class="amb-unit">MYR</span>.'), "plain words with no part inside"],
+  ["a cell labelled apart from its explained head", EX('<td data-label="Out" class="is-num">18</td>', '<td data-label="Units out" class="is-num">18</td>'), 'labelled "Units out"'],
   ["filters that combine with no role", FR('<div class="amb-filter-row" role="group"', '<div class="amb-filter-row"'), "filters that combine are <div"],
   ["a row of one filter", treed(FROW.replace(FMONTH, "").replace(FBOXOF(FROW, "kind"), "")), "a row of 1 filter"],
   ["a row of six filters", FR(FMONTH, FMONTH + ["Who", "Book", "Place"].map(FBOX).join("")), "a row of 6 filters"],

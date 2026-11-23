@@ -552,8 +552,21 @@ export const COMPONENTS = [
       "Every `<td>` carries `data-label` with its column's heading, word for word: when there is no room the table becomes a stack of labelled lines and reads that attribute.",
       "A column of numbers has `class=\"is-num\"` on its `<th>` and every `<td>`. A gain adds `amb-pos` and keeps its plus sign.",
       "A table never scrolls sideways and never sits in a scrolling box. In a sheet it stacks by the sheet's own width, as it does on a phone.",
+      "A head that needs a line to be understood explains itself (ExplainHead), never with `title`, which only a hover shows.",
     ],
     gives: "The headings and the lines; amounts already formatted.",
+  },
+  {
+    name: "ExplainHead", group: "Lists", part: "Head that explains", height: 300, subtitle: "a column's head that shows its line on a tap or a key",
+    rules: [
+      "A column's head that needs a line to be understood (what Cover counts, what Out holds) explains itself: its word is a button that shows the line under it on a tap, a click or the focus a key brings, never on a hover alone. A `title` on a head is refused, since a phone and a key never reach it.",
+      "The head is `<th scope=\"col\">` holding only `<span class=\"amb-explain\"><button type=\"button\" class=\"amb-explain__btn\" aria-expanded=\"false\" aria-controls=\"explain-cover\" aria-describedby=\"explain-cover\">Cover<svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-info\"/></svg></button><span class=\"amb-explain__line\" id=\"explain-cover\" hidden>How many days the inventory lasts at the last fortnight's rate.</span></span>`. A column of figures adds `class=\"is-num\"` to the `<th>`, as always.",
+      "It stands only in a stacking table, `<table class=\"amb-table amb-table--stack\">`, and every cell in its column carries `data-label` with the head's word, word for word. On a phone the table stacks and keeps its explained heads in sight as a key over its lines (the other heads stay for a screen reader alone), and each line opens across the key.",
+      "The line is one sentence of three to twenty-four plain words, opening with a capital and ending with a full stop, that says what the column holds. Each line has an id of its own. Never on a slide or a paper, which cannot be tapped: there the line goes in the table's basis.",
+      "ambient.js opens and shuts it. A second tap, Escape, a tap elsewhere and the focus leaving shut it; one line is open at a time, and a line that would leave the screen turns to its other side. There is nothing to listen for.",
+      "The builder refuses a `title` on a head; a head that explains outside a column's head of a stacking table, or with words beside it; one on a slide or a sheet; a head without its line, or its line shown as the page loads; a button that opens or is described by another line, or is open as the page loads; a button without its word and then the info glyph, last; two lines with one id; a line that is not one plain sentence of three to twenty-four words; and a cell labelled apart from its head.",
+    ],
+    gives: "Each column's word and, for each that needs one, its line of explanation.",
   },
   {
     name: "Tiles", group: "Lists", part: "Tiles", height: 340, subtitle: "one figure each",
