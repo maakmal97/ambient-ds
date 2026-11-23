@@ -838,6 +838,41 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "disclose", ...got, pass: ok });
 }
 
+/* 0.7.36: the agenda's weeks are a list up to 819px of its own width and a grid of seven from 820 (the owner's answer of
+   23 Nov 2026, amending his 720), and at 820 each day's chip holds its figure whole, MYR 12,670.00 put on the first,
+   breaks a name only between words, keeps to its cell and stays a 44px target, light and dark */
+{
+  const got = {};
+  for (const scheme of ["light", "dark"]) {
+    const { context, page } = await open(1440, 900, 1, { colorScheme: scheme });
+    const a = page.locator(".amb-agenda").first();
+    await a.scrollIntoViewIfNeeded();
+    for (const w of [819, 820]) {
+      got[scheme + " " + w] = await a.evaluate((ag, w) => {
+        ag.style.width = w + "px"; ag.style.maxWidth = "none";
+        ag.querySelector(".amb-agenda__days .amb-agenda__figure").textContent = "MYR 12,670.00";
+        const breaks = (el) => { const t = el.firstChild, r = document.createRange(), at = []; let top = null; for (let i = 0; i < t.length; i++) { r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getClientRects()[0]; if (!b || b.width === 0) continue; if (top !== null && b.top > top + 1) at.push(i); top = b.top; } return at; };
+        const chips = [...ag.querySelectorAll(".amb-agenda__days .amb-agenda__chip")], dows = getComputedStyle(ag.querySelector(".amb-agenda__dows"));
+        return {
+          width: Math.round(ag.getBoundingClientRect().width), grid: dows.display !== "none",
+          tracks: getComputedStyle(ag.querySelector(".amb-agenda__days")).gridTemplateColumns.split(" ").length,
+          split: chips.map((c) => c.querySelector(".amb-agenda__figure")).filter((f) => breaks(f).length).map((f) => f.textContent),
+          midWord: chips.map((c) => c.querySelector(".amb-agenda__name")).filter((n) => breaks(n).some((i) => n.textContent[i - 1] !== " " && n.textContent[i] !== " ")).map((n) => n.textContent),
+          spill: chips.filter((c) => { const r = c.getBoundingClientRect(), d = c.closest(".amb-agenda__day").getBoundingClientRect(); return c.scrollWidth > c.clientWidth || r.left < d.left || r.right > d.right + 0.5; }).map((c) => c.textContent),
+          small: chips.filter((c) => { const r = c.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length,
+        };
+      }, w);
+      if (w === 820) await a.screenshot({ path: resolve(SHOTS, `820-agenda-${scheme}.jpg`), type: "jpeg", quality: 85 });
+    }
+    await context.close();
+  }
+  const ok = Object.entries(got).every(([k, g]) => k.endsWith("819") ? g.width === 819 && !g.grid && g.tracks === 1
+    : g.width === 820 && g.grid && g.tracks === 7 && !g.split.length && !g.midWord.length && !g.spill.length && !g.small);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  the agenda: a list at 819px of its own width, a grid of seven at 820 where every chip holds its figure whole (MYR 12,670.00), breaks a name only between words and keeps to its cell, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "agenda at 819 and 820", ...got, pass: ok });
+}
+
 /* 0.7.36: a part's preview in the Design System artifact takes the ground to its edges in dark, never the browser's
    near-black canvas round a margin (found on 22 Nov 2026, against the owner's rule that dark is a twilight grey) */
 {

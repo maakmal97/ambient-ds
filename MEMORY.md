@@ -3,9 +3,11 @@
 ## State
 
 - Current version: read `package.json` (0.7.36 on 23 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
-- Open on the agenda (`amb-agenda`, G6 of Salt Desk's move, 0.7.36): the reviewer measured its chips cramped from 720 to 819px of the
-  agenda's own width ("MYR 12,670.00" splits after MYR) and advised the grid from 820px; the owner's answer A6 said the list below 720px,
-  so the grid starts at 720 until he answers (asked through the moderator, 23 Nov 2026).
+- The agenda (`amb-agenda`, G6 of Salt Desk's move, 0.7.36) is a list up to 819px of its own width and a grid of seven from 820px:
+  the owner's answer of 23 Nov 2026 ("At 820px", relayed by the moderator), amending his A6's 720 after the reviewer measured a
+  day's chip splitting a figure after its MYR: a five-figure sum under about 770px, a six-figure one under about 815px, so 820
+  holds both whole (seven figures wrap inside the chip). A container query on the agenda, never the window; shoot's
+  audit "agenda at 819 and 820" holds it, proved red with the query set back to 720.
 - **Ambient is the owner's main design system** (his word, 12 Nov 2026). It is taking over the
   work of Afif Studio and of Salt Commodities, release by release: the plan is
   `docs/plan/consolidation.body.html`, published at https://claude.ai/artifact/KA1kSnVwY2hpNRW6aTPinV ;

@@ -2536,6 +2536,46 @@
       "pass": true
     },
     {
+      "what": "agenda at 819 and 820",
+      "light 819": {
+        "width": 819,
+        "grid": false,
+        "tracks": 1,
+        "split": [],
+        "midWord": [],
+        "spill": [],
+        "small": 0
+      },
+      "light 820": {
+        "width": 820,
+        "grid": true,
+        "tracks": 7,
+        "split": [],
+        "midWord": [],
+        "spill": [],
+        "small": 0
+      },
+      "dark 819": {
+        "width": 819,
+        "grid": false,
+        "tracks": 1,
+        "split": [],
+        "midWord": [],
+        "spill": [],
+        "small": 0
+      },
+      "dark 820": {
+        "width": 820,
+        "grid": true,
+        "tracks": 7,
+        "split": [],
+        "midWord": [],
+        "spill": [],
+        "small": 0
+      },
+      "pass": true
+    },
+    {
       "what": "card preview ground",
       "Approval": {
         "margin": "0px",
