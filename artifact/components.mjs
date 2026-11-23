@@ -358,7 +358,7 @@ export const COMPONENTS = [
   },
   {
     name: "Icon", group: "Foundations", height: 240, subtitle: "39 glyphs in one sprite",
-    summary: "An icon is one of 37 glyphs in `icons.svg`, drawn in the colour of the text around it.",
+    summary: "An icon is one of 39 glyphs in `icons.svg`, drawn in the colour of the text around it.",
     icons: true,
     rules: [
       "Use an icon only by name: `<svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-NAME\"/></svg>`. The sprite `icons.svg` must be the first thing in the page's body.",
