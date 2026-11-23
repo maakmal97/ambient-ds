@@ -992,6 +992,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       await tap(btns.nth(1)); await wait();
       spanned = await t.evaluate((t) => { const l = t.querySelectorAll(".amb-explain__line")[1], r = l.getBoundingClientRect(), s = t.parentElement.getBoundingClientRect(); return { span: l.hasAttribute("data-amb-span"), in: r.left >= s.left - 0.5 && r.right <= s.right + 0.5 && r.width > 200, under: r.top >= t.querySelector("thead").getBoundingClientRect().bottom - 1 }; });
       await page.keyboard.press("Escape"); await wait();
+      /* the spanning line shut, the next head's line hangs from its own head again (or spans in its own right), inside the box */
+      await tap(btns.nth(2)); await wait();
+      spanned.after = await t.evaluate((t) => { const l = t.querySelectorAll(".amb-explain__line")[2], r = l.getBoundingClientRect(), s = t.parentElement.getBoundingClientRect(); return { own: l.offsetParent === l.closest(".amb-explain") || l.hasAttribute("data-amb-span"), in: r.left >= s.left - 0.5 && r.right <= s.right + 0.5, l: Math.round(r.left), r: Math.round(r.right), box: [Math.round(s.left), Math.round(s.right)] }; });
+      await page.keyboard.press("Escape"); await wait();
       await t.evaluate((t) => { const s = t.parentElement; s.style.width = ""; s.style.overflowX = ""; let n = t.parentElement; while (n && !/(auto|scroll)/.test(getComputedStyle(n).overflowY)) n = n.parentElement; n = n || document.scrollingElement; n.style.scrollBehavior = "auto"; n.scrollTop += t.querySelector("thead").getBoundingClientRect().bottom - (innerHeight - 20); });
       await wait();
       const at = await t.evaluate((t) => { let n = t.parentElement; while (n && !/(auto|scroll)/.test(getComputedStyle(n).overflowY)) n = n.parentElement; return (n || document.scrollingElement).scrollTop; });
@@ -1017,9 +1021,9 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   const ok = Object.entries(got).every(([k, g]) => g.boxes.length === 3 && g.boxes.every((b) => b.w >= 44 && b.h >= 44 && b.in && b.shown)
     && shut(g.hovered) && g.lines.every((l) => l.l >= 0 && l.r <= l.w && l.under && l.same && l.open === 1 && l.exp === "true" && ratio(l.fg, l.bg) >= 4.5)
     && shut(g.again) && g.opened === "open+,," && shut(g.elsewhere) && shut(g.escaped)
-    && (!k.startsWith("1440") || (g.turned && g.turned.end && g.turned.l >= 0 && g.turned.r <= g.turned.w && g.spanned && g.spanned.span && g.spanned.in && g.spanned.under && g.upward && g.upward.up && g.upward.in && g.upward.still))
+    && (!k.startsWith("1440") || (g.turned && g.turned.end && g.turned.l >= 0 && g.turned.r <= g.turned.w && g.spanned && g.spanned.span && g.spanned.in && g.spanned.under && g.spanned.after && g.spanned.after.own && g.spanned.after.in && g.upward && g.upward.up && g.upward.in && g.upward.still))
     && g.keyed === ",,open+" && shut(g.left) && !g.errs.length);
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a head that explains itself: each head a 44px target in sight (a key over the stack at 390, in Edge and WebKit), a hover alone opens nothing, a tap or a click opens its own line, one drawn at a time, under its head and inside the window at 4.5:1, a second tap, a tap elsewhere and Escape shut it, a line at the window's end turns, one with no room either side spans its row, one at the window's foot opens upward, a key's focus opens it and leaving shuts it, at 390, 1180, 1440 and 1920, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a head that explains itself: each head a 44px target in sight (a key over the stack at 390, in Edge and WebKit), a hover alone opens nothing, a tap or a click opens its own line, one drawn at a time, under its head and inside the window at 4.5:1, a second tap, a tap elsewhere and Escape shut it, a line at the window's end turns, one with no room either side spans its row and, once shut, leaves the next to hang from its own head, one at the window's foot opens upward, a key's focus opens it and leaving shuts it, at 390, 1180, 1440 and 1920, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "a head that explains itself", ...got, pass: ok });
 }

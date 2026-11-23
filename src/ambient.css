@@ -743,10 +743,10 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-explain > .amb-explain__line[data-amb-end] { left: auto; right: 0; }
 .amb-explain > .amb-explain__line[data-amb-start] { left: 0; right: auto; }
 /* a line short of room under its head (the window's foot, a dock) opens upward; one with no room at either side spans the
-   head row, hung from the row */
+   head row, hung from the row while it is open: a shut line that spanned holds the row no longer */
 .amb-explain > .amb-explain__line[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-2) + var(--amb-space-1)); }
-.amb-table > thead > tr:has(.amb-explain__line[data-amb-span]) { position: relative; }
-.amb-table > thead > tr:has(.amb-explain__line[data-amb-span]) .amb-explain { position: static; }
+.amb-table > thead > tr:has(.amb-explain__line[data-amb-span]:not([hidden])) { position: relative; }
+.amb-table > thead > tr:has(.amb-explain__line[data-amb-span]:not([hidden])) .amb-explain { position: static; }
 .amb-explain > .amb-explain__line[data-amb-span] { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
 .amb-explain > .amb-explain__line[data-amb-span][data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 @container amb (max-width: 719px) {
