@@ -243,6 +243,12 @@ const CASES = [
   ["a pill with no word span named apart from what it shows", ST(WAITP, '<button type="button" class="amb-pill amb-pill--quiet" aria-label="Queue">Waiting 3</button>'), 'the pill named "Queue" shows "Waiting 3"'],
   ["a status count with a bracket", ST('<span class="amb-segment__count">3</span>', '<span class="amb-segment__count">(3</span>'), 'a count in a status end reads "(3"'],
   ["a status link with a data-target", ST(APPR, APPR.replace(" aria-label", ' data-target="approve" aria-label')), null],
+  /* G11's re-check: a hidden chip is not what a pill shows; a name for a larger count; target in capitals or spaced; a name on the end */
+  ["a status pill holding a hidden negative chip", ST(WAITP, WAITP.replace("</button>", '<span class="amb-chip amb-chip--neg" hidden>2</span></button>')), null],
+  ["a status pill named for a larger count", ST('aria-label="Waiting, 3"', 'aria-label="Waiting, 30"'), 'the Waiting pill says its word and its count to a reader whatever is drawn: aria-label="Waiting, 3"'],
+  ["a status link with TARGET in capitals", ST(APPR, APPR.replace(" aria-label", ' TARGET="_blank" aria-label')), "the Approve link opens another window"],
+  ["a status link with target spaced", ST(APPR, APPR.replace(" aria-label", ' target = "_blank" aria-label')), "the Approve link opens another window"],
+  ["a status end named Live", ST('<div class="amb-status__end">', '<div class="amb-status__end" role="group" aria-label="Live">'), "a status end with a name or a role of its own"],
   ["filters that combine with no role", FR('<div class="amb-filter-row" role="group"', '<div class="amb-filter-row"'), "filters that combine are <div"],
   ["a row of one filter", treed(FROW.replace(FMONTH, "").replace(FBOXOF(FROW, "kind"), "")), "a row of 1 filter"],
   ["a row of six filters", FR(FMONTH, FMONTH + ["Who", "Book", "Place"].map(FBOX).join("")), "a row of 6 filters"],

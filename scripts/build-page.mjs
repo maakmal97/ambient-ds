@@ -883,6 +883,7 @@ for (const e of find(top, is("amb-status__end"))) {
   const kids = els(e), pill = (k) => k.cls.includes("amb-pill") && k.cls.includes("amb-pill--quiet") && (k.tag === "a" || (k.tag === "button" && attr(k, "type") === "button"));
   const circle = (k) => k.tag === "button" && attr(k, "type") === "button" && k.cls.includes("amb-circle") && k.cls.includes("amb-circle--plain");
   if (loose(e)) bad(e, "words loose in a status end: each control says its own word");
+  if (attr(e, "aria-label") !== undefined || attr(e, "role") !== undefined) bad(e, 'a status end with a name or a role of its own: the status is the group, <div class="amb-status__end"> takes neither');
   if (kids.length > 5) bad(e, `a status end of ${kids.length} controls: five at most, the place's indicators and its one action as quiet pills, then the bell and the key as plain circles`);
   const odd = kids.find((k) => !pill(k) && !circle(k));
   if (odd) { bad(odd, `a status end holds quiet pills, then plain circles, and nothing else: ${END_PILL}, or <button type="button" class="amb-circle amb-circle--plain" aria-label="Alerts, this device"> holding its glyph`); continue; }
@@ -895,20 +896,24 @@ for (const e of find(top, is("amb-status__end"))) {
   /* every pill, words or none: a name it is given starts with what the eye reads on it (speech input says what it sees),
      compared with the commas between words dropped, never through a RegExp made of the page's words */
   const flat = (s) => s.replace(/,(\s|$)/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  /* a name starts with what is shown when what follows is not more of the same word or figure ("Waiting, 30" names no pill
+     showing 3); what is shown leaves out what is hidden (a negative chip held hidden until it carries a count) */
+  const leads = (label, shows) => { const f = flat(label), v = flat(shows); return f.startsWith(v) && !/[\p{L}\p{N}]/u.test(f.charAt(v.length)); };
+  const seen = (n) => (n.text !== undefined ? n.text : /(^|\s)hidden(\s|=|$)/.test(n.attrs || "") ? "" : n.kids.map(seen).join(" ")).replace(/\s+/g, " ").trim();
   for (const k of kids.filter(pill)) {
     const wordEl = find(k, is("amb-status__word"))[0], countEl = find(k, is("amb-segment__count"))[0], label = attr(k, "aria-label"), n = countEl ? said(countEl) : "";
     if (countEl && !/^\d{1,3}(,\d{3})*$/.test(n)) bad(countEl, `a count in a status end reads "${n}": a whole number, with its comma from 1,000`);
-    const shows = spoken(k), word = wordEl ? said(wordEl) : shows, says = (word + (n ? ", " + n : "")).trim();
+    const shows = seen(k), word = wordEl ? said(wordEl) : shows, says = (word + (n ? ", " + n : "")).trim();
     if (wordEl) {
       const first = els(k)[0];
       if (!first || first.tag !== "svg" || !first.cls.includes("amb-icon")) bad(k, `the ${word} pill's word is not drawn on a narrow row, so a glyph leads it and names it there: ${END_PILL}`);
-      if (!label || !flat(label).startsWith(flat(shows))) bad(k, `the ${word} pill says its word${n ? " and its count" : ""} to a reader whatever is drawn: aria-label="${says}"`);
-    } else if (label !== undefined && !flat(label).startsWith(flat(shows))) bad(k, `the pill named "${label}" shows "${shows}": a name starts with what the eye reads on it, aria-label="${shows}" and what more it says after, or no aria-label`);
+      if (!label || !leads(label, shows)) bad(k, `the ${word} pill says its word${n ? " and its count" : ""} to a reader whatever is drawn: aria-label="${says}"`);
+    } else if (label !== undefined && !leads(label, shows)) bad(k, `the pill named "${label}" shows "${shows}": a name starts with what the eye reads on it, aria-label="${shows}" and what more it says after, or no aria-label`);
     if (k.tag !== "a") continue;
     const href = attr(k, "href"), name = label || shows;
-    if (/(^|\s)target=/.test(k.attrs)) bad(k, `the ${word} link opens another window (target): it opens where it is`);
+    if (/(^|\s)target\s*=/i.test(k.attrs)) bad(k, `the ${word} link opens another window (target): it opens where it is`);
     if (!href || href === "#" || href === "...") bad(k, `the ${word} link goes nowhere: href="/accounts/approve", the address of the app it opens (its whole address on another origin), or href="#place" for a place in this one`);
-    else if (!href.startsWith("#") && !(flat(name).startsWith(flat(shows)) && /^ (in|on) \S/.test(flat(name).slice(flat(shows).length)))) bad(k, `the ${word} link leaves this app, so its name says for where after what it shows: aria-label="${says}, in Accounts"`);
+    else if (!href.startsWith("#") && !(leads(name, shows) && /^ (in|on) \S/.test(flat(name).slice(flat(shows).length)))) bad(k, `the ${word} link leaves this app, so its name says for where after what it shows: aria-label="${says}, in Accounts"`);
   }
 }
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;

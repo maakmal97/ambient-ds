@@ -451,12 +451,14 @@ button.amb-status__state:hover { background: var(--amb-well); }
    beside its count names it wherever its word is not drawn. In a place's head, where the row cannot hold the end beside
    Live, the time and the state, the end takes a line of its own under them (the owner's answer of 23 Nov 2026), and the
    head's rows then keep their own heights. Where even that line cannot hold it, ambient.js marks the status
-   (data-amb-fit, read from what is drawn, in this order): words, the end's words are not drawn; title, in the bar's row
-   only, the bar's title ends in an ellipsis at 12rem; flag, the flag's word is not drawn; out, the status leaves the bar's
-   row for the head's, where the steps begin again. Every word stays for a reader; nothing here is sized by the script */
+   (data-amb-fit, read from what is drawn, in this order): state, in the bar's row first, the state's own word (when it
+   next changes) is not drawn; words, the end's words are not drawn; title, in the bar's row only, the bar's title ends in
+   an ellipsis at 12rem; flag, the flag's word is not drawn; out, the status leaves the bar's row for the head's, where
+   the steps begin again. Every word stays for a reader; nothing here is sized by the script */
 .amb-head:where(:has(> .amb-status > .amb-status__end > :nth-child(4)), :has(> .amb-status > .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { grid-auto-rows: minmax(var(--amb-head-row), auto); }
 .amb-status:where(:has(> .amb-status__end > :nth-child(4)), :has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { flex-wrap: wrap; row-gap: 2px; }
 .amb-status[data-amb-fit~="words"] > .amb-status__end .amb-status__word,
+.amb-status[data-amb-fit~="state"] > .amb-status__state .amb-status__word,
 .amb-status[data-amb-fit~="flag"] > .amb-status__flag > .amb-status__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .amb-status[data-amb-fit~="words"] > .amb-status__end { gap: 6px; }
 .amb-status[data-amb-fit~="words"] > .amb-status__end > .amb-pill { padding-inline: var(--amb-space-2); }

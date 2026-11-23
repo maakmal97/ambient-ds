@@ -533,7 +533,9 @@
     var long = !!title && title.getBoundingClientRect().width > 12 * parseFloat(root) + 0.5;
     var wide = st.parentElement.getBoundingClientRect().width, key = root + "|" + (title ? title.textContent : "") + "|" + st.textContent;
     var held = lifted && st.ambOut && st.ambOut.key === key && wide < st.ambOut.wide + 16;
-    var steps = lifted ? ["", "words"].concat(long ? ["words title", "words title flag"] : ["words flag"], ["out", "out words", "out words flag"]) : ["", "words", "words flag"];
+    /* the state's own word (when it next changes) goes first in the bar's row, as its label gives way first; in a head's
+       row the end has a line of its own, so its words go before the state's */
+    var steps = lifted ? ["", "state", "state words"].concat(long ? ["state words title", "state words title flag"] : ["state words flag"], ["out", "out words", "out state words", "out state words flag"]) : ["", "words", "state words", "state words flag"];
     for (var i = 0; i < steps.length; i++) {
       var up = lifted && steps[i].indexOf("out") < 0;
       if (up && held) continue;
@@ -541,7 +543,9 @@
       if (fitsRow(st, up ? hero : null, up)) break;
     }
     if (!lifted) return;
-    if (/^out/.test(steps[Math.min(i, steps.length - 1)])) st.ambOut = { key: key, wide: st.ambOut && st.ambOut.key === key ? Math.max(st.ambOut.wide, wide) : wide };
+    /* where it left is kept while it is held: a read that was held never moves it, so a window widened a little at a time
+       still brings it back 16px on */
+    if (/^out/.test(steps[Math.min(i, steps.length - 1)])) st.ambOut = { key: key, wide: held ? st.ambOut.wide : wide };
     else st.ambOut = null;
   }
   /* every status is read at once, the marks cleared first, so a place shown or hidden leaves no mark on another's title */
@@ -555,11 +559,16 @@
   function fitSoon() { if (fitAsked) return; fitAsked = true; requestAnimationFrame(function () { fitAsked = false; fitAll(); }); }
   /* the marks are set in the next frame, never inside the observer, so a mark that changes a size cannot loop it */
   var fitSized = typeof ResizeObserver === "function" ? new ResizeObserver(fitSoon) : null;
+  /* an end the app draws again is a new element: it is observed again whenever the status is wired */
   function fitWire(st) {
-    if (st.ambFit || !fitSized) return;
-    st.ambFit = true;
-    var end = st.querySelector(":scope > .amb-status__end"), hero = heroOf(st) || (st.closest(".amb-screen") && st.closest(".amb-screen").querySelector(".amb-hero--compact")), title = hero && hero.querySelector(":scope > .amb-hero__title");
-    [st, st.parentElement, end, title].forEach(function (x) { if (x) fitSized.observe(x); });
+    if (!fitSized) return;
+    if (!st.ambFit) {
+      st.ambFit = true;
+      var hero = heroOf(st) || (st.closest(".amb-screen") && st.closest(".amb-screen").querySelector(".amb-hero--compact")), title = hero && hero.querySelector(":scope > .amb-hero__title");
+      [st, st.parentElement, title].forEach(function (x) { if (x) fitSized.observe(x); });
+    }
+    var end = st.querySelector(":scope > .amb-status__end");
+    if (end && end !== st.ambEnd) { st.ambEnd = end; fitSized.observe(end); }
   }
 
   function wire(rootEl) {
@@ -585,6 +594,9 @@
         var fb = n.closest ? n.closest(".amb-filter") : null, rw = n.closest ? n.closest(".amb-filter-row") : null;
         if (fb) sayFilter(fb);
         if (rw) rowSync(rw);
+        /* anything drawn inside a status (its end drawn again, a pill added) wires its end and reads it in the next frame */
+        var sx = n.closest ? n.closest(".amb-status") : null;
+        if (sx) { fitWire(sx); fitSoon(); }
         continue;
       }
       if (!n.closest) continue;
