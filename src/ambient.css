@@ -488,6 +488,19 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-filter__opt > .amb-segment__count { margin-left: auto; padding-left: var(--amb-space-4); font-size: var(--amb-text-subhead); color: var(--amb-ink-2); }
 .amb-filter__opt[aria-disabled="true"] { color: var(--amb-ink-3); cursor: default; }
 @media (forced-colors: active) { .amb-filter__opt[aria-pressed="true"] { outline: 2px solid CanvasText; outline-offset: -2px; } }
+/* a menu that would leave the screen at its end opens toward its start, and one that would leave it at its start the
+   other way: ambient.js measures it as it opens (data-amb-end, data-amb-start) */
+.amb-filter__menu[data-amb-end] { left: auto; right: 0; }
+.amb-filter--end > .amb-filter__menu[data-amb-start] { left: 0; right: auto; }
+/* 0.7.37: filters that combine. Two to five filters of different kinds stand in one row over one list, each pill
+   naming its kind and the choice made, and one Clear at the row's end puts every filter back to its first choice,
+   All. The row wraps and never slides. A filter set to anything but All is edged in the accent (its words say it
+   too: State Owed, never State All), and Clear is dimmed while there is nothing to clear. ambient.js keeps both */
+.amb-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2); min-width: 0; }
+.amb-filter-row > .amb-filter { align-self: center; }
+.amb-filter-row__clear { margin-left: auto; }
+.amb-filter__btn[data-amb-set] { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); color: var(--amb-ink); }
+@media (forced-colors: active) { .amb-filter__btn[data-amb-set] { border: 2px solid Highlight; box-shadow: none; } }
 
 /* ---- Pane and plate: a raised surface; a plate is a pane of label-over-value rows ---- */
 .amb-pane, .amb-plate { border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); }

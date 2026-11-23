@@ -5,27 +5,7 @@
       "width": 390,
       "what": "light",
       "pass": true,
-      "controls": 265,
-      "fields": 11,
-      "texts": 3219,
-      "small": [],
-      "thin": [],
-      "tiny": [],
-      "sideways": [],
-      "refused": [],
-      "motion": {
-        "reduced": false,
-        "dur": "300ms",
-        "durFast": "140ms",
-        "pillTransition": "0.14s, 0.14s"
-      },
-      "console": []
-    },
-    {
-      "width": 390,
-      "what": "sheet open",
-      "pass": true,
-      "controls": 270,
+      "controls": 269,
       "fields": 11,
       "texts": 3228,
       "small": [],
@@ -43,11 +23,31 @@
     },
     {
       "width": 390,
+      "what": "sheet open",
+      "pass": true,
+      "controls": 274,
+      "fields": 11,
+      "texts": 3237,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 390,
       "what": "dark",
       "pass": true,
-      "controls": 265,
+      "controls": 269,
       "fields": 11,
-      "texts": 3219,
+      "texts": 3228,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -65,27 +65,7 @@
       "width": 1180,
       "what": "light",
       "pass": true,
-      "controls": 265,
-      "fields": 11,
-      "texts": 3282,
-      "small": [],
-      "thin": [],
-      "tiny": [],
-      "sideways": [],
-      "refused": [],
-      "motion": {
-        "reduced": false,
-        "dur": "300ms",
-        "durFast": "140ms",
-        "pillTransition": "0.14s, 0.14s"
-      },
-      "console": []
-    },
-    {
-      "width": 1180,
-      "what": "sheet open",
-      "pass": true,
-      "controls": 270,
+      "controls": 269,
       "fields": 11,
       "texts": 3291,
       "small": [],
@@ -103,11 +83,31 @@
     },
     {
       "width": 1180,
+      "what": "sheet open",
+      "pass": true,
+      "controls": 274,
+      "fields": 11,
+      "texts": 3300,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 1180,
       "what": "dark",
       "pass": true,
-      "controls": 265,
+      "controls": 269,
       "fields": 11,
-      "texts": 3282,
+      "texts": 3291,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -125,27 +125,7 @@
       "width": 1440,
       "what": "light",
       "pass": true,
-      "controls": 265,
-      "fields": 11,
-      "texts": 3282,
-      "small": [],
-      "thin": [],
-      "tiny": [],
-      "sideways": [],
-      "refused": [],
-      "motion": {
-        "reduced": false,
-        "dur": "300ms",
-        "durFast": "140ms",
-        "pillTransition": "0.14s, 0.14s"
-      },
-      "console": []
-    },
-    {
-      "width": 1440,
-      "what": "sheet open",
-      "pass": true,
-      "controls": 270,
+      "controls": 269,
       "fields": 11,
       "texts": 3291,
       "small": [],
@@ -163,11 +143,31 @@
     },
     {
       "width": 1440,
+      "what": "sheet open",
+      "pass": true,
+      "controls": 274,
+      "fields": 11,
+      "texts": 3300,
+      "small": [],
+      "thin": [],
+      "tiny": [],
+      "sideways": [],
+      "refused": [],
+      "motion": {
+        "reduced": false,
+        "dur": "300ms",
+        "durFast": "140ms",
+        "pillTransition": "0.14s, 0.14s"
+      },
+      "console": []
+    },
+    {
+      "width": 1440,
       "what": "dark",
       "pass": true,
-      "controls": 265,
+      "controls": 269,
       "fields": 11,
-      "texts": 3282,
+      "texts": 3291,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -2536,6 +2536,222 @@
       "pass": true
     },
     {
+      "what": "filters that combine",
+      "390 light": {
+        "start": {
+          "pills": [
+            "State Owed [set]",
+            "Month All",
+            "Kind All"
+          ],
+          "clear": "false"
+        },
+        "menus": [
+          {
+            "open": true,
+            "l": 33,
+            "r": 257,
+            "w": 390
+          },
+          {
+            "open": true,
+            "l": 71,
+            "r": 295,
+            "w": 390
+          },
+          {
+            "open": true,
+            "l": 33,
+            "r": 257,
+            "w": 390
+          }
+        ],
+        "cleared": {
+          "pills": [
+            "State All",
+            "Month All",
+            "Kind All"
+          ],
+          "clear": "true"
+        },
+        "events": [
+          {
+            "value": "",
+            "clear": true
+          }
+        ],
+        "after": 1,
+        "set": {
+          "pills": [
+            "State All",
+            "Month Nov [set]",
+            "Kind All"
+          ],
+          "clear": "false"
+        }
+      },
+      "390 dark": {
+        "start": {
+          "pills": [
+            "State Owed [set]",
+            "Month All",
+            "Kind All"
+          ],
+          "clear": "false"
+        },
+        "menus": [
+          {
+            "open": true,
+            "l": 33,
+            "r": 257,
+            "w": 390
+          },
+          {
+            "open": true,
+            "l": 71,
+            "r": 295,
+            "w": 390
+          },
+          {
+            "open": true,
+            "l": 33,
+            "r": 257,
+            "w": 390
+          }
+        ],
+        "cleared": {
+          "pills": [
+            "State All",
+            "Month All",
+            "Kind All"
+          ],
+          "clear": "true"
+        },
+        "events": [
+          {
+            "value": "",
+            "clear": true
+          }
+        ],
+        "after": 1,
+        "set": {
+          "pills": [
+            "State All",
+            "Month Nov [set]",
+            "Kind All"
+          ],
+          "clear": "false"
+        }
+      },
+      "1440 light": {
+        "start": {
+          "pills": [
+            "State Owed [set]",
+            "Month All",
+            "Kind All"
+          ],
+          "clear": "false"
+        },
+        "menus": [
+          {
+            "open": true,
+            "l": 353,
+            "r": 577,
+            "w": 1440
+          },
+          {
+            "open": true,
+            "l": 493,
+            "r": 717,
+            "w": 1440
+          },
+          {
+            "open": true,
+            "l": 623,
+            "r": 847,
+            "w": 1440
+          }
+        ],
+        "cleared": {
+          "pills": [
+            "State All",
+            "Month All",
+            "Kind All"
+          ],
+          "clear": "true"
+        },
+        "events": [
+          {
+            "value": "",
+            "clear": true
+          }
+        ],
+        "after": 1,
+        "set": {
+          "pills": [
+            "State All",
+            "Month Nov [set]",
+            "Kind All"
+          ],
+          "clear": "false"
+        }
+      },
+      "1440 dark": {
+        "start": {
+          "pills": [
+            "State Owed [set]",
+            "Month All",
+            "Kind All"
+          ],
+          "clear": "false"
+        },
+        "menus": [
+          {
+            "open": true,
+            "l": 353,
+            "r": 577,
+            "w": 1440
+          },
+          {
+            "open": true,
+            "l": 493,
+            "r": 717,
+            "w": 1440
+          },
+          {
+            "open": true,
+            "l": 623,
+            "r": 847,
+            "w": 1440
+          }
+        ],
+        "cleared": {
+          "pills": [
+            "State All",
+            "Month All",
+            "Kind All"
+          ],
+          "clear": "true"
+        },
+        "events": [
+          {
+            "value": "",
+            "clear": true
+          }
+        ],
+        "after": 1,
+        "set": {
+          "pills": [
+            "State All",
+            "Month Nov [set]",
+            "Kind All"
+          ],
+          "clear": "false"
+        }
+      },
+      "pass": true
+    },
+    {
       "what": "agenda at 819 and 820",
       "light 819": {
         "width": 819,
@@ -2598,9 +2814,9 @@
       "width": 390,
       "what": "reduced motion",
       "pass": true,
-      "controls": 265,
+      "controls": 269,
       "fields": 11,
-      "texts": 3219,
+      "texts": 3228,
       "small": [],
       "thin": [],
       "tiny": [],

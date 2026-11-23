@@ -597,6 +597,18 @@ const placeHead = `<div class="amb-head"><div class="amb-segment amb-segment--sl
 const filterOpts = [["All", 6], ["Orders", 2], ["Payments", 1], ["Messages", 3], ["Accounts", 0]];
 const filterPart = `<div class="amb-filter"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn" aria-expanded="false" aria-controls="show-filter">Show <span class="amb-filter__value">All</span>${ic("chevron")}</button>
 <div class="amb-filter__menu" id="show-filter" role="group" aria-label="Show" hidden>${filterOpts.map(([l, n], i) => `<button type="button" class="amb-filter__opt" aria-pressed="${i ? "false" : "true"}"${n ? "" : ' aria-disabled="true"'}>${ic("check")}<span class="amb-filter__word">${l}</span><span class="amb-segment__count">${n}</span></button>`).join("")}</div></div>`;
+/* filters that combine (0.7.37): filters of different kinds over one list, each choice counted with the other filters
+   as they stand, so every pressed choice holds the same number, the list as it stands (7); one Clear at the row's end */
+const FROW = [
+  ["State", [["All", 24], ["Paid", 15], ["Owed", 7], ["Written off", 2]], 2],
+  ["Month", [["All", 7], ["Sep", 1], ["Oct", 2], ["Nov", 4]], 0],
+  ["Kind", [["All", 7], ["Sale", 5], ["Delivery", 2], ["Refund", 0]], 0],
+];
+const frowFilter = ([kind, opts, on]) => `<div class="amb-filter"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn" aria-expanded="false" aria-controls="row-${kind.toLowerCase()}">${kind} <span class="amb-filter__value">${opts[on][0]}</span>${ic("chevron")}</button>
+<div class="amb-filter__menu" id="row-${kind.toLowerCase()}" role="group" aria-label="${kind}" hidden>${opts.map(([l, n], i) => `<button type="button" class="amb-filter__opt" aria-pressed="${i === on}"${n ? "" : ' aria-disabled="true"'}>${ic("check")}<span class="amb-filter__word">${l}</span><span class="amb-segment__count">${n}</span></button>`).join("")}</div></div>`;
+const filterRow = `<div class="amb-filter-row" role="group" aria-label="Filter the entries">
+${FROW.map(frowFilter).join("\n")}
+<button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="${FROW.every((f) => !f[2])}">Clear</button></div>`;
 const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
   .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page" aria-label="Queue, 6 waiting"' : ""}>${ic(i)}<span>${l}</span>${l === "Queue" ? '<span class="amb-tab__count" aria-hidden="true">6</span>' : ""}</button>`).join("")}</nav>`;
 /* a working shell (0.7.16, redrawn 0.7.20): the same kind of screen with amb-shell--work, in a wide frame: the hero a
@@ -959,6 +971,7 @@ ${part("Segment", "One choice of a few: Salt QR's rail switch. Here each rail ca
   `<div class="amb-segment" role="group" aria-label="Payment method"><button type="button" class="amb-segment__opt" aria-pressed="true" data-amb-mood="lagoon" value="qr">QR <span class="amb-segment__count">13</span></button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="dusk" value="transfer">Transfer <span class="amb-segment__count">14</span></button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="flare" value="jompay">JomPAY <span class="amb-segment__count">1</span></button></div>`)}
 ${part("Place head", "What every place of an app opens with under its title, nothing between: its parts as a segment, sliding sideways inside itself where more than fit, then its status, a live chip, the time, the state and at its end the indicators. The two rows are one height on every place and every width. A place with one view has no parts, so its status stands first; a filter never stands here.", placeHead, "spec-stage--col")}
 ${part("Filter", "A choice that narrows a list, at the head of that list: a quiet pill that names the choice made and opens a menu of the choices, each counted, the pressed one ticked. Escape or a tap elsewhere closes it.", filterPart, "spec-stage--col")}
+${part("Filters that combine", "Several filters of different kinds over one list, in one row: each pill names its kind and the choice made, a filter set to anything but All is edged, and one Clear at the row's end puts every filter back to All. Each choice is counted with the other filters as they stand, so every pressed choice holds the same number.", filterRow, "spec-stage--col")}
 ${part("Row", "A 56px thumb, two lines, what trails, and a hairline that starts where the text does. The thumb takes the mood of its own kind. A row is tappable whole and trails its amount, or it carries controls of its own and the amount moves to the second line. A suspended row says why in words.",
   `<ul class="amb-list amb-list--ruled">${ACCOUNTS.slice(0, 2).map(accountRow).join("")}${controlRow(ACCOUNTS[3])}
 ${loanRow("HF", "Home financing", "Instalment 4 of 61, MYR 2,450.00 a month", 4, 61, "MYR 139,650.00")}

@@ -67,6 +67,14 @@ const AGWEEKS = (days) => `<ol class="amb-agenda__dows" aria-hidden="true">${["M
 <ol class="amb-agenda__days" role="list" aria-label="One week from Monday 09 Nov 2026">${days}</ol>`;
 const AGENDA = (days = AGDAYS({ 4: AGC("Port Bakery") })) => `<div class="amb-agenda">${AGRAILS}
 ${AGWEEKS(days)}</div>`;
+/* 0.7.37: the specimen's filters that combine, State set to Owed, in the work screen. FR swaps one exact string in it;
+   FBOXOF is one filter's box by its kind, FPRESS presses or releases one of its choices by its word, FVALUE renames its pill */
+const FROW = cut(/<div class="amb-filter-row"[\s\S]*?Clear<\/button><\/div>/), FR = (a, b) => { if (!FROW.includes(a)) throw new Error("not in the row: " + a); return treed(FROW.replace(a, () => b)); };
+const FBOXOF = (src, k) => new RegExp(`<div class="amb-filter"><button[^>]*aria-controls="row-${k}"[\\s\\S]*?<\\/div><\\/div>\\n`).exec(src)[0];
+const FPRESS = (src, k, word, v) => { const box = FBOXOF(src, k), to = box.replace(new RegExp(`aria-pressed="(?:true|false)"((?: aria-disabled="true")?>(?:(?!</button>)[\\s\\S])*?<span class="amb-filter__word">${word}</span>)`), `aria-pressed="${v}"$1`); if (to === box) throw new Error("no " + word + " in " + k); return src.replace(box, () => to); };
+const FVALUE = (src, k, word) => src.replace(new RegExp(`(aria-controls="row-${k}">[A-Za-z]+ <span class="amb-filter__value">)[^<]*`), `$1${word}`);
+const FMONTH = FBOXOF(FROW, "month"), FBOX = (k) => FMONTH.replaceAll("row-month", "row-" + k.toLowerCase()).replace("Month <span", k + " <span").replace('aria-label="Month"', `aria-label="${k}"`);
+const FCLEAR = '\n<button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="false">Clear</button>';
 /* 0.7.6: the work screen's choice with a lead glyph on each option */
 const MARK6 = '<span class="amb-option__mark" aria-hidden="true"></span>', G6 = (g) => '<svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-' + g + '"/></svg>';
 const GLYPHED = work.replace(MARK6, MARK6 + G6("bank")).replace(new RegExp(MARK6 + '(?!<svg)'), MARK6 + G6("card"));
@@ -167,6 +175,26 @@ const CASES = [
   ["a box current that opens nothing", treed(TREEP.replace('<div class="amb-tree__box">', '<div class="amb-tree__box" aria-current="true">')), 'aria-current="true" marks'],
   /* 0.7.36: an agenda, a calendar of names, put in the work screen's queue */
   ["an agenda as it stands", treed(AGENDA()), null],
+  ["filters that combine as they stand", treed(FROW), null],
+  ["filters that combine with no role", FR('<div class="amb-filter-row" role="group"', '<div class="amb-filter-row"'), "filters that combine are <div"],
+  ["a row of one filter", treed(FROW.replace(FMONTH, "").replace(FBOXOF(FROW, "kind"), "")), "a row of 1 filter"],
+  ["a row of six filters", FR(FMONTH, FMONTH + ["Who", "Book", "Place"].map(FBOX).join("")), "a row of 6 filters"],
+  ["a row with no Clear", FR(FCLEAR, ""), "then one Clear, last"],
+  ["a row whose Clear stands first", treed(FROW.replace(FCLEAR, "").replace('aria-label="Filter the entries">', 'aria-label="Filter the entries">' + FCLEAR)), "then one Clear, last"],
+  ["a row whose Clear reads Reset", FR('aria-disabled="false">Clear</button>', 'aria-disabled="false">Reset</button>'), "Clear is <button"],
+  ["a row with words loose in it", FR(FCLEAR, " Showing 7" + FCLEAR), "words loose in a row of filters"],
+  ["a filter in a row whose pill opens another menu", FR('aria-controls="row-month"', 'aria-controls="row-months"'), "a filter in a row is <div"],
+  ["a filter in a row whose pill names no kind", FR('aria-controls="row-month">Month <span', 'aria-controls="row-month"><span'), "names its kind, then the choice made"],
+  ["two filters of one kind in a row", FR(FMONTH, FBOX("State")), "two filters of one kind, State"],
+  ["a filter's menu named apart from its pill", FR('aria-label="Month" hidden', 'aria-label="When" hidden'), 'menu is aria-label="Month"'],
+  ["a filter whose first choice is not All", FR('<span class="amb-filter__word">All</span><span class="amb-segment__count">24</span>', '<span class="amb-filter__word">Any</span><span class="amb-segment__count">24</span>'), 'first choice reads "Any"'],
+  ["a filter with two choices pressed", treed(FPRESS(FROW, "state", "Paid", "true")), "presses 2 choices"],
+  ["a pill that names another choice than the one pressed", treed(FVALUE(FROW, "state", "Paid")), 'pill reads "Paid"'],
+  ["a choice counted in words", FR('<span class="amb-segment__count">15</span>', '<span class="amb-segment__count">fifteen</span>'), "a whole number"],
+  ["pressed choices that hold different numbers", FR(FMONTH, FMONTH.replace('<span class="amb-segment__count">7</span>', '<span class="amb-segment__count">9</span>')), "every pressed choice holds the same number"],
+  ["a Clear dimmed while a filter is set", FR('aria-disabled="false">Clear', 'aria-disabled="true">Clear'), "Clear is dimmed while 1 filter is set"],
+  ["a Clear live with nothing to clear", treed(FVALUE(FPRESS(FPRESS(FROW, "state", "All", "true"), "state", "Owed", "false"), "state", "All")), "Clear has nothing to clear"],
+  ["a dimmed choice pressed", treed(FVALUE(FPRESS(FPRESS(FROW, "kind", "Refund", "true"), "kind", "All", "false"), "kind", "Refund")), "the pressed choice Refund is dimmed"],
   ["an agenda of rails alone", treed(AGENDA().replace(/\n<ol class="amb-agenda__dows"[\s\S]*<\/ol><\/div>$/, "</div>")), null],
   ["an agenda's rail that miscounts", treed(AGENDA().replace('<span class="amb-agenda__count">1</span>', '<span class="amb-agenda__count">2</span>')), "counts 2 and holds 1"],
   ["an agenda's name twice", treed(AGENDA(AGDAYS({ 4: AGC("Juniper Kitchens") }))), "stands twice on one agenda"],

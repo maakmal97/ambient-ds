@@ -69,7 +69,7 @@
 ## What the system does not have
 
 - In work (0.5): one box a digit for a code; a swipe on a row; a read receipt or a sign that
-  someone is typing; a file or a picture in a thread; filters that combine; a list that loads
+  someone is typing; a file or a picture in a thread; a list that loads
   more as it scrolls; a budget against actual as a part of its own (two `amb-stat`); a lower
   opacity for a line still sending (it would drop its text under 4.5:1: the word says it); a
   tinted ground for my lines in a thread (a new colour: mine stay the accent).
@@ -239,6 +239,8 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   agenda's date rule does (0.7.36).
 - A part whose own sheets stand after the shell gives them as `part()`'s fifth argument, `after`, in `scripts/build-specimen.mjs`;
   the artifact puts them after its markup under `<!-- after the shell -->`, and the proof stands them there (0.7.36, the agenda).
+- A Haiku test run from a worktree gives Haiku that worktree's `scripts/build-page.mjs` by its path: the built guide names the main
+  checkout's builder, which has not got the new part yet and refuses its classes as not in Ambient (0.7.37, G7).
 - The builder knows a state class only from its list in `scripts/build-page.mjs` (`known`): a new `is-*` goes there (0.7.36 added
   `is-past` and `is-today`).
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`

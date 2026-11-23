@@ -838,6 +838,48 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "disclose", ...got, pass: ok });
 }
 
+/* 0.7.37: filters that combine, at 390 by touch and at 1440 by mouse, light and dark: the set filter's pill edged and
+   Clear live; every menu opened inside the window, a menu that would leave it at its end opened toward its start; Clear
+   puts every pill back to All, fires one amb:change with detail.clear and dims itself; a tap on it dimmed does nothing;
+   a choice made sets its pill and wakes Clear again */
+{
+  const got = {};
+  for (const [w, h, touch] of [[390, 844, true], [1440, 900, false]]) for (const scheme of ["light", "dark"]) {
+    const { context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch });
+    const row = page.locator(".amb-filter-row").first(), tap = (l, o) => (touch ? l.tap(o) : l.click(o));
+    await row.scrollIntoViewIfNeeded();
+    const read = () => row.evaluate((r) => ({ pills: [...r.querySelectorAll(".amb-filter__btn")].map((b) => b.textContent.trim() + (b.hasAttribute("data-amb-set") ? " [set]" : "")), clear: r.querySelector(".amb-filter-row__clear").getAttribute("aria-disabled") }));
+    const start = await read(), menus = [];
+    for (let i = 0; i < 3; i++) {
+      await tap(row.locator(".amb-filter__btn").nth(i));
+      await page.waitForTimeout(120);
+      menus.push(await row.locator(".amb-filter__menu").nth(i).evaluate((m) => { const b = m.getBoundingClientRect(); return { open: !m.hidden, l: Math.round(b.left), r: Math.round(b.right), w: document.documentElement.clientWidth }; }));
+      await page.keyboard.press("Escape");
+    }
+    await page.evaluate(() => { self.__ch = []; document.addEventListener("amb:change", (e) => self.__ch.push(e.detail)); });
+    const clear = row.locator(".amb-filter-row__clear");
+    await tap(clear, { force: true });
+    await page.waitForTimeout(150);
+    const cleared = await read(), events = await page.evaluate(() => self.__ch.slice());
+    await tap(clear, { force: true });
+    await page.waitForTimeout(100);
+    const after = await page.evaluate(() => self.__ch.length);
+    await tap(row.locator(".amb-filter__btn").nth(1));
+    await page.waitForTimeout(100);
+    await tap(row.locator(".amb-filter").nth(1).locator(".amb-filter__opt").nth(3));
+    await page.waitForTimeout(150);
+    got[w + " " + scheme] = { start, menus, cleared, events, after, set: await read() };
+    await context.close();
+  }
+  const ok = Object.values(got).every((g) => g.start.clear === "false" && g.start.pills[0].endsWith("[set]") && g.start.pills.slice(1).every((p) => !p.endsWith("[set]"))
+    && g.menus.every((m) => m.open && m.l >= 0 && m.r <= m.w)
+    && g.cleared.clear === "true" && g.cleared.pills.every((p) => / All$/.test(p)) && g.events.length === 1 && g.events[0].clear === true && g.after === 1
+    && g.set.clear === "false" && g.set.pills[1] === "Month Nov [set]");
+  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that combine: a set pill edged and Clear live, every menu inside the window, Clear puts all back to All in one amb:change and dims, a dimmed tap does nothing, a choice wakes it, at 390 and 1440, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "filters that combine", ...got, pass: ok });
+}
+
 /* 0.7.36: the agenda's weeks are a list up to 819px of its own width and a grid of seven from 820 (the owner's answer of
    23 Nov 2026, amending his 720), and at 820 each day's chip holds its figure whole, MYR 12,670.00 put on the first,
    breaks a name only between words, keeps to its cell and stays a 44px target, light and dark */
