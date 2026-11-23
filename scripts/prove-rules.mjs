@@ -82,6 +82,12 @@ const EXOUT = '<th scope="col" class="is-num"><span class="amb-explain"><button 
 const EXLINE = '<span class="amb-explain__line" id="explain-out" aria-hidden="true" hidden>Promised to customers and not yet handed over.</span>', EXGLYPH = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg>';
 const PAPERHEAD = '<thead><tr><th scope="col">Action</th><th scope="col">Owner</th>';
 const PAPEREX = '<thead><tr><th scope="col">Action</th><th scope="col"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-owner" aria-describedby="explain-owner">Owner' + EXGLYPH + '</button><span class="amb-explain__line" id="explain-owner" aria-hidden="true" hidden>Who carries the action to its end.</span></span></th>';
+/* 0.7.37: the specimen's status end of five, in the work screen. ST swaps one exact string in the status; WAITP is the
+   Waiting pill, KEYC the key's circle, APPR the Approve link's opening */
+const STATUS5 = cut(/<div class="amb-status" role="group" aria-label="Status">[\s\S]*?<\/div><\/div>/), ST = (a, b) => { if (!STATUS5.includes(a)) throw new Error("not in the status: " + a); return treed(STATUS5.replace(a, () => b)); };
+const WAITP = '<button type="button" class="amb-pill amb-pill--quiet" aria-label="Waiting, 3"><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-inbox"/></svg><span class="amb-status__word">Waiting</span><span class="amb-segment__count">3</span></button>';
+const KEYC = '<button type="button" class="amb-circle amb-circle--plain" aria-label="Names and IDs"><svg class="amb-icon" aria-hidden="true"><use href="#amb-key"/></svg></button>';
+const APPR = '<a class="amb-pill amb-pill--quiet" href="/accounts/approve" aria-label="Approve in Accounts, 12">';
 /* 0.7.6: the work screen's choice with a lead glyph on each option */
 const MARK6 = '<span class="amb-option__mark" aria-hidden="true"></span>', G6 = (g) => '<svg class="amb-icon amb-option__glyph" aria-hidden="true"><use href="#amb-' + g + '"/></svg>';
 const GLYPHED = work.replace(MARK6, MARK6 + G6("bank")).replace(new RegExp(MARK6 + '(?!<svg)'), MARK6 + G6("card"));
@@ -214,6 +220,21 @@ const CASES = [
   ["an explained head in a plan's action register", plan.replace(PAPERHEAD, PAPEREX), null],
   ["a figures head with no unit and a comma in its line", report.replace('<th scope="col" class="is-num">Saving, MYR \'000</th>', '<th scope="col" class="is-num"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-saving" aria-describedby="explain-saving">Saving' + EXGLYPH + '</button><span class="amb-explain__line" id="explain-saving" aria-hidden="true" hidden>What the move saves, by year, against today.</span></span></th>'), "a figure with no unit"],
   ["a cell labelled apart from its explained head", EX('<td data-label="Out" class="is-num">18</td>', '<td data-label="Units out" class="is-num">18</td>'), 'labelled "Units out"'],
+  /* 0.7.37: a status end of five (G11) */
+  ["a status end of five as it stands", treed(STATUS5), null],
+  ["a status end of six", ST(WAITP, WAITP + WAITP.replaceAll("Waiting", "Held")), "a status end of 6 controls"],
+  ["a status end holding a chip", ST(WAITP, '<span class="amb-chip">Waiting 3</span>'), "holds quiet pills, then plain circles"],
+  ["a pill after a circle in a status end", treed(STATUS5.replace(WAITP, "").replace(KEYC, KEYC + WAITP)), "a pill after a circle"],
+  ["three circles in a status end", ST(WAITP, KEYC.replace("Names and IDs", "Search")), "3 circles in a status end"],
+  ["words loose in a status end", ST(KEYC, KEYC + " Live"), "words loose in a status end"],
+  ["a pill whose word may go with no glyph", ST(WAITP, WAITP.replace('<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-inbox"/></svg>', "")), "a glyph leads it and names it there"],
+  ["a pill that does not say its count", ST('aria-label="Waiting, 3"', 'aria-label="Waiting"'), 'says its word and its count to a reader whatever is drawn: aria-label="Waiting, 3"'],
+  ["a pill named apart from its word", ST('aria-label="Waiting, 3"', 'aria-label="Queue, 3"'), "the Waiting pill says its word and its count"],
+  ["a status count in words", ST('<span class="amb-segment__count">3</span>', '<span class="amb-segment__count">three</span>'), 'a count in a status end reads "three"'],
+  ["a status link that opens another window", ST(APPR, APPR.replace(" aria-label", ' target="_blank" aria-label')), "the Approve link opens another window"],
+  ["a status link to a stand-in", ST(APPR, APPR.replace("/accounts/approve", "#")), "the Approve link goes nowhere"],
+  ["a status link that does not name the app it opens", ST(APPR, APPR.replace("Approve in Accounts, 12", "Approve, 12")), "its name says for where"],
+  ["two pills of one glyph in a status end", ST(WAITP, WAITP.replace("#amb-inbox", "#amb-check")), "carry the check glyph"],
   ["filters that combine with no role", FR('<div class="amb-filter-row" role="group"', '<div class="amb-filter-row"'), "filters that combine are <div"],
   ["a row of one filter", treed(FROW.replace(FMONTH, "").replace(FBOXOF(FROW, "kind"), "")), "a row of 1 filter"],
   ["a row of six filters", FR(FMONTH, FMONTH + ["Who", "Book", "Place"].map(FBOX).join("")), "a row of 6 filters"],

@@ -874,6 +874,38 @@ for (const n of find(top, (n) => n.cls.includes("amb-explain__btn") || n.cls.inc
     }
   }
 }
+/* ---- a status end (0.7.37, G11): the place's indicators and its one action as quiet pills, then up to two plain
+   circles (the bell, the key), five controls at most. A pill whose word may go (amb-status__word) leads with its glyph
+   and says its word and its count in its aria-label, so it is named wherever its word is not drawn; a link to another
+   app names that app and opens where it is ---- */
+const END_PILL = '<button type="button" class="amb-pill amb-pill--quiet" aria-label="Waiting, 3"><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-inbox"/></svg><span class="amb-status__word">Waiting</span><span class="amb-segment__count">3</span></button>';
+for (const e of find(top, is("amb-status__end"))) {
+  const kids = els(e), pill = (k) => k.cls.includes("amb-pill") && k.cls.includes("amb-pill--quiet") && (k.tag === "a" || (k.tag === "button" && attr(k, "type") === "button"));
+  const circle = (k) => k.tag === "button" && attr(k, "type") === "button" && k.cls.includes("amb-circle") && k.cls.includes("amb-circle--plain");
+  if (loose(e)) bad(e, "words loose in a status end: each control says its own word");
+  if (kids.length > 5) bad(e, `a status end of ${kids.length} controls: five at most, the place's indicators and its one action as quiet pills, then the bell and the key as plain circles`);
+  const odd = kids.find((k) => !pill(k) && !circle(k));
+  if (odd) { bad(odd, `a status end holds quiet pills, then plain circles, and nothing else: ${END_PILL}, or <button type="button" class="amb-circle amb-circle--plain" aria-label="Alerts, this device"> holding its glyph`); continue; }
+  const at = kids.findIndex(circle);
+  if (at >= 0 && kids.slice(at).some(pill)) bad(e, "a pill after a circle in a status end: the pills come first, then the circles, last");
+  if (kids.filter(circle).length > 2) bad(e, `${kids.filter(circle).length} circles in a status end: two at most, the bell and the key`);
+  const glyphs = kids.filter(pill).map((k) => { const g = els(k)[0]; return g && g.tag === "svg" ? (/href="#amb-([a-z-]+)"/.exec(body.slice(g.at, body.indexOf("</svg>", g.at))) || [])[1] : ""; }).filter(Boolean);
+  const twice = glyphs.find((g, i) => glyphs.indexOf(g) !== i);
+  if (twice) bad(e, `two pills in one status end carry the ${twice} glyph: one glyph for one job, so a glyph beside its count names one pill (clock for Now, inbox for Waiting, check for Approve)`);
+  for (const k of kids.filter(pill)) {
+    const wordEl = find(k, is("amb-status__word"))[0], countEl = find(k, is("amb-segment__count"))[0], label = attr(k, "aria-label") || "", n = countEl ? said(countEl) : "";
+    if (countEl && !/^\d{1,3}(,\d{3})*$/.test(n)) bad(countEl, `a count in a status end reads "${n}": a whole number, with its comma from 1,000`);
+    if (!wordEl) continue;
+    const word = said(wordEl), first = els(k)[0];
+    if (!first || first.tag !== "svg" || !first.cls.includes("amb-icon")) bad(k, `the ${word} pill's word is not drawn on a narrow row, so a glyph leads it and names it there: ${END_PILL}`);
+    if (!label.startsWith(word) || (n && !new RegExp("(^|[^\\d,])" + n + "($|[^\\d,])").test(label))) bad(k, `the ${word} pill says its word${n ? " and its count" : ""} to a reader whatever is drawn: aria-label="${word}${n ? ", " + n : ""}"`);
+    if (k.tag !== "a") continue;
+    const href = attr(k, "href");
+    if (attr(k, "target") !== undefined) bad(k, `the ${word} link opens another window (target): it opens where it is`);
+    if (!href || href === "#" || href === "...") bad(k, `the ${word} link goes nowhere: href="/accounts/approve", the address of the app it opens (its whole address on another origin), or #place for a place in this one`);
+    else if (!href.startsWith("#") && !new RegExp("^" + word + " (in|on) [A-Z]").test(label)) bad(k, `the ${word} link leaves this app, so its name says for where: aria-label="${word} in Accounts${n ? ", " + n : ""}"`);
+  }
+}
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;
 for (const r of find(top, (n) => n.cls.includes("amb-row") && find(n, (x) => x.cls.includes("amb-row__age") || x.cls.includes("amb-row__act")).length)) {
   const age = find(r, is("amb-row__age")), act = find(r, is("amb-row__act"));

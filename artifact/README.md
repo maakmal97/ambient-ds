@@ -247,6 +247,7 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | Narrow a queue by kind, with a count for each | `Filters` |
 | Narrow one list by several kinds at once (its state, its month, its kind), with one Clear | `FilterRow` |
 | Say what a column's head means, on a tap or a key, never on a hover | `ExplainHead`, in a stacking table |
+| Show on every place what waits, a way to another app, the bell and the key | `StatusEnd`, at the end of the status of a `PlaceHead` (read both) |
 | Show what was done to a record, and when | `Journal` |
 | Show who brought whom, any number of people | `Tree` |
 | Show who falls due on which day, and who sits on no day, each name opening its figures | `Agenda`, its figures in a sheet each chip opens |

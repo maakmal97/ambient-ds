@@ -1028,6 +1028,50 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a head that explains itself", ...got, pass: ok });
 }
 
+/* 0.7.37: a status end of five (G11), at 390 and 600 by touch and at 720, 1180, 1440 and 1920, light and dark. In a page: every
+   control 44px each way, inside its row and the window, each pill and circle its glyph drawn; at 390 the end on a line of
+   its own and the words given way to glyph and count; at 600 one line in glyph and count (its words not drawn under 640); at 720 on its own line with its words; from 1180 one line with its
+   words; the segment's row its own height, never stretched to the status's two lines. In a working shell's bar row (the
+   wide frame, its shell 1014px): one line, glyph and count, nothing over; a long state's label gives way first and the
+   row stays one line; and with the shell held at 1300px, its words again. The link opens where it is. No page error */
+{
+  const got = {};
+  const read = (st) => st.evaluate((st) => {
+    const R = (e) => e.getBoundingClientRect(), s = R(st), end = st.querySelector(".amb-status__end"), e = R(end), l = R(st.querySelector(".amb-status__live")), lab = st.querySelector(".amb-status__label"), seg = st.parentElement.querySelector(".amb-segment");
+    const ctl = [...end.children].map((x) => { const r = R(x), wd = x.querySelector(".amb-status__word"), g = x.querySelector(".amb-icon"); return { w: Math.round(r.width), h: Math.round(r.height), word: !!wd && getComputedStyle(wd).position !== "absolute", glyph: !!g && R(g).width > 0 && getComputedStyle(g).display !== "none", in: r.left >= s.left - 0.5 && r.right <= s.right + 0.5 && r.right <= document.documentElement.clientWidth }; });
+    const link = end.querySelector("a");
+    return { shell: Math.round(R(st.closest(".amb-shell")).width), h: Math.round(s.height), line2: e.top > l.bottom - 2, cut: lab.scrollWidth > lab.clientWidth + 1, seg: seg ? Math.round(R(seg).height) : 0, ctl, link: link ? { target: link.hasAttribute("target"), whole: /^[^#]./.test(link.getAttribute("href") || "") } : null };
+  });
+  for (const [w, h, touch] of [[390, 844, true], [600, 900, true], [720, 900, false], [1180, 820, false], [1440, 900, false], [1920, 1080, false]]) for (const scheme of ["light", "dark"]) {
+    const { context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const part = page.locator(".spec-stage .amb-status:has(> .amb-status__end > :nth-child(5))").first(), frame = page.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
+    await part.scrollIntoViewIfNeeded();
+    const g = { part: await read(part), errs };
+    if (w >= 1440) {
+      await frame.scrollIntoViewIfNeeded();
+      g.bar = await read(frame);
+      /* a long state: its label gives way first, and the bar's row stays one line */
+      await frame.evaluate((st) => { st.querySelector(".amb-status__label").firstChild.textContent = "Open on every weekday until late"; });
+      g.long = await read(frame);
+      /* the shell held at 1300px: the bar's row has room for the words again */
+      if (w === 1920) { await frame.evaluate((st) => { st.closest(".amb-shell").style.width = "1300px"; }); await page.waitForTimeout(150); g.wide = await read(frame); }
+    }
+    got[w + " " + scheme] = g;
+    await context.close();
+  }
+  const fit = (r) => r.ctl.length === 5 && r.ctl.every((c) => c.w >= 44 && c.h >= 44 && c.in && c.glyph), pills = (r) => r.ctl.slice(0, 3);
+  const ok = Object.entries(got).every(([k, g]) => { const w = +k.split(" ")[0], p = g.part;
+    return fit(p) && p.seg <= 60 && p.link && !p.link.target && p.link.whole && !g.errs.length
+      && (w === 390 ? p.line2 && pills(p).every((c) => !c.word) : w === 600 ? !p.line2 && pills(p).every((c) => !c.word) : w === 720 ? p.line2 && pills(p).every((c) => c.word) : !p.line2 && pills(p).every((c) => c.word))
+      && (w < 1440 || (g.bar.shell >= 960 && g.bar.shell < 1280 && fit(g.bar) && !g.bar.line2 && g.bar.h <= 48 && pills(g.bar).every((c) => !c.word)
+        && fit(g.long) && !g.long.line2 && g.long.h <= 48 && g.long.cut))
+      && (w !== 1920 || (g.wide.shell === 1300 && fit(g.wide) && !g.wide.line2 && g.wide.h <= 48 && pills(g.wide).every((c) => c.word))); });
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a status end of five: every control 44px, inside the row and the window, its glyph drawn; at 390 a line of its own in glyph and count, at 600 one line in glyph and count, at 720 its own line with words, from 1180 one line with words, the segment's row never stretched; in a working shell's bar row one line of glyphs, a long state giving way first, and words again at 1300px; the link opens where it is; light and dark${ok ? "" : " " + JSON.stringify(got)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a status end of five", ...got, pass: ok });
+}
+
 /* 0.7.36: the agenda's weeks are a list up to 819px of its own width and a grid of seven from 820 (the owner's answer of
    23 Nov 2026, amending his 720), and at 820 each day's chip holds its figure whole, MYR 12,670.00 put on the first,
    breaks a name only between words, keeps to its cell and stays a 44px target, light and dark */

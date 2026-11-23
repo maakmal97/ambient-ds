@@ -357,7 +357,7 @@ export const COMPONENTS = [
     gives: "The mood that matches the content, and nothing else: every colour follows from it.",
   },
   {
-    name: "Icon", group: "Foundations", height: 240, subtitle: "38 glyphs in one sprite",
+    name: "Icon", group: "Foundations", height: 240, subtitle: "39 glyphs in one sprite",
     summary: "An icon is one of 37 glyphs in `icons.svg`, drawn in the colour of the text around it.",
     icons: true,
     rules: [
@@ -502,8 +502,21 @@ export const COMPONENTS = [
       "The status is the same on every place, a dot and a word each, never a chip: `<span class=\"amb-status__live\"><span class=\"amb-chip__dot\"></span>Live</span>` (`amb-status__live--off` and Offline when it is not), `<span class=\"amb-status__time\">14:20</span>`, the state as `<button type=\"button\" class=\"amb-status__state amb-status__state--pos\"><span class=\"amb-chip__dot\"></span><span class=\"amb-status__label\">Open<span class=\"amb-status__word\"> to 22:00</span></span></button>` (a `span` where it does not act; `--warn` for paused, none for closed), a flag such as `<span class=\"amb-status__flag\" title=\"Supply tight\"><span class=\"amb-chip__dot\"></span><span class=\"amb-status__word\">Supply tight</span></span>`, then `<div class=\"amb-status__end\">` with the place's indicators and its one action as quiet pills. Where no time is shown (a customer's app), a line such as who is signed in is `amb-status__text`. What does not apply on a place is said, never left out. Only the state's label and that text give way, each ending in an ellipsis.",
       "An indicator is a quiet pill carrying `aria-pressed`: a tick or a count and its word, pressed while its view is open. A word the row can do without goes in `amb-status__word`, which is not drawn under 480px: when the state next changes, a flag's word, and an indicator's once it shows its tick or count. Live always says itself. A pill whose word may go keeps an `aria-label`.",
       "Never put a filter in a head. A filter is a Filter, at the head of the list it narrows.",
+      "An end of four or five controls (what waits, a way to another app, the bell, the key) is a StatusEnd.",
     ],
     gives: "The place's parts and which is open, whether it is live, the time, its state, and its indicators.",
+  },
+  {
+    name: "StatusEnd", group: "Actions", part: "Status end of five", height: 220, subtitle: "up to five controls at the end of the status, each named where the eye lands",
+    rules: [
+      "The end of a place's status holds up to five controls, the same on every place: its indicators and one link to another app as quiet pills, then up to two plain circles, the bell and the key (the owner's answers of 23 Nov 2026). It is `<div class=\"amb-status__end\" role=\"group\" aria-label=\"Live\">`, last in the status. Read PlaceHead first: the head, the status before the end, and the line under the head (`amb-lead`) are its.",
+      "Each pill is its glyph, its word and its count, and its `aria-label` says the word and the count: `<button type=\"button\" class=\"amb-pill amb-pill--quiet\" aria-label=\"Waiting, 3\"><svg class=\"amb-icon amb-icon--sm\" aria-hidden=\"true\"><use href=\"#amb-inbox\"/></svg><span class=\"amb-status__word\">Waiting</span><span class=\"amb-segment__count\">3</span></button>`. The glyphs: `clock` for Now, `inbox` for Waiting, `check` for Approve; one glyph for one job, never the same glyph on two pills. A pill that shows a state and opens its view carries `aria-pressed`, as an indicator does.",
+      "A way to another app is a link: `<a class=\"amb-pill amb-pill--quiet\" href=\"/accounts/approve\" aria-label=\"Approve in Accounts, 12\">`, its glyph, `<span class=\"amb-status__word\">Approve</span>` and its count. It takes the app's address, a path where the app shares this origin (`/accounts/approve`) or its whole address where it does not (`https://accounts.example.com/approve`), its name says which app it opens, and it opens where it is, never with `target`.",
+      "The circles come last: `<button type=\"button\" class=\"amb-circle amb-circle--plain\" aria-label=\"Alerts, this device\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-bell\"/></svg></button>`, which takes `data-amb-open` with its sheet's id, then the key's, `aria-label=\"Names and IDs\"` with the `key` glyph.",
+      "Nothing to write for its layout. Under 960px, where the row cannot hold four or five controls beside Live, the time and the state, the end takes a line of its own under them, and the head's two rows keep their own heights. The pills' words are not drawn under 640px, nor in a working shell's bar row from 960px to 1279px: there each pill is its glyph beside its count, and its `aria-label` says the rest.",
+      "The builder refuses an end of more than five controls; anything in it but quiet pills, then plain circles; a pill after a circle, or three circles; words loose in it; a pill whose word may go with no glyph leading it, or whose `aria-label` does not say its word and its count; a count that is not a whole number; and a link with `target`, with no real address, or to another app that its name does not say.",
+    ],
+    gives: "What waits and how many, the app the approvals are in and its address, and whether this device's alerts are on.",
   },
   {
     name: "Filter", group: "Actions", part: "Filter", height: 120, subtitle: "a choice that narrows a list, as a pull-down menu",

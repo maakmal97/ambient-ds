@@ -123,7 +123,7 @@
   20rem) a tab shows its glyph alone, keeps its name for a screen reader, and the current one
   carries a bar under its glyph so it is not told by colour alone.
 - A layout of its own between 720 and 959px: a tablet held upright keeps the phone's dock.
-- An icon beyond the 38 in `src/icons.svg`.
+- An icon beyond the 39 in `src/icons.svg`.
 - In panes and kinds (0.7): a third pane, a divider to drag, a pane that opens and shuts; a bar of
   several actions at a record's foot; a seventh kind; a kind on words or a fill, or as any rule or
   border but a thumb's ring; a measure of two kinds on one rung against each other (they part by hue
@@ -254,6 +254,10 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   redundant, and a mutation of it proves nothing (0.7.37, G3).
 - The specimen's scroller glides (`scroll-behavior: smooth`): an audit that scrolls it by script sets it to `auto` first, or it
   measures a page still moving (0.7.37, G3).
+- `npm run check` refuses any `href` or `src` on another origin anywhere in the specimen, a plain link included: a link to another
+  app in the specimen is a path on this origin (`/accounts/approve`), as the Desk's Approve is (`admin`) (0.7.37, G11).
+- A `node -e '...'` script in the Bash tool loses its backslashes here, as a heredoc's text can: a regex or an escaped quote in
+  it reaches node bare. Edit such code with the Edit tool, or put it in a file (0.7.37).
 - The builder knows a state class only from its list in `scripts/build-page.mjs` (`known`): a new `is-*` goes there (0.7.36 added
   `is-past` and `is-today`).
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`
