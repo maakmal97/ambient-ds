@@ -2,7 +2,10 @@
 
 ## State
 
-- Current version: read `package.json` (0.7.36 on 23 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
+- Current version: read `package.json` (0.7.37 on 24 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
+- 0.7.37 (Salt Desk's move): G7 filters that combine (`amb-filter-row`), G3 a head that explains itself (`amb-explain`), G11 a
+  status end of up to five controls (`amb-status__end`, its steps marked by `ambient.js` as `data-amb-fit`), and the clock, the
+  39th glyph. Each part reviewed by a fresh Opus at max standing in for Fable and re-checked to Ship.
 - The agenda (`amb-agenda`, G6 of Salt Desk's move, 0.7.36) is a list up to 819px of its own width and a grid of seven from 820px:
   the owner's answer of 23 Nov 2026 ("At 820px", relayed by the moderator), amending his A6's 720 after the reviewer measured a
   day's chip splitting a figure after its MYR: a five-figure sum under about 770px, a six-figure one under about 815px, so 820
