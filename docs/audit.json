@@ -2588,7 +2588,8 @@
             "Kind All"
           ],
           "clear": "false"
-        }
+        },
+        "errs": []
       },
       "390 dark": {
         "start": {
@@ -2641,7 +2642,8 @@
             "Kind All"
           ],
           "clear": "false"
-        }
+        },
+        "errs": []
       },
       "1440 light": {
         "start": {
@@ -2694,7 +2696,8 @@
             "Kind All"
           ],
           "clear": "false"
-        }
+        },
+        "errs": []
       },
       "1440 dark": {
         "start": {
@@ -2747,7 +2750,26 @@
             "Kind All"
           ],
           "clear": "false"
-        }
+        },
+        "errs": []
+      },
+      "360 long": {
+        "open": true,
+        "l": 33,
+        "r": 327,
+        "w": 360,
+        "slid": 0,
+        "cut": false,
+        "errs": []
+      },
+      "360 long, end": {
+        "open": true,
+        "l": 33,
+        "r": 327,
+        "w": 360,
+        "slid": 0,
+        "cut": false,
+        "errs": []
       },
       "pass": true
     },

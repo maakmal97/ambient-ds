@@ -596,7 +596,7 @@ const placeHead = `<div class="amb-head"><div class="amb-segment amb-segment--sl
 <p class="amb-lead">Open now, until 22:00. Two orders wait on you.</p>`;
 const filterOpts = [["All", 6], ["Orders", 2], ["Payments", 1], ["Messages", 3], ["Accounts", 0]];
 const filterPart = `<div class="amb-filter"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn" aria-expanded="false" aria-controls="show-filter">Show <span class="amb-filter__value">All</span>${ic("chevron")}</button>
-<div class="amb-filter__menu" id="show-filter" role="group" aria-label="Show" hidden>${filterOpts.map(([l, n], i) => `<button type="button" class="amb-filter__opt" aria-pressed="${i ? "false" : "true"}"${n ? "" : ' aria-disabled="true"'}>${ic("check")}<span class="amb-filter__word">${l}</span><span class="amb-segment__count">${n}</span></button>`).join("")}</div></div>`;
+<div class="amb-filter__menu" id="show-filter" role="group" aria-label="Show" hidden>${filterOpts.map(([l, n], i) => `<button type="button" class="amb-filter__opt" value="${l.toLowerCase()}" aria-pressed="${i ? "false" : "true"}"${n ? "" : ' aria-disabled="true"'}>${ic("check")}<span class="amb-filter__word">${l}</span><span class="amb-segment__count">${n}</span></button>`).join("")}</div></div>`;
 /* filters that combine (0.7.37): filters of different kinds over one list, each choice counted with the other filters
    as they stand, so every pressed choice holds the same number, the list as it stands (7); one Clear at the row's end */
 const FROW = [
@@ -605,7 +605,7 @@ const FROW = [
   ["Kind", [["All", 7], ["Sale", 5], ["Delivery", 2], ["Refund", 0]], 0],
 ];
 const frowFilter = ([kind, opts, on]) => `<div class="amb-filter"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn" aria-expanded="false" aria-controls="row-${kind.toLowerCase()}">${kind} <span class="amb-filter__value">${opts[on][0]}</span>${ic("chevron")}</button>
-<div class="amb-filter__menu" id="row-${kind.toLowerCase()}" role="group" aria-label="${kind}" hidden>${opts.map(([l, n], i) => `<button type="button" class="amb-filter__opt" aria-pressed="${i === on}"${n ? "" : ' aria-disabled="true"'}>${ic("check")}<span class="amb-filter__word">${l}</span><span class="amb-segment__count">${n}</span></button>`).join("")}</div></div>`;
+<div class="amb-filter__menu" id="row-${kind.toLowerCase()}" role="group" aria-label="${kind}" hidden>${opts.map(([l, n], i) => `<button type="button" class="amb-filter__opt" value="${l.toLowerCase().replace(/ /g, "-")}" aria-pressed="${i === on}"${n ? "" : ' aria-disabled="true"'}>${ic("check")}<span class="amb-filter__word">${l}</span><span class="amb-segment__count">${n}</span></button>`).join("")}</div></div>`;
 const filterRow = `<div class="amb-filter-row" role="group" aria-label="Filter the entries">
 ${FROW.map(frowFilter).join("\n")}
 <button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="${FROW.every((f) => !f[2])}">Clear</button></div>`;

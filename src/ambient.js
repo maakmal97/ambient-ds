@@ -12,7 +12,8 @@
  *                           itself and releases the others, fires amb:change, closes the menu and puts its word
  *                           (.amb-filter__word) in the pill (.amb-filter__value). Escape and a tap elsewhere close it
  *   .amb-filter-row         filters that combine: a pill set to anything but its first choice carries data-amb-set,
- *                           and the row's Clear (.amb-filter-row__clear) is aria-disabled while none is; Clear presses
+ *                           and the row's Clear (.amb-filter-row__clear) is aria-disabled while none is (both read again
+ *                           when the app draws a choice, a pill or a Clear again, or takes a filter away); Clear presses
  *                           every filter's first choice, fires one amb:change (detail.clear: true) and says so
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
@@ -308,23 +309,30 @@
     if (!row || !btn) return;
     if (on && on !== first) { if (!btn.hasAttribute("data-amb-set")) btn.setAttribute("data-amb-set", ""); }
     else if (btn.hasAttribute("data-amb-set")) btn.removeAttribute("data-amb-set");
+    rowSync(row);
+  }
+  /* a row's Clear is live while one of its filters is set, and dimmed while none is */
+  function rowSync(row) {
     var clear = row.querySelector(".amb-filter-row__clear");
     if (!clear) return;
     var any = row.querySelector(".amb-filter__btn[data-amb-set]") ? "false" : "true";
     if (clear.getAttribute("aria-disabled") !== any) clear.setAttribute("aria-disabled", any);
   }
-  /* the room at the side: a menu that would leave what holds it at its end opens toward its start, and back */
+  /* the room at the side: a menu opens from its pill's start (from its end with amb-filter--end). One that would leave
+     what holds it opens the other way when the room is there; in a row where neither side holds it, it spans the row */
   function sideFor(box, menu) {
     menu.removeAttribute("data-amb-end");
     menu.removeAttribute("data-amb-start");
-    var m = menu.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
+    menu.removeAttribute("data-amb-span");
+    var w = menu.getBoundingClientRect().width, b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
     for (; n && n !== document.body; n = n.parentElement) {
       var o = getComputedStyle(n).overflowX;
       if (o !== "visible") { var r = n.getBoundingClientRect(); left = Math.max(left, r.left); right = Math.min(right, r.right); break; }
     }
-    var end = box.classList.contains("amb-filter--end");
-    if (!end && m.right > right) menu.setAttribute("data-amb-end", "");
-    else if (end && m.left < left) menu.setAttribute("data-amb-start", "");
+    var end = box.classList.contains("amb-filter--end"), fromStart = b.left + w <= right + 0.5, fromEnd = b.right - w >= left - 0.5;
+    if (end ? fromEnd : fromStart) return;
+    if (end ? fromStart : fromEnd) menu.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
+    else if (box.closest(".amb-filter-row")) menu.setAttribute("data-amb-span", "");
   }
   /* the room under the pill: to the foot of what scrolls it, the window, or a dock standing under it */
   function roomFor(btn, menu) {
@@ -411,7 +419,13 @@
         for (var a = 0; a < r.addedNodes.length; a++) {
           var x = r.addedNodes[a];
           if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter") || x.querySelector(".amb-segment--slide, .amb-filter"))) wire(x.parentNode || x);
+          /* a choice, a pill or a Clear drawn again: its filter is read again */
+          var fb = x.nodeType === 1 && x.closest ? x.closest(".amb-filter") : null;
+          if (fb) sayFilter(fb);
         }
+        /* and its row, for what was drawn or taken away */
+        var rw = n.closest ? n.closest(".amb-filter-row") : null;
+        if (rw) rowSync(rw);
         continue;
       }
       if (!n.closest) continue;

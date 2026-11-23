@@ -454,7 +454,7 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-filter__value { overflow: hidden; text-overflow: ellipsis; }
 .amb-filter__btn > .amb-icon { width: 16px; height: 16px; transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
 .amb-filter__btn[aria-expanded="true"] > .amb-icon { transform: rotate(180deg); }
-.amb-filter__menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); left: 0; display: grid; gap: 2px; width: max-content; min-width: 14rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
+.amb-filter__menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); left: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: max-content; min-width: 14rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
 .amb-filter__menu[hidden] { display: none; }
 .amb-filter__menu { max-height: min(60dvh, 24rem); overflow-y: auto; overscroll-behavior: contain; }
 /* ambient.js opens it upward (data-amb-up) where the room under the pill is short and the room over it is not */
@@ -489,16 +489,19 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-filter__opt[aria-disabled="true"] { color: var(--amb-ink-3); cursor: default; }
 @media (forced-colors: active) { .amb-filter__opt[aria-pressed="true"] { outline: 2px solid CanvasText; outline-offset: -2px; } }
 /* a menu that would leave the screen at its end opens toward its start, and one that would leave it at its start the
-   other way: ambient.js measures it as it opens (data-amb-end, data-amb-start) */
+   other way, when the room is there: ambient.js measures it as it opens (data-amb-end, data-amb-start). In a row of
+   filters where neither side holds it, it spans the row, under the row (data-amb-span) */
 .amb-filter__menu[data-amb-end] { left: auto; right: 0; }
 .amb-filter--end > .amb-filter__menu[data-amb-start] { left: 0; right: auto; }
 /* 0.7.37: filters that combine. Two to five filters of different kinds stand in one row over one list, each pill
    naming its kind and the choice made, and one Clear at the row's end puts every filter back to its first choice,
    All. The row wraps and never slides. A filter set to anything but All is edged in the accent (its words say it
    too: State Owed, never State All), and Clear is dimmed while there is nothing to clear. ambient.js keeps both */
-.amb-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2); min-width: 0; }
+.amb-filter-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--amb-space-2); min-width: 0; }
 .amb-filter-row > .amb-filter { align-self: center; }
 .amb-filter-row__clear { margin-left: auto; }
+.amb-filter-row > .amb-filter:has(> .amb-filter__menu[data-amb-span]) { position: static; }
+.amb-filter__menu[data-amb-span] { left: 0; right: auto; max-width: 100%; }
 .amb-filter__btn[data-amb-set] { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); color: var(--amb-ink); }
 @media (forced-colors: active) { .amb-filter__btn[data-amb-set] { border: 2px solid Highlight; box-shadow: none; } }
 

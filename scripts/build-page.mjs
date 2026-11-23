@@ -786,6 +786,9 @@ for (const c of find(top, is("amb-agenda"))) {
    counted with the other filters as they stand, so every pressed choice holds the same number, the list's own ---- */
 const ROW_CLEAR = '<button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="true">Clear</button>';
 const ROW_FILTER = '<div class="amb-filter"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn" aria-expanded="false" aria-controls="row-state">State <span class="amb-filter__value">All</span>, the chevron, then <div class="amb-filter__menu" id="row-state" role="group" aria-label="State" hidden>';
+const ROW_COUNT = /^\d{1,3}(,\d{3})*$/, rowHas = (x, a) => new RegExp("(^|\\s)" + a + "(?=\\s|=|$)").test(x.attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
+const rowGlyph = (n, g) => find(n, (x) => x.tag === "use" && (attr(x, "href") || "") === "#amb-" + g).length > 0;
+for (const c of find(top, is("amb-filter-row__clear"))) if (!c.parent || !c.parent.cls.includes("amb-filter-row")) bad(c, 'a Clear outside a row of filters: it stands last in <div class="amb-filter-row">, and clears that row');
 for (const r of find(top, is("amb-filter-row"))) {
   if (r.tag !== "div" || attr(r, "role") !== "group" || !attr(r, "aria-label")) { bad(r, 'filters that combine are <div class="amb-filter-row" role="group" aria-label="Filter the entries">: two to five filters, then one Clear'); continue; }
   const kids = els(r), boxes = kids.filter(is("amb-filter")), last = kids[kids.length - 1];
@@ -793,6 +796,7 @@ for (const r of find(top, is("amb-filter-row"))) {
   if (boxes.length < 2 || boxes.length > 5) bad(r, `a row of ${boxes.length} filter${boxes.length === 1 ? "" : "s"}: two to five, each of a different kind (State, Month, Kind). One alone is a Filter, with no row and no Clear`);
   if (!last || !last.cls.includes("amb-filter-row__clear") || kids.filter(is("amb-filter-row__clear")).length !== 1 || kids.length !== boxes.length + 1) { bad(r, `a row holds its filters, then one Clear, last, and nothing else: ${ROW_CLEAR}`); continue; }
   if (last.tag !== "button" || attr(last, "type") !== "button" || !["amb-pill", "amb-pill--quiet", "amb-pill--sm"].every((c) => last.cls.includes(c)) || spoken(last) !== "Clear") bad(last, `Clear is ${ROW_CLEAR}, the one word`);
+  if (rowHas(last, "disabled")) bad(last, 'Clear is dimmed by aria-disabled="true", never disabled: ambient.js wakes it when a filter is set, and a disabled button never hears the tap');
   const kinds = new Set(), held = [];
   let set = 0, whole = true;
   for (const b of boxes) {
@@ -800,23 +804,40 @@ for (const r of find(top, is("amb-filter-row"))) {
     if (more || !btn || btn.tag !== "button" || attr(btn, "type") !== "button" || !btn.cls.includes("amb-filter__btn") || !menu || !menu.cls.includes("amb-filter__menu") || !id || attr(btn, "aria-controls") !== id || attr(menu, "role") !== "group" || attr(btn, "aria-expanded") !== "false" || !/(^|\s)hidden(\s|=|$)/.test(menu.attrs)) { bad(b, `a filter in a row is ${ROW_FILTER}`); whole = false; continue; }
     const kind = said(btn, "amb-filter__value"), value = find(btn, is("amb-filter__value"))[0];
     if (!kind || !value) { bad(btn, `a pill in a row names its kind, then the choice made: State <span class="amb-filter__value">All</span>`); whole = false; continue; }
-    if (kinds.has(kind)) bad(btn, `two filters of one kind, ${kind}: each filter in a row is a different kind, so a pill says which`);
-    kinds.add(kind);
+    const lead = btn.kids.find((k) => k.tag || (k.text !== undefined && k.text.trim()));
+    if (!lead || lead.tag) bad(btn, `the ${kind} pill names the choice before its kind: it names its kind first, then the choice made, ${kind} <span class="amb-filter__value">${said(value)}</span>`);
+    if (!rowGlyph(btn, "chevron")) bad(btn, `the ${kind} pill has lost its chevron: it ends with <svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg>, which says it opens`);
+    if (kinds.has(kind.toLowerCase())) bad(btn, `two filters of one kind, ${kind}: each filter in a row is a different kind, so a pill says which`);
+    kinds.add(kind.toLowerCase());
     if (attr(menu, "aria-label") !== kind) bad(menu, `the ${kind} filter's menu is aria-label="${kind}", its pill's own word`);
     const opts = els(menu);
-    if (!opts.length || opts.some((o) => o.tag !== "button" || attr(o, "type") !== "button" || !o.cls.includes("amb-filter__opt") || !find(o, is("amb-filter__word")).length || !find(o, is("amb-segment__count")).length)) { bad(menu, '<button type="button" class="amb-filter__opt" aria-pressed="false"> holding the check, <span class="amb-filter__word">Paid</span> and <span class="amb-segment__count">15</span>, one for each choice'); whole = false; continue; }
+    if (!opts.length || opts.some((o) => o.tag !== "button" || attr(o, "type") !== "button" || !o.cls.includes("amb-filter__opt") || !find(o, is("amb-filter__word")).length || !find(o, is("amb-segment__count")).length)) { bad(menu, '<button type="button" class="amb-filter__opt" value="paid" aria-pressed="false"> holding the tick, <span class="amb-filter__word">Paid</span> and <span class="amb-segment__count">15</span>, one for each choice'); whole = false; continue; }
     const word = (o) => said(find(o, is("amb-filter__word"))[0]), count = (o) => said(find(o, is("amb-segment__count"))[0]);
     if (word(opts[0]) !== "All") bad(opts[0], `the ${kind} filter's first choice reads "${word(opts[0])}": it is All, which Clear puts back`);
-    opts.forEach((o) => { if (!/^\d+$/.test(count(o))) bad(o, `the choice ${word(o)} is counted "${count(o)}": a whole number, how many it shows with the other filters as they stand`); });
+    const values = new Set();
+    opts.forEach((o) => {
+      if (!ROW_COUNT.test(count(o))) bad(o, `the choice ${word(o)} is counted "${count(o)}": a whole number, with its comma from 1,000, how many it shows with the other filters as they stand`);
+      if (!rowGlyph(o, "check")) bad(o, `the choice ${word(o)} has lost its tick: it opens with <svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg>, shown on the one pressed`);
+      const v = attr(o, "value");
+      if (!v) bad(o, `the choice ${word(o)} has no value: value="${word(o).toLowerCase().replace(/\s+/g, "-")}", which amb:change carries to the app`);
+      else if (values.has(v)) bad(o, `two choices of the ${kind} filter carry value="${v}": each is its own`);
+      values.add(v);
+      if (rowHas(o, "disabled")) bad(o, `the choice ${word(o)} is disabled: a choice with nothing behind it is aria-disabled="true", never disabled, so a reader and the keyboard still find it`);
+      const zero = num(count(o)) === 0, dim = attr(o, "aria-disabled") === "true";
+      if (attr(o, "aria-pressed") !== "true" && zero !== dim) bad(o, zero ? `the choice ${word(o)} counts 0 and is not dimmed: a choice with nothing behind it is aria-disabled="true"` : `the choice ${word(o)} is dimmed and counts ${count(o)}: a choice is dimmed when it holds nothing, so its count reads 0`);
+    });
+    if (opts.some((o) => !["true", "false"].includes(attr(o, "aria-pressed")))) { bad(menu, `every choice of the ${kind} filter carries aria-pressed: "true" on the one chosen, "false" on the others`); whole = false; continue; }
     const on = opts.filter((o) => attr(o, "aria-pressed") === "true");
-    if (on.length !== 1 || opts.some((o) => !["true", "false"].includes(attr(o, "aria-pressed")))) { bad(menu, `the ${kind} filter presses ${on.length} choices: exactly one is aria-pressed="true", the others "false"`); whole = false; continue; }
+    if (on.length !== 1) { bad(menu, `the ${kind} filter presses ${on.length} choices: exactly one is aria-pressed="true"`); whole = false; continue; }
     if (attr(on[0], "aria-disabled") === "true") bad(on[0], `the pressed choice ${word(on[0])} is dimmed: a choice with nothing behind it is never the one pressed`);
     if (said(value) !== word(on[0])) bad(value, `the ${kind} pill reads "${said(value)}" and its pressed choice is ${word(on[0])}: the pill says the choice made`);
     if (opts.indexOf(on[0]) > 0) set++;
     held.push([kind, count(on[0])]);
   }
-  if (whole && held.length > 1 && held.some(([, n]) => n !== held[0][1])) bad(r, `the pressed choices hold ${held.map(([k, n]) => k + " " + n).join(", ")}: each choice is counted with the other filters as they stand, so every pressed choice holds the same number, the list as it stands`);
-  if (whole && attr(last, "aria-disabled") !== String(!set)) bad(last, set ? `Clear is dimmed while ${set} filter${set === 1 ? " is" : "s are"} set: aria-disabled="false"` : 'every filter stands at All, so Clear has nothing to clear: aria-disabled="true"');
+  if (whole && held.length > 1 && held.some(([, n]) => num(n) !== num(held[0][1]))) bad(r, `the pressed choices hold ${held.map(([k, n]) => k + " " + n).join(", ")}: each choice is counted with the other filters as they stand, so every pressed choice holds the same number, the list as it stands`);
+  const dimmed = attr(last, "aria-disabled");
+  if (!["true", "false"].includes(dimmed)) bad(last, `Clear carries aria-disabled: "true" while every filter stands at All, "false" once one is set (here ${set ? set + " is" : "none is"})`);
+  else if (whole && dimmed !== String(!set)) bad(last, set ? `Clear is dimmed while ${set} filter${set === 1 ? " is" : "s are"} set: aria-disabled="false"` : 'every filter stands at All, so Clear has nothing to clear: aria-disabled="true"');
 }
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;
 for (const r of find(top, (n) => n.cls.includes("amb-row") && find(n, (x) => x.cls.includes("amb-row__age") || x.cls.includes("amb-row__act")).length)) {

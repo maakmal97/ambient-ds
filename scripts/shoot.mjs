@@ -845,7 +845,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 {
   const got = {};
   for (const [w, h, touch] of [[390, 844, true], [1440, 900, false]]) for (const scheme of ["light", "dark"]) {
-    const { context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch });
+    const { context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
     const row = page.locator(".amb-filter-row").first(), tap = (l, o) => (touch ? l.tap(o) : l.click(o));
     await row.scrollIntoViewIfNeeded();
     const read = () => row.evaluate((r) => ({ pills: [...r.querySelectorAll(".amb-filter__btn")].map((b) => b.textContent.trim() + (b.hasAttribute("data-amb-set") ? " [set]" : "")), clear: r.querySelector(".amb-filter-row__clear").getAttribute("aria-disabled") }));
@@ -868,14 +869,38 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     await page.waitForTimeout(100);
     await tap(row.locator(".amb-filter").nth(1).locator(".amb-filter__opt").nth(3));
     await page.waitForTimeout(150);
-    got[w + " " + scheme] = { start, menus, cleared, events, after, set: await read() };
+    got[w + " " + scheme] = { start, menus, cleared, events, after, set: await read(), errs };
     await context.close();
   }
-  const ok = Object.values(got).every((g) => g.start.clear === "false" && g.start.pills[0].endsWith("[set]") && g.start.pills.slice(1).every((p) => !p.endsWith("[set]"))
+  /* at 360 by touch, the middle filter's menu given long words (a menu too wide for either side of its pill), then the
+     same filter marked amb-filter--end: the menu stays inside the window and nothing on the screen slides sideways */
+  const long = {};
+  for (const endIt of [false, true]) {
+    const { context, page } = await open(360, 740, 1, { hasTouch: true, isMobile: true }), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const row = page.locator(".amb-filter-row").first();
+    await row.scrollIntoViewIfNeeded();
+    await row.evaluate((r, endIt) => {
+      const f = r.querySelectorAll(".amb-filter")[1];
+      if (endIt) f.classList.add("amb-filter--end");
+      f.querySelectorAll(".amb-filter__word").forEach((w, i) => { if (i) w.textContent = ["Harbour Street Provisions Trading", "Juniper Kitchens and Catering", "Port Bakery"][i - 1]; });
+      self.__sl = [...document.querySelectorAll("*")].map((e) => e.scrollLeft);
+    }, endIt);
+    await row.locator(".amb-filter__btn").nth(1).tap();
+    await page.waitForTimeout(200);
+    long[endIt ? "360 long, end" : "360 long"] = await row.evaluate((r) => {
+      const m = r.querySelectorAll(".amb-filter__menu")[1], b = m.getBoundingClientRect(), all = [...document.querySelectorAll("*")];
+      return { open: !m.hidden, l: Math.round(b.left), r: Math.round(b.right), w: document.documentElement.clientWidth, slid: all.filter((e, i) => e.scrollLeft !== self.__sl[i]).length, cut: m.scrollWidth > m.clientWidth + 1 };
+    });
+    long[endIt ? "360 long, end" : "360 long"].errs = errs;
+    await context.close();
+  }
+  Object.assign(got, long);
+  const ok = Object.entries(got).every(([k, g]) => !g.errs.length && (k.startsWith("360") ? g.open && g.l >= 0 && g.r <= g.w && !g.slid && !g.cut : g.start.clear === "false" && g.start.pills[0].endsWith("[set]") && g.start.pills.slice(1).every((p) => !p.endsWith("[set]"))
     && g.menus.every((m) => m.open && m.l >= 0 && m.r <= m.w)
     && g.cleared.clear === "true" && g.cleared.pills.every((p) => / All$/.test(p)) && g.events.length === 1 && g.events[0].clear === true && g.after === 1
-    && g.set.clear === "false" && g.set.pills[1] === "Month Nov [set]");
-  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that combine: a set pill edged and Clear live, every menu inside the window, Clear puts all back to All in one amb:change and dims, a dimmed tap does nothing, a choice wakes it, at 390 and 1440, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
+    && g.set.clear === "false" && g.set.pills[1] === "Month Nov [set]"));
+  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that combine: a set pill edged and Clear live, every menu inside the window (a long one at 360 too, and at the end, with nothing sliding), Clear puts all back to All in one amb:change and dims, a dimmed tap does nothing, a choice wakes it, at 390 and 1440, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "filters that combine", ...got, pass: ok });
 }
