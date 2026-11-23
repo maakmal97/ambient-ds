@@ -896,11 +896,43 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     await context.close();
   }
   Object.assign(got, long);
-  const ok = Object.entries(got).every(([k, g]) => !g.errs.length && (k.startsWith("360") ? g.open && g.l >= 0 && g.r <= g.w && !g.slid && !g.cut : g.start.clear === "false" && g.start.pills[0].endsWith("[set]") && g.start.pills.slice(1).every((p) => !p.endsWith("[set]"))
+  /* a row in a sheet, its fourth filter on the row's second line with five long choices, at 360 and 390 by touch: the
+     menu that spans the row opens up or down from the row, so its top and the choice it focuses stay in the sheet */
+  for (const [sw, sh] of [[360, 700], [390, 844]]) {
+    const { context, page } = await open(sw, sh, 1, { hasTouch: true, isMobile: true }), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.evaluate(() => {
+      const sheet = document.querySelector("dialog.amb-sheet"), body = sheet.querySelector(".amb-sheet__body"), row = document.querySelector(".amb-filter-row").cloneNode(true);
+      row.querySelectorAll("[id]").forEach((e) => { e.id = "s-" + e.id; });
+      row.querySelectorAll("[aria-controls]").forEach((e) => e.setAttribute("aria-controls", "s-" + e.getAttribute("aria-controls")));
+      const who = row.querySelectorAll(".amb-filter")[1].cloneNode(true), menu = who.querySelector(".amb-filter__menu");
+      menu.id = "s-row-who"; menu.setAttribute("aria-label", "Who");
+      who.querySelector(".amb-filter__btn").setAttribute("aria-controls", "s-row-who");
+      who.querySelector(".amb-filter__btn").firstChild.textContent = "Who ";
+      menu.appendChild(menu.lastElementChild.cloneNode(true));
+      menu.querySelectorAll(".amb-filter__word").forEach((w, i) => { if (i) w.textContent = ["Harbour Street Provisions Trading", "Juniper Kitchens and Catering", "Port Bakery and Cafe", "Willow Bar and Grill"][i - 1]; });
+      row.insertBefore(who, row.querySelector(".amb-filter-row__clear"));
+      body.innerHTML = '<p class="amb-field__hint">Narrow the entries, then close.</p><div class="amb-search"><input class="amb-input" type="search" aria-label="Find an entry"></div>';
+      body.appendChild(row);
+      sheet.showModal();
+    });
+    await page.waitForTimeout(450);
+    const who = page.locator("dialog[open] .amb-filter-row .amb-filter").nth(3);
+    await who.locator(".amb-filter__btn").tap();
+    await page.waitForTimeout(250);
+    got[`sheet ${sw}x${sh}`] = { ...(await who.evaluate((b) => {
+      const m = b.querySelector(".amb-filter__menu"), mr = m.getBoundingClientRect(), f = m.querySelector(".amb-filter__opt").getBoundingClientRect();
+      let sc = b.closest("dialog"); for (let x = b.parentElement; x && x !== document.body; x = x.parentElement) { const o = getComputedStyle(x).overflowY; if (o === "auto" || o === "scroll") { sc = x; break; } }
+      const s = sc.getBoundingClientRect();
+      return { open: !m.hidden, up: m.hasAttribute("data-amb-up"), span: m.hasAttribute("data-amb-span"), top: Math.round(mr.top), sheetTop: Math.round(s.top), topIn: mr.top >= s.top - 0.5, firstIn: f.top >= s.top - 0.5 && f.bottom <= s.bottom + 0.5 };
+    })), errs };
+    await context.close();
+  }
+  const ok = Object.entries(got).every(([k, g]) => !g.errs.length && (k.startsWith("360") ? g.open && g.l >= 0 && g.r <= g.w && !g.slid && !g.cut : k.startsWith("sheet") ? g.open && g.topIn && g.firstIn : g.start.clear === "false" && g.start.pills[0].endsWith("[set]") && g.start.pills.slice(1).every((p) => !p.endsWith("[set]"))
     && g.menus.every((m) => m.open && m.l >= 0 && m.r <= m.w)
     && g.cleared.clear === "true" && g.cleared.pills.every((p) => / All$/.test(p)) && g.events.length === 1 && g.events[0].clear === true && g.after === 1
     && g.set.clear === "false" && g.set.pills[1] === "Month Nov [set]"));
-  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that combine: a set pill edged and Clear live, every menu inside the window (a long one at 360 too, and at the end, with nothing sliding), Clear puts all back to All in one amb:change and dims, a dimmed tap does nothing, a choice wakes it, at 390 and 1440, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that combine: a set pill edged and Clear live, every menu inside the window (a long one at 360 too, and at the end, with nothing sliding, and one spanning its row in a sheet), Clear puts all back to All in one amb:change and dims, a dimmed tap does nothing, a choice wakes it, at 390 and 1440, light and dark${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "filters that combine", ...got, pass: ok });
 }

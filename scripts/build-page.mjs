@@ -805,7 +805,8 @@ for (const r of find(top, is("amb-filter-row"))) {
     const kind = said(btn, "amb-filter__value"), value = find(btn, is("amb-filter__value"))[0];
     if (!kind || !value) { bad(btn, `a pill in a row names its kind, then the choice made: State <span class="amb-filter__value">All</span>`); whole = false; continue; }
     const lead = btn.kids.find((k) => k.tag || (k.text !== undefined && k.text.trim()));
-    if (!lead || lead.tag) bad(btn, `the ${kind} pill names the choice before its kind: it names its kind first, then the choice made, ${kind} <span class="amb-filter__value">${said(value)}</span>`);
+    if (lead && lead.tag === "svg") bad(btn, `the ${kind} pill opens with a glyph: it names its kind first, then the choice made, and ends with the chevron`);
+    else if (!lead || lead.tag) bad(btn, `the ${kind} pill names the choice before its kind: it names its kind first, then the choice made, ${kind} <span class="amb-filter__value">${said(value)}</span>`);
     if (!rowGlyph(btn, "chevron")) bad(btn, `the ${kind} pill has lost its chevron: it ends with <svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg>, which says it opens`);
     if (kinds.has(kind.toLowerCase())) bad(btn, `two filters of one kind, ${kind}: each filter in a row is a different kind, so a pill says which`);
     kinds.add(kind.toLowerCase());
@@ -819,7 +820,7 @@ for (const r of find(top, is("amb-filter-row"))) {
       if (!ROW_COUNT.test(count(o))) bad(o, `the choice ${word(o)} is counted "${count(o)}": a whole number, with its comma from 1,000, how many it shows with the other filters as they stand`);
       if (!rowGlyph(o, "check")) bad(o, `the choice ${word(o)} has lost its tick: it opens with <svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg>, shown on the one pressed`);
       const v = attr(o, "value");
-      if (!v) bad(o, `the choice ${word(o)} has no value: value="${word(o).toLowerCase().replace(/\s+/g, "-")}", which amb:change carries to the app`);
+      if (v === undefined || (!v && o !== opts[0])) bad(o, `the choice ${word(o)} has no value: value="${word(o).toLowerCase().replace(/\s+/g, "-")}", which amb:change carries to the app`);
       else if (values.has(v)) bad(o, `two choices of the ${kind} filter carry value="${v}": each is its own`);
       values.add(v);
       if (rowHas(o, "disabled")) bad(o, `the choice ${word(o)} is disabled: a choice with nothing behind it is aria-disabled="true", never disabled, so a reader and the keyboard still find it`);
@@ -836,7 +837,7 @@ for (const r of find(top, is("amb-filter-row"))) {
   }
   if (whole && held.length > 1 && held.some(([, n]) => num(n) !== num(held[0][1]))) bad(r, `the pressed choices hold ${held.map(([k, n]) => k + " " + n).join(", ")}: each choice is counted with the other filters as they stand, so every pressed choice holds the same number, the list as it stands`);
   const dimmed = attr(last, "aria-disabled");
-  if (!["true", "false"].includes(dimmed)) bad(last, `Clear carries aria-disabled: "true" while every filter stands at All, "false" once one is set (here ${set ? set + " is" : "none is"})`);
+  if (!["true", "false"].includes(dimmed)) bad(last, `Clear carries aria-disabled: "true" while every filter stands at All, "false" once one is set (here ${set ? set + " is set" : "none is set"})`);
   else if (whole && dimmed !== String(!set)) bad(last, set ? `Clear is dimmed while ${set} filter${set === 1 ? " is" : "s are"} set: aria-disabled="false"` : 'every filter stands at All, so Clear has nothing to clear: aria-disabled="true"');
 }
 const AGE = /^(Now|\d{1,2} (min|h|d|wk))$/;

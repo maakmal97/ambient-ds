@@ -525,7 +525,7 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 - `data-amb-open="id"` opens the sheet with that id; `data-amb-close` closes the sheet it is in. Escape and a tap outside close it too.
 - `data-amb-copy="value"` copies that value and shows the toast. Left empty, it copies the `.amb-plate__value` inside.
 - `.amb-segment__opt` presses itself, releases its neighbours and fires `amb:change`. With `data-amb-mood="name"` it also takes the shell to that mood.
-- `.amb-filter` opens its menu from its pill, presses the choice tapped, fires `amb:change` and names that choice in the pill; a menu that would leave the screen opens toward its start. In a `.amb-filter-row` it edges a filter set to anything but All, keeps Clear dimmed while every filter stands at All, and on Clear presses every All and fires one `amb:change` with `detail.clear` true.
+- `.amb-filter` opens its menu from its pill, presses the choice tapped, fires `amb:change` and names that choice in the pill; a menu that would leave the screen opens toward its start where the room is there, and in a row of filters where neither side holds it, it spans the row. In a `.amb-filter-row` it edges a filter set to anything but All, keeps Clear dimmed while every filter stands at All, and on Clear presses every All and fires one `amb:change` with `detail.clear` true.
 - `.amb-more[aria-controls]` opens and closes its drawer.
 - `.amb-drop` takes dropped files into its input and fires `amb:refused` for those it will not take.
 - `.amb-handle` fires `amb:move` on the up and down arrow keys; so does a click on anything with `data-amb-move`.

@@ -209,6 +209,8 @@ const CASES = [
   ["a pill without its chevron", treed(FROW.replace(/(aria-controls="row-month">Month <span class="amb-filter__value">All<\/span>)<svg[^>]*><use href="#amb-chevron"\/><\/svg>/, "$1")), "has lost its chevron"],
   ["a choice without its tick", treed(FROW.replace(/(value="sep" aria-pressed="false">)<svg[^>]*><use href="#amb-check"\/><\/svg>/, "$1")), "the choice Sep has lost its tick"],
   ["a choice with no value", treed(FROW.replace(' value="sep"', "")), "the choice Sep has no value"],
+  ["an All with an empty value", treed(FROW.replace('value="all"', 'value=""')), null],
+  ["a pill that opens with a glyph", treed(FROW.replace('aria-controls="row-month">Month', 'aria-controls="row-month"><svg class="amb-icon" aria-hidden="true"><use href="#amb-tag"/></svg>Month')), "opens with a glyph"],
   ["two choices of one value", treed(FROW.replace('value="sep"', 'value="oct"')), 'two choices of the Month filter carry value="oct"'],
   ["an agenda of rails alone", treed(AGENDA().replace(/\n<ol class="amb-agenda__dows"[\s\S]*<\/ol><\/div>$/, "</div>")), null],
   ["an agenda's rail that miscounts", treed(AGENDA().replace('<span class="amb-agenda__count">1</span>', '<span class="amb-agenda__count">2</span>')), "counts 2 and holds 1"],

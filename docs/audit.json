@@ -2771,6 +2771,26 @@
         "cut": false,
         "errs": []
       },
+      "sheet 360x700": {
+        "open": true,
+        "up": false,
+        "span": true,
+        "top": 462,
+        "sheetTop": 370,
+        "topIn": true,
+        "firstIn": true,
+        "errs": []
+      },
+      "sheet 390x844": {
+        "open": true,
+        "up": false,
+        "span": true,
+        "top": 606,
+        "sheetTop": 514,
+        "topIn": true,
+        "firstIn": true,
+        "errs": []
+      },
       "pass": true
     },
     {

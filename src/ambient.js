@@ -13,7 +13,7 @@
  *                           (.amb-filter__word) in the pill (.amb-filter__value). Escape and a tap elsewhere close it
  *   .amb-filter-row         filters that combine: a pill set to anything but its first choice carries data-amb-set,
  *                           and the row's Clear (.amb-filter-row__clear) is aria-disabled while none is (both read again
- *                           when the app draws a choice, a pill or a Clear again, or takes a filter away); Clear presses
+ *                           whenever the app draws or takes away anything inside a filter or the row); Clear presses
  *                           every filter's first choice, fires one amb:change (detail.clear: true) and says so
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
@@ -332,7 +332,12 @@
     var end = box.classList.contains("amb-filter--end"), fromStart = b.left + w <= right + 0.5, fromEnd = b.right - w >= left - 0.5;
     if (end ? fromEnd : fromStart) return;
     if (end ? fromStart : fromEnd) menu.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
-    else if (box.closest(".amb-filter-row")) menu.setAttribute("data-amb-span", "");
+    else if (box.closest(".amb-filter-row")) {
+      /* a menu that spans its row hangs from the row, not the pill, so the room above and below is read again from the row */
+      menu.setAttribute("data-amb-span", "");
+      menu.removeAttribute("data-amb-up");
+      roomFor(box.closest(".amb-filter-row"), menu);
+    }
   }
   /* the room under the pill: to the foot of what scrolls it, the window, or a dock standing under it */
   function roomFor(btn, menu) {
@@ -419,12 +424,11 @@
         for (var a = 0; a < r.addedNodes.length; a++) {
           var x = r.addedNodes[a];
           if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter") || x.querySelector(".amb-segment--slide, .amb-filter"))) wire(x.parentNode || x);
-          /* a choice, a pill or a Clear drawn again: its filter is read again */
-          var fb = x.nodeType === 1 && x.closest ? x.closest(".amb-filter") : null;
-          if (fb) sayFilter(fb);
         }
-        /* and its row, for what was drawn or taken away */
-        var rw = n.closest ? n.closest(".amb-filter-row") : null;
+        /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
+           row (a Clear, a filter) the row; sayFilter writes nothing when the pill already says it, so this cannot loop */
+        var fb = n.closest ? n.closest(".amb-filter") : null, rw = n.closest ? n.closest(".amb-filter-row") : null;
+        if (fb) sayFilter(fb);
         if (rw) rowSync(rw);
         continue;
       }
