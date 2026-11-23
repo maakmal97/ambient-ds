@@ -265,6 +265,14 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   Money, Stock, Pricing, Network, Record) with its counts stay in the bar's row at 960, 1180, 1280, 1440 and 1920; once out, a
   status comes back only when its head is 16px wider than where it left, unless its content or the text's size changed (no
   swapping on a resize); audits at 125% and 200% text and a long title with four-digit counts, each red by its mutation.
+  The re-check (24 Nov 2026): the hold keeps the width where it left while held (a ratchet kept it out as a window widened
+  4px at a time); an app's redraw inside a status wires its new end; in the bar's row the state's own word goes first.
+  Left open from that re-check, Low: without the script the bar's row runs over (a safe default the script lifts would
+  answer it); the title's 12rem and the 12px clearance are two numbers for one room; and, since 0.7.33 and not G11's, a
+  working shell's app bar circle sits over the lifted status's last control (44px at 960 and 1280; not live, neither Salt
+  Admin nor the Counter draws an app bar; fixed with G1 on the moderator's yes). The second re-check said Ship and left two
+  Lows for G1's version: the state's word, once its step is taken, is not given back where the step without it fits (at
+  960 it reads "Open" with 67px clear), and "Waiting, 3,000" on a pill showing 3 still builds (a comma then a digit).
 - `:has()` weighs as its heaviest argument, so `.amb-status:has(a), .amb-status:has(b c d)` outweighed a later bar-row rule
   and let the lifted status wrap (0.7.37, G11): a rule meant to give way to a later one wraps its `:has()` in `:where()`.
 - The specimen's frames have a border: a shell held at a width by an audit is held at its content box, the width its

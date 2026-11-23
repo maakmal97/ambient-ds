@@ -1036,7 +1036,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    wide frame, its shell's own box held at a width), in Edge and WebKit: as it stands at 960, 1012, 1280 and 1300 (at 960
    the state's and the end's words go, and only they); the Desk's six titles with its counts and with counts of 128 and
    999, at 960, 1180, 1280, 1440 and 1920, always in the bar's row (the moderator's condition of 24 Nov 2026); counts of
-   128, 1,204 and 999 raised in place at 960 (read again the next frame, the flag keeping its word); a title of 23 letters
+   128, 1,204 and 999 at 960 (the state's word goes, the flag keeps its own), then counts of five digits raised in place
+   (read again the next frame, a further step taken); a title of 23 letters
    (cut at 960, the status keeping the bar; whole at 1300); that title with counts of four digits at 960 (the head's row),
    1280 and 1440 (the bar's); text at 125% with counts over 99 at 960 (the bar's row, the flag's word gone) and at 200%
    (the head's row at 960, the bar's at 1280 and 1920); a window at 150% text resized back and forth across the width
@@ -1072,7 +1073,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   /* the bar row and its cases, in Edge and in WebKit; the frame's shell held at a width by a script's own style */
   const wk = await webkit.launch(), bar = {};
-  const BIG = ["128", "1,204", "999"], SMALL = ["12", "3", "12"], FOUR = ["1,204", "2,310", "1,875"], DESK = ["Today", "Money", "Stock", "Pricing", "Network", "Record"];
+  const BIG = ["128", "1,204", "999"], SMALL = ["12", "3", "12"], FOUR = ["1,204", "2,310", "1,875"], FIVE = ["12,345", "23,456", "34,567"], DESK = ["Today", "Money", "Stock", "Pricing", "Network", "Record"];
   for (const kit of ["edge", "webkit"]) for (const scheme of ["light", "dark"]) {
     let context, page;
     if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 2700, height: 1080 }, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300); }
@@ -1099,7 +1100,9 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       await titled("Orders"); await counts(SMALL);
     }
     /* counts raised in place at 960, the width unmoved, so only the end's own size can bring the read again */
-    await at(960); await counts(BIG); await settle(page); g.raised = await read(st);
+    /* counts over 99 at 960, read fresh: the state's word goes and the flag keeps its own; then counts of five digits raised
+       in place, the width unmoved, so only the end's own size can bring the read again, and it must take a further step */
+    await counts(BIG); g.big960k = await at(960); await counts(FIVE); await settle(page); g.raised = await read(st); await counts(BIG);
     g.big1280 = await at(1280);
     await text("125%"); g.outBig = await at(960); await text(""); await counts(SMALL);
     await titled("Orders and payments due"); g.title960 = await at(960); g.title1100 = await at(1100); g.title1300 = await at(1300);
@@ -1130,12 +1133,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     }
     bar[K] = g;
     need(K + " errors", !errs.length);
-    for (const c of ["at960", "atown", "at1280", "at1300", "raised", "big1280", "outBig", "title960", "title1100", "title1300", "long960", "long1280", "long1440", "text960", "text1280", "big960", "big1280b", "big1920"]) need(K + " " + c, g[c] && barOk(g[c]));
-    for (const [c, px] of Object.entries({ at960: 960, raised: 960, outBig: 960, title960: 960, text960: 960, title1100: 1100, at1280: 1280, big1280: 1280, text1280: 1280, at1300: 1300, title1300: 1300, long960: 960, long1280: 1280, long1440: 1440, big960: 960, big1280b: 1280, big1920: 1920 })) need(K + " " + c + " width", g[c] && g[c].shell === px);
-    need(K + " flag kept", [g.at960, g.atown, g.at1280, g.at1300, g.big1280, g.raised].every((r) => r.lifted && r.flagWord));
+    for (const c of ["at960", "atown", "at1280", "at1300", "big960k", "raised", "big1280", "outBig", "title960", "title1100", "title1300", "long960", "long1280", "long1440", "text960", "text1280", "big960", "big1280b", "big1920"]) need(K + " " + c, g[c] && barOk(g[c]));
+    for (const [c, px] of Object.entries({ at960: 960, big960k: 960, raised: 960, outBig: 960, title960: 960, text960: 960, title1100: 1100, at1280: 1280, big1280: 1280, text1280: 1280, at1300: 1300, title1300: 1300, long960: 960, long1280: 1280, long1440: 1440, big960: 960, big1280b: 1280, big1920: 1920 })) need(K + " " + c + " width", g[c] && g[c].shell === px);
+    need(K + " flag kept", [g.at960, g.atown, g.at1280, g.at1300, g.big1280, g.big960k].every((r) => r.lifted && r.flagWord));
     need(K + " words at 1300", words(g.at1300) && !g.at1300.mark);
     need(K + " only the words at 960", g.at960.lifted && /words/.test(g.at960.mark) && !/flag|title|out/.test(g.at960.mark));
-    need(K + " raised read again", g.raised.lifted && g.raised.stateWord === false && !/flag|title|out/.test(g.raised.mark));
+    need(K + " counts over 99 at 960", g.big960k.lifted && g.big960k.stateWord === false && !/flag|title|out/.test(g.big960k.mark));
+    need(K + " raised read again", g.raised.mark !== g.big960k.mark && /flag|out/.test(g.raised.mark));
     need(K + " title cut", g.title960.lifted && g.title960.titleCut && !g.title1300.titleCut);
     need(K + " long title, four digits", !g.long960.lifted && g.long1280.lifted && g.long1440.lifted);
     need(K + " text125", g.outBig.lifted && /flag/.test(g.outBig.mark) && !g.outBig.flagWord && !g.outBig.stateWord);
