@@ -2795,7 +2795,7 @@
     },
     {
       "what": "a head that explains itself",
-      "390 light": {
+      "390 edge light": {
         "boxes": [
           {
             "w": 46,
@@ -2857,11 +2857,13 @@
         "elsewhere": ",,",
         "escaped": ",,",
         "turned": null,
+        "spanned": null,
+        "upward": null,
         "keyed": ",,open+",
         "left": ",,",
         "errs": []
       },
-      "390 dark": {
+      "390 edge dark": {
         "boxes": [
           {
             "w": 46,
@@ -2923,11 +2925,149 @@
         "elsewhere": ",,",
         "escaped": ",,",
         "turned": null,
+        "spanned": null,
+        "upward": null,
         "keyed": ",,open+",
         "left": ",,",
         "errs": []
       },
-      "1180 light": {
+      "390 webkit light": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(8, 37, 86)",
+            "bg": "rgb(255, 255, 255)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": null,
+        "spanned": null,
+        "upward": null,
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "390 webkit dark": {
+        "boxes": [
+          {
+            "w": 46,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 99,
+            "h": 44,
+            "in": true,
+            "shown": true
+          },
+          {
+            "w": 93,
+            "h": 44,
+            "in": true,
+            "shown": true
+          }
+        ],
+        "hovered": ",,",
+        "lines": [
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          },
+          {
+            "l": 33,
+            "r": 357,
+            "w": 390,
+            "under": true,
+            "same": true,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(49, 69, 102)",
+            "open": 1,
+            "exp": "true"
+          }
+        ],
+        "again": ",,",
+        "opened": "open+,,",
+        "elsewhere": ",,",
+        "escaped": ",,",
+        "turned": null,
+        "spanned": null,
+        "upward": null,
+        "keyed": ",,open+",
+        "left": ",,",
+        "errs": []
+      },
+      "1180 edge light": {
         "boxes": [
           {
             "w": 46,
@@ -2989,11 +3129,13 @@
         "elsewhere": ",,",
         "escaped": ",,",
         "turned": null,
+        "spanned": null,
+        "upward": null,
         "keyed": ",,open+",
         "left": ",,",
         "errs": []
       },
-      "1180 dark": {
+      "1180 edge dark": {
         "boxes": [
           {
             "w": 46,
@@ -3055,11 +3197,13 @@
         "elsewhere": ",,",
         "escaped": ",,",
         "turned": null,
+        "spanned": null,
+        "upward": null,
         "keyed": ",,open+",
         "left": ",,",
         "errs": []
       },
-      "1440 light": {
+      "1440 edge light": {
         "boxes": [
           {
             "w": 46,
@@ -3126,11 +3270,21 @@
           "w": 1440,
           "end": true
         },
+        "spanned": {
+          "span": true,
+          "in": true,
+          "under": true
+        },
+        "upward": {
+          "up": true,
+          "in": true,
+          "still": true
+        },
         "keyed": ",,open+",
         "left": ",,",
         "errs": []
       },
-      "1440 dark": {
+      "1440 edge dark": {
         "boxes": [
           {
             "w": 46,
@@ -3197,11 +3351,21 @@
           "w": 1440,
           "end": true
         },
+        "spanned": {
+          "span": true,
+          "in": true,
+          "under": true
+        },
+        "upward": {
+          "up": true,
+          "in": true,
+          "still": true
+        },
         "keyed": ",,open+",
         "left": ",,",
         "errs": []
       },
-      "1920 light": {
+      "1920 edge light": {
         "boxes": [
           {
             "w": 46,
@@ -3263,11 +3427,13 @@
         "elsewhere": ",,",
         "escaped": ",,",
         "turned": null,
+        "spanned": null,
+        "upward": null,
         "keyed": ",,open+",
         "left": ",,",
         "errs": []
       },
-      "1920 dark": {
+      "1920 edge dark": {
         "boxes": [
           {
             "w": 46,
@@ -3329,6 +3495,8 @@
         "elsewhere": ",,",
         "escaped": ",,",
         "turned": null,
+        "spanned": null,
+        "upward": null,
         "keyed": ",,open+",
         "left": ",,",
         "errs": []

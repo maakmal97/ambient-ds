@@ -611,7 +611,7 @@ ${FROW.map(frowFilter).join("\n")}
 <button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="${FROW.every((f) => !f[2])}">Clear</button></div>`;
 /* a head that explains itself (0.7.37): the word is the button, its line under it on a tap or the focus a key brings,
    and on a phone the explained heads stand as a key over the stacked lines */
-const EXPLAIN = (word, id, line) => `<span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-${id}" aria-describedby="explain-${id}">${word}${ic("info")}</button><span class="amb-explain__line" id="explain-${id}" hidden>${line}</span></span>`;
+const EXPLAIN = (word, id, line) => `<span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-${id}" aria-describedby="explain-${id}">${word}${ic("info")}</button><span class="amb-explain__line" id="explain-${id}" aria-hidden="true" hidden>${line}</span></span>`;
 const EXHEADS = [["Book"], ["Held"], ["Out", "out", "Promised to customers and not yet handed over."], ["Cover, days", "cover", "How many days the inventory lasts at the last fortnight's rate."], ["Owed, MYR", "owed", "What customers owe on this book, due or not."]];
 const EXROWS = [["Grain", "120", "18", "21", "2,400.00"], ["Oil", "64", "6", "9", "860.00"], ["Sugar", "30", "0", "40", "0.00"]];
 const explainTable = `<table class="amb-table amb-table--stack"><caption>What each book holds</caption>

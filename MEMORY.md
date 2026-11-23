@@ -247,6 +247,13 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 - One audit can be proved red without the whole shoot: cut shoot's own set-up (to `for (const [width, height, scale] of SIZES)`)
   and the one block into a runner of its own, its shots sent to a scratch folder. The specimen loads `../src/ambient.css` and
   `../src/ambient.js` live, so a mutation of either needs no rebuild (0.7.37, G3: 35 s a run against the whole shoot's minutes).
+- WebKit by touch sends no `click` for a tap on words that do not act, so a part shut by "a tap elsewhere" is shut from the
+  capture-phase `pointerdown` in `ambient.js` (0.7.37: the head's line and the filter's menu). An audit of such a behaviour runs
+  in WebKit by touch as well as Edge, and reads what is drawn (`checkVisibility()`), never the `hidden` attribute alone.
+- `.amb [hidden] { display: none !important }` hides every hidden element: a part's own `[hidden] { display: none }` is
+  redundant, and a mutation of it proves nothing (0.7.37, G3).
+- The specimen's scroller glides (`scroll-behavior: smooth`): an audit that scrolls it by script sets it to `auto` first, or it
+  measures a page still moving (0.7.37, G3).
 - The builder knows a state class only from its list in `scripts/build-page.mjs` (`known`): a new `is-*` goes there (0.7.36 added
   `is-past` and `is-today`).
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`

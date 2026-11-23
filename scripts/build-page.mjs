@@ -146,7 +146,7 @@ for (const t of find(top, is("amb-table"))) {
     if (compare ? stack || heads.length !== 3 : heads.length > 3 && !stack) bad(t, compare ? "before and after is three columns (the measure, before, after) and never amb-table--stack" : "a financial table of more than three columns also takes amb-table--stack, so it reads on a phone");
     const numHeads = heads.filter(is("is-num"));
     if (!numHeads.length) bad(t, 'a financial table with no column of figures: class="is-num" goes on the <th> and every <td> of a column of numbers');
-    const inCols = numHeads.every((th) => said(th).includes(", "));
+    const inCols = numHeads.every((th) => said(th, "amb-explain__line").includes(", "));
     for (const tr of rows) {
       const nums = els(tr).filter((n) => n.tag === "td" && n.cls.includes("is-num")), head = els(tr).find((n) => n.tag === "th");
       if (nums.length && !inCols && !(head && said(head, "amb-table__sub").includes(", "))) { bad(tr, `a figure with no unit: put it in the column's heading ("Interest, MYR '000") or, where each line has its own, in the line's heading ("Rate, % p.a.")`); break; }
@@ -157,7 +157,7 @@ for (const t of find(top, is("amb-table"))) {
     if (!next || !next.cls.includes("amb-basis")) bad(t, 'a financial table with no basis: straight after </table> comes <p class="amb-basis">what the figures rest on, in one line</p>');
   }
   if (register) {
-    if (heads.map((h) => said(h)).join("|") !== "Action|Owner|Due|State") bad(t, "an action register's four headings are Action, Owner, Due, State, in that order");
+    if (heads.map((h) => said(h, "amb-explain__line")).join("|") !== "Action|Owner|Due|State") bad(t, "an action register's four headings are Action, Owner, Due, State, in that order");
     if (!stack) bad(t, "an action register also takes amb-table--stack, so it reads on a phone");
     const TONE = { Overdue: "amb-chip--neg", Due: "amb-chip--warn", Open: "", Watch: "", Done: "amb-chip--pos" };
     for (const tr of rows) {
@@ -334,7 +334,7 @@ function diagramOf(f, kids, dg) {
   const fig = kids.find(is("amb-chart__figures")), table = fig && els(fig).find((n) => n.tag === "table");
   const shape = 'after the key comes <details class="amb-chart__figures"><summary>The boxes in words</summary><table class="amb-table">, its head Box, Group, What it is, and a line a box: <th scope="row">Build job</th><td>Build</td><td>Tests, ships</td>';
   if (!fig || fig.tag !== "details" || !table) return bad(f, `a diagram whose words are only on the drawing: ${shape}`);
-  const hd = find(table, (n) => n.tag === "th" && n.parent.parent.tag === "thead").map((h) => said(h)), trs = find(table, (n) => n.tag === "tr" && n.parent.tag === "tbody");
+  const hd = find(table, (n) => n.tag === "th" && n.parent.parent.tag === "thead").map((h) => said(h, "amb-explain__line")), trs = find(table, (n) => n.tag === "tr" && n.parent.tag === "tbody");
   if (hd.join("|") !== "Box|Group|What it is" || trs.length !== boxes.length) return bad(table, `the boxes in words: ${shape}. The diagram has ${boxes.length} boxes and the table ${trs.length} lines`);
   trs.forEach((tr, i) => { const got = els(tr).map((c) => said(c)), b = boxes[i]; if (els(tr)[0].tag !== "th" || got.join("|") !== [b.name, b.lane, b.line].join("|")) bad(tr, `the table's line ${i + 1} reads [${got.join(", ")}] and the drawing's box ${i + 1} [${[b.name, b.lane, b.line].join(", ")}]: the same words, box by box in the order they are drawn`); });
 }
@@ -400,7 +400,7 @@ for (const f of find(top, is("amb-chart"))) {
     const fig = kids.find(is("amb-chart__figures")), table = fig && els(fig).find((n) => n.tag === "table");
     if (!fig || fig.tag !== "details" || !table || !els(fig).some((n) => n.tag === "summary" && said(n))) { bad(f, 'a chart with no figures as text: after the plot (and the legend) comes <details class="amb-chart__figures"><summary>The figures</summary><table class="amb-table">, a line for each point and a column for each series. Write <details class="amb-chart__figures" open> to show the table from the start'); continue; }
     if (!scale || !axis || !svg || svg.tag !== "svg") { bad(plot, 'a plot holds three things, in this order: <ol class="amb-chart__scale">, <svg class="amb-chart__marks"> and <ol class="amb-chart__axis">'); continue; }
-    const names = find(table, (n) => n.tag === "th" && n.parent.parent.tag === "thead").map((h) => said(h)).slice(1), rows = find(table, (n) => n.tag === "tr" && n.parent.tag === "tbody");
+    const names = find(table, (n) => n.tag === "th" && n.parent.parent.tag === "thead").map((h) => said(h, "amb-explain__line")).slice(1), rows = find(table, (n) => n.tag === "tr" && n.parent.tag === "tbody");
     const N = rows.length, vals = rows.map((tr) => els(tr).slice(1).map((td) => num(said(td)))), point = (i) => said(els(rows[i])[0]);
     if (names.length < 1 || names.length > 4 || N < 2 || N > 12 || vals.some((r) => r.length !== names.length || r.some(isNaN)) || rows.some((tr) => els(tr)[0].tag !== "th")) { bad(table, 'a chart\'s figures are a table of 2 to 12 lines and 1 to 4 series: each line is <th scope="row"> its point, then one <td class="is-num"> for each series, holding the number alone (412.6). The unit is in the chart\'s title'); continue; }
     const plain = rows.flatMap((tr) => els(tr).slice(1)).find((td) => bare(said(td)));
@@ -842,21 +842,28 @@ for (const r of find(top, is("amb-filter-row"))) {
 }
 /* ---- a head that explains itself (0.7.37, G3): a column's head in a stacking table whose word is a button, its line
    under it on a tap or the focus a key brings, never a hover; each cell of its column is labelled with the same word ---- */
-const EXPLAIN_IS = '<th scope="col"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-cover" aria-describedby="explain-cover">Cover<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg></button><span class="amb-explain__line" id="explain-cover" hidden>How many days the inventory lasts.</span></span></th>';
-for (const th of find(top, (n) => n.tag === "th" && /\btitle="/.test(n.attrs))) bad(th, `a head's hint in title shows on a hover alone, which a phone and a key never reach: make it a head that explains itself, ${EXPLAIN_IS}`);
+const EXPLAIN_IS = '<th scope="col"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-cover" aria-describedby="explain-cover">Cover<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg></button><span class="amb-explain__line" id="explain-cover" aria-hidden="true" hidden>How many days the inventory lasts.</span></span></th>';
+for (const th of find(top, (n) => n.tag === "th")) {
+  const hint = [th, ...find(th, () => true)].find((n) => /(^|\s)title\s*=/.test(n.attrs));
+  let tb = th; while (tb && tb.tag !== "table") tb = tb.parent;
+  if (hint) bad(hint, tb && tb.cls.includes("amb-table--stack") ? `a head's hint in title shows on a hover alone, which a phone and a key never reach: make it a head that explains itself, ${EXPLAIN_IS}` : "a head's hint in title shows on a hover alone, which a phone and a key never reach: write it in the table's basis under it");
+}
+for (const n of find(top, (n) => n.cls.includes("amb-explain__btn") || n.cls.includes("amb-explain__line"))) if (!n.parent || !n.parent.cls.includes("amb-explain")) bad(n, `${n.cls.includes("amb-explain__btn") ? "a head's button" : "a head's line"} standing outside its head: both stand in <span class="amb-explain">, the whole of a column's head, ${EXPLAIN_IS}`);
 {
   const lineIds = new Map();
   for (const x of find(top, is("amb-explain"))) {
     const th = x.parent, tr = th && th.parent, table = tr && tr.parent && tr.parent.parent;
     if (!th || th.tag !== "th" || attr(th, "scope") !== "col" || tr.parent.tag !== "thead" || !table || !table.cls.includes("amb-table") || !table.cls.includes("amb-table--stack") || els(th).length !== 1 || loose(th)) { bad(x, `a head that explains itself is the whole of a column's head, in the <thead> of an amb-table amb-table--stack: ${EXPLAIN_IS}`); continue; }
     let held = false; for (let p = th; p && p !== top; p = p.parent) if (p.cls.includes("amb-slide") || p.cls.includes("amb-paper")) held = true;
-    if (held) { bad(x, "a head that explains itself on a slide or a sheet: neither can be tapped. Write the line in the table's basis under it"); continue; }
+    if (held) { bad(x, "a head that explains itself on a slide or a paper: neither can be tapped. Write the line in the table's basis under it"); continue; }
     const [btn, ln, more] = els(x), id = ln && attr(ln, "id");
     if (x.tag !== "span" || more || !btn || btn.tag !== "button" || attr(btn, "type") !== "button" || !btn.cls.includes("amb-explain__btn") || !ln || ln.tag !== "span" || !ln.cls.includes("amb-explain__line") || !id || !/(^|\s)hidden(\s|=|$)/.test(ln.attrs)) { bad(x, `a head that explains itself holds its word's button, then its line, hidden, and nothing else: ${EXPLAIN_IS}`); continue; }
+    if (attr(btn, "aria-label") !== undefined || /(^|\s)data-amb-open\b/.test(btn.attrs)) bad(btn, "the head's button is named by its word and opens its own line: no aria-label, no data-amb-open");
+    if (attr(ln, "aria-hidden") !== "true") bad(ln, `the ${said(btn) || "head"}'s line is aria-hidden="true": a reader hears it as the button's description, and the column's cells keep the head's word alone`);
     if (attr(btn, "aria-expanded") !== "false" || attr(btn, "aria-controls") !== id || attr(btn, "aria-describedby") !== id) bad(btn, `the head's button opens and describes its own line, shut as the page loads: aria-expanded="false" aria-controls="${id}" aria-describedby="${id}"`);
     const kids = els(btn), glyph = kids[kids.length - 1], word = said(btn), shown = btn.kids.filter((k) => k.tag || k.text.trim());
     if (kids.length !== 1 || !glyph || glyph.tag !== "svg" || !glyph.cls.includes("amb-icon") || !/href="#amb-info"/.test(body.slice(glyph.at, body.indexOf("</svg>", glyph.at))) || shown[shown.length - 1] !== glyph || !word) { bad(btn, `the head's button holds its word, then the info glyph, and nothing else: <button ...>Cover<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg></button>`); continue; }
-    if (lineIds.has(id)) bad(ln, `two lines with the id "${id}": each head's line has an id of its own, so its button opens that line alone`);
+    if (lineIds.has(id) || body.split(`id="${id}"`).length > 2) bad(ln, `the id "${id}" stands twice on the page: each head's line has an id nothing else holds, so its button opens that line alone`);
     lineIds.set(id, true);
     const text = said(ln), n = text.split(" ").length;
     if (els(ln).length || !/^[A-Z0-9]/.test(text) || !/\.$/.test(text) || n < 3 || n > 24) bad(ln, `the ${word} head's line reads "${text.slice(0, 60)}": it is one sentence of three to twenty-four words, plain words with no part inside, opening with a capital and ending with a full stop, that says what the column holds`);

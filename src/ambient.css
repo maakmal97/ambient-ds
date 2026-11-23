@@ -67,6 +67,8 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 0 var(--amb-inset-r) calc(var(--amb-space-6) + var(--amb-safe-bottom)) var(--amb-inset-l);
+  /* 0.7.37: what floats in the screen (a line, a menu) stays under the bars and the dock, before the screen has moved as after */
+  isolation: isolate;
 }
 /* a screen with a dock under it leaves the dock's height clear, so its last row can be reached */
 .amb-screen--docked { padding-bottom: var(--amb-bleed); scroll-padding-bottom: var(--amb-bleed); }
@@ -737,10 +739,16 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-explain__btn > .amb-icon { flex: none; width: 16px; height: 16px; color: var(--amb-ink-2); }
 .amb-explain__btn[aria-expanded="true"] > .amb-icon { color: var(--amb-ink); }
 .amb-explain__line { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-2) + var(--amb-space-1)); left: 0; width: max-content; max-width: min(18rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-2) var(--amb-space-3); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.4; letter-spacing: 0; text-align: start; text-transform: none; white-space: normal; color: var(--amb-ink); overflow-wrap: anywhere; }
-.amb-explain__line[hidden] { display: none; }
 .is-num > .amb-explain > .amb-explain__line { left: auto; right: 0; }
 .amb-explain > .amb-explain__line[data-amb-end] { left: auto; right: 0; }
 .amb-explain > .amb-explain__line[data-amb-start] { left: 0; right: auto; }
+/* a line short of room under its head (the window's foot, a dock) opens upward; one with no room at either side spans the
+   head row, hung from the row */
+.amb-explain > .amb-explain__line[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-2) + var(--amb-space-1)); }
+.amb-table > thead > tr:has(.amb-explain__line[data-amb-span]) { position: relative; }
+.amb-table > thead > tr:has(.amb-explain__line[data-amb-span]) .amb-explain { position: static; }
+.amb-explain > .amb-explain__line[data-amb-span] { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
+.amb-explain > .amb-explain__line[data-amb-span][data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 @container amb (max-width: 719px) {
   .amb-table--stack > thead:has(.amb-explain) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .amb-table--stack > thead:has(.amb-explain) > tr { position: relative; display: flex; flex-wrap: wrap; column-gap: var(--amb-space-4); padding: 0; border-bottom: 1px solid var(--amb-line-field); }
@@ -749,6 +757,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack .amb-explain { position: static; }
   .amb-table--stack .amb-explain > .amb-explain__btn { justify-content: flex-start; }
   .amb-table--stack .amb-explain > .amb-explain__line { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
+  .amb-table--stack .amb-explain > .amb-explain__line[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 }
 .amb-code { margin: 0; padding: var(--amb-space-3) var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 

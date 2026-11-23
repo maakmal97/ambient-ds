@@ -149,13 +149,18 @@
   /* ---- clicks ---- */
   /* where the press began: a selection dragged out of a sheet ends on the scrim, and is no tap on it */
   var down = { on: null, x: 0, y: 0 };
-  document.addEventListener("pointerdown", function (e) { down = { on: e.target, x: e.clientX, y: e.clientY, at: Date.now() }; }, true);
+  /* a tap elsewhere shuts an open line or menu here, as the press begins: a touch in WebKit on words that do not act
+     sends no click, so the click below never hears it (0.7.37) */
+  document.addEventListener("pointerdown", function (e) {
+    down = { on: e.target, x: e.clientX, y: e.clientY, at: Date.now() };
+    var t = e.target && e.target.closest ? e.target : null;
+    if (t) { shutFilters(t.closest(".amb-filter")); shutLines(t.closest(".amb-explain")); }
+  }, true);
 
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target : null, el;
     if (!t) return;
     shutFilters(t.closest(".amb-filter"));
-    shutLines(t.closest(".amb-explain"));
     if ((el = t.closest(".amb-explain__btn"))) {
       var ebox = el.closest(".amb-explain"), eline = ebox && ebox.querySelector(".amb-explain__line");
       if (eline) { if (eline.hidden) lineOpen(el); else shutLine(ebox); }
@@ -403,9 +408,15 @@
     shutLines(box);
     line.removeAttribute("data-amb-end");
     line.removeAttribute("data-amb-start");
+    line.removeAttribute("data-amb-span");
+    line.removeAttribute("data-amb-up");
     line.hidden = false;
     btn.setAttribute("aria-expanded", "true");
     lineSide(box, line);
+    /* the room under it: to the foot of what scrolls it, the window, or a dock under it; short there and not above, it
+       opens upward, and what is left out of sight is brought in */
+    roomFor(line.offsetParent === box ? btn : line.offsetParent, line);
+    if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" });
   }
   function shutLine(box) {
     var line = box.querySelector(".amb-explain__line"), btn = box.querySelector(".amb-explain__btn");
@@ -418,19 +429,21 @@
     for (var i = 0; i < open.length; i++) { var box = open[i].closest(".amb-explain"); if (box && box !== keep) shutLine(box); }
   }
   /* a line hangs from its head's start (from its end in a column of figures); one that would leave what holds it turns
-     to the other side where that side has the room. A line that spans a stacked table's key hangs from the key, and stays */
+     to the other side where that side has the room, and where neither side has it, it spans the table's head row. A line
+     that spans a stacked table's key hangs from the key, and stays */
   function lineSide(box, line) {
     if (line.offsetParent !== box) return;
     var m = line.getBoundingClientRect(), b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
     for (; n && n !== document.body; n = n.parentElement) {
       if (getComputedStyle(n).overflowX !== "visible") { var r = n.getBoundingClientRect(); left = Math.max(left, r.left); right = Math.min(right, r.right); break; }
     }
-    var end = Math.abs(m.left - b.left) > 0.5;
-    if (!end && m.right > right + 0.5 && b.right - m.width >= left - 0.5) line.setAttribute("data-amb-end", "");
-    else if (end && m.left < left - 0.5 && b.left + m.width <= right + 0.5) line.setAttribute("data-amb-start", "");
+    var end = Math.abs(m.left - b.left) > 0.5, fromStart = b.left + m.width <= right + 0.5, fromEnd = b.right - m.width >= left - 0.5;
+    if (end ? fromEnd : fromStart) return;
+    if (end ? fromStart : fromEnd) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
+    else line.setAttribute("data-amb-span", "");
   }
   /* the focus a key brings opens it (a tap's or a click's focus does not, so the click itself opens it once); the
-     focus leaving shuts it, but a tap on its own line keeps it */
+     focus leaving shuts it, but a tap on its own line, which moves the focus to nothing, keeps it */
   document.addEventListener("focusin", function (e) {
     var t = e.target, key = false;
     if (!t || !t.matches || !t.matches(".amb-explain__btn")) return;
@@ -440,14 +453,18 @@
   document.addEventListener("focusout", function (e) {
     var box = e.target && e.target.closest ? e.target.closest(".amb-explain") : null;
     if (!box || (e.relatedTarget && box.contains(e.relatedTarget))) return;
-    if (down.on && box.contains(down.on) && Date.now() - (down.at || 0) < 800) return;
+    if (!e.relatedTarget && down.on && box.contains(down.on) && Date.now() - (down.at || 0) < 800) return;
     shutLine(box);
   });
-  /* Escape shuts an open line before anything else, a sheet it stands in included */
+  /* Escape shuts an open line before anything else, a sheet it stands in included; a line left open behind the sheet on
+     top is shut too, and the Escape still reaches that sheet */
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape" || !document.querySelector(".amb-explain__line:not([hidden])")) return;
-    e.preventDefault();
+    if (e.key !== "Escape") return;
+    var open = document.querySelectorAll(".amb-explain__line:not([hidden])"), top = host(), mine = false;
+    if (!open.length) return;
+    for (var i = 0; i < open.length; i++) if (top === document.body ? !open[i].closest("dialog[open]") : top.contains(open[i])) mine = true;
     shutLines(null);
+    if (mine) e.preventDefault();
   });
 
   /* ---- a sliding segment (0.7.32): the pressed part is brought into view inside the segment, never by scrolling the
