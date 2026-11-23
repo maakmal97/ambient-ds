@@ -525,16 +525,24 @@
     if (step) st.setAttribute("data-amb-fit", step); else st.removeAttribute("data-amb-fit");
     if (title) { if (/(^| )title( |$)/.test(step)) title.setAttribute("data-amb-fit", "title"); else title.removeAttribute("data-amb-fit"); }
   }
+  /* a status that has left the bar's row comes back only once its head is 16px wider than where it left, unless what it
+     holds or the text's size has changed since, so a window resized across the edge never swaps it back and forth */
   function fitStatus(st) {
     var lifted = getComputedStyle(st).position === "absolute", hero = lifted ? heroOf(st) : null;
-    var title = hero && hero.querySelector(":scope > .amb-hero__title");
-    var long = !!title && title.getBoundingClientRect().width > 12 * parseFloat(getComputedStyle(document.documentElement).fontSize) + 0.5;
+    var title = hero && hero.querySelector(":scope > .amb-hero__title"), root = getComputedStyle(document.documentElement).fontSize;
+    var long = !!title && title.getBoundingClientRect().width > 12 * parseFloat(root) + 0.5;
+    var wide = st.parentElement.getBoundingClientRect().width, key = root + "|" + (title ? title.textContent : "") + "|" + st.textContent;
+    var held = lifted && st.ambOut && st.ambOut.key === key && wide < st.ambOut.wide + 16;
     var steps = lifted ? ["", "words"].concat(long ? ["words title", "words title flag"] : ["words flag"], ["out", "out words", "out words flag"]) : ["", "words", "words flag"];
     for (var i = 0; i < steps.length; i++) {
-      fitMark(st, title, steps[i]);
       var up = lifted && steps[i].indexOf("out") < 0;
-      if (fitsRow(st, up ? hero : null, up)) return;
+      if (up && held) continue;
+      fitMark(st, title, steps[i]);
+      if (fitsRow(st, up ? hero : null, up)) break;
     }
+    if (!lifted) return;
+    if (/^out/.test(steps[Math.min(i, steps.length - 1)])) st.ambOut = { key: key, wide: st.ambOut && st.ambOut.key === key ? Math.max(st.ambOut.wide, wide) : wide };
+    else st.ambOut = null;
   }
   /* every status is read at once, the marks cleared first, so a place shown or hidden leaves no mark on another's title */
   function fitAll() {

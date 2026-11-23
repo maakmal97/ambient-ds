@@ -261,6 +261,10 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 - A full status end (G11, 0.7.37) gives way by steps that `ambient.js` reads from what is drawn (`data-amb-fit`: words, title,
   flag, out), never by width bands: counts, words, the title and the text size all move the room, and px bands sized on the
   specimen ran over at 960 and 1280 (the review's H1). Without the script such a status keeps every word and may run over.
+  The last step, out of the bar's row, is the moderator's yes of 24 Nov 2026 on its conditions: the Desk's six titles (Today,
+  Money, Stock, Pricing, Network, Record) with its counts stay in the bar's row at 960, 1180, 1280, 1440 and 1920; once out, a
+  status comes back only when its head is 16px wider than where it left, unless its content or the text's size changed (no
+  swapping on a resize); audits at 125% and 200% text and a long title with four-digit counts, each red by its mutation.
 - `:has()` weighs as its heaviest argument, so `.amb-status:has(a), .amb-status:has(b c d)` outweighed a later bar-row rule
   and let the lifted status wrap (0.7.37, G11): a rule meant to give way to a later one wraps its `:has()` in `:where()`.
 - The specimen's frames have a border: a shell held at a width by an audit is held at its content box, the width its

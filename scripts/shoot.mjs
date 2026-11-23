@@ -1032,15 +1032,18 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    status and the window, its glyph drawn; in a working shell's bar row nothing of the bar within 12px of it and one line;
    the segment's row its own height; the link a real address with no target. And where the room is, what it keeps: its
    words at 720 (on a line of its own) and from 1180 (one line); in the bar row at 1300px its words, and from 960px the
-   flag's word. The part at 360, 390, 600, 720, 1180, 1440 and 1920 (by touch under 720), light and dark; the bar row
-   (the wide frame, its shell's own box held at 960, 1012, 1100, 1280 and 1300px) as it stands (the end's words go at
-   960, and only they), with counts of 128, 1,204 and 999 raised in place at 960 (read again the next frame: the flag's
-   word goes too), with a title of 23 letters (cut at 1100 and at 960, the status keeping the bar; whole at 1300), with
-   text at 125% (with the large counts at 960 the status takes the head's row), in Edge and in WebKit; under forced
-   colours the flag's dot, its word gone, drawn apart from its ground; an end of three worded pills (its circles taken
-   out) at 480 by touch; and the link, tapped, opens in its own tab. No page error */
+   flag's word. The part at 360, 390, 600, 720, 1180, 1440 and 1920 (by touch under 720), light and dark. The bar row (the
+   wide frame, its shell's own box held at a width), in Edge and WebKit: as it stands at 960, 1012, 1280 and 1300 (the
+   end's words go at 960, and only they); the Desk's six titles with its counts and with counts of 128 and 999, at 960,
+   1180, 1280, 1440 and 1920, always in the bar's row (the moderator's condition of 24 Nov 2026); counts of 128, 1,204 and
+   999 raised in place at 960 (read again the next frame: the flag's word goes too); a title of 23 letters (cut at 960 and
+   1100, the status keeping the bar; whole at 1300); that title with counts of four digits at 960 (the head's row), 1280 and 1440 (the bar's); text at 125% (with
+   counts of four digits it takes the head's row at 960) and at 200% (the head's row at 960, the bar's at 1280 and 1920); and a
+   window resized back and forth across the width where it leaves the bar, which it never crosses back before 16px more.
+   Under forced colours the flag's dot, its word gone, drawn apart from its ground; an end of three worded pills (its
+   circles taken out) at 480 by touch; the link, tapped, opens in its own tab. No page error. A failing case is named */
 {
-  const got = {}, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
   const read = (st) => st.evaluate((st) => {
     const R = (e) => e.getBoundingClientRect(), s = R(st), end = st.querySelector(".amb-status__end"), e = R(end), l = R(st.querySelector(".amb-status__live")), lab = st.querySelector(".amb-status__label"), seg = st.parentElement.querySelector(".amb-segment"), vw = document.documentElement.clientWidth;
     const ctl = [...end.children].map((x) => { const r = R(x), wd = x.querySelector(".amb-status__word"), g = x.querySelector(".amb-icon"); return { w: Math.round(r.width), h: Math.round(r.height), word: !!wd && getComputedStyle(wd).position !== "absolute", glyph: !!g && R(g).width > 0 && getComputedStyle(g).display !== "none", in: r.left >= s.left - 0.5 && r.right <= s.right + 0.5 && r.left >= -0.5 && r.right <= vw + 0.5 }; });
@@ -1051,43 +1054,88 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const sh = st.closest(".amb-shell"), scs = getComputedStyle(sh);
     return { shell: Math.round(sh.clientWidth - parseFloat(scs.paddingLeft) - parseFloat(scs.paddingRight)), h: Math.round(s.height), line2: e.top > l.bottom - 2, cut: lab.scrollWidth > lab.clientWidth + 1, seg: seg ? Math.round(R(seg).height) : 0, ctl, kids, lifted, clear, mark: st.getAttribute("data-amb-fit") || "", titleCut: !!title && title.hasAttribute("data-amb-fit"), flagWord: !!flag && getComputedStyle(flag).position !== "absolute", link: link ? { target: link.hasAttribute("target"), whole: /^[^#]./.test(link.getAttribute("href") || "") } : null };
   });
-  const fit = (r, n = 5) => r.ctl.length === n && r.kids && r.ctl.every((c) => c.w >= 44 && c.h >= 44 && c.in && c.glyph), pills = (r) => r.ctl.filter((c, i) => i < 3);
+  const fit = (r, n = 5) => !!r && r.ctl.length === n && r.kids && r.ctl.every((c) => c.w >= 44 && c.h >= 44 && c.in && c.glyph), pills = (r) => r.ctl.filter((c, i) => i < 3);
   const words = (r) => pills(r).every((c) => c.word), bare = (r) => pills(r).every((c) => !c.word);
+  const barOk = (r) => fit(r) && r.clear && (r.lifted ? !r.line2 && r.h <= 48 : r.mark.includes("out"));
   for (const [w, h, touch] of [[360, 780, true], [390, 844, true], [600, 900, true], [720, 900, false], [1180, 820, false], [1440, 900, false], [1920, 1080, false]]) for (const scheme of ["light", "dark"]) {
     const { context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }), errs = [];
     page.on("pageerror", (e) => errs.push(String(e)));
     const part = page.locator(".spec-stage .amb-status:has(> .amb-status__end > :nth-child(5))").first();
     await part.scrollIntoViewIfNeeded(); await settle(page);
-    got[w + " " + scheme] = { part: await read(part), errs };
+    const p = await read(part), k = "part " + w + " " + scheme;
+    got[k] = p;
+    need(k, fit(p) && p.seg <= 60 && p.link && !p.link.target && p.link.whole && !errs.length);
+    need(k + " words", w < 480 ? p.line2 && bare(p) : w === 720 ? p.line2 && words(p) : w >= 1180 ? !p.line2 && words(p) : true);
     await context.close();
   }
   /* the bar row and its cases, in Edge and in WebKit; the frame's shell held at a width by a script's own style */
   const wk = await webkit.launch(), bar = {};
+  const BIG = ["128", "1,204", "999"], SMALL = ["12", "3", "12"], FOUR = ["1,204", "2,310", "1,875"], DESK = ["Today", "Money", "Stock", "Pricing", "Network", "Record"];
   for (const kit of ["edge", "webkit"]) for (const scheme of ["light", "dark"]) {
     let context, page;
-    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 1920, height: 1080 }, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300); }
-    else ({ context, page } = await open(1920, 1080, 1, { colorScheme: scheme }));
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 2700, height: 1080 }, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300); }
+    else ({ context, page } = await open(2700, 1080, 1, { colorScheme: scheme }));
     const errs = [];
     page.on("pageerror", (e) => errs.push(String(e)));
     const st = page.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
     await st.scrollIntoViewIfNeeded();
-    /* the shell's own box held at px, the width its container queries read, whatever its frame's border */
-    const at = async (px) => { await st.evaluate((s, px) => { const sh = s.closest(".amb-shell"); sh.style.width = ""; if (!px) return; sh.style.width = px + "px"; const cs = getComputedStyle(sh), c = sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); sh.style.width = 2 * px - c + "px"; }, px); await settle(page); return read(st); };
+    /* the shell's own box held at px, the width its container queries read, whatever its frame's border, and slid to the
+       window's start so a wide one stays in the window (the specimen centres its column) */
+    const at = async (px) => { await st.evaluate((s, px) => { const sh = s.closest(".amb-shell"); sh.style.width = ""; sh.style.marginLeft = ""; if (!px) return; sh.style.width = px + "px"; const cs = getComputedStyle(sh), c = sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); sh.style.width = 2 * px - c + "px"; sh.style.marginLeft = 8 - sh.getBoundingClientRect().left + "px"; }, px); await settle(page); return read(st); };
     const counts = (list) => st.evaluate((s, list) => s.querySelectorAll(".amb-status__end .amb-segment__count").forEach((n, i) => { n.textContent = list[i]; }), list);
     const titled = (t) => st.evaluate((s, t) => { s.closest(".amb-screen").querySelector(".amb-hero__title").textContent = t; }, t);
-    const g = { errs };
+    const text = (pct) => st.evaluate((s, pct) => { document.documentElement.style.fontSize = pct; }, pct);
+    const g = { errs }, K = kit + " " + scheme;
     for (const px of [960, 0, 1280, 1300]) g["at" + (px || "own")] = await at(px);
+    /* the Desk's places, light only (the scheme moves nothing here) */
+    if (scheme === "light") {
+      g.desk = [];
+      for (const t of DESK) for (const c of [SMALL, ["128", "999", "999"]]) {
+        await titled(t); await counts(c);
+        for (const px of [960, 1180, 1280, 1440, 1920]) { const r = await at(px); g.desk.push(t + " " + c.join("/") + " " + px + (r.lifted && barOk(r) && r.shell === px ? "" : " FAIL")); }
+      }
+      await titled("Orders"); await counts(SMALL);
+    }
     /* counts raised in place at 960, the width unmoved, so only the end's own size can bring the read again */
-    const BIG = ["128", "1,204", "999"], SMALL = ["12", "3", "12"];
     await at(960); await counts(BIG); await settle(page); g.raised = await read(st);
     g.big1280 = await at(1280);
-    await st.evaluate(() => { document.documentElement.style.fontSize = "125%"; }); g.outBig = await at(960);
-    await st.evaluate(() => { document.documentElement.style.fontSize = ""; }); await counts(SMALL);
+    await text("125%"); g.outBig = await at(960); await text(""); await counts(SMALL);
     await titled("Orders and payments due"); g.title960 = await at(960); g.title1100 = await at(1100); g.title1300 = await at(1300);
-    await titled("Orders");
-    await st.evaluate(() => { document.documentElement.style.fontSize = "125%"; }); g.text960 = await at(960); g.text1280 = await at(1280);
-    await st.evaluate(() => { document.documentElement.style.fontSize = ""; }); await settle(page);
-    bar[kit + " " + scheme] = g;
+    await counts(FOUR); g.long960 = await at(960); g.long1280 = await at(1280); g.long1440 = await at(1440);
+    await counts(SMALL); await titled("Orders");
+    await text("125%"); g.text960 = await at(960); g.text1280 = await at(1280);
+    await text("200%"); g.big960 = await at(960); g.big1280b = await at(1280); g.big1920 = await at(1920);
+    await text(""); await settle(page);
+    /* back and forth across the edge: 125% text and counts of four digits, the widest width at which it leaves the bar
+       found by halving, then that width and one more five times over, then 16px more (back in the bar) */
+    if (scheme === "light") {
+      await text("125%"); await counts(FOUR);
+      let lo = 960, hi = 2000;
+      if ((await at(hi)).lifted && !(await at(lo)).lifted) {
+        /* each probe forgets where it last left, so the search finds the edge itself, not the hold */
+        while (hi - lo > 1) { const mid = (lo + hi) >> 1; await st.evaluate((s) => { s.ambOut = null; }); if ((await at(mid)).lifted) hi = mid; else lo = mid; }
+        await at(lo + 40); await at(lo);
+        const seq = [];
+        for (let i = 0; i < 5; i++) { seq.push((await at(lo + 1)).lifted); seq.push((await at(lo)).lifted); }
+        const back = await at(lo + 17);
+        g.edge = { at: lo, seq: seq.map((x) => (x ? "bar" : "head")).join(" "), back: back.lifted && barOk(back) };
+      } else g.edge = { at: null };
+      await text(""); await counts(SMALL); await settle(page);
+    }
+    bar[K] = g;
+    need(K + " errors", !errs.length);
+    for (const c of ["at960", "atown", "at1280", "at1300", "raised", "big1280", "outBig", "title960", "title1100", "title1300", "long960", "long1280", "long1440", "text960", "text1280", "big960", "big1280b", "big1920"]) need(K + " " + c, g[c] && barOk(g[c]));
+    for (const [c, px] of Object.entries({ at960: 960, raised: 960, outBig: 960, title960: 960, text960: 960, title1100: 1100, at1280: 1280, big1280: 1280, text1280: 1280, at1300: 1300, title1300: 1300, long960: 960, long1280: 1280, long1440: 1440, big960: 960, big1280b: 1280, big1920: 1920 })) need(K + " " + c + " width", g[c] && g[c].shell === px);
+    need(K + " flag kept", [g.at960, g.atown, g.at1280, g.at1300, g.big1280, g.title1100].every((r) => r.lifted && r.flagWord));
+    need(K + " words at 1300", words(g.at1300) && !g.at1300.mark);
+    need(K + " only the words at 960", g.at960.mark === "words");
+    need(K + " raised read again", g.raised.lifted && g.raised.mark === "words flag");
+    need(K + " title cut", g.title1100.titleCut && g.title960.lifted && g.title960.titleCut && !g.title1300.titleCut);
+    need(K + " long title, four digits", !g.long960.lifted && g.long1280.lifted && g.long1440.lifted);
+    need(K + " text125 out", !g.outBig.lifted && !g.outBig.titleCut);
+    need(K + " text200 out", !g.big960.lifted && g.big1280b.lifted && g.big1920.lifted);
+    if (g.desk) need(K + " desk " + g.desk.filter((x) => x.endsWith("FAIL")).join(", "), g.desk.length === 60 && g.desk.every((x) => !x.endsWith("FAIL")));
+    if (g.edge) need(K + " edge held " + JSON.stringify(g.edge), g.edge.at && g.edge.seq === "head head head head head head head head head head" && g.edge.back);
     /* the link, tapped, opens where it is: one tab, at its address */
     if (kit === "edge" && scheme === "light") {
       await page.route("**/accounts/approve", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Approve</title>" }));
@@ -1095,12 +1143,14 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       await st.locator("a").click();
       await page.waitForURL("**/accounts/approve", { timeout: 5000 }).catch(() => {});
       g.opened = { here: page.url().endsWith("/accounts/approve"), tabs: context.pages().length };
+      need("link opens here", g.opened.here && g.opened.tabs === 1);
       /* under forced colours, the flag's word not drawn, its dot is still drawn apart from its ground */
       const fc = await open(1920, 1080, 1, { forcedColors: "active" }), fst = fc.page.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
       await fst.scrollIntoViewIfNeeded();
       await fst.evaluate((s, BIG) => { const sh = s.closest(".amb-shell"); sh.style.width = "960px"; const cs = getComputedStyle(sh), c = sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); sh.style.width = 1920 - c + "px"; s.querySelectorAll(".amb-status__end .amb-segment__count").forEach((n, i) => { n.textContent = BIG[i]; }); }, BIG);
       await settle(fc.page);
       g.forced = await fst.evaluate((s) => { const d = s.querySelector(".amb-status__flag > .amb-chip__dot"), w = s.querySelector(".amb-status__flag > .amb-status__word"); let n = s, bg = ""; while (n && /^rgba\(.*,\s*0\)$|^transparent$/.test(bg = getComputedStyle(n).backgroundColor)) n = n.parentElement; return { hidden: getComputedStyle(w).position === "absolute", dot: getComputedStyle(d).backgroundColor, ground: bg }; });
+      need("forced dot", g.forced.hidden && g.forced.dot !== g.forced.ground);
       await fc.context.close();
     }
     await context.close();
@@ -1113,22 +1163,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const part = await page.locator(".spec-stage .amb-status:has(> .amb-status__end > :nth-child(5))").first().elementHandle();
     await part.scrollIntoViewIfNeeded();
     await part.evaluate((s) => s.querySelectorAll(".amb-status__end > .amb-circle").forEach((c) => c.remove())); await settle(page);
-    got.three = { part: await read(part), errs };
+    got.three = await read(part);
+    need("three worded pills", fit(got.three, 3) && !errs.length);
     await context.close();
   }
-  const barOk = (r, n = 5) => fit(r, n) && r.clear && (r.lifted ? !r.line2 && r.h <= 48 : r.mark.includes("out"));
-  const ok = Object.entries(got).every(([k, g]) => { if (k === "three") return fit(g.part, 3) && !g.errs.length; const w = +k.split(" ")[0], p = g.part;
-      return fit(p) && p.seg <= 60 && p.link && !p.link.target && p.link.whole && !g.errs.length
-        && (w < 480 ? p.line2 && bare(p) : w === 720 ? p.line2 && words(p) : w < 720 ? true : w >= 1180 ? !p.line2 && words(p) : true); })
-    && Object.values(bar).every((g) => !g.errs.length
-      && ["at960", "atown", "at1280", "at1300", "raised", "big1280", "outBig", "title960", "title1100", "title1300", "text960", "text1280"].every((c) => g[c] && barOk(g[c]))
-      && [g.at960, g.atown, g.at1280, g.at1300, g.big1280, g.title1100].every((r) => r.lifted && r.flagWord)
-      && Object.entries({ at960: 960, raised: 960, outBig: 960, title960: 960, text960: 960, title1100: 1100, at1280: 1280, big1280: 1280, text1280: 1280, at1300: 1300, title1300: 1300 }).every(([c, px]) => g[c].shell === px)
-      && words(g.at1300) && !g.at1300.mark && g.at960.mark === "words" && g.raised.lifted && g.raised.mark === "words flag"
-      && g.title1100.titleCut && !g.title1300.titleCut && g.title960.lifted && g.title960.titleCut && !g.outBig.lifted && !g.outBig.titleCut)
-    && bar["edge light"].forced && bar["edge light"].forced.hidden && bar["edge light"].forced.dot !== bar["edge light"].forced.ground
-    && bar["edge light"].opened && bar["edge light"].opened.here && bar["edge light"].opened.tabs === 1;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a status end of five: every control 44px, inside its status and the window, its glyph drawn, the link a real address with no target; its words kept at 720 on its own line and from 1180 on one, given way under 480; in a working shell's bar row at 960, 1014, 1280 and 1300px one line clear of the title, its words at 1300 and the flag's word from 960, counts over 99 raised in place giving way at 960, a long title cut at 960 and 1100 and whole at 1300, at 125% text with large counts the head's row at 960, in Edge and WebKit; a dot seen under forced colours; an end of three worded pills at 480; the link opens in its own tab; light and dark${ok ? "" : " " + JSON.stringify({ got, bar })}`);
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a status end of five: every control 44px, inside its status and the window, its glyph drawn, the link a real address with no target; its words kept at 720 on its own line and from 1180 on one, given way under 480; in a working shell's bar row one line clear of the title, its words at 1300 and the flag's word from 960; the Desk's six titles in the bar's row from 960 to 1920; counts over 99 raised in place giving way at 960; a long title cut at 960 and 1100, and with counts of four digits; text at 125% and 200%, the head's row where the bar cannot hold it, never swapped back before 16px more; in Edge and WebKit; a dot seen under forced colours; an end of three worded pills at 480; the link opens in its own tab; light and dark${ok ? "" : " FAILED: " + bad.join("; ") + " " + JSON.stringify({ got, bar })}`);
   if (!ok) failed++;
   audits.push({ what: "a status end of five", ...got, bar, pass: ok });
 }
