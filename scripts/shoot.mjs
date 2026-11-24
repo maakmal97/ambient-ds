@@ -2828,6 +2828,55 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a working shell at the top of a page keeps the circles' room", ...got, pass: ok });
 }
 
+/* 0.7.40: a warn tone for words (G16). `amb-warn` is the colour of the page's --amb-warn on a tile's change (the Parts' Tiles, twice: in the part
+   and in a frame), on a table cell's word (the Parts' Table) and, wrapped inside it, on a settings row's value (the value sets its own colour,
+   so the class on the value itself would lose: the guide says to wrap). In Edge at 390 and 1440, light and dark: each word's computed colour is
+   the --amb-warn its own place resolves (a probe inside it reads it), and it reads 4.5:1 or more on the ground drawn under it (the layers
+   under it composed up to the first solid one). A failing case is named */
+{
+  const bad = [], got = {}, need = (name, cond) => { if (!cond) bad.push(name); };
+  const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const low = {};
+  for (const [width, height] of [[390, 844], [1440, 900]]) for (const scheme of ["light", "dark"]) {
+    const K = `${width} ${scheme}`, { context, page } = await open(width, height, 1, { colorScheme: scheme });
+    got[K] = await page.evaluate(() => {
+      const cs = (e) => getComputedStyle(e);
+      const probe = (el) => { const p = el.appendChild(document.createElement("i")); p.style.color = "var(--amb-warn)"; const c = cs(p).color; p.remove(); return c; };
+      const ground = (el) => {
+        const layers = [];
+        for (let n = el; n; n = n.parentElement) { const c = cs(n).backgroundColor.match(/[\d.]+/g).map(Number), a = c.length > 3 ? c[3] : 1; if (a > 0) { layers.push([c[0], c[1], c[2], a]); if (a === 1) break; } }
+        let under = [255, 255, 255];
+        for (const l of layers.reverse()) under = under.map((v, i) => Math.round(l[i] * l[3] + v * (1 - l[3])));
+        return `rgb(${under.join(", ")})`;
+      };
+      const read = (el, what) => ({ what, colour: cs(el).color, warn: probe(el), ground: ground(el), shown: el.getClientRects().length > 0, text: el.textContent.trim() });
+      const tiles = [...document.querySelectorAll(".amb-tile__delta.amb-warn")].map((e, i) => read(e, "a tile's change " + (i + 1)));
+      const cells = [...document.querySelectorAll("td.amb-warn")].map((e, i) => read(e, "a table cell's word " + (i + 1)));
+      const value = document.querySelector(".amb-setting__value"), span = value.appendChild(document.createElement("span"));
+      span.className = "amb-warn"; span.textContent = "Near the limit";
+      const inner = read(span, "a settings value's word");
+      span.remove();
+      return { tiles, cells, inner };
+    });
+    const g = got[K];
+    need(K + " the specimen draws a tile's change in amb-warn twice (the part and a frame)", g.tiles.length === 2);
+    need(K + " the specimen draws a table cell's word in amb-warn", g.cells.length === 1);
+    for (const w of [...g.tiles, ...g.cells, g.inner]) {
+      need(`${K} ${w.what} (${w.text}) is drawn`, w.shown);
+      need(`${K} ${w.what} is the page's --amb-warn`, w.colour === w.warn);
+      const r = ratio(w.colour, w.ground);
+      low[K] = Math.min(low[K] ?? 99, r);
+      need(`${K} ${w.what} reads 4.5:1 on its ground`, r >= 4.5);
+    }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a warn tone for words: a tile's change (twice), a table cell's word and a settings value's word are the page's --amb-warn and read ${Object.entries(low).map(([k, v]) => k + " " + v.toFixed(2)).join(", ")}:1 on their grounds, at 390 and 1440 in Edge, light and dark${ok ? "" : " " + bad.join("; ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a warn tone for words", low, ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

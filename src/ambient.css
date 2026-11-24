@@ -38,6 +38,7 @@
 .amb-num { font-variant-numeric: tabular-nums; }
 .amb-pos { color: var(--amb-pos); }
 .amb-neg { color: var(--amb-neg); }
+.amb-warn { color: var(--amb-warn); }
 .amb-muted { color: var(--amb-ink-2); }
 
 /* ---- Icons: 24px strokes from src/icons.svg, drawn in the text's own colour ---- */

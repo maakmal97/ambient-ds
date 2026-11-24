@@ -127,6 +127,7 @@ const tiles = `<div class="amb-tiles">
 <div class="amb-tile"><span class="amb-tile__label">Out, October</span>${figure("12,490.80")}<span class="amb-tile__delta amb-neg">+11.0% on September</span><svg class="amb-tile__spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,22 20,26 40,18 60,20 80,12 100,14 120,6"/></svg></div>
 <div class="amb-tile"><span class="amb-tile__label">Kept</span>${figure("5,929.20")}<span class="amb-tile__delta amb-muted">32% of what came in</span></div>
 <div class="amb-tile"><span class="amb-tile__label">Owed</span>${figure("68,920.00")}<span class="amb-tile__delta amb-pos">MYR 2,450.00 less than September</span></div>
+<div class="amb-tile"><span class="amb-tile__label">Waiting to clear</span>${figure("3,180.00")}<span class="amb-tile__delta amb-warn">Near the MYR 3,500.00 limit</span></div>
 </div>`;
 const drop = (id) => `<label class="amb-drop">${ic("upload")}<span class="amb-drop__title">Add statements</span><span class="amb-drop__hint">PDF or CSV. Sealed on this device before anything is sent.</span><input class="amb-vh" type="file" id="${id}" accept="application/pdf,.csv" multiple></label>`;
 const files = `<ul class="amb-list amb-list--ruled">
@@ -140,6 +141,7 @@ const TABLE = { title: "Table", note: "Figures in columns. Where there is no roo
 <tr><td data-label="Date">03 Oct 2026</td><td data-label="Line">Salary</td><td data-label="Kind">Income</td><td data-label="Amount, MYR" class="is-num amb-pos">+12,400.00</td></tr>
 <tr><td data-label="Date">05 Oct 2026</td><td data-label="Line">Home financing, instalment 4 of 61</td><td data-label="Kind">Loan</td><td data-label="Amount, MYR" class="is-num">-2,450.00</td></tr>
 <tr><td data-label="Date">09 Oct 2026</td><td data-label="Line">Electricity</td><td data-label="Kind">Home and bills</td><td data-label="Amount, MYR" class="is-num">-412.40</td></tr>
+<tr><td data-label="Date">12 Oct 2026</td><td data-label="Line">Card payment</td><td data-label="Kind" class="amb-warn">Late</td><td data-label="Amount, MYR" class="is-num">-185.00</td></tr>
 </tbody></table>` };
 PARTS.push(TABLE);
 

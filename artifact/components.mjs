@@ -565,7 +565,7 @@ export const COMPONENTS = [
     rules: [
       "Use `<table class=\"amb-table amb-table--stack\">` for dated lines and figures that are compared down a column. For anything a person taps, use rows.",
       "Every `<td>` carries `data-label` with its column's heading, word for word: when there is no room the table becomes a stack of labelled lines and reads that attribute.",
-      "A column of numbers has `class=\"is-num\"` on its `<th>` and every `<td>`. A gain adds `amb-pos` and keeps its plus sign.",
+      "A column of numbers has `class=\"is-num\"` on its `<th>` and every `<td>`. A gain adds `amb-pos` and keeps its plus sign. A cell's word that says take care (`Late`, `Near the limit`) is `amb-warn` on its `<td>`, and the word is there for the colour to agree with.",
       "A table stacks where there is no room and never scrolls sideways, and never sits in a scrolling box, with one exception: five columns or more that must stay as columns at every width (a price board, a lot table) are a WideTable, in a frame of its own. A table that is merely too wide for a phone stacks. In a sheet it stacks by the sheet's own width, as it does on a phone.",
       "A table of ten lines or more, read down a column against its head while the page scrolls (a ledger, a client list), keeps that head in view: it is a LongTable, `amb-table--long` beside `amb-table`. A wide table pins its own head in its own frame (WideTable), so it never takes `amb-table--long`.",
       "A head that needs a line to be understood explains itself (ExplainHead), never with `title`, which only a hover shows.",
@@ -637,7 +637,7 @@ export const COMPONENTS = [
       "`.amb-tiles` is a grid of `.amb-tile`. A tile holds one figure and answers one question.",
       "Order inside a tile: `.amb-tile__label`, `.amb-tile__figure`, `.amb-tile__delta`, then an optional `.amb-tile__spark`.",
       "The figure is money written whole, its code in `<span class=\"amb-unit\">MYR</span>`.",
-      "The delta is a phrase with its sign (`+4.2% on September`) and one of `amb-pos`, `amb-neg` or `amb-muted`. Colour never stands alone.",
+      "The delta is a phrase with its sign (`+4.2% on September`) and one of `amb-pos`, `amb-neg`, `amb-warn` or `amb-muted`. Colour never stands alone: the words carry the care (`43 minutes, near the limit`, `slow`) and the colour only agrees. A delta takes one tone and never two, and a tone with no words is refused. `amb-warn` is for a word that says take care (not wrong, not owed); it also serves one word in a table's cell and a settings row's value (see Table and Settings), `<td data-label=\"Kind\" class=\"amb-warn\">Late</td>`. A rates strip's move stays `amb-muted`.",
       "The sparkline is `<svg class=\"amb-tile__spark\" viewBox=\"0 0 120 36\" preserveAspectRatio=\"none\" aria-hidden=\"true\">` holding one `<polyline points=\"…\">`. No axes, no labels, no second series: it shows a direction, and its figures are in the delta's words. A chart with a scale is Bars or Lines.",
       "The first tile may be the large figure, and a figure that may still move is marked provisional: see LeadFigure. Several rates on one surface are a RatesStrip.",
     ],
@@ -1066,7 +1066,7 @@ export const COMPONENTS = [
     rules: [
       "A rates strip is `<div class=\"amb-tiles amb-tiles--strip\">` holding two to eight `.amb-tile` and then, as its last child, one `<p class=\"amb-basis\">` for them all: whose rates they are and as at when. The builder refuses a strip that does not end with its basis.",
       "Each tile is a rate: `.amb-tile__label` (what it is, two or three words), `.amb-tile__figure` with its unit in `<span class=\"amb-unit\">` (`MYR`, `% p.a.`), and `.amb-tile__delta` (how it moved, in words: `75 bp lower than September`, `No change`). No basis inside a strip's tile and no sparkline.",
-      "A move in a strip is said in words and is always `amb-muted`: higher is good for a deposit and bad for a loan, so a colour would mislead. The builder refuses `amb-pos` and `amb-neg` in a strip.",
+      "A move in a strip is said in words and is always `amb-muted`: higher is good for a deposit and bad for a loan, so a colour would mislead. The builder refuses `amb-pos`, `amb-neg` and `amb-warn` in a strip.",
       "Given no source for the rates, the basis opens with `Unverified` and says that no source was given.",
       "A rate by the year is `% p.a.` and a change in it is in `bp`. Give every rate of one kind the same number of decimals.",
       "The strip wraps to more lines where there is no room and never scrolls sideways. It stands inside an `.amb-stack`, or straight in a dashboard's grid, where it takes the whole width.",
@@ -1391,7 +1391,7 @@ export const COMPONENTS = [
     name: "Settings", group: "Work", part: "Settings", height: 520, subtitle: "a group of rows, one control each",
     rules: [
       "A group of settings is `<div class=\"amb-settings\">` (a row that opens to its answer: see Disclose): `<h3 class=\"amb-settings__head\">This order</h3>`, then `<ul class=\"amb-settings__list\">`, then at most one `<p class=\"amb-settings__foot\">`.",
-      "Each `<li>` holds one row. A switch: `<label class=\"amb-setting\"><span class=\"amb-setting__name\">Tell Harbour Mart when it leaves</span><input class=\"amb-switch\" type=\"checkbox\" role=\"switch\" aria-label=\"Tell Harbour Mart when it leaves\"></label>`. A value that opens: `<button type=\"button\" class=\"amb-setting\">` with the name, `<span class=\"amb-setting__value\">` and the `next` icon. A value only read: `<div class=\"amb-setting\">` with the name and the value.",
+      "Each `<li>` holds one row. A switch: `<label class=\"amb-setting\"><span class=\"amb-setting__name\">Tell Harbour Mart when it leaves</span><input class=\"amb-switch\" type=\"checkbox\" role=\"switch\" aria-label=\"Tell Harbour Mart when it leaves\"></label>`. A value that opens: `<button type=\"button\" class=\"amb-setting\">` with the name, `<span class=\"amb-setting__value\">` and the `next` icon. A value only read: `<div class=\"amb-setting\">` with the name and the value; a value that says take care is wrapped in `amb-warn`, inside the value (`<span class=\"amb-setting__value\"><span class=\"amb-warn\">Near the limit</span></span>`), since the value sets its own colour.",
       "An action is `<button type=\"button\" class=\"amb-action\">Hold this order</button>`; one that cannot be undone is `<button type=\"button\" class=\"amb-action amb-action--danger\">Cancel this order</button>`, and stands last. Each says what it does.",
       "One name and at most one control a row. A head is one to three words; the foot is one sentence on what the group does, or what a danger row leaves behind.",
     ],

@@ -516,7 +516,13 @@ for (const p of find(top, is("amb-prov"))) {
 for (const t of find(top, is("amb-tiles"))) {
   const k = els(t), lead = k.filter(is("amb-tile--lead")), strip = t.cls.includes("amb-tiles--strip");
   if (lead.length > 1 || (lead.length && (k[0] !== lead[0] || strip))) bad(t, "the large figure is one tile, the first of its tiles, and never in a rates strip: a page is about one number");
-  if (strip && find(t, (n) => n.cls.includes("amb-pos") || n.cls.includes("amb-neg")).length) bad(t, 'a move in a rates strip is coloured: higher is good for a deposit and bad for a loan, so a rate\'s move is said in words and takes amb-muted (<span class="amb-tile__delta amb-muted">75 bp lower than September</span>)');
+  if (strip && find(t, (n) => n.cls.includes("amb-pos") || n.cls.includes("amb-neg") || n.cls.includes("amb-warn")).length) bad(t, 'a move in a rates strip is coloured: higher is good for a deposit and bad for a loan, so a rate\'s move is said in words and takes amb-muted (<span class="amb-tile__delta amb-muted">75 bp lower than September</span>)');
+  /* 0.7.40 (G16): a tile's change is one tone, and the tone has words to agree with */
+  for (const d of find(t, is("amb-tile__delta"))) {
+    const tones = ["amb-pos", "amb-neg", "amb-warn", "amb-muted"].filter((c) => d.cls.includes(c));
+    if (tones.length > 1) bad(d, `a tile's change carries two tones (${tones.join(" and ")}): it takes one, the one its words agree with`);
+    if (tones.length && !said(d)) bad(d, "a tone on a tile's change with no words: colour never stands alone. Say the change in words, <span class=\"amb-tile__delta amb-warn\">43 minutes, near the limit</span>");
+  }
   if (strip && (k.length < 3 || k.length > 9 || !k[k.length - 1].cls.includes("amb-basis") || k.slice(0, -1).some((x) => !x.cls.includes("amb-tile")))) bad(t, 'a rates strip is two to eight .amb-tile and then, as its last child, one <p class="amb-basis"> for them all: whose rates they are and as at when');
 }
 

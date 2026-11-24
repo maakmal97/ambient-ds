@@ -133,7 +133,7 @@ function water(m, sh) {
 
 /* What is written on each glass, and so must hold over whatever passes under it. */
 const written = (m, sh) => ({ capsule: [["ink", m.ink], ["ink-2", m.ink2], ["accent", sh.accent]], mini: [["ink", m.ink], ["ink-2", m.ink2]],
-  sheet: [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["neg", sh.neg]] });
+  sheet: [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["neg", sh.neg], ["warn", sh.warn]] });
 
 /* ---- one mode, settled: each glass made more solid until its text holds over what can pass under ---- */
 function settle(mode) {
@@ -186,7 +186,7 @@ function measure(m, sh) {
   /* a pointer's hover fill under a tab or an action. Not measured: hover and the furthest backdrop at
      once (a pointer on the current tab while the pill passes under a light capsule), about 4.1:1 for
      as long as both last. */
-  for (const [n, c] of m.hovered) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("accent", sh.accent, n, c, T); add("neg", sh.neg, n, c, T); }
+  for (const [n, c] of m.hovered) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("accent", sh.accent, n, c, T); add("neg", sh.neg, n, c, T); add("warn", sh.warn, n, c, T); }
   add("on-pill", m.onPill, "pill", m.pill, T);
   add("on-accent", sh.onAccent, "accent", sh.accent, T);
   add("on-accent (switch knob)", sh.onAccent, "line-field (switch off)", m.edge, E);

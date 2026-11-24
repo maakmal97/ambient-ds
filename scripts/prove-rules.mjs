@@ -543,6 +543,12 @@ const CASES = [
   ["a raised axis with no class", dash.replace("<li>50</li><li>40</li><li>30</li><li>20</li><li>10</li><li>0</li>", "<li>50</li><li>45</li><li>40</li><li>35</li><li>30</li>"), "amb-chart__plot--raised"],
   ["share figures of mixed decimal places", dash.replace('<span class="amb-legend__value">20.6</span>', '<span class="amb-legend__value">20.60</span>'), "different numbers of decimal places"],
   ["a coloured move in a rates strip", dash.replace('amb-muted">75 bp lower', 'amb-pos">75 bp lower'), "a move in a rates strip is coloured"],
+  /* 0.7.40: a warn tone for words (G16) */
+  ["a tile's change in the warn tone as it stands", dash.replace('<span class="amb-tile__delta amb-muted">On 27 of 31 days</span>', '<span class="amb-tile__delta amb-warn">On 27 of 31 days, near the limit</span>'), null],
+  ["a tile's change carrying two tones", dash.replace('<span class="amb-tile__delta amb-muted">On 27 of 31 days</span>', '<span class="amb-tile__delta amb-muted amb-warn">On 27 of 31 days</span>'), "carries two tones (amb-warn and amb-muted)"],
+  ["a tile's change that is good and bad at once", dash.replace('<span class="amb-tile__delta amb-muted">On 27 of 31 days</span>', '<span class="amb-tile__delta amb-pos amb-neg">On 27 of 31 days</span>'), "carries two tones (amb-pos and amb-neg)"],
+  ["a tile's change in a tone with no words", dash.replace('<span class="amb-tile__delta amb-muted">On 27 of 31 days</span>', '<span class="amb-tile__delta amb-warn"></span>'), "a tone on a tile's change with no words"],
+  ["a warn move in a rates strip", dash.replace('amb-muted">75 bp lower', 'amb-warn">75 bp lower'), "a move in a rates strip is coloured"],
   ["dashboard in a frame", '<div class="amb-frame">' + dash + "</div>", "no .amb-frame"],
   ["deck as it stands", deck, null],
   ["a slide outside the deck", deck.replace('<div class="amb-deck">', '<section class="amb-slide"><div class="amb-slide__face"></div></section><div class="amb-deck">'), "a slide outside a deck"],
