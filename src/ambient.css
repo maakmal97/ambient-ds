@@ -874,7 +874,9 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    the caption is not pinned. Where the table stacks the head is out of the way and nothing sticks. A line a head opens cannot span
    the row, since a sticky cell is the line's containing block: one that fits neither side narrows to 11rem and keeps its side, or takes
    the other, where that holds it (ambient.js). A control the keyboard takes to in a line comes to rest clear of the head: the margin gives it the room
-   (ambient.js asks for the scroll where a browser's focus ignores the margin, WebKit's) ---- */
+   where the scroller holds the room above the head in its scroll-padding, and ambient.js asks for the scroll where a browser's focus ignores
+   the margin (WebKit's) and, a frame later, measures the head's cell and moves the scroller until the control stands 8px below it (a plain
+   screen under a bar has no scroll-padding, and a larger text makes the head taller than the margin) ---- */
 .amb-table--long { border-collapse: separate; border-spacing: 0; }
 .amb-table--long > thead > tr > th { position: sticky; top: var(--amb-head-top, var(--amb-safe-top)); z-index: 1; background: var(--amb-table-ground, var(--amb-base)); }
 .amb-table--long > tbody:has(+ tfoot) > tr:last-child > * { border-bottom: 0; }

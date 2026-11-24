@@ -1609,7 +1609,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    and is drawn over the cells, positioned or not; the dock and a pane's foot stand over the head where it passes under them, and the
    app bar's circle stands over the head where the table's end pushes it up under it. Where a table stacks (390), the stacked long
    table lays out exactly as it does without amb-table--long; from 720px of its container its head sticks as the other's does. A
-   control the keyboard takes to in a line comes to rest below the head. At 1180 in Edge (light, Parts): forced colours keep the head
+   control the keyboard takes to in a line is the next audit's. At 1180 in Edge (light, Parts): forced colours keep the head
    opaque with its rule drawn, and print sets nothing sticky. At 390 in Edge (a page, and a screen with a bar) the safe area is
    part of the room above. A screen at 390 and a pane at 1180 that run under the bar (the hero taken away) keep their head below the
    bar's foot. In a sheet (390 and 1180) the head stands at the sheet's own top. At 360, in Edge and WebKit, a line that fits neither
@@ -1786,30 +1786,6 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     need(K + " no page error", !errs.length);
     await context.close();
   }
-  /* a control the keyboard takes to in a line comes to rest below the head: a link set in the fourth line, that line scrolled half under the head, then focused */
-  for (const [w, h, touch, kit, which, at] of [[390, 844, true, "edge", "work", URL + "work.html"], [390, 844, true, "webkit", "work", URL + "work.html"], [1180, 820, false, "edge", "work", URL + "work.html"], [1180, 820, false, "webkit", "doc", URL + "report.html"]].filter(([w, , , k]) => !process.env.G4_ENVS || process.env.G4_ENVS.split(",").includes(w + " " + k))) {
-    const K = `${w} ${kit} ${which} keyboard`, errs = [];
-    let context, page;
-    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(at, { waitUntil: "load" }); await page.waitForTimeout(500); }
-    else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }, at));
-    page.on("pageerror", (e) => errs.push(String(e)));
-    const tbl = page.locator(SEL).first();
-    await tbl.evaluate(HALF, false);
-    got[K] = await tbl.evaluate((tb) => {
-      const R = (e) => e.getBoundingClientRect(), row = tb.querySelectorAll("tbody > tr")[5], cell = row.children[2], a = document.createElement("a");
-      a.href = "#entry"; a.textContent = "Open"; cell.append(a);
-      let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
-      const head = R(tb.querySelector("thead > tr > th")), top = () => R(a).top;
-      sc.scrollTop += R(a).top - (head.bottom - 10);
-      const hidden = top() < head.bottom - 1;
-      a.focus();
-      return { hidden, after: Math.round(top() - R(tb.querySelector("thead > tr > th")).bottom), focused: document.activeElement === a };
-    });
-    need(K + " the link began under the head", got[K].hidden && got[K].focused);
-    need(K + " the focused link comes to rest below the head (" + got[K].after + "px)", got[K].after >= -1);
-    need(K + " no page error", !errs.length);
-    await context.close();
-  }
   /* a line that fits neither side (360, by touch, in Edge and WebKit): the Date head given the Code head's explanation, which hangs from a third of the way
      along a screen 360px wide, with no room at either side for 18rem. The line narrows (data-amb-fit, no wider than 11rem), takes a side that holds it, and
      stays inside the screen, below its head, never spanning, over the cells. Given the head's start (the Date head as it is) it keeps its side; made a column of figures (the line
@@ -1914,9 +1890,118 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a long table's head kept in view: scrolled to 40 per cent of a ledger of twelve lines, every head cell is sticky at the room above it (the bar's foot where the bar floats over the screen, 0 in a pane that scrolls apart and on a document's page, the safe area as part of it), on the ground the table stands on, its rule drawn at its foot, no row through it, over the rows; a head's line below it, never spanning, over the cells; the dock, a pane's foot and the bar over the head; a stacked one unchanged; the keyboard's focus below the head; forced colours and print; at 390 in Edge and WebKit, 1180 in Edge and WebKit and 1440 in Edge, light and dark${ok ? "" : " " + bad.join(" | ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a long table's head kept in view: scrolled to 40 per cent of a ledger of twelve lines, every head cell is sticky at the room above it (the bar's foot where the bar floats over the screen, 0 in a pane that scrolls apart and on a document's page, the safe area as part of it), on the ground the table stands on, its rule drawn at its foot, no row through it, over the rows; a head's line below it, never spanning, over the cells; the dock, a pane's foot and the bar over the head; a stacked one unchanged; forced colours and print; at 390 in Edge and WebKit, 1180 in Edge and WebKit and 1440 in Edge, light and dark${ok ? "" : " " + bad.join(" | ")}`);
   if (!ok) failed++;
   audits.push({ what: "a long table's head kept in view", ...got, pass: ok });
+}
+
+/* 0.7.39 (the review's H1): a control the keyboard takes to in a long table comes to rest clear below the stuck head. The control's scroll
+   margin (52px) clears the head only where the scroller holds the room above the head in its own scroll-padding (a docked screen, a pane);
+   a plain screen under an app bar has none, and a larger text makes the head taller than 52px, so a link wholly under the stuck head
+   counted as in view and nothing scrolled. A link is set in the fifth line of the Parts' long ledger and the ledger scrolled until the link
+   stands wholly under the head (its top 6px under the head's top); then the keyboard takes the focus to it: a real Shift+Tab from a link
+   in the eighth line in Edge, a script's focus after a key press in WebKit (whose Tab does not reach a link). At rest the link is 8px or
+   more below the head's foot and is what a point at its centre lands on. In the Parts (a docked screen
+   under a bar), the report (a document's page, nothing floating), the work screen (a docked screen at 390, a pane from 960) and the Salt
+   QR accounts frame's plain screen under a bar (the long ledger cloned into it), at 100% and at 200% text, at 390 by touch and at 1180,
+   in Edge and WebKit. A click's focus is left alone: a click on a control that stands 2px below the head takes the focus (not
+   :focus-visible), and the scroller moves nothing, the 6px that 8px clear would ask for included. A failing case is named. G4_ENVS narrows a mutation run to environments ("390 edge" and the
+   like) and G4_PLACES to places ("parts", "plain", "work", "doc") */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  const ENVS = [[390, 844, true, "edge"], [390, 844, true, "webkit"], [1180, 820, false, "edge"], [1180, 820, false, "webkit"]].filter(([w, , , k]) => !process.env.G4_ENVS || process.env.G4_ENVS.split(",").includes(w + " " + k));
+  const PLACES = [["parts", URL], ["work", URL + "work.html"], ["doc", URL + "report.html"], ["plain", URL]].filter(([p]) => !process.env.G4_PLACES || process.env.G4_PLACES.split(",").includes(p));
+  /* page-side: the text size set, the plain screen made where asked, a link set in the fifth and in the eighth line, and the ledger scrolled until the
+     fifth line's link stands wholly under the stuck head */
+  const SET = ([pct, plain, near]) => {
+    document.documentElement.style.fontSize = pct;
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e);
+    let tb = document.querySelector("table.amb-table--long:not(.amb-table--stack)");
+    if (plain) {
+      const shell = [...document.querySelectorAll(".spec-frame > .amb-shell")].find((s) => s.querySelector(":scope > .amb-appbar") && s.querySelector(":scope > .amb-screen:not(.amb-screen--docked)"));
+      if (!shell) return { err: "no plain screen under a bar" };
+      const screen = shell.querySelector(":scope > .amb-screen"), copy = tb.cloneNode(true), box = document.createElement("div"), after = document.createElement("div");
+      for (const x of copy.querySelectorAll("[id]")) x.id = "k-" + x.id;
+      for (const b of copy.querySelectorAll(".amb-explain__btn")) { b.setAttribute("aria-controls", "k-" + b.getAttribute("aria-controls")); b.setAttribute("aria-describedby", "k-" + b.getAttribute("aria-describedby")); }
+      box.className = "amb-stack"; box.append(copy); screen.append(box);
+      for (let i = 0; i < 30; i++) { const p = document.createElement("p"); p.textContent = "End"; after.append(p); }
+      screen.append(after);
+      tb = copy;
+    }
+    for (let n = tb; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    if (plain) tb.closest(".amb-shell").scrollIntoView({ block: "start" });
+    let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(cs(sc).overflowY)) sc = sc.parentElement;
+    sc = sc || document.scrollingElement;
+    const S = sc === document.scrollingElement ? { top: 0 } : R(sc), rows = tb.tBodies[0].rows;
+    const mk = (r, id) => { const a = document.createElement("a"); a.href = "#" + id; a.id = id; a.textContent = "Open"; rows[r].children[2].append(" ", a); return a; };
+    let tgt;
+    if (near) { tgt = document.createElement("span"); tgt.tabIndex = 0; tgt.id = "k-tgt"; tgt.textContent = "Note"; rows[4].children[2].append(" ", tgt); } else { tgt = mk(4, "k-tgt"); mk(7, "k-start"); }
+    const th = tb.querySelector("thead > tr > th");
+    sc.scrollTop += R(tb).top - S.top + 0.3 * R(tb).height;
+    sc.scrollTop += R(tgt).top - (near ? R(th).bottom + 2 : R(th).top + 6);
+    const t = R(tgt), h = R(th);
+    return { kind: sc === document.scrollingElement ? "page" : /amb-stack/.test(sc.className) ? "pane" : "screen", docked: sc.classList.contains("amb-screen--docked"), spt: cs(sc).scrollPaddingTop, headH: Math.round(h.height), headTop: Math.round(h.top - S.top), under: near ? t.top >= h.bottom && t.top < h.bottom + 4 : t.top >= h.top && t.bottom <= h.bottom, scrolled: sc.scrollTop };
+  };
+  const AFTER = () => {
+    const R = (e) => e.getBoundingClientRect(), t = document.getElementById("k-tgt"), th = t.closest("table").querySelector("thead > tr > th"), r = R(t), h = R(th), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { focused: document.activeElement === t, fv: t.matches(":focus-visible"), gap: Math.round((r.top - h.bottom) * 10) / 10, seen: hit === t || t.contains(hit) };
+  };
+  for (const [w, h, touch, kit] of ENVS) for (const pct of ["", "200%"]) for (const [which, at] of PLACES) {
+    const K = `${w} ${kit} ${which} ${pct || "100%"} keyboard`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(at, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }, at));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const set = got[K] = await page.evaluate(SET, [pct, which === "plain"]);
+    need(K + " the case was made (" + (set.err || "") + ")", !set.err);
+    if (!set.err) {
+      await page.waitForTimeout(150);
+      need(K + " the link began wholly under the head", set.under);
+      await page.keyboard.press("Shift");
+      if (kit === "edge") { await page.evaluate(() => document.getElementById("k-start").focus({ preventScroll: true })); await page.keyboard.press("Shift+Tab"); }
+      else await page.evaluate(() => document.getElementById("k-tgt").focus());
+      await page.waitForTimeout(300);
+      const a = got[K].after = await page.evaluate(AFTER);
+      need(K + " the keyboard's focus reached the link, as :focus-visible", a.focused && a.fv);
+      need(K + " the link comes to rest 8px or more below the head's foot (" + a.gap + "px, the head " + set.headH + "px, " + set.kind + ")", a.gap >= 8);
+      need(K + " a point at the link's centre lands on the link, not on the head", a.seen);
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  /* a click's focus is left alone: a note (a span with a tab stop) stands 2px below the head; a real click on it takes the focus, which is not
+     :focus-visible, and the scroller moves nothing (where the keyboard's focus would move it the 6px that lacks of 8px) */
+  for (const [w, h, touch, kit] of ENVS.filter(([w]) => w === 1180)) for (const which of ["plain", "parts"]) {
+    if (!PLACES.some(([p]) => p === which)) continue;
+    const K = `${w} ${kit} ${which} click`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const set = await page.evaluate(SET, ["200%", which === "plain", true]);
+    need(K + " the case was made (" + (set.err || "") + ")", !set.err && set.under);
+    if (!set.err) {
+      await page.waitForTimeout(150);
+      const SCROLL = () => { const t = document.getElementById("k-tgt"); let sc = t.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement; sc = sc || document.scrollingElement; return sc.scrollTop; };
+      const spot = await page.evaluate(() => { const t = document.getElementById("k-tgt"), r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, hit: document.elementFromPoint(x, y) === t }; });
+      need(K + " the note can be clicked (nothing over it)", spot.hit);
+      const before = await page.evaluate(SCROLL);
+      await page.mouse.click(spot.x, spot.y);
+      await page.waitForTimeout(300);
+      const c = got[K] = await page.evaluate(() => { const t = document.getElementById("k-tgt"); return { focused: document.activeElement === t, fv: t.matches(":focus-visible") }; });
+      c.before = before; c.after = await page.evaluate(SCROLL);
+      need(K + " the click took the focus, and it is not :focus-visible", c.focused && !c.fv);
+      need(K + " the scroller does not move (" + c.before + " to " + c.after + ")", c.before === c.after);
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a control the keyboard takes to in a long table rests 8px or more below the stuck head: a link set wholly under it, in the Parts, the work screen, the report and a plain screen under an app bar, at 100% and 200% text, at 390 by touch and 1180, a real Shift+Tab in Edge and a script's focus after a key in WebKit, and the link is what is hit at its centre; a click's focus moves nothing${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a control the keyboard takes to rests clear below the stuck head", ...got, pass: ok });
 }
 
 /* 0.7.37: a status end of five (G11). What always holds, wherever it stands: every control 44px each way, inside its

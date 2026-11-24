@@ -488,12 +488,31 @@
     if (!(end ? fromEnd : fromStart) && (end ? fromStart : fromEnd)) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
   }
   /* a control the keyboard takes to in a long table's lines (0.7.39, G4) comes to rest below the head: scroll-margin gives it the room,
-     and where a browser's focus ignores the margin (WebKit's does) the scroll is asked for, honouring it. A click's focus is left alone */
+     and where a browser's focus ignores the margin (WebKit's does) the scroll is asked for, honouring it. A click's focus is left alone.
+     The margin is the head's room only where the scroller holds the room above the head in its own scroll-padding (a docked screen, a
+     pane); a plain screen under a bar has none, and a head taller than the margin (a larger text) is taller than the room, so a control
+     could end wholly under the stuck head and count as in view (the review's H1, 0.7.39). One frame later the head's cell and the control
+     are measured, and the nearest vertical scroller is moved up by what the control still lacks of 8px clear below the head, in whole
+     pixels (a scroll offset that rounds to the pixel left 7.5px) */
+  function headClear(t) {
+    var table = t.closest(".amb-table--long"), th = table && table.tHead && table.tHead.rows[0] && table.tHead.rows[0].cells[0];
+    if (!th || document.activeElement !== t) return;
+    var lack = th.getBoundingClientRect().bottom + 8 - t.getBoundingClientRect().top, sc = t.parentElement;
+    if (lack <= 0) return;
+    for (; sc && sc !== document.body && sc !== document.documentElement; sc = sc.parentElement) {
+      var o = getComputedStyle(sc).overflowY;
+      if (o === "auto" || o === "scroll") break;
+    }
+    if (!sc || sc === document.body || sc === document.documentElement) sc = document.scrollingElement;
+    if (sc) sc.scrollTop -= Math.ceil(lack);
+  }
   document.addEventListener("focusin", function (e) {
     var t = e.target, key = false;
     if (!t || !t.closest || !t.scrollIntoView || !t.closest(".amb-table--long > tbody")) return;
     try { key = t.matches(":focus-visible"); } catch (x) { key = false; }
-    if (key) t.scrollIntoView({ block: "nearest" });
+    if (!key) return;
+    t.scrollIntoView({ block: "nearest" });
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { headClear(t); });
   });
   /* the focus a key brings opens it (a tap's or a click's focus does not, so the click itself opens it once); the
      focus leaving shuts it, but a tap on its own line, which moves the focus to nothing, keeps it */
