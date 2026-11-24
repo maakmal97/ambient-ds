@@ -144,6 +144,9 @@ const PARTED = work.replace(PANES5, '<div class="amb-place"><div class="amb-plac
 /* 0.7.12: a fold of size rows in the open record */
 const FOLD12 = '<details class="amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Prices by size</h3><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body"><ul class="amb-list amb-list--ruled amb-list--full"><li><button type="button" class="amb-row"><span class="amb-row__text"><span class="amb-row__title">1 bag</span></span><span class="amb-row__trail"><span class="amb-row__amount">MYR 44.50</span></span></button></li></ul></div></details>';
 const FOLDED = work.replace(foot, FOLD12 + foot);
+/* 0.7.40, G14: a fold with a line of words after its title (and a count), changed one way at a time */
+const F14T = "Prices by size</h3>", F14M = "</svg></summary>", F14LINE = (w, tag = "span") => `<${tag} class="amb-disclose__line">${w}</${tag}>`, F14CHIP = '<span class="amb-chip">3</span>';
+const fold14 = (fn) => work.replace(foot, fn(FOLD12) + foot);
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -154,6 +157,19 @@ const CASES = [
   ["a control in a fold's head", FOLDED.replace('Prices by size</h3>', 'Prices by size</h3><button type="button" class="amb-pill amb-pill--sm">Edit</button>'), "a control in a fold's head"],
   ["a fold with no body", FOLDED.replace(/<div class="amb-disclose__body">[\s\S]*?<\/ul><\/div>/, ""), "one <div class=\"amb-disclose__body\">"],
   ["a fold outside a stack", FOLDED.replace(FOLD12 + foot, foot).replace(foot, foot).replace('<div class="amb-split amb-split--panes">', FOLD12 + '<div class="amb-split amb-split--panes">'), "a fold stands in a stack"],
+  ["a fold with a line and a count", fold14((x) => x.replace(F14T, F14T + F14LINE("What one bag costs at each size") + F14CHIP)), null],
+  ["a fold with a line of 80 letters", fold14((x) => x.replace(F14T, F14T + F14LINE("abcd ".repeat(15) + "abcde") + F14CHIP)), null],
+  ["a fold's line of 81 letters", fold14((x) => x.replace(F14T, F14T + F14LINE("abcd ".repeat(16) + "a") + F14CHIP)), "a fold's line is 81 letters"],
+  ["a fold with a second line", fold14((x) => x.replace(F14T, F14T + F14LINE("What one bag costs") + F14LINE("At each size"))), "a second line in a fold's head"],
+  ["a fold's line that is not a span", fold14((x) => x.replace(F14T, F14T + F14LINE("What one bag costs at each size", "em"))), "a fold's line is"],
+  ["a fold's line after its count", fold14((x) => x.replace(F14T, F14T + F14CHIP + F14LINE("What one bag costs at each size"))), "a fold's line is"],
+  ["a fold's line after its chevron", fold14((x) => x.replace(F14M, "</svg>" + F14LINE("What one bag costs at each size") + "</summary>")), "ends with its chevron"],
+  ["a fold's count after its chevron", fold14((x) => x.replace(F14T, F14T + F14LINE("What one bag costs at each size")).replace(F14M, "</svg>" + F14CHIP + "</summary>")), "ends with its chevron"],
+  ["a link in a fold's line", fold14((x) => x.replace(F14T, F14T + F14LINE('What <a href="#prices">one bag costs</a> at each size'))), "a control or a link in a fold's line", "a control in a fold's head"],
+  ["a button in a fold's line", fold14((x) => x.replace(F14T, F14T + F14LINE('What one bag costs <button type="button" class="amb-pill amb-pill--sm">Edit</button>'))), "a control or a link in a fold's line", "a control in a fold's head"],
+  ["a fold's line that repeats its title", fold14((x) => x.replace(F14T, F14T + F14LINE("Prices by size, one bag at a time"))), "repeats its title"],
+  ["a fold's line with no words", fold14((x) => x.replace(F14T, F14T + F14LINE(""))), "a fold's line with no words"],
+  ["a fold's line in its body", fold14((x) => x.replace('<div class="amb-disclose__body">', '<div class="amb-disclose__body">' + F14LINE("What one bag costs at each size"))), "a line outside a fold's head"],
   ["places three deep as they stand", NESTED, null],
   ["a split that is one part of a place", PARTED, null],
   ["a hidden split beside the part shown", PARTED.replace(PANES5, PANES5.replace('panes">', 'panes" hidden>')).replace(H8("Group orders"), H8("Group orders").replace(" hidden", "")), null],

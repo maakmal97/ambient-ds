@@ -583,6 +583,95 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "fold", ...got, pass: ok });
 }
+/* 0.7.40: a fold's line (G14), in the Parts' two folds (one open, one shut), each a title, a line of words, a count and the chevron, at 320
+   and 390 by touch and at 1180 by mouse in Edge and at 390 by touch in WebKit, light and dark where the colour is read. The line is drawn
+   while its fold is shut and while it is open (each fold is also toggled and read again), on a line of its own under the title, from
+   the title's left edge across the head; the count and the chevron stay on the title's line, the chevron at the head's end and the count
+   beside it, never under the line; the line's text is 12px or more and its ink 4.5:1 on the ground drawn under it; the summary's words
+   read in the order title, line, count; at 320 a long title with a count of three digits and a line of 80 letters wraps without pushing
+   the count or the chevron off its row or the head wider than its place; a fold with no line draws as before, its count beside the
+   chevron at the head's end with no margin of the page's own; no page error. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const rgba = (c) => { const a = c.match(/[\d.]+/g).map(Number); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
+  const seen = (fg, bg) => { const f = rgba(fg), b = rgba(bg), m = (x, y) => Math.round(x * f.a + y * (1 - f.a)); return `rgb(${m(f.r, b.r)}, ${m(f.g, b.g)}, ${m(f.b, b.b)})`; };
+  const wk = await webkit.launch();
+  /* every fold of the stage as it is drawn now: the boxes of its head and its four parts, what each draws, the line's size and ink and
+     the ground under it, and the order its words are read in */
+  const read = (stage) => stage.evaluate((st) => [...st.querySelectorAll(".amb-disclose--fold")].map((d) => {
+    const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    const h = d.querySelector(".amb-disclose__head"), ti = h.querySelector(".amb-disclose__title"), li = h.querySelector(".amb-disclose__line"), ch = h.querySelector(".amb-chip"), mk = h.querySelector(".amb-disclose__mark");
+    const ground = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor, a = c.match(/[\d.]+/g).map(Number); if (a.length < 4 || a[3] > 0) return c; } return "rgb(255, 255, 255)"; };
+    const drawn = (e) => !!e && (e.checkVisibility ? e.checkVisibility() : !!e.getClientRects().length);
+    return { open: d.open, head: R(h), title: R(ti), line: R(li), chip: R(ch), mark: R(mk), lineDrawn: drawn(li), lineWords: li ? li.textContent.trim().length : 0, lineSize: li ? parseFloat(getComputedStyle(li).fontSize) : 0,
+      lineInk: li ? getComputedStyle(li).color : "", ground: li ? ground(li) : "", words: h.textContent.replace(/\s+/g, " ").trim(), parts: [ti, li, ch].map((e) => (e ? e.textContent.trim() : "")), sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+  }));
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["webkit", 390, "light"]];
+  for (const [kit, w, scheme] of kits) {
+    const K = `${w} ${kit} ${scheme}`, touch = w < 500, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const stage = page.locator("h3.spec-h3", { hasText: /^A fold$/ }).locator("xpath=following-sibling::div[contains(@class,'spec-stage')][1]");
+    await stage.evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    const toggle = async (i) => { const s = stage.locator(".amb-disclose--fold > summary").nth(i); if (touch) await s.tap(); else await s.click(); await page.waitForTimeout(150); };
+    const before = await read(stage);
+    await toggle(0); await toggle(1);
+    const after = await read(stage);
+    got[K] = { before, after };
+    for (const [phase, folds] of [["as drawn", before], ["toggled", after]]) {
+      need(K + " " + phase + ": two folds, one open and one shut", folds.length === 2 && folds[0].open !== folds[1].open);
+      folds.forEach((f, i) => {
+        const at = `${K} ${phase} fold ${i + 1} (${f.open ? "open" : "shut"})`;
+        need(at + ": the line is drawn and holds words, shut or open", f.lineDrawn && f.lineWords > 0);
+        need(at + ": the line stands under the title", !!f.line && !!f.title && f.line.t >= f.title.b - 1);
+        need(at + ": the line starts at the title's left edge and spans the head", !!f.line && Math.abs(f.line.l - f.title.l) <= 1 && f.line.w >= f.head.w - 1);
+        need(at + ": the count is on the title's line, not under the line", !!f.chip && f.chip.t < f.title.b && f.chip.b > f.title.t && f.chip.b <= f.line.t + 1);
+        need(at + ": the chevron is on the title's line, not under the line", !!f.mark && f.mark.t < f.title.b && f.mark.b > f.title.t && f.mark.b <= f.line.t + 1);
+        need(at + ": the chevron ends the head and the count stands beside it", !!f.mark && f.head.r - f.mark.r <= 1 && f.chip.r <= f.mark.l && f.mark.l - f.chip.r <= 14);
+        need(at + ": the head is 44px or more", f.head.h >= 44);
+        need(at + ": the line's text is 12px or more", f.lineSize >= 12);
+        need(at + ": the line's ink is 4.5:1 on its ground, " + ratio(seen(f.lineInk, f.ground), f.ground).toFixed(2), ratio(seen(f.lineInk, f.ground), f.ground) >= 4.5);
+        need(at + ": the summary reads title, line, count", f.words.replace(/\s/g, "") === f.parts.join("").replace(/\s/g, "") && f.parts.every(Boolean));
+      });
+    }
+    need(K + " no sideways scroll", !before.some((f) => f.sideways) && !after.some((f) => f.sideways));
+    /* a fold with no line draws as before: the count beside the chevron at the head's end, with no margin of the page's own */
+    await stage.evaluate((st) => st.querySelectorAll(".amb-disclose__line")[0].remove());
+    const bare = (await read(stage))[0];
+    got[K].bare = bare;
+    need(K + " a fold with no line: the count beside the chevron at the head's end", !!bare.chip && !!bare.mark && bare.head.r - bare.mark.r <= 1 && bare.chip.r <= bare.mark.l && bare.mark.l - bare.chip.r <= 14 && !bare.line);
+    need(K + " a fold with no line: the head is 44px or more", bare.head.h >= 44);
+    if (w === 320) {
+      /* the narrowest: a long title, a count of three digits and a line of 80 letters in the second fold */
+      await stage.evaluate((st) => {
+        const d = st.querySelectorAll(".amb-disclose--fold")[1], h = d.querySelector(".amb-disclose__head");
+        h.querySelector(".amb-disclose__title").textContent = "A very long title that has to wrap onto more lines than one before it reaches the count";
+        h.querySelector(".amb-chip").textContent = "128";
+        h.querySelector(".amb-disclose__line").textContent = "Eighty letters of words in one line, written to run past the width of a narrow head so far";
+      });
+      const lg = (await read(stage))[1];
+      got[K].long = lg;
+      need(K + " a long title wraps: it is taller than one line", lg.title.h > 30);
+      need(K + " a long title: the count is on the title's rows, not under the line", lg.chip.t < lg.title.b && lg.chip.b > lg.title.t && lg.chip.b <= lg.line.t + 1);
+      need(K + " a long title: the chevron is on the title's rows and ends the head", lg.mark.t < lg.title.b && lg.mark.b > lg.title.t && lg.mark.b <= lg.line.t + 1 && lg.head.r - lg.mark.r <= 1);
+      need(K + " a long title: the title stays left of the count", lg.title.r <= lg.chip.l);
+      need(K + " a line of 80 letters stays inside the head and wraps under the title", lg.line.r <= lg.head.r + 1 && lg.line.l >= lg.head.l - 1 && lg.line.t >= lg.title.b - 1 && lg.line.h > 20);
+      need(K + " a long head does not widen the page", !lg.sideways);
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a fold's line (G14): drawn on a line of its own under the title, shut and open, the count and the chevron on the title's line at the head's end, 12px or more and 4.5:1, read title, line, count, a long title wrapping without pushing the chevron off at 320, a fold with no line as before, at 320, 390 and 1180 in Edge and at 390 in WebKit${ok ? "" : " " + bad.join("; ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a fold's line (G14)", ...got, pass: ok });
+}
+
 /* a hidden save bar (0.7.13): with hidden on the bar the screen keeps no room for it (a pane reaches the foot from
    960px, the screen's own padding on a phone), and the room comes back once it shows */
 {

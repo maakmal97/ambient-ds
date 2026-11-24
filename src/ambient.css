@@ -1546,8 +1546,14 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
 /* a fold (0.7.12): the same part at a section's size, standing in a stack. Its head is a section's head with the
    turning chevron, the whole of it the one control; its body holds rows to tap, words, or a pill */
 .amb-disclose--fold { border-bottom: 0; }
-.amb-disclose__head { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); min-height: var(--amb-tap); cursor: pointer; touch-action: manipulation; list-style: none; }
-.amb-disclose__title { min-width: 0; margin: 0; font-size: var(--amb-text-title3); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.amb-disclose__head { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: space-between; gap: 0 var(--amb-space-3); min-height: var(--amb-tap); cursor: pointer; touch-action: manipulation; list-style: none; }
+.amb-disclose__title { flex: 1 1 0%; min-width: 0; margin: 0; font-size: var(--amb-text-title3); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+/* 0.7.40, G14: a line of words in a fold's head, straight after the title, shown shut and open. It takes a line of its own under the
+   title (a basis of the whole head; order puts it after the title, the count and the chevron, which keep order 0 on the title's line),
+   so the summary reads title, line, count. The title takes the room the others leave (a basis of 0, never auto: with the head free to
+   wrap, an auto basis let a long title take a line to itself and push the count and the chevron under it), which also puts the count
+   and the chevron at the head's end whatever the title's width, so a page needs no margin of its own to keep them there */
+.amb-disclose__line { order: 1; flex: 1 0 100%; min-width: 0; margin: 0; padding-bottom: var(--amb-space-1); font-size: var(--amb-text-footnote); font-weight: 400; line-height: 1.4; color: var(--amb-ink-2); overflow-wrap: anywhere; }
 .amb-disclose__body { display: grid; gap: var(--amb-space-2); min-width: 0; padding-top: var(--amb-space-2); }
 .amb-disclose__body > .amb-list { margin-inline: 0; }
 .amb-disclose__body > .amb-disclose__text { padding: 0; }

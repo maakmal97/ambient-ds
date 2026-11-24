@@ -1234,16 +1234,29 @@ for (const st of find(top, is("amb-settings"))) {
 for (const d of find(top, (n) => n.cls.includes("amb-disclose") && !n.cls.includes("amb-disclose--fold"))) if (d.parent.tag !== "li" || !d.parent.parent.cls.includes("amb-settings__list")) bad(d, 'a row that opens outside a group of settings: <details class="amb-disclose"> is a row of <ul class="amb-settings__list">, one to an <li>');
 
 /* a fold (0.7.12): a part that opens in place, standing in a stack; its head the one control, its body what opens */
+const FOLDLINE = '<span class="amb-disclose__line">what the desk saw in the book</span>';
 const FOLD = '<details class="amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Prices by size</h3><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body">rows, pills or words</div></details>';
 for (const d of find(top, is("amb-disclose--fold"))) {
   const k = els(d), head = k[0], body = k[1], hk = head ? els(head) : [], title = hk.find(is("amb-disclose__title")), mark = hk[hk.length - 1], use = mark && find(mark, (n) => n.tag === "use")[0];
   if (d.tag !== "details" || !d.cls.includes("amb-disclose") || !head || head.tag !== "summary" || !head.cls.includes("amb-disclose__head") || !title || !(title.tag === "span" || /^h[2-4]$/.test(title.tag)) || !said(title)) { bad(d, "a fold is " + FOLD); continue; }
   if (!mark || mark.tag !== "svg" || !mark.cls.includes("amb-disclose__mark") || !use || attr(use, "href") !== "#amb-chevron") bad(head, "a fold's head ends with its chevron, which turns as it opens: " + FOLD);
-  if (find(head, (n) => ["input", "select", "button", "a", "textarea", "label"].includes(n.tag)).length) bad(head, "a control in a fold's head: the whole head opens the fold, and its controls go in its body");
+  const ctl = (n) => ["input", "select", "button", "a", "textarea", "label"].includes(n.tag), lines = hk.filter(is("amb-disclose__line")), line = lines[0];
+  if (hk.filter((x) => x !== line).some((x) => ctl(x) || find(x, ctl).length)) bad(head, "a control in a fold's head: the whole head opens the fold, and its controls go in its body");
+  /* a line of words in the head (0.7.40, G14): one span straight after the title, shown shut and open, read after the title and before the count */
+  if (lines.length > 1) bad(lines[1], "a second line in a fold's head: a fold's head has one line of words under its title, and what more there is to say goes in its body");
+  if (line) {
+    if (line.tag !== "span" || hk[hk.indexOf(title) + 1] !== line) bad(line, "a fold's line is " + FOLDLINE + ": a <span> straight after the title, before the count and the chevron");
+    if (ctl(line) || find(line, ctl).length) bad(line, "a control or a link in a fold's line: the head is the one control, so a link or a pill goes in the body");
+    if (!said(line)) bad(line, "a fold's line with no words: write the line, or take the span away");
+    else if (said(line).length > 80) bad(line, `a fold's line is ${said(line).length} letters: one line of 80 at most (what the fold holds, in a few words); more goes in the body`);
+    const lw = (x) => said(x).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [], tw = lw(title), sw = lw(line);
+    if (tw.length && tw.every((w, i) => sw[i] === w)) bad(line, "a fold's line repeats its title: the title names the fold and the line says what is in it, so start the line with the first thing it tells");
+  }
   if (k.length !== 2 || !body.cls.includes("amb-disclose__body") || !els(body).length) bad(d, 'a fold holds its head and then one <div class="amb-disclose__body">, holding what opens: rows to tap, pills or words');
   if (find(d, is("amb-disclose--fold")).length) bad(d, "a fold inside a fold: one fold opens to its rows, and what needs a second level is a sheet or a place of its own");
   if (!d.parent.cls.includes("amb-stack")) bad(d, "a fold stands in a stack, as a section does; a row that opens in a group of settings is the plain <details class=\"amb-disclose\">");
 }
+for (const l of find(top, is("amb-disclose__line"))) if (!l.parent.cls.includes("amb-disclose__head") || !l.parent.parent.cls.includes("amb-disclose--fold")) bad(l, "a line outside a fold's head: .amb-disclose__line is the one line of words in a fold's <summary class=\"amb-disclose__head\">, " + FOLDLINE);
 
 /* ---- places: what stands where a map, a key, a path, a Wi-Fi card and a drawn code belong ---- */
 for (const m of find(top, is("amb-map"))) if (m.parent.tag !== "figure" || !m.parent.cls.includes("amb-chart")) bad(m, 'a map stands in a figure of its own: <figure class="amb-chart">, then its title, the map, its key and its basis');
