@@ -1501,6 +1501,8 @@ const flagged = (x, a) => new RegExp("(^|\\s)" + a + "(?=\\s|=|$)").test(x.attrs
 const kindOf = (x) => x.cls.includes("amb-head") ? "head" : x.cls.includes("amb-lead") ? "lead" : "";
 const heroAbove = (x) => { for (let n = x; n.parent; n = n.parent) { const sb = els(n.parent); if (sb.slice(0, sb.indexOf(n)).some((y) => y.cls.includes("amb-hero"))) return true; if (n.parent.cls.includes("amb-screen")) break; } return false; };
 const HEAD_FIX = 'a place opens hero, head, lead, then its first block (PlaceHead): <header class="amb-hero ...">, <div class="amb-head">, <p class="amb-lead">, each at most once and in that order, straight after the hero and before any filters or notice';
+/* a lead inside a hero (0.7.40, from Haiku's work screen): the lead is the place's one sentence after its hero and head, never in the hero */
+for (const n of find(top, is("amb-lead"))) for (let p = n.parent; p && p !== top; p = p.parent) if (p.cls.includes("amb-hero")) { bad(n, 'a lead inside the hero: a place\'s lead is its one sentence after the hero and its head, <p class="amb-lead">Three things wait on you today.</p> straight after the </header> (and after the <div class="amb-head"> where there is one). The hero holds its title, its line and its time'); break; }
 /* a place's head (0.7.40, G18): between the hero and the split, in this order, each at most once: the head, then the lead, then what overPanes allows.
    Returns the refusal that names the fault, or "" */
 const headFault = (before, part) => {

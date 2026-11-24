@@ -751,6 +751,7 @@ const CASES = [
   ["a head and its lead in the place of panes three deep", NESTED.replace(PANES5, PHEAD + PLEAD + "\n" + PANES5), null],
   ["a head and its lead before a place's child places", NESTED.replace(H8("Payments"), PHEAD + PLEAD + H8("Payments")), null],
   ["a lead before the head", headed(PLEAD + PHEAD), "a lead before the head"],
+  ["a lead inside the hero", work.replace(HERO18, HERO18.replace("</header>", PLEAD + "</header>")), "a lead inside the hero"],
   ["two heads over the panes", headed(PHEAD + PHEAD + PLEAD), "two place heads"],
   ["two leads over the panes", headed(PHEAD + PLEAD + PLEAD), "two leads"],
   ["a head after the filters", headed(FILTERS18 + PHEAD + PLEAD), "a head after filters"],
