@@ -896,9 +896,10 @@ for (const e of find(top, is("amb-status__end"))) {
   /* every pill, words or none: a name it is given starts with what the eye reads on it (speech input says what it sees),
      compared with the commas between words dropped, never through a RegExp made of the page's words */
   const flat = (s) => s.replace(/,(\s|$)/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
-  /* a name starts with what is shown when what follows is not more of the same word or figure ("Waiting, 30" names no pill
-     showing 3); what is shown leaves out what is hidden (a negative chip held hidden until it carries a count) */
-  const leads = (label, shows) => { const f = flat(label), v = flat(shows); return f.startsWith(v) && !/[\p{L}\p{N}]/u.test(f.charAt(v.length)); };
+  /* a name starts with what is shown when what follows is not more of the same word or figure ("Waiting, 30" and "Waiting,
+     3,000" name no pill showing 3: after it no letter, no digit, and no comma or full stop that runs on into a digit); what
+     is shown leaves out what is hidden (a negative chip held hidden until it carries a count) */
+  const leads = (label, shows) => { const f = flat(label), v = flat(shows); return f.startsWith(v) && !/^([\p{L}\p{N}]|[,.]\p{N})/u.test(f.slice(v.length)); };
   const seen = (n) => (n.text !== undefined ? n.text : /(^|\s)hidden(\s|=|$)/.test(n.attrs || "") ? "" : n.kids.map(seen).join(" ")).replace(/\s+/g, " ").trim();
   for (const k of kids.filter(pill)) {
     const wordEl = find(k, is("amb-status__word"))[0], countEl = find(k, is("amb-segment__count"))[0], label = attr(k, "aria-label"), n = countEl ? said(countEl) : "";

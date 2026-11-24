@@ -246,6 +246,10 @@ const CASES = [
   /* G11's re-check: a hidden chip is not what a pill shows; a name for a larger count; target in capitals or spaced; a name on the end */
   ["a status pill holding a hidden negative chip", ST(WAITP, WAITP.replace("</button>", '<span class="amb-chip amb-chip--neg" hidden>2</span></button>')), null],
   ["a status pill named for a larger count", ST('aria-label="Waiting, 3"', 'aria-label="Waiting, 30"'), 'the Waiting pill says its word and its count to a reader whatever is drawn: aria-label="Waiting, 3"'],
+  /* G11 Low 2: a name in which the shown count runs on (a thousands comma, a decimal, another digit) */
+  ["a status pill named for a thousands count", ST('aria-label="Waiting, 3"', 'aria-label="Waiting, 3,000"'), 'the Waiting pill says its word and its count to a reader whatever is drawn: aria-label="Waiting, 3"'],
+  ["a status pill named for a decimal count", ST('aria-label="Waiting, 3"', 'aria-label="Waiting, 3.5"'), 'the Waiting pill says its word and its count to a reader whatever is drawn: aria-label="Waiting, 3"'],
+  ["a status pill named for a two-digit count", ST('aria-label="Waiting, 3"', 'aria-label="Waiting, 35"'), 'the Waiting pill says its word and its count to a reader whatever is drawn: aria-label="Waiting, 3"'],
   ["a status link with TARGET in capitals", ST(APPR, APPR.replace(" aria-label", ' TARGET="_blank" aria-label')), "the Approve link opens another window"],
   ["a status link with target spaced", ST(APPR, APPR.replace(" aria-label", ' target = "_blank" aria-label')), "the Approve link opens another window"],
   ["a status end named Live", ST('<div class="amb-status__end">', '<div class="amb-status__end" role="group" aria-label="Live">'), "a status end with a name or a role of its own"],

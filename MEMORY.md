@@ -276,6 +276,8 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   Admin nor the Counter draws an app bar; fixed with G1 on the moderator's yes). The second re-check said Ship and left two
   Lows for G1's version: the state's word, once its step is taken, is not given back where the step without it fits (at
   960 it reads "Open" with 67px clear), and "Waiting, 3,000" on a pill showing 3 still builds (a comma then a digit).
+  Closed 24 Nov 2026 (0.7.38), Low 2: a pill's name may not run its shown count on into a comma or full stop then a digit
+  (`leads()`; three prove cases, "Waiting, 3,000" and "3.5" red on the old test).
 - `:has()` weighs as its heaviest argument, so `.amb-status:has(a), .amb-status:has(b c d)` outweighed a later bar-row rule
   and let the lifted status wrap (0.7.37, G11): a rule meant to give way to a later one wraps its `:has()` in `:where()`.
 - The specimen's frames have a border: a shell held at a width by an audit is held at its content box, the width its
