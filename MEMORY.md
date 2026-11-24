@@ -16,7 +16,7 @@
   `docs/plan/consolidation.body.html`, published at https://claude.ai/artifact/KA1kSnVwY2hpNRW6aTPinV ;
   the evidence is `docs/audits/` (three read-only audits by Sonnet, 12 Nov 2026: their counts
   and quotes are theirs and were not re-measured here).
-- Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). Last republish recorded here: 0.7.36 from `54a4570` (23 Nov 2026, versions 59 and 60), the commit to diff against next unless the artifact's own `project/design-system.json` `lastChange` names a later one. 0.7.4's specimen named its help group `spec-help`, which the artifact build refuses, and nothing caught it until the republish; since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs --check`, a temporary folder removed pass or fail), so such a fault fails the check.
+- Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb (built by `npm run artifact -- <dir>`; see `CLAUDE.md` section 6). Last republish recorded here: 0.7.37 from `badaf69` (24 Nov 2026, versions 62 and 63: 108 changed files and the three new parts, then the index), the commit to diff against next unless the artifact's own `project/design-system.json` `lastChange` names a later one. 0.7.4's specimen named its help group `spec-help`, which the artifact build refuses, and nothing caught it until the republish; since 16 Nov 2026 `npm run check` builds the artifact too (`build-artifact.mjs --check`, a temporary folder removed pass or fail), so such a fault fails the check.
 - The weekly `tooling-review` page is on Ambient from 12 Nov 2026 (his word, typed here: "Yes,
   move it"): `System\Code\Routines\tooling-review\body.html` is an Ambient document in the Slate
   mood (a stacking table, a notice, a plate of commands to copy), step 7 of the task's stored
@@ -294,11 +294,13 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   new rule. Run the artifact build
   after any new rule too: it puts every
   block the guide tells a model to copy through the builder, the system's own pages included.
-- To send the artifact only the files that changed: `git archive <the published commit> | tar -x`
-  into a scratch folder, `git init` and one commit there (the build asks git for its commit),
-  build both with `node scripts/build-artifact.mjs <dir> --local`, and `diff -rq` the two. At
-  0.3.0 that was 24 files and at 0.4.0 20; the old build matched the live artifact's sizes byte for
-  byte.
+- To send the artifact only the files that changed: `git worktree add --detach <scratch dir> <commit>` for the published
+  commit and the new one, `node scripts/build-tokens.mjs && node scripts/build-specimen.mjs` then
+  `node scripts/build-artifact.mjs <out dir>` in each, and `diff -rq` the two outputs (`files.json` is the build's own list and is
+  not sent). Never build from a `git archive` copy with a `git init` of its own: the build writes git's commit into
+  `project/tokens.json`, so it carries the scratch commit, not the pushed one (24 Nov 2026). The artifact's file listing
+  (`list`, `scope: "files"`) gives each live file's size and sha256: hold the old build against it before publishing (at 0.7.37,
+  13 files of every kind matched byte for byte). At 0.3.0 that was 24 files, at 0.4.0 20, at 0.7.37 114.
 - The specimen's frames are 358px wide at a 390px viewport, close to a 360px Android phone.
 - `scripts/propagate.mjs` refuses unless this checkout is clean and level with `origin/main`
   (`--preview` lifts that, never to ship). A consumer's `--pull` refuses the same way and writes
