@@ -839,6 +839,10 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    pane's foot and its room under the pill is not in the bleed) the room under the pill. Measured in the work screen with the frame's top at
    the view's top: 52px of page at 390 and 35px at 1180 and 1440 before, 100 and 107 after */
 .amb-stack:has(> .amb-foot) .amb-wide { --amb-wide-keep: calc(88px + var(--amb-pill-h)); }
+/* a phone held wide (0.7.39, the re-check's Low): under 480px of window the pill's height is not left too, or the frame beside a foot
+   was 89px at 667 by 375 (a head and a line, the head's line cut) and 34px at 568 by 320. It keeps 88px as a frame with no foot does:
+   137 and 82px, with 52px of page a thumb can reach between the frame and the pill, more than the 44px of a tap */
+@media (max-height: 479.98px) { .amb-stack:has(> .amb-foot) .amb-wide { --amb-wide-keep: 88px; } }
 @container amb (min-width: 960px) {
   @media (min-height: 640px) { .amb-split--panes > .amb-stack:has(> .amb-foot) .amb-wide { --amb-wide-keep: calc(88px + var(--amb-pill-h) + var(--amb-space-6)); } }
 }

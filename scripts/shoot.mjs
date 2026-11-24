@@ -1253,6 +1253,29 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       got[K].band = band;
       need(`${K} the page a thumb can reach beside the frame, to the foot's pill, is ${band.px}px, not 88 or more (frame top ${band.frameTop} from the view's top, bottom ${band.frameBottom}, pill top ${band.pillTop}, keeping ${band.keep})`, band.px >= 88 && band.stop === "foot" && Math.abs(band.frameTop) <= 2);
     }
+    /* a phone held wide (0.7.39, the re-check's Low of 0.7.38): in a window under 480px tall the frame beside the foot keeps 88px, not 88 and the
+       pill's height, so it holds its head and the head's line whole (the frame was 89px at 667 by 375 and 34px at 568 by 320, the line cut at 41
+       of its 54px); the band a thumb reaches, to the pill, stays a tap's 44px or more. Read at 390 by touch, the window turned for the case */
+    if (which === "work" && w === 390 && scheme === "light") {
+      for (const [lw, lh, least] of [[667, 375, 130], [568, 320, 75]]) {
+        await page.setViewportSize({ width: lw, height: lh }); await wait(); await wait();
+        const land = await frame.evaluate(async (f) => {
+          const wait = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 120)))), R = (e) => e.getBoundingClientRect();
+          let sc = f.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+          const bar = document.querySelector(".amb-appbar"), top = Math.max(R(sc).top, bar ? R(bar).bottom : 0);
+          for (let i = 0; i < 4; i++) { sc.scrollTop += R(f).top - top; await wait(); }
+          f.scrollTop = 0; f.scrollLeft = 0; await wait();
+          const fr = R(f), cls = (e) => !e ? "none" : f.contains(e) ? "frame" : e.closest(".amb-foot") ? "foot" : e.closest(".amb-dock") ? "dock" : e.closest(".amb-appbar") ? "bar" : "page";
+          let px = 0, stop = "window";
+          for (let y = Math.ceil(fr.bottom) + 0.5; y < innerHeight; y += 1) { const c = cls(document.elementFromPoint(fr.left + 8, y)); if (c !== "page") { stop = c; break; } px++; }
+          return { h: Math.round(fr.height), px, stop, frameTop: Math.round(fr.top - top), keep: getComputedStyle(f).getPropertyValue("--amb-wide-keep").trim() };
+        });
+        (got[K].land = got[K].land || {})[lw + "x" + lh] = land;
+        need(`${K} held wide at ${lw} by ${lh}, the frame beside the foot is ${land.h}px, not ${least} or more (keeping ${land.keep})`, land.h >= least && Math.abs(land.frameTop) <= 2);
+        need(`${K} held wide at ${lw} by ${lh}, the page a thumb reaches to the foot's pill is ${land.px}px, not 44 or more (stops at ${land.stop})`, land.px >= 44 && land.stop === "foot");
+      }
+      await page.setViewportSize({ width: w, height: h }); await wait(); await wait();
+    }
     /* the work screen's foot (the order's main action) stands over the frame: scrolled so a pinned head cell lies under the pill's centre, a
        hit test there lands on the pill, not on the cell (0.7.38) */
     if (which === "work") {
