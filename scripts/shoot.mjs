@@ -1166,6 +1166,106 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a row whose answer holds a list and pills (G13)", ...got, pass: ok });
 }
 
+/* 0.7.41: a row of fields with one action (G21), the Parts' Row of fields (two steppers, a figure field and one quiet Reset), at 320 and 390 by
+   touch and at 1180 and 1440 by mouse in Edge and at 390 by touch in WebKit, then the row held to widths of its own (150, 240, 319, 395, 396,
+   599, 600, 803, 804 and 1100px) in Edge at 1440 and in WebKit at 390, each read as it stands and with the third field's label made long
+   enough to wrap. Each: the group has its role and its name and holds three fields, then the Reset last; the fields share a line where 12rem
+   each fits (the columns are the row's width over 204px, at most four, at least one: one column under 396px, and a row narrower than 12rem
+   still holds one without leaving it) and wrap where not; every track is as wide as the others, a field is its track's width, the gaps are
+   12px both ways; the Reset is as wide as its words and stands at the start of its cell, which is the row's start on a line of its own or
+   the end of the last line; no field or control passes the row's edge; the controls of a shared line end within 1px of each other, and still
+   do with a label that wraps (that field lifts, the controls do not); every control is 44px each way or more and a stepper's circles are the
+   pill's height at every width; no page error. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  const LONG = "Running costs, MYR a month, before any tax and any levy";
+  /* the row as it is drawn now: its boxes, its controls, its tracks (the resolved columns and rows) and the gaps */
+  const read = (row) => row.evaluate((r) => {
+    const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; }, cs = getComputedStyle(r);
+    const kids = [...r.children].map((k) => {
+      const act = k.classList.contains("amb-fields__act"), c = act ? k : k.querySelector(".amb-stepper, .amb-input, select"), lab = k.querySelector(".amb-field__label");
+      return { act, box: R(k), ctl: R(c), label: lab ? R(lab) : null };
+    });
+    const controls = [...r.querySelectorAll("button, input, select")].map((c) => ({ ...R(c), circle: c.classList.contains("amb-circle") }));
+    return { row: R(r), kids, controls, cols: cs.gridTemplateColumns.split(" ").map(parseFloat), rows: cs.gridTemplateRows.split(" ").map(parseFloat), gap: parseFloat(cs.columnGap), rgap: parseFloat(cs.rowGap),
+      pill: parseFloat(cs.getPropertyValue("--amb-pill-h")), space: parseFloat(cs.getPropertyValue("--amb-space-3")), role: r.getAttribute("role"), name: r.getAttribute("aria-label"), classes: [...r.children].map((k) => k.className), sw: r.scrollWidth, cw: r.clientWidth, vw: document.documentElement.clientWidth };
+  });
+  const widen = (row, text) => row.evaluate((r, t) => { const l = r.querySelector('label[for="plan-run"]'); if (t === null) { l.textContent = l.getAttribute("data-was") || l.textContent; } else { l.setAttribute("data-was", l.getAttribute("data-was") || l.textContent); l.textContent = t; } }, text);
+  const check = (K, X, base, forced, long) => {
+    const { row, kids, controls, cols, rows, gap, rgap, pill, space } = X, W = row.w, at = `${K}${long ? " with a long label" : ""}`;
+    const n = Math.min(kids.length, Math.max(1, Math.floor((W + gap) / (192 + gap)))), live = cols.filter((c) => c > 0.01), track = (W - (live.length - 1) * gap) / live.length;
+    const edges = []; let y = row.t; for (const h of rows) { edges.push([y, y + h]); y += h + rgap; }
+    const line = (k) => { const c = (k.box.t + k.box.b) / 2; return edges.findIndex(([a, b]) => c >= a - 0.5 && c <= b + 0.5); };
+    const lines = kids.map(line), count = (i) => lines.filter((x) => x === i).length, act = kids[kids.length - 1], fields = kids.slice(0, -1), last = rows.length - 1;
+    need(at + ": three fields then the Reset, last", kids.length === 4 && X.classes.slice(0, 3).every((c) => c.split(" ").includes("amb-field")) && X.classes[3].split(" ").includes("amb-fields__act") && fields.every((k) => !k.act) && act.act);
+    need(at + ": the group's role and name", X.role === "group" && !!X.name);
+    need(at + ": " + n + " column" + (n > 1 ? "s" : "") + " where the row is " + Math.round(W) + "px (" + live.length + ")", live.length === n);
+    need(at + ": " + n + " on the first line (" + count(0) + ")", count(0) === n);
+    need(at + ": every track is as wide as the others, " + Math.round(track) + "px (" + live.map(Math.round).join(", ") + ")", live.every((c) => Math.abs(c - track) <= 0.6));
+    need(at + ": each field is its track's width", fields.every((k) => Math.abs(k.box.w - track) <= 0.6));
+    need(at + ": the gaps are 12px, the token (" + gap + ", " + rgap + ")", space === 12 && gap === space && rgap === space);
+    for (let i = 0; i < lines.length - 1; i++) if (lines[i + 1] === lines[i]) need(at + ": 12px between " + (i + 1) + " and " + (i + 2) + " on a line", Math.abs(kids[i + 1].box.l - kids[i].box.r - space) <= 0.6);
+    for (let i = 0; i < rows.length - 1; i++) {
+      const above = Math.max(...kids.filter((_, j) => lines[j] === i).map((k) => k.box.b)), below = Math.min(...kids.filter((_, j) => lines[j] === i + 1).map((k) => k.box.t));
+      need(at + ": 12px between line " + (i + 1) + " and line " + (i + 2) + " (" + (below - above).toFixed(1) + ")", Math.abs(below - above - space) <= 0.6);
+    }
+    const others = kids.filter((k, j) => lines[j] === lines[kids.length - 1] && k !== act), cell = row.l + others.length * (track + gap);
+    need(at + ": the Reset is on the last line", lines[kids.length - 1] === last);
+    need(at + ": the Reset stands at the start of its cell, " + (others.length ? "after the " + others.length + " field" + (others.length > 1 ? "s" : "") + " of the last line" : "at the row's start on a line of its own"), Math.abs(act.box.l - cell) <= 0.6 && others.every((k) => k.box.r < act.box.l));
+    need(at + ": the Reset is as wide as its words (" + Math.round(act.box.w) + "px)", act.box.w < 120 && (track < 150 || act.box.w < track - 30));
+    need(at + ": no field passes the row's edge", kids.every((k) => k.box.l >= row.l - 0.5 && k.box.r <= row.r + 0.5) && controls.every((c) => c.l >= row.l - 0.5 && c.r <= row.r + 0.5) && X.sw <= X.cw + 0.5);
+    if (!forced) need(at + ": the row is inside the window", row.l >= -0.5 && row.r <= X.vw + 0.5);
+    need(at + ": eight controls, each 44px each way or more" + (track < 164 ? " (the row is narrower than a stepper, 164px: its figure is squeezed, the controls are only counted)" : ""), controls.length === 8 && (track < 164 || controls.every((c) => c.w >= 43.99 && c.h >= 43.99)));
+    need(at + ": a stepper's four circles are the pill's height, " + pill + "px", controls.filter((c) => c.circle).length === 4 && controls.filter((c) => c.circle).every((c) => Math.abs(c.w - pill) <= 0.5 && Math.abs(c.h - pill) <= 0.5));
+    let shared = 0;
+    for (let i = 0; i <= last; i++) {
+      const on = kids.filter((_, j) => lines[j] === i);
+      if (on.length > 1) { shared++; const bs = on.map((k) => k.ctl.b); need(at + ": the controls of line " + (i + 1) + " end within 1px of each other (" + (Math.max(...bs) - Math.min(...bs)).toFixed(2) + ")", Math.max(...bs) - Math.min(...bs) <= 1); }
+    }
+    if (n > 1) need(at + ": a line is shared by more than one", shared >= 1);
+    if (long) {
+      const own = base.kids[2].label.h, f = kids[2], mates = kids.filter((k, j) => j !== 2 && lines[j] === lines[2]);
+      if (track < 300) need(at + ": the long label wraps (" + f.label.h.toFixed(1) + "px against " + own.toFixed(1) + "px)", f.label.h >= own + 10);
+      need(at + ": the field with the long label is the taller, lifted above the others on its line", !mates.length || mates.every((k) => f.box.t < k.box.t - 8));
+      need(at + ": the long label's field stays inside the row", f.box.l >= row.l - 0.5 && f.box.r <= row.r + 0.5);
+    }
+  };
+  const kits = [["edge", 320, true], ["edge", 390, true], ["edge", 1180, false], ["edge", 1440, false], ["webkit", 390, true]], WIDTHS = [150, 240, 319, 395, 396, 599, 600, 803, 804, 1100];
+  for (const [kit, w, touch] of kits) {
+    const K = `${w} ${kit}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const row = page.locator(".amb-fields").first();
+    await row.evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    const steps = [[K, null]];
+    if ((kit === "edge" && w === 1440) || kit === "webkit") for (const f of WIDTHS) steps.push([`${K} held to ${f}px`, f]);
+    for (const [name, f] of steps) {
+      if (f !== null) await row.evaluate((e, v) => { e.style.width = v + "px"; e.style.maxWidth = "none"; }, f);
+      await page.waitForTimeout(60);
+      const base = await read(row);
+      check(name, base, base, f !== null, false);
+      await widen(row, LONG);
+      await page.waitForTimeout(60);
+      const long = await read(row);
+      check(name, long, base, f !== null, true);
+      await widen(row, null);
+      got[name] = { base, long };
+    }
+    await row.evaluate((e) => { e.style.width = ""; e.style.maxWidth = ""; });
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a row of fields with one action (G21): three fields and a Reset share a line where 12rem each fits and wrap where not (one column under 396px, never past the row), tracks equal, gaps 12px, the Reset as wide as its words at the start of its cell, controls ending within 1px of each other with a label that wraps, every control 44px, a stepper's circles the pill's height, at 320, 390, 1180 and 1440 and held to ten widths of its own, Edge and WebKit${ok ? "" : ": " + bad.length + " failing"}`);
+  for (const b of bad.slice(0, 400)) console.log("        " + b);
+  if (!ok) failed++;
+  audits.push({ what: "a row of fields with one action (G21)", ...got, pass: ok });
+}
+
 /* 0.7.37: filters that combine, at 390 by touch and at 1440 by mouse, light and dark: the set filter's pill edged and
    Clear live; every menu opened inside the window, a menu that would leave it at its end opened toward its start; Clear
    puts every pill back to All, fires one amb:change with detail.clear and dims itself; a tap on it dimmed does nothing;

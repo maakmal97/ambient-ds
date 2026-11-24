@@ -696,6 +696,19 @@ export const COMPONENTS = [
     gives: "The label, the input's type and `autocomplete`, a hint, and the error sentence.",
   },
   {
+    name: "FieldsRow", group: "Work", part: "Row of fields", height: 260, subtitle: "two to four fields that set one result together, and one Reset",
+    rules: [
+      "A row of fields sets two to four figures that shape one result together (a plan's demand, its buying cost and its running costs), side by side, and puts them all back with one Reset. `<div class=\"amb-fields\" role=\"group\" aria-label=\"Plan the month\">` holds the fields, then at most one action, last. The group's `aria-label` says what the fields set together. One field alone stands in its own `Fields`, with no row; five or more are a form, or two rows each with a group of its own. A whole form (the lock screen) is `amb-form`, and a row of filters is a `FilterRow`.",
+      "Each field is the Fields' own: `<div class=\"amb-field\"><label class=\"amb-field__label\" for=\"plan-run\">Running costs, MYR a month</label><input class=\"amb-input\" id=\"plan-run\" type=\"number\" inputmode=\"numeric\" min=\"0\" step=\"10\" placeholder=\"0\"></div>`. A field holds its label and one control: a figure field, a Stepper (its markup, in the field, after the label) or a Select. The label is tied to the control by its `for` and the control's `id`, and the unit stands in the label (`Demand, %`).",
+      "A field in a row carries nothing under its control: no `.amb-field__hint`, no `.amb-field__error`, and no Slider (its ends and hint stand under it). They would lift that control off its neighbours' line. Say what a figure means in the section's words above the row, and a field that needs an error sentence stands in a form.",
+      "The action is `<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet amb-fields__act\">Reset</button>`: one at most, last in the row, small and quiet, never a filled, large, accent or block pill (it puts the figures back; it is not the way forward). It says what it puts back (`Reset`), and the app does it.",
+      "The fields share a line where each has 12rem and wrap where not, so on a phone they stand one over another and the Reset stands alone at the start of the line after them. The row never scrolls sideways. Each field stands at its foot: a label that runs onto two lines lifts its own field, and every control's bottom still meets its neighbours' on a shared line. A stepper's circles stay 48px, and every control is 44px or more.",
+      "The row stands where a field does: in a `.amb-stack`, a pane or a sheet. It holds fields and the one action and nothing else: no heading (the section's `<h2 class=\"amb-section\">` stands above it), no words and no other part.",
+      "The builder refuses a row with no `role=\"group\"` or no `aria-label`, one that is not a `<div>`, a heading or any other part or loose words in it, fewer than two fields or more than four, a field with no label, an empty label or a label not tied to its control, a field that holds no control or two, a hint, an error or a slider in a field, a second action, an action before a field, an action that is not `<button type=\"button\">` with `amb-pill amb-fields__act`, one that is not small and quiet (filled, large, accent, danger or block), and `amb-fields__act` outside a row.",
+    ],
+    gives: "What the fields set together (the group's name), each field's label, unit and control, and what Reset puts back.",
+  },
+  {
     name: "Switch", group: "Forms", part: "Switch, handle and meter", height: 220, subtitle: "a switch, a handle to move a row, a meter",
     rules: [
       "A switch is a native checkbox: `<input type=\"checkbox\" role=\"switch\" class=\"amb-switch\" aria-label=\"…\">`. Its label says what is switched (`Show Meridian Bank`).",

@@ -206,6 +206,23 @@
   Edge and 390 in WebKit, and the compare and wide tables keep 12px and 16px), proved red by 8 mutations of `ambient.css`, each on its own. Prove stays at
   804 (no builder change). Not verified: a head that explains itself in a stacked table (its key sets padding 0, and the stack's reset gives 0 as well: read, not
   shot), print, Firefox, a real iPhone; Salt Admin's and the Counter's tables are for the directing session's re-shoot.
+- 0.7.41, G21 a row of fields with one action (Salt Desk's planner; the moderator's answer of 24 Nov 2026: a part of its own beside Fields and FilterRow, two to four fields and at most one quiet Reset, last):
+  `<div class="amb-fields" role="group" aria-label="Plan the month">` holding two to four `<div class="amb-field">` (a `<label class="amb-field__label" for="id">` and one control: an `amb-input`, an
+  `amb-stepper` or a select; a wrapping `<label class="amb-field">` stands too), then at most one `<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act">Reset</button>`.
+  CSS (tokens only, 3 rules): `display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--amb-space-3); align-items: end`, and the action `justify-self: start`.
+  The `min()` is mine: without it a row narrower than 12rem overflows (red at 150px). Auto-fit gives the one column by itself: two tracks need 396px (24.75rem), so a row under 396px is one column, which
+  also covers "under 20rem". The brief's `min-width: 0` on the row stays but is not proved: taking it away (and an item reset I tried, dropped) changed nothing in Edge or WebKit, in a grid or a flex parent,
+  at 300, 200 and 130px. The guide has a page of its own, `FieldsRow` (group Work, so its markup goes through the builder: 78 blocks), because the table of jobs reads "Fields" as one field; the Parts show
+  "Row of fields" (two steppers, a figure field, Reset). The builder refuses a row with no group role or name or that is not a div, a heading, another part or loose words in it, one or five fields, a
+  field with no label, an empty one, or one not tied to its control (`for` and `id`), a field holding no control or two, a hint, an error or a slider in a field (my decision: they would lift that
+  control off its neighbours' line, so the audit's "bottoms within 1px" would not hold), two actions, an action before a field, an action that is not `<button type="button">` with
+  `amb-pill amb-fields__act`, one that is filled, large, accent, danger or block, and `amb-fields__act` outside a row. Prove 815 cases from 773 (42 new: 4 stand, 38 refused by name); each refusal
+  red with its check taken out (34 mutations; two conditions that proved redundant were rewritten or dropped first: a label's tag, a link's tag). Shoot's audit "a row of fields with one action (G21)"
+  (320 and 390 by touch, 1180 and 1440 by mouse in Edge, 390 by touch in WebKit, then the row held to 150, 240, 319, 395, 396, 599, 600, 803, 804 and 1100px in Edge at 1440 and WebKit at 390, each with
+  and without a long third label) is proved red by 11 mutations. Measured (Edge, WebKit alike): the row of 4 items makes 1 column at 150 to 395px, 2 at 396, 3 at 600, 4 at 804; tracks equal, gaps 12px
+  both ways; a field is its track's width; the Reset 70.7px wide at its cell's start (the row's start alone on a line, or the end of the last line); controls of a shared line end within 1px (0.00)
+  with a label that wraps onto a second line (36.4px against 18.2px), that field lifting 18.2px; every control 44px or more (pill 44, input 48, circles 48 = `--amb-pill-h`, kept at every width). Below 164px a stepper's
+  figure is squeezed under 44px wide (the audit only counts controls there). Not verified: Firefox, a real iPhone, G20's `amb-stepper__head` inside the row, a Haiku run of the guide page.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window

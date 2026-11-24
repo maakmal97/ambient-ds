@@ -63,6 +63,14 @@ const P13A = '<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#parts">The
 const body13 = (inner) => salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(B13, `<div class="amb-disclose__body">${inner}</div>`));
 /* the review's M3: the work screen's first settings value, with a tone class on it or wrapped inside it */
 const VAL16 = /<span class="amb-setting__value">[^<]*<\/span>/.exec(work)[0], tone16 = (c) => work.replace(VAL16, VAL16.replace('class="amb-setting__value"', 'class="amb-setting__value ' + c + '"'));
+/* 0.7.41, G21: a row of fields with one action, put into the work screen before the order's stepper, changed one way at a time */
+const ROW21 = cut(/<div class="amb-fields"[\s\S]*?<\/div>\n<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"[^>]*>Reset<\/button>\n<\/div>/);
+const r21 = (row) => salted.replace(BAGS, row + "\n" + BAGS), RW = (a, b) => r21(ROW21.replace(a, b));
+const F21 = /<div class="amb-field"><label class="amb-field__label" for="plan-demand">[\s\S]*?<\/div><\/div>\n/.exec(ROW21)[0], RUN21 = /<div class="amb-field"><label class="amb-field__label" for="plan-run">[\s\S]*?<\/div>\n/.exec(ROW21)[0];
+const ACT21 = /<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"[^>]*>Reset<\/button>\n/.exec(ROW21)[0], INPUT21 = /<input class="amb-input" id="plan-run"[^>]*>/.exec(ROW21)[0];
+const F21B = F21.replace(/plan-demand/g, "plan-d2"), F21C = F21.replace(/plan-demand/g, "plan-d3"), OPEN21 = '<div class="amb-fields" role="group" aria-label="Plan the month">\n';
+const SEL21 = '<label class="amb-field"><span class="amb-field__label">Deliver from</span><span class="amb-select"><select class="amb-input"><option>North store</option><option selected>Port store</option></select><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-chevron"/></svg></span></label>\n';
+const ROWOF = (...inner) => r21(OPEN21 + inner.join("") + "</div>");
 const sub15 = (w, tag = "span") => `<span class="amb-setting__value">MYR 1,200<${tag} class="amb-setting__sub">${w}</${tag}></span>`;
 /* 0.7.5: the work screen's panes in the one place shown, a save bar over its tab bar, and a to-do to Watch */
 const PANES5 = '<div class="amb-split amb-split--panes">', HIDDEN = '<div class="amb-place" hidden><div class="amb-stack"><p class="amb-empty">No group orders open.</p></div></div>';
@@ -679,6 +687,49 @@ const CASES = [
   ["a code with a maxlength", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="text" maxlength="6"'), "cut short"],
   ["a stepper with no max", work.replace(' max="140"', ""), "a min, a max"],
   ["a stepper's control called Minus", work.replace('aria-label="Ten bags fewer"', 'aria-label="Minus"'), "never Minus"],
+  /* 0.7.41: a row of fields with one action (G21) */
+  ["a row of fields with two steppers, a figure field and a Reset as it stands", r21(ROW21), null],
+  ["a row of two fields and no action as it stands", ROWOF(F21, RUN21), null],
+  ["a row of four fields and a Reset as it stands", ROWOF(F21, F21B, RUN21, SEL21, ACT21), null],
+  ["a row with a select in a wrapping label as it stands", ROWOF(F21, SEL21, ACT21), null],
+  ["a row with no group role", RW(' role="group"', ""), "a row of fields with no group"],
+  ["a row with the wrong role", RW('role="group"', 'role="region"'), "a row of fields with no group"],
+  ["a row with no aria-label", RW(' aria-label="Plan the month"', ""), "a row of fields with no group"],
+  ["a row with an empty aria-label", RW('aria-label="Plan the month"', 'aria-label=""'), "a row of fields with no group"],
+  ["a row that is not a div", r21(ROW21.replace('<div class="amb-fields"', '<section class="amb-fields"').replace(/<\/div>$/, "</section>")), "a row of fields with no group"],
+  ["a row of one field", ROWOF(RUN21, ACT21), "a row of 1 field:"],
+  ["a row of five fields", ROWOF(F21, F21B, F21C, RUN21, SEL21, ACT21), "a row of 5 fields"],
+  ["a row with a field with no label", RW('<label class="amb-field__label" for="plan-run">Running costs, MYR a month</label>', ""), "with no label"],
+  ["a row with a field whose label is empty", RW(">Running costs, MYR a month</label>", "></label>"), "with no label"],
+  ["a row with a label that is a span in a div field", RW('<label class="amb-field__label" for="plan-run">Running costs, MYR a month</label>', '<span class="amb-field__label">Running costs, MYR a month</span>'), "not tied to its control"],
+  ["a row with a label that names no control", RW('for="plan-run"', 'for="plan-else"'), "not tied to its control"],
+  ["a row with a label with no for, over an input with no id", r21(ROW21.replace('<label class="amb-field__label" for="plan-run">', '<label class="amb-field__label">').replace(' id="plan-run"', "")), "not tied to its control"],
+  ["a row with a label with no for, over an input with an id", RW('<label class="amb-field__label" for="plan-run">', '<label class="amb-field__label">'), "not tied to its control"],
+  ["a row with a stepper's label that names no control", RW('for="plan-cost"', 'for="plan-else"'), "not tied to its control"],
+  ["a row with a field with no control", RW(INPUT21, ""), "holding 0 controls"],
+  ["a row with a field with two controls", RW(INPUT21, INPUT21 + '<input class="amb-input" id="plan-two" type="number" aria-label="Two">'), "holding 2 controls"],
+  ["a row with a hint under a field", RW(RUN21, RUN21.replace("</div>", '<span class="amb-field__hint">Rent and wages.</span></div>')), "a hint or an error in a field of a row"],
+  ["a row with an error under a field", RW(RUN21, RUN21.replace("</div>", '<span class="amb-field__error">Not a figure.</span></div>')), "a hint or an error in a field of a row"],
+  ["a row with a slider in it", RW(RUN21, SLIDE + "\n"), "a slider in a row of fields"],
+  ["a row with a heading in it", RW(F21, '<h3 class="amb-section">The plan</h3>\n' + F21), "a heading in a row of fields"],
+  ["a row with a heading inside a field", RW(RUN21, RUN21.replace("<label", "<h4>Costs</h4><label")), "a heading in a row of fields"],
+  ["a row with a part of another kind in it", RW(ACT21, '<p class="amb-field__hint">Reset puts the plan back.</p>\n' + ACT21), "something other than a field or the one action"],
+  ["a row with words loose in it", RW(ACT21, "or " + ACT21), "something other than a field or the one action"],
+  ["a row with an action first", ROWOF(ACT21, F21, RUN21), "an action before a field"],
+  ["a row with an action between its fields", ROWOF(F21, ACT21, RUN21), "an action before a field"],
+  ["a row with two actions", RW(ACT21, ACT21 + ACT21.replace("Reset", "Clear")), "two actions in a row of fields"],
+  ["a row with a filled action", RW("amb-pill amb-pill--sm amb-pill--quiet amb-fields__act", "amb-pill amb-pill--sm amb-fields__act"), "not a small quiet pill"],
+  ["a row with a large action", RW("amb-pill amb-pill--sm amb-pill--quiet amb-fields__act", "amb-pill amb-pill--quiet amb-fields__act"), "not a small quiet pill"],
+  ["a row with an accent action", RW("amb-pill--quiet amb-fields__act", "amb-pill--quiet amb-pill--accent amb-fields__act"), "not a small quiet pill"],
+  ["a row with a danger action", RW("amb-pill--quiet amb-fields__act", "amb-pill--quiet amb-pill--danger amb-fields__act"), "not a small quiet pill"],
+  ["a row with a block action", RW("amb-pill--quiet amb-fields__act", "amb-pill--quiet amb-pill--block amb-fields__act"), "not a small quiet pill"],
+  ["a row with an action that is a link", RW(/<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"[^>]*>Reset<\/button>/.exec(ROW21)[0], '<a class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" href="#plan">Reset</a>'), "not the row's own button"],
+  ["a row with an action that is an input button", RW(/<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"[^>]*>Reset<\/button>/.exec(ROW21)[0], '<input type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" value="Reset">'), "not the row's own button"],
+  ["a row with an action that is a button of no type", RW('<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"', '<button class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"'), "not the row's own button"],
+  ["a row with an action that is a bare button", RW('class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"', 'class="amb-fields__act"'), "not the row's own button"],
+  ["a row with a pill that lacks the row's action class", RW(" amb-fields__act", ""), "not the row's own button"],
+  ["the row's action class on a pill outside a row", r21(ACT21), "amb-fields__act outside a row of fields"],
+  ["the row's action class on a pill in a field", r21('<div class="amb-field"><label class="amb-field__label" for="plan-solo">Solo</label><input class="amb-input" id="plan-solo" type="number">' + ACT21 + "</div>"), "amb-fields__act outside a row of fields"],
   ["a select with no chevron", work.replace(/(<\/select>)<svg[^>]*><use href="#amb-chevron"\/><\/svg>/, "$1"), "then its chevron"],
   ["filters with none pressed", work.replace('aria-pressed="true">All', 'aria-pressed="false">All'), "0 filters pressed"],
   ["a filter with no count", work.replace('Approvals <span class="amb-segment__count">1</span>', "Approvals"), "a filter with no count"],

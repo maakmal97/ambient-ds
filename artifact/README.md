@@ -264,6 +264,7 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | Hold a conversation about the record | `Thread` |
 | Ask for a code sent to a phone | `OneTimeCode`, in a sheet the control opens |
 | Ask how many | `Stepper` |
+| Set two to four figures side by side that shape one result, with one Reset | `FieldsRow` |
 | Set a figure between two ends in even steps (a % from -100 to +100 in fives) | `Slider` |
 | Ask for one of six or more | `Select` |
 | Ask for one of two to five, each with what it costs or brings | `Choice` |

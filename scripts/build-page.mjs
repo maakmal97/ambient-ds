@@ -1204,6 +1204,36 @@ for (const s of find(top, is("amb-select"))) {
   const k = els(s), use = k[1] && find(k[1], (n) => n.tag === "use")[0];
   if (k.length !== 2 || k[0].tag !== "select" || !k[0].cls.includes("amb-input") || !use || attr(use, "href") !== "#amb-chevron") bad(s, 'a select is <span class="amb-select"><select class="amb-input">...</select><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-chevron"/></svg></span>: the select, then its chevron');
 }
+/* 0.7.41 (G21): a row of fields with one action. <div class="amb-fields" role="group" aria-label="..."> holds two to four fields (each a
+   .amb-field with its label tied to its one control: a figure field, a stepper or a select), then at most one small quiet pill, last. A
+   field in the row carries no hint and no error (it would lift its control off its neighbours' line), no slider (its ends and hint
+   would too), and the row holds no heading and no other part */
+{
+  const ROW = '<div class="amb-fields" role="group" aria-label="Plan the month"> holding two to four <div class="amb-field"> (each its <label class="amb-field__label" for="the control\'s id"> and one control), then at most one <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act">Reset</button>, last';
+  const isField = (x) => (x.tag === "div" || x.tag === "label") && x.cls.includes("amb-field");
+  const isPill = (x) => x.tag === "button" || x.cls.includes("amb-pill") || x.cls.includes("amb-fields__act");
+  for (const a of find(top, is("amb-fields__act"))) if (!a.parent || !a.parent.cls.includes("amb-fields")) bad(a, "amb-fields__act outside a row of fields: it is the row's own action, the row's last child: " + ROW);
+  for (const r of find(top, is("amb-fields"))) {
+    const k = els(r), fields = k.filter(isField), acts = k.filter((x) => !isField(x) && isPill(x)), act = acts[0];
+    const stray = k.find((x) => !isField(x) && !isPill(x)), head = find(r, (x) => /^h[1-6]$/.test(x.tag))[0];
+    if (r.tag !== "div" || attr(r, "role") !== "group" || !attr(r, "aria-label")) bad(r, "a row of fields with no group: " + ROW + ". The group says what the fields set together");
+    else if (head) bad(head, "a heading in a row of fields: the section's heading stands above the row, and the group's aria-label names the row");
+    else if (stray || r.kids.some((x) => x.text !== undefined && x.text.trim())) bad(stray || r, "something other than a field or the one action in a row of fields: " + ROW);
+    else if (fields.length < 2 || fields.length > 4) bad(r, `a row of ${fields.length} field${fields.length === 1 ? "" : "s"}: two to four. A lone field stands in its own field with no row; five or more are a form, or two rows of their own`);
+    else if (acts.length > 1) bad(acts[1], "two actions in a row of fields: at most one, a quiet Reset, last");
+    else if (act && k.indexOf(act) !== k.length - 1) bad(act, "an action before a field: the row's action is last, after its fields");
+    else if (act && (act.tag !== "button" || attr(act, "type") !== "button" || !act.cls.includes("amb-pill") || !act.cls.includes("amb-fields__act"))) bad(act, "an action in a row of fields that is not the row's own button: <button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet amb-fields__act\">Reset</button>");
+    else if (act && (!act.cls.includes("amb-pill--sm") || !act.cls.includes("amb-pill--quiet") || ["amb-pill--accent", "amb-pill--danger", "amb-pill--block"].some((c) => act.cls.includes(c)))) bad(act, "an action in a row of fields that is not a small quiet pill: a filled, large, accent or block pill would outweigh the fields it puts back, so it is amb-pill amb-pill--sm amb-pill--quiet amb-fields__act");
+    else for (const f of fields) {
+      const lab = find(f, is("amb-field__label"))[0], ctl = find(f, (x) => ["input", "select", "textarea"].includes(x.tag)), aside = find(f, (x) => x.cls.includes("amb-field__hint") || x.cls.includes("amb-field__error"))[0];
+      if (!lab || !said(lab)) bad(f, "a field in a row of fields with no label: each opens with <label class=\"amb-field__label\" for=\"the control's id\">what it sets</label>");
+      else if (f.cls.includes("amb-slider")) bad(f, "a slider in a row of fields: its ends and its hint stand under it and lift it off its neighbours' line, so it stands in a field of its own");
+      else if (aside) bad(aside, "a hint or an error in a field of a row: it would lift the control off its neighbours' line, so say it in the section's words, or put the field in a form");
+      else if (ctl.length !== 1) bad(f, `a field in a row of fields holding ${ctl.length} controls: one, a figure field, a stepper or a select`);
+      else if (f.tag === "div" && (!attr(lab, "for") || attr(lab, "for") !== attr(ctl[0], "id"))) bad(lab, "a field's label that is not tied to its control: <label class=\"amb-field__label\" for=\"the control's id\">, the id the input or select carries");
+    }
+  }
+}
 for (const g of find(top, is("amb-segment--wrap"))) {
   const opts = els(g), pressed = opts.filter((o) => attr(o, "aria-pressed") === "true");
   if (attr(g, "role") !== "group" || !attr(g, "aria-label")) bad(g, 'filters are <div class="amb-segment amb-segment--wrap" role="group" aria-label="Show">: the group says what it filters');

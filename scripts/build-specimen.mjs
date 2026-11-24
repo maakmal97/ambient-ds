@@ -586,6 +586,15 @@ const thread = `<ol class="amb-thread" aria-label="Messages with Harbour Mart">
 const stepper = (id) => `<div class="amb-field"><label class="amb-field__label" for="${id}">Bags</label>
 <div class="amb-stepper">${circle("minus", "Ten bags fewer", "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="10" max="${WK.stock}" step="10" value="${WK.bags}">${circle("plus", "Ten bags more", "amb-circle--lg", 'data-amb-step="1"')}</div>
 <span class="amb-field__hint">${WK.stock} in stock, in tens.</span></div>`;
+/* 0.7.41 (G21): a row of fields that set one result together: two steppers, a figure field and one quiet Reset */
+const planStepper = (id, label, what) => `<div class="amb-field"><label class="amb-field__label" for="${id}">${label}</label>
+<div class="amb-stepper">${circle("minus", `${what} down 10%`, "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="-50" max="50" step="10" value="10">${circle("plus", `${what} up 10%`, "amb-circle--lg", 'data-amb-step="1"')}</div></div>`;
+const fieldsRow = `<div class="amb-fields" role="group" aria-label="Plan the month">
+${planStepper("plan-demand", "Demand, %", "Demand")}
+${planStepper("plan-cost", "Buying cost, %", "Buying cost")}
+<div class="amb-field"><label class="amb-field__label" for="plan-run">Running costs, MYR a month</label><input class="amb-input" id="plan-run" type="number" inputmode="numeric" min="0" step="10" placeholder="0"></div>
+<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" data-spec-toast="Nothing was reset: this is a specimen">Reset</button>
+</div>`;
 const select = `<label class="amb-field"><span class="amb-field__label">Deliver from</span><span class="amb-select"><select class="amb-input"><option>North store</option><option selected>Port store</option><option>South store</option></select>${ic("chevron", "amb-icon--sm")}</span></label>`;
 const option = (name, value, title, figure, sub, on, off) => `<label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="${name}" value="${value}"${on ? " checked" : ""}${off ? " disabled" : ""}><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">${title}</span>${figure ? `<span class="amb-option__figure">${figure}</span>` : ""}<span class="amb-option__sub">${sub}</span></label>`;
 const glyphed = (o, g) => o.replace('<span class="amb-option__mark" aria-hidden="true"></span>', '<span class="amb-option__mark" aria-hidden="true"></span>' + ic(g, "amb-option__glyph"));
@@ -1202,6 +1211,7 @@ ${part("Thread", "A conversation about one record. Theirs on the left, mine on t
 ${part("One-time code", "One field for the whole code, in the mono face and spaced to be counted. The device can fill it from a message, and a code pasted with its spaces or hyphens lands whole.", `${otpField("code-part")}`, "spec-stage--col")}
 ${part("Stepper", "How many, a step at a time: one fewer and one more round the figure, which can also be typed. It holds between its least and its most, and a control at either end says it can go no further.", `${stepper("bags-part")}`, "spec-stage--col")}
 ${part("Select", "One of many, in the device's own list, with the system's chevron at its end. For a few choices that should all be seen, a segment or a choice with its figure.", `${select}`, "spec-stage--col")}
+${part("Row of fields", "Two to four fields that set one result together (a plan's demand and costs), side by side where each has 12rem and wrapping where not, and at most one quiet Reset, last. Each field stands at its foot, so a label that wraps lifts its own field and the controls still meet on one line. A hint or an error belongs in a form, not in this row.", `${fieldsRow}`, "spec-stage--col")}
 ${part("Filters", "More choices than a segment holds, each with its count. They wrap onto a second line and never slide sideways; the one pressed is the pill.", `${filters}`, "spec-stage--col")}
 ${part("Choice with a figure", "Real radios, each a tile carrying its figure and a line on what it means. The one chosen is marked by its edge and a filled mark, never by a fill.", `${options("pay-part")}`, "spec-stage--col")}
 ${more("Choice with a figure", `<!-- a choice whose options lead with a glyph: on every option or none, straight after the mark -->${ways("ways-part")}`)}
