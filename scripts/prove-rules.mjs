@@ -32,6 +32,11 @@ const foot = /<div class="amb-foot">[\s\S]*?<\/div>/.exec(work)[0], compose = /<
 /* what may stand between the hero and the panes, for both: the filters, or a notice, in a stack of their own */
 const filters = /<div class="amb-segment amb-segment--wrap"[\s\S]*?<\/div>/.exec(work)[0], PANES = '<div class="amb-split amb-split--panes">';
 const abovePanes = (inner) => work.replace(PANES, `<div class="amb-stack">${inner}</div>\n${PANES}`);
+/* 0.7.40 (G18): a place's head and its lead, between the hero and the split: the probe's markup, and the split under them as a screen, in a place, three deep */
+const PHEAD = '<div class="amb-head"><div class="amb-status"><span class="amb-status__live"><span class="amb-chip__dot"></span>Live</span><span class="amb-status__time">14:20</span></div></div>', PLEAD = '<p class="amb-lead">Six things wait.</p>';
+const HERO18 = /<header class="amb-hero[\s\S]*?<\/header>\n/.exec(work)[0], FILTERS18 = '<div class="amb-stack">' + filters + '</div>\n';
+const NOTICE18 = '<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Prices change at 17:00</span>An order agreed before then keeps today\'s price.</span></div>';
+const headed = (inner) => work.replace(PANES, inner + "\n" + PANES);
 /* 0.7.2, the Salt apps' move: the parts as the specimen shows them, put into the work screen's order */
 const INDEX = readFileSync(resolve(ROOT, "specimen", "index.html"), "utf8"), cut = (re) => re.exec(INDEX)[0];
 const WEEKFIG = cut(/<figure class="amb-chart"><figcaption class="amb-chart__title">Open hours[\s\S]*?<\/figure>/), RATE = cut(/<fieldset class="amb-rating">[\s\S]*?<\/fieldset>/);
@@ -736,6 +741,26 @@ const CASES = [
   ["the filters for both panes, over them", abovePanes(filters).replace(filters + "\n<h2", "<h2"), null],
   ["a notice for both panes, over them", abovePanes('<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Prices change at 17:00</span>An order agreed before then keeps today\'s price.</span></div>'), null],
   ["a blurb over the panes", abovePanes('<p class="amb-blurb">Six things wait.</p>'), "after the hero and last"],
+  /* 0.7.40 (G18): hero, head, lead, then the split */
+  ["a head and its lead over the panes", headed(PHEAD + PLEAD), null],
+  ["a head alone over the panes", headed(PHEAD), null],
+  ["a lead alone over the panes", headed(PLEAD), null],
+  ["a head, its lead and the filters over the panes", headed(PHEAD + PLEAD + FILTERS18), null],
+  ["a head, its lead and a notice over the panes", headed(PHEAD + PLEAD + NOTICE18), null],
+  ["a head and its lead in the place shown, over its panes", PLACED.replace(PANES5, PHEAD + PLEAD + "\n" + PANES5), null],
+  ["a head and its lead in the place of panes three deep", NESTED.replace(PANES5, PHEAD + PLEAD + "\n" + PANES5), null],
+  ["a head and its lead before a place's child places", NESTED.replace(H8("Payments"), PHEAD + PLEAD + H8("Payments")), null],
+  ["a lead before the head", headed(PLEAD + PHEAD), "a lead before the head"],
+  ["two heads over the panes", headed(PHEAD + PHEAD + PLEAD), "two place heads"],
+  ["two leads over the panes", headed(PHEAD + PLEAD + PLEAD), "two leads"],
+  ["a head after the filters", headed(FILTERS18 + PHEAD + PLEAD), "a head after filters"],
+  ["a lead after the filters", headed(PHEAD + FILTERS18 + PLEAD), "a lead after filters"],
+  ["a head after a blurb", headed('<p class="amb-blurb">Six things wait.</p>' + PHEAD), "a head after filters"],
+  ["a head with no hero before it", work.replace(HERO18, "").replace(PANES, PHEAD + PLEAD + "\n" + PANES), "a head with no hero before it"],
+  ["a head with no hero above a place", PLACED.replace(HERO18, "").replace(PANES5, PHEAD + PLEAD + "\n" + PANES5), "a head with no hero before it"],
+  ["a head and its lead under the panes", work.replace("</div>\n</div>\n</main>", "</div>\n</div>\n" + PHEAD + PLEAD + "\n</main>"), "after the hero and last"],
+  ["a head and a lead in the screen of places, outside a place", PLACED.replace(HIDDEN, PHEAD + PLEAD + HIDDEN), "only places"],
+  ["a head whose status end holds loose words", headed(PHEAD.replace("</div></div>", '<div class="amb-status__end">Waiting</div></div></div>') + PLEAD), "words loose in a status end"],
   ["a record that its foot submits, a form", work.replace(compose + "\n", "").replace('<div class="amb-stack">\n<h2 class="amb-section">Order 0418', '<form class="amb-stack">\n<h2 class="amb-section">Order 0418').replace(foot + "\n</div>\n</div>\n</main>", foot.replace('type="button"', 'type="submit"') + "\n</form>\n</div>\n</main>"), null],
   ["a foot that holds the box to write in", work.replace(compose + "\n", "").replace(foot, `<div class="amb-foot">${compose}</div>`), null],
   ["a second foot in one stack", work.replace(foot, foot + "\n" + foot), "a second foot in one stack"],

@@ -103,6 +103,17 @@
   CSS and 3 of the markup (the first row shut, the second row under another name, the group without its class). Measured (specimen, Edge): the pills 119px and 123px by 44px at every width, the list 49px tall (two items at
   15px), the body foot 12px. Not verified: a place wider than its measure (no place of the specimen reaches 720px with the default measure, so the cap itself is read as the computed max-width, not as a rendered width),
   Firefox, a real iPhone.
+- 0.7.40 (builder only), G18 a place head over a split of panes: `<header class="amb-hero ...">`, `<div class="amb-head">`, `<p class="amb-lead">`, then `<div class="amb-split amb-split--panes">`, as the
+  screen's own or in a place of a screen of places (three deep, and before a place's child places). Between the hero and the split a place may carry, in this order and each at
+  most once, the head, the lead, then what `overPanes` allows (a row of filters or a notice); a lead alone is accepted, a head alone too. `panesChain` calls `headFault`, which names
+  the fix and is `HEAD_FIX` in `build-page.mjs`: two heads, two leads, a lead before the head, a head or lead after filters, a notice or any other block, and a head or lead with no hero
+  before it (a hero among the earlier siblings, or the hero of the screen of places above the place: `heroAbove`). Refused as before: a head or lead in the screen of places
+  outside a place ("only places"), under the panes ("after the hero and last"), and what the head's own parts already refuse (a status end with loose words). The split's generic
+  refusal now names the head and lead. No CSS: the specimen already draws hero, head, lead, split (the head is 0px tall from 960px with no segment, as PlaceHead says, the
+  status being in the bar). Prove 640 to 659 cases (19 new: 8 accepted, 10 refused by name, 1 for the status end); each branch of `headFault`, the allowance in `panesChain` and the
+  `bad(sp, chain)` line proved red by its own mutation (7). The `no hero` cases also raise the page's own "0 h1 headings", which is collateral. Rendered in Edge, probe at 390 and
+  1180: head and lead above the panes, panes fill what is left (1180: split top 128, bottom 702 as without the head, 574 against 625 high; the dock's room under it is the probe's
+  own). Not verified: WebKit, a head holding a segment over panes at 1180 (the specimen's Working shell part draws it), the Desk's own page.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
