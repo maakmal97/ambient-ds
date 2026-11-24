@@ -1376,6 +1376,137 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a thumb's picture covers its shape", ...got, pass: ok });
 }
 
+/* 0.7.38: the lifted status keeps the circles' room (L6). A working shell's place head lifts its status into the bar's row, and
+   the bar keeps the room of the app bar's circles, one or two, only while they show (and one circle's under a window 640px tall
+   or more whether or not its place shows one); the status takes the same number off its right and its max-width. In the
+   specimen's wide frame (its shell held at 960 and at 1280, as G11's audit does), in Edge and in WebKit (Edge also at 600px
+   tall, where the base rule stands, not the tall window's), with an app bar of no circle, one, one in a group, two, and one
+   hidden: the bar's padding is 0, 56, 56, 108 and (hidden) 56 tall or 0 short; the status's right edge is the bar's content
+   edge to the half pixel; its last control ends 12px or more before the first shown circle and nothing of it lies under a
+   circle; nothing of the bar stands within 12px of it; its data-amb-fit is one of the steps in their order. A status of two
+   controls and a long label, which the max-width holds, is as wide as the head less two gutters, 12rem and the room (the
+   room as the bar has it, wherever the circles stand); a full end with a label too long to fit is no wider than the head less its
+   gutters and the room, and reaches that in the steps that cut the title; with the script refused it is exactly that wide. Then at
+   1180 a circle hidden and shown again reads the status again: its step relaxes and tightens as the room does. A failing case
+   is named. Dark moves nothing here */
+{
+  const bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, got = {}, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
+  const ORDER = ["", "state", "state words", "state words title", "state words flag", "state words title flag", "out", "out words", "out state words", "out state words flag"];
+  const wk = await webkit.launch();
+  const probe = (page, args) => page.evaluate(({ px, n, mode, hidden }) => {
+    const sh = document.querySelector(".spec-frame--wide .amb-shell"), s = sh.querySelector(".amb-status"), head = s.parentElement, R = (e) => e.getBoundingClientRect();
+    const hold = (w) => { sh.style.width = w + "px"; const cs = getComputedStyle(sh), c = sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); sh.style.width = 2 * w - c + "px"; sh.style.marginLeft = 8 - R(sh).left + "px"; };
+    const wait = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 120))));
+    const circ = () => { const b = document.createElement("button"); b.type = "button"; b.className = "amb-circle"; b.setAttribute("aria-label", "A circle of the bar"); b.innerHTML = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-search"/></svg>'; return b; };
+    return (async () => {
+      sh.querySelectorAll(":scope > .amb-appbar").forEach((b) => b.remove());
+      if (n) {
+        const bar = document.createElement("div"); bar.className = "amb-appbar"; bar.append(document.createElement("span"));
+        if (n === 1) bar.append(circ()); else { const g = document.createElement("div"); g.className = "amb-appbar__group"; g.append(...[...Array(n)].map(circ)); bar.append(g); }
+        if (hidden) bar.querySelector(".amb-circle:last-child").hidden = true;
+        sh.prepend(bar);
+      }
+      hold(px + 40); await wait(); hold(px); await wait();
+      const hero = sh.querySelector(".amb-hero--compact"), hs = getComputedStyle(hero), cr = [...sh.querySelectorAll(":scope > .amb-appbar .amb-circle")].filter((c) => c.getClientRects().length).map(R);
+      const sr = R(s), hr = R(head), lifted = getComputedStyle(s).position === "absolute", last = R(s.querySelector(".amb-status__end").lastElementChild), first = cr.length ? Math.min(...cr.map((c) => c.left)) : null;
+      let under = 0; for (const e of s.querySelectorAll("*")) { const a = R(e); if (a.width) for (const c of cr) if (a.right > c.left && a.left < c.right && a.bottom > c.top && a.top < c.bottom) under++; }
+      const clear = !lifted || [...hero.children].every((x) => { const t = R(x); return !t.width || t.right <= sr.left - 11.5 || t.bottom <= sr.top || t.top >= sr.bottom; });
+      return { padR: hs.paddingRight, lifted, mark: s.getAttribute("data-amb-fit") || "", edge: Math.abs(sr.right - (R(hero).right - parseFloat(hs.paddingRight))), gap: first === null ? null : first - last.right, under, clear, left: sr.left, headLeft: hr.left, headRight: hr.right, right: sr.right, fontRem: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+    })();
+  }, args);
+  const forms = [["no circle", 0, false, 0], ["one circle", 1, false, 1], ["two circles", 2, false, 2], ["one in a group", 2, true, 1], ["one hidden", 1, true, 0]];
+  for (const kit of ["edge", "webkit"]) for (const height of kit === "edge" ? [1080, 600] : [1080]) {
+    const context = await (kit === "webkit" ? wk : browser).newContext({ viewport: { width: 2700, height }, colorScheme: "light" }), page = await context.newPage(), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(400);
+    const st = page.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
+    await st.scrollIntoViewIfNeeded();
+    for (const px of [960, 1280]) for (const [name, n, hidden, shown] of forms) {
+      const k = `${kit} ${height} ${px} ${name}`, r = await probe(page, { px, n, hidden });
+      got[k] = r;
+      const want = shown === 2 ? 108 : shown === 1 ? 56 : name === "one hidden" && height >= 640 ? 56 : 0;
+      need(k + " bar padding " + r.padR, r.padR === want + "px");
+      need(k + " status in the bar's row or out of it", ORDER.includes(r.mark) && (r.lifted === !/^out/.test(r.mark)));
+      if (r.lifted) need(k + " right edge is the bar's content edge, off by " + r.edge.toFixed(1), r.edge <= 0.5);
+      need(k + " nothing under a circle " + r.under, r.under === 0);
+      if (r.lifted && shown) need(k + " 12px before the first circle, " + (r.gap === null ? "" : r.gap.toFixed(1)), r.gap >= 11.9);
+      need(k + " the bar's title 12px clear", r.clear);
+      if (kit === "edge" || px === 960) need(k + " lifted", r.lifted || /^out/.test(r.mark));
+    }
+    /* a status of two controls and a long label: the max-width holds it, whatever stands at the bar's end */
+    await st.evaluate((s) => { const e = s.querySelector(".amb-status__end"); [...e.children].slice(0, 3).forEach((c) => c.remove()); s.querySelector(".amb-status__label").firstChild.textContent = "Open, with the supply of rice and oil for the week ahead held tight across every shelf of the stores, the yards and the cold rooms, and every order that waits on them"; s.querySelector(".amb-status__flag").remove(); });
+    for (const px of [960, 1280]) for (const [name, n, hidden, shown] of forms) {
+      const room = shown === 2 ? 108 : shown === 1 ? 56 : name === "one hidden" && height >= 640 ? 56 : 0;
+      const k = `${kit} ${height} ${px} ${name} long label`, r = await probe(page, { px, n, hidden }), bound = r.right - (r.headRight - r.headLeft - 2 * 16 - 12 * r.fontRem - room);
+      got[k] = r;
+      need(k + " holds the title's room and the circles': begins at " + r.left.toFixed(1) + ", not before " + bound.toFixed(1), r.left >= bound - 0.6);
+      need(k + " the max-width bites (begins within 1px of it)", r.left - bound < 1);
+      need(k + " lifted, in the bar's row", r.lifted);
+    }
+    await page.reload({ waitUntil: "load" }); await page.waitForTimeout(400);
+    /* the full end's box stays inside the head's gutters and the circles' room, wherever its steps land */
+    for (const px of [960, 1280]) for (const [name, n, hidden, shown] of forms) {
+      const k = `${kit} ${height} ${px} ${name} gutters`, r = await probe(page, { px, n, hidden });
+      need(k + " inside the head's gutters", !r.lifted || (r.left >= r.headLeft + 16 - 0.5 && r.right <= r.headRight - 16 + 0.5));
+    }
+    /* a full end with a label too long to fit, so its box is its max-width, with the bar's title short and long: the box is no wider than the head
+       less its two gutters and the room (and, once the title is cut, a third gutter and 12rem), and reaches it in the cut-title steps */
+    await page.reload({ waitUntil: "load" }); await page.waitForTimeout(400);
+    await st.evaluate((s) => { s.querySelector(".amb-status__label").firstChild.textContent = "Open until the last order of the evening has been picked, packed and sent out"; });
+    let reached = 0;
+    for (const title of ["Orders", "Orders and payments due today"]) {
+      await st.evaluate((s, t) => { s.closest(".amb-screen").querySelector(".amb-hero__title").textContent = t; }, title);
+      for (const px of [960, 1280]) for (const [name, n, hidden, shown] of forms) {
+        const room = shown === 2 ? 108 : shown === 1 ? 56 : name === "one hidden" && height >= 640 ? 56 : 0;
+        const k = `${kit} ${height} ${px} ${name} ${title.length > 10 ? "long title" : "short title"} full box`, r = await probe(page, { px, n, hidden });
+        got[k] = r;
+        if (r.lifted) {
+          const want = r.headRight - r.headLeft - 2 * 16 - room - (/title/.test(r.mark) ? 16 + 12 * r.fontRem : 0);
+          need(k + " is no wider than the head less its gutters, the room" + (/title/.test(r.mark) ? " and the title's" : "") + ": " + (r.right - r.left).toFixed(1) + " over " + want.toFixed(1), r.right - r.left <= want + 0.5);
+          if (Math.abs(r.right - r.left - want) < 1) reached++;
+        }
+      }
+    }
+    need(`${kit} ${height} a lifted full box reached its max-width ${reached} times`, reached >= 3);
+    /* without the script (the file refused) nothing steps the status, so the CSS alone holds a full end with a long label: its box is
+       the head less two gutters and the room, to the pixel, whatever stands at the bar's end */
+    if (kit === "edge") {
+      const bare = await browser.newContext({ viewport: { width: 2700, height }, colorScheme: "light" }), bp = await bare.newPage();
+      await bp.route("**/src/ambient.js", (r) => r.abort());
+      await bp.goto(URL, { waitUntil: "load" }); await bp.waitForTimeout(400);
+      const bst = bp.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
+      await bst.scrollIntoViewIfNeeded();
+      await bst.evaluate((s) => { s.querySelector(".amb-status__label").firstChild.textContent = "Open until the last order of the evening has been picked, packed and sent out and every shelf counted"; });
+      for (const px of [960, 1280]) for (const [name, n, hidden, shown] of forms) {
+        const room = shown === 2 ? 108 : shown === 1 ? 56 : name === "one hidden" && height >= 640 ? 56 : 0;
+        const k = `${kit} ${height} ${px} ${name} without the script`, r = await probe(bp, { px, n, hidden }), w = r.right - r.left, max = r.headRight - r.headLeft - 2 * 16 - room;
+        need(k + " its box is the head less its gutters and the room: " + w.toFixed(1) + " not " + max.toFixed(1), r.lifted && Math.abs(w - max) < 1);
+      }
+      await bare.close();
+    }
+    await page.reload({ waitUntil: "load" }); await page.waitForTimeout(400);
+    /* a circle hidden and shown again reads the status again: its step relaxes and tightens as the room does */
+    if (height === 1080) {
+      const mark = () => st.evaluate((s) => s.getAttribute("data-amb-fit") || "");
+      const two = await probe(page, { px: 1180, n: 2, hidden: false }), m2 = await mark();
+      await page.locator(".spec-frame--wide").first().locator(".amb-appbar .amb-circle").last().evaluate((c) => { c.hidden = true; }); await settle(page);
+      const m1 = await mark();
+      await page.locator(".spec-frame--wide").first().locator(".amb-appbar .amb-circle").last().evaluate((c) => { c.hidden = false; }); await settle(page);
+      const again = await mark();
+      got[kit + " toggle"] = { m2, m1, again };
+      need(`${kit} a circle hidden relaxes the step, ${JSON.stringify(m2)} then ${JSON.stringify(m1)}`, two.lifted && ORDER.indexOf(m1) < ORDER.indexOf(m2));
+      need(`${kit} the circle shown again tightens it, ${JSON.stringify(again)}`, again === m2);
+    }
+    need(`${kit} ${height} errors`, !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  the lifted status keeps the circles' room: at 960 and 1280, in Edge and WebKit, with no circle, one, one in a group, two and one hidden, its right edge the bar's content edge, its last control 12px or more before the first circle, nothing under a circle, the title clear, its steps in order, its max-width holding the title's room; a circle hidden and shown reads it again${ok ? "" : "\n        " + bad.join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "the lifted status keeps the circles' room", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

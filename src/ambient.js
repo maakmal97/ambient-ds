@@ -570,7 +570,7 @@
     var marked = document.querySelectorAll(".amb-status[data-amb-fit], .amb-hero__title[data-amb-fit]");
     for (var i = 0; i < marked.length; i++) marked[i].removeAttribute("data-amb-fit");
     var all = document.querySelectorAll(".amb-status");
-    for (var j = 0; j < all.length; j++) if (shown(all[j]) && full(all[j])) fitStatus(all[j]);
+    for (var j = 0; j < all.length; j++) if (shown(all[j]) && full(all[j])) { fitWire(all[j]); fitStatus(all[j]); }
   }
   var fitAsked = false;
   function fitSoon() { if (fitAsked) return; fitAsked = true; requestAnimationFrame(function () { fitAsked = false; fitAll(); }); }
@@ -586,6 +586,9 @@
     }
     var end = st.querySelector(":scope > .amb-status__end");
     if (end && end !== st.ambEnd) { st.ambEnd = end; fitSized.observe(end); }
+    /* 0.7.38 (L6): the app bar's circles set the room the status keeps from the shell's end, so a circle shown or hidden reads it again */
+    var shell = st.closest(".amb-shell"), bar = shell && shell.querySelector(":scope > .amb-appbar");
+    if (bar && bar !== st.ambBar) { st.ambBar = bar; [bar].concat([].slice.call(bar.querySelectorAll(":scope > *, :scope > * > *"))).forEach(function (c) { fitSized.observe(c); }); }
   }
 
   function wire(rootEl) {

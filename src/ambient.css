@@ -2175,20 +2175,24 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
      own measures (the bar's foot room, its hairline and the gap under it), so it sits on the title's line wherever the bar stands, and it gives
      the title room by its label, which ends in an ellipsis first */
   .amb-shell--work .amb-head { position: relative; }
-  .amb-shell--work .amb-head > .amb-status { position: absolute; right: var(--amb-space-4); bottom: calc(100% + var(--amb-space-4) + var(--amb-space-2) + 1px); max-width: calc(100% - 2 * var(--amb-space-4) - 12rem); min-height: var(--amb-tap); }
+  .amb-shell--work .amb-head > .amb-status { position: absolute; right: calc(var(--amb-space-4) + var(--amb-bar-room, 0px)); bottom: calc(100% + var(--amb-space-4) + var(--amb-space-2) + 1px); max-width: calc(100% - 2 * var(--amb-space-4) - 12rem - var(--amb-bar-room, 0px)); min-height: var(--amb-tap); }
   /* 0.7.37 (G11): a full end stands on one line here and may reach the title, which ambient.js keeps clear (data-amb-fit:
      title cuts the title at 12rem; out takes the status back to the head's row) */
-  .amb-shell--work .amb-head > .amb-status:where(:has(> .amb-status__end > :nth-child(4)), :has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { flex-wrap: nowrap; max-width: calc(100% - 2 * var(--amb-space-4)); }
-  .amb-shell--work .amb-head > .amb-status[data-amb-fit~="title"] { max-width: calc(100% - 3 * var(--amb-space-4) - 12rem); }
+  .amb-shell--work .amb-head > .amb-status:where(:has(> .amb-status__end > :nth-child(4)), :has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)) { flex-wrap: nowrap; max-width: calc(100% - 2 * var(--amb-space-4) - var(--amb-bar-room, 0px)); }
+  .amb-shell--work .amb-head > .amb-status[data-amb-fit~="title"] { max-width: calc(100% - 3 * var(--amb-space-4) - 12rem - var(--amb-bar-room, 0px)); }
   .amb-shell--work .amb-head > .amb-status[data-amb-fit~="out"] { position: static; flex-wrap: wrap; max-width: none; }
   .amb-shell--work .amb-hero--compact > .amb-hero__title[data-amb-fit] { display: block; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--amb-tap); }
   .amb-shell--work .amb-hero--compact { position: relative; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0 var(--amb-space-4); margin: 0 var(--amb-bar-r) var(--amb-space-4) var(--amb-bar-l); padding: calc(var(--amb-safe-top) + var(--amb-space-2)) 0 var(--amb-space-2); border-bottom: 1px solid var(--amb-line); background-image: none; text-align: start; }
   /* the bar's sides are the content's own: a stack's inset, or over panes the edge their cards stand on (below) */
   .amb-shell--work .amb-hero--compact { --amb-bar-l: var(--amb-space-4); --amb-bar-r: var(--amb-space-4); }
   .amb-shell--work .amb-hero--compact::before { content: ""; position: absolute; top: 0; left: calc(-1 * (var(--amb-inset-l) + var(--amb-bar-l))); right: calc(-1 * (var(--amb-inset-r) + var(--amb-bar-r))); height: var(--amb-space-1); background-image: linear-gradient(to right, var(--amb-mesh-1), var(--amb-mesh-3), var(--amb-mesh-2)); }
-  /* the bar ends where the content does, so it keeps the room of the app bar's circles, one or two, only while they show */
-  .amb-shell--work:has(> .amb-appbar > :last-child:not([hidden]) > :not([hidden]), > .amb-appbar > .amb-circle:last-child:not([hidden])) .amb-hero--compact { padding-right: calc(var(--amb-tap) + var(--amb-space-3)); }
-  .amb-shell--work:has(> .amb-appbar > :last-child:not([hidden]) > :nth-child(2):not([hidden])) .amb-hero--compact { padding-right: calc(2 * var(--amb-tap) + var(--amb-space-2) + var(--amb-space-3)); }
+  /* the bar ends where the content does, so it keeps the room of the app bar's circles, one or two, only while they show. The room is one number,
+     --amb-bar-room, set on the shell by the same three conditions (the two-circle rule outweighs the one-circle rules, as it did) and read by the
+     bar's padding and by the lifted status's right and max-width, so the status ends where the bar's content ends (0.7.38, L6) */
+  .amb-shell--work { --amb-bar-room: 0px; }
+  .amb-shell--work:has(> .amb-appbar > :last-child:not([hidden]) > :not([hidden]), > .amb-appbar > .amb-circle:last-child:not([hidden])) { --amb-bar-room: calc(var(--amb-tap) + var(--amb-space-3)); }
+  .amb-shell--work:has(> .amb-appbar > :last-child:not([hidden]) > :nth-child(2):not([hidden])) { --amb-bar-room: calc(2 * var(--amb-tap) + var(--amb-space-2) + var(--amb-space-3)); }
+  .amb-shell--work .amb-hero--compact { padding-right: var(--amb-bar-room); }
   .amb-shell--work .amb-hero--compact > * { margin: 0; }
   .amb-shell--work .amb-hero--compact > .amb-hero__title { display: flex; align-items: center; min-height: var(--amb-tap); font-size: var(--amb-text-title2); }
   .amb-shell--work .amb-hero--compact > :is(.amb-hero__title, .amb-hero__sub) { align-self: baseline; }
@@ -2219,7 +2223,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
     .amb-shell--work .amb-hero--compact { --amb-bar-l: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))); --amb-bar-r: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     /* 0.7.22: a stack standing before shown panes (a notice, filters, a place's tabs) takes the edges the panes' cards stand on, which are the bar's too, so one line runs down the page's two sides */
     /* 0.7.28: a bar keeps the room one circle takes whether its place shows one or not, so its buttons stand at one place across the places */
-    .amb-shell--work:has(> .amb-appbar .amb-circle) .amb-hero--compact { padding-right: calc(var(--amb-tap) + var(--amb-space-3)); }
+    .amb-shell--work:has(> .amb-appbar .amb-circle) { --amb-bar-room: calc(var(--amb-tap) + var(--amb-space-3)); }
     /* 0.7.26: the bar's circles stand where they stand over panes, so they do not move between a part with panes and one without */
     .amb-shell--work:has(> .amb-appbar) > .amb-appbar { padding-left: max(var(--amb-safe-left), var(--amb-pane-room)); padding-right: max(var(--amb-safe-right), var(--amb-pane-room)); }
     .amb-shell--work.amb-shell--page:has(> .amb-appbar) > .amb-appbar { padding-left: calc(max(var(--amb-safe-left), var(--amb-page-side, 0px), var(--amb-pane-room)) - max(0px, var(--amb-page-side, 0px) - var(--amb-safe-left))); padding-right: calc(max(var(--amb-safe-right), var(--amb-page-side, 0px), var(--amb-pane-room)) - max(0px, var(--amb-page-side, 0px) - var(--amb-safe-right))); }
@@ -2228,7 +2232,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split:not(.amb-split--panes) > .amb-stack:first-child { padding-left: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))); }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split:not(.amb-split--panes) > .amb-stack:last-child { padding-right: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     /* 0.7.33: the lifted status keeps the bar's end, which is the panes' edge here */
-    .amb-shell--work .amb-head > .amb-status { right: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
+    .amb-shell--work .amb-head > .amb-status { right: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r)) + var(--amb-bar-room, 0px)); }
     .amb-shell--work :is(.amb-screen, .amb-place) > :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-head, .amb-lead):not(.amb-split) { padding-inline: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))) calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split--panes { grid-template-columns: minmax(280px, min(440px, 40%)) minmax(0, 1fr); }
   }
