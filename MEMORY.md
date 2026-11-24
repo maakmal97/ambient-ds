@@ -8,6 +8,17 @@
   39th glyph. Each part reviewed by a fresh Opus at max standing in for Fable and re-checked to Ship.
 - 0.7.38, G24: an `img` in a thumb has `object-fit: cover`, centred, so a picture that is not square fills the squircle and the round thumb and is cropped, never stretched. A thumb holding an `img` takes one track of its own size (`:where(:has(> img))`): left to size itself, a tall picture grew the grid track past the thumb. The specimen's two pictures are files under `specimen/` (the policy allows no `data:` image), drawn outside the parts since a part is carried into the artifact, which holds no file of the specimen's. Shoot's "a thumb's picture covers its shape" decodes the screenshot's PNG itself (`node:zlib`, no dependency) to read what is drawn.
 - 0.7.38, L6: the lifted status keeps the room of the app bar's circles as the bar does. The room is one custom property, `--amb-bar-room`, set on `amb-shell--work` by the three conditions that set the bar's padding (none: 0, one circle shown: 56px, two: 108px; the two-circle rule outweighs the others as before; one circle's room under a window 640px tall or more whether or not its place shows one); the bar's `padding-right` and the lifted status's `right` and `max-width` (all three of its rules) read it. The hero moved by no pixel (its padding, title, line and cluster boxes measured before and after at 960, 1180, 1280 and 1440 with no circle, one and two); the status's last control now ends 12px before the first circle (it overlapped by 44px with one and 96px with two). `ambient.js` also observes the app bar's circles for the status's fit steps, so a circle shown or hidden reads the status again. Not live anywhere: Salt Admin and the Counter draw no app bar. A full status's max-width never decides while the script runs (the steps guard the same room through the title's clearance), so its audit refuses the script and reads the CSS alone.
+- 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
+  five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
+  to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
+  under the app bar (52px) and over the dock (98px) less 88px of page in view, from 960px the window less the bar and three head rows
+  (the pane's room) less the same 88px; a shorter table takes its own height; `overscroll-behavior` stays auto, so at either end the
+  scroll goes on to the page. The first column (9rem at most) and the head are pinned on the ground the table stands on
+  (`--amb-wide-ground`: the base by default, a pane's surface, a sheet's solid colour), the corner over the head over the column; the
+  caption stays at the start. A head that explains itself (G3) is scrolled clear of the pinned column before its line opens and the
+  line, held to the frame less the pinned column, stays in the frame and never spans. CLAUDE.md rule 7 and `check.mjs` now name two
+  sideways scrolls, each once in a block of its own. The builder refuses a table outside its frame, a frame that is no region, has no tabindex, is named apart from its caption or holds more than the table, a wide table that stacks, of under five columns, with a line not led by `th scope=row`, or with explained heads and under four lines, and one on a slide, a paper or a part with a ground of its own (21 cases in `prove`, 587 in all, from 566). Shoot's "a wide table" audit is proved red by 27 mutations. Not verified: a wide table in a sheet (the
+  sheet's ground is glass at 94%, the pinned cells its solid colour; only the prove case draws one), a swipe in WebKit, Firefox.
 - The agenda (`amb-agenda`, G6 of Salt Desk's move, 0.7.36) is a list up to 819px of its own width and a grid of seven from 820px:
   the owner's answer of 23 Nov 2026 ("At 820px", relayed by the moderator), amending his A6's 720 after the reviewer measured a
   day's chip splitting a figure after its MYR: a five-figure sum under about 770px, a six-figure one under about 815px, so 820
@@ -292,6 +303,18 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   drawn ground tests the alpha, or it stops at the first box and compares against nothing (0.7.37, G11's dot check).
 - The builder knows a state class only from its list in `scripts/build-page.mjs` (`known`): a new `is-*` goes there (0.7.36 added
   `is-past` and `is-today`).
+- Chromium latches a touch swipe to the scroller it began in: one gesture that goes on past a frame's end never moves the page; the next
+  one does. `Input.synthesizeScrollGesture` scrolled nothing here; `Input.dispatchTouchEvent` (touchStart, 24 touchMove, touchEnd) does. G1's
+  swipe audit takes the frame to its end first, then swipes again (0.7.38).
+- A sticky cell is painted over its scroller's inset outline, so a frame holding pinned cells shows its focus ring outside (the system's own,
+  2px off), not at `outline-offset: -2px` (0.7.38, G1).
+- `.amb-wide` is `container-type: inline-size`, so a flex item with no width of its own is 0 wide: it has `width: 100%`. A table's spare
+  width, when it fits, is shared by every column, so a cell's `max-width` holds the pinned column to 9rem only where the table scrolls.
+- A print rule that unpins a first column weighs (0,2,2) like the pin does: write it with `:is(th, td, :first-child)` so it ties and the
+  later rule wins (0.7.38). The deck's arrow-key handler in `ambient.js` took ArrowRight and ArrowLeft from any focus on a page that held a
+  deck, a frame's included: `.amb-wide` is now left out of it.
+- WebKit (Playwright's build) reports no `overscroll-behavior`; an audit reads `CSS.supports` first. `cut-audit.mjs` wants the block's
+  start with its `/* `. Heredocs lose backslashes in node and python alike: write code with a regex in a file, or use the Edit tool.
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`
   because an ESM `import` ignores `NODE_PATH`.
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and

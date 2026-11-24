@@ -123,6 +123,7 @@ D3. Give each section one job, and build it from the part that does that job. Re
 |---|---|---|
 | Give the judgement of the whole page | `Verdict` | an `.amb-stack` |
 | Show figures in lines and columns, with totals | `FiguresTable` | an `.amb-stack` |
+| Show a board of five columns or more that stays as columns, never stacked (a price board, a lot table) | `WideTable` | an `.amb-stack` |
 | Show what a change did to a few figures | `Compare` | an `.amb-stack` |
 | List what was found, by severity | `Findings` | an `.amb-stack` |
 | Show a sequence of stages and which one is in hand | `Steps` | an `.amb-stack` |
@@ -229,7 +230,7 @@ W2. Keep this skeleton, in this order:
 2. In the screen, the hero, then, last, one `<div class="amb-split amb-split--panes">` holding two stacks: the queue first, the record that is open second. Each is a `<div class="amb-stack">`; a record that its foot submits is a `<form class="amb-stack">`.
 3. A row of filters or a notice for both panes may stand between the hero and the split, in a `<div class="amb-stack">` of its own. Nothing else stands there.
 4. The record's one main action is the last thing in its stack, its foot: `<div class="amb-foot"><button type="button" class="amb-pill amb-pill--block">Save the order</button></div>`. In a record that is a `<form class="amb-stack">` the pill submits it, so it is `type="submit"`: `<div class="amb-foot"><button type="submit" class="amb-pill amb-pill--block">Save the order</button></div>`. A foot holds one pill or one `<form class="amb-compose">`, and never what ends or removes the record.
-5. After the shell come the sheets its controls open, then the one toast. What a sheet holds answers to the sheet's own width, so a stacking table in a sheet stacks.
+5. After the shell come the sheets its controls open, then the one toast. What a sheet holds answers to the sheet's own width, so a stacking table in a sheet stacks, and a wide table in a sheet scrolls inside its own frame.
 
 From 960px wide and 640px tall the queue and the record are panes: the screen holds still, each stack scrolls on its own, the dock stands up as a rail, and the foot stays in view at the foot of its pane over a soft fade of the ground. Narrower or shorter, the screen scrolls as one, and on a phone the foot stays over the dock. Write none of this: the classes do it.
 
@@ -246,7 +247,8 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | List what waits for an answer, and for how long | `InboxRow` |
 | Narrow a queue by kind, with a count for each | `Filters` |
 | Narrow one list by several kinds at once (its state, its month, its kind), with one Clear | `FilterRow` |
-| Say what a column's head means, on a tap or a key, never on a hover | `ExplainHead`, in a stacking table |
+| Say what a column's head means, on a tap or a key, never on a hover | `ExplainHead`, in a stacking table or a `WideTable` |
+| Show a board of five columns or more that stays as columns and scrolls in a frame of its own (a price board, a lot table) | `WideTable`, in an `.amb-pane`, a sheet or on the page |
 | Show on every place what waits, a way to another app, the bell and the key | `StatusEnd`, at the end of the status of a `PlaceHead` (read both) |
 | Show what was done to a record, and when | `Journal` |
 | Show who brought whom, any number of people | `Tree` |
@@ -318,7 +320,7 @@ S5. Hold to these rules. The builder refuses a body that breaks one, and names t
 1. The cover's `<h1>` states the finding as a sentence with its figure, as a document's headline does. On the cover stand only a chip, the `<h1>`, `<p class="amb-hero__sub">` and `<p class="amb-hero__time">`.
 2. A slide's `<h2 class="amb-slide__title">` says what the slide shows, as one sentence of 4 to 16 words: `Interest falls most while the balance is highest`. The name of the subject (`The figures`) is the kicker above it, never the title.
 3. A body holds one part or two, never three. A table and its basis are one part inside a `<div class="amb-stack">`.
-4. A slide holds at most four tiles, a table of six lines with its total counted, five steps, rows or points, and three findings. Beside a verdict or another part it holds one fewer: three tiles, five lines, four steps. What does not fit is the next slide, or stays in the paper behind the deck.
+4. A slide holds at most four tiles, a table of six lines with its total counted, five steps, rows or points, and three findings. Beside a verdict or another part it holds one fewer: three tiles, five lines, four steps. What does not fit is the next slide, or stays in the paper behind the deck. A wide table never stands on a slide, which cannot scroll.
 5. Every tile ends with `<span class="amb-basis">` and every chart with `<p class="amb-basis">`. A chart's `<details class="amb-chart__figures">` is never `open` on a slide.
 6. Every slide but the cover and a break ends with the same foot, two spans: `<footer class="amb-slide__foot"><span>Whose deck and its subject</span><span>Draft, 13 Nov 2026</span></footer>`. The deck draws each slide's number; never write one.
 7. Only the cover's face takes `amb-mesh`. One mood for the deck, on the shell.
@@ -346,7 +348,7 @@ P3. Hold to these rules as well as a document's. The builder refuses a body that
 3. A cover is `<header class="amb-hero amb-hero--doc amb-hero--cover amb-mesh">`, straight in the screen and straight before `<div class="amb-paper">`. With a cover, the sheet holds no headline. Give a cover to a paper for a board, or one of four pages or more.
 4. Nothing on paper is pressed or opened: no `<button>`, no `data-amb-copy`, no `data-amb-open`. Every chart's figures are shown: `<details class="amb-chart__figures" open>`.
 5. `<section class="amb-sec amb-sec--page">` starts that section on a new printed page, and leaves the rest of the page before it empty. Never the first section, and only for a part that is taken out and read on its own: an appendix, a schedule. Leave every other break to the browser.
-6. Never write a page number, the word `Page`, a height or a break. The browser makes the pages, and never cuts a tile, a finding, a step, a chart's picture or a table's line in two. A chart's table of figures may run on to the next page.
+6. Never write a page number, the word `Page`, a height or a break. The browser makes the pages, and never cuts a tile, a finding, a step, a chart's picture or a table's line in two. A chart's table of figures may run on to the next page. A wide table never stands on a paper either: it is drawn whole in print, and a paper is never cut.
 
 P4. Build it with the same command as any page (step 3), and run the checklist in section 9. Make a PDF only when one is asked for: print the built page from Edge or Chrome to PDF, with Margins left at Default and Headers and footers unticked. The page sets A4, its margins, its grounds and the light mode itself. Edge and Chrome draw the page marks (`2 of 6`); other browsers print none. The mark counts every printed page, the cover as page 1.
 
@@ -528,7 +530,7 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 - `data-amb-copy="value"` copies that value and shows the toast. Left empty, it copies the `.amb-plate__value` inside.
 - `.amb-segment__opt` presses itself, releases its neighbours and fires `amb:change`. With `data-amb-mood="name"` it also takes the shell to that mood.
 - `.amb-filter` opens its menu from its pill, presses the choice tapped, fires `amb:change` and names that choice in the pill; a menu that would leave the screen opens toward its start where the room is there, and in a row of filters where neither side holds it, it spans the row. In a `.amb-filter-row` it edges a filter set to anything but All, keeps Clear dimmed while every filter stands at All, and on Clear presses every All and fires one `amb:change` with `detail.clear` true.
-- `.amb-explain__btn` shows its head's line on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap elsewhere and the focus leaving shut it, and one line is open at a time.
+- `.amb-explain__btn` shows its head's line on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap elsewhere and the focus leaving shut it, and one line is open at a time. In a `.amb-wide` frame a head under the pinned column or past the frame's end is scrolled clear first, and its line stays inside the frame.
 - `.amb-more[aria-controls]` opens and closes its drawer.
 - `.amb-drop` takes dropped files into its input and fires `amb:refused` for those it will not take.
 - `.amb-handle` fires `amb:move` on the up and down arrow keys; so does a click on anything with `data-amb-move`.

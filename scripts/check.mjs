@@ -41,7 +41,7 @@ const ambient = strip(read("src", "ambient.css")), tokens = read("src", "tokens.
 for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
   ok(name + " names no colour: every one is a token", !/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(css), (css.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []).slice(0, 4).join(" "));
   ok(name + " uses dvh, never vh", !/[\d.]v[hw]\b/.test(css));
-  ok(name + " never scrolls sideways, but inside a sliding segment (0.7.32)", !/overflow-x:\s*(auto|scroll)/.test(css.replace(/\.amb-segment--slide \{[^}]*\}/, "")));
+  ok(name + " never scrolls sideways, but inside a sliding segment (0.7.32) or a wide table's frame (0.7.38)", !/overflow-x:\s*(auto|scroll)/.test(css.replace(/\.amb-segment--slide \{[^}]*\}/, "").replace(/\.amb-wide \{[^}]*\}/, "")));
   ok(name + " puts no blur filter on a layer (glass is backdrop-filter)", !/(?<!backdrop-)filter:\s*blur/.test(css));
   ok(name + " draws no scrollbar back", !/scrollbar-(width|color|gutter)|::-webkit-scrollbar/.test(css));
   /* 0.7.34: a mark's letter is sized on its shape's 24 grid, not in screen px, so it is left out here and measured as drawn, below */
@@ -55,7 +55,14 @@ for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css
   const defined = new Set([...(tokens + css).matchAll(/(--amb-[\w-]+)\s*:/g)].map((m) => m[1]));
   ok(name + " reads only tokens that exist", [...used].every((u) => defined.has(u)), [...used].filter((u) => !defined.has(u)).join(" "));
 }
-ok("the one sideways scroll is a sliding segment's own box, on one row", /\.amb-segment--slide \{ flex-wrap: nowrap; overflow-x: auto;/.test(ambient) && (ambient.match(/overflow-x:\s*(auto|scroll)/g) || []).length === 1);
+{
+  /* 0.7.38 (G1, the owner's A3 for Salt Desk): two sideways scrolls, each once and in a block of its own, so a third anywhere still fails */
+  const wide = ambient.match(/\.amb-wide \{[^}]*\}/g) || [], frame = wide.filter((b) => /overflow-x/.test(b));
+  ok("the two sideways scrolls are a sliding segment's own box, on one row, and a wide table's own frame, each once", /\.amb-segment--slide \{ flex-wrap: nowrap; overflow-x: auto;/.test(ambient)
+    && frame.length === 1 && /overflow-x:\s*auto;/.test(frame[0]) && (ambient.match(/overflow-x:\s*(auto|scroll)/g) || []).length === 2);
+  ok("a wide table's frame is bounded by max-height, never a height, and holds no overscroll-behavior, so at either end the scroll goes on to the page",
+    frame.length === 1 && /max-height: calc\(/.test(frame[0]) && !wide.some((b) => /(^|[\s;])height:|overscroll-behavior/.test(b)));
+}
 ok("tokens.css carries the no-scrollbar rule once, in the words Salt QR's suite looks for",
   tokens.includes("* { scrollbar-width: none !important; }") && tokens.includes("::-webkit-scrollbar { display: none !important;")
   && (tokens.match(/scrollbar-width/g) || []).length === 1 && (tokens.match(/::-webkit-scrollbar/g) || []).length === 1);

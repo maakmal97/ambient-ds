@@ -846,14 +846,14 @@ const EXPLAIN_IS = '<th scope="col"><span class="amb-explain"><button type="butt
 for (const th of find(top, (n) => n.tag === "th")) {
   const hint = [th, ...find(th, () => true)].find((n) => /(^|\s)title\s*=/.test(n.attrs));
   let tb = th; while (tb && tb.tag !== "table") tb = tb.parent;
-  if (hint) bad(hint, tb && tb.cls.includes("amb-table--stack") ? `a head's hint in title shows on a hover alone, which a phone and a key never reach: make it a head that explains itself, ${EXPLAIN_IS}` : "a head's hint in title shows on a hover alone, which a phone and a key never reach: write it in the table's basis under it");
+  if (hint) bad(hint, tb && (tb.cls.includes("amb-table--stack") || tb.cls.includes("amb-table--wide")) ? `a head's hint in title shows on a hover alone, which a phone and a key never reach: make it a head that explains itself, ${EXPLAIN_IS}` : "a head's hint in title shows on a hover alone, which a phone and a key never reach: write it in the table's basis under it");
 }
 for (const n of find(top, (n) => n.cls.includes("amb-explain__btn") || n.cls.includes("amb-explain__line"))) if (!n.parent || !n.parent.cls.includes("amb-explain")) bad(n, `${n.cls.includes("amb-explain__btn") ? "a head's button" : "a head's line"} standing outside its head: both stand in <span class="amb-explain">, the whole of a column's head, ${EXPLAIN_IS}`);
 {
   const lineIds = new Map();
   for (const x of find(top, is("amb-explain"))) {
     const th = x.parent, tr = th && th.parent, table = tr && tr.parent && tr.parent.parent;
-    if (!th || th.tag !== "th" || attr(th, "scope") !== "col" || tr.parent.tag !== "thead" || !table || !table.cls.includes("amb-table") || !table.cls.includes("amb-table--stack") || els(th).length !== 1 || loose(th)) { bad(x, `a head that explains itself is the whole of a column's head, in the <thead> of an amb-table amb-table--stack: ${EXPLAIN_IS}`); continue; }
+    if (!th || th.tag !== "th" || attr(th, "scope") !== "col" || tr.parent.tag !== "thead" || !table || !table.cls.includes("amb-table") || !(table.cls.includes("amb-table--stack") || table.cls.includes("amb-table--wide")) || els(th).length !== 1 || loose(th)) { bad(x, `a head that explains itself is the whole of a column's head, in the <thead> of an amb-table amb-table--stack or amb-table--wide: ${EXPLAIN_IS}`); continue; }
     let held = false; for (let p = th; p && p !== top; p = p.parent) if (p.cls.includes("amb-slide") || p.cls.includes("amb-paper")) held = true;
     if (held) { bad(x, "a head that explains itself on a slide or a paper: neither can be tapped. Write the line in the table's basis under it"); continue; }
     const [btn, ln, more] = els(x), id = ln && attr(ln, "id");
@@ -868,12 +868,36 @@ for (const n of find(top, (n) => n.cls.includes("amb-explain__btn") || n.cls.inc
     const text = said(ln), n = text.split(" ").length;
     if (els(ln).length || !/^[A-Z0-9]/.test(text) || !/\.$/.test(text) || n < 3 || n > 24) bad(ln, `the ${word} head's line reads "${text.slice(0, 60)}": it is one sentence of three to twenty-four words, plain words with no part inside, opening with a capital and ending with a full stop, that says what the column holds`);
     const at = els(tr).indexOf(th);
-    for (const row of find(table, (r) => r.tag === "tr" && r.parent.tag !== "thead")) {
+    if (table.cls.includes("amb-table--stack")) for (const row of find(table, (r) => r.tag === "tr" && r.parent.tag !== "thead")) {
       const c = els(row)[at];
       if (c && c.tag === "td" && attr(c, "data-label") !== word) { bad(c, `a cell under the ${word} head is labelled "${attr(c, "data-label") || ""}": data-label="${word}", the head's word, so a phone shows the same word as the key over it`); break; }
     }
   }
 }
+/* ---- a wide table (0.7.38, G1): more columns than a phone holds, kept as columns in a frame of its own that scrolls both ways,
+   its first column and its head pinned; the frame is a named region the focus can reach ---- */
+const WIDE_IS = '<div class="amb-wide" role="region" aria-labelledby="board-cap" tabindex="0"><table class="amb-table amb-table--wide"><caption id="board-cap">Lots on the board, in whole units</caption><thead>...five heads or more...</thead><tbody><tr><th scope="row">A12 Long grain</th><td class="is-num">1,240</td>...</tr>...</tbody></table></div>';
+const NO_GROUND = ["amb-tile", "amb-plate", "amb-task", "amb-verdict", "amb-notice", "amb-card", "amb-stat", "amb-code", "amb-map", "amb-diagram", "amb-settings__list", "amb-option", "amb-tiles--strip"];
+for (const fr of find(top, is("amb-wide"))) {
+  const kids = els(fr), tb = kids[0], cap = tb && tb.tag === "table" ? els(tb).find((n) => n.tag === "caption") : null, cid = cap && attr(cap, "id");
+  if (fr.tag !== "div" || kids.length !== 1 || loose(fr) || !tb || tb.tag !== "table" || !tb.cls.includes("amb-table--wide")) bad(fr, `a wide table's frame is a <div> that holds the one amb-table--wide table and nothing else, no words and no second table: ${WIDE_IS}`);
+  if (attr(fr, "role") !== "region") bad(fr, `a wide table's frame is a named region, role="region": ${WIDE_IS}`);
+  if (attr(fr, "tabindex") !== "0") bad(fr, "a wide table's frame has tabindex=\"0\", so a keyboard reaches it and scrolls it by the arrow keys");
+  if (!cap || !cid || attr(fr, "aria-labelledby") !== cid) bad(fr, `a wide table's frame is named by its own table's caption: ${cap && cid ? `aria-labelledby="${cid}"` : '<caption id="board-cap"> in the table and aria-labelledby="board-cap" on the frame'}, so the two never drift`);
+  let ground = null; for (let p = fr.parent; p && p !== top && !ground; p = p.parent) ground = p.cls.find((c) => c === "amb-pane" || c === "amb-sheet" || c === "amb-slide" || c === "amb-paper" || NO_GROUND.includes(c));
+  if (ground === "amb-slide" || ground === "amb-paper") bad(fr, "a wide table on a slide or a paper: neither can scroll, and a sheet is never cut. Show the columns that matter, or split the board in two tables that fit");
+  else if (ground && ground !== "amb-pane" && ground !== "amb-sheet") bad(fr, `a wide table standing on ${ground}, whose ground its pinned cells do not draw: stand it on the page, in a pane (amb-pane) or in a sheet`);
+}
+for (const t of find(top, is("amb-table--wide"))) {
+  const heads = find(t, (n) => n.tag === "th" && n.parent.parent.tag === "thead"), bodied = find(t, (n) => n.tag === "tr" && n.parent.tag === "tbody");
+  if (t.tag !== "table" || !t.parent || !t.parent.cls.includes("amb-wide")) bad(t, `an amb-table--wide outside an amb-wide frame: the frame is what scrolls, so the table stands inside one, ${WIDE_IS}`);
+  if (t.cls.includes("amb-table--stack")) bad(t, "amb-table--wide with amb-table--stack: a wide table keeps its columns at every width and never stacks. One that stacks drops amb-table--wide and its frame");
+  if (heads.length < 5) bad(t, `a wide table of ${heads.length} columns: five at least, for fewer fit a phone. A plain table, or amb-table--stack, holds fewer columns`);
+  for (const tr of find(t, (n) => n.tag === "tr" && n.parent.tag !== "thead")) { const c = els(tr)[0]; if (!c || c.tag !== "th" || attr(c, "scope") !== "row") { bad(tr, 'a line of a wide table is led by its name, <th scope="row">, which stays in sight as the table scrolls, then its <td> cells'); break; } }
+  const ex = find(t, is("amb-explain"));
+  if (ex.length && bodied.length < 4) bad(ex[0], `a wide table of ${bodied.length} lines whose heads explain themselves: four lines at least, so a line has room under its head inside the frame, which clips. With fewer, write what the heads mean in the table's basis`);
+}
+
 /* ---- a status end (0.7.37, G11): the place's indicators and its one action as quiet pills, then up to two plain
    circles (the bell, the key), five controls at most. A pill whose word may go (amb-status__word) leads with its glyph
    and says its word and its count in its aria-label, so it is named wherever its word is not drawn; a link to another

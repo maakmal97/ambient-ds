@@ -1029,6 +1029,197 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a head that explains itself", ...got, pass: ok });
 }
 
+/* 0.7.38: a wide table (G1), the board of lots in Parts (six lines, a short table, its first head and two more explaining
+   themselves) and the prices by lot in the work screen's pane (twelve lines, a tall one, two heads explaining themselves), at 390
+   by touch in Edge and in WebKit and at 1180 and 1440 by mouse in Edge, light and dark. The frame scrolls inside itself and the
+   page does not (nor the screen holding it); no scrollbar takes room; a table that fits, at 1440, does not scroll; a short table
+   takes its own height, with nothing to scroll; a tall one is no taller than the room the page leaves, less the 88px of page in
+   view beside it (a phone's room is the window under the app bar and over the dock, 52 and 98px; from 960px the pane's). After
+   the frame is scrolled to its ends the first column's left edge, the head's top and the corner's two stay where they were
+   (within 1px), the corner is drawn over the head and the column, each pinned cell stands on the ground the table stands on
+   (the nearest ground drawn under it), its end edge a 1px rule in the colour of the head's rule, the second column's start
+   padded; the pinned column is at most 144px and wraps a long name; every text is 12px or more; the frame has overscroll
+   auto, and (in Edge by a touch gesture at 390) once it is at its end a swipe that starts on the table moves the screen (one
+   gesture does not chain, Chromium latches it to the frame; WebKit cannot be driven by a swipe here). A head's line, opened by
+   a tap or a click at either end of the scroll, with the head partly under the pinned column and with it partly past the
+   frame's end, leaves the head clear of both, stands wholly inside the frame's box, over the body cells, never spanning; the
+   corner's line over the pinned column's cells. The frame takes the focus by Tab and the arrow keys scroll it (Edge). Under
+   forced colours the pinned cells stay opaque and their end rule drawn; in print the table is drawn as it stands, nothing
+   pinned, and fits an A4 sheet's width. No page error. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  /* one frame, read where it stands and at the ends of its scroll; every box is the frame's own cells */
+  const read = (frame) => frame.evaluate((f) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), num = (s) => parseFloat(s) || 0;
+    const heads = [...f.querySelectorAll("thead > tr > th")], corner = heads[0], bodies = [...f.querySelectorAll("tbody > tr > th")], foots = [...f.querySelectorAll("tfoot > tr > th")], pins = [corner, ...bodies, ...foots];
+    const opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
+    let ground = ""; for (let n = f.parentElement; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    const fs = cs(f), fr0 = R(f), lines = (c) => { const rg = document.createRange(); rg.selectNodeContents(c); return new Set([...rg.getClientRects()].map((r) => Math.round(r.top))).size; };
+    const texts = [...f.querySelectorAll("*")].filter((e) => [...e.childNodes].some((x) => x.nodeType === 3 && x.nodeValue.trim()) && e.getClientRects().length).map((e) => num(cs(e).fontSize));
+    const out = {
+      scrolls: f.scrollWidth > f.clientWidth + 1, tall: f.scrollHeight > f.clientHeight + 1, sw: f.scrollWidth, cw: f.clientWidth, sh: f.scrollHeight, ch: f.clientHeight, h: Math.round(fr0.height), tableH: Math.round(R(f.querySelector("table")).height),
+      doc: document.documentElement.scrollWidth <= innerWidth + 1, screenOk: !f.closest(".amb-screen") || f.closest(".amb-screen").scrollWidth <= f.closest(".amb-screen").clientWidth + 1,
+      barX: f.offsetWidth - f.clientWidth - num(fs.borderLeftWidth) - num(fs.borderRightWidth), barY: f.offsetHeight - f.clientHeight - num(fs.borderTopWidth) - num(fs.borderBottomWidth),
+      overscroll: CSS.supports("overscroll-behavior", "contain") ? fs.overscrollBehaviorX + " " + fs.overscrollBehaviorY : "unsupported", region: f.getAttribute("role") + "/" + f.getAttribute("tabindex") + "/" + !!f.getAttribute("aria-labelledby"), tip: Math.min(...texts),
+      sticky: pins.every((c) => cs(c).position === "sticky" && cs(c).left === "0px") && heads.every((c) => cs(c).position === "sticky" && cs(c).top === "0px"),
+      z: [num(cs(corner).zIndex), num(cs(heads[1]).zIndex), num(cs(bodies[0]).zIndex)], pinW: Math.round(Math.max(...pins.map((c) => R(c).width)) * 10) / 10, wraps: bodies.some((c) => lines(c) > 1),
+      ground, grounded: [...heads, ...bodies, ...foots].every((c) => cs(c).backgroundColor === ground), rule: cs(heads[1]).borderBottomColor,
+      hair: pins.every((c) => cs(c).borderRightStyle === "solid" && num(cs(c).borderRightWidth) >= 1 && cs(c).borderRightColor === cs(heads[1]).borderBottomColor),
+      pad: num(cs(bodies[0].nextElementSibling).paddingLeft), footRule: !foots.length || [...f.querySelectorAll("tbody > tr:last-child > *")].every((c) => num(cs(c).borderBottomWidth) === 0), room: innerWidth < 960 ? innerHeight - 52 - 98 : (f.closest(".amb-stack") || f.closest(".amb-screen")).clientHeight,
+    };
+    /* the ends of the scroll: the column, the head and the corner stay where they were */
+    f.scrollLeft = 99999; f.scrollTop = 99999;
+    const fr = R(f), r = R(corner);
+    out.endsAt = [f.scrollLeft, f.scrollTop];
+    out.pinsStay = pins.every((c) => Math.abs(R(c).left - fr.left) <= 1);
+    out.headsStay = !out.tall || heads.every((c) => Math.abs(R(c).top - fr.top) <= 1);
+    out.cornerStays = Math.abs(r.left - fr.left) <= 1 && (!out.tall || Math.abs(r.top - fr.top) <= 1);
+    out.capStays = Math.abs(R(f.querySelector("caption")).left - fr.left) <= 1;
+    const top = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest("th"); };
+    out.over = out.tall && out.scrolls ? [top(r.left + r.width / 2, r.top + r.height / 2) === corner, top(r.right - 6, r.top + r.height / 2) === corner, !!top(r.right + 20, r.top + r.height / 2) && !!top(r.right + 20, r.top + r.height / 2).closest("thead")] : [true, true, true];
+    f.scrollLeft = 0; f.scrollTop = 0;
+    return out;
+  });
+  /* the line a head opens: where it stands, against the frame's box, the head against the pinned column, and what is drawn on top */
+  const line = (frame, i) => frame.evaluate((f, i) => {
+    const b = f.querySelectorAll(".amb-explain__btn")[i], l = document.getElementById(b.getAttribute("aria-controls")), lr = l.getBoundingClientRect(), fr = f.getBoundingClientRect(), th = b.closest("th"), tr = th.getBoundingClientRect(), pin = f.querySelector("thead th").getBoundingClientRect();
+    const at = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && l.contains(e); };
+    return { head: b.textContent.trim(), exp: b.getAttribute("aria-expanded"), vis: l.checkVisibility ? l.checkVisibility() : !l.hidden, span: l.hasAttribute("data-amb-span"),
+      in: lr.left >= fr.left - 0.5 && lr.right <= fr.right + 0.5 && lr.top >= fr.top - 0.5 && lr.bottom <= fr.bottom + 0.5 && lr.left >= 0 && lr.right <= innerWidth,
+      clear: th === f.querySelector("thead th") || (tr.left >= pin.right - 0.5 && tr.right <= fr.right + 0.5), over: at(lr.left + lr.width / 2, lr.top + 10) && at(lr.left + 8, lr.bottom - 4) && at(lr.right - 8, lr.bottom - 4), w: Math.round(lr.width) };
+  }, i);
+  const ENVS = [[390, 844, true, "edge"], [390, 844, true, "webkit"], [1180, 820, false, "edge"], [1440, 900, false, "edge"]];
+  for (const [w, h, touch, kit] of ENVS) for (const scheme of ["light", "dark"]) for (const which of ["parts", "work"]) {
+    const K = `${w} ${kit} ${scheme} ${which}`, at = which === "work" ? URL + "work.html" : URL, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(at, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }, at));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const frame = page.locator(".amb-wide").first(), btns = frame.locator(".amb-explain__btn"), wait = () => page.waitForTimeout(150);
+    await frame.evaluate((f) => { for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto"; f.scrollIntoView({ block: "center" }); });
+    await wait();
+    const g = got[K] = await read(frame);
+    need(K + " frame scrolls inside itself, page and screen do not", (which === "work" || w === 390 ? g.scrolls : w === 1440 ? !g.scrolls : true) && g.doc && g.screenOk);
+    need(K + " a table that fits does not scroll (1440)", w !== 1440 || which !== "parts" || (!g.scrolls && g.sw <= g.cw + 1));
+    need(K + " no scrollbar takes room", g.barX === 0 && g.barY === 0);
+    need(K + " a short table takes its own height, nothing to scroll", which !== "parts" || (!g.tall && g.h === g.tableH));
+    need(K + " a tall table is capped, with the page in view beside it", which !== "work" || (g.tall && g.room - g.h >= 87.5));
+    need(K + " frame named, focusable", g.region === "region/0/true");
+    need(K + " overscroll auto both ways", g.overscroll === "auto auto" || g.overscroll === "unsupported");
+    need(K + " text 12px or more", g.tip >= 12);
+    need(K + " first column and head are sticky", g.sticky);
+    need(K + " first column stays at the frame's edge at the end of the scroll", g.pinsStay);
+    need(K + " head keeps its top at the end of the scroll", g.headsStay);
+    need(K + " corner keeps its corner", g.cornerStays);
+    need(K + " caption stays in sight as the frame scrolls", g.capStays);
+    need(K + " the foot's rule is not doubled by the last line's", g.footRule);
+    need(K + " corner over head and column, head over column", g.z[0] > g.z[1] && g.z[1] > g.z[2] && g.over.every(Boolean));
+    need(K + " pinned column wraps a long name, at most 144px", !g.scrolls || (g.pinW <= 144.5 && g.wraps));
+    need(K + " pinned cells on the ground the table stands on", !!g.ground && g.grounded);
+    need(K + " pinned column's end rule in the head's rule colour", g.hair);
+    need(K + " second column padded from the rule", g.pad >= 8);
+    need(K + " no page error", !errs.length);
+    got[K].lines = [];
+    /* each head's line, at the start and at the end of the scroll, then with the head partly under the pinned column and partly past the end */
+    for (let i = 0, n = await btns.count(); i < n; i++) {
+      const pinned = await btns.nth(i).evaluate((b) => b.closest("th") === b.closest(".amb-wide").querySelector("thead th"));
+      for (const how of ["start", "end", "under", "past"]) {
+        if (pinned && (how === "under" || how === "past")) continue;
+        await frame.evaluate((f, [i, how]) => {
+          const th = f.querySelectorAll(".amb-explain__btn")[i].closest("th"), pin = f.querySelector("thead th").getBoundingClientRect();
+          f.scrollLeft = 0; const left = th.getBoundingClientRect().left - f.getBoundingClientRect().left, wd = th.getBoundingClientRect().width;
+          f.scrollLeft = how === "start" ? 0 : how === "end" ? 99999 : how === "under" ? left - pin.width + wd / 2 : left + wd - f.clientWidth + wd / 2;
+        }, [i, how]);
+        await wait();
+        if (how === "under" || how === "past") await btns.nth(i).evaluate((b) => b.click());
+        else if (touch) await btns.nth(i).tap(); else await btns.nth(i).click();
+        await wait();
+        const l = await line(frame, i);
+        got[K].lines.push({ how, ...l });
+        need(`${K} ${l.head} line (${how}) opens`, l.exp === "true" && l.vis);
+        need(`${K} ${l.head} line (${how}) stands inside the frame's box`, l.in);
+        need(`${K} ${l.head} line (${how}) is drawn over the cells`, l.over);
+        need(`${K} ${l.head} line (${how}) never spans the row`, !l.span);
+        need(`${K} ${l.head} head (${how}) is clear of the pinned column and of the end`, l.clear);
+        await page.keyboard.press("Escape"); await wait();
+      }
+    }
+    /* the keyboard (Edge): Tab reaches the frame, the arrow keys scroll it */
+    if (kit === "edge") {
+      await frame.evaluate((f) => { f.scrollLeft = 0; f.scrollTop = 0; const all = [...document.querySelectorAll("a[href],button,input,select,textarea,summary,[tabindex]")].filter((e) => e.getClientRects().length), i = all.indexOf(f); if (i > 0) all[i - 1].focus(); });
+      await page.keyboard.press("Tab"); await wait();
+      const on = await frame.evaluate((f) => document.activeElement === f);
+      for (let k = 0; k < 3; k++) { await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowDown"); }
+      await wait();
+      const sc = await frame.evaluate((f) => [f.scrollLeft, f.scrollTop, f.scrollWidth > f.clientWidth + 1, f.scrollHeight > f.clientHeight + 1]);
+      got[K].key = { on, sc };
+      need(K + " Tab reaches the frame", on);
+      need(K + " the arrow keys scroll it", (!sc[2] || sc[0] > 0) && (!sc[3] || sc[1] > 0));
+    }
+    /* a swipe (Edge, a touch gesture at 390): once the frame is at its end the next swipe from the table moves the screen */
+    if (kit === "edge" && touch && which === "work") {
+      const cdp = await context.newCDPSession(page);
+      const info = () => frame.evaluate((f) => { const sc = f.closest(".amb-screen"), r = f.getBoundingClientRect(); return { ft: f.scrollTop, max: f.scrollHeight - f.clientHeight, st: Math.round(sc.scrollTop), r: [r.left, r.top, r.width, r.height], doc: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+      const swipe = async (x, y, dy, steps = 24) => {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+        for (let k = 1; k <= steps; k++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + (dy * k) / steps }] }); await page.waitForTimeout(8); }
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await page.waitForTimeout(600);
+      };
+      await frame.evaluate((f) => { f.scrollTop = 0; f.scrollIntoView({ block: "start" }); f.closest(".amb-screen").scrollTop += 0; });
+      await wait();
+      let i0 = await info();
+      for (let k = 0; k < 3 && i0.ft < i0.max - 1; k++) { await swipe(i0.r[0] + i0.r[2] / 2, i0.r[1] + i0.r[3] - 80, -300); i0 = await info(); }
+      const before = i0.st;
+      await swipe(i0.r[0] + i0.r[2] / 2, i0.r[1] + i0.r[3] - 80, -300);
+      const after = await info();
+      got[K].swipe = { reached: i0.ft >= i0.max - 1, before, after: after.st, doc: after.doc };
+      need(K + " the frame took the swipe to its end", i0.ft >= i0.max - 1);
+      need(K + " a swipe from the table at its end moves the page", after.st - before >= 100 && after.doc);
+    }
+    /* forced colours (Edge, 1180, light): the pinned cells stay opaque and their end rule drawn */
+    if (kit === "edge" && w === 1180 && scheme === "light") {
+      await page.emulateMedia({ forcedColors: "active" });
+      await wait();
+      const fc = await frame.evaluate((f) => { const cs = (e) => getComputedStyle(e), clear = (c) => /^rgba\(.*,\s*0\)$/.test(c) || c === "transparent", cells = [...f.querySelectorAll("thead > tr > th"), ...f.querySelectorAll("tbody > tr > th")];
+        return { opaque: cells.every((c) => !clear(cs(c).backgroundColor)), rule: [...f.querySelectorAll("tbody > tr > th")].every((c) => cs(c).borderRightStyle === "solid" && parseFloat(cs(c).borderRightWidth) >= 1 && !clear(cs(c).borderRightColor) && cs(c).borderRightColor !== cs(c).backgroundColor) }; });
+      await page.emulateMedia({ forcedColors: "none" });
+      got[K].forced = fc;
+      need(K + " forced colours: pinned cells opaque", fc.opaque);
+      need(K + " forced colours: the end rule drawn", fc.rule);
+    }
+    /* print (Edge, 1180, light, the board in Parts): drawn as it stands on an A4 sheet's width, nothing pinned, nothing scrolling */
+    if (kit === "edge" && w === 1180 && scheme === "light" && which === "parts") {
+      await page.emulateMedia({ media: "print" });
+      await page.setViewportSize({ width: 680, height: 900 });
+      await wait();
+      const pr = await frame.evaluate((f) => { const cs = (e) => getComputedStyle(e), t = f.querySelector("table"); return { overflow: cs(f).overflowX + " " + cs(f).overflowY, maxh: cs(f).maxHeight, fits: f.scrollWidth <= f.clientWidth + 1 && t.getBoundingClientRect().width <= f.getBoundingClientRect().width + 1, sticky: [...f.querySelectorAll("th, td, caption")].some((c) => cs(c).position === "sticky"), w: Math.round(t.getBoundingClientRect().width), fw: Math.round(f.getBoundingClientRect().width) }; });
+      await page.emulateMedia({ media: "screen" });
+      await page.setViewportSize({ width: w, height: h });
+      got[K].print = pr;
+      need(K + " print: no frame, nothing pinned", pr.overflow === "visible visible" && pr.maxh === "none" && !pr.sticky);
+      need(K + " print: the table fits an A4 sheet's width", pr.fits);
+    }
+    await context.close();
+  }
+  /* a browser that draws its scrollbars (a headless one hides them by default): the frame in the work screen, which scrolls both ways, loses no room to one */
+  {
+    const sb = await chromium.launch({ channel: "msedge", ignoreDefaultArgs: ["--hide-scrollbars"] }), sctx = await sb.newContext({ viewport: { width: 1180, height: 820 } }), spage = await sctx.newPage();
+    await spage.goto(URL + "work.html", { waitUntil: "load" });
+    await spage.waitForTimeout(500);
+    got.scrollbars = await spage.locator(".amb-wide").first().evaluate((f) => ({ x: f.offsetWidth - f.clientWidth, y: f.offsetHeight - f.clientHeight, both: f.scrollWidth > f.clientWidth && f.scrollHeight > f.clientHeight }));
+    need("1180 edge drawing its scrollbars: none takes room", got.scrollbars.both && got.scrollbars.x === 0 && got.scrollbars.y === 0);
+    await sctx.close(); await sb.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a wide table: the frame scrolls inside itself and nothing else does, no scrollbar takes room, a table that fits takes none, a short one its own height and a tall one the room less 88px of page; the column, head and corner pinned on the table's ground with an end rule, the corner over both; the pinned column at most 144px; a head's line inside the frame's box over the cells, the head clear of the pinned column and of the end; Tab and the arrow keys; a swipe at its end moves the page; forced colours; print, at 390 in Edge and WebKit and 1180 and 1440, light and dark${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a wide table", ...got, pass: ok });
+}
+
 /* 0.7.37: a status end of five (G11). What always holds, wherever it stands: every control 44px each way, inside its
    status and the window, its glyph drawn; in a working shell's bar row nothing of the bar within 12px of it and one line;
    the segment's row its own height; the link a real address with no target. And where the room is, what it keeps: its

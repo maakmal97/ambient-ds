@@ -781,6 +781,43 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack .amb-explain > .amb-explain__line { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
   .amb-table--stack .amb-explain > .amb-explain__line[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 }
+/* ---- 0.7.38: a wide table (G1). A price board or a lot table with more columns than a phone holds keeps its columns at every
+   width and scrolls inside its own frame, both ways, and nothing else of the page with it. Its first column and its head stay
+   in sight, each on the ground the table stands on, so a figure is always read against its row and its column. The frame is a
+   named region that takes the focus, so a keyboard scrolls it by the arrow keys; its ring is the system's own, outside it, since the
+   pinned cells inside would cover its start and its top. It is never taller than the room the page
+   leaves, less 88px of page in view to scroll by; a shorter table takes its own height; and where the frame meets an end the
+   scroll goes on to the page or the pane (no overscroll-behavior here), so a thumb is never trapped. The owner's A3 for Salt
+   Desk: this frame and a sliding segment's box are the two sideways scrolls ---- */
+.amb-wide {
+  --amb-wide-pin: 9rem;
+  --amb-wide-keep: 88px;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--amb-bar-h) - var(--amb-bleed) - var(--amb-wide-keep));
+  overflow-x: auto;
+  overflow-y: auto;
+}
+/* from 960px a pane scrolls by itself under a bar and a place head of three rows (title, parts, status): the frame leaves that,
+   its gap and the 88px of the pane in view beside it */
+@container amb (min-width: 960px) { .amb-wide { max-height: calc(100dvh - var(--amb-bar-h) - 3 * var(--amb-head-row) - var(--amb-space-4) - var(--amb-wide-keep)); } }
+.amb-table--wide { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
+.amb-table--wide :is(th, td) { white-space: nowrap; }
+.amb-table--wide caption { position: sticky; left: 0; width: 100cqi; max-width: 100cqi; }
+/* the head and the first column are pinned, each on the ground the table stands on (what it may stand on sets --amb-wide-ground);
+   the corner is above the head, and the head above the column, so a line opened from the corner is never covered */
+.amb-table--wide > thead > tr > th { position: sticky; top: 0; z-index: 2; background: var(--amb-wide-ground, var(--amb-base)); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > :first-child { position: sticky; left: 0; z-index: 1; max-width: var(--amb-wide-pin); border-right: 1px solid var(--amb-line-field); background: var(--amb-wide-ground, var(--amb-base)); white-space: normal; overflow-wrap: anywhere; }
+.amb-table--wide > thead > tr > :first-child { z-index: 3; }
+/* every column after the first keeps a gap at its start, so the second's text never touches the pinned column's hairline and two heads of figures never run together */
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > :not(:first-child) { padding-left: var(--amb-space-4); }
+.amb-table--wide > tbody:has(+ tfoot) > tr:last-child > * { border-bottom: 0; }
+.amb-pane { --amb-wide-ground: var(--amb-surface); }
+.amb-sheet { --amb-wide-ground: var(--amb-solid-sheet); }
+@media (forced-colors: active) { .amb-table--wide > :is(thead, tbody, tfoot) > tr > :first-child { border-right-color: CanvasText; } }
+/* the line a head opens inside the frame is no wider than what stands beside the pinned column, so one side of its head always holds it */
+.amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin))); }
 .amb-code { margin: 0; padding: var(--amb-space-3) var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- Documents: a page that is read, not operated (a report, a plan, a memo, a board) ---- */
@@ -1182,6 +1219,12 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-appbar, .amb-dock, .amb-toast { display: none; }
   /* a head that explains itself prints its word alone: paper cannot be tapped */
   .amb-explain > .amb-explain__line, .amb-explain__btn > .amb-icon { display: none; }
+  /* a wide table prints as drawn, whole and unscrolled: no frame, nothing pinned, its words wrapped to the sheet */
+  .amb-wide { max-height: none; overflow: visible; }
+  .amb-table--wide { width: 100%; }
+  .amb-table--wide :is(th, td) { white-space: normal; }
+  .amb-table--wide caption, .amb-table--wide > :is(thead, tbody, tfoot) > tr > :is(th, td, :first-child) { position: static; max-width: none; background: none; }
+  .amb-table--wide > :is(thead, tbody, tfoot) > tr > :first-child { border-right: 0; }
   .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head, .amb-tree__box { break-inside: avoid; }
   .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption { break-after: avoid; }
   /* a chart's picture, title and legend hold together; its open table of figures may run on */

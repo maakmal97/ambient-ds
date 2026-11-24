@@ -17,7 +17,9 @@
  *                           every filter's first choice, fires one amb:change (detail.clear: true) and says so
  *   .amb-explain            a head that explains itself: its word (.amb-explain__btn) shows its line (.amb-explain__line)
  *                           on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap
- *                           elsewhere and the focus leaving shut it, and one line is open at a time
+ *                           elsewhere and the focus leaving shut it, and one line is open at a time. In a wide table's
+ *                           frame (.amb-wide) a head under the pinned column or past the frame's end is scrolled
+ *                           clear first, and the line is held to the frame's own box (it never spans the row)
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
@@ -406,6 +408,7 @@
     var box = btn.closest(".amb-explain"), line = box && box.querySelector(".amb-explain__line");
     if (!line || !line.hidden) return;
     shutLines(box);
+    frameClear(box);
     line.removeAttribute("data-amb-end");
     line.removeAttribute("data-amb-start");
     line.removeAttribute("data-amb-span");
@@ -418,6 +421,17 @@
     roomFor(line.offsetParent === box ? btn : line.offsetParent, line);
     if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" });
   }
+  /* in a wide table's frame (0.7.38, G1) a head partly under the pinned column, or past the frame's end, is brought clear of
+     both before its line opens, the frame scrolled just enough and at once; the pinned head needs nothing */
+  function frameClear(box) {
+    var frame = box.closest(".amb-wide"), th = box.closest("th"), pin = frame && frame.querySelector("thead > tr > :first-child");
+    if (!frame || !th || !pin || th === pin || frame.scrollWidth <= frame.clientWidth + 1) return;
+    var f = frame.getBoundingClientRect(), p = pin.getBoundingClientRect(), h = th.getBoundingClientRect(), to = frame.scrollLeft;
+    if (h.left < p.right) to -= p.right - h.left;
+    else if (h.right > f.right) to += h.right - f.right;
+    if (to === frame.scrollLeft) return;
+    if (frame.scrollTo) frame.scrollTo({ left: to, behavior: "auto" }); else frame.scrollLeft = to;
+  }
   function shutLine(box) {
     var line = box.querySelector(".amb-explain__line"), btn = box.querySelector(".amb-explain__btn");
     if (!line || line.hidden) return;
@@ -429,8 +443,9 @@
     for (var i = 0; i < open.length; i++) { var box = open[i].closest(".amb-explain"); if (box && box !== keep) shutLine(box); }
   }
   /* a line hangs from its head's start (from its end in a column of figures); one that would leave what holds it turns
-     to the other side where that side has the room, and where neither side has it, it spans the table's head row. A line
-     that spans a stacked table's key hangs from the key, and stays */
+     to the other side where that side has the room, and where neither side has it, it spans the table's head row (never in
+     a wide table's frame, which holds the line to its own box). A line that spans a stacked table's key hangs from the key,
+     and stays */
   function lineSide(box, line) {
     if (line.offsetParent !== box) return;
     var m = line.getBoundingClientRect(), b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
@@ -440,7 +455,7 @@
     var end = Math.abs(m.left - b.left) > 0.5, fromStart = b.left + m.width <= right + 0.5, fromEnd = b.right - m.width >= left - 0.5;
     if (end ? fromEnd : fromStart) return;
     if (end ? fromStart : fromEnd) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
-    else line.setAttribute("data-amb-span", "");
+    else if (!box.closest(".amb-wide")) line.setAttribute("data-amb-span", "");
   }
   /* the focus a key brings opens it (a tap's or a click's focus does not, so the click itself opens it once); the
      focus leaving shuts it, but a tap on its own line, which moves the focus to nothing, keeps it */
@@ -636,11 +651,12 @@
   });
 
   /* ---- a deck: the arrow keys go from slide to slide. The slide nearest the middle of the window
-     is the one on show; the next one is brought to the middle. Nothing here sets a size. ---- */
+     is the one on show; the next one is brought to the middle. Nothing here sets a size. A field, a dialog, a segment
+     and a wide table's frame keep their own arrow keys (0.7.38: the frame, on a page that also holds a deck). ---- */
   document.addEventListener("keydown", function (e) {
     var by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!by || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, .amb-segment")) return;
+    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, .amb-segment, .amb-wide")) return;
     var slides = document.querySelectorAll(".amb-deck > .amb-slide"), at = 0, best = Infinity;
     if (!slides.length) return;
     for (var i = 0; i < slides.length; i++) {

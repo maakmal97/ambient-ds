@@ -82,6 +82,11 @@ const EXOUT = '<th scope="col" class="is-num"><span class="amb-explain"><button 
 const EXLINE = '<span class="amb-explain__line" id="explain-out" aria-hidden="true" hidden>Promised to customers and not yet handed over.</span>', EXGLYPH = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg>';
 const PAPERHEAD = '<thead><tr><th scope="col">Action</th><th scope="col">Owner</th>';
 const PAPEREX = '<thead><tr><th scope="col">Action</th><th scope="col"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-owner" aria-describedby="explain-owner">Owner' + EXGLYPH + '</button><span class="amb-explain__line" id="explain-owner" aria-hidden="true" hidden>Who carries the action to its end.</span></span></th>';
+/* 0.7.38: the specimen's wide board of lots (G1), whole with its frame, a caption, six lines, a foot and three explained heads. WB
+   swaps one exact string in it and puts it before the work screen's inbox heading; WBFRAME is its frame's opening, WBROWS the board less the lines named, MINI a board of four columns */
+const WIDEBOARD = cut(/<div class="amb-wide" role="region" aria-labelledby="lots-cap" tabindex="0">[\s\S]*?<\/table><\/div>/), WB = (a, b) => { if (!WIDEBOARD.includes(a)) throw new Error("not in the board: " + a); return treed(WIDEBOARD.replace(a, () => b)); };
+const WBFRAME = '<div class="amb-wide" role="region" aria-labelledby="lots-cap" tabindex="0">', WBROWS = (names) => WIDEBOARD.replace(new RegExp('<tr><th scope="row">(' + names.join("|") + ')[^\n]*\n?', "g"), "");
+const MINI = '<div class="amb-wide" role="region" aria-labelledby="mini-cap" tabindex="0"><table class="amb-table amb-table--wide"><caption id="mini-cap">Four columns</caption><thead><tr><th scope="col">Lot</th><th scope="col">Grade</th><th scope="col" class="is-num">Held, units</th><th scope="col" class="is-num">Out, units</th></tr></thead><tbody><tr><th scope="row">A12</th><td>A</td><td class="is-num">1</td><td class="is-num">2</td></tr></tbody></table></div>';
 /* 0.7.37: the specimen's status end of five, in the work screen. ST swaps one exact string in the status; WAITP is the
    Waiting pill, KEYC the key's circle, APPR the Approve link's opening */
 const STATUS5 = cut(/<div class="amb-status" role="group" aria-label="Status">[\s\S]*?<\/div><\/div>/), ST = (a, b) => { if (!STATUS5.includes(a)) throw new Error("not in the status: " + a); return treed(STATUS5.replace(a, () => b)); };
@@ -210,7 +215,7 @@ const CASES = [
   ["a head's line with a part inside", EX("What customers owe on this book, due or not.", 'What customers owe on this book, in <span class="amb-unit">MYR</span>.'), "plain words with no part inside"],
   ["a head's hint in title on its button", EX('aria-describedby="explain-out">Out', 'aria-describedby="explain-out" title="Promised out">Out'), "a head's hint in title shows on a hover alone"],
   ["a head's hint in data-title", EX('<th scope="col" class="is-num">Held</th>', '<th scope="col" class="is-num" data-title="Held">Held</th>'), null],
-  ["a head's hint in title in a table that cannot stack", EX('amb-table amb-table--stack"><caption>', 'amb-table"><caption>').replace(/<span class="amb-explain">[\s\S]*?<\/span><\/span>/g, (m) => /aria-describedby="explain-(\w+)">([^<]+)</.exec(m)[2]).replace('<th scope="col" class="is-num">Held</th>', '<th scope="col" class="is-num" title="On the shelf">Held</th>'), "write it in the table's basis under it"],
+  ["a head's hint in title in a table that cannot stack", EX('amb-table amb-table--stack"><caption>', 'amb-table"><caption>').replace(/<span class="amb-explain">[\s\S]*?<\/span><\/span>/g, (m) => /aria-describedby="explain-([\w-]+)">([^<]+)</.exec(m)[2]).replace('<th scope="col" class="is-num">Held</th>', '<th scope="col" class="is-num" title="On the shelf">Held</th>'), "write it in the table's basis under it"],
   ["a head's button outside its head", treed(EXT + '<button type="button" class="amb-explain__btn">More</button>'), "a head's button standing outside its head"],
   ["a head's line loose in a cell", EX('<td data-label="Held" class="is-num">120</td>', '<td data-label="Held" class="is-num">120 <span class="amb-explain__line">On the shelf today.</span></td>'), "a head's line standing outside its head"],
   ["a head's button with an aria-label", EX('aria-describedby="explain-out">Out', 'aria-describedby="explain-out" aria-label="About Out">Out'), "no aria-label, no data-amb-open"],
@@ -220,6 +225,28 @@ const CASES = [
   ["an explained head in a plan's action register", plan.replace(PAPERHEAD, PAPEREX), null],
   ["a figures head with no unit and a comma in its line", report.replace('<th scope="col" class="is-num">Saving, MYR \'000</th>', '<th scope="col" class="is-num"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-saving" aria-describedby="explain-saving">Saving' + EXGLYPH + '</button><span class="amb-explain__line" id="explain-saving" aria-hidden="true" hidden>What the move saves, by year, against today.</span></span></th>'), "a figure with no unit"],
   ["a cell labelled apart from its explained head", EX('<td data-label="Out" class="is-num">18</td>', '<td data-label="Units out" class="is-num">18</td>'), 'labelled "Units out"'],
+  /* 0.7.38: a wide table (G1) */
+  ["a wide table as it stands, on the page", treed(WIDEBOARD), null],
+  ["a wide table in a sheet as it stands", work.replace("</dialog>", WIDEBOARD + "</dialog>"), null],
+  ["a wide table outside its frame", treed(WIDEBOARD.replace(WBFRAME, "").replace(/<\/div>$/, "")), "an amb-table--wide outside an amb-wide frame"],
+  ["a wide table's frame with a second thing in it", WB("</table></div>", '</table><p class="amb-basis">What the board shows.</p></div>'), "holds the one amb-table--wide table and nothing else"],
+  ["a wide table's frame with words loose in it", WB(WBFRAME, WBFRAME + "Lots: "), "holds the one amb-table--wide table and nothing else"],
+  ["a wide table's frame that is no region", WB(' role="region"', ""), "is a named region"],
+  ["a wide table's frame the keyboard cannot reach", WB(' tabindex="0"', ""), 'has tabindex="0"'],
+  ["a wide table's frame that is left out of the focus order", WB('tabindex="0"', 'tabindex="-1"'), 'has tabindex="0"'],
+  ["a wide table's frame named apart from its caption", WB('aria-labelledby="lots-cap"', 'aria-labelledby="lots-caps"'), "named by its own table's caption"],
+  ["a wide table with no caption", WB('<caption id="lots-cap">Lots on the board, in whole units</caption>', ""), "named by its own table's caption"],
+  ["a wide table that also stacks", WB('class="amb-table amb-table--wide"', 'class="amb-table amb-table--wide amb-table--stack"'), "amb-table--wide with amb-table--stack"],
+  ["a wide table of four columns", treed(MINI), "a wide table of 4 columns"],
+  ["a wide table whose line is led by a plain cell", WB('<tr><th scope="row">A12 Long grain, 25 unit bags</th>', "<tr><td>A12 Long grain, 25 unit bags</td>"), "is led by its name"],
+  ["a wide table whose line's name has no scope", WB('<th scope="row">A14 Short grain, 25 unit bags</th>', "<th>A14 Short grain, 25 unit bags</th>"), "is led by its name"],
+  ["a wide table whose foot is led by a plain cell", WB('<th scope="row">Total</th>', "<td>Total</td>"), "is led by its name"],
+  ["a wide table of three lines whose heads explain themselves", treed(WBROWS(["B07", "C21", "C25"])), "four lines at least"],
+  ["a wide table on a paper", paper.replace('<div class="amb-stack">', '<div class="amb-stack">' + WIDEBOARD), "a wide table on a slide or a paper"],
+  ["a wide table on a slide", deck.replace('<div class="amb-slide__body">', '<div class="amb-slide__body">' + WIDEBOARD), "a wide table on a slide or a paper"],
+  ["a wide table on a tile", treed('<div class="amb-tile">' + WIDEBOARD + "</div>"), "a wide table standing on amb-tile"],
+  ["a wide table whose head hints in title", WB('<th scope="col" class="is-num">Held, units</th>', '<th scope="col" class="is-num" title="On the shelf">Held, units</th>'), "make it a head that explains itself"],
+  ["a wide table's explained head with another line's id", WB('aria-controls="explain-lots-free"', 'aria-controls="explain-lots-days"'), "opens and describes its own line"],
   /* 0.7.37: a status end of five (G11) */
   ["a status end of five as it stands", treed(STATUS5), null],
   ["a status end of six", ST(WAITP, WAITP + WAITP.replaceAll("Waiting", "Held")), "a status end of 6 controls"],

@@ -626,6 +626,22 @@ const explainTable = `<table class="amb-table amb-table--stack"><caption>What ea
 <thead><tr>${EXHEADS.map(([w, id, l], i) => `<th scope="col"${i ? ' class="is-num"' : ""}>${id ? EXPLAIN(w, id, l) : w}</th>`).join("")}</tr></thead><tbody>
 ${EXROWS.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, i) => `<td data-label="${EXHEADS[i + 1][0]}" class="is-num">${c}</td>`).join("")}</tr>`).join("\n")}
 </tbody></table>`;
+/* a wide table (0.7.38, G1): a board of lots, invented and in whole units. Its first column is each lot's name, which wraps in the
+   pinned column; two heads explain themselves, so a line opens in the frame; the foot is the totals */
+const WIDE_HEADS = [["Lot", 0, "lot", "What each lot is: its code, its goods and its pack size."], ["Grade", 0, "grade", "A is the first pick and B the second, as graded at the dock before the lot is priced."], ["Held, units", 1], ["Out, units", 1], ["Free, units", 1, "free", "What is held less what is promised out."], ["Cover, days", 1, "days", "How many days the free units last at the last fortnight's rate."], ["Floor, MYR", 1], ["Price, MYR", 1]];
+const WIDE_LOTS = [["A12 Long grain, 25 unit bags", "A", 1240, 310, 18, "3.10", "3.45"], ["A14 Short grain, 25 unit bags", "A", 860, 120, 22, "2.95", "3.30"], ["B03 Palm oil, refined, 5 unit tins", "B", 640, 210, 9, "7.80", "8.40"], ["B07 Sunflower oil, 5 unit tins", "B", 410, 90, 14, "9.20", "9.95"], ["C21 White sugar, 10 unit bags", "A", 980, 340, 16, "2.40", "2.70"], ["C25 Brown sugar, 10 unit bags", "B", 520, 60, 25, "2.85", "3.15"], ["D02 Plain flour, 10 unit bags", "A", 730, 150, 20, "1.95", "2.25"], ["D09 Wholemeal flour, 10 unit bags", "B", 330, 80, 12, "2.30", "2.60"], ["E04 Table salt, 1 unit packs", "A", 1500, 220, 40, "0.55", "0.75"], ["E08 Coarse salt, 5 unit bags", "B", 270, 30, 28, "1.10", "1.35"], ["F01 Dried lentils, 5 unit bags", "A", 450, 110, 15, "4.60", "5.05"], ["F06 Dried chickpeas, 5 unit bags", "B", 380, 70, 17, "4.90", "5.40"]];
+const wideBoard = (id, caption, n, foot, lotLine) => {
+  const rows = WIDE_LOTS.slice(0, n), sum = (i) => rows.reduce((a, r) => a + r[i], 0), num = (v) => v.toLocaleString("en-GB");
+  const head = WIDE_HEADS.map(([w, isnum, eid, line], i) => (i || lotLine ? [w, isnum, eid, line] : [w, isnum])).map(([w, isnum, eid, line]) => `<th scope="col"${isnum ? ' class="is-num"' : ""}>${eid ? EXPLAIN(w, id + "-" + eid, line) : w}</th>`).join("");
+  const body = rows.map(([lot, grade, held, out, days, floor, price]) => `<tr><th scope="row">${lot}</th><td>${grade}</td><td class="is-num">${num(held)}</td><td class="is-num">${num(out)}</td><td class="is-num">${num(held - out)}</td><td class="is-num">${days}</td><td class="is-num">${floor}</td><td class="is-num">${price}</td></tr>`).join("\n");
+  const tot = foot ? `\n<tfoot><tr><th scope="row">Total</th><td></td><td class="is-num">${num(sum(2))}</td><td class="is-num">${num(sum(3))}</td><td class="is-num">${num(sum(2) - sum(3))}</td><td></td><td></td><td></td></tr></tfoot>` : "";
+  return `<div class="amb-wide" role="region" aria-labelledby="${id}-cap" tabindex="0"><table class="amb-table amb-table--wide"><caption id="${id}-cap">${caption}</caption>
+<thead><tr>${head}</tr></thead>
+<tbody>
+${body}
+</tbody>${tot}</table></div>`;
+};
+const wideParts = wideBoard("lots", "Lots on the board, in whole units", 6, true, true), wideWork = wideBoard("work", "Prices by lot, MYR a unit", 12, false);
 const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
   .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page" aria-label="Queue, 6 waiting"' : ""}>${ic(i)}<span>${l}</span>${l === "Queue" ? '<span class="amb-tab__count" aria-hidden="true">6</span>' : ""}</button>`).join("")}</nav>`;
 /* a working shell (0.7.16, redrawn 0.7.20): the same kind of screen with amb-shell--work, in a wide frame: the hero a
@@ -664,6 +680,8 @@ ${inbox}
 ${stepper("work-bags")}
 ${select}
 ${options("work-pay")}
+<h2 class="amb-section">Prices by lot</h2>
+<div class="amb-pane">${wideWork}</div>
 <h2 class="amb-section">Messages</h2>
 ${thread}
 <h2 class="amb-section">Journal</h2>
@@ -997,6 +1015,7 @@ ${part("Status end of five", "Up to five controls at the end of the status, each
 ${part("Filter", "A choice that narrows a list, at the head of that list: a quiet pill that names the choice made and opens a menu of the choices, each counted, the pressed one ticked. Escape or a tap elsewhere closes it.", filterPart, "spec-stage--col")}
 ${part("Filters that combine", "Several filters of different kinds over one list, in one row: each pill names its kind and the choice made, a filter set to anything but All is edged, and one Clear at the row's end puts every filter back to All. Each choice is counted with the other filters as they stand, so every pressed choice holds the same number.", filterRow, "spec-stage--col")}
 ${part("Head that explains", "A column's head whose word opens its line of explanation, on a tap, a click or the focus a key brings, never on a hover alone: the info glyph after the word says a line is there. A second tap, Escape or a tap elsewhere shuts it. On a phone the stacked table keeps these heads in sight as a key over its lines.", explainTable, "spec-stage--col")}
+${part("Wide table", "A board with more columns than a phone holds keeps its columns at every width and scrolls inside its own frame, both ways: the first column and the head stay in sight, a head can explain itself, and where the frame meets an end the scroll goes on to the page. A table that fits takes no scroll, and a short one its own height.", wideParts, "spec-stage--col")}
 ${part("Row", "A 56px thumb, two lines, what trails, and a hairline that starts where the text does. The thumb takes the mood of its own kind. A row is tappable whole and trails its amount, or it carries controls of its own and the amount moves to the second line. A suspended row says why in words.",
   `<ul class="amb-list amb-list--ruled">${ACCOUNTS.slice(0, 2).map(accountRow).join("")}${controlRow(ACCOUNTS[3])}
 ${loanRow("HF", "Home financing", "Instalment 4 of 61, MYR 2,450.00 a month", 4, 61, "MYR 139,650.00")}
