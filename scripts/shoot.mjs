@@ -1348,7 +1348,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    are the ink, the unsorted pair 3:1 and every word 4.5:1 on the ground drawn under them; a key's focus is a drawn ring, Enter and
    Space sort, Tab sorts nothing; a pointer over an unsorted pair darkens it; in a wide table's frame a key's focus brings a head
    under the pinned column clear; print draws the word and the sorted mark alone; under forced colours the pair is drawn in the
-   text's colour; no page error. A failing case is named */
+   text's colour; the specimen's listener puts a lot A3 before A12 (1180 and 1440 in Edge); no page error. A failing case is named */
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -1493,6 +1493,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const fc = await t1.evaluate((t) => { const p = document.createElement("span"); p.style.color = "CanvasText"; p.style.backgroundColor = "Canvas"; document.body.appendChild(p); const want = getComputedStyle(p).color, canvas = getComputedStyle(p).backgroundColor; p.remove(); const b = [...t.querySelectorAll("thead th:not([aria-sort]) .amb-sort")][0]; if (!b) return { none: true, want, canvas }; return { bg: getComputedStyle(b, "::after").backgroundColor, want, canvas }; });
       need(K + " forced colours: the unsorted pair's up chevron is drawn in the text's colour, never in the ground's", !fc.none && fc.bg === fc.want && fc.bg !== fc.canvas);
       await page.emulateMedia({ forcedColors: "none" });
+      /* the specimen's listener sorts words with digits in them as numbers (0.7.39, the review's L2): a lot A3 stands before A12, as it does in a ledger */
+      await t1.evaluate((t) => { const r = t.tBodies[0].rows[0].cloneNode(true); r.cells[0].textContent = "A3 Brown rice"; t.tBodies[0].append(r); });
+      for (let i = 0; i < 2 && (await t1.evaluate((t) => t.querySelector('.amb-sort[data-amb-sort="lot"]').closest("th").getAttribute("aria-sort"))) !== "ascending"; i++) { await tap(head(t1, "lot"), "A3 before A12"); await wait(); }
+      const lots = await t1.evaluate((t) => [...t.tBodies[0].rows].map((r) => r.cells[0].textContent.trim().split(" ")[0]));
+      got[K].lots = lots;
+      need(K + " words with digits in them sort as numbers, A3 before A12 in a column sorted ascending (" + lots.join(",") + ")", lots.indexOf("A3") >= 0 && lots.indexOf("A3") < lots.indexOf("A12") && lots.indexOf("A12") < lots.indexOf("B03"));
     }
     need(K + ": no page error", !errs.length);
     await context.close();

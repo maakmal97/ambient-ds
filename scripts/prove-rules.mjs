@@ -100,6 +100,11 @@ const LONGSTACK = cut(/<table class="amb-table amb-table--long amb-table--stack"
 const SORTT = cut(/<table class="amb-table amb-table--stack"><caption>Lots on the shelf<\/caption>[\s\S]*?<\/table>/), SO = (a, b) => { if (!SORTT.includes(a)) throw new Error("not in the table: " + a); return treed(SORTT.replace(a, () => b)); };
 const WIDESORT = cut(/<div class="amb-wide" role="region" aria-labelledby="sorted-cap" tabindex="0">[\s\S]*?<\/table><\/div>/), SW = (a, b) => { if (!WIDESORT.includes(a)) throw new Error("not in the board: " + a); return treed(WIDESORT.replace(a, () => b)); };
 const SMARK = '<svg class="amb-icon amb-sort__mark" aria-hidden="true"><use href="#amb-chevron"/></svg>';
+/* 0.7.39 (the review's L2): a column that sorts holds its dates as <time datetime>. DATED turns the ledger's plain dates (DD Mon YYYY cells) into them;
+   SORTDATE is the Date head made a sortable one, sorted ascending */
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DATED = (h) => h.replace(/<td([^>]*)>(\d{2}) ([A-Z][a-z]{2}) (\d{4})<\/td>/g, (m, a, d, mo, y) => `<td${a}><time datetime="${y}-${String(MON.indexOf(mo) + 1).padStart(2, "0")}-${d}">${d} ${mo} ${y}</time></td>`);
+const SORTDATE = '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>";
 const SLOT = '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="lot">Lot' + SMARK + '</button></th>';
 const SHELD = '<th scope="col" class="is-num"><button type="button" class="amb-sort" data-amb-sort="held" data-amb-sort-first="descending">Held' + SMARK + '</button></th>';
 const SLINES = (names) => SORTT.replace(new RegExp('<tr><th scope="row">(' + names.join("|") + ')[^\n]*\n?', "g"), "");
@@ -278,9 +283,17 @@ const CASES = [
   ["a long table on a tile", treed('<div class="amb-tile">' + LONGTABLE + "</div>"), "a long table standing on amb-tile"],
   ["a long table whose head hints in title", LT('<th scope="col">Date</th>', '<th scope="col" title="The day">Date</th>'), "make it a head that explains itself"],
   /* 0.7.39: the two parts together, a head that sorts (G2) in a long table (G4), as a plain one and as one that stacks */
-  ["a long table with a head that sorts, as it stands", LT('<th scope="col">Date</th>', '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>"), null],
-  ["a stacking long table with a head that sorts, as it stands", treed(LONGSTACK.split('<th scope="col">Date</th>').length === 2 ? LONGSTACK.replace('<th scope="col">Date</th>', '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>") : "no Date head"), null],
-  ["a stacking long table whose sortable head's cells are labelled apart", treed(LONGSTACK.replace('<th scope="col">Date</th>', '<th scope="col"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>").replace('data-label="Date"', 'data-label="Day"')), 'labelled "Day"'],
+  ["a long table with a head that sorts, as it stands", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE)), null],
+  ["a stacking long table with a head that sorts, as it stands", treed(LONGSTACK.split('<th scope="col">Date</th>').length === 2 ? DATED(LONGSTACK).replace('<th scope="col">Date</th>', () => SORTDATE) : "no Date head"), null],
+  ["a stacking long table whose sortable head's cells are labelled apart", treed(DATED(LONGSTACK).replace('<th scope="col">Date</th>', '<th scope="col"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>").replace('data-label="Date"', 'data-label="Day"')), 'labelled "Day"'],
+  /* 0.7.39 (the review's L2): a column of dates that sorts is put in order by the day, so each date is a <time datetime> */
+  ["a long table with a head that sorts over plain dates", LT('<th scope="col">Date</th>', SORTDATE), "holds dates as words"],
+  ["a stacking long table with a head that sorts over plain dates", treed(LONGSTACK.replace('<th scope="col">Date</th>', () => SORTDATE)), "holds dates as words"],
+  ["a head that sorts over dates, the last of them plain", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace('<td><time datetime="2026-11-12">12 Nov 2026</time></td>', "<td>12 Nov 2026</td>")), 'holds dates as words ("12 Nov 2026")'],
+  ["a head that sorts over dates in time elements with no datetime", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace(/<time datetime="[^"]*">/g, "<time>")), "holds dates as words"],
+  ["a head that sorts over dates and times as words", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace('<td><time datetime="2026-11-02">02 Nov 2026</time></td>', "<td>02 Nov 2026, 14:12</td>")), 'holds dates as words ("02 Nov 2026, 14:12")'],
+  ["a head that sorts over a column whose row heads are dates, as it stands", SO('<th scope="row">E04 Table salt</th>', '<th scope="row"><time datetime="2026-11-12">12 Nov 2026</time></th>'), null],
+  ["a head that sorts over a column whose row heads are dates, one of them plain", SO('<th scope="row">E04 Table salt</th>', '<th scope="row">12 Nov 2026</th>'), 'holds dates as words ("12 Nov 2026")'],
   ["a long table's explained head with another line's id", LT('aria-controls="explain-ledger-code"', 'aria-controls="explain-ledger-units"'), "opens and describes its own line"],
   /* 0.7.39: a head that sorts (G2) */
   ["a head that sorts as it stands", treed(SORTT), null],

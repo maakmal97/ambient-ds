@@ -983,6 +983,15 @@ for (const m of find(top, is("amb-sort__mark"))) if (!m.parent || !m.parent.cls.
     const lines = find(table, (r) => r.tag === "tr" && r.parent.tag === "tbody");
     if (lines.length < 3 && !thin.has(table)) { thin.add(table); bad(b, `a table of ${lines.length} line${lines.length === 1 ? "" : "s"} whose heads sort: three at least, since two lines are put in order by looking. With fewer, leave the heads plain words`); }
     const at = els(tr).indexOf(th);
+    /* a column of dates is put in order by the day, which the cell's words do not hold (02 Nov 2026 stands before 09 Oct 2026 as words): each
+       date in it is a <time datetime> the app's listener reads (0.7.39, the review's L2) */
+    for (const row of lines) {
+      const c = els(row)[at], shown = c && (c.tag === "td" || c.tag === "th") ? said(c) : "", m = new RegExp("^(\\d{2}) (" + MONTHS.join("|") + ") (\\d{4})(?:, (\\d{2}:\\d{2}))?$").exec(shown);
+      if (!m || find(c, (n) => n.tag === "time" && attr(n, "datetime")).length) continue;
+      const iso = `${m[3]}-${String(MONTHS.indexOf(m[2]) + 1).padStart(2, "0")}-${m[1]}${m[4] ? "T" + m[4] : ""}`;
+      bad(c, `the ${word} column holds dates as words ("${shown}"): a head that sorts puts a date's line in order by its day, and the words put 02 Nov 2026 before 09 Oct 2026. Write each date in this column as <${c.tag}><time datetime="${iso}">${shown}</time></${c.tag}> (the cell keeps its other attributes)`);
+      break;
+    }
     if (table.cls.includes("amb-table--stack")) for (const row of find(table, (r) => r.tag === "tr" && r.parent.tag !== "thead")) {
       const c = els(row)[at];
       if (c && c.tag === "td" && attr(c, "data-label") !== word) { bad(c, `a cell under the ${word} head is labelled "${attr(c, "data-label") || ""}": data-label="${word}", the head's word, so a phone shows the same word as the key over it`); break; }
