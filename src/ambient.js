@@ -555,7 +555,7 @@
        then the end's words, the title when it is long, the flag's word, the state's label (cut by CSS, not shortened); in a head's row the end has a line of its own, so its
        words go before the state's. Then, past the bar's row, the same chain again behind "out". The first that fits is
        found; then each step taken is given back in reverse order wherever the row without it still fits, so the steps are
-       the fewest that fit (the state's word is drawn at 960 whenever it fits beside the end without its words) */
+       the fewest that fit (the state's word is drawn wherever the row holds it beside the end's words, which are kept before it) */
     var order = lifted ? ["state", "words"].concat(long ? ["title"] : [], ["flag", "label"]) : ["words", "state", "flag"], out = ["words", "state", "flag"];
     var chain = [[]], n;
     for (n = 1; n <= order.length; n++) chain.push(order.slice(0, n));
