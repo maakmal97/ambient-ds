@@ -412,6 +412,7 @@
     line.removeAttribute("data-amb-end");
     line.removeAttribute("data-amb-start");
     line.removeAttribute("data-amb-span");
+    line.removeAttribute("data-amb-fit");
     line.removeAttribute("data-amb-up");
     line.hidden = false;
     btn.setAttribute("aria-expanded", "true");
@@ -448,7 +449,9 @@
      table's frame, which holds the line to its own box, it hangs from its head's start and the scroll into view at the end of
      lineOpen brings it in: the open line is part of the frame's scroll, and the stylesheet holds it to the frame less the pinned
      column and the head's own padding, so it fits against the pinned column; the review's M2). A line that spans a stacked
-     table's key hangs from the key, and stays */
+     table's key hangs from the key, and stays. In a long table (0.7.39, G4) the head is sticky, so the head and not the row is
+     the line's containing block and a line cannot span: one that fits neither side narrows (data-amb-fit, 11rem) and keeps its
+     side, or takes the other, where that holds it */
   function lineSide(box, line) {
     if (line.offsetParent && line.offsetParent !== box) return;
     var m = line.getBoundingClientRect(), b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
@@ -457,9 +460,22 @@
     }
     var end = Math.abs(m.left - b.left) > 0.5, fromStart = b.left + m.width <= right + 0.5, fromEnd = b.right - m.width >= left - 0.5;
     if (end ? fromEnd : fromStart) return;
-    if (end ? fromStart : fromEnd) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
-    else line.setAttribute(box.closest(".amb-wide") ? "data-amb-start" : "data-amb-span", "");
+    if (end ? fromStart : fromEnd) { line.setAttribute(end ? "data-amb-start" : "data-amb-end", ""); return; }
+    if (box.closest(".amb-wide")) { line.setAttribute("data-amb-start", ""); return; }
+    if (!box.closest(".amb-table--long")) { line.setAttribute("data-amb-span", ""); return; }
+    line.setAttribute("data-amb-fit", "");
+    m = line.getBoundingClientRect();
+    fromStart = b.left + m.width <= right + 0.5; fromEnd = b.right - m.width >= left - 0.5;
+    if (!(end ? fromEnd : fromStart) && (end ? fromStart : fromEnd)) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
   }
+  /* a control the keyboard takes to in a long table's lines (0.7.39, G4) comes to rest below the head: scroll-margin gives it the room,
+     and where a browser's focus ignores the margin (WebKit's does) the scroll is asked for, honouring it. A click's focus is left alone */
+  document.addEventListener("focusin", function (e) {
+    var t = e.target, key = false;
+    if (!t || !t.closest || !t.scrollIntoView || !t.closest(".amb-table--long > tbody")) return;
+    try { key = t.matches(":focus-visible"); } catch (x) { key = false; }
+    if (key) t.scrollIntoView({ block: "nearest" });
+  });
   /* the focus a key brings opens it (a tap's or a click's focus does not, so the click itself opens it once); the
      focus leaving shuts it, but a tap on its own line, which moves the focus to nothing, keeps it */
   document.addEventListener("focusin", function (e) {

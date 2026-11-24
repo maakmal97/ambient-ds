@@ -89,6 +89,10 @@ const PAPEREX = '<thead><tr><th scope="col">Action</th><th scope="col"><span cla
 const WIDEBOARD = cut(/<div class="amb-wide" role="region" aria-labelledby="lots-cap" tabindex="0">[\s\S]*?<\/table><\/div>/), WB = (a, b) => { if (!WIDEBOARD.includes(a)) throw new Error("not in the board: " + a); return treed(WIDEBOARD.replace(a, () => b)); };
 const WBFRAME = '<div class="amb-wide" role="region" aria-labelledby="lots-cap" tabindex="0">', WBROWS = (names) => WIDEBOARD.replace(new RegExp('<tr><th scope="row">(' + names.join("|") + ')[^\n]*\n?', "g"), "");
 const MINI = '<div class="amb-wide" role="region" aria-labelledby="mini-cap" tabindex="0"><table class="amb-table amb-table--wide"><caption id="mini-cap">Four columns</caption><thead><tr><th scope="col">Lot</th><th scope="col">Grade</th><th scope="col" class="is-num">Held, units</th><th scope="col" class="is-num">Out, units</th></tr></thead><tbody><tr><th scope="row">A12</th><td>A</td><td class="is-num">1</td><td class="is-num">2</td></tr></tbody></table></div>';
+/* 0.7.39: the specimen's long ledger of twelve lines (G4), two heads explaining themselves, in the work screen's inbox place. LT swaps one exact string in it;
+   LTROWS is the ledger less the lines named; LTHEAD its opening tag */
+const LONGTABLE = cut(/<table class="amb-table amb-table--long"><caption>Entries on the book, in whole units<\/caption>[\s\S]*?<\/table>/), LT = (a, b) => { if (!LONGTABLE.includes(a)) throw new Error("not in the ledger: " + a); return treed(LONGTABLE.replace(a, () => b)); };
+const LONGSTACK = cut(/<table class="amb-table amb-table--long amb-table--stack"><caption>The same entries, stacked on a phone<\/caption>[\s\S]*?<\/table>/), LTHEAD = '<table class="amb-table amb-table--long">', LTROWS = (codes) => LONGTABLE.replace(new RegExp('<tr><th scope="row">(' + codes.join("|") + ')[^\n]*\n?', "g"), "");
 /* 0.7.37: the specimen's status end of five, in the work screen. ST swaps one exact string in the status; WAITP is the
    Waiting pill, KEYC the key's circle, APPR the Approve link's opening */
 const STATUS5 = cut(/<div class="amb-status" role="group" aria-label="Status">[\s\S]*?<\/div><\/div>/), ST = (a, b) => { if (!STATUS5.includes(a)) throw new Error("not in the status: " + a); return treed(STATUS5.replace(a, () => b)); };
@@ -249,6 +253,21 @@ const CASES = [
   ["a wide table on a tile", treed('<div class="amb-tile">' + WIDEBOARD + "</div>"), "a wide table standing on amb-tile"],
   ["a wide table whose head hints in title", WB('<th scope="col" class="is-num">Held, units</th>', '<th scope="col" class="is-num" title="On the shelf">Held, units</th>'), "make it a head that explains itself"],
   ["a wide table's explained head with another line's id", WB('aria-controls="explain-lots-free"', 'aria-controls="explain-lots-days"'), "opens and describes its own line"],
+  /* 0.7.39: a long table (G4) */
+  ["a long table as it stands, on the page", treed(LONGTABLE), null],
+  ["a long table in a pane as it stands", treed('<div class="amb-pane">' + LONGTABLE + "</div>"), null],
+  ["a long table in a sheet as it stands", work.replace("</dialog>", LONGTABLE + "</dialog>"), null],
+  ["a stacking long table as it stands", treed(LONGSTACK), null],
+  ["a stacking long table with a cell that has no label", treed(LONGSTACK.replace(' data-label="Date"', "")), "a cell of an amb-table--stack with no data-label"],
+  ["a long table of nine lines", LT(LONGTABLE, LTROWS(["EN-1050", "EN-1051", "EN-1052"])), "a long table of 9 lines"],
+  ["a long table that is also wide", LT(LTHEAD, '<table class="amb-table amb-table--long amb-table--wide">'), "amb-table--long with amb-table--wide"],
+  ["a long table that is no amb-table", LT(LTHEAD, '<table class="amb-table--long">'), "amb-table--long on what is no amb-table"],
+  ["a long table with no head", LT(/<thead>[\s\S]*?<\/thead>\n/.exec(LONGTABLE)[0], ""), "a long table with no head to keep in view"],
+  ["a long table on a paper", paper.replace('<div class="amb-stack">', '<div class="amb-stack">' + LONGTABLE), "a long table on a slide or a paper"],
+  ["a long table on a slide", deck.replace('<div class="amb-slide__body">', '<div class="amb-slide__body">' + LONGTABLE), "a long table on a slide or a paper"],
+  ["a long table on a tile", treed('<div class="amb-tile">' + LONGTABLE + "</div>"), "a long table standing on amb-tile"],
+  ["a long table whose head hints in title", LT('<th scope="col">Date</th>', '<th scope="col" title="The day">Date</th>'), "make it a head that explains itself"],
+  ["a long table's explained head with another line's id", LT('aria-controls="explain-ledger-code"', 'aria-controls="explain-ledger-units"'), "opens and describes its own line"],
   /* 0.7.37: a status end of five (G11) */
   ["a status end of five as it stands", treed(STATUS5), null],
   ["a status end of six", ST(WAITP, WAITP + WAITP.replaceAll("Waiting", "Held")), "a status end of 6 controls"],

@@ -824,19 +824,43 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table--wide { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
 .amb-table--wide :is(th, td) { white-space: nowrap; }
 .amb-table--wide caption { position: sticky; left: 0; width: 100cqi; max-width: 100cqi; }
-/* the head and the first column are pinned, each on the ground the table stands on (what it may stand on sets --amb-wide-ground);
+/* the head and the first column are pinned, each on the ground the table stands on (what it may stand on sets --amb-table-ground);
    the corner is above the head, and the head above the column, so a line opened from the corner is never covered */
-.amb-table--wide > thead > tr > th { position: sticky; top: 0; z-index: 2; background: var(--amb-wide-ground, var(--amb-base)); }
-.amb-table--wide > :is(thead, tbody, tfoot) > tr > :first-child { position: sticky; left: 0; z-index: 1; max-width: var(--amb-wide-pin); border-right: 1px solid var(--amb-line-field); background: var(--amb-wide-ground, var(--amb-base)); white-space: normal; overflow-wrap: anywhere; }
+.amb-table--wide > thead > tr > th { position: sticky; top: 0; z-index: 2; background: var(--amb-table-ground, var(--amb-base)); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > :first-child { position: sticky; left: 0; z-index: 1; max-width: var(--amb-wide-pin); border-right: 1px solid var(--amb-line-field); background: var(--amb-table-ground, var(--amb-base)); white-space: normal; overflow-wrap: anywhere; }
 .amb-table--wide > thead > tr > :first-child { z-index: 3; }
 /* every column after the first keeps a gap at its start, so the second's text never touches the pinned column's hairline and two heads of figures never run together */
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > :not(:first-child) { padding-left: var(--amb-space-4); }
 .amb-table--wide > tbody:has(+ tfoot) > tr:last-child > * { border-bottom: 0; }
-.amb-pane { --amb-wide-ground: var(--amb-surface); }
-.amb-sheet { --amb-wide-ground: var(--amb-solid-sheet); }
+.amb-pane { --amb-table-ground: var(--amb-surface); }
+.amb-sheet { --amb-table-ground: var(--amb-solid-sheet); }
 /* the line a head opens inside the frame is no wider than what stands beside the pinned column and the head's own padding, so a head at the
    column's edge always holds it (0.7.38, the review's M2: ambient.js scrolls the frame there where neither side of the head does) */
 .amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
+/* ---- 0.7.39: a long table's head kept in view (G4). A table of ten lines or more (the Desk's Clients list and its Ledger) keeps its
+   column heads in sight as the rows scroll under them: amb-table--long, on a table that is not wide (a wide table pins its own head,
+   in its own frame). Each head cell is sticky at the room above it: nothing in a pane that scrolls apart under its place head, the
+   app bar's foot where the bar floats over the screen, the safe area at the top of a page. A sticky box keeps clear of the padding
+   of what scrolls it, so --amb-head-top is that room less the scroller's own padding at its top, and each rule that opens a
+   scroller with a padding (a screen under a bar with no hero, a pane) sets it beside that padding. The head stands on the solid ground
+   the table stands on (--amb-table-ground, the one the wide table pins on), and its rule is the cell's own bottom border, which
+   separate borders carry with it: a collapsed border stays where the table drew it. The head is over the rows (z-index 1), and what
+   already stands over a screen (the bar, the dock) or over a pane (its foot, which comes later in the order) stands over the head;
+   the caption is not pinned. Where the table stacks the head is out of the way and nothing sticks. A line a head opens cannot span
+   the row, since a sticky cell is the line's containing block: one that fits neither side narrows to 11rem and keeps its side, or takes
+   the other, where that holds it (ambient.js). A control the keyboard takes to in a line comes to rest clear of the head: the margin gives it the room
+   (ambient.js asks for the scroll where a browser's focus ignores the margin, WebKit's) ---- */
+.amb-table--long { border-collapse: separate; border-spacing: 0; }
+.amb-table--long > thead > tr > th { position: sticky; top: var(--amb-head-top, var(--amb-safe-top)); z-index: 1; background: var(--amb-table-ground, var(--amb-base)); }
+.amb-table--long > tbody:has(+ tfoot) > tr:last-child > * { border-bottom: 0; }
+.amb-table--long > tbody > tr :is(a[href], button, input, select, textarea, summary, [tabindex]) { scroll-margin-top: var(--amb-head-row); }
+.amb-explain > .amb-explain__line[data-amb-fit] { max-width: 11rem; }
+/* the room above a head: what floats over the screen it scrolls in */
+:where(.amb-shell:has(> .amb-appbar)) > .amb-screen { --amb-head-top: var(--amb-bar-h); }
+.amb-sheet { --amb-head-top: calc(-1 * var(--amb-space-5)); }
+@container amb (max-width: 719px) {
+  .amb-table--long.amb-table--stack > thead > tr > th { position: static; top: auto; z-index: auto; background: none; }
+}
 .amb-code { margin: 0; padding: var(--amb-space-3) var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- Documents: a page that is read, not operated (a report, a plan, a memo, a board) ---- */
@@ -1259,6 +1283,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--wide :is(th, td) { white-space: normal; }
   .amb-table--wide caption, .amb-table--wide > :is(thead, tbody, tfoot) > tr > :is(th, td, :first-child) { position: static; max-width: none; background: none; }
   .amb-table--wide > :is(thead, tbody, tfoot) > tr > :first-child { border-right: 0; }
+  /* a long table prints as it stands, its head standing where it is and repeating on each page, not pinned */
+  .amb-table--long > thead > tr > th { position: static; background: none; }
   .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head, .amb-tree__box { break-inside: avoid; }
   .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption { break-after: avoid; }
   /* a chart's picture, title and legend hold together; its open table of figures may run on */
@@ -1715,7 +1741,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
     .amb-shell--rail > .amb-screen:is(:has(> .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])), :where(:has(> .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])))) { padding-bottom: var(--amb-safe-bottom); }
     :is(.amb-screen, .amb-place) > .amb-split--panes { position: relative; flex: 1 1 0; min-height: 0; grid-template-columns: minmax(280px, min(340px, 45%)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
     :is(.amb-screen, .amb-place) > .amb-split--panes::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: var(--amb-space-6); background: linear-gradient(to bottom, var(--amb-base), transparent); pointer-events: none; }
-    .amb-split--panes > .amb-stack { align-content: start; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding-block: calc(var(--amb-space-6) + var(--amb-space-1)) var(--amb-space-6); scroll-padding-top: calc(var(--amb-space-6) + var(--amb-space-1)); }
+    .amb-split--panes > .amb-stack { align-content: start; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding-block: calc(var(--amb-space-6) + var(--amb-space-1)) var(--amb-space-6); scroll-padding-top: calc(var(--amb-space-6) + var(--amb-space-1)); --amb-head-top: calc(-1 * (var(--amb-space-6) + var(--amb-space-1))); }
     .amb-split--panes > .amb-stack:has(> .amb-foot) { padding-bottom: 0; scroll-padding-bottom: calc(2 * var(--amb-pill-h) + var(--amb-space-6)); }
   }
 }
@@ -2197,13 +2223,13 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 :where(.amb-shell--work:not(:has(> .amb-appbar))) > .amb-screen--docked { scroll-padding-top: calc(var(--amb-safe-top) + var(--amb-space-2)); }
 @media not print {
   /* a work screen with no hero opens a bar and --amb-space-5 down */
-  :where(.amb-shell:has(> .amb-appbar)) > .amb-screen--docked:not(:has(> .amb-hero, .amb-place:not([hidden]) > .amb-hero)) { padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); scroll-padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); }
+  :where(.amb-shell:has(> .amb-appbar)) > .amb-screen--docked:not(:has(> .amb-hero, .amb-place:not([hidden]) > .amb-hero)) { padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); scroll-padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); --amb-head-top: calc(-1 * var(--amb-space-5)); }
   @container amb (min-width: 960px) {
     @media (min-height: 640px) {
       /* in panes standing first, the panes run under the bar themselves: the screen opens nothing, each pane opens a
          bar and a gap. With filters or a notice before the split the screen keeps its opening and the panes add none */
       :where(.amb-shell:has(> .amb-appbar)) > .amb-screen--docked:not(:has(> .amb-hero, .amb-place:not([hidden]) > .amb-hero)):is(:has(> .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])), :where(:has(> .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])))):not(:has(:not([hidden], .amb-place) ~ .amb-split--panes:not([hidden]))) { padding-top: 0; }
-      :where(.amb-shell:has(> .amb-appbar)) > .amb-screen--docked:not(:has(> .amb-hero, .amb-place:not([hidden]) > .amb-hero)):not(:has(:not([hidden], .amb-place) ~ .amb-split--panes:not([hidden]))) .amb-split--panes > .amb-stack { padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); scroll-padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); }
+      :where(.amb-shell:has(> .amb-appbar)) > .amb-screen--docked:not(:has(> .amb-hero, .amb-place:not([hidden]) > .amb-hero)):not(:has(:not([hidden], .amb-place) ~ .amb-split--panes:not([hidden]))) .amb-split--panes > .amb-stack { padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); scroll-padding-top: calc(var(--amb-bar-h) + var(--amb-space-5)); --amb-head-top: calc(-1 * var(--amb-space-5)); }
     }
   }
 }

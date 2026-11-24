@@ -124,6 +124,7 @@ D3. Give each section one job, and build it from the part that does that job. Re
 | Give the judgement of the whole page | `Verdict` | an `.amb-stack` |
 | Show figures in lines and columns, with totals | `FiguresTable` | an `.amb-stack` |
 | Show a board of five columns or more that stays as columns, never stacked (a price board, a lot table) | `WideTable` | an `.amb-stack` |
+| Keep the heads of a table of ten lines or more in view as it scrolls (a ledger, a client list) | `LongTable` | an `.amb-stack` |
 | Show what a change did to a few figures | `Compare` | an `.amb-stack` |
 | List what was found, by severity | `Findings` | an `.amb-stack` |
 | Show a sequence of stages and which one is in hand | `Steps` | an `.amb-stack` |
@@ -252,8 +253,9 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | List what waits for an answer, and for how long | `InboxRow` |
 | Narrow a queue by kind, with a count for each | `Filters` |
 | Narrow one list by several kinds at once (its state, its month, its kind), with one Clear | `FilterRow` |
-| Say what a column's head means, on a tap or a key, never on a hover | `ExplainHead`, in a stacking table or a `WideTable` |
+| Say what a column's head means, on a tap or a key, never on a hover | `ExplainHead`, in a stacking table, a `WideTable` or a `LongTable` |
 | Show a board of five columns or more that stays as columns and scrolls in a frame of its own (a price board, a lot table) | `WideTable`, in an `.amb-pane`, a sheet or on the page |
+| Keep the head of a table of ten lines or more in view as its lines scroll (a ledger, a client list); a wide table pins its own | `LongTable`, in an `.amb-pane`, a sheet or on the page |
 | Show on every place what waits, a way to another app, the bell and the key | `StatusEnd`, at the end of the status of a `PlaceHead` (read both) |
 | Show what was done to a record, and when | `Journal` |
 | Show who brought whom, any number of people | `Tree` |
@@ -535,7 +537,7 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 - `data-amb-copy="value"` copies that value and shows the toast. Left empty, it copies the `.amb-plate__value` inside.
 - `.amb-segment__opt` presses itself, releases its neighbours and fires `amb:change`. With `data-amb-mood="name"` it also takes the shell to that mood.
 - `.amb-filter` opens its menu from its pill, presses the choice tapped, fires `amb:change` and names that choice in the pill; a menu that would leave the screen opens toward its start where the room is there, and in a row of filters where neither side holds it, it spans the row. In a `.amb-filter-row` it edges a filter set to anything but All, keeps Clear dimmed while every filter stands at All, and on Clear presses every All and fires one `amb:change` with `detail.clear` true.
-- `.amb-explain__btn` shows its head's line on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap elsewhere and the focus leaving shut it, and one line is open at a time. In a `.amb-wide` frame a head under the pinned column or past the frame's end is scrolled clear first, and its line stays inside the frame.
+- `.amb-explain__btn` shows its head's line on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap elsewhere and the focus leaving shut it, and one line is open at a time. In a `.amb-wide` frame a head under the pinned column or past the frame's end is scrolled clear first, and its line stays inside the frame. In an `.amb-table--long` a line never spans the row: one that fits neither side narrows to 11rem and takes the side with the room, and a control the keyboard takes to in its lines comes to rest below the head.
 - `.amb-more[aria-controls]` opens and closes its drawer.
 - `.amb-drop` takes dropped files into its input and fires `amb:refused` for those it will not take.
 - `.amb-handle` fires `amb:move` on the up and down arrow keys; so does a click on anything with `data-amb-move`.

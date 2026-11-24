@@ -657,6 +657,22 @@ ${body}
 </tbody>${tot}</table></div>`;
 };
 const wideParts = wideBoard("lots", "Lots on the board, in whole units", 6, true, true), wideWork = wideBoard("work", "Prices by lot, MYR a unit", 12, false);
+/* a long table (0.7.39, G4): a ledger of twelve entries, invented and in whole units, its head kept in view as the rows scroll. Four short columns,
+   so it stays a table at a phone's width (the stacked one is for the part's second table); two heads explain themselves, the code's from its start
+   and the units' from its end. Cells of the stacked one carry data-label, the other none */
+const LEDGER = [["EN-1041", "02 Nov 2026", "Rice, 25 unit bags", "1,240"], ["EN-1042", "02 Nov 2026", "Palm oil, 5 unit tins", "640"], ["EN-1043", "03 Nov 2026", "Sugar, 10 unit bags", "980"], ["EN-1044", "04 Nov 2026", "Plain flour, 10 unit bags", "730"], ["EN-1045", "04 Nov 2026", "Table salt, 1 unit packs", "1,500"], ["EN-1046", "05 Nov 2026", "Dried lentils, 5 unit bags", "450"], ["EN-1047", "06 Nov 2026", "Sunflower oil, 5 unit tins", "410"], ["EN-1048", "09 Nov 2026", "Brown sugar, 10 unit bags", "520"], ["EN-1049", "09 Nov 2026", "Wholemeal flour, 10 unit bags", "330"], ["EN-1050", "10 Nov 2026", "Coarse salt, 5 unit bags", "270"], ["EN-1051", "11 Nov 2026", "Dried chickpeas, 5 unit bags", "380"], ["EN-1052", "12 Nov 2026", "Short grain rice, 25 unit bags", "860"]];
+const LEDGER_HEADS = [["Code", 0, "code", "The entry's number on the book, kept for good and never used twice."], ["Date"], ["Entry"], ["Units", 1, "units", "What the book holds of the entry, counted in whole units."]];
+const LOANS = [["RP-1201", "05 Dec 2025", "Instalment 1 of 60", "5,200"], ["RP-1202", "05 Jan 2026", "Instalment 2 of 60", "5,200"], ["RP-1203", "05 Feb 2026", "Instalment 3 of 60", "5,200"], ["RP-1204", "05 Mar 2026", "Instalment 4 of 60", "5,200"], ["RP-1205", "06 Apr 2026", "Instalment 5 of 60", "5,200"], ["RP-1206", "05 May 2026", "Instalment 6 of 60", "5,200"], ["RP-1207", "08 Jun 2026", "Instalment 7 of 60, with a late fee", "5,250"], ["RP-1208", "06 Jul 2026", "Instalment 8 of 60", "5,200"], ["RP-1209", "05 Aug 2026", "Instalment 9 of 60", "5,200"], ["RP-1210", "07 Sep 2026", "Instalment 10 of 60", "5,200"], ["RP-1211", "05 Oct 2026", "Instalment 11 of 60", "5,200"], ["RP-1212", "05 Nov 2026", "Instalment 12 of 60", "5,200"]];
+const longTable = (id, caption, o = {}) => {
+  const rows = o.rows || LEDGER, heads = o.heads || LEDGER_HEADS, label = (i) => (o.stack ? ` data-label="${heads[i][0]}"` : "");
+  return `<table class="amb-table amb-table--long${o.stack ? " amb-table--stack" : ""}"><caption>${caption}</caption>
+<thead><tr>${heads.map(([w, isnum, eid, line]) => `<th scope="col"${isnum ? ' class="is-num"' : ""}>${eid ? EXPLAIN(w, id + "-" + eid, line) : w}</th>`).join("")}</tr></thead>
+<tbody>
+${rows.map(([code, date, entry, units]) => `<tr><th scope="row">${code}</th><td${label(1)}>${date}</td><td${label(2)}>${entry}</td><td${label(3)} class="is-num">${units}</td></tr>`).join("\n")}
+</tbody></table>`;
+};
+const longParts = longTable("ledger", "Entries on the book, in whole units"), longStack = longTable("ledger-stack", "The same entries, stacked on a phone", { stack: true }), longWork = longTable("work-ledger", "Entries on the book, in whole units");
+const longDoc = longTable("doc-ledger", "Instalments paid on the term loan, in whole ringgit", { rows: LOANS, heads: [["Code", 0, "code", "The instalment's number on the loan's book, kept for good and never used twice."], ["Date"], ["Instalment"], ["Paid, MYR", 1, "paid", "What was paid on the day, the late fee included."]] });
 const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
   .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page" aria-label="Queue, 6 waiting"' : ""}>${ic(i)}<span>${l}</span>${l === "Queue" ? '<span class="amb-tab__count" aria-hidden="true">6</span>' : ""}</button>`).join("")}</nav>`;
 /* a working shell (0.7.16, redrawn 0.7.20): the same kind of screen with amb-shell--work, in a wide frame: the hero a
@@ -697,6 +713,8 @@ ${select}
 ${options("work-pay")}
 <h2 class="amb-section">Prices by lot</h2>
 <div class="amb-pane">${wideWork}</div>
+<h2 class="amb-section">Entries on the book</h2>
+<div class="amb-pane">${longWork}</div>
 <h2 class="amb-section">Messages</h2>
 ${thread}
 <h2 class="amb-section">Journal</h2>
@@ -960,9 +978,9 @@ const kindPanel = (key, mode) => {
 const kindPanels = `<div class="spec-grid">\n${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => kindPanel(k, mode))).join("\n")}\n</div>`;
 
 export const DOCS = [
-  { file: "report", name: "DocReport", title: "A report", attrs: 'data-mood="dusk"', says: "The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, findings by severity, and the evidence.",
+  { file: "report", name: "DocReport", title: "A report", attrs: 'data-mood="dusk"', says: "The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, a long ledger whose head stays in view, findings by severity, and the evidence.",
     body: `${docHero("Report, 12 Nov 2026", `Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years`, `The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.`, "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
-<div class="amb-doc">${contents([["verdict", "Verdict"], ["figures", "The figures"], ["findings", "Findings"], ["evidence", "Evidence"]])}
+<div class="amb-doc">${contents([["verdict", "Verdict"], ["figures", "The figures"], ["ledger", "The ledger"], ["findings", "Findings"], ["evidence", "Evidence"]])}
 <div class="amb-doc__body">
 <div class="amb-tiles">
 ${docTile("Net saving, five years", figure(f2(L.net * 1000)), `${myr(sum(L.saved))} of interest, less ${myr(L.costs)} of costs`, "muted", `${claim("estimate")} Not discounted.`)}
@@ -972,6 +990,7 @@ ${docTile("Costs won back", unitFigure("month", L.payback), "of 60, in March 202
 </div>
 ${sec("verdict", "Verdict", "", `<div class="amb-stack">${verdict}</div>\n${prose}`)}
 ${sec("figures", "The figures", "in thousands of ringgit", `<div class="amb-stack">${figTable}\n${compareTable}</div>`)}
+${sec("ledger", "The ledger", "twelve instalments, in whole ringgit", `<div class="amb-stack">${longDoc}</div>`)}
 ${sec("findings", "Findings", "three, the most severe first", `<div class="amb-stack">${findings}</div>`)}
 ${sec("evidence", "Evidence", "how far each figure can be trusted", `<p class="amb-blurb">Every figure in this report carries one of four words: verified, estimate, assumption or unverified. The sources are numbered as they are filed.</p>\n<div class="amb-stack">${evidenceTable}</div>`)}
 </div></div>` },
@@ -1032,6 +1051,7 @@ ${part("Filter", "A choice that narrows a list, at the head of that list: a quie
 ${part("Filters that combine", "Several filters of different kinds over one list, in one row: each pill names its kind and the choice made, a filter set to anything but All is edged, and one Clear at the row's end puts every filter back to All. Each choice is counted with the other filters as they stand, so every pressed choice holds the same number.", filterRow, "spec-stage--col")}
 ${part("Head that explains", "A column's head whose word opens its line of explanation, on a tap, a click or the focus a key brings, never on a hover alone: the info glyph after the word says a line is there. A second tap, Escape or a tap elsewhere shuts it. On a phone the stacked table keeps these heads in sight as a key over its lines.", explainTable, "spec-stage--col")}
 ${part("Wide table", "A board with more columns than a phone holds keeps its columns at every width and scrolls inside its own frame, both ways: the first column and the head stay in sight, a head can explain itself, and where the frame meets an end the scroll goes on to the page. A table that fits takes no scroll, and a short one its own height.", wideParts, "spec-stage--col")}
+${part("Long table", "A table of ten lines or more keeps its column heads in sight as the rows scroll under them: amb-table--long, on a table that is not wide (a wide table pins its own head in its own frame). The head stands just under what floats over the screen, the app bar here, on the ground the table stands on, and its rule moves with it; the caption scrolls away. A head can still explain itself, its line opening over the rows. The second table stacks on a phone, where its head is already out of the way and nothing sticks.", `<div class="amb-stack">${longParts}\n${longStack}</div>`, "spec-stage--col")}
 ${part("Row", "A 56px thumb, two lines, what trails, and a hairline that starts where the text does. The thumb takes the mood of its own kind. A row is tappable whole and trails its amount, or it carries controls of its own and the amount moves to the second line. A suspended row says why in words.",
   `<ul class="amb-list amb-list--ruled">${ACCOUNTS.slice(0, 2).map(accountRow).join("")}${controlRow(ACCOUNTS[3])}
 ${loanRow("HF", "Home financing", "Instalment 4 of 61, MYR 2,450.00 a month", 4, 61, "MYR 139,650.00")}

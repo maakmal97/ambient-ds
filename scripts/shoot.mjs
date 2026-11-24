@@ -1406,6 +1406,329 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a stacked table's head stands still", ...got, pass: ok });
 }
 
+/* 0.7.39: a long table's head kept in view (G4). A long ledger of twelve lines (amb-table--long) in the Parts (the page's screen, its app bar
+   floating over it and its dock under it), in the work screen's order (a screen at 390; from 960 a pane that scrolls apart under its place
+   head) and in the report (a document's page, nothing floating), at 390 by touch in Edge and in WebKit, at 1180 in Edge and WebKit and
+   at 1440 in Edge, light and dark. Scrolled to 40 per cent of the table, every head cell stands where it was sent and nowhere else:
+   its top is the room above it (the bar's foot where the bar floats over the scroller, 0 in a pane and a page), within 1px; each is
+   sticky; its ground is the nearest ground drawn under the table; its rule is a 1px solid bottom border, the table's borders
+   are separate, and as drawn (the screenshot's pixels, decoded here) the row at the head's foot is that rule's colour; nothing
+   of a row shows through it (a hit at the start, the middle and the end of each cell lands on that cell), also when every cell of
+   the body is positioned as a chip or a glyph may make it (the head is over the rows); the caption is not pinned. In light: a head's
+   line opens below it (or above), never spans the row, stays inside what scrolls it, is no wider than 11rem where it was narrowed,
+   and is drawn over the cells, positioned or not; the dock and a pane's foot stand over the head where it passes under them, and the
+   app bar's circle stands over the head where the table's end pushes it up under it. Where a table stacks (390), the stacked long
+   table lays out exactly as it does without amb-table--long; from 720px of its container its head sticks as the other's does. A
+   control the keyboard takes to in a line comes to rest below the head. At 1180 in Edge (light, Parts): forced colours keep the head
+   opaque with its rule drawn, and print sets nothing sticky. At 390 in Edge (a page, and a screen with a bar) the safe area is
+   part of the room above. A screen at 390 and a pane at 1180 that run under the bar (the hero taken away) keep their head below the
+   bar's foot. In a sheet (390 and 1180) the head stands at the sheet's own top. At 360, in Edge and WebKit, a line that fits neither
+   side (the Date head given the Code head's explanation) narrows to 11rem, from its start where that holds it and from its end,
+   the head made a column of figures, where only the start does; it stays inside the screen, below its head, over the cells. No page
+   error. A failing case is named. G4_ENVS (a list of "390 edge", "1180 edge", "360 webkit" and the like) narrows a mutation run to
+   the environments it needs */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  /* a PNG as Playwright writes it, as the thumb's audit reads one */
+  const decode = (buf) => {
+    let p = 8, w = 0, h = 0, ct = 0;
+    const idat = [];
+    while (p < buf.length) {
+      const n = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8);
+      if (t === "IHDR") { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ct = buf[p + 17]; } else if (t === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + n));
+      p += 12 + n;
+    }
+    const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * h);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (stride + 1)];
+      for (let x = 0; x < stride; x++) {
+        const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        out[y * stride + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+    }
+    return { w, h, at: (x, y) => [out[y * stride + x * bpp], out[y * stride + x * bpp + 1], out[y * stride + x * bpp + 2]] };
+  };
+  const rgba = (c) => { const m = /rgba?\(([^)]*)\)/.exec(c) || [0, "0,0,0,0"], p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const blend = (top, under) => { const t = rgba(top), u = rgba(under); return [0, 1, 2].map((i) => t[i] * t[3] + u[i] * (1 - t[3])); };
+  /* page-side: the long table scrolled to 40 per cent of it, measured where it stands */
+  const HALF = (tb, positioned) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), num = (s) => parseFloat(s) || 0;
+    for (let n = tb; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(cs(sc).overflowY)) sc = sc.parentElement;
+    const bar = document.querySelector(".amb-appbar"), S = R(sc), B = bar && R(bar), room = B && B.left < S.right && B.right > S.left ? Math.max(0, B.bottom - S.top) : 0;
+    const ths = [...tb.querySelectorAll("thead > tr > th")], body = [...tb.querySelectorAll("tbody > tr > *")], T0 = R(tb);
+    if (positioned) for (const c of body) c.style.position = "relative";
+    sc.scrollTop += T0.top - (S.top + room) + 0.4 * T0.height;
+    const T = R(tb), opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
+    let ground = ""; for (let n = tb.parentElement; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    const at = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest("th"); };
+    const hits = ths.map((t) => { const r = R(t), y = r.top + r.height / 2; return [r.left + 6, r.left + r.width / 2, r.right - 6].map((x) => at(x, y) === t); });
+    const r0 = R(ths[0]), line = cs(ths[0]);
+    return {
+      kind: /amb-stack/.test(sc.className) ? "pane" : /amb-sheet/.test(sc.className) ? "sheet" : "screen", room, scrolled: Math.round(sc.scrollTop), tops: ths.map((t) => Math.round((R(t).top - S.top) * 10) / 10),
+      sticky: ths.every((t) => cs(t).position === "sticky"), z: ths.map((t) => num(cs(t).zIndex)), ground, bgs: ths.map((t) => cs(t).backgroundColor), collapse: cs(tb).borderCollapse,
+      rule: [line.borderBottomStyle, num(line.borderBottomWidth), line.borderBottomColor], caption: cs(tb.querySelector("caption")).position, hits, inTable: T.bottom - r0.bottom,
+      head: { left: r0.left, top: r0.top, bottom: r0.bottom, width: r0.width }, rows: body.length, doc: document.documentElement.scrollWidth <= innerWidth + 1, scr: sc.scrollWidth <= sc.clientWidth + 1,
+    };
+  };
+  /* page-side: one head's line, where it stands, against the head, what scrolls the table and what is drawn on top */
+  const LINE = (tb, i) => {
+    const R = (e) => e.getBoundingClientRect(), b = tb.querySelectorAll(".amb-explain__btn")[i], l = document.getElementById(b.getAttribute("aria-controls")), lr = R(l), th = b.closest("th"), tr = R(th);
+    let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    const S = R(sc), on = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && l.contains(e); };
+    return { head: b.textContent.trim(), exp: b.getAttribute("aria-expanded"), vis: l.checkVisibility ? l.checkVisibility() : !l.hidden, span: l.hasAttribute("data-amb-span"), fit: l.hasAttribute("data-amb-fit"), start: l.hasAttribute("data-amb-start"), up: l.hasAttribute("data-amb-up"),
+      below: l.hasAttribute("data-amb-up") ? lr.bottom <= tr.top + 1 : lr.top >= tr.bottom - 1, in: lr.left >= S.left - 0.5 && lr.right <= S.right + 0.5 && lr.left >= -0.5 && lr.right <= innerWidth + 0.5,
+      over: on(lr.left + lr.width / 2, lr.top + 8) && on(lr.left + 8, lr.bottom - 4) && on(lr.right - 8, lr.bottom - 4), w: Math.round(lr.width), th: { left: tr.left, right: tr.right } };
+  };
+  const ENVS = [[390, 844, true, "edge"], [390, 844, true, "webkit"], [1180, 820, false, "edge"], [1180, 820, false, "webkit"], [1440, 900, false, "edge"]].filter(([w, , , k]) => !process.env.G4_ENVS || process.env.G4_ENVS.split(",").includes(w + " " + k));
+  const PLACES = [["parts", URL], ["work", URL + "work.html"], ["doc", URL + "report.html"]], SEL = "table.amb-table--long:not(.amb-table--stack)";
+  for (const [w, h, touch, kit] of ENVS) for (const scheme of ["light", "dark"]) for (const [which, at] of PLACES) {
+    const K = `${w} ${kit} ${scheme} ${which}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(at, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }, at));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const tbl = page.locator(SEL).first(), wait = () => page.waitForTimeout(150), press = (loc) => loc.evaluate((b) => b.click());
+    const g = got[K] = await tbl.evaluate(HALF, false);
+    await wait();
+    const room = g.room;
+    need(K + " twelve lines, a table the screen can scroll by", g.rows >= 40 && g.inTable > 100);
+    need(K + " the scroller is " + (which === "work" && w >= 960 ? "a pane" : "a screen"), g.kind === (which === "work" && w >= 960 ? "pane" : "screen"));
+    need(K + " the room above is " + (which === "doc" || (which === "work" && w >= 960) ? "0" : "the app bar's foot, 52px"), which === "doc" || (which === "work" && w >= 960) ? room === 0 : room >= 40);
+    need(K + " every head cell is sticky", g.sticky);
+    need(K + " every head cell stands at the room above, within 1px " + g.tops.join(","), g.tops.every((t) => Math.abs(t - room) <= 1));
+    need(K + " the head cell's ground is the nearest ground drawn under the table", !!g.ground && g.bgs.every((b) => b === g.ground));
+    need(K + " the head's rule is a 1px solid bottom border, in a table of separate borders", g.rule[0] === "solid" && g.rule[1] === 1 && g.collapse === "separate" && rgba(g.rule[2])[3] > 0);
+    need(K + " the caption is not pinned", g.caption === "static");
+    need(K + " no row shows through the head (a hit at each cell's start, middle and end lands on that cell)", g.hits.every((x) => x.every(Boolean)));
+    need(K + " nothing scrolls sideways", g.doc && g.scr);
+    /* the rule as drawn: the row at the head's foot is the rule's colour over the head's ground */
+    const y0 = Math.round(g.head.bottom) - 4, want = blend(g.rule[2], g.ground);
+    let shot = null;
+    try { shot = decode(await page.screenshot({ type: "png", clip: { x: Math.round(g.head.left) + 2, y: y0, width: 4, height: 6 } })); } catch (x) { shot = null; }
+    g.drawn = shot ? [2, 3, 4].map((r) => shot.at(1, r).join(",")) : ["the head is off the screen"];
+    need(K + " the rule is drawn at the head's foot, as pixels " + g.drawn.join(" | ") + " for " + want.map(Math.round).join(","), !!shot && [2, 3, 4].some((r) => shot.at(1, r).every((v, i) => Math.abs(v - want[i]) <= 8)));
+    /* the head is over the rows, though every cell of the body is positioned */
+    const p = got[K].positioned = await tbl.evaluate(HALF, true);
+    need(K + " the head is over the rows when the body's cells are positioned too", p.hits.every((x) => x.every(Boolean)) && p.z.every((z) => z >= 1));
+    await tbl.evaluate((tb) => { for (const c of tb.querySelectorAll("tbody > tr > *")) c.style.position = ""; });
+    if (scheme === "light") {
+      /* each head that explains itself, its line opened while the head is stuck, the body positioned and not */
+      const btns = tbl.locator(".amb-explain__btn");
+      got[K].lines = [];
+      for (let i = 0, n = await btns.count(); i < n; i++) for (const positioned of [false, true]) {
+        await tbl.evaluate(HALF, positioned);
+        await wait();
+        await press(btns.nth(i));
+        await wait();
+        const l = await tbl.evaluate(LINE, i);
+        got[K].lines.push({ positioned, ...l });
+        const L = `${K} ${l.head} line${positioned ? " (body positioned)" : ""}`;
+        need(L + " opens", l.exp === "true" && l.vis);
+        need(L + " opens below its head, or above", l.below);
+        need(L + " never spans the row", !l.span);
+        need(L + " stands inside what scrolls it", l.in);
+        need(L + " is drawn over the cells", l.over);
+        need(L + " is 11rem wide where it was narrowed", !l.fit || l.w <= 177);
+        await page.keyboard.press("Escape"); await wait();
+        await tbl.evaluate((tb) => { for (const c of tb.querySelectorAll("tbody > tr > *")) c.style.position = ""; });
+      }
+      /* the dock, and a pane's foot, stand over the head where it passes under them, and the bar's circle where the table's end pushes the head up under it */
+      const over = await tbl.evaluate((tb) => {
+        const R = (e) => e.getBoundingClientRect(), th = [...tb.querySelectorAll("thead > tr > th")], out = {};
+        let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+        const inHead = (x, y) => th.find((t) => { const r = R(t); return r.left <= x && r.right >= x && r.top <= y && r.bottom >= y; });
+        const shell = document.querySelector(".amb-shell"), dock = shell.querySelector(":scope > .amb-dock > .amb-tabbar"), bar = shell.querySelector(":scope > .amb-appbar .amb-circle"), pill = document.querySelector(".amb-foot .amb-pill");
+        if (dock && dock.getClientRects().length) {
+          const d = R(dock), x = d.left + d.width / 2, y = d.top + d.height / 2, nat = () => R(tb.querySelector("caption")).bottom;
+          sc.scrollTop += nat() - (d.top + 4);
+          const e = document.elementFromPoint(x, y);
+          out.dock = { overlaps: !!inHead(x, y), on: !!e && !!e.closest(".amb-tabbar") };
+        }
+        if (pill && pill.getClientRects().length) {
+          const q = R(pill), x = q.left + q.width / 2, y = q.top + q.height / 2, nat = () => R(tb.querySelector("caption")).bottom;
+          sc.scrollTop += nat() + R(th[0]).height / 2 - y;
+          const e = document.elementFromPoint(x, y);
+          out.foot = { overlaps: !!inHead(x, y), on: !!e && pill.contains(e) };
+        }
+        if (bar) {
+          const c = R(bar), x = c.left + c.width / 2, y = c.top + c.height / 2, T = R(tb), r0 = R(th[0]);
+          sc.scrollTop += T.bottom - (y + r0.height / 2);
+          const e = document.elementFromPoint(x, y);
+          out.bar = { overlaps: !!inHead(x, y), on: !!e && !!e.closest(".amb-circle") };
+        }
+        return out;
+      });
+      got[K].over = over;
+      for (const [what, o] of Object.entries(over)) need(`${K} the ${what} stands over the head where it passes under it` + (o.overlaps ? "" : " (they do not meet here: " + JSON.stringify(o) + ")"), !o.overlaps || o.on);
+      if (w === 390 && which !== "doc") need(K + " the dock and the bar were both met by the head", !!over.dock && over.dock.overlaps && !!over.bar && over.bar.overlaps);
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  /* where a table stacks: the stacked long table lays out as it does without amb-table--long (390), and from 720px of its container its head sticks as the other's does */
+  for (const [w, h, touch, kit] of ENVS.filter(([w]) => w === 390 || w === 1180)) {
+    const K = `${w} ${kit} stacked`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const stk = page.locator("table.amb-table--long.amb-table--stack").first();
+    if (w === 390) {
+      got[K] = await stk.evaluate((tb) => {
+        const R = (e) => e.getBoundingClientRect(), shape = () => [...tb.querySelectorAll("caption, thead, thead > tr > th, tbody > tr, tbody > tr > *")].map((e) => { const r = R(e); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(","); });
+        tb.scrollIntoView({ block: "center" });
+        const th = [...tb.querySelectorAll("thead > tr > th")], pos = th.map((t) => getComputedStyle(t).position), long = shape();
+        tb.classList.remove("amb-table--long");
+        const plain = shape();
+        tb.classList.add("amb-table--long");
+        return { same: long.length === plain.length && long.every((v, i) => v === plain[i]), n: long.length, pos, bg: th.map((t) => getComputedStyle(t).backgroundColor) };
+      });
+      need(K + " the stacked long table lays out as it does without amb-table--long", got[K].same && got[K].n > 40);
+      need(K + " its head cells stand still, on no ground of their own", got[K].pos.every((p) => p === "static" || p === "absolute") && got[K].bg.every((b) => /^rgba\(.*,\s*0\)$/.test(b) || b === "transparent"));
+    } else {
+      const s = await stk.evaluate(HALF, false);
+      got[K] = s;
+      need(K + " from 720px of its container the stacked long table's head sticks at the room above, within 1px", s.sticky && s.tops.every((t) => Math.abs(t - s.room) <= 1) && s.room >= 40);
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  /* a control the keyboard takes to in a line comes to rest below the head: a link set in the fourth line, that line scrolled half under the head, then focused */
+  for (const [w, h, touch, kit, which, at] of [[390, 844, true, "edge", "work", URL + "work.html"], [390, 844, true, "webkit", "work", URL + "work.html"], [1180, 820, false, "edge", "work", URL + "work.html"], [1180, 820, false, "webkit", "doc", URL + "report.html"]].filter(([w, , , k]) => !process.env.G4_ENVS || process.env.G4_ENVS.split(",").includes(w + " " + k))) {
+    const K = `${w} ${kit} ${which} keyboard`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(at, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }, at));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const tbl = page.locator(SEL).first();
+    await tbl.evaluate(HALF, false);
+    got[K] = await tbl.evaluate((tb) => {
+      const R = (e) => e.getBoundingClientRect(), row = tb.querySelectorAll("tbody > tr")[5], cell = row.children[2], a = document.createElement("a");
+      a.href = "#entry"; a.textContent = "Open"; cell.append(a);
+      let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+      const head = R(tb.querySelector("thead > tr > th")), top = () => R(a).top;
+      sc.scrollTop += R(a).top - (head.bottom - 10);
+      const hidden = top() < head.bottom - 1;
+      a.focus();
+      return { hidden, after: Math.round(top() - R(tb.querySelector("thead > tr > th")).bottom), focused: document.activeElement === a };
+    });
+    need(K + " the link began under the head", got[K].hidden && got[K].focused);
+    need(K + " the focused link comes to rest below the head (" + got[K].after + "px)", got[K].after >= -1);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  /* a line that fits neither side (360, by touch, in Edge and WebKit): the Date head given the Code head's explanation, which hangs from a third of the way
+     along a screen 360px wide, with no room at either side for 18rem. The line narrows (data-amb-fit, no wider than 11rem), takes a side that holds it, and
+     stays inside the screen, below its head, never spanning, over the cells. Given the head's start (the Date head as it is) it keeps its side; made a column of figures (the line
+     hung from its end, where the head has 148px) it takes the start's. */
+  for (const [kit, from] of [["edge", "its start"], ["edge", "its end"], ["webkit", "its start"], ["webkit", "its end"]]) {
+    if (process.env.G4_ENVS && !process.env.G4_ENVS.split(",").includes("360 " + kit)) continue;
+    const K = `360 ${kit} a line that fits neither side, hung from ${from}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(360, 800, 1, { hasTouch: true, isMobile: true }));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const tbl = page.locator(SEL).first();
+    await tbl.evaluate(HALF, false);
+    await tbl.evaluate((tb) => {
+      const heads = [...tb.querySelectorAll("thead > tr > th")], from = heads[0].querySelector(".amb-explain"), clone = from.cloneNode(true), line = clone.querySelector(".amb-explain__line"), btn = clone.querySelector(".amb-explain__btn");
+      line.id = "explain-ledger-date"; btn.setAttribute("aria-controls", line.id); btn.setAttribute("aria-describedby", line.id); btn.firstChild.nodeValue = "Date";
+      heads[1].textContent = ""; heads[1].append(clone);
+    });
+    if (from === "its end") await tbl.evaluate((tb) => tb.querySelectorAll("thead > tr > th")[1].classList.add("is-num"));
+    await page.waitForTimeout(150);
+    await tbl.locator(".amb-explain__btn").nth(1).evaluate((b) => b.click());
+    await page.waitForTimeout(150);
+    const l = got[K] = await tbl.evaluate(LINE, 1);
+    need(K + " opens", l.exp === "true" && l.vis);
+    need(K + " was narrowed, to 11rem or less (" + l.w + "px)", l.fit && l.w <= 177);
+    need(K + " stands on the side that holds it", from === "its start" ? !l.start : l.start);
+    need(K + " never spans the row", !l.span);
+    need(K + " stands inside the screen", l.in);
+    need(K + " opens below its head", l.below);
+    need(K + " is drawn over the cells", l.over);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  /* a sheet (Edge, 390 and 1180): a long table in the work screen's sheet, with a second under it to scroll by, keeps its head at the sheet's own top, the room above it nothing */
+  for (const [w, h, touch] of [[390, 844, true], [1180, 820, false]]) {
+    if (process.env.G4_ENVS && !process.env.G4_ENVS.split(",").includes(w + " edge")) continue;
+    const K = `${w} edge a long table in a sheet`, { context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }, URL + "work.html");
+    got[K] = await page.evaluate(async () => {
+      const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), src = document.querySelector("table.amb-table--long"), sheet = document.querySelector("dialog.amb-sheet"), body = sheet.querySelector(".amb-sheet__body") || sheet, tb = src.cloneNode(true);
+      for (const x of tb.querySelectorAll(".amb-explain")) x.parentElement.textContent = x.querySelector(".amb-explain__btn").textContent;
+      body.append(tb); body.append(tb.cloneNode(true));
+      sheet.showModal();
+      await new Promise((done) => setTimeout(done, 700));
+      sheet.style.scrollBehavior = "auto";
+      const S = R(sheet), T = R(tb), th = [...tb.querySelectorAll("thead > tr > th")], edge = S.top + sheet.clientTop;
+      sheet.scrollTop += T.top - S.top + 0.4 * T.height;
+      return { scrolled: Math.round(sheet.scrollTop), tops: th.map((t) => Math.round((R(t).top - edge) * 10) / 10), sticky: th.every((t) => cs(t).position === "sticky"), hits: th.every((t) => { const r = R(t), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && e.closest("th") === t; }) };
+    });
+    need(K + " the head stands at the sheet's top, sticky, nothing through it (" + got[K].tops.join(",") + ")", got[K].scrolled > 100 && got[K].sticky && got[K].tops.every((t) => Math.abs(t) <= 1) && got[K].hits);
+    await context.close();
+  }
+  /* the safe area is part of the room above (390, Edge): a page's head stands as far down as the notch, and a screen with a bar under the bar, which holds the notch too */
+  if (!process.env.G4_ENVS || process.env.G4_ENVS.split(",").includes("390 edge")) for (const [which, at] of [["doc", URL + "report.html"], ["parts", URL]]) {
+    const K = `390 edge ${which} safe area`, { context, page } = await open(390, 844, 1, { hasTouch: true, isMobile: true }, at);
+    await page.evaluate(() => document.documentElement.style.setProperty("--amb-safe-top", "47px"));
+    await page.waitForTimeout(100);
+    got[K] = await page.locator(SEL).first().evaluate(HALF, false);
+    const bar = await page.evaluate(() => { const b = document.querySelector(".amb-appbar"), s = document.querySelector(".amb-screen").getBoundingClientRect(); return b ? b.getBoundingClientRect().bottom - s.top : 0; });
+    const want = which === "doc" ? 47 : bar;
+    need(K + " the head stands " + (which === "doc" ? "47px down, at the notch's foot" : "at the bar's foot, which holds the notch") + " (" + got[K].tops.join(",") + " for " + want + ")", want >= 47 && got[K].tops.every((t) => Math.abs(t - want) <= 1));
+    await context.close();
+  }
+  /* a screen or a pane that runs under the bar (Edge, 390 and 1180): the work screen's hero taken away leaves its screen, and from 960px its pane, opening
+     under the bar's foot a gap down, its head just below the bar's foot */
+  for (const [w, h, touch] of [[390, 844, true], [1180, 820, false]]) {
+    if (process.env.G4_ENVS && !process.env.G4_ENVS.split(",").includes(w + " edge")) continue;
+    const K = `${w} edge ${w < 960 ? "a screen" : "a pane"} with no hero under the bar`, { context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }, URL + "work.html");
+    await page.evaluate(() => { for (const x of document.querySelectorAll(".amb-screen > .amb-hero")) x.remove(); });
+    await page.waitForTimeout(150);
+    const s = got[K] = await page.locator(SEL).first().evaluate(HALF, false);
+    need(K + ": it scrolls (" + s.kind + "), and its head stands at the bar's foot (" + s.tops.join(",") + " for " + Math.round(s.room) + ")", s.kind === (w < 960 ? "screen" : "pane") && s.room >= 40 && s.sticky && s.tops.every((t) => Math.abs(t - s.room) <= 1));
+    await context.close();
+  }
+  /* a long table with a foot (Edge, 1180): the last line's rule is not doubled by the foot's heavier one, as the wide table's is not */
+  if (!process.env.G4_ENVS || process.env.G4_ENVS.split(",").includes("1180 edge")) {
+    const { context, page } = await open(1180, 820, 1, {});
+    const f = got["1180 edge a foot"] = await page.locator(SEL).first().evaluate((tb) => {
+      const cs = (e) => getComputedStyle(e), n = tb.querySelectorAll("thead > tr > th").length, foot = document.createElement("tfoot");
+      foot.innerHTML = '<tr><th scope="row">Total</th>' + "<td></td>".repeat(n - 2) + '<td class="is-num">0</td></tr>';
+      tb.append(foot);
+      return { last: [...tb.querySelectorAll("tbody > tr:last-child > *")].map((c) => cs(c).borderBottomWidth), foot: [...foot.querySelectorAll("tr > *")].map((c) => cs(c).borderTopWidth) };
+    });
+    need("1180 edge a long table with a foot: the last line's rule is not doubled by the foot's (" + f.last.join(",") + " over " + f.foot.join(",") + ")", f.last.length > 3 && f.last.every((w) => w === "0px") && f.foot.every((w) => w === "2px"));
+    await context.close();
+  }
+  /* forced colours and print (1180, Edge, light, Parts) */
+  if (!process.env.G4_ENVS || process.env.G4_ENVS.split(",").includes("1180 edge")) {
+    const { context, page } = await open(1180, 820, 1, {}), tb = page.locator(SEL).first();
+    await tb.evaluate(HALF, false);
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.waitForTimeout(150);
+    const fc = await tb.evaluate((t) => { const th = [...t.querySelectorAll("thead > tr > th")], cs = (e) => getComputedStyle(e), clear = (c) => /^rgba\(.*,\s*0\)$/.test(c) || c === "transparent"; return { opaque: th.every((c) => !clear(cs(c).backgroundColor)), rule: th.every((c) => cs(c).borderBottomStyle === "solid" && parseFloat(cs(c).borderBottomWidth) >= 1 && !clear(cs(c).borderBottomColor)) }; });
+    await page.emulateMedia({ forcedColors: "none", media: "print" });
+    await page.setViewportSize({ width: 680, height: 900 });
+    await page.waitForTimeout(150);
+    const pr = await tb.evaluate((t) => { const th = [...t.querySelectorAll("thead > tr > th")], cs = (e) => getComputedStyle(e); return { sticky: th.some((c) => cs(c).position === "sticky"), clear: th.every((c) => /^rgba\(.*,\s*0\)$/.test(cs(c).backgroundColor) || cs(c).backgroundColor === "transparent"), fits: t.getBoundingClientRect().width <= innerWidth + 1 }; });
+    got["1180 edge forced colours and print"] = { fc, pr };
+    need("1180 edge forced colours: the head stays opaque", fc.opaque);
+    need("1180 edge forced colours: the head's rule is drawn", fc.rule);
+    need("1180 edge print: nothing is pinned, no ground drawn, the table fits", !pr.sticky && pr.clear && pr.fits);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a long table's head kept in view: scrolled to 40 per cent of a ledger of twelve lines, every head cell is sticky at the room above it (the bar's foot where the bar floats over the screen, 0 in a pane that scrolls apart and on a document's page, the safe area as part of it), on the ground the table stands on, its rule drawn at its foot, no row through it, over the rows; a head's line below it, never spanning, over the cells; the dock, a pane's foot and the bar over the head; a stacked one unchanged; the keyboard's focus below the head; forced colours and print; at 390 in Edge and WebKit, 1180 in Edge and WebKit and 1440 in Edge, light and dark${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a long table's head kept in view", ...got, pass: ok });
+}
+
 /* 0.7.37: a status end of five (G11). What always holds, wherever it stands: every control 44px each way, inside its
    status and the window, its glyph drawn; in a working shell's bar row nothing of the bar within 12px of it and one line;
    the segment's row its own height; the link a real address with no target. And where the room is, what it keeps: its

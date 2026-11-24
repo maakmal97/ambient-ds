@@ -880,14 +880,14 @@ const EXPLAIN_IS = '<th scope="col"><span class="amb-explain"><button type="butt
 for (const th of find(top, (n) => n.tag === "th")) {
   const hint = [th, ...find(th, () => true)].find((n) => /(^|\s)title\s*=/.test(n.attrs));
   let tb = th; while (tb && tb.tag !== "table") tb = tb.parent;
-  if (hint) bad(hint, tb && (tb.cls.includes("amb-table--stack") || tb.cls.includes("amb-table--wide")) ? `a head's hint in title shows on a hover alone, which a phone and a key never reach: make it a head that explains itself, ${EXPLAIN_IS}` : "a head's hint in title shows on a hover alone, which a phone and a key never reach: write it in the table's basis under it");
+  if (hint) bad(hint, tb && (tb.cls.includes("amb-table--stack") || tb.cls.includes("amb-table--wide") || tb.cls.includes("amb-table--long")) ? `a head's hint in title shows on a hover alone, which a phone and a key never reach: make it a head that explains itself, ${EXPLAIN_IS}` : "a head's hint in title shows on a hover alone, which a phone and a key never reach: write it in the table's basis under it");
 }
 for (const n of find(top, (n) => n.cls.includes("amb-explain__btn") || n.cls.includes("amb-explain__line"))) if (!n.parent || !n.parent.cls.includes("amb-explain")) bad(n, `${n.cls.includes("amb-explain__btn") ? "a head's button" : "a head's line"} standing outside its head: both stand in <span class="amb-explain">, the whole of a column's head, ${EXPLAIN_IS}`);
 {
   const lineIds = new Map();
   for (const x of find(top, is("amb-explain"))) {
     const th = x.parent, tr = th && th.parent, table = tr && tr.parent && tr.parent.parent;
-    if (!th || th.tag !== "th" || attr(th, "scope") !== "col" || tr.parent.tag !== "thead" || !table || !table.cls.includes("amb-table") || !(table.cls.includes("amb-table--stack") || table.cls.includes("amb-table--wide")) || els(th).length !== 1 || loose(th)) { bad(x, `a head that explains itself is the whole of a column's head, in the <thead> of an amb-table amb-table--stack or amb-table--wide: ${EXPLAIN_IS}`); continue; }
+    if (!th || th.tag !== "th" || attr(th, "scope") !== "col" || tr.parent.tag !== "thead" || !table || !table.cls.includes("amb-table") || !(table.cls.includes("amb-table--stack") || table.cls.includes("amb-table--wide") || table.cls.includes("amb-table--long")) || els(th).length !== 1 || loose(th)) { bad(x, `a head that explains itself is the whole of a column's head, in the <thead> of an amb-table amb-table--stack, amb-table--wide or amb-table--long: ${EXPLAIN_IS}`); continue; }
     let held = false; for (let p = th; p && p !== top; p = p.parent) if (p.cls.includes("amb-slide") || p.cls.includes("amb-paper")) held = true;
     if (held) { bad(x, "a head that explains itself on a slide or a paper: neither can be tapped. Write the line in the table's basis under it"); continue; }
     const [btn, ln, more] = els(x), id = ln && attr(ln, "id");
@@ -930,6 +930,21 @@ for (const t of find(top, is("amb-table--wide"))) {
   for (const tr of find(t, (n) => n.tag === "tr" && n.parent.tag !== "thead")) { const c = els(tr)[0]; if (!c || c.tag !== "th" || attr(c, "scope") !== "row") { bad(tr, 'a line of a wide table is led by its name, <th scope="row">, which stays in sight as the table scrolls, then its <td> cells'); break; } }
   const ex = find(t, is("amb-explain"));
   if (ex.length && bodied.length < 4) bad(ex[0], `a wide table of ${bodied.length} lines whose heads explain themselves: four lines at least, so a line has room under its head inside the frame, which clips. With fewer, write what the heads mean in the table's basis`);
+}
+
+/* ---- a long table (0.7.39, G4): ten lines or more whose head stays in view as the rows scroll under it; never a wide table, which pins
+   its own head in its own frame, and never on a slide or a paper, which cannot scroll ---- */
+const LONG_IS = '<table class="amb-table amb-table--long"><caption>Entries on the book, in whole units</caption><thead><tr><th scope="col">Code</th>...</tr></thead><tbody><tr><th scope="row">EN-1041</th><td>...</td></tr>...ten lines or more...</tbody></table>';
+for (const t of find(top, is("amb-table--long"))) {
+  if (t.tag !== "table" || !t.cls.includes("amb-table")) { bad(t, `amb-table--long on what is no amb-table: it is a modifier of the table itself, ${LONG_IS}`); continue; }
+  const bodied = find(t, (n) => n.tag === "tr" && n.parent.tag === "tbody"), heads = find(t, (n) => n.tag === "th" && n.parent.parent.tag === "thead");
+  if (t.cls.includes("amb-table--wide")) bad(t, "amb-table--long with amb-table--wide: a wide table pins its own head in its own frame, so it drops amb-table--long");
+  if (bodied.length < 10) bad(t, `a long table of ${bodied.length} lines: ten at least, for a shorter table needs no head kept in view. Drop amb-table--long`);
+  if (!heads.length) bad(t, "a long table with no head to keep in view: its first child after the caption is <thead><tr><th scope=\"col\">...</th></tr></thead>");
+  let ground = null, held = false;
+  for (let q = t.parent; q && q !== top; q = q.parent) { if (q.cls.includes("amb-slide") || q.cls.includes("amb-paper")) held = true; if (!ground) ground = q.cls.find((c) => c === "amb-pane" || c === "amb-sheet" || NO_GROUND.includes(c)); }
+  if (held) bad(t, "a long table on a slide or a paper: neither scrolls, so no head needs keeping in view. Drop amb-table--long, and show the lines that matter");
+  else if (ground && ground !== "amb-pane" && ground !== "amb-sheet") bad(t, `a long table standing on ${ground}, whose ground its kept head does not draw: stand it on the page, in a pane (amb-pane) or in a sheet`);
 }
 
 /* ---- a status end (0.7.37, G11): the place's indicators and its one action as quiet pills, then up to two plain
