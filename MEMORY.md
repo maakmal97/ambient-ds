@@ -119,6 +119,11 @@
 - Kept on his word ("Keep both", 12 Nov 2026), both first added without it: a fourth mood,
   Slate, for the system at rest (locked, frozen, admin; from item 50), and a card that keeps its
   dark face in a light page (`data-theme="dark"` on `.amb-card`).
+- His A11 for Salt Desk (his answer to the Desk's plan of 22 Nov 2026, "Accept all", relayed by the moderator): a book's line on
+  Next 30 days takes its kind hue, an exception Ambient grants to "a kind on a mark only". That it covers the chart's legend too (each
+  line's swatch in its kind, the name in the ink) is the moderator's reading of 25 Nov 2026, recorded in 0.7.39 in the guide's
+  sections 4 and 12 and on the Kinds page. Ambient's own charts take no kind yet (the builder refuses a kind on anything but a chip or
+  a ringed thumb); version 2's charts (G8) decide that.
 
 ## What the system does not have
 
