@@ -295,6 +295,12 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   "words only" (the state's word drawn) was never tried; after the first step that fits, each step taken is now given back in
   reverse order where the row without it still fits (the fewest that fit; 960: 67.5px clear with `Open`, now 15.9px with
   `Open to 22:00`). The hold, out of the bar's row, is untouched.
+  Adoption finding (a), 24 Nov 2026 (0.7.38): the Desk's real state label ("24 Nov 2026 · updated 08:12 · v1565", 230px) put the
+  status out of the bar's row at 960. A step `label`, last before out and only in the bar's row, ends the label in an ellipsis
+  at 7rem (CSS; the button's name stays whole in the accessibility tree). Measured: with the label step at 8rem Network with counts
+  of 128/999/999 still left at 960, 7.5rem too, 7rem holds all six titles with counts of 12/3/12 and 128/999/999 at 960 to 1920
+  (worst clear 16.9px), so 7rem. At 125% text the real label is out at 960, in the bar from 1180; at 200% out at 960 and 1180,
+  in from 1280 (the label step brings 1280 back). Taken only where the row does not fit, given back by the give-back.
 - `:has()` weighs as its heaviest argument, so `.amb-status:has(a), .amb-status:has(b c d)` outweighed a later bar-row rule
   and let the lifted status wrap (0.7.37, G11): a rule meant to give way to a later one wraps its `:has()` in `:where()`.
 - The specimen's frames have a border: a shell held at a width by an audit is held at its content box, the width its

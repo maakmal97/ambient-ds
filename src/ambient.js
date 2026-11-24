@@ -511,8 +511,8 @@
   /* ---- a full status end (0.7.37, G11: four or five controls, or a pill with a word and a count): where what is drawn
      does not fit, the status is marked by steps in this order (data-amb-fit), read from what is drawn and never sized:
      words, the end's words are not drawn; title, in the bar's row and only for a title wider than 12rem, the title ends
-     in an ellipsis; flag, the flag's word is not drawn; out, the status leaves the bar's row for the head's, where the
-     steps begin again. It fits when nothing in it runs past its own box and, in the bar's row, nothing of the bar's own
+     in an ellipsis; flag, the flag's word is not drawn; label, in the bar's row, the state's label ends in an ellipsis at
+     7rem; out, the status leaves the bar's row for the head's, where the steps begin again. It fits when nothing in it runs past its own box and, in the bar's row, nothing of the bar's own
      stands within 12px of it. Read again when a status, its end, its head or the bar's title changes size ---- */
   var FULL = ".amb-status:has(> .amb-status__end > :nth-child(4)), .amb-status:has(> .amb-status__end > .amb-pill > .amb-status__word ~ .amb-segment__count)";
   function full(st) { try { return st.matches(FULL); } catch (x) { return false; } }
@@ -550,11 +550,11 @@
     var wide = st.parentElement.getBoundingClientRect().width, key = root + "|" + (title ? title.textContent : "") + "|" + st.textContent;
     var held = lifted && st.ambOut && st.ambOut.key === key && wide < st.ambOut.wide + 16;
     /* a chain of steps, each one more taken: in the bar's row first the state's own word (as its label gives way first),
-       then the end's words, the title when it is long, the flag's word; in a head's row the end has a line of its own, so its
+       then the end's words, the title when it is long, the flag's word, the state's label (cut by CSS, not shortened); in a head's row the end has a line of its own, so its
        words go before the state's. Then, past the bar's row, the same chain again behind "out". The first that fits is
        found; then each step taken is given back in reverse order wherever the row without it still fits, so the steps are
        the fewest that fit (the state's word is drawn at 960 whenever it fits beside the end without its words) */
-    var order = lifted ? ["state", "words"].concat(long ? ["title"] : [], ["flag"]) : ["words", "state", "flag"], out = ["words", "state", "flag"];
+    var order = lifted ? ["state", "words"].concat(long ? ["title"] : [], ["flag", "label"]) : ["words", "state", "flag"], out = ["words", "state", "flag"];
     var chain = [[]], n;
     for (n = 1; n <= order.length; n++) chain.push(order.slice(0, n));
     if (lifted) for (n = 0; n <= out.length; n++) chain.push(["out"].concat(out.slice(0, n)));
