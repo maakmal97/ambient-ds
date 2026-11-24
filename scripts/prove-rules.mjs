@@ -119,6 +119,14 @@ const TM = (a, b) => { if (!TODOM.includes(a)) throw new Error("not in the to-do
 const TDONE = TODOM.replace("amb-task amb-task--neg", "amb-task amb-task--pos").replace('amb-chip amb-chip--neg">Overdue', 'amb-chip amb-chip--pos">Done').replace(/<div class="amb-task__acts">[\s\S]*?<\/div>\n/, ""), TDONE0 = TDONE.replace(TMETER + "\n", "");
 const TAFTER = TODOM.replace(TMETER + "\n", "").replace(/(<p class="amb-task__text">[^<]*<\/p>\n)/, (m) => m + TMETER + "\n");
 if (TDONE === TODOM || TDONE.includes("amb-task__acts") || TAFTER === TODOM || !TAFTER.includes("</p>\n<progress")) throw new Error("the to-do's variants did not take");
+/* 0.7.40: a notice that acts (G12), the Parts' notice with two small pills and an empty status, put over the work screen's panes (where a notice
+   may stand for both). NA swaps one exact string in it; ACTS is the actions whole, STAT the status, OPEN and THROW the two pills, SENT the
+   sentence, TITLE the title */
+const ACTN = cut(/<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"\/><\/svg><span><span class="amb-notice__title">Draft kept[\s\S]*?<\/span><\/span><\/div>/);
+const ACTS = /<span class="amb-notice__acts">.*?<\/button><\/span>/.exec(ACTN)[0], STAT = '<span class="amb-notice__status" role="status"></span>', SENT = " Open it to finish, or throw it away.", TITLE = '<span class="amb-notice__title">Draft kept on this device.</span>';
+const OPEN = /<button type="button" class="amb-pill amb-pill--sm" data-spec-toast="[^"]*">Open the draft<\/button>/.exec(ACTN)[0], THROW = /<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="[^"]*">Throw it away<\/button>/.exec(ACTN)[0];
+const NA = (a, b) => { if (!ACTN.includes(a)) throw new Error("not in the notice: " + a); return abovePanes(ACTN.replace(a, () => b)); };
+if (!ACTN.includes(TITLE + SENT + ACTS + STAT)) throw new Error("the acting notice is not as the cases read it");
 /* 0.7.37: the specimen's status end of five, in the work screen. ST swaps one exact string in the status; WAITP is the
    Waiting pill, KEYC the key's circle, APPR the Approve link's opening */
 const STATUS5 = cut(/<div class="amb-status" role="group" aria-label="Status">[\s\S]*?<\/div><\/div>/), ST = (a, b) => { if (!STATUS5.includes(a)) throw new Error("not in the status: " + a); return treed(STATUS5.replace(a, () => b)); };
@@ -856,6 +864,37 @@ const CASES = [
   ["a meter with no max", TM(' max="5000"', ""), "does not fit its whole"],
   ["a meter with no value", TM(' value="2670"', ""), "does not fit its whole"],
   ["a meter whose value is below nought", TM('value="2670"', 'value="-1"'), "does not fit its whole"],
+  /* 0.7.40: a notice that acts (G12) */
+  ["a notice with two actions and a status as it stands", abovePanes(ACTN), null],
+  ["a notice with one filled action as it stands", NA(THROW, ""), null],
+  ["a notice with one quiet action as it stands", NA(OPEN, ""), null],
+  ["a notice with two quiet actions as it stands", NA(OPEN, OPEN.replace('amb-pill--sm"', 'amb-pill--sm amb-pill--quiet"')), null],
+  ["a notice with a link as its second action as it stands", NA(THROW, '<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#drafts">Their drafts</a>'), null],
+  ["a notice with no status as it stands", NA(STAT, ""), null],
+  ["a warn notice that acts as it stands", NA('<div class="amb-notice">', '<div class="amb-notice amb-notice--warn">'), null],
+  ["a notice with three actions", NA(THROW, THROW + THROW.replace("Throw it away", "Remind me")), "a notice with 3 actions"],
+  ["a notice with two filled pills", NA(THROW, THROW.replace(" amb-pill--quiet", "")), "two filled pills in a notice"],
+  ["a notice with a large pill", NA(OPEN, OPEN.replace("amb-pill amb-pill--sm", "amb-pill")), "louder than its sentence"],
+  ["a notice with an accent pill", NA(OPEN, OPEN.replace("amb-pill--sm", "amb-pill--sm amb-pill--accent")), "louder than its sentence"],
+  ["a notice with two actions of one name", NA("Throw it away</button>", "Open the draft</button>"), "both read"],
+  ["a notice with a link that has no href", NA(THROW, '<a class="amb-pill amb-pill--sm amb-pill--quiet">Their drafts</a>'), "goes nowhere"],
+  ["a notice with a link to a stand-in", NA(THROW, '<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#">Their drafts</a>'), "a stand-in"],
+  ["a notice with a link that opens another window", NA(THROW, '<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#drafts" target="_blank">Their drafts</a>'), "opens another window"],
+  ["a notice with an action that is a bare button", NA(THROW, '<button type="button">Throw it away</button>'), "that is not a pill"],
+  ["a notice with an action that is a span", NA(THROW, '<span class="amb-pill amb-pill--sm amb-pill--quiet">Throw it away</span>'), "that is not a pill"],
+  ["a notice with its actions before its sentence", NA(TITLE + SENT + ACTS, TITLE + ACTS + SENT), "actions before its sentence"],
+  ["a notice with words after its actions", NA(ACTS, ACTS + " Then wait."), "words after a notice's actions"],
+  ["a notice's actions standing in a stack beside it", abovePanes(ACTN.replace(ACTS, "") + ACTS), "outside a notice's text span"],
+  ["a notice's actions standing in the notice, outside its text", abovePanes(ACTN.replace(ACTS, "").replace(/<\/span><\/div>$/, "</span>" + ACTS + "</div>")), "outside a notice's text span"],
+  ["a notice with a pill in its sentence", NA(" Open it to finish", ' <button type="button" class="amb-pill amb-pill--sm">Open</button> Open it to finish'), "a control in a notice outside its actions"],
+  ["a notice with a second row of actions", NA(ACTS, ACTS + ACTS), "a second row of actions in a notice"],
+  ["a notice with an empty row of actions", NA(ACTS, '<span class="amb-notice__acts"></span>'), "a notice with 0 actions"],
+  ["a notice with words loose among its actions", NA('<span class="amb-notice__acts">', '<span class="amb-notice__acts">or '), "words loose among a notice's actions"],
+  ["a notice with a status that has no role", NA(STAT, '<span class="amb-notice__status"></span>'), 'that is not role="status"'],
+  ["a notice with a status of another role", NA(STAT, '<span class="amb-notice__status" role="alert"></span>'), 'that is not role="status"'],
+  ["a notice with its status before its actions", NA(ACTS + STAT, STAT + ACTS), "does not follow its actions"],
+  ["a notice with a status and no actions", NA(ACTS, ""), "does not follow its actions"],
+  ["a status standing in a stack beside a notice", abovePanes(ACTN.replace(STAT, "") + STAT), "does not follow its actions"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;

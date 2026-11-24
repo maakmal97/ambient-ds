@@ -732,6 +732,40 @@ for (const t of find(top, is("amb-task"))) {
     else if (!(max > 0) || !(val >= 0) || val > max) bad(m, `a meter that does not fit its whole (max="${attr(m, "max") ?? ""}" value="${attr(m, "value") ?? ""}"): max is the whole, above 0, and value the figure, from 0 to max, both in the data's own units`);
   }
 }
+/* 0.7.40 (G12): a notice that acts. After its sentence, inside its text span, one or two small pills in <span class="amb-notice__acts">, then an
+   optional <span class="amb-notice__status" role="status">. An acting notice is the screen's one notice (the guide says so; the builder does not count notices) */
+{
+  const NOTICE = '<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Draft kept on this device.</span> Open it to finish, or throw it away.<span class="amb-notice__acts"><button type="button" class="amb-pill amb-pill--sm">Open the draft</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Throw it away</button></span></span></div>';
+  const homed = (x) => x.parent && x.parent.tag === "span" && !x.parent.cls.includes("amb-notice__title") && x.parent.parent && x.parent.parent.cls.includes("amb-notice");
+  for (const a of find(top, is("amb-notice__acts"))) if (!homed(a)) bad(a, "a notice's actions outside a notice's text span: they stand inside it, after its sentence, " + NOTICE);
+  for (const s of find(top, is("amb-notice__status"))) {
+    const prev = s.parent && els(s.parent)[els(s.parent).indexOf(s) - 1];
+    if (attr(s, "role") !== "status") bad(s, 'a notice\'s status that is not role="status": <span class="amb-notice__status" role="status"></span>, so what it says is read out when it changes');
+    else if (!homed(s) || !prev || !prev.cls.includes("amb-notice__acts")) bad(s, "a notice's status that does not follow its actions: it stands straight after <span class=\"amb-notice__acts\">, inside the notice's text span, " + NOTICE);
+  }
+  for (const n of find(top, is("amb-notice"))) {
+    const own = find(n, is("amb-notice__acts")), sp = els(n).find((x) => x.tag === "span" && !x.cls.includes("amb-notice__title"));
+    const inActs = (x) => { for (let p = x.parent; p && p !== n; p = p.parent) if (p.cls.includes("amb-notice__acts")) return true; return false; };
+    const stray = find(n, (x) => (x.tag === "button" || x.cls.includes("amb-pill")) && !inActs(x))[0];
+    if (stray) { bad(stray, "a control in a notice outside its actions: a notice's pills stand in <span class=\"amb-notice__acts\"> after its sentence, " + NOTICE); continue; }
+    if (!own.length) continue;
+    const a = own[0], k = els(a), names = k.map(spoken), at = sp ? sp.kids.indexOf(a) : -1;
+    const nowhere = k.find((c) => c.tag === "a" && !attr(c, "href")), stand = k.find((c) => c.tag === "a" && /^(#|\.\.\.|\.\.|#!?|\s*javascript:.*)$/i.test(attr(c, "href") || "x")), away = k.find((c) => c.tag === "a" && attr(c, "target") !== undefined);
+    if (own.length > 1) bad(own[1], "a second row of actions in a notice: its one or two pills stand together in one <span class=\"amb-notice__acts\">");
+    else if (!homed(a) || at < 0) continue;
+    else if (!sp.kids.slice(0, at).some((x) => x.text !== undefined && x.text.trim())) bad(a, "a notice's actions before its sentence: they stand after it, " + NOTICE);
+    else if (sp.kids.slice(at + 1).some((x) => !(x.tag && x.cls.includes("amb-notice__status")) && (x.tag || x.text.trim()))) bad(a, "words after a notice's actions: the sentence comes first, then the actions, then at most the status");
+    else if (a.kids.some((x) => x.text !== undefined && x.text.trim())) bad(a, "words loose among a notice's actions: each action is a pill, " + NOTICE);
+    else if (!k.length || k.length > 2) bad(a, `a notice with ${k.length} actions: it carries one or two, the first the way forward, the second quiet. More is a page of its own`);
+    else if (k.find((c) => !(c.tag === "button" || c.tag === "a") || !c.cls.includes("amb-pill"))) bad(a, "an action in a notice that is not a pill: each is <button type=\"button\" class=\"amb-pill amb-pill--sm\">, or a link drawn the same way, " + NOTICE);
+    else if (k.find((c) => c.cls.includes("amb-pill--accent") || !c.cls.includes("amb-pill--sm"))) bad(a, "an action in a notice louder than its sentence: a notice's pills are small (amb-pill amb-pill--sm), never a large pill and never amb-pill--accent");
+    else if (k.filter((c) => !c.cls.includes("amb-pill--quiet")).length > 1) bad(a, "two filled pills in a notice: the first is the way forward, the second is quiet (amb-pill amb-pill--sm amb-pill--quiet), so neither outranks the other");
+    else if (new Set(names.map((x) => x.toLowerCase())).size !== names.length) bad(a, `two actions in a notice both read "${names[0]}": each is named by what it does`);
+    else if (nowhere) bad(nowhere, `a link in a notice that goes nowhere ("${spoken(nowhere)}" has no href): no key reaches it. A place in this app is <a class="amb-pill amb-pill--sm amb-pill--quiet" href="#orders">Their orders</a>`);
+    else if (stand) bad(stand, `a link in a notice whose href is a stand-in ("${attr(stand, "href")}"): write where it goes, href="#orders", or another app's whole address`);
+    else if (away) bad(away, "a link in a notice that opens another window (target): it opens where it is");
+  }
+}
 /* 0.7.36: a tree of introductions, who brought whom. Nested lists, each kept a list for a screen reader (role="list":
    WebKit drops the role from a list drawn with no marker): each person a box (the name, then one to three words under
    it), the people they brought in a list named for them, six generations at most, each person once, one box current */

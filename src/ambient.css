@@ -710,6 +710,14 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-notice--warn { border-color: var(--amb-warn); }
 .amb-notice--warn > .amb-icon { color: var(--amb-warn); }
 .amb-notice__title { display: block; font-weight: 700; }
+/* 0.7.40 (G12): a notice that carries actions. The text takes the row's room, and one or two small pills stand in a block of their own under
+   the sentence, wrapping under the words (never beside the icon), each 44px each way; a pill longer than the row shrinks and wraps its own
+   words. A status that speaks stands under them and takes no room while it is empty */
+.amb-notice > span { flex: 1 1 auto; min-width: 0; }
+.amb-notice__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin-top: var(--amb-space-2); }
+.amb-notice__acts > .amb-pill { flex: 0 1 auto; }
+.amb-notice__status { display: block; }
+.amb-notice__status:not(:empty) { margin-top: var(--amb-space-2); }
 
 /* ---- Table: figures in columns; a stack of labelled lines where there is no room ---- */
 .amb-table { width: 100%; border-collapse: collapse; font-size: var(--amb-text-subhead); font-variant-numeric: tabular-nums; }

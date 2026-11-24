@@ -2877,6 +2877,72 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a warn tone for words", low, ...got, pass: ok });
 }
 
+/* 0.7.40: a notice that carries actions (G12). The specimen's notice (two small pills and an empty status) and four written beside it as a
+   page would write them (the Desk's long words with a status that speaks, a short sentence with one pill, one pill whose name is longer than
+   the row, an unbroken word), at 320, 390 and 1180 in Edge and at 390 by touch in WebKit. Each: it stands in the window; its text takes the
+   row's room; the icon stays at the top of its first line; the pills stand 8px under the sentence, never beside the icon, none past the row's
+   edge, each 44px each way or more and taking a hit at its middle; two pills share a line where they fit (8px apart) and wrap under each other
+   (8px apart, from the same edge) where not; a status that speaks stands 8px under them and an empty one takes no room, so the notice ends
+   14px under its last block. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  const ICON = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg>';
+  const MORE = [
+    ["Encrypted input retained on this device.", " Unlock to retry unchanged or review the latest pair.", '<button type="button" class="amb-pill amb-pill--sm">Unlock retained input</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Cancel retained input</button>', "Unlocked on this device. Review the pair below."],
+    ["Draft kept.", " Open it.", '<button type="button" class="amb-pill amb-pill--sm">Go</button>', ""],
+    ["A reminder is waiting.", " It was set for 09 Nov 2026.", '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Review and unlock the retained input held on this device</button>', ""],
+    ["Reference held.", " Quote AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA when you ask.", '<button type="button" class="amb-pill amb-pill--sm">Copy it</button>', ""],
+  ].map(([t, s, a, st]) => `<div class="amb-notice">${ICON}<span><span class="amb-notice__title">${t}</span>${s}<span class="amb-notice__acts">${a}</span><span class="amb-notice__status" role="status">${st}</span></span></div>`).join("");
+  for (const [kit, width] of [["edge", 320], ["edge", 390], ["edge", 1180], ["webkit", 390]]) {
+    const K = `${width} ${kit}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width, height: 844 }, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(400); }
+    else ({ context, page } = await open(width, 844, 1, width < 1000 ? { hasTouch: true, isMobile: true } : {}));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    got[K] = await page.evaluate((html) => {
+      const first = document.querySelector(".amb-notice:has(.amb-notice__acts)");
+      first.insertAdjacentHTML("afterend", html);
+      const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+      return [...document.querySelectorAll(".amb-notice:has(.amb-notice__acts)")].map((n) => {
+        for (let p = n; p; p = p.parentElement) p.style.scrollBehavior = "auto";
+        n.scrollIntoView({ block: "center" });
+        const cs = getComputedStyle(n), icon = n.querySelector(":scope > .amb-icon"), span = n.querySelector(":scope > span"), title = span.querySelector(".amb-notice__title"), acts = span.querySelector(".amb-notice__acts"), status = span.querySelector(".amb-notice__status");
+        const tn = [...span.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()), rg = document.createRange();
+        rg.selectNodeContents(tn);
+        const pills = [...acts.children].map((p) => { const r = R(p), c = document.elementFromPoint(r.l + r.w / 2, r.t + r.h / 2); return { ...r, hit: !!c && (c === p || p.contains(c)), name: p.textContent.trim() }; });
+        return { name: title.textContent, vw: document.documentElement.clientWidth, n: R(n), padR: parseFloat(cs.paddingRight), padB: parseFloat(cs.paddingBottom), bw: parseFloat(cs.borderRightWidth), icon: R(icon), span: R(span), title: R(title), sentenceB: rg.getBoundingClientRect().bottom, acts: R(acts), pills, status: { ...R(status), text: status.textContent } };
+      });
+    }, MORE);
+    need(K + " the specimen's notice and four written beside it are measured", got[K].length === 5);
+    for (const m of got[K]) {
+      const N = `${K} "${m.name}"`, inner = m.n.r - m.bw - m.padR, last = m.status.text ? m.status : m.acts;
+      need(`${N} stands in the window`, m.n.l >= -0.5 && m.n.r <= m.vw + 0.5);
+      need(`${N} the text takes the row's room`, Math.abs(m.span.r - inner) <= 1);
+      need(`${N} the icon stays at the top of its first line`, Math.abs(m.icon.t - m.span.t) <= 1 && m.icon.t < m.title.b);
+      need(`${N} the actions stand 8px under the sentence`, m.acts.t - m.sentenceB >= 7 && m.acts.t - m.sentenceB <= 14);
+      need(`${N} the actions never stand beside the icon`, m.acts.l >= m.icon.r + 8 && m.pills.every((p) => p.l >= m.acts.l - 0.5));
+      need(`${N} no pill passes the row's edge`, m.pills.every((p) => p.r <= inner + 0.5));
+      need(`${N} every pill is 44px each way or more`, m.pills.every((p) => p.h >= 43.5 && p.w >= 43.5));
+      need(`${N} every pill takes a hit at its middle`, m.pills.every((p) => p.hit));
+      if (m.pills.length === 2) {
+        const [a, b] = m.pills, one = a.w + b.w + 8 <= m.acts.w + 0.5;
+        need(`${N} two pills share a line where they fit and wrap under each other where not`, one ? Math.abs(a.t - b.t) <= 1 && Math.abs(b.l - a.r - 8) <= 1 : b.t >= a.b + 7 && b.t <= a.b + 9 && Math.abs(b.l - a.l) <= 1);
+        need(`${N} two pills never squeeze each other's words onto a second line`, Math.abs(a.t - b.t) > 1 || (a.h <= 44.5 && b.h <= 44.5));
+      }
+      need(`${N} a status that speaks stands 8px under the pills, inside the row`, !m.status.text || (m.status.t >= m.acts.b + 7 && m.status.t <= m.acts.b + 9 && m.status.r <= inner + 0.5));
+      need(`${N} the notice ends 14px under its last block`, Math.abs(m.n.b - last.b - m.bw - m.padB) <= 1.5);
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a notice that carries actions: five notices at 320, 390 and 1180 in Edge and 390 by touch in WebKit, the pills under the sentence (never beside the icon, none past the edge, 44px each way, wrapping under each other where they do not fit), the icon at the top, an empty status taking no room${ok ? "" : " " + bad.join("; ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a notice that carries actions", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");
