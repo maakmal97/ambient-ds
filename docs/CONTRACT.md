@@ -106,6 +106,8 @@ exists and names `ambient-ds`, Salt Command is skipped like any app that has not
 - `.amb-handle` is only the grip. It fires `amb:move` (`detail.by` -1 or 1) on the up and down
   arrow keys, as does a click on anything with `data-amb-move`; the app moves the row, and
   offers Move up and Move down in the row's sheet for someone who cannot drag.
+- `.amb-sort` is a column's head that sorts. It sets `aria-sort` on its `th`, takes it off the other heads of the table and fires
+  `amb:sort` on the table (`detail.key`, `detail.order`: `ascending` or `descending`); the app sorts its rows and Ambient never moves one.
 - A hover fill is `--amb-hover`, the one the text is measured through. No other fill goes under
   the accent or a status colour.
 - From 960px a shell that should use the width takes `.amb-shell--rail` and lays its screen out

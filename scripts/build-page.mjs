@@ -887,6 +887,7 @@ for (const n of find(top, (n) => n.cls.includes("amb-explain__btn") || n.cls.inc
   const lineIds = new Map();
   for (const x of find(top, is("amb-explain"))) {
     const th = x.parent, tr = th && th.parent, table = tr && tr.parent && tr.parent.parent;
+    if (th && th.tag === "th" && els(th).some(is("amb-sort"))) continue; /* one head, one job: the sorting head's own refusal names it, below */
     if (!th || th.tag !== "th" || attr(th, "scope") !== "col" || tr.parent.tag !== "thead" || !table || !table.cls.includes("amb-table") || !(table.cls.includes("amb-table--stack") || table.cls.includes("amb-table--wide") || table.cls.includes("amb-table--long")) || els(th).length !== 1 || loose(th)) { bad(x, `a head that explains itself is the whole of a column's head, in the <thead> of an amb-table amb-table--stack, amb-table--wide or amb-table--long: ${EXPLAIN_IS}`); continue; }
     let held = false; for (let p = th; p && p !== top; p = p.parent) if (p.cls.includes("amb-slide") || p.cls.includes("amb-paper")) held = true;
     if (held) { bad(x, "a head that explains itself on a slide or a paper: neither can be tapped. Write the line in the table's basis under it"); continue; }
@@ -947,6 +948,47 @@ for (const t of find(top, is("amb-table--long"))) {
   else if (ground && ground !== "amb-pane" && ground !== "amb-sheet") bad(t, `a long table standing on ${ground}, whose ground its kept head does not draw: stand it on the page, in a pane (amb-pane) or in a sheet`);
 }
 
+/* ---- a head that sorts (0.7.39, G2): a column's head whose word is a button, its mark last; the head carries aria-sort
+   (ascending or descending) only while the rows are sorted by it, and only one head of a table does ---- */
+const SORT_IS = '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="lot">Lot<svg class="amb-icon amb-sort__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></button></th> (a head the rows are not sorted by is the same with no aria-sort)';
+for (const n of find(top, (n) => /(^|\s)aria-sort(\s|=|$)/.test(n.attrs))) {
+  const v = attr(n, "aria-sort"), own = n.tag === "th" && els(n).some(is("amb-sort"));
+  if (!own) bad(n, `aria-sort on ${n.tag === "th" ? "a head with no amb-sort button" : "a <" + n.tag + ">"}: it stands only on the <th> of a column whose word is an amb-sort button, ${SORT_IS}. A head that does not sort carries none`);
+  if (v !== "ascending" && v !== "descending") bad(n, `aria-sort="${v === undefined ? "" : v}": a head the rows are sorted by says "ascending" or "descending", and every other head says nothing, no aria-sort at all (a "none" is only a hint, and every head would carry one)`);
+}
+for (const t of find(top, (n) => n.tag === "table")) {
+  const set = find(t, (n) => n.tag === "th" && /(^|\s)aria-sort(\s|=|$)/.test(n.attrs));
+  if (set.length > 1) bad(set[1], `${set.length} heads of one table carry aria-sort: the rows are sorted by one column, so one head does. ambient.js takes it off the others when a head is tapped; written in a page it is on the one head the rows are in the order of`);
+}
+for (const m of find(top, is("amb-sort__mark"))) if (!m.parent || !m.parent.cls.includes("amb-sort")) bad(m, `a sort mark standing outside its button: the mark is the last thing in the amb-sort button, ${SORT_IS}`);
+{
+  const keyed = new Map(), thin = new Set();
+  for (const b of find(top, is("amb-sort"))) {
+    const th = b.parent, tr = th && th.parent, table = tr && tr.parent && tr.parent.parent;
+    if (th && th.tag === "th" && find(th, is("amb-explain")).length) { bad(th, "a head that sorts and explains itself: one head does one job. Sorting is the head's own tap, so write what the column holds in the table's basis, or sort by another head and let this one explain"); continue; }
+    if (b.tag !== "button" || !th || th.tag !== "th" || !tr || !tr.parent || tr.parent.tag !== "thead" || !table || table.tag !== "table" || !table.cls.includes("amb-table") || attr(th, "scope") !== "col" || els(th).length !== 1 || loose(th)) { bad(b, `a head that sorts is the whole of a column's head: an amb-sort <button> alone in a <th scope="col"> in the <thead> of an amb-table, ${SORT_IS}`); continue; }
+    let held = false; for (let p = th; p && p !== top; p = p.parent) if (p.cls.includes("amb-slide") || p.cls.includes("amb-paper")) held = true;
+    if (held) { bad(b, "a head that sorts on a slide or a paper: neither can be tapped, and a table there is read as it stands. Put the rows in the order that serves the reader and leave the heads plain words"); continue; }
+    const kids = els(b), mark = kids[kids.length - 1], shown = b.kids.filter((k) => k.tag || k.text.trim()), word = said(b);
+    if (attr(b, "type") !== "button") bad(b, `the head's button is type="button", or a tap on it submits the form it stands in`);
+    if (attr(b, "aria-label") !== undefined) bad(b, "the head's button is named by its word: no aria-label, which would hide the word the key and the cells show");
+    if (kids.length !== 1 || !mark || mark.tag !== "svg" || !mark.cls.includes("amb-icon") || !mark.cls.includes("amb-sort__mark") || !/href="#amb-chevron"/.test(body.slice(mark.at, body.indexOf("</svg>", mark.at))) || shown[shown.length - 1] !== mark || !word) { bad(b, `the head's button holds its word, then the chevron as its mark, last, and nothing else: <button type="button" class="amb-sort" data-amb-sort="lot">Lot<svg class="amb-icon amb-sort__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></button>`); continue; }
+    const key = attr(b, "data-amb-sort");
+    if (!key) { bad(b, `a head that sorts with no key: data-amb-sort="${word.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "lot"}", the name the app reads from amb:sort to know which column to sort by`); continue; }
+    if (!keyed.has(table)) keyed.set(table, new Set());
+    if (keyed.get(table).has(key)) bad(b, `two heads of one table share the key "${key}": each head's data-amb-sort is its own, or the app cannot tell which column was meant`);
+    keyed.get(table).add(key);
+    const first = attr(b, "data-amb-sort-first");
+    if (first !== undefined && first !== "descending") bad(b, `data-amb-sort-first="${first}": a head sorts ascending first, and data-amb-sort-first="descending" (the only value) makes a column of figures that matter most when large begin descending`);
+    const lines = find(table, (r) => r.tag === "tr" && r.parent.tag === "tbody");
+    if (lines.length < 3 && !thin.has(table)) { thin.add(table); bad(b, `a table of ${lines.length} line${lines.length === 1 ? "" : "s"} whose heads sort: three at least, since two lines are put in order by looking. With fewer, leave the heads plain words`); }
+    const at = els(tr).indexOf(th);
+    if (table.cls.includes("amb-table--stack")) for (const row of find(table, (r) => r.tag === "tr" && r.parent.tag !== "thead")) {
+      const c = els(row)[at];
+      if (c && c.tag === "td" && attr(c, "data-label") !== word) { bad(c, `a cell under the ${word} head is labelled "${attr(c, "data-label") || ""}": data-label="${word}", the head's word, so a phone shows the same word as the key over it`); break; }
+    }
+  }
+}
 /* ---- a status end (0.7.37, G11): the place's indicators and its one action as quiet pills, then up to two plain
    circles (the bell, the key), five controls at most. A pill whose word may go (amb-status__word) leads with its glyph
    and says its word and its count in its aria-label, so it is named wherever its word is not drawn; a link to another

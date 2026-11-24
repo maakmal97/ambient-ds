@@ -776,10 +776,10 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-explain > .amb-explain__line[data-amb-span] { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
 .amb-explain > .amb-explain__line[data-amb-span][data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 @container amb (max-width: 719px) {
-  .amb-table--stack > thead:has(.amb-explain) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .amb-table--stack > thead:has(.amb-explain) > tr { position: relative; display: flex; flex-wrap: wrap; column-gap: var(--amb-space-4); padding: 0; border-bottom: 1px solid var(--amb-line-field); }
-  .amb-table--stack > thead:has(.amb-explain) > tr > th { padding: var(--amb-space-2) 0; border: 0; text-align: start; }
-  .amb-table--stack > thead:has(.amb-explain) > tr > th:not(:has(.amb-explain)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .amb-table--stack > thead:has(.amb-explain, .amb-sort) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .amb-table--stack > thead:has(.amb-explain, .amb-sort) > tr { position: relative; display: flex; flex-wrap: wrap; column-gap: var(--amb-space-4); padding: 0; border-bottom: 1px solid var(--amb-line-field); }
+  .amb-table--stack > thead:has(.amb-explain, .amb-sort) > tr > th { padding: var(--amb-space-2) 0; border: 0; text-align: start; }
+  .amb-table--stack > thead:has(.amb-explain, .amb-sort) > tr > th:not(:has(.amb-explain, .amb-sort)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* 0.7.39, the Desk's finding (b): a head cell is never positioned where a table stacks. A page whose own CSS makes `thead th`
      sticky would make each key cell the containing block of its line, which then drew as wide as its word (46px) and as tall as
      the page's text could stack it, hung under the cell and not across the key. Written one class heavier than a page's
@@ -789,6 +789,27 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack .amb-explain > .amb-explain__btn { justify-content: flex-start; }
   .amb-table--stack .amb-explain > .amb-explain__line { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
   .amb-table--stack .amb-explain > .amb-explain__line[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
+}
+/* ---- 0.7.39: a head that sorts (G2). A column's head whose word is a button: a tap, a click, Enter or Space sets the head's
+   aria-sort (ascending, then descending, then back) and takes it off every other head of the table, and ambient.js tells the
+   app (amb:sort), which sorts its rows: Ambient never moves one. The button is the head's whole height, 44px, by taking the
+   head's own padding as G3's does, in the head's own type. The mark after the word says the order where the eye lands: a
+   sorted head's chevron points up (ascending) or down (descending), in the ink with its word; an unsorted head shows the
+   same chevron twice, one up and one down, in the field's line (3:1), so it reads as a head that sorts and never as one
+   sorted downward. A stacked table keeps its sortable heads in sight as G3's key over its lines. Print draws the word and
+   the sorted mark alone ---- */
+.amb-sort { --amb-sort-mark: var(--amb-line-field); -webkit-appearance: none; appearance: none; display: inline-grid; grid-template-columns: auto 16px; align-items: center; justify-content: start; column-gap: var(--amb-space-1); vertical-align: bottom; min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc(-1 * var(--amb-space-2)); padding: 0; border: 0; border-radius: var(--amb-radius-sm); background: none; font: inherit; letter-spacing: inherit; text-align: inherit; text-transform: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.is-num > .amb-sort { justify-content: end; }
+.amb-sort__mark { grid-area: 1 / 2; width: 16px; height: 16px; color: var(--amb-sort-mark); transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+th[aria-sort] > .amb-sort { --amb-sort-mark: var(--amb-ink); color: var(--amb-ink); }
+th[aria-sort="ascending"] > .amb-sort > .amb-sort__mark { transform: rotate(180deg); }
+/* unsorted: the glyph is the lower chevron, and the upper one is drawn over the same 16px cell by the button's own ::after, a
+   chevron of the same stroke cut from the mark's colour, so the pair reads as one mark */
+th:not([aria-sort]) > .amb-sort > .amb-sort__mark { transform: translateY(3px); }
+th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 16px; height: 16px; background: var(--amb-sort-mark); clip-path: polygon(22.1% 37.7%, 50% 9.8%, 77.9% 37.7%, 72.1% 43.6%, 50% 21.5%, 27.9% 43.6%); }
+@media (forced-colors: active) { th:not([aria-sort]) > .amb-sort::after { background: CanvasText; } }
+@container amb (max-width: 719px) {
+  .amb-table--stack .amb-sort { justify-content: start; }
 }
 /* ---- 0.7.38: a wide table (G1). A price board or a lot table with more columns than a phone holds keeps its columns at every
    width and scrolls inside its own frame, both ways, and nothing else of the page with it. Its first column and its head stay
@@ -1277,6 +1298,9 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-appbar, .amb-dock, .amb-toast { display: none; }
   /* a head that explains itself prints its word alone: paper cannot be tapped */
   .amb-explain > .amb-explain__line, .amb-explain__btn > .amb-icon { display: none; }
+  /* a head that sorts prints its word, and its mark only where the table is sorted by it */
+  th:not([aria-sort]) > .amb-sort > .amb-sort__mark, th:not([aria-sort]) > .amb-sort::after { display: none; }
+  th:not([aria-sort]) > .amb-sort { grid-template-columns: auto; column-gap: 0; }
   /* a wide table prints as drawn, whole and unscrolled: no frame, nothing pinned, its words wrapped to the sheet */
   .amb-wide { max-height: none; overflow: visible; }
   .amb-table--wide { width: 100%; }
@@ -1984,6 +2008,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 @media (hover: hover) {
   .amb-disclose__head:hover > .amb-disclose__mark { color: var(--amb-ink); }
   .amb-explain__btn:hover > .amb-icon { color: var(--amb-ink); }
+  th:not([aria-sort]) > .amb-sort:hover { --amb-sort-mark: var(--amb-ink-2); }
   a.amb-row:hover .amb-row__title, button.amb-row:hover .amb-row__title, .amb-row__main:hover .amb-row__title, button.amb-plate__row:hover .amb-plate__value { color: var(--amb-accent); }
   .amb-action:hover, .amb-tab:hover, .amb-contents__link:hover { background: var(--amb-hover); }
   .amb-pill:hover:not(:disabled):not([aria-disabled="true"]) { opacity: .88; }

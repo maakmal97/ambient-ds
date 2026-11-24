@@ -1,7 +1,8 @@
 /* Proves the page builder's rules for a document, a page of data, a deck, a paper, a work screen and a stay brief. Takes the finished pages
  * of the specimen (two documents, a dashboard, a deck and a paper), which the builder passes, breaks each one way at
  * a time, and expects the refusal that names the fault. A rule that stops refusing, or a finished document that stops passing, fails the run.
- *   node scripts/prove-rules.mjs   (after npm run build) */
+ *   node scripts/prove-rules.mjs   (after npm run build)
+ *   node scripts/prove-rules.mjs --only sort   only the cases whose name holds that word: to prove one part's refusals alone (0.7.39) */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -93,6 +94,15 @@ const MINI = '<div class="amb-wide" role="region" aria-labelledby="mini-cap" tab
    LTROWS is the ledger less the lines named; LTHEAD its opening tag */
 const LONGTABLE = cut(/<table class="amb-table amb-table--long"><caption>Entries on the book, in whole units<\/caption>[\s\S]*?<\/table>/), LT = (a, b) => { if (!LONGTABLE.includes(a)) throw new Error("not in the ledger: " + a); return treed(LONGTABLE.replace(a, () => b)); };
 const LONGSTACK = cut(/<table class="amb-table amb-table--long amb-table--stack"><caption>The same entries, stacked on a phone<\/caption>[\s\S]*?<\/table>/), LTHEAD = '<table class="amb-table amb-table--long">', LTROWS = (codes) => LONGTABLE.replace(new RegExp('<tr><th scope="row">(' + codes.join("|") + ')[^\n]*\n?', "g"), "");
+/* 0.7.39: the specimen's heads that sort (G2), a stacking table of four sortable heads (sorted by lot) and a wide board of eight (sorted by
+   price). SO swaps one exact string in the first and puts it before the work screen's inbox heading; SW does the same in the wide board.
+   SMARK is a head's mark, SLOT the Lot head whole, SHELD the Held head whole; SFIVE is SORTT with the lines named taken away */
+const SORTT = cut(/<table class="amb-table amb-table--stack"><caption>Lots on the shelf<\/caption>[\s\S]*?<\/table>/), SO = (a, b) => { if (!SORTT.includes(a)) throw new Error("not in the table: " + a); return treed(SORTT.replace(a, () => b)); };
+const WIDESORT = cut(/<div class="amb-wide" role="region" aria-labelledby="sorted-cap" tabindex="0">[\s\S]*?<\/table><\/div>/), SW = (a, b) => { if (!WIDESORT.includes(a)) throw new Error("not in the board: " + a); return treed(WIDESORT.replace(a, () => b)); };
+const SMARK = '<svg class="amb-icon amb-sort__mark" aria-hidden="true"><use href="#amb-chevron"/></svg>';
+const SLOT = '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="lot">Lot' + SMARK + '</button></th>';
+const SHELD = '<th scope="col" class="is-num"><button type="button" class="amb-sort" data-amb-sort="held" data-amb-sort-first="descending">Held' + SMARK + '</button></th>';
+const SLINES = (names) => SORTT.replace(new RegExp('<tr><th scope="row">(' + names.join("|") + ')[^\n]*\n?', "g"), "");
 /* 0.7.37: the specimen's status end of five, in the work screen. ST swaps one exact string in the status; WAITP is the
    Waiting pill, KEYC the key's circle, APPR the Approve link's opening */
 const STATUS5 = cut(/<div class="amb-status" role="group" aria-label="Status">[\s\S]*?<\/div><\/div>/), ST = (a, b) => { if (!STATUS5.includes(a)) throw new Error("not in the status: " + a); return treed(STATUS5.replace(a, () => b)); };
@@ -268,6 +278,43 @@ const CASES = [
   ["a long table on a tile", treed('<div class="amb-tile">' + LONGTABLE + "</div>"), "a long table standing on amb-tile"],
   ["a long table whose head hints in title", LT('<th scope="col">Date</th>', '<th scope="col" title="The day">Date</th>'), "make it a head that explains itself"],
   ["a long table's explained head with another line's id", LT('aria-controls="explain-ledger-code"', 'aria-controls="explain-ledger-units"'), "opens and describes its own line"],
+  /* 0.7.39: a head that sorts (G2) */
+  ["a head that sorts as it stands", treed(SORTT), null],
+  ["sortable heads in a wide table as they stand", treed(WIDESORT), null],
+  ["sortable heads in a wide table in a sheet as they stand", work.replace("</dialog>", WIDESORT + "</dialog>"), null],
+  ["a table sorted by no head", SO(' aria-sort="ascending"', ""), null],
+  ["a table sorted descending by a figures head", SO(SLOT + SHELD, SLOT.replace(' aria-sort="ascending"', "") + SHELD.replace('class="is-num">', 'class="is-num" aria-sort="descending">')), null],
+  ["a sortable head that also explains", SO(SHELD, SHELD.replace("</button></th>", '</button><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-held" aria-describedby="explain-held">What' + EXGLYPH + '</button><span class="amb-explain__line" id="explain-held" aria-hidden="true" hidden>What is on the shelf today.</span></span></th>')), "one head does one job", "is the whole of a column's head"],
+  ["two heads of one table that carry aria-sort", SO(SHELD, SHELD.replace('class="is-num">', 'class="is-num" aria-sort="descending">')), "heads of one table carry aria-sort"],
+  ["aria-sort none", SO(' aria-sort="ascending"', ' aria-sort="none"'), 'says "ascending" or "descending"'],
+  ["aria-sort of another word", SO(' aria-sort="ascending"', ' aria-sort="up"'), 'aria-sort="up"'],
+  ["aria-sort on a head with no sort button", SO(SLOT + SHELD, SLOT.replace(' aria-sort="ascending"', "") + '<th scope="col" class="is-num" aria-sort="descending">Held</th>'), "a head with no amb-sort button"],
+  ["aria-sort on a cell", SO('<td data-label="Out" class="is-num">18</td>', '<td data-label="Out" class="is-num" aria-sort="ascending">18</td>'), "aria-sort on a <td>"],
+  ["a head that sorts with no key", SO(' data-amb-sort="held"', ""), "a head that sorts with no key"],
+  ["a head that sorts with an empty key", SO('data-amb-sort="held"', 'data-amb-sort=""'), "a head that sorts with no key"],
+  ["two sortable heads of one table with one key", SO('data-amb-sort="out"', 'data-amb-sort="held"'), 'share the key "held"'],
+  ["a sort button in a body cell", SO('<td data-label="Held" class="is-num">120</td>', '<td data-label="Held" class="is-num"><button type="button" class="amb-sort" data-amb-sort="x">120' + SMARK + '</button></td>'), "is the whole of a column's head"],
+  ["a sort button outside a table", treed(SORTT + '<button type="button" class="amb-sort" data-amb-sort="x">More' + SMARK + '</button>'), "is the whole of a column's head"],
+  ["a sort button in a head of a table that is no amb-table", SO('class="amb-table amb-table--stack"', 'class="amb-stack"'), "is the whole of a column's head"],
+  ["a sort head with no scope", SO(SLOT, SLOT.replace(' scope="col"', "")), "is the whole of a column's head"],
+  ["a sort head with words beside its button", SO(SLOT, SLOT.replace("</button></th>", "</button> Units</th>")), "is the whole of a column's head"],
+  ["a sort head that is a row's head", SO('<th scope="row">A12 Long grain</th>', '<th scope="row"><button type="button" class="amb-sort" data-amb-sort="x">A12 Long grain' + SMARK + '</button></th>'), "is the whole of a column's head"],
+  ["a table of two lines whose heads sort", treed(SLINES(["C21", "D02", "E04"])), "whose heads sort: three at least"],
+  ["a table of no lines whose heads sort", treed(SORTT.replace(/<tbody>[\s\S]*<\/tbody>/, "<tbody></tbody>")), "whose heads sort: three at least"],
+  ["a head that sorts on a paper", paper.replace('<div class="amb-stack">', '<div class="amb-stack">' + SORTT), "on a slide or a paper"],
+  ["a head that sorts on a slide", deck.replace('<div class="amb-slide__body">', '<div class="amb-slide__body">' + SORTT), "on a slide or a paper"],
+  ["a sort button with no mark", SO(SLOT, SLOT.replace(SMARK, "")), "then the chevron as its mark, last"],
+  ["a sort button with its mark before its word", SO(SLOT, SLOT.replace("Lot" + SMARK, SMARK + "Lot")), "then the chevron as its mark, last"],
+  ["a sort button with another glyph", SO(SLOT, SLOT.replace("#amb-chevron", "#amb-down")), "then the chevron as its mark, last"],
+  ["a sort button with two marks", SO(SLOT, SLOT.replace(SMARK, SMARK + SMARK)), "then the chevron as its mark, last"],
+  ["a sort button whose glyph is not its mark", SO(SLOT, SLOT.replace("amb-icon amb-sort__mark", "amb-icon")), "then the chevron as its mark, last"],
+  ["a sort button with no word", SO(SLOT, SLOT.replace("Lot" + SMARK, SMARK)), "then the chevron as its mark, last"],
+  ["a sort mark that no reader is hidden from", SO(SLOT, SLOT.replace(' aria-hidden="true"', "")), "an icon without aria-hidden"],
+  ["a sort mark outside its button", treed(SORTT + SMARK), "a sort mark standing outside its button"],
+  ["a sort button with an aria-label", SO('data-amb-sort="lot">', 'data-amb-sort="lot" aria-label="Sort by lot">'), "is named by its word"],
+  ["a sort button with no type", SO('<button type="button" class="amb-sort" data-amb-sort="lot">', '<button class="amb-sort" data-amb-sort="lot">'), 'is type="button"'],
+  ["a sort button that begins ascending by word", SO('data-amb-sort-first="descending">Held', 'data-amb-sort-first="ascending">Held'), 'data-amb-sort-first="ascending"'],
+  ["a cell labelled apart from its sortable head", SO('<td data-label="Out" class="is-num">18</td>', '<td data-label="Units out" class="is-num">18</td>'), 'labelled "Units out"'],
   /* 0.7.37: a status end of five (G11) */
   ["a status end of five as it stands", treed(STATUS5), null],
   ["a status end of six", ST(WAITP, WAITP + WAITP.replaceAll("Waiting", "Held")), "a status end of 6 controls"],
@@ -758,17 +805,18 @@ const CASES = [
   ["a table out of step with the drawing", sys.replace("<tr><th scope=\"row\">Build job</th><td>Build</td>", "<tr><th scope=\"row\">Build job</th><td>Cloud</td>"), "the table's line 3"],
 ];
 let wrong = 0;
-const STANDING = CASES.filter((c) => c[2] === null).length;
-for (const [name, html, expect] of CASES) {
+const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
+const STANDING = RUN.filter((c) => c[2] === null).length;
+for (const [name, html, expect, absent] of RUN) {
   const f = resolve(WORK, "case.body.html");
   writeFileSync(f, html, "utf8");
   let out = "", ok = true;
   try { out = execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, resolve(WORK, "case.html"), "Case"], { encoding: "utf8" }); } catch (e) { ok = false; out = e.stdout; }
   const fails = out.split("\n").filter((l) => l.includes("FAIL") && !l.includes("to put right"));
-  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && ![report, plan, dash, deck, paper, work, stay, sys].includes(html);
+  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && (!absent || !fails.some((l) => l.includes(absent))) && ![report, plan, dash, deck, paper, work, stay, sys].includes(html);
   if (!good) wrong++;
   if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
 }
 rmSync(WORK, { recursive: true });
-console.log(wrong ? `  FAIL  ${wrong} of ${CASES.length} cases did not go as expected` : `  ok    ${CASES.length} cases: the ${STANDING} pages that stand build, and each of ${CASES.length - STANDING} faults is refused by name`);
+console.log(wrong ? `  FAIL  ${wrong} of ${RUN.length} cases did not go as expected` : `  ok    ${RUN.length} cases: the ${STANDING} pages that stand build, and each of ${RUN.length - STANDING} faults is refused by name`);
 process.exit(wrong ? 1 : 0);

@@ -656,6 +656,22 @@ const wideBoard = (id, caption, n, foot, lotLine) => {
 ${body}
 </tbody>${tot}</table></div>`;
 };
+/* a head that sorts (0.7.39, G2): the word is the button, its mark last, and the head carries aria-sort once it is the one the rows
+   are sorted by. A stacking table of four columns, sorted by lot, and a wide board of eight whose sorted head is Price; the specimen's own
+   listener (specimen.js) sorts the rows, as an app does on amb:sort */
+const SORT = (word, key, o = {}) => `<th scope="col"${o.num ? ' class="is-num"' : ""}${o.sort ? ` aria-sort="${o.sort}"` : ""}><button type="button" class="amb-sort" data-amb-sort="${key}"${o.first ? ` data-amb-sort-first="${o.first}"` : ""}>${word}${ic("chevron", "amb-sort__mark")}</button></th>`;
+const SORTHEADS = [["Lot", "lot", { sort: "ascending" }], ["Held", "held", { num: 1, first: "descending" }], ["Out", "out", { num: 1, first: "descending" }], ["Price, MYR", "price", { num: 1, first: "descending" }]];
+const SORTROWS = [["A12 Long grain", "120", "18", "3.45"], ["B03 Palm oil", "64", "6", "8.40"], ["C21 White sugar", "30", "0", "2.70"], ["D02 Plain flour", "85", "12", "2.25"], ["E04 Table salt", "150", "22", "0.75"]];
+const sortTable = `<table class="amb-table amb-table--stack"><caption>Lots on the shelf</caption>
+<thead><tr>${SORTHEADS.map(([w, k, o]) => SORT(w, k, o)).join("")}</tr></thead><tbody>
+${SORTROWS.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, i) => `<td data-label="${SORTHEADS[i + 1][0]}" class="is-num">${c}</td>`).join("")}</tr>`).join("\n")}
+</tbody></table>`;
+const WIDE_SORT = [["Lot", "lot"], ["Grade", "grade"], ["Held, units", "held", 1], ["Out, units", "out", 1], ["Free, units", "free", 1], ["Cover, days", "days", 1], ["Floor, MYR", "floor", 1], ["Price, MYR", "price", 1]];
+const wideSort = `<div class="amb-wide" role="region" aria-labelledby="sorted-cap" tabindex="0"><table class="amb-table amb-table--wide"><caption id="sorted-cap">Lots on the board, sorted by price</caption>
+<thead><tr>${WIDE_SORT.map(([w, k, num], i) => SORT(w, k, { num, first: num ? "descending" : "", sort: k === "price" ? "ascending" : "" })).join("")}</tr></thead>
+<tbody>
+${WIDE_LOTS.slice(0, 6).sort((a, b) => parseFloat(a[6]) - parseFloat(b[6])).map(([lot, grade, held, out, days, floor, price]) => `<tr><th scope="row">${lot}</th><td>${grade}</td><td class="is-num">${held.toLocaleString("en-GB")}</td><td class="is-num">${out.toLocaleString("en-GB")}</td><td class="is-num">${(held - out).toLocaleString("en-GB")}</td><td class="is-num">${days}</td><td class="is-num">${floor}</td><td class="is-num">${price}</td></tr>`).join("\n")}
+</tbody></table></div>`;
 const wideParts = wideBoard("lots", "Lots on the board, in whole units", 6, true, true), wideWork = wideBoard("work", "Prices by lot, MYR a unit", 12, false);
 /* a long table (0.7.39, G4): a ledger of twelve entries, invented and in whole units, its head kept in view as the rows scroll. Four short columns,
    so it stays a table at a phone's width (the stacked one is for the part's second table); two heads explain themselves, the code's from its start
@@ -1052,6 +1068,8 @@ ${part("Filters that combine", "Several filters of different kinds over one list
 ${part("Head that explains", "A column's head whose word opens its line of explanation, on a tap, a click or the focus a key brings, never on a hover alone: the info glyph after the word says a line is there. A second tap, Escape or a tap elsewhere shuts it. On a phone the stacked table keeps these heads in sight as a key over its lines.", explainTable, "spec-stage--col")}
 ${part("Wide table", "A board with more columns than a phone holds keeps its columns at every width and scrolls inside its own frame, both ways: the first column and the head stay in sight, a head can explain itself, and where the frame meets an end the scroll goes on to the page. A table that fits takes no scroll, and a short one its own height.", wideParts, "spec-stage--col")}
 ${part("Long table", "A table of ten lines or more keeps its column heads in sight as the rows scroll under them: amb-table--long, on a table that is not wide (a wide table pins its own head in its own frame). The head stands just under what floats over the screen, the app bar here, on the ground the table stands on, and its rule moves with it; the caption scrolls away. A head can still explain itself, its line opening over the rows. The second table stacks on a phone, where its head is already out of the way and nothing sticks.", `<div class="amb-stack">${longParts}\n${longStack}</div>`, "spec-stage--col")}
+${part("Head that sorts", "A column's head whose word is a button: a tap, a click, Enter or Space sorts the table by that column, ascending first (descending first for figures that matter most when large), and a second tap turns it. The mark says the order: the sorted head's chevron points up for ascending and down for descending, an unsorted head shows a quiet pair. The app sorts its rows. On a phone the stacked table keeps these heads in sight as a key over its lines.", sortTable, "spec-stage--col")}
+${part("Sortable heads in a wide table", "The same heads in a wide board: the sorted one is in the ink, the others show their pair, and a key's focus brings a head clear of the pinned column.", wideSort, "spec-stage--col")}
 ${part("Row", "A 56px thumb, two lines, what trails, and a hairline that starts where the text does. The thumb takes the mood of its own kind. A row is tappable whole and trails its amount, or it carries controls of its own and the amount moves to the second line. A suspended row says why in words.",
   `<ul class="amb-list amb-list--ruled">${ACCOUNTS.slice(0, 2).map(accountRow).join("")}${controlRow(ACCOUNTS[3])}
 ${loanRow("HF", "Home financing", "Instalment 4 of 61, MYR 2,450.00 a month", 4, 61, "MYR 139,650.00")}

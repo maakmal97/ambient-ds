@@ -33,6 +33,18 @@
   `scroll-margin-top: var(--amb-head-row)` and `ambient.js` asks for the scroll where focus ignores the margin (WebKit's does; Edge's honours it on first focus). Print leaves the head
   where it stands. Shoot's "a long table's head kept in view" is proved red by 24 mutations, each on its own bar one (the dock and the bar over the head, which only stand over it because the screen isolates what it holds: a two-line mutation, the head at z-index 30 and the isolation removed), and the builder's nine refusals by nine more. Not verified: a
   sheet's ground (the sheet is glass at 94%, the head its solid colour; its room is tested, 0 below the sheet's border), the foot's rule only as a table the audit gives a `tfoot`, Firefox, a real iPhone.
+- 0.7.39 (Salt Desk's move): G2 a head that sorts, `<th scope="col" aria-sort="ascending|descending"><button type="button" class="amb-sort" data-amb-sort="key">Word<svg class="amb-icon amb-sort__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></button></th>`
+  (an unsorted head has no `aria-sort`, never `none`). `ambient.js` on a tap, click, Enter or Space sets the head's `aria-sort` (ascending first, descending
+  first with `data-amb-sort-first="descending"`, then it turns), takes it off every other head of that table, fires `amb:sort` on the table (bubbles;
+  `detail.key`, `detail.order`) and says "Sorted by Name, ascending"; the app sorts the rows, Ambient moves none (the specimen's own listener in `specimen.js`
+  does it for the demo). The button is the head's whole height by taking its padding, as G3's, in the head's type; no `amb-explain` on the same head. The mark is
+  the existing chevron, no new glyph: ascending is the chevron turned 180deg, descending as drawn, both in the ink with the word; an unsorted head draws a pair
+  (the glyph shifted down 3px and the up chevron drawn by the button's `::after`, a `clip-path` polygon over the 16px cell) in `--amb-line-field`, measured
+  3.10 to 5.04:1 on base, surface, raised, well and a sheet's solid colour in every mood and mode (the new pairs in `measure()`), a pointer darkens it to ink-2,
+  forced colours redraw it in CanvasText, print draws the word and the sorted mark only. The button is an `inline-grid` (`justify-content: start`, else the auto
+  track stretches and the mark flies to the far end of a 44px button). A stacked table's key row is G3's, its `:has()` now `(.amb-explain, .amb-sort)`; a key's focus
+  in a wide frame calls G1's `frameClear`. The builder's 15 refusals and 36 prove cases are in `build-page.mjs` ("a head that sorts"); one head also asked
+  to explain is refused once, by the sort rule (G3's rule skips a head that holds an `amb-sort`). Shoot's "a sortable head (G2)" audit is proved red by 27 mutations and each refusal by its own (`prove-rules.mjs --only sort` runs a part's cases alone, 4 s against 60 s). Haiku built a stock page from the built guide alone, first time, and its listener sorted the rows.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
@@ -274,6 +286,9 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
 
 ## Tools
 
+- A key's focus in a wide frame (G2, 0.7.39): Chromium leaves a focused head that is wholly inside the scrollport where it is (under a pinned column) and `center if needed` scrolls one that is outside it, so a test of a head cleared from under the pin scrolls the head partly under the pin and in view, then Tab. The `offsetLeft` of a sticky `th` is relative to a far ancestor: use rect arithmetic.
+- An audit's contrast reads the alpha: `--amb-line` as a mark read as its rgb passed 3:1 and the mutation stayed green; blend the colour over its ground first. A control that is hidden makes Playwright's tap wait 30 s and throw, crashing the audit: take taps with a short timeout and name the failure (0.7.39).
+- `python -` on this PC is the Store alias and hangs the shell: use node. In this harness a Monitor's `sleep` returns at once; `Wait-Process -Id` in PowerShell blocks on a background job.
 - The builder's `said()` joins an element's parts with no space (`MYR4944.00`): a rule that reads
   words as a reader hears them uses `spoken()`, which keeps them apart.
 - The builder's parser trims the edges of every text node, so neither `said()` nor `spoken()` can tell `Mon</span> 09 Nov` from

@@ -260,6 +260,10 @@ function measure(m, sh) {
     add("line-field (a rating's star, not chosen)", m.edge, n, gr, E);
   }
   add("accent (the name of the day open in the record)", sh.accent, "well (the day open in the record)", m.g.well, T);
+  /* 0.7.39, a head that sorts (G2): an unsorted head's pair of chevrons is a mark in the field's line, on every ground a table
+     stands on (the page, a pane, a raised card, a well, a sheet's solid colour); a sorted head's mark and word are the ink, and
+     a pointer over an unsorted pair takes the second ink, both measured as text on those grounds already */
+  for (const [n, gr] of [named[0], named[1], named[2], named[3], named[6]]) add("line-field (a sortable head's quiet mark)", m.edge, n, gr, E);
   /* a chart's series: a bar, a line, a piece of a share bar and a legend's key on the grounds a
      chart stands on, and each series against the next, which is how they read apart without hue */
   m.series.forEach((c, i) => {

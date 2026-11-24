@@ -20,6 +20,11 @@
  *                           elsewhere and the focus leaving shut it, and one line is open at a time. In a wide table's
  *                           frame (.amb-wide) a head under the pinned column or past the frame's end is scrolled
  *                           clear first, and the line is held to the frame's own box (it never spans the row)
+ *   .amb-sort               a head that sorts: a tap, a click, Enter or Space sets its th's aria-sort (ascending first, descending
+ *     data-amb-sort="key"   first with data-amb-sort-first="descending", then each tap turns it), takes aria-sort off every other
+ *                           head of that table, fires amb:sort on the table (bubbles; detail.key, detail.order) and says "Sorted by
+ *                           Name, ascending". The app sorts its rows; nothing here moves one. A key's focus in a wide table's
+ *                           frame brings a head under the pinned column or past the frame's end clear, as it does a head that explains
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
@@ -168,6 +173,7 @@
       if (eline) { if (eline.hidden) lineOpen(el); else shutLine(ebox); }
       return;
     }
+    if ((el = t.closest(".amb-sort"))) { sortBy(el); return; }
 
     if ((el = t.closest("[data-amb-open]"))) {
       var sheet = document.getElementById(el.getAttribute("data-amb-open"));
@@ -423,6 +429,19 @@
     roomFor(line.offsetParent && line.offsetParent !== box ? line.offsetParent : btn, line);
     if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" });
   }
+  /* ---- a head that sorts (0.7.39, G2): its th takes aria-sort (ascending, descending, then back; a head with
+     data-amb-sort-first="descending" begins descending), every other head of the table loses it, and the table hears
+     amb:sort with the key and the order. The app sorts its rows and may draw them again: aria-sort is already set ---- */
+  function sortBy(btn) {
+    var th = btn.closest("th"), table = th && th.closest("table"), key = btn.getAttribute("data-amb-sort");
+    if (!table || !key) return;
+    var now = th.getAttribute("aria-sort"), first = btn.getAttribute("data-amb-sort-first") === "descending" ? "descending" : "ascending";
+    var order = now === "ascending" ? "descending" : now === "descending" ? "ascending" : first, heads = table.querySelectorAll("th[aria-sort]");
+    for (var i = 0; i < heads.length; i++) if (heads[i] !== th) heads[i].removeAttribute("aria-sort");
+    th.setAttribute("aria-sort", order);
+    table.dispatchEvent(new CustomEvent("amb:sort", { bubbles: true, detail: { key: key, order: order } }));
+    say("Sorted by " + btn.textContent.replace(/\s+/g, " ").trim() + ", " + order);
+  }
   /* in a wide table's frame (0.7.38, G1) a head partly under the pinned column, or past the frame's end, is brought clear of
      both before its line opens, the frame scrolled just enough and at once; the pinned head needs nothing */
   function frameClear(box) {
@@ -480,9 +499,9 @@
      focus leaving shuts it, but a tap on its own line, which moves the focus to nothing, keeps it */
   document.addEventListener("focusin", function (e) {
     var t = e.target, key = false;
-    if (!t || !t.matches || !t.matches(".amb-explain__btn")) return;
+    if (!t || !t.matches || !t.matches(".amb-explain__btn, .amb-sort")) return;
     try { key = t.matches(":focus-visible"); } catch (x) { key = false; }
-    if (key) lineOpen(t);
+    if (key) { if (t.matches(".amb-sort")) frameClear(t); else lineOpen(t); }
   });
   document.addEventListener("focusout", function (e) {
     var box = e.target && e.target.closest ? e.target.closest(".amb-explain") : null;

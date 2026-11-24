@@ -71,6 +71,17 @@
   });
   document.addEventListener("amb:refused", function (e) { Ambient.toast(e.detail.count + " not taken: PDF or CSV only"); });
 
+  /* ---- a head that sorts: Ambient has set aria-sort and fired amb:sort on the table; the rows are sorted here, as an app does it
+     (figures by their number, words by locale), and Ambient never moves one ---- */
+  document.addEventListener("amb:sort", function (e) {
+    var th = e.target.querySelector('[data-amb-sort="' + e.detail.key + '"]').closest("th"), at = Array.prototype.indexOf.call(th.parentNode.children, th), body = e.target.tBodies[0];
+    var num = function (s) { return parseFloat(s.replace(/,/g, "")); };
+    Array.prototype.slice.call(body.rows).sort(function (a, b) {
+      var x = a.children[at].textContent.trim(), y = b.children[at].textContent.trim(), d = isNaN(num(x)) || isNaN(num(y)) ? x.localeCompare(y) : num(x) - num(y);
+      return e.detail.order === "ascending" ? d : -d;
+    }).forEach(function (r) { body.appendChild(r); });
+  });
+
   /* ---- the map's filter ---- */
   var filter = document.getElementById("mapfilter");
   if (filter) filter.addEventListener("amb:change", function (e) {

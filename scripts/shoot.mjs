@@ -1314,6 +1314,173 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a wide table", ...got, pass: ok });
 }
 
+/* 0.7.39: a sortable head (G2), the specimen's stacking table of four sortable heads (sorted by lot) and its wide board of eight (sorted
+   by price), at 390 by touch in Edge and in WebKit and at 1180 and 1440 by mouse and by key in Edge, light and dark. Every head's
+   button is 44px each way and the head's whole height, in the head's own type; at 390 the stacked table keeps every sortable head in
+   sight as a key (and no other head); a tap, a click, Enter or Space sets that head's aria-sort (ascending first, descending first
+   for a head that says so, then it turns) and takes it off every other head of the table and of no other table; amb:sort is fired
+   once for each, on the table, bubbling, with the key and the order; the words "Sorted by Held, descending" are said; the marks
+   are read as drawn (the chevron's own transform, never the attribute alone): pointing up for ascending, down for descending, and
+   the pair of an unsorted head (the glyph shifted down and the up chevron drawn by the button's ::after); the sorted mark and word
+   are the ink, the unsorted pair 3:1 and every word 4.5:1 on the ground drawn under them; a key's focus is a drawn ring, Enter and
+   Space sort, Tab sorts nothing; a pointer over an unsorted pair darkens it; in a wide table's frame a key's focus brings a head
+   under the pinned column clear; print draws the word and the sorted mark alone; under forced colours the pair is drawn in the
+   text's colour; no page error. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const wk = await webkit.launch();
+  const rgba = (c) => { const a = c.match(/[\d.]+/g).map(Number); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
+  const seen = (fg, bg) => { const f = rgba(fg), b = rgba(bg), m = (x, y) => Math.round(x * f.a + y * (1 - f.a)); return `rgb(${m(f.r, b.r)}, ${m(f.g, b.g)}, ${m(f.b, b.b)})`; };
+  /* every sortable head of a table as it is drawn now: its box and its head's, its type, its aria-sort, the mark's own transform and
+     colour, the button's ::after (the up chevron of an unsorted pair), the colour of its word and the ground drawn under it */
+  const read = (t) => t.evaluate((t) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e, p) => getComputedStyle(e, p);
+    const ground = (el) => { for (let n = el; n; n = n.parentElement) { const c = cs(n).backgroundColor, a = c.match(/[\d.]+/g).map(Number); if (a.length < 4 || a[3] > 0) return c; } return "rgb(255, 255, 255)"; };
+    return [...t.querySelectorAll("thead th")].filter((th) => th.querySelector(".amb-sort")).map((th) => {
+      const p = th.appendChild(document.createElement("i")); p.style.color = "var(--amb-ink)"; const ink = cs(p).color; p.remove();
+      const b = th.querySelector(".amb-sort"), m = b.querySelector(".amb-sort__mark"), r = R(b), hr = R(th), mx = new DOMMatrix(cs(m).transform), af = cs(b, "::after"), bs = cs(b), ts = cs(th), sees = (e) => !!e.getClientRects().length && cs(e).display !== "none" && cs(e).visibility !== "hidden";
+      return { key: b.getAttribute("data-amb-sort"), word: b.textContent.trim(), sort: th.getAttribute("aria-sort"), w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, headH: th.clientHeight, left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+        inWin: r.left >= -0.5 && r.right <= document.documentElement.clientWidth + 0.5, shown: sees(b), markShown: sees(m), a: mx.a, d: mx.d, f: mx.f, glyph: m.querySelector("use").getAttribute("href"), markColour: cs(m).color, ink,
+        after: af.content, afterDisplay: af.display, afterBg: af.backgroundColor, word_colour: bs.color, ground: ground(th),
+        type: [bs.fontSize, bs.fontWeight, bs.letterSpacing, bs.textTransform].join("|") === [ts.fontSize, ts.fontWeight, ts.letterSpacing, ts.textTransform].join("|"), typeAt: [bs.fontSize, ts.fontSize].join("/"),
+        ring: bs.outlineStyle + " " + bs.outlineWidth, first: t.tBodies[0].rows[0].children[[...th.parentNode.children].indexOf(th)].textContent.trim() };
+    });
+  });
+  const bank = (K, name, heads, model, wide) => {
+    for (const h of heads) {
+      const want = model[h.key] || null, at = K + " " + name + " " + h.key;
+      need(at + ": aria-sort is " + (want || "absent"), h.sort === want);
+      need(at + ": the glyph is the chevron", h.glyph === "#amb-chevron");
+      if (want === "ascending") need(at + ": the sorted mark is drawn turned to point up", Math.abs(h.a + 1) < 0.02 && Math.abs(h.d + 1) < 0.02 && h.after === "none");
+      else if (want === "descending") need(at + ": the sorted mark is drawn pointing down, as the glyph is", Math.abs(h.a - 1) < 0.02 && Math.abs(h.d - 1) < 0.02 && Math.abs(h.f) < 0.5 && h.after === "none");
+      else need(at + ": an unsorted head draws its pair, the glyph shifted down and the up chevron over it, both unturned", Math.abs(h.a - 1) < 0.02 && Math.abs(h.d - 1) < 0.02 && h.f > 1 && h.after !== "none" && h.afterDisplay !== "none" && h.afterBg === h.markColour);
+      if (want) need(at + ": the sorted mark and word are the ink, 4.5:1 or more on the ground", h.markColour === h.ink && h.word_colour === h.ink && ratio(seen(h.ink, h.ground), h.ground) >= 4.5);
+      else need(at + ": the unsorted pair is 3:1 on the ground and its word 4.5:1", ratio(seen(h.markColour, h.ground), h.ground) >= 3 && ratio(seen(h.afterBg, h.ground), h.ground) >= 3 && ratio(seen(h.word_colour, h.ground), h.ground) >= 4.5);
+      need(at + ": the button is 44px each way, the head's whole height, in the head's own type", h.w >= 44 && h.h >= 44 && Math.abs(h.h - h.headH) < 1 && h.type);
+      need(at + ": the button is drawn" + (wide ? "" : ", inside the window"), h.shown && h.markShown && (wide || h.inWin));
+    }
+  };
+  for (const [w, h, touch, kit] of [[390, 844, true, "edge"], [390, 844, true, "webkit"], [1180, 820, false, "edge"], [1440, 900, false, "edge"]]) for (const scheme of ["light", "dark"]) {
+    const K = w + " " + kit + " " + scheme, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const t1 = page.locator("table.amb-table--stack:has(.amb-sort)").first(), t2 = page.locator(".amb-wide:has(.amb-sort) table").first(), wait = () => page.waitForTimeout(450);
+    const tap = async (l, what) => { try { await (touch ? l.tap({ timeout: 4000 }) : l.click({ timeout: 4000 })); } catch (e) { bad.push(K + " " + what + ": the head cannot be " + (touch ? "tapped" : "clicked") + " (hidden, covered or cut)"); } }, head = (t, key) => t.locator(`.amb-sort[data-amb-sort="${key}"]`);
+    await page.evaluate(() => { window.__sorts = []; document.addEventListener("amb:sort", (e) => window.__sorts.push({ key: e.detail.key, order: e.detail.order, onTable: e.target.tagName === "TABLE", bubbled: e.bubbles })); });
+    const sorts = () => page.evaluate(() => window.__sorts.slice()), said = () => page.evaluate(() => (document.querySelector("[data-amb-live]") || {}).textContent || "");
+    const m1 = { lot: "ascending" }, m2 = { price: "ascending" };
+    await t1.scrollIntoViewIfNeeded();
+    /* as drawn before any tap: Lot sorted ascending, the rest unsorted */
+    const first1 = await read(t1);
+    bank(K, "stack at rest", first1, m1);
+    got[K] = { rest: first1.map((x) => [x.key, x.sort, x.w, x.h, x.headH]) };
+    if (w === 390) {
+      /* the stacked table at 390 keeps its four sortable heads in sight as a key, and no other head */
+      const key = await t1.evaluate((t) => { const th = [...t.querySelectorAll("thead th")], seen = th.filter((x) => x.getClientRects().length && x.getBoundingClientRect().width > 2 && x.getBoundingClientRect().height > 2); return { all: th.length, seen: seen.length, sortable: th.filter((x) => x.querySelector(".amb-sort")).length, row: new Set(seen.map((x) => Math.round(x.getBoundingClientRect().top))).size, rows: Math.round(t.tHead.getBoundingClientRect().height) }; });
+      need(K + " stack: at 390 the key holds every sortable head and shows no other", key.seen === key.sortable && key.sortable === 4 && key.rows >= 44);
+      got[K].key = key;
+    }
+    /* by key (Edge, a pointer): Tab to Lot, Enter turns it, Tab to Held, Space sorts it (descending first), Tab to Out, Enter; Tab alone sorts nothing */
+    if (!touch) {
+      await t1.locator("caption").click();
+      await page.keyboard.press("Tab"); await wait();
+      const at0 = await page.evaluate(() => { const a = document.activeElement; return { key: a.getAttribute("data-amb-sort"), ring: getComputedStyle(a).outlineStyle + " " + getComputedStyle(a).outlineWidth }; });
+      need(K + " key: Tab reaches the first sortable head, which draws a 2px ring", at0.key === "lot" && at0.ring === "solid 2px");
+      need(K + " key: Tab alone sorts nothing", (await sorts()).length === 0);
+      await page.keyboard.press("Enter"); await wait();
+      m1.lot = "descending";
+      let ev = await sorts();
+      need(K + " key: Enter turns the sorted head (ascending to descending), once", ev.length === 1 && ev[0].key === "lot" && ev[0].order === "descending" && ev[0].onTable && ev[0].bubbled);
+      need(K + " key: the focus stays on the button after Enter", (await page.evaluate(() => document.activeElement.getAttribute("data-amb-sort"))) === "lot");
+      await page.keyboard.press("Tab"); await page.keyboard.press("Space"); await wait();
+      delete m1.lot; m1.held = "descending";
+      ev = await sorts();
+      need(K + " key: Space sorts the next head, descending first as it says, once", ev.length === 2 && ev[1].key === "held" && ev[1].order === "descending");
+      await page.keyboard.press("Tab"); await page.keyboard.press("Enter"); await wait();
+      delete m1.held; m1.out = "descending";
+      ev = await sorts();
+      need(K + " key: Enter on the third head, once", ev.length === 3 && ev[2].key === "out" && ev[2].order === "descending");
+      bank(K, "stack after the keys", await read(t1), m1);
+      need(K + " key: the words are said", /Sorted by Out, descending/.test(await said()));
+      /* a pointer over an unsorted pair darkens it to the second ink */
+      const before = (await read(t1)).find((x) => x.key === "lot").markColour;
+      await head(t1, "lot").hover(); await page.waitForTimeout(300);
+      const over = (await read(t1)).find((x) => x.key === "lot").markColour;
+      need(K + " pointer: an unsorted pair darkens under the pointer, still 3:1", over !== before && ratio(seen(over, (await read(t1))[0].ground), (await read(t1))[0].ground) >= 3);
+      await page.mouse.move(1, 1);
+    }
+    /* by tap or click: held three times (descending first, then it turns), lot three times (ascending first, never sorted now), price once */
+    const steps = [["held", "descending"], ["held", "ascending"], ["held", "descending"], ["lot", "ascending"], ["lot", "descending"], ["lot", "ascending"], ["price", "descending"]];
+    for (const [key, order] of steps) {
+      const n = (await sorts()).length;
+      await tap(head(t1, key), "tap " + key); await wait();
+      for (const k of Object.keys(m1)) delete m1[k];
+      m1[key] = order;
+      const ev = await sorts(), heads = await read(t1), me = heads.find((x) => x.key === key);
+      need(K + " tap " + key + " " + order + ": amb:sort fired once, on the table, bubbling, with the key and the order", ev.length === n + 1 && ev[n].key === key && ev[n].order === order && ev[n].onTable && ev[n].bubbled);
+      need(K + " tap " + key + " " + order + ": the others carry no aria-sort", heads.filter((x) => x.key !== key).every((x) => x.sort === null));
+      need(K + " tap " + key + " " + order + ": the rows follow (the demo's listener)", me.first === (key === "lot" ? (order === "ascending" ? "A12 Long grain" : "E04 Table salt") : key === "held" ? (order === "descending" ? "150" : "30") : "8.40"));
+      need(K + " tap " + key + " " + order + ": said aloud", (await said()).includes("Sorted by " + me.word + ", " + order));
+      bank(K, "stack after " + key + " " + order, heads, m1);
+    }
+    /* the wide board's heads: the same behaviour in a frame that scrolls, and no other table's heads touched */
+    await t2.scrollIntoViewIfNeeded();
+    bank(K, "wide at rest", await read(t2), m2, true);
+    {
+      const n = (await sorts()).length;
+      await tap(head(t2, "held"), "wide tap held"); await wait();
+      for (const k of Object.keys(m2)) delete m2[k];
+      m2.held = "descending";
+      const ev = await sorts(), heads = await read(t2);
+      need(K + " wide: a tap on Held sorts it descending first, once, on the wide table", ev.length === n + 1 && ev[n].key === "held" && ev[n].order === "descending" && ev[n].onTable);
+      need(K + " wide: Price lost its aria-sort and the stack's Price kept its own", heads.find((x) => x.key === "price").sort === null && (await read(t1)).find((x) => x.key === "price").sort === "descending");
+      bank(K, "wide after Held", heads, m2, true);
+      const stick = await t2.evaluate((t) => [...t.querySelectorAll("thead th")].every((th) => getComputedStyle(th).position === "sticky"));
+      need(K + " wide: the heads stay pinned", stick);
+      await tap(head(t2, "lot"), "wide tap lot"); await wait();
+      for (const k of Object.keys(m2)) delete m2[k];
+      m2.lot = "ascending";
+      bank(K, "wide after the pinned corner", await read(t2), m2, true);
+    }
+    if (kit === "edge" && !touch) {
+      /* a key's focus in the frame: the frame cut short so it scrolls, then scrolled so that the second head stands wholly inside the
+         frame yet partly under the pinned column (the browser sees it in view and leaves it there); Tab to it and it is brought clear of the pin */
+      await t2.evaluate((t) => { const f = t.parentElement; f.style.maxWidth = "520px"; f.style.scrollBehavior = "auto"; });
+      await t2.scrollIntoViewIfNeeded();
+      await head(t2, "lot").focus();
+      await t2.evaluate((t) => { const th = t.querySelectorAll("thead th")[1]; t.parentElement.scrollLeft = th.getBoundingClientRect().left - t.getBoundingClientRect().left - 40; });
+      const under = await t2.evaluate((t) => ({ left: t.querySelectorAll("thead th")[1].getBoundingClientRect().left, pin: t.querySelector("thead th").getBoundingClientRect().right }));
+      need(K + " wide: the second head stands under the pinned column before the key reaches it", under.left < under.pin - 20);
+      await page.keyboard.press("Tab"); await page.waitForTimeout(200);
+      const clear = await t2.evaluate((t) => { const f = t.parentElement, a = document.activeElement, th = a.closest("th"), pin = t.querySelector("thead th"), fr = f.getBoundingClientRect(), hr = th.getBoundingClientRect(); return { key: a.getAttribute("data-amb-sort"), scrolls: f.scrollWidth > f.clientWidth + 1, left: Math.round(hr.left), pin: Math.round(pin.getBoundingClientRect().right), right: Math.round(hr.right), end: Math.round(fr.right) }; });
+      need(K + " wide: the frame scrolls once cut short", clear.scrolls);
+      need(K + " wide: a key's focus brings a head under the pinned column clear of it, inside the frame", clear.key === "grade" && clear.left >= clear.pin - 0.5 && clear.right <= clear.end + 0.5);
+      got[K].clear = clear;
+      await t2.evaluate((t) => { t.parentElement.style.maxWidth = ""; });
+      /* print draws the word and the sorted mark alone; forced colours draw the pair in the text's colour */
+      await page.emulateMedia({ media: "print" });
+      const pr = await read(t2);
+      const sortedHead = pr.find((x) => x.sort), plain = pr.filter((x) => !x.sort);
+      need(K + " print: the sorted head keeps its mark and every other head shows its word alone", !!sortedHead && sortedHead.markShown && plain.every((x) => !x.markShown && x.afterDisplay === "none" && x.w >= 20));
+      await page.emulateMedia({ media: "screen", forcedColors: "active" });
+      const fc = await t1.evaluate((t) => { const p = document.createElement("span"); p.style.color = "CanvasText"; p.style.backgroundColor = "Canvas"; document.body.appendChild(p); const want = getComputedStyle(p).color, canvas = getComputedStyle(p).backgroundColor; p.remove(); const b = [...t.querySelectorAll("thead th:not([aria-sort]) .amb-sort")][0]; if (!b) return { none: true, want, canvas }; return { bg: getComputedStyle(b, "::after").backgroundColor, want, canvas }; });
+      need(K + " forced colours: the unsorted pair's up chevron is drawn in the text's colour, never in the ground's", !fc.none && fc.bg === fc.want && fc.bg !== fc.canvas);
+      await page.emulateMedia({ forcedColors: "none" });
+    }
+    need(K + ": no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a sortable head: each head's button 44px each way and the head's whole height in the head's own type, the stacked key at 390 holding every sortable head (Edge and WebKit), a tap, a click, Enter and Space set ascending, descending, ascending and clear the others, amb:sort once for each on the table with the key and order, the words said, the marks read as drawn (up for ascending, down for descending, the pair unsorted) at 3:1 and the words 4.5:1, a pointer darkening the pair, a key's focus clearing the pinned column in a wide frame, print, forced colours, at 390, 1180 and 1440, light and dark${ok ? "" : " " + bad.slice(0, 40).join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a sortable head", ...got, pass: ok, failures: bad.slice(0, 40) });
+}
+
 /* 0.7.38: an explained head opens where its line has no offset parent (a line under a display:none ancestor, or on a page with no
    layout, reads null): a tap or a click opens it all the same, never a throw. The lines of a stacking table made to read a null
    offsetParent, the first head opened by a click at 1180 in Edge and by a tap at 390 in WebKit: no page error, its line drawn and its

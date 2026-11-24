@@ -32,6 +32,10 @@ interface AmbientAttributes {
   "data-amb-mood"?: "lagoon" | "flare" | "dusk" | "slate";
   /** On any element: a click fires `amb:move` with `detail.by` -1 or 1. */
   "data-amb-move"?: "-1" | "1";
+  /** On a `.amb-sort` (a column's head that sorts): the head's own key, read by the app from `amb:sort`. */
+  "data-amb-sort"?: string;
+  /** On a `.amb-sort`: `descending` makes a click on an unsorted head sort descending first (ascending is the default). */
+  "data-amb-sort-first"?: "descending";
   /** On a `.amb-more`: its label while the drawer is open. */
   "data-amb-less"?: string;
   /** Marks the page's one toast element. */
@@ -44,6 +48,8 @@ interface AmbientEvents {
   "amb:change": CustomEvent<{ value: string }>;
   /** A handle's arrow key, or a `data-amb-move` click. The app moves the row. */
   "amb:move": CustomEvent<{ by: -1 | 1 }>;
+  /** A sortable head was tapped, clicked or pressed: fired on its table, after `aria-sort` is set on the head and taken off the rest. The app sorts the rows. */
+  "amb:sort": CustomEvent<{ key: string; order: "ascending" | "descending" }>;
   /** A drop zone refused `detail.count` files its input would not take. */
   "amb:refused": CustomEvent<{ count: number }>;
 }
