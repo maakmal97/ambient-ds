@@ -533,19 +533,36 @@
     var long = !!title && title.getBoundingClientRect().width > 12 * parseFloat(root) + 0.5;
     var wide = st.parentElement.getBoundingClientRect().width, key = root + "|" + (title ? title.textContent : "") + "|" + st.textContent;
     var held = lifted && st.ambOut && st.ambOut.key === key && wide < st.ambOut.wide + 16;
-    /* the state's own word (when it next changes) goes first in the bar's row, as its label gives way first; in a head's
-       row the end has a line of its own, so its words go before the state's */
-    var steps = lifted ? ["", "state", "state words"].concat(long ? ["state words title", "state words title flag"] : ["state words flag"], ["out", "out words", "out state words", "out state words flag"]) : ["", "words", "state words", "state words flag"];
-    for (var i = 0; i < steps.length; i++) {
-      var up = lifted && steps[i].indexOf("out") < 0;
+    /* a chain of steps, each one more taken: in the bar's row first the state's own word (as its label gives way first),
+       then the end's words, the title when it is long, the flag's word; in a head's row the end has a line of its own, so its
+       words go before the state's. Then, past the bar's row, the same chain again behind "out". The first that fits is
+       found; then each step taken is given back in reverse order wherever the row without it still fits, so the steps are
+       the fewest that fit (the state's word is drawn at 960 whenever it fits beside the end without its words) */
+    var order = lifted ? ["state", "words"].concat(long ? ["title"] : [], ["flag"]) : ["words", "state", "flag"], out = ["words", "state", "flag"];
+    var chain = [[]], n;
+    for (n = 1; n <= order.length; n++) chain.push(order.slice(0, n));
+    if (lifted) for (n = 0; n <= out.length; n++) chain.push(["out"].concat(out.slice(0, n)));
+    var name = function (a) { return a.join(" "); }, chosen = "", took = null;
+    for (var i = 0; i < chain.length; i++) {
+      var up = lifted && chain[i][0] !== "out";
       if (up && held) continue;
-      fitMark(st, title, steps[i]);
-      if (fitsRow(st, up ? hero : null, up)) break;
+      fitMark(st, title, name(chain[i]));
+      if (fitsRow(st, up ? hero : null, up)) { took = chain[i]; break; }
     }
+    if (took) {
+      var out_ = took[0] === "out", give = took.filter(function (x) { return x !== "out"; }), up2 = lifted && !out_, hold = give.slice().reverse();
+      for (var g = 0; g < hold.length; g++) {
+        var less = give.filter(function (x) { return x !== hold[g]; });
+        fitMark(st, title, name((out_ ? ["out"] : []).concat(less)));
+        if (fitsRow(st, up2 ? hero : null, up2)) give = less;
+      }
+      chosen = name((out_ ? ["out"] : []).concat(give));
+      fitMark(st, title, chosen);
+    } else chosen = name(chain[chain.length - 1]);
     if (!lifted) return;
     /* where it left is kept while it is held: a read that was held never moves it, so a window widened a little at a time
        still brings it back 16px on */
-    if (/^out/.test(steps[Math.min(i, steps.length - 1)])) st.ambOut = { key: key, wide: held ? st.ambOut.wide : wide };
+    if (/^out/.test(chosen)) st.ambOut = { key: key, wide: held ? st.ambOut.wide : wide };
     else st.ambOut = null;
   }
   /* every status is read at once, the marks cleared first, so a place shown or hidden leaves no mark on another's title */

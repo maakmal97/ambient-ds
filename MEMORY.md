@@ -278,6 +278,10 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   960 it reads "Open" with 67px clear), and "Waiting, 3,000" on a pill showing 3 still builds (a comma then a digit).
   Closed 24 Nov 2026 (0.7.38), Low 2: a pill's name may not run its shown count on into a comma or full stop then a digit
   (`leads()`; three prove cases, "Waiting, 3,000" and "3.5" red on the old test).
+  Closed 24 Nov 2026 (0.7.38), Low 1: the steps were a fixed chain (state, words, title, flag), so once "state" was taken the row
+  "words only" (the state's word drawn) was never tried; after the first step that fits, each step taken is now given back in
+  reverse order where the row without it still fits (the fewest that fit; 960: 67.5px clear with `Open`, now 15.9px with
+  `Open to 22:00`). The hold, out of the bar's row, is untouched.
 - `:has()` weighs as its heaviest argument, so `.amb-status:has(a), .amb-status:has(b c d)` outweighed a later bar-row rule
   and let the lifted status wrap (0.7.37, G11): a rule meant to give way to a later one wraps its `:has()` in `:where()`.
 - The specimen's frames have a border: a shell held at a width by an audit is held at its content box, the width its

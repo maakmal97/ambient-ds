@@ -1034,7 +1034,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    words at 720 (on a line of its own) and from 1180 (one line); in the bar row at 1300px its words, and from 960px the
    flag's word. The part at 360, 390, 600, 720, 1180, 1440 and 1920 (by touch under 720), light and dark. The bar row (the
    wide frame, its shell's own box held at a width), in Edge and WebKit: as it stands at 960, 1012, 1280 and 1300 (at 960
-   the state's and the end's words go, and only they); the Desk's six titles with its counts and with counts of 128 and
+   the end's words go and the state's word is kept, 0.7.38); the Desk's six titles with its counts and with counts of 128 and
    999, at 960, 1180, 1280, 1440 and 1920, always in the bar's row (the moderator's condition of 24 Nov 2026); counts of
    128, 1,204 and 999 at 960 (the state's word goes, the flag keeps its own), then counts of five digits raised in place
    (read again the next frame, a further step taken); a title of 23 letters
@@ -1193,6 +1193,71 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   console.log(`  ${ok ? "ok  " : "FAIL"}  a status end of five: every control 44px, inside its status and the window, its glyph drawn, the link a real address with no target; its words kept at 720 on its own line and from 1180 on one, given way under 480; in a working shell's bar row one line clear of the title, its words at 1300 and the flag's word from 960; the Desk's six titles in the bar's row from 960 to 1920; counts over 99 raised in place giving way at 960; a long title cut at 960 and 1100, and with counts of four digits; text at 125% and 200%, the head's row where the bar cannot hold it, never swapped back before 16px more; in Edge and WebKit; a dot seen under forced colours; an end of three worded pills at 480; the link opens in its own tab; light and dark${ok ? "" : " FAILED: " + bad.join("; ") + " " + JSON.stringify({ got, bar })}`);
   if (!ok) failed++;
   audits.push({ what: "a status end of five", ...got, bar, pass: ok });
+}
+
+/* 0.7.38: the state's word comes back (G11 Low 1). The steps a status end takes are the fewest that fit, each taken only
+   where the row without it does not, and given back as soon as it fits again. In a working shell's bar row (the wide
+   frame, its shell's own box held at a width), in Edge and WebKit: at 960 as the specimen stands the state's word is
+   drawn with the end's words gone (the room measured: at least 12px clear of the title, and the word 52px wide, where the
+   row with both gone had 67px); counts over 99 raised at 960 take it away (the room is short), and counts put back give
+   it back; with those counts a window narrowed until it goes and widened back gives it back; at the width where the word is drawn on one side and not the other (found by halving) the read is the same
+   across three frames, and a window moved a pixel either side of it five times over reads the same each time, never
+   swapping on and off as it is measured. No page error. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
+  const wk = await webkit.launch();
+  for (const kit of ["edge", "webkit"]) {
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 2700, height: 1080 } }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300); }
+    else ({ context, page } = await open(2700, 1080, 1));
+    const errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const st = page.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
+    await st.scrollIntoViewIfNeeded();
+    const at = async (px) => { await st.evaluate((s, px) => { const sh = s.closest(".amb-shell"); sh.style.width = ""; sh.style.marginLeft = ""; if (!px) return; sh.style.width = px + "px"; const cs = getComputedStyle(sh), c = sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); sh.style.width = 2 * px - c + "px"; sh.style.marginLeft = 8 - sh.getBoundingClientRect().left + "px"; }, px); await settle(page); return read(); };
+    const read = () => st.evaluate((s) => {
+      const R = (e) => e.getBoundingClientRect(), r = R(s), hero = s.closest(".amb-screen").querySelector(".amb-hero--compact"), w = s.querySelector(".amb-status__state .amb-status__word"), shown = getComputedStyle(w).position !== "absolute";
+      let clear = 1e9; for (const t of hero.children) { const b = R(t); if (b.width) clear = Math.min(clear, r.left - b.right); }
+      const sh = s.closest(".amb-shell"), cs = getComputedStyle(sh), wide = R(s.querySelector(".amb-status__label")).width;
+      return { shell: Math.round(sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), mark: s.getAttribute("data-amb-fit"), word: shown, lifted: getComputedStyle(s).position === "absolute", clear: Math.round(clear * 10) / 10, wordW: shown ? Math.round(R(w).width * 10) / 10 : 0, labelW: Math.round(wide) };
+    });
+    const counts = (list) => st.evaluate((s, list) => s.querySelectorAll(".amb-status__end .amb-segment__count").forEach((n, i) => { n.textContent = list[i]; }), list);
+    const g = { errs }, K = kit;
+    g.at960 = await at(960);
+    need(K + " word drawn at 960 " + JSON.stringify(g.at960), g.at960.lifted && g.at960.shell === 960 && g.at960.word && g.at960.clear >= 11.5 && g.at960.wordW > 40 && !/state|flag|title|out/.test(g.at960.mark || ""));
+    await counts(["128", "1,204", "999"]); await settle(page); g.big = await read();
+    need(K + " counts over 99 take the word away " + JSON.stringify(g.big), g.big.lifted && !g.big.word && /state/.test(g.big.mark || ""));
+    await counts(["12", "3", "12"]); await settle(page); g.small = await read();
+    need(K + " counts put back give the word back " + JSON.stringify(g.small), g.small.lifted && g.small.word && g.small.mark === g.at960.mark && g.small.clear === g.at960.clear);
+    /* and by width: counts over 99, a window narrowed until the word must go, then widened back, gives it back */
+    await counts(["128", "1,204", "999"]);
+    const w1 = await at(1100), w2 = await at(960), w3 = await at(1100);
+    need(K + " narrowed until the word goes, widened back " + [w1, w2, w3].map((x) => x.word + "/" + x.mark).join(" "), w1.word && !w2.word && w3.word && w3.mark === w1.mark);
+    await counts(["12", "3", "12"]);
+    /* the width where the word is drawn on one side and not the other (the end's words come back instead): by halving */
+    let lo = 1060, hi = 1100;
+    const has = async (px) => (await at(px)).word;
+    if ((await has(lo)) && !(await has(hi))) { while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (await has(mid)) lo = mid; else hi = mid; } }
+    else lo = hi = 0;
+    g.edge = { lo, hi };
+    if (lo) {
+      const frames = [], seq = [];
+      for (const px of [lo, hi]) { const r = [await at(px)]; for (let i = 0; i < 2; i++) { await settle(page); r.push(await read()); } frames.push(r.map((x) => (x.word ? "W" : "-") + "/" + x.mark + "/" + x.clear).join(" | ")); }
+      for (let i = 0; i < 5; i++) { const a = await at(lo), b = await at(hi); seq.push((a.word ? "W" : "-") + (b.word ? "W" : "-")); }
+      g.edge.frames = frames; g.edge.seq = seq.join(" ");
+      need(K + " threshold frames " + JSON.stringify(frames), frames.every((f) => new Set(f.split(" | ")).size === 1) && frames[0].startsWith("W") && frames[1].startsWith("-"));
+      need(K + " threshold swaps nothing " + g.edge.seq, g.edge.seq === "W- W- W- W- W-");
+    } else need(K + " a threshold was found", false);
+    need(K + " errors", !errs.length);
+    got[K] = g;
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  the state's word comes back: drawn at 960 with 12px clear, taken away by counts over 99 and given back with them put right, and still across three frames and a pixel either side of the width where it changes, in Edge and WebKit`);
+  console.log("        measured: " + ["edge", "webkit"].map((k) => k + " at 960 " + got[k].at960.clear + "px clear with the word " + got[k].at960.wordW + "px, the word changes between " + got[k].edge.lo + " and " + got[k].edge.hi + " (frames " + got[k].edge.seq + ")").join("; "));
+  if (!ok) { console.log("        failed: " + bad.join("; ")); failed++; }
+  audits.push({ what: "the state's word comes back (G11 Low 1)", ...got, pass: ok });
 }
 
 /* 0.7.36: the agenda's weeks are a list up to 819px of its own width and a grid of seven from 820 (the owner's answer of
