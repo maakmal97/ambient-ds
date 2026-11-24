@@ -1844,6 +1844,61 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "the lifted status keeps the circles' room", ...got, pass: ok });
 }
 
+/* 0.7.38 (H1): a working shell at the top of a page keeps the circles' room. A container query never styles its own container, and a working
+   shell is its own, so the room declared inside the 960px query reached only a shell nested in another `amb` container (the specimen's frames):
+   on a page whose body holds the shell the bar's padding was 0 and the lifted status sat 44px (one circle) or 96px (two) under the circles. A page
+   of its own is loaded, served from a route under specimen/ (the specimen's wide frame's shell and sprite, taken whole into a body that holds
+   nothing else, with the same sheets and script), at 1180 by 820, 1280 by 900 and 1280 by 600, in Edge and WebKit, with one circle, with two and with one hidden: the shell is
+   the body's child, the bar's padding is 56 and 108 (a hidden one's is 56 in a window 640px tall or more, 0 under it), the status stands in the bar's row and ends at the bar's content edge, its last control ends
+   12px or more before the first circle with nothing of it under a circle, nothing of the bar stands under one, and the bar's title is 12px clear;
+   the rule under min-height 640px, which stands outside the query too, keeps one circle's room for a circle hidden. A failing case is named */
+{
+  const bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, got = {};
+  const seed = await browser.newContext({ viewport: { width: 1280, height: 900 } }), sp = await seed.newPage();
+  await sp.goto(URL, { waitUntil: "load" });
+  const part = await sp.evaluate(() => ({ sprite: document.querySelector("svg.amb-sprite").outerHTML, shell: document.querySelector(".spec-frame--wide .amb-shell.amb-shell--work").outerHTML }));
+  await seed.close();
+  const circ = '<button type="button" class="amb-circle" aria-label="A circle of the bar"><svg class="amb-icon" aria-hidden="true"><use href="#amb-search"/></svg></button>';
+  const hid = circ.replace("<button ", "<button hidden ");
+  const html = (n) => `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>A working shell at the top of a page</title><link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/ambient.css"><link rel="stylesheet" href="./specimen.css"></head><body class="amb">${part.sprite}${part.shell.replace("<main", '<div class="amb-appbar"><span></span>' + (n === 1 ? circ : n === 2 ? '<div class="amb-appbar__group">' + circ + circ + "</div>" : hid) + "</div><main")}<script src="../src/ambient.js"></script></body></html>`;
+  const wk = await webkit.launch();
+  for (const kit of ["edge", "webkit"]) for (const [vw, vh] of [[1180, 820], [1280, 900], [1280, 600]]) {
+    const context = await (kit === "webkit" ? wk : browser).newContext({ viewport: { width: vw, height: vh }, colorScheme: "light" }), page = await context.newPage(), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    for (const n of [1, 2, 3]) {
+      const k = `${kit} ${vw}x${vh} ${n === 1 ? "one circle" : n === 2 ? "two circles" : "one circle hidden"}`, room = n === 2 ? 108 : n === 1 || vh >= 640 ? 56 : 0, shown = n === 3 ? 0 : n;
+      await page.route(URL + "top-shell-" + n + ".html", (r) => r.fulfill({ status: 200, contentType: "text/html", body: html(n) }));
+      await page.goto(URL + "top-shell-" + n + ".html", { waitUntil: "load" }); await page.waitForTimeout(500);
+      const r = await page.evaluate(async (n) => {
+        const R = (e) => e.getBoundingClientRect(), sh = document.querySelector(".amb-shell--work"), bar = sh.querySelector(":scope > .amb-appbar");
+        const hero = sh.querySelector(".amb-hero--compact"), hs = getComputedStyle(hero), s = sh.querySelector(".amb-head > .amb-status"), sr = R(s), cr = [...bar.querySelectorAll(".amb-circle")].filter((c) => c.getClientRects().length).map(R);
+        const last = R(s.querySelector(".amb-status__end").lastElementChild), first = Math.min(...cr.map((c) => c.left));
+        const lifted = getComputedStyle(s).position === "absolute", under = (box) => { let u = 0; for (const e of box.querySelectorAll("*")) { const a = R(e); if (a.width) for (const c of cr) if (a.right > c.left && a.left < c.right && a.bottom > c.top && a.top < c.bottom) u++; } return u; };
+        const clear = [...hero.children].every((x) => { const t = R(x); return !t.width || t.right <= sr.left - 11.5 || t.bottom <= sr.top || t.top >= sr.bottom; });
+        return { top: sh.parentElement === document.body && document.body.querySelectorAll(".amb-shell").length === 1 && !document.querySelector(".spec-frame"), shellW: Math.round(R(sh).width), padR: hs.paddingRight, lifted, mark: s.getAttribute("data-amb-fit") || "", edge: Math.abs(sr.right - (R(hero).right - parseFloat(hs.paddingRight))), gap: first - last.right, under: under(s), heroUnder: under(hero), clear, circles: cr.length };
+      }, n);
+      got[k] = r;
+      need(k + " the shell is the body's only shell, no frame about it", r.top);
+      need(k + " the shell is the window wide, " + r.shellW, r.shellW === vw);
+      need(k + " bar padding " + r.padR + ", not " + room + "px", r.padR === room + "px");
+      need(k + " the status in the bar's row, steps '" + r.mark + "'", r.lifted && !/^out/.test(r.mark));
+      need(k + " right edge is the bar's content edge, off by " + r.edge.toFixed(1), r.edge <= 0.5);
+      need(k + " 12px before the first circle, " + r.gap.toFixed(1), r.gap >= 11.9);
+      need(k + " nothing of the status under a circle, " + r.under, r.under === 0);
+      need(k + " nothing of the bar under a circle, " + r.heroUnder, r.heroUnder === 0);
+      need(k + " the bar's title 12px clear", r.clear);
+      need(k + " " + shown + " circles shown", r.circles === shown);
+    }
+    need(`${kit} ${vw}x${vh} errors`, !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a working shell at the top of a page keeps the circles' room: loaded as a page whose body is the shell, at 1180 and 1280 wide, in Edge and WebKit, one circle (bar padding 56), two (108) and one hidden (56 in a window 640px tall or more, 0 under it), the status in the bar's row ending at the bar's content edge, 12px before the first circle, nothing under a circle${ok ? "" : "\n        " + bad.join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a working shell at the top of a page keeps the circles' room", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");
