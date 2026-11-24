@@ -458,16 +458,19 @@ const approvalKite = `<article class="amb-task">
 </article>`;
 /* a to-do's controls, up to three, the way there first: [words, what the specimen says] is a button, with a third, its href, a link; a string is the control as written */
 const ctl = (c) => typeof c === "string" ? c : c[2] ? `<a class="amb-pill amb-pill--sm amb-pill--quiet" href="${c[2]}" data-spec-toast="${c[1]}">${c[0]}</a>` : `<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="${c[1]}">${c[0]}</button>`;
-const todo = (tone, word, kind, title, text, figures, acts) => `<article class="amb-task${tone ? " amb-task--" + tone : ""}">
+const todo = (tone, word, kind, title, text, figures, acts, meter = "") => `<article class="amb-task${tone ? " amb-task--" + tone : ""}">
 <div class="amb-task__head"><span class="amb-task__kind">${kind}</span><span class="amb-chip${tone ? " amb-chip--" + tone : ""}">${word}</span></div>
 <h3 class="amb-task__title">${title}</h3>
-${figures ? `<div class="amb-task__figures">${figures}</div>\n` : ""}<p class="amb-task__text">${text}</p>
+${figures ? `<div class="amb-task__figures">${figures}</div>\n` : ""}${meter ? meter + "\n" : ""}<p class="amb-task__text">${text}</p>
 ${acts ? `<div class="amb-task__acts">${acts.map(ctl).join("")}</div>` : ""}
 </article>`;
-const todos = [
-  todo("neg", "Overdue", "To do", "Chase the payment for order 0402", "Juniper Kitchens was due to pay on 10 Nov 2026 and has not.", stat("Owed", money("MYR " + f2(WK.owed))), [["Send a reminder", "Nothing was sent: this is a specimen"], `<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-copy="Juniper Kitchens: order 0402, MYR ${f2(WK.owed)}, was due on 10 Nov 2026.">Copy the reminder</button>`, ["Their rows", "This opens their rows: this is a specimen", "#rows"]]),
+/* 0.7.40 (G17): a to-do's figure against a stated whole, a meter straight after its figures (the Parts' to-do; the work screen's has none) */
+const owedMeter = `<progress class="amb-meter" max="5000" value="${WK.owed}" aria-label="MYR ${f2(WK.owed)} of the MYR 5,000.00 largest balance"></progress>`;
+const mkTodos = (meter = "") => [
+  todo("neg", "Overdue", "To do", "Chase the payment for order 0402", "Juniper Kitchens was due to pay on 10 Nov 2026 and has not.", stat("Owed", money("MYR " + f2(WK.owed))), [["Send a reminder", "Nothing was sent: this is a specimen"], `<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-copy="Juniper Kitchens: order 0402, MYR ${f2(WK.owed)}, was due on 10 Nov 2026.">Copy the reminder</button>`, ["Their rows", "This opens their rows: this is a specimen", "#rows"]], meter),
   todo("warn", "Due", "To do", "Confirm Friday's delivery with the supplier", "Due today: the supplier holds the lorry until 17:00.", stat("On hand", `${WK.stock} bags`), [["Confirm", "Nothing was confirmed: this is a specimen"]]),
 ];
+const todos = mkTodos();
 const todoWatch = todo("", "Watch", "To do", "Kite Grocers is a day past its usual order", "Nothing to do yet: if no order comes by Friday, it becomes a to-do.", "", [["Their orders", "This opens their orders: this is a specimen", "#orders"]]);
 const todoDone = todo("pos", "Done", "To do", "Count the Port store", "Counted at 08:30: the count matches the book.", "", null);
 const waiting = (t, who, title, kind, age, act) => `<li><button type="button" class="amb-row">${thumb(t, "")}${text(title, `${who}, ${kind}`)}<span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__age">${age}</span><span class="amb-row__act">${act}</span></span></button></li>`;
@@ -1138,7 +1141,7 @@ ${part("Paper", "One sheet as wide as A4 that grows with what it holds and is ne
 <h3 class="spec-h3">Parts for work</h3>
 <p class="spec-note">What an app's working screens are built from: a desk that decides, answers and keeps a record. Each takes the mood chosen above. The finished work screen under Screens shows them together, as an app draws them: from 960px its queue and its open order are panes that scroll apart, and the order's one main action stays at its foot.</p>
 ${part("Approval", "A decision put to a person with the figures that decide it: what is asked, its value and its margin, why it was flagged, one line of reasons, then the small pill that approves and the quiet pill that refuses. Once decided, a word and who decided replace the controls.", `${approval(false)}${approvalKite}`, "spec-stage--col")}
-${part("To-do", "Something to do, how pressing it is in a word and on a rule down its left edge, why, what is at stake, and up to three small quiet controls, the way there first. The words are the action register's: Overdue, Due, Open, Watch, Done. Watch is something to keep an eye on, with nothing to do yet, so it keeps only links to look.", `${todos.join("\n")}${todoWatch}${todoDone}`, "spec-stage--col")}
+${part("To-do", "Something to do, how pressing it is in a word and on a rule down its left edge, why, what is at stake, and up to three small quiet controls, the way there first. The words are the action register's: Overdue, Due, Open, Watch, Done. Watch is something to keep an eye on, with nothing to do yet, so it keeps only links to look. A to-do's figure may stand against a stated whole, a meter straight under it: here what Juniper Kitchens owes against the largest balance, MYR 5,000.00. What a figure means is said in the section's note, never in a title.",`${mkTodos(owedMeter).join("\n")}${todoWatch}${todoDone}`, "spec-stage--col")}
 ${part("Inbox row", "An item that waits: what it waits on, from whom and of what kind, how long it has waited, and the one thing a tap on the whole row does.", inbox, "spec-stage--col")}
 ${part("Journal", "What was done to a record, newest first: when, its reference and what kind of change on one line, the change in a sentence, and who made it.", `${journal}`, "spec-stage--col")}
 ${part("Tree of introductions", "Who brought whom, any number of people: each a box with the name and a word under it, and a line from each up to whoever brought them. It runs down the page at every width and never scrolls sideways, six generations at most, the first people in columns where there is room.", tree, "spec-stage--col")}

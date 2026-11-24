@@ -715,6 +715,22 @@ for (const t of find(top, is("amb-task"))) {
     else if (buttons.length > 1 && buttons.some((b) => !b.cls.includes("amb-pill--quiet"))) bad(acts[0], "a to-do with several controls, one of them filled: with more than one, each is small and quiet (amb-pill amb-pill--sm amb-pill--quiet), the way there first, so none outranks another");
     else if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) bad(acts[0], `two controls on a to-do both read "${names.find((n, i) => names.findIndex((m) => m.toLowerCase() === n.toLowerCase()) !== i)}": each is named by what it does`);
   }
+  /* 0.7.40 (G17): a to-do may carry one meter, straight after its figures, measuring that figure against a stated whole */
+  const meters = find(t, (n) => n.tag === "progress" && n.cls.includes("amb-meter"));
+  if (meters.length) {
+    const m = meters[0], figs = k.find(is("amb-task__figures")), label = (attr(m, "aria-label") || "").trim(), max = Number(attr(m, "max")), val = Number(attr(m, "value"));
+    const state = kind === "Approval" ? "Approval" : (() => { const c = els(head).find(is("amb-chip")); return c ? said(c) : ""; })();
+    const figures = figs ? find(figs, is("amb-stat__value")).map(spoken).filter(Boolean) : [];
+    const MARK = '<progress class="amb-meter" max="5000" value="2670" aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance"></progress>';
+    if (kind === "Approval") bad(m, "a meter on an approval: its figures decide it and are not a share of anything. Take the <progress> out; a meter is for a to-do whose figure is a share of a stated whole");
+    else if (state === "Done") bad(m, "a meter on a to-do that is Done: nothing is left to measure. Take the <progress> out");
+    else if (meters.length > 1) bad(meters[1], "two meters on a to-do: it carries one, measuring its figure against one stated whole");
+    else if (!figs) bad(m, "a meter on a to-do with no figures: a meter measures a figure, so the figure stands first, <div class=\"amb-task__figures\"> of one or two .amb-stat, then " + MARK);
+    else if (k[k.indexOf(figs) + 1] !== m) bad(m, "a meter that is not straight after the to-do's figures: " + MARK + " stands in the article itself, right after <div class=\"amb-task__figures\"> and before its <p class=\"amb-task__text\">");
+    else if (!label) bad(m, "a meter with no aria-label: say the measure in words, with the figure and the whole, aria-label=\"MYR 2,670.00 of the MYR 5,000.00 largest balance\"");
+    else if (!figures.some((v) => label.includes(v))) bad(m, `a meter whose aria-label ("${label}") does not hold its figure (${figures.map((v) => '"' + v + '"').join(" or ")}): say the figure as the stat does, then the whole, aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance"`);
+    else if (!(max > 0) || !(val >= 0) || val > max) bad(m, `a meter that does not fit its whole (max="${attr(m, "max") ?? ""}" value="${attr(m, "value") ?? ""}"): max is the whole, above 0, and value the figure, from 0 to max, both in the data's own units`);
+  }
 }
 /* 0.7.36: a tree of introductions, who brought whom. Nested lists, each kept a list for a screen reader (role="list":
    WebKit drops the role from a list drawn with no marker): each person a box (the name, then one to three words under

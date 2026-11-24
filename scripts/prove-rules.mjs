@@ -108,6 +108,17 @@ const SORTDATE = '<th scope="col" aria-sort="ascending"><button type="button" cl
 const SLOT = '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="lot">Lot' + SMARK + '</button></th>';
 const SHELD = '<th scope="col" class="is-num"><button type="button" class="amb-sort" data-amb-sort="held" data-amb-sort-first="descending">Held' + SMARK + '</button></th>';
 const SLINES = (names) => SORTT.replace(new RegExp('<tr><th scope="row">(' + names.join("|") + ')[^\n]*\n?', "g"), "");
+/* 0.7.40: a to-do's meter (G17), the Parts' first to-do (Overdue, one figure and a meter straight under it), put into the work screen's queue.
+   TM swaps one exact string in it; TMETER is the meter whole, TFIG the figures block, TLABEL its aria-label; TDONE is the same to-do Done and
+   with no controls (TDONE0 without the meter), TAFTER the meter put after the to-do's text */
+const TODOM = cut(/<article class="amb-task amb-task--neg">\n<div class="amb-task__head">[\s\S]*?<\/article>/);
+if (!TODOM.includes("<progress")) throw new Error("the Parts' first to-do carries no meter");
+const TMETER = /<progress class="amb-meter"[^>]*><\/progress>/.exec(TODOM)[0], TFIG = /<div class="amb-task__figures">[\s\S]*?<\/div>\n/.exec(TODOM)[0], TLABEL = ' aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance"';
+const TSW = (t) => work.replace(/<article class="amb-task amb-task--neg">\n<div class="amb-task__head">[\s\S]*?<\/article>/, () => t);
+const TM = (a, b) => { if (!TODOM.includes(a)) throw new Error("not in the to-do: " + a); return TSW(TODOM.replace(a, () => b)); };
+const TDONE = TODOM.replace("amb-task amb-task--neg", "amb-task amb-task--pos").replace('amb-chip amb-chip--neg">Overdue', 'amb-chip amb-chip--pos">Done').replace(/<div class="amb-task__acts">[\s\S]*?<\/div>\n/, ""), TDONE0 = TDONE.replace(TMETER + "\n", "");
+const TAFTER = TODOM.replace(TMETER + "\n", "").replace(/(<p class="amb-task__text">[^<]*<\/p>\n)/, (m) => m + TMETER + "\n");
+if (TDONE === TODOM || TDONE.includes("amb-task__acts") || TAFTER === TODOM || !TAFTER.includes("</p>\n<progress")) throw new Error("the to-do's variants did not take");
 /* 0.7.37: the specimen's status end of five, in the work screen. ST swaps one exact string in the status; WAITP is the
    Waiting pill, KEYC the key's circle, APPR the Approve link's opening */
 const STATUS5 = cut(/<div class="amb-status" role="group" aria-label="Status">[\s\S]*?<\/div><\/div>/), ST = (a, b) => { if (!STATUS5.includes(a)) throw new Error("not in the status: " + a); return treed(STATUS5.replace(a, () => b)); };
@@ -826,6 +837,25 @@ const CASES = [
   ["an open road with a key", sys.replace('<span class="amb-row__sub">A staff sign-in, by HTTPS</span></span>', '<span class="amb-row__sub">A staff sign-in, by HTTPS</span></span><span class="amb-row__trail"><code class="amb-row__key">GATE_AUDIENCE</code></span>'), "an open road with a key"],
   ["a diagram with no table", sys.replace(/<details class="amb-chart__figures">[\s\S]*?<\/details>\n/, ""), "only on the drawing"],
   ["a table out of step with the drawing", sys.replace("<tr><th scope=\"row\">Build job</th><td>Build</td>", "<tr><th scope=\"row\">Build job</th><td>Cloud</td>"), "the table's line 3"],
+  /* 0.7.40: a to-do that carries a meter (G17) */
+  ["a to-do's meter as it stands", TSW(TODOM), null],
+  ["a to-do's meter with two figures as it stands, the label holding one", TSW(TODOM.replace(TFIG, TFIG.replace(/<\/div>\n$/, '<div class="amb-stat"><span class="amb-stat__label">Orders</span><span class="amb-stat__value">3</span></div></div>\n'))), null],
+  ["a done to-do with a figure and no meter as it stands", treed(TDONE0), null],
+  ["a meter on a to-do that is done", treed(TDONE), "a meter on a to-do that is Done"],
+  ["a meter on an approval", work.replace(/<div class="amb-task__figures">[\s\S]*?<\/div>\n/, (m) => m + TMETER + "\n"), "a meter on an approval"],
+  ["a meter on a to-do with no figures", TM(TFIG, ""), "a meter on a to-do with no figures"],
+  ["a meter after the to-do's text", TSW(TAFTER), "not straight after the to-do's figures"],
+  ["a meter inside the to-do's figures", TSW(TODOM.replace(TMETER + "\n", "").replace(TFIG, TFIG.replace(/<\/div>\n$/, TMETER + "</div>\n"))), "not straight after the to-do's figures"],
+  ["two meters on a to-do", TM(TMETER, TMETER + "\n" + TMETER), "two meters on a to-do"],
+  ["a meter with no aria-label", TM(TLABEL, ""), "a meter with no aria-label"],
+  ["a meter with an empty aria-label", TM(TLABEL, ' aria-label=""'), "a meter with no aria-label"],
+  ["a meter whose label leaves the figure out", TM(TLABEL, ' aria-label="Share of the largest balance"'), "does not hold its figure"],
+  ["a meter whose label writes the figure another way", TM(TLABEL, ' aria-label="MYR 2,670 of the MYR 5,000 largest balance"'), "does not hold its figure"],
+  ["a meter whose value is above its max", TM('value="2670"', 'value="5200"'), "does not fit its whole"],
+  ["a meter with a max of 0", TM('max="5000" value="2670"', 'max="0" value="0"'), "does not fit its whole"],
+  ["a meter with no max", TM(' max="5000"', ""), "does not fit its whole"],
+  ["a meter with no value", TM(' value="2670"', ""), "does not fit its whole"],
+  ["a meter whose value is below nought", TM('value="2670"', 'value="-1"'), "does not fit its whole"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
