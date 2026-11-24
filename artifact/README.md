@@ -497,7 +497,7 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 
 1. No `style="…"` attribute, ever. In an app, also no `<style>` and no inline `<script>`: styles and behaviour are files of the app's own origin. A page that inlines the three files does so because it must, and adds no CSS of its own.
 2. Nothing loads from another origin: no CDN, no web font, no remote image.
-3. Heights use `dvh`, never `vh`. No scrollbar is drawn. Nothing scrolls sideways but a place's parts in a sliding segment (`amb-segment--slide`), inside its own box.
+3. Heights use `dvh`, never `vh`. No scrollbar is drawn. Nothing scrolls sideways but two boxes, each inside itself: a place's parts in a sliding segment (`amb-segment--slide`), and a wide table in its own frame (`amb-wide`, the `WideTable` page; the owner's A3 for Salt Desk's price board and lot tables).
 4. A payment code stands in `.amb-codeframe__field` and is drawn by the app. Nothing is drawn over it, its canvas takes no radius, and the system never draws a code.
 5. A card's full number may be shown on any unlocked device. Its CVV and PIN are `data-state="sealed"` everywhere but the laptop, and say `Opens on the laptop`.
 6. A hidden secret is never read out or copied as dots: its button's `aria-label` says what it holds.
