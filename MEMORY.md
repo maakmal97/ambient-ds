@@ -2,7 +2,7 @@
 
 ## State
 
-- Current version: read `package.json` (0.7.37 on 24 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
+- Current version: read `package.json` (0.7.38 on 24 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
 - 0.7.37 (Salt Desk's move): G7 filters that combine (`amb-filter-row`), G3 a head that explains itself (`amb-explain`), G11 a
   status end of up to five controls (`amb-status__end`, its steps marked by `ambient.js` as `data-amb-fit`), and the clock, the
   39th glyph. Each part reviewed by a fresh Opus at max standing in for Fable and re-checked to Ship.
