@@ -1504,6 +1504,86 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a sortable head", ...got, pass: ok, failures: bad.slice(0, 40) });
 }
 
+/* 0.7.39 (the review's M1): the sort mark under forced colours is drawn in the colour of its word, both halves of the unsorted pair and the sorted
+   chevron. Chromium keeps an svg's own colour under forced colours, so the mark's own colour was drawn in the palette's Canvas or in a
+   mid grey and only the pair's upper half (a ::after) took the system's text colour: on a dark palette with the shell held light the sorted chevron
+   was a dark blue on black (1.41:1), and on a light palette with the shell held dark a white one on white. Each case is read as pixels (the page at four times the
+   pixels, the mark's box cut out, the stroke pixel farthest from the ground taken, decoded here): the stacking table's four heads (one sorted
+   ascending, three not) at 1180 in Edge, with the device light, the device dark, the device dark with the shell held light and the device light
+   with the shell held dark. A sorted head's chevron is read whole. An unsorted head's pair is read in its two halves apart, the upper one (the
+   button's ::after) with the glyph hidden, and the lower one (the glyph) in the rows under the upper chevron's, where nothing else is drawn. Every
+   read is the colour the system draws the button's word in, within 12 a channel, and 7:1 or more on the ground under it. No page error. A failing
+   case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const decode = (buf) => {
+    let p = 8, w = 0, h = 0, ct = 0;
+    const idat = [];
+    while (p < buf.length) {
+      const n = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8);
+      if (t === "IHDR") { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ct = buf[p + 17]; } else if (t === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + n));
+      p += 12 + n;
+    }
+    const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * h);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (stride + 1)];
+      for (let x = 0; x < stride; x++) {
+        const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        out[y * stride + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+    }
+    return { w, h, at: (x, y) => [out[y * stride + x * bpp], out[y * stride + x * bpp + 1], out[y * stride + x * bpp + 2]] };
+  };
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const [scheme, held] of [["light", ""], ["dark", ""], ["dark", "light"], ["light", "dark"]]) {
+    const K = `1180 edge forced colours, device ${scheme}${held ? ", shell held " + held : ""}`, errs = [];
+    const { context, page } = await open(1180, 820, 4, { colorScheme: scheme, forcedColors: "active" });
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const boxes = await page.evaluate((held) => {
+      const t = document.querySelector("table.amb-table--stack:has(.amb-sort)");
+      if (held) document.getElementById("page").setAttribute("data-theme", held);
+      for (let n = t; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+      t.scrollIntoView({ block: "center" });
+      return [...t.querySelectorAll("thead th")].map((th) => { const m = th.querySelector(".amb-sort__mark"), r = m.getBoundingClientRect(), b = th.querySelector(".amb-sort"); return { sort: th.getAttribute("aria-sort") || "no", x: r.left, y: r.top, w: r.width, h: r.height, word: getComputedStyle(b).color, key: b.getAttribute("data-amb-sort") }; });
+    }, held);
+    await page.waitForTimeout(150);
+    need(K + " the four heads' marks were found", boxes.length === 4 && boxes.filter((b) => b.sort === "ascending").length === 1);
+    got[K] = [];
+    const num = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const hide = (key, on) => page.evaluate(([key, on]) => { document.querySelector('table.amb-table--stack .amb-sort[data-amb-sort="' + key + '"] .amb-sort__mark').style.visibility = on ? "hidden" : ""; }, [key, on]);
+    const grab = async (m) => decode(await page.screenshot({ type: "png", clip: { x: m.x, y: m.y - 2, width: m.w, height: m.h + 4 } }));
+    /* the stroke pixel farthest from the ground (the shot's corner) in rows y0 to y1 and columns x0 to x1 of the shot, in pixels at four times */
+    const far = (shot, y0, y1, x0, x1) => { const g = shot.at(0, 0); let best = g, d = -1; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = shot.at(x, y), e = Math.abs(c[0] - g[0]) + Math.abs(c[1] - g[1]) + Math.abs(c[2] - g[2]); if (e > d) { d = e; best = c; } } return best; };
+    for (const m of boxes) {
+      const want = num(m.word), near = (c) => c.every((v, i) => Math.abs(v - want[i]) <= 12), reads = [];
+      if (m.sort === "no") {
+        await hide(m.key, true);
+        const a = await grab(m);
+        await hide(m.key, false);
+        const b = await grab(m);
+        reads.push(["upper half (the ::after)", far(a, 0, a.h, 0, a.w), a.at(0, 0)], ["lower half (the glyph)", far(b, 42, 50, 24, 40), b.at(0, 0)]);
+      } else {
+        const a = await grab(m);
+        reads.push(["chevron", far(a, 0, a.h, 0, a.w), a.at(0, 0)]);
+      }
+      got[K].push({ head: m.key, sort: m.sort, word: m.word, reads: reads.map(([what, c, g]) => what + " " + c.join(",") + " on " + g.join(",") + " " + ratio(c, g).toFixed(2)) });
+      for (const [what, c, g] of reads) {
+        const at = `${K}, ${m.sort === "no" ? "the unsorted " + m.key + " head's pair" : "the sorted " + m.key + " head's"}: the ${what}`;
+        need(at + " is drawn in the word's colour (" + c.join(",") + " for " + want.join(",") + ")", near(c));
+        need(at + " is 7:1 or more on the ground (" + ratio(c, g).toFixed(2) + ")", ratio(c, g) >= 7);
+      }
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  the sort mark under forced colours: both halves of an unsorted pair and the sorted chevron, read as pixels at four times, are the colour of the head's word and 7:1 on the ground, at 1180 in Edge with the device light, dark, dark with the shell held light and light with the shell held dark${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "the sort mark under forced colours", ...got, pass: ok });
+}
+
 /* 0.7.38: an explained head opens where its line has no offset parent (a line under a display:none ancestor, or on a page with no
    layout, reads null): a tap or a click opens it all the same, never a throw. The lines of a stacking table made to read a null
    offsetParent, the first head opened by a click at 1180 in Edge and by a tap at 390 in WebKit: no page error, its line drawn and its

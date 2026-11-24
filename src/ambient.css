@@ -807,7 +807,12 @@ th[aria-sort="ascending"] > .amb-sort > .amb-sort__mark { transform: rotate(180d
    chevron of the same stroke cut from the mark's colour, so the pair reads as one mark */
 th:not([aria-sort]) > .amb-sort > .amb-sort__mark { transform: translateY(3px); }
 th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 16px; height: 16px; background: var(--amb-sort-mark); clip-path: polygon(22.1% 37.7%, 50% 9.8%, 77.9% 37.7%, 72.1% 43.6%, 50% 21.5%, 27.9% 43.6%); }
-@media (forced-colors: active) { th:not([aria-sort]) > .amb-sort::after { background: CanvasText; } }
+/* forced colours draw the whole mark in the text's colour: Chromium keeps an svg's own colour, so the mark (the sorted chevron, the pair's lower
+   half) is set here beside the upper half's ::after, or the sorted chevron is the ink of a mood held against the palette (0.7.39, the review's M1) */
+@media (forced-colors: active) {
+  th > .amb-sort > .amb-sort__mark { color: CanvasText; }
+  th:not([aria-sort]) > .amb-sort::after { background: CanvasText; }
+}
 @container amb (max-width: 719px) {
   .amb-table--stack .amb-sort { justify-content: start; }
 }
