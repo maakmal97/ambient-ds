@@ -1271,7 +1271,9 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       got[K].foot = under;
       need(K + " the pane's foot stands over the frame", under.overlaps && under.on);
     }
-    /* forced colours (Edge, 1180, light): the pinned cells stay opaque and their end rule drawn */
+    /* forced colours (Edge, 1180, light): the pinned cells stay opaque and their end rule stays drawn. The rule is a solid 1px border, which forced
+       colours keep and colour themselves (the review's L1: a rule here that set its colour was redundant, and the check stayed green without it,
+       so there is none); what this reads is that the rule is still a border and not a shadow or a ground, which forced colours would take away */
     if (kit === "edge" && w === 1180 && scheme === "light") {
       await page.emulateMedia({ forcedColors: "active" });
       await wait();
@@ -1280,7 +1282,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       await page.emulateMedia({ forcedColors: "none" });
       got[K].forced = fc;
       need(K + " forced colours: pinned cells opaque", fc.opaque);
-      need(K + " forced colours: the end rule drawn", fc.rule);
+      need(K + " forced colours: the end rule still drawn, a solid border in a colour of its own", fc.rule);
     }
     /* print (Edge, 1180, light, the board in Parts): drawn as it stands on an A4 sheet's width, nothing pinned, nothing scrolling */
     if (kit === "edge" && w === 1180 && scheme === "light" && which === "parts") {
