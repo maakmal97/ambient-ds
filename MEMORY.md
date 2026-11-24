@@ -315,6 +315,9 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   deck, a frame's included: `.amb-wide` is now left out of it.
 - WebKit (Playwright's build) reports no `overscroll-behavior`; an audit reads `CSS.supports` first. `cut-audit.mjs` wants the block's
   start with its `/* `. Heredocs lose backslashes in node and python alike: write code with a regex in a file, or use the Edit tool.
+- `offsetParent` is null under a `display:none` ancestor, on a fixed box and in jsdom: G3's `lineOpen` read it (`roomFor(null, ...)` threw on a click there, the
+  Desk's finding c of 0.7.37). It now falls back to the head's button, and shoot's "an explained head opens where its line has no offset parent"
+  makes a line read null by `Object.defineProperty(line, "offsetParent", { get: () => null })` before the tap (0.7.38).
 - `npm run shoot` needs the global Playwright (`NODE_PATH`), reached through `createRequire`
   because an ESM `import` ignores `NODE_PATH`.
 - Port 4173 may be held by another session's `npm run serve` (leave it running): serve and

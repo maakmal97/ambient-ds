@@ -1220,6 +1220,51 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a wide table", ...got, pass: ok });
 }
 
+/* 0.7.38: an explained head opens where its line has no offset parent (a line under a display:none ancestor, or on a page with no
+   layout, reads null): a tap or a click opens it all the same, never a throw. The lines of a stacking table made to read a null
+   offsetParent, the first head opened by a click at 1180 in Edge and by a tap at 390 in WebKit: no page error, its line drawn and its
+   button expanded; and a wide table's line (the work screen's board at 1180, its Free head hung from its start, where the line has no
+   room at its end and turns to its other side), made to read null too, still turns and stays inside its frame. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  const mute = (loc) => loc.evaluate((root) => { for (const l of root.querySelectorAll(".amb-explain__line")) Object.defineProperty(l, "offsetParent", { get: () => null }); });
+  for (const [w, h, touch, kit] of [[1180, 820, false, "edge"], [390, 844, true, "webkit"]]) {
+    const K = w + " " + kit, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const t = page.locator("table:has(.amb-explain)").first(), btn = t.locator(".amb-explain__btn").first();
+    await t.scrollIntoViewIfNeeded();
+    await mute(t);
+    if (touch) await btn.tap(); else await btn.click();
+    await page.waitForTimeout(150);
+    got[K] = await btn.evaluate((b) => { const l = document.getElementById(b.getAttribute("aria-controls")); return { exp: b.getAttribute("aria-expanded"), drawn: l.checkVisibility ? l.checkVisibility() : !l.hidden, op: l.offsetParent }; });
+    need(K + " a line with no offset parent: no page error", !errs.length);
+    need(K + " a line with no offset parent opens and is drawn", got[K].exp === "true" && got[K].drawn && got[K].op === null);
+    await context.close();
+  }
+  await wk.close();
+  {
+    const { context, page } = await open(1180, 820, 1, {}, URL + "work.html"), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const frame = page.locator(".amb-wide").first(), free = frame.locator(".amb-explain__btn", { hasText: "Free" });
+    await frame.evaluate((f) => { for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto"; f.scrollIntoView({ block: "center" }); f.scrollLeft = 0; [...f.querySelectorAll("thead th")].find((th) => th.textContent.includes("Free")).classList.remove("is-num"); });
+    await mute(frame);
+    await free.click();
+    await page.waitForTimeout(150);
+    got.wide = await free.evaluate((b) => { const l = document.getElementById(b.getAttribute("aria-controls")), r = l.getBoundingClientRect(), f = b.closest(".amb-wide").getBoundingClientRect(); return { exp: b.getAttribute("aria-expanded"), turned: l.hasAttribute("data-amb-end"), in: r.left >= f.left - 0.5 && r.right <= f.right + 0.5, op: l.offsetParent }; });
+    need("1180 edge a wide table's line with no offset parent: no page error", !errs.length);
+    need("1180 edge a wide table's line with no offset parent still turns to its other side and stays in the frame", got.wide.exp === "true" && got.wide.op === null && got.wide.turned && got.wide.in);
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  an explained head opens where its line has no offset parent: no throw, the line drawn and its button expanded, by a click at 1180 in Edge and a tap at 390 in WebKit, and a wide table's line from a head hung from its start, which has no room at its end, still turns to its other side inside its frame${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "an explained head with a line that has no offset parent", ...got, pass: ok });
+}
+
 /* 0.7.37: a status end of five (G11). What always holds, wherever it stands: every control 44px each way, inside its
    status and the window, its glyph drawn; in a working shell's bar row nothing of the bar within 12px of it and one line;
    the segment's row its own height; the link a real address with no target. And where the room is, what it keeps: its

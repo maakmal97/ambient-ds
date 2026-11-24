@@ -417,8 +417,9 @@
     btn.setAttribute("aria-expanded", "true");
     lineSide(box, line);
     /* the room under it: to the foot of what scrolls it, the window, or a dock under it; short there and not above, it
-       opens upward, and what is left out of sight is brought in */
-    roomFor(line.offsetParent === box ? btn : line.offsetParent, line);
+       opens upward, and what is left out of sight is brought in. A line with no offset parent (null where nothing is laid
+       out) is read from its button, and stands as though hung from its head */
+    roomFor(line.offsetParent && line.offsetParent !== box ? line.offsetParent : btn, line);
     if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" });
   }
   /* in a wide table's frame (0.7.38, G1) a head partly under the pinned column, or past the frame's end, is brought clear of
@@ -447,7 +448,7 @@
      a wide table's frame, which holds the line to its own box). A line that spans a stacked table's key hangs from the key,
      and stays */
   function lineSide(box, line) {
-    if (line.offsetParent !== box) return;
+    if (line.offsetParent && line.offsetParent !== box) return;
     var m = line.getBoundingClientRect(), b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
     for (; n && n !== document.body; n = n.parentElement) {
       if (getComputedStyle(n).overflowX !== "visible") { var r = n.getBoundingClientRect(); left = Math.max(left, r.left); right = Math.min(right, r.right); break; }
