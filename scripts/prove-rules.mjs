@@ -277,6 +277,10 @@ const CASES = [
   ["a long table on a slide", deck.replace('<div class="amb-slide__body">', '<div class="amb-slide__body">' + LONGTABLE), "a long table on a slide or a paper"],
   ["a long table on a tile", treed('<div class="amb-tile">' + LONGTABLE + "</div>"), "a long table standing on amb-tile"],
   ["a long table whose head hints in title", LT('<th scope="col">Date</th>', '<th scope="col" title="The day">Date</th>'), "make it a head that explains itself"],
+  /* 0.7.39: the two parts together, a head that sorts (G2) in a long table (G4), as a plain one and as one that stacks */
+  ["a long table with a head that sorts, as it stands", LT('<th scope="col">Date</th>', '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>"), null],
+  ["a stacking long table with a head that sorts, as it stands", treed(LONGSTACK.split('<th scope="col">Date</th>').length === 2 ? LONGSTACK.replace('<th scope="col">Date</th>', '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>") : "no Date head"), null],
+  ["a stacking long table whose sortable head's cells are labelled apart", treed(LONGSTACK.replace('<th scope="col">Date</th>', '<th scope="col"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>").replace('data-label="Date"', 'data-label="Day"')), 'labelled "Day"'],
   ["a long table's explained head with another line's id", LT('aria-controls="explain-ledger-code"', 'aria-controls="explain-ledger-units"'), "opens and describes its own line"],
   /* 0.7.39: a head that sorts (G2) */
   ["a head that sorts as it stands", treed(SORTT), null],
