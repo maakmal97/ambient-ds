@@ -1234,6 +1234,25 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       need(K + " the frame took the swipe to its end", i0.ft >= i0.max - 1);
       need(K + " a swipe from the table at its end moves the page", after.st - before >= 100 && after.doc);
     }
+    /* the page a thumb can reach beside the frame (0.7.38, the review's M1): with the frame's top at the view's top (under the app bar on a phone, at the
+       pane's top in a pane), read by hit tests down the frame's left edge from its foot until what is hit is the foot's pill or the dock, the band of
+       the page's own is 88px or more. It was 52px at 390 and 35px at 1180 and 1440, the foot's pill and its room standing in what the frame left */
+    if (which === "work") {
+      const band = await frame.evaluate(async (f) => {
+        const wait = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 120)))), R = (e) => e.getBoundingClientRect();
+        for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+        let sc = f.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+        const bar = document.querySelector(".amb-appbar"), top = Math.max(R(sc).top, bar ? R(bar).bottom : 0);
+        for (let i = 0; i < 4; i++) { sc.scrollTop += R(f).top - top; await wait(); }
+        f.scrollTop = 0; await wait();
+        const fr = R(f), pill = document.querySelector(".amb-foot .amb-pill"), cls = (e) => !e ? "none" : f.contains(e) ? "frame" : e.closest(".amb-foot") ? "foot" : e.closest(".amb-dock") ? "dock" : e.closest(".amb-appbar") ? "bar" : "page";
+        let px = 0, stop = "window";
+        for (let y = Math.ceil(fr.bottom) + 0.5; y < innerHeight; y += 1) { const c = cls(document.elementFromPoint(fr.left + 8, y)); if (c !== "page") { stop = c; break; } px++; }
+        return { px, stop, frameTop: Math.round(fr.top - top), frameBottom: Math.round(fr.bottom), pillTop: Math.round(R(pill).top), keep: getComputedStyle(f).getPropertyValue("--amb-wide-keep") };
+      });
+      got[K].band = band;
+      need(`${K} the page a thumb can reach beside the frame, to the foot's pill, is ${band.px}px, not 88 or more (frame top ${band.frameTop} from the view's top, bottom ${band.frameBottom}, pill top ${band.pillTop}, keeping ${band.keep})`, band.px >= 88 && band.stop === "foot" && Math.abs(band.frameTop) <= 2);
+    }
     /* the work screen's foot (the order's main action) stands over the frame: scrolled so a pinned head cell lies under the pill's centre, a
        hit test there lands on the pill, not on the cell (0.7.38) */
     if (which === "work") {

@@ -12,7 +12,7 @@
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
   under the app bar (52px) and over the dock (98px) less 88px of page in view, from 960px the window less the bar and three head rows
-  (the pane's room) less the same 88px; a shorter table takes its own height; `overscroll-behavior` stays auto, so at either end the
+  (the pane's room) less the same 88px (beside a foot, 88px of page the thumb can reach: the pill's height too, and in a pane the room under the pill, the review's M1; measured by hit tests with the frame's top at the view's top, 100px at 390 and 107px at 1180 and 1440, from 52 and 35); a shorter table takes its own height; `overscroll-behavior` stays auto, so at either end the
   scroll goes on to the page. The first column (9rem at most) and the head are pinned on the ground the table stands on
   (`--amb-wide-ground`: the base by default, a pane's surface, a sheet's solid colour), the corner over the head over the column; the
   caption stays at the start. A head that explains itself (G3) is scrolled clear of the pinned column before its line opens and the
