@@ -928,6 +928,90 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "disclose", ...got, pass: ok });
 }
 
+/* 0.7.40: a row's second line under its value (G15), in the Parts' group of rows that open (Watching), whose two rows carry a figure and
+   a word under it ("MYR 1,200", "measured": one open, one shut), at 320 and 390 by touch and at 1180 by mouse in Edge and at 390 by touch
+   in WebKit, light and dark. The value holds its words whole (no shrink, no wrap: its computed flex and white-space), the figure stands
+   on one line and the word under it as a block of its own, in the footnote size (12px or more), weight 500, a line of 1.35 and the second
+   ink at 4.5:1 on the ground drawn under it; the name stays clear of the value and the value of the chevron, which ends the row; a row is
+   still 56px; at 320 and 390 a figure of twenty-four characters is whole and clear of the name and the chevron; and, under the 20rem container
+   query, a value in a row that does not open, given the same word, stands under its name, left aligned and whole; no page error. A
+   failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const rgba = (c) => { const a = c.match(/[\d.]+/g).map(Number); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
+  const seen = (fg, bg) => { const f = rgba(fg), b = rgba(bg), m = (x, y) => Math.round(x * f.a + y * (1 - f.a)); return `rgb(${m(f.r, b.r)}, ${m(f.g, b.g)}, ${m(f.b, b.b)})`; };
+  const wk = await webkit.launch();
+  /* each row of the group as it is drawn now: the boxes of the name, the value, its figure (how many lines its words fill), its sub line
+     and the chevron, what the value and the sub compute to, and the ground under the sub */
+  const read = (g) => g.evaluate((st) => [...st.querySelectorAll(".amb-setting__value:has(> .amb-setting__sub)")].map((v) => {
+    const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, cs = (e) => getComputedStyle(e);
+    const row = v.parentElement, sub = v.querySelector(".amb-setting__sub"), name = row.querySelector(".amb-setting__name"), mk = row.querySelector(".amb-disclose__mark"), fig = [...v.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    const range = document.createRange(); range.selectNodeContents(fig);
+    const ground = (el) => { for (let n = el; n; n = n.parentElement) { const c = cs(n).backgroundColor, a = c.match(/[\d.]+/g).map(Number); if (a.length < 4 || a[3] > 0) return c; } return "rgb(255, 255, 255)"; };
+    return { word: sub.textContent.trim(), figure: fig.textContent.trim(), row: R(row), name: R(name), value: R(v), sub: R(sub), figureLines: range.getClientRects().length, figB: range.getBoundingClientRect().bottom, mark: mk ? R(mk) : null, whole: v.scrollWidth <= v.clientWidth + 1,
+      grow: cs(v).flexGrow, shrink: cs(v).flexShrink, wrap: cs(v).whiteSpace, maxW: cs(v).maxWidth, display: cs(sub).display, size: parseFloat(cs(sub).fontSize), weight: cs(sub).fontWeight, lh: parseFloat(cs(sub).lineHeight), ink: cs(sub).color, ground: ground(sub) };
+  }));
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["webkit", 390, "light"]];
+  for (const [kit, w, scheme] of kits) {
+    const K = `${w} ${kit} ${scheme}`, touch = w < 500, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const g = page.locator(".amb-settings", { has: page.locator(".amb-setting__sub") }).first();
+    await g.evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    const rows = await read(g);
+    got[K] = { rows };
+    need(K + ": two rows carry a sub line", rows.length === 2);
+    const opens = await g.evaluate((st) => [...st.querySelectorAll(".amb-disclose")].map((d) => d.open));
+    need(K + ": one row stands open and one shut", opens.length === 2 && opens[0] !== opens[1]);
+    rows.forEach((r, i) => {
+      const at = `${K} row ${i + 1} (${r.figure} ${r.word})`;
+      need(at + ": the value is not let to shrink or grow", r.grow === "0" && r.shrink === "0");
+      need(at + ": the value keeps its words whole (white-space nowrap)", r.wrap === "nowrap");
+      need(at + ": the figure stands on one line", r.figureLines === 1);
+      need(at + ": the word is a block of its own under the figure", r.display === "block" && r.sub.t >= r.figB - 1);
+      need(at + ": the word is 12px or more", r.size >= 12);
+      need(at + ": the word is weight 500 on a line of 1.35", r.weight === "500" && Math.abs(r.lh - r.size * 1.35) < 0.1);
+      need(at + ": the word's ink is 4.5:1 on its ground, " + ratio(seen(r.ink, r.ground), r.ground).toFixed(2), ratio(seen(r.ink, r.ground), r.ground) >= 4.5);
+      need(at + ": the name is clear of the value", r.name.r <= r.value.l + 0.5);
+      need(at + ": the value is clear of the chevron, which ends the row", !!r.mark && r.value.r <= r.mark.l + 0.5 && r.row.r - r.mark.r <= 1);
+      need(at + ": the row is 56px or more and the sub line is inside it", r.row.h >= 55.5 && r.sub.b <= r.row.b + 0.5);
+      need(at + ": the value is whole, not clipped or run over", r.whole);
+    });
+    if (w <= 390) {
+      /* a phone: a figure of twenty-four characters is whole, on one line, clear of the name and the chevron (at 390 the value's 55% of the row would run over) */
+      await g.evaluate((st) => { const v = st.querySelectorAll(".amb-setting__value:has(> .amb-setting__sub)")[1]; [...v.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()).textContent = "MYR 1,234,567,890,123.00"; });
+      const wide = (await read(g))[1];
+      got[K].wide = wide;
+      need(K + " a wide figure: on one line", wide.figureLines === 1);
+      need(K + " a wide figure: whole in its own box (no max-width of 55% to run over)", wide.whole && wide.maxW === "none");
+      need(K + " a wide figure: clear of the name and of the chevron", wide.name.r <= wide.value.l + 0.5 && wide.value.r <= wide.mark.l + 0.5);
+    }
+    if (w === 320) {
+      /* under the 20rem container query: a row that does not open, given the same word, puts the value under its name, left aligned */
+      const stacked = await page.locator(".amb-settings", { has: page.locator(".amb-setting__name", { hasText: "Placed by" }) }).first().evaluate((st) => {
+        const row = [...st.querySelectorAll("div.amb-setting")].find((r) => r.querySelector(".amb-setting__name").textContent.includes("Placed by")), v = row.querySelector(".amb-setting__value");
+        const s = document.createElement("span"); s.className = "amb-setting__sub"; s.textContent = "measured"; v.append(s);
+        const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width }; };
+        return { name: R(row.querySelector(".amb-setting__name")), value: R(v), row: R(row), whole: v.scrollWidth <= v.clientWidth + 1, align: getComputedStyle(v).textAlign };
+      });
+      got[K].stacked = stacked;
+      need(K + " under 20rem a value with a word stands under its name, left aligned", stacked.value.t >= stacked.name.b - 1 && Math.abs(stacked.value.l - stacked.name.l) <= 1 && /^(left|start)$/.test(stacked.align));
+      need(K + " under 20rem that value is whole and inside its row", stacked.whole && stacked.value.r <= stacked.row.r + 0.5);
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a row's second line (G15): the figure whole on one line and its word under it, 12px or more, weight 500 and 4.5:1, the name clear of the value and the value of the chevron, a figure of twenty-four characters whole at 320 and 390, the value under its name under 20rem, at 320, 390 and 1180 in Edge and at 390 in WebKit${ok ? "" : " " + bad.join("; ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a row's second line (G15)", ...got, pass: ok });
+}
+
 /* 0.7.37: filters that combine, at 390 by touch and at 1440 by mouse, light and dark: the set filter's pill edged and
    Clear live; every menu opened inside the window, a menu that would leave it at its end opened toward its start; Clear
    puts every pill back to All, fires one amb:change with detail.clear and dims itself; a tap on it dimmed does nothing;

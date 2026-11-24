@@ -75,6 +75,18 @@
   long line wrapping without pushing the chevron off or widening the page, and a fold with its line taken away drawing as before; proved red by 9 mutations (the wrap, the order, the line's row, the title's
   growth, the title's auto basis, 11px, a pale ink, hidden while shut, the count before the line in the markup). Measured (specimen, Edge): a head with a line is 46px (title 24 + line 22), the line 254px wide at
   320 and 834px at 1180, the count 29px beside a 20px chevron 12px apart. Not verified: Firefox, a real iPhone, a line of 80 letters wrapping to two rows under a sheet's glass.
+- 0.7.40, G15 a second line under a row's value (Salt Desk's observation rows: how sure the figure is): `<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>`, a `<span>` as the value's
+  last child, on a row that opens or a plain row. `.amb-setting__sub` is `display: block`, the footnote size, `line-height: 1.35`, weight 500, `--amb-ink-2`; a value that holds one
+  (`.amb-setting__value:has(> .amb-setting__sub)`) is `flex: none; max-width: none; white-space: nowrap`, so the figure is never split mid-figure (`overflow-wrap: anywhere` on the value could break "MYR 1,200") and the name gives
+  way; under the existing 20rem container query it stands under its name, left aligned, as any value does (unchanged). **`max-width: none` is an addition to the brief's rule**: the value's `max-width: 55%` still
+  clamped a `flex: none` value above 320px and a figure of 24 characters ran out of its own box at 390 (under 20rem the query already sets none). The word's meaning is said in the row's answer, never a `title`. The
+  specimen's Watching group (a figure and a word on a row open and a row shut, the answer saying what the word means) stands under Questions that open (`more()` takes a class for its stage now). The builder refuses a
+  sub line outside a value or on a row with no value, a value that holds only the sub, a sub line that is not a span, not the last child, two, over three words, holding a figure, with a `title` or a control (a link or a
+  button) in it, or empty: 14 more cases in `prove`, 667 in all, from 653; each refusal red with its check taken out (12 mutations of `build-page.mjs`). Shoot's "a row's second line (G15)" (320 and 390 by touch and
+  1180 by mouse in Edge, 390 by touch in WebKit, light and dark) measures the value's computed flex and white-space, the figure on one line (a range over its text), the word under it as a block at 13px with
+  weight 500, a line of 1.35 and 4.5:1, the name clear of the value and the value of the chevron, the row 56px, a 24-character figure whole at 320 and 390, and at 320 a plain row given the word standing under its name
+  left aligned; proved red by 10 mutations (shrink, wrap, the 55% share, block, 11px, weight, line height, a pale ink, the 20rem wrap, the 20rem alignment). Measured (specimen, Edge): "MYR 1,200" with "measured"
+  is 68px wide and 37px tall (19.5 + 17.55) in a 56px row at 320, 390 and 1180; the name 108px at 320, 178px at 390. Not verified: Firefox, a real iPhone, white-space: nowrap alone (with flex: none no value can be narrower than its words, so its mutation is caught by the computed style, not by a layout).
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window

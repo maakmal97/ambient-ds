@@ -38,7 +38,7 @@ const frame = (caption, attrs, body, c = "") => { FRAMES.push({ caption, attrs, 
 /* after: what stands after the shell for this part alone (an agenda's sheets), given with its markup on its component page */
 const part = (title, note, stage, c = "", after = "") => { PARTS.push({ title, note, stage, c, after }); return `<h3 class="spec-h3">${title}</h3><p class="spec-note">${note}</p><div class="spec-stage${c ? " " + c : ""}">${stage}</div>`; };
 /* a second stage under a part already named */
-const more = (title, stage) => { PARTS.push({ title, note: "", stage, c: "" }); return `<div class="spec-stage">${stage}</div>`; };
+const more = (title, stage, c = "") => { PARTS.push({ title, note: "", stage, c }); return `<div class="spec-stage${c ? " " + c : ""}">${stage}</div>`; };
 
 const ACCOUNTS = [
   { t: "MB", name: "Meridian Bank", tag: "Current account", mood: "lagoon", amount: "MYR 64,200.00", mark: true },
@@ -591,6 +591,16 @@ const help = (name) => `<div class="amb-settings">
 <li><details class="amb-disclose" name="${name}"><summary class="amb-setting"><span class="amb-setting__name">What does Hold the shop do?</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><p class="amb-disclose__text">It stops new orders for the time you choose, and orders already placed carry on.</p></details></li>
 </ul>
 <p class="amb-settings__foot">One answer stands open at a time.</p>
+</div>`;
+/* 0.7.40, G15: a row's figure with one word under it, how sure the figure is, read on a shut row; the word's meaning is said in the row's answer */
+const CHEV = '<svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg>';
+const watch = (name) => `<div class="amb-settings">
+<h3 class="amb-settings__head">Watching</h3>
+<ul class="amb-settings__list">
+<li><details class="amb-disclose" name="${name}" open><summary class="amb-setting"><span class="amb-setting__name">A bag sells below cost</span><span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>${CHEV}</summary><p class="amb-disclose__text">Two orders went out under what the bags cost the shop. Measured: both prices are in the journal.</p></details></li>
+<li><details class="amb-disclose" name="${name}"><summary class="amb-setting"><span class="amb-setting__name">A customer buys less often</span><span class="amb-setting__value">MYR 340<span class="amb-setting__sub">thin</span></span>${CHEV}</summary><p class="amb-disclose__text">Three orders in a row came later than the one before. Thin: three orders are too few to be sure of it.</p></details></li>
+</ul>
+<p class="amb-settings__foot">What the desk saw in the book. The word under a figure says how sure the desk is, and each answer says what it means.</p>
 </div>`;
 /* 0.7.12: a fold, the same part at a section's size: rows to tap in one, words in the other */
 const sizeRow = (n, f) => `<li><button type="button" class="amb-row"><span class="amb-row__text"><span class="amb-row__title">${n}</span></span><span class="amb-row__trail"><span class="amb-row__amount">${f}</span></span></button></li>`;
@@ -1157,7 +1167,8 @@ ${more("Choice with a figure", `<!-- a choice whose options lead with a glyph: o
 ${more("Choice with a figure", `<!-- a decision in a document. This one is a record: nothing on the page saves a change -->${decision("decide-part")}`)}
 ${part("Settings", "A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.", `${settings}`, "spec-stage--col")}
 ${part("A fold", "The same part at a section\x27s size: a head with the turning chevron, the whole head the one control, and a body holding what opens: rows to tap, words, and a pill as wide as its words. A line of words may stand under the title, with a count at the end, and is read shut as well as open. Tap, Enter or Space opens it.", `${folds}`, "spec-stage--col")}
-${part("Questions that open", "A row that opens in place to its answer, a sentence or two, in a group of settings: the question is the row, the chevron turns as it opens, and with one name on the group one answer stands open at a time. Tap, Enter or Space opens it; the answer stands at once.", `${help("shop-help")}`, "spec-stage--col")}
+${part("Questions that open", "A row that opens in place to its answer, a sentence or two, in a group of settings: the question is the row, the chevron turns as it opens, and with one name on the group one answer stands open at a time. Tap, Enter or Space opens it; the answer stands at once. A figure in the row may carry one word under it.", `${help("shop-help")}`, "spec-stage--col")}
+${more("Questions that open", watch("shop-watch"), "spec-stage--col")}
 <h3 class="spec-h3">Parts for places</h3>
 <p class="spec-note">What a brief for a stay or a visit is built from: a map drawn in the page and the key it is read against, a path of stops, and a Wi-Fi card. No map tile and nothing from another origin: the map is an SVG on a frame of its own, in the mood chosen above. The finished stay brief under Screens shows them together.</p>
 ${part("Map", "A place drawn in the page: land, water, roads and streets, the route as a line of dots, the stay as the one solid mark and each place as a numbered ring. The land and the water scale with the map; a road's line and a mark keep their size. Beside it, or under it on a phone, the key: each mark as a row, in words, with how far it is and how long it takes.", placeMap, "spec-stage--col")}

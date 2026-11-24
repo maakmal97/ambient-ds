@@ -1233,6 +1233,23 @@ for (const st of find(top, is("amb-settings"))) {
 }
 for (const d of find(top, (n) => n.cls.includes("amb-disclose") && !n.cls.includes("amb-disclose--fold"))) if (d.parent.tag !== "li" || !d.parent.parent.cls.includes("amb-settings__list")) bad(d, 'a row that opens outside a group of settings: <details class="amb-disclose"> is a row of <ul class="amb-settings__list">, one to an <li>');
 
+/* a second line under a row's value (0.7.40, G15): one word on how sure the figure is, the last child of the value, read on a shut row. The word's
+   meaning is said in the row's answer, never in a title (a hover alone) */
+const SUB = '<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>';
+for (const s of find(top, is("amb-setting__sub"))) {
+  const v = s.parent, ctl = (n) => ["input", "select", "button", "a", "textarea", "label"].includes(n.tag);
+  if (!v.cls.includes("amb-setting__value") || !v.parent.cls.includes("amb-setting")) { bad(s, "a sub line with no value above it, on a row with no value: .amb-setting__sub is the last child of a row's <span class=\"amb-setting__value\">, under its figure: " + SUB); continue; }
+  if (!said(v, "amb-setting__sub")) bad(s, "a sub line on a value that holds no figure: the value is the figure (or the words), and the sub line is the one word under it: " + SUB);
+  if (els(v).filter(is("amb-setting__sub")).length > 1) bad(s, "two sub lines in one value: a row's value has one word under its figure");
+  if (s.tag !== "span") bad(s, "a sub line is a <span>, the last child of the value: " + SUB);
+  else if (v.kids.filter((k) => k.tag || k.text.trim()).pop() !== s) bad(s, "a sub line is the last child of its value, with nothing after it: " + SUB);
+  if (attr(s, "title") !== undefined) bad(s, "a title on a sub line: a title is read by a hover alone, so say what the word means in the row's answer");
+  if (ctl(s) || find(s, ctl).length) bad(s, "a control in a sub line: the row is the one control, and the word under its figure is words only");
+  if (!said(s)) bad(s, "an empty sub line: write the one word, or take the span away");
+  else if (said(s).split(" ").length > 3) bad(s, `a sub line of ${said(s).split(" ").length} words: one to three words (measured, thin, no sample); what it means goes in the row's answer`);
+  else if (/\d/.test(said(s))) bad(s, "a figure in a sub line: the figure is the row's value, and the sub line is a word about it");
+}
+
 /* a fold (0.7.12): a part that opens in place, standing in a stack; its head the one control, its body what opens */
 const FOLDLINE = '<span class="amb-disclose__line">what the desk saw in the book</span>';
 const FOLD = '<details class="amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Prices by size</h3><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body">rows, pills or words</div></details>';

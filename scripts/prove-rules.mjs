@@ -49,6 +49,10 @@ const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE, SLI
 const HELP = cut(/<div class="amb-settings">\n<h3 class="amb-settings__head">Help<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/);
 const Q1 = /<li><details class="amb-disclose"[\s\S]*?<\/li>/.exec(HELP)[0], SETFOOT = '<p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>\n</div>';
 const salt = (a, b) => salted.replace(SETFOOT, SETFOOT + "\n" + HELP).replace(a, b);
+/* 0.7.40, G15: the group Watching, rows whose value has a word under its figure, put into the work screen's settings, its first value changed one way at a time */
+const W15 = cut(/<div class="amb-settings">\n<h3 class="amb-settings__head">Watching<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/), S15 = '<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>';
+const salt15 = (b) => salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(S15, b));
+const sub15 = (w, tag = "span") => `<span class="amb-setting__value">MYR 1,200<${tag} class="amb-setting__sub">${w}</${tag}></span>`;
 /* 0.7.5: the work screen's panes in the one place shown, a save bar over its tab bar, and a to-do to Watch */
 const PANES5 = '<div class="amb-split amb-split--panes">', HIDDEN = '<div class="amb-place" hidden><div class="amb-stack"><p class="amb-empty">No group orders open.</p></div></div>';
 const PLACED = work.replace(PANES5, HIDDEN + '\n<div class="amb-place">\n' + PANES5).replace("</main>", "</div>\n</main>");
@@ -783,6 +787,20 @@ const CASES = [
   ["an answer of a page", salt("waits for the next opening.</p>", "waits for the next opening. " + "An order placed after it waits. ".repeat(8) + "</p>"), "280 letters at most"],
   ["a row that opens on a paper", paper.replace('<section class="amb-sec" id="figures">', HELP + '\n<section class="amb-sec" id="figures">'), "a row that opens on a paper"],
   ["a row that opens outside a group", salt(BAGS, '<ul class="amb-list">' + Q1 + "</ul>" + BAGS), "outside a group of settings"],
+  ["a row with a figure and a word under it", salt15(S15), null],
+  ["a sub line on a row with no value", salt15('<span class="amb-setting__sub">measured</span>'), "a sub line with no value above it"],
+  ["a sub line outside a row", salt(BAGS, '<p><span class="amb-setting__value">MYR 1<span class="amb-setting__sub">thin</span></span></p>' + BAGS), "a sub line with no value above it"],
+  ["a sub line on a value with no figure", salt15('<span class="amb-setting__value"><span class="amb-setting__sub">measured</span></span>'), "a value that holds no figure"],
+  ["a sub line of three words", salt15(sub15("on enough orders")), null],
+  ["a sub line of four words", salt15(sub15("measured on enough orders")), "a sub line of 4 words"],
+  ["a sub line holding a figure", salt15(sub15("of 3 orders")), "a figure in a sub line"],
+  ["a title on a sub line", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub" title="Built on enough orders to trust.">measured</span></span>'), "a title on a sub line"],
+  ["a link in a sub line", salt15(sub15('<a href="#parts">measured</a>')), "a control in a sub line"],
+  ["a button in a sub line", salt15(sub15('<button type="button" class="amb-pill amb-pill--sm">measured</button>')), "a control in a sub line"],
+  ["two sub lines in one value", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span><span class="amb-setting__sub">thin</span></span>'), "two sub lines in one value"],
+  ["a sub line that is not a span", salt15(sub15("measured", "em")), "a sub line is a <span>"],
+  ["a sub line with words after it", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span> a month</span>'), "the last child of its value"],
+  ["an empty sub line", salt15(sub15("")), "an empty sub line"],
   ["the page on what is not a shell", salt('<main class="amb-screen', '<main class="amb-shell--page amb-screen'), "goes on the shell"],
   ["a mark's shape in a hue", salt(LG, LG.replace('amb-thumb__shape"', 'amb-thumb__shape amb-thumb__shape--kind"')), "drawn in the ink"],
   ["a carried day's words that leave the night out", salt("Until 02:00 from Fri, then 10:00 to 02:00", "10:00 to 02:00"), "its words say nothing of it"],
