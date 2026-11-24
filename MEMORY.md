@@ -301,6 +301,9 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   of 128/999/999 still left at 960, 7.5rem too, 7rem holds all six titles with counts of 12/3/12 and 128/999/999 at 960 to 1920
   (worst clear 16.9px), so 7rem. At 125% text the real label is out at 960, in the bar from 1180; at 200% out at 960 and 1180,
   in from 1280 (the label step brings 1280 back). Taken only where the row does not fit, given back by the give-back.
+  The Desk's state is one label of 332px with no `amb-status__word` (so step `state` has nothing to drop), or its stamp is its word: the
+  audit proves both on the six titles with counts 12/3/12 and 128/999/999 at 960 to 1920, Edge and WebKit. 7rem still holds the 339px
+  one (drawn width at 960); the worded one needs only `state` (label "Open"); with `state` skipped it still holds by the label step.
 - `:has()` weighs as its heaviest argument, so `.amb-status:has(a), .amb-status:has(b c d)` outweighed a later bar-row rule
   and let the lifted status wrap (0.7.37, G11): a rule meant to give way to a later one wraps its `:has()` in `:where()`.
 - The specimen's frames have a border: a shell held at a width by an audit is held at its content box, the width its

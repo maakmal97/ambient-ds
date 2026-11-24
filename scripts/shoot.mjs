@@ -1515,18 +1515,22 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "the state's word comes back (G11 Low 1)", ...got, pass: ok });
 }
 
-/* 0.7.38: a long state label gives way before the status leaves the bar. The Desk's real state label ("24 Nov 2026, updated
-   08:12, v1565" with its middle dots, on a button with no aria-label of its own) ends in an ellipsis at 7rem, the last step
-   before the status leaves the bar's row (data-amb-fit: label), taken only where the row does not fit without it and given
-   back as it fits. In a working shell's bar row (the wide frame, its shell held at a width), in Edge and WebKit: the Desk's
-   six titles with counts of 12/3/12 and of 128/999/999 at 960, 1180, 1280, 1440 and 1920 stay in the bar's row, one line,
-   11.5px clear of the title; at 960 the label is cut with an ellipsis (a scroll width past its box) and the button's name
-   in the accessibility tree is the label in full; at 1440, where the row fits without it, it is whole and uncut; text at
-   125% (the status out at 960, in the bar from 1180) and at 200% (out at 960 and 1180, in the bar from 1280 by the label's
-   step) behaves as G11's audit has it. No page error. A failing case is named */
+/* 0.7.38: a long state label gives way before the status leaves the bar. The Desk's real state is one label of 332px (about 337px drawn in the bar row at 960, which the audit holds to 325 to 345)
+   ("24 Nov 2026 . updated 08:12 . stock counted . build v1565", middle dots, on a button with no aria-label of its own), with no
+   amb-status__word to drop; it ends in an ellipsis at 7rem, the last step before the status leaves the bar's row
+   (data-amb-fit: label), taken only where the row does not fit without it and given back as it fits. The same state with
+   its stamp and version as its word ("Open" then the word, as PlaceHead draws it) gives that word up first (step state)
+   and needs no label step. In a working shell's bar row (the wide frame, its shell held at a width), in Edge and WebKit,
+   for each of the two shapes: the Desk's six titles with counts of 12/3/12 and of 128/999/999 at 960, 1180, 1280, 1440 and
+   1920 stay in the bar's row, one line, 11.5px clear of the title; at 960 one label is cut with an ellipsis (a scroll
+   width past its box, mark label) and the other is not (mark state, label "Open"), the button's name in the accessibility
+   tree whole in both; at 1440, where the row fits without it, the label is whole and uncut; and for the label alone, text
+   at 125% (the status out at 960, in the bar from 1180) and at 200% (out at 960 and 1180, in the bar from 1280 by the
+   label's step) behaves as G11's audit has it. No page error. A failing case is named */
 {
   const bad = [], got = {}, need = (name, cond) => { if (!cond) bad.push(name); }, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
-  const LABEL = "24 Nov 2026 · updated 08:12 · v1565", DESK = ["Today", "Money", "Stock", "Pricing", "Network", "Record"], wk = await webkit.launch();
+  const STAMP = "24 Nov 2026 · updated 08:12 · v1565", LABEL = "24 Nov 2026 · updated 08:12 · stock counted · build v1565", WORDED = "Open · " + STAMP;
+  const DESK = ["Today", "Money", "Stock", "Pricing", "Network", "Record"], wk = await webkit.launch();
   for (const kit of ["edge", "webkit"]) {
     let context, page;
     if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 2700, height: 1080 } }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300); }
@@ -1535,47 +1539,53 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     page.on("pageerror", (e) => errs.push(String(e)));
     const st = page.locator(".spec-frame--wide .amb-status:has(> .amb-status__end > :nth-child(5))").first();
     await st.scrollIntoViewIfNeeded();
-    /* the Desk's state: a button holding the label, named by what it shows */
-    await st.evaluate((s, label) => { const old = s.querySelector(".amb-status__state"), b = document.createElement("button"); b.type = "button"; b.className = old.className; b.innerHTML = old.innerHTML; b.querySelector(".amb-status__label").textContent = label; old.replaceWith(b); }, LABEL);
+    /* the Desk's state: a button holding the label, named by what it shows; one label, or "Open" with the rest as its word */
+    await st.evaluate((s) => { const old = s.querySelector(".amb-status__state"), b = document.createElement("button"); b.type = "button"; b.className = old.className; b.innerHTML = old.innerHTML; old.replaceWith(b); });
+    const shape = (worded) => st.evaluate((s, [worded, label, stamp]) => { const l = s.querySelector(".amb-status__label"); if (worded) { l.textContent = "Open"; const w = document.createElement("span"); w.className = "amb-status__word"; w.textContent = " · " + stamp; l.append(w); } else l.textContent = label; }, [worded, LABEL, STAMP]);
     const at = async (px) => { await st.evaluate((s, px) => { const sh = s.closest(".amb-shell"); sh.style.width = ""; sh.style.marginLeft = ""; if (!px) return; sh.style.width = px + "px"; const cs = getComputedStyle(sh), c = sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); sh.style.width = 2 * px - c + "px"; sh.style.marginLeft = 8 - sh.getBoundingClientRect().left + "px"; }, px); await settle(page); return read(); };
     const read = () => st.evaluate((s) => {
       const R = (e) => e.getBoundingClientRect(), r = R(s), hero = s.closest(".amb-screen").querySelector(".amb-hero--compact"), l = s.querySelector(".amb-status__label");
       let clear = 1e9; for (const t of hero.children) { const b = R(t); if (b.width) clear = Math.min(clear, r.left - b.right); }
       const sh = s.closest(".amb-shell"), cs = getComputedStyle(sh);
-      return { shell: Math.round(sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), mark: s.getAttribute("data-amb-fit"), lifted: getComputedStyle(s).position === "absolute", clear: Math.round(clear * 10) / 10, oneLine: r.height <= 48, cut: l.scrollWidth > l.clientWidth + 1, text: l.textContent, labelW: Math.round(R(l).width) };
+      return { shell: Math.round(sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), mark: s.getAttribute("data-amb-fit"), lifted: getComputedStyle(s).position === "absolute", clear: Math.round(clear * 10) / 10, oneLine: r.height <= 48, cut: l.scrollWidth > l.clientWidth + 1, text: l.textContent, labelW: Math.round(R(l).width), whole: Math.round((() => { const g = document.createRange(); g.selectNodeContents(l); return g.getBoundingClientRect().width; })()) };
     });
     const counts = (list) => st.evaluate((s, list) => s.querySelectorAll(".amb-status__end .amb-segment__count").forEach((n, i) => { n.textContent = list[i]; }), list);
     const titled = (t) => st.evaluate((s, t) => { s.closest(".amb-screen").querySelector(".amb-hero__title").textContent = t; }, t);
     const text = (pct) => st.evaluate((s, pct) => { document.documentElement.style.fontSize = pct; }, pct);
     const inBar = (r, px) => r.lifted && r.shell === px && r.oneLine && r.clear >= 11.5;
-    const g = { desk: [], errs }, K = kit;
-    for (const t of DESK) for (const c of [["12", "3", "12"], ["128", "999", "999"]]) {
-      await titled(t); await counts(c);
-      for (const px of [960, 1180, 1280, 1440, 1920]) { const r = await at(px); g.desk.push(t + " " + c[0] + " " + px + (inBar(r, px) ? "" : " FAIL")); }
+    const has = (r, step) => new RegExp("(^| )" + step + "( |$)").test(r.mark || "");
+    for (const worded of [false, true]) {
+      const g = { desk: [], errs }, K = kit + (worded ? " worded" : " one label");
+      await shape(worded);
+      for (const t of DESK) for (const c of [["12", "3", "12"], ["128", "999", "999"]]) {
+        await titled(t); await counts(c);
+        for (const px of [960, 1180, 1280, 1440, 1920]) { const r = await at(px); g.desk.push(t + " " + c[0] + " " + px + (inBar(r, px) ? "" : " FAIL")); }
+      }
+      need(K + " desk " + g.desk.filter((x) => x.endsWith("FAIL")).join(", "), g.desk.length === 60 && g.desk.every((x) => !x.endsWith("FAIL")));
+      await titled("Orders"); await counts(["12", "3", "12"]);
+      g.at960 = await at(960);
+      if (!worded) need(K + " cut at 960 " + JSON.stringify(g.at960), inBar(g.at960, 960) && g.at960.cut && has(g.at960, "label") && g.at960.text === LABEL && g.at960.whole >= 325 && g.at960.whole <= 345);
+      else need(K + " the word first at 960 " + JSON.stringify(g.at960), inBar(g.at960, 960) && has(g.at960, "state") && !has(g.at960, "label") && !g.at960.cut && g.at960.text === WORDED);
+      /* the accessibility tree: the button's name is the whole label, not what the ellipsis or the clip leaves */
+      g.tree = await st.locator("button.amb-status__state").ariaSnapshot();
+      need(K + " name whole " + g.tree, g.tree.includes(worded ? WORDED : LABEL));
+      g.at1440 = await at(1440);
+      need(K + " whole at 1440 " + JSON.stringify(g.at1440), inBar(g.at1440, 1440) && !g.at1440.cut && !has(g.at1440, "label") && (worded ? !has(g.at1440, "state") : true));
+      if (!worded) for (const [pct, rows] of [["125%", { 960: false, 1180: true }], ["200%", { 960: false, 1180: false, 1280: true, 1920: true }]]) {
+        await text(pct); g["t" + pct] = {};
+        for (const [px, bar] of Object.entries(rows)) { const r = await at(+px); g["t" + pct][px] = r.lifted ? r.mark || "whole" : "out"; need(K + " " + pct + " at " + px + (bar ? " in the bar" : " out"), bar ? inBar(r, +px) : !r.lifted && r.shell === +px); }
+        await text("");
+      }
+      if (!worded) need(K + " 200% at 1280 by the label's step " + g["t200%"][1280], /label/.test(g["t200%"][1280]));
+      need(K + " errors", !errs.length);
+      got[K] = g;
     }
-    need(K + " desk " + g.desk.filter((x) => x.endsWith("FAIL")).join(", "), g.desk.length === 60 && g.desk.every((x) => !x.endsWith("FAIL")));
-    await titled("Orders"); await counts(["12", "3", "12"]);
-    g.at960 = await at(960);
-    need(K + " cut at 960 " + JSON.stringify(g.at960), inBar(g.at960, 960) && g.at960.cut && /(^| )label( |$)/.test(g.at960.mark || "") && g.at960.text === LABEL);
-    /* the accessibility tree: the button's name is the whole label, not what the ellipsis leaves */
-    g.tree = await st.locator("button.amb-status__state").ariaSnapshot();
-    need(K + " name whole " + g.tree, g.tree.includes(LABEL));
-    g.at1440 = await at(1440);
-    need(K + " whole at 1440 " + JSON.stringify(g.at1440), inBar(g.at1440, 1440) && !g.at1440.cut && !/label/.test(g.at1440.mark || ""));
-    for (const [pct, rows] of [["125%", { 960: false, 1180: true }], ["200%", { 960: false, 1180: false, 1280: true, 1920: true }]]) {
-      await text(pct); g["t" + pct] = {};
-      for (const [px, bar] of Object.entries(rows)) { const r = await at(+px); g["t" + pct][px] = r.lifted ? r.mark || "whole" : "out"; need(K + " " + pct + " at " + px + (bar ? " in the bar" : " out"), bar ? inBar(r, +px) : !r.lifted && r.shell === +px); }
-      await text("");
-    }
-    need(K + " 200% at 1280 by the label's step " + g["t200%"][1280], /label/.test(g["t200%"][1280]));
-    need(K + " errors", !errs.length);
-    got[K] = g;
     await context.close();
   }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a long state label gives way before the status leaves the bar: the Desk's six titles with a real label and counts stay in the bar's row from 960 to 1920, the label cut with an ellipsis at 960 and its name whole in the accessibility tree, whole at 1440, text at 125% and 200% out where it must, in Edge and WebKit`);
-  console.log("        measured: " + ["edge", "webkit"].map((k) => k + " at 960 " + got[k].at960.mark + " clear " + got[k].at960.clear + "px label " + got[k].at960.labelW + "px; 125% " + JSON.stringify(got[k]["t125%"]) + "; 200% " + JSON.stringify(got[k]["t200%"])).join("; "));
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a long state label gives way before the status leaves the bar: the Desk's six titles with counts stay in the bar's row from 960 to 1920 on a 332px label with no word (cut with an ellipsis at 960) and on a state whose stamp is its word (the word goes first), the name whole in the accessibility tree, whole at 1440, text at 125% and 200% out where it must, in Edge and WebKit`);
+  console.log("        measured: " + Object.entries(got).map(([k, g]) => k + " at 960 " + g.at960.mark + " clear " + g.at960.clear + "px label " + g.at960.labelW + "px of " + g.at960.whole + (g["t125%"] ? "; 125% " + JSON.stringify(g["t125%"]) + "; 200% " + JSON.stringify(g["t200%"]) : "")).join("; "));
   if (!ok) { console.log("        failed: " + bad.join("; ")); failed++; }
   audits.push({ what: "a long state label gives way before the status leaves the bar", ...got, pass: ok });
 }
