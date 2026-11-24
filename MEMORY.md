@@ -173,6 +173,24 @@
   builds; a meter on the second of two figures whose whole is the first builds; `amb-pos` on a sub line is refused), each red by its own mutation (the
   sub line's tone read over the whole value; the first figure found taken out, not the measured one; `amb-pos` left out of the tones); its Low 4 is a
   residual recorded on G17's line (a second figure of the measured figure's number passes as the whole); its Low 5 is this line and G17's corrected.
+- 0.7.41, G19 subtotal and group rows in a figures table (Salt Desk's profit and loss statement; the Desk's `money.css` 25 to 27 moved in): a figures table
+  carries its blocks as one `<tbody>` each; a block may open with `<tr class="amb-table__group"><th scope="rowgroup" colspan="N">Cash against it</th></tr>`
+  and end with `<tr class="amb-table__subtotal"><th scope="row">Gross margin</th><td class="is-num">...</td>...</tr>`; the one total stays the one `<tr>` in
+  `<tfoot>`. CSS, tokens only: a subtotal's cells carry a 2px rule in `--amb-line-field` and weight 700, and the row above gives up its own rule
+  (`tr:has(+ .amb-table__subtotal)`), so one rule is drawn whatever the table's borders (collapsed, separate, stacked); a group's head is the caption's size,
+  600, .05em, upper case, `--amb-ink-2`, 16px above it and no rule under it; stacked, the subtotal's rule stands on its row (its cells draw none) and the
+  group row has no padding of its own (a heading line, no label); print keeps a group row with the line after it (`break-after: avoid`). The builder
+  (`build-page.mjs`, after the tables) refuses a group row that is not first in its body, that holds a `td` or is not one `th`, whose `scope` is not
+  `rowgroup`, that has no name or `is-num`, whose `colspan` is not the table's column count (read from the head's first row); a subtotal that is the first
+  row of its body, two in a row, one that does not open with `<th scope="row">` and its name; either outside a figures table, on what is no `tr`, in a
+  `thead` or `tfoot`, or both at once. A subtotal straight after a group row is accepted (the Desk's Closing inventory is exactly that). The unit rule,
+  "a cell of figures holds the number alone" and a stack's `data-label` still apply to a subtotal's cells; "work the totals out" is the guide's alone (a
+  subtotal is not always a sum: the Desk's is revenue less cash and goods in kind). The specimen's Financial table gains a second stage, a statement of two
+  bodies (three subtotals, one group row, figures worked out in the generator so they add up). Prove 773 to 804 (29 new: 3 stand, 26 refused by name), each
+  refusal red with its check taken out (20 mutations of `build-page.mjs`). Shoot's "subtotal and group rows (G19)" (390 stacked by touch in Edge and WebKit,
+  1180 and 1440 in Edge, light and dark; the rule read as pixels, decoded in the audit) is proved red by 17 mutations of `ambient.css` and 1 of the
+  specimen's markup, each on its own. Not verified: a printed page (only the computed `break-after`), forced colours, a table with separate borders
+  and a subtotal (`amb-table--long` with figures: the `:has()` rule is shared, not shot), Firefox, a real iPhone.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window

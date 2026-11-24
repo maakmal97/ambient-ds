@@ -762,6 +762,21 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--figures.amb-table--stack .is-num { text-align: right; }
   .amb-table--register.amb-table--stack td:last-child { white-space: normal; }
 }
+/* ---- 0.7.41: subtotal and group rows in a figures table (G19). A statement's blocks are one <tbody> each. A block may open with a
+   group row, the name of what the lines under it are (<tr class="amb-table__group"><th scope="rowgroup" colspan="N">), in the
+   caption's type with room above it and no rule under it, and may end with a subtotal (<tr class="amb-table__subtotal">), whose
+   cells carry a 2px rule above them and weight 700, as the one total in <tfoot> does. The row above a subtotal gives up its own
+   rule, so the one rule is the subtotal's. Where the table stacks a row is a block, so the subtotal's rule stands on its row
+   and a group is a line of words with no ledger label ---- */
+.amb-table tr.amb-table__subtotal > * { border-top: 2px solid var(--amb-line-field); font-weight: 700; }
+.amb-table tr:has(+ .amb-table__subtotal) > * { border-bottom: 0; }
+.amb-table tr.amb-table__group > th { padding-top: var(--amb-space-4); border-bottom: 0; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--amb-ink-2); }
+@container amb (max-width: 719px) {
+  .amb-table--stack tr.amb-table__subtotal { border-top: 2px solid var(--amb-line-field); }
+  .amb-table--stack tr.amb-table__subtotal > * { border-top: 0; }
+  .amb-table--stack tr:has(+ .amb-table__subtotal) { border-bottom: 0; }
+  .amb-table--stack tr.amb-table__group { padding: 0; border-bottom: 0; }
+}
 /* ---- 0.7.37: a head that explains itself (G3). A column's head whose word is a button: a tap, a click or the focus
    from a key shows its line under it, never a hover alone. The word keeps the head's own type, the info glyph after it
    says a line is there, and the line stands on a raised ground over the rows. The button is the head's whole height,
@@ -1330,7 +1345,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
   /* a long table prints as it stands, its head standing where it is and repeating on each page, not pinned */
   .amb-table--long > thead > tr > th { position: static; background: none; }
   .amb-tile, .amb-row, .amb-finding, .amb-step, .amb-notice, .amb-verdict, .amb-plate, .amb-code, .amb-table tr, .amb-table--compare, .amb-paper__head, .amb-tree__box { break-inside: avoid; }
-  .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption { break-after: avoid; }
+  .amb-section, .amb-pane__title, .amb-chart__title, .amb-table caption, .amb-table tr.amb-table__group { break-after: avoid; }
   /* a chart's picture, title and legend hold together; its open table of figures may run on */
   /* (blocks, not a grid: a browser keeps a block with the next and does not keep a grid's row) */
   .amb-chart { display: block; }

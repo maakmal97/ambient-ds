@@ -170,6 +170,37 @@ for (const t of find(top, is("amb-table"))) {
   }
 }
 
+/* ---- 0.7.41 (G19): subtotal and group rows. A figures table may carry its blocks as one <tbody> each; a block may open with a group row
+   (the name of what the lines under it are) and end with a subtotal (a total of the lines above it, in the lines' own column). The one total
+   stays the one <tr> in <tfoot>. A group row is one <th scope="rowgroup"> across every column; a subtotal is a line, opening with its name ---- */
+const GROUP_IS = '<tbody><tr class="amb-table__group"><th scope="rowgroup" colspan="3">Cash against it</th></tr><tr><th scope="row">Collected in cash</th><td data-label="October, MYR \'000" class="is-num">398.2</td><td data-label="Year to date, MYR \'000" class="is-num">3,741.0</td></tr>...<tr class="amb-table__subtotal"><th scope="row">Still uncollected</th><td data-label="October, MYR \'000" class="is-num">8.0</td><td data-label="Year to date, MYR \'000" class="is-num">111.9</td></tr></tbody>';
+for (const n of find(top, (x) => x.cls.includes("amb-table__group") || x.cls.includes("amb-table__subtotal"))) {
+  const group = n.cls.includes("amb-table__group"), subtotal = n.cls.includes("amb-table__subtotal"), what = group ? "a group row" : "a subtotal";
+  if (group && subtotal) { bad(n, "a row that is a group row and a subtotal both: a group row names the lines under it and a subtotal totals the lines above it. Each is a row of its own"); continue; }
+  if (n.tag !== "tr") { bad(n, `${n.cls.find((c) => c.startsWith("amb-table__"))} on a <${n.tag}>: ${what} is a <tr> of a figures table, in a <tbody>: ${GROUP_IS}`); continue; }
+  let table = n.parent; while (table && table !== top && table.tag !== "table") table = table.parent;
+  if (!table || table === top || !table.cls.includes("amb-table--figures")) { bad(n, `${what} outside a figures table: it stands in <table class="amb-table amb-table--stack amb-table--figures">, in a <tbody> of its own block: ${GROUP_IS}`); continue; }
+  if (n.parent.tag !== "tbody") { bad(n, `${what} in a <${n.parent.tag}>: it stands in a <tbody>, one for each block of the table. The one total of the table stays the one <tr> in <tfoot>: ${GROUP_IS}`); continue; }
+  const lines = els(n.parent).filter((x) => x.tag === "tr"), at = lines.indexOf(n), cells = els(n), first = find(table, (x) => x.tag === "tr" && x.parent.tag === "thead")[0];
+  if (group) {
+    const th = cells.find((c) => c.tag === "th"), cols = first ? els(first).reduce((s, c) => s + (Number(attr(c, "colspan")) || 1), 0) : 0;
+    if (at !== 0) bad(n, `a group row that is not first in its <tbody>: it names the lines under it, so it opens its block. Start a <tbody> of its own for it: ${GROUP_IS}`);
+    if (cells.some((c) => c.tag === "td")) bad(n, `a group row that holds a <td>: it is one <th scope="rowgroup" colspan="${cols || "N"}"> across the table, and a line of figures is a row of its own`);
+    else if (cells.length !== 1 || !th) bad(n, `a group row of ${cells.length} cells: it is one <th scope="rowgroup" colspan="${cols || "N"}"> across the table and nothing else`);
+    if (th) {
+      if (attr(th, "scope") !== "rowgroup") bad(th, `a group row's heading with ${attr(th, "scope") ? `scope="${attr(th, "scope")}"` : "no scope"}: it heads the rows under it, not a row, so it is <th scope="rowgroup" colspan="${cols || "N"}">`);
+      if (!said(th)) bad(th, 'a group row with no name: <th scope="rowgroup" colspan="3">Cash against it</th>');
+      if (th.cls.includes("is-num") || n.cls.includes("is-num")) bad(th, "a group row with is-num: its name is words, set at the start of the line. Drop is-num");
+      if (cols && (Number(attr(th, "colspan")) || 1) !== cols) bad(th, `a group row's colspan reads ${attr(th, "colspan") || "nothing"}: it spans every column of the table, colspan="${cols}"`);
+    }
+  } else {
+    const th = cells[0];
+    if (at === 0) bad(n, `a subtotal that is the first row of its <tbody>: it totals the lines above it and there are none. A block's lines come first, the subtotal ends it: ${GROUP_IS}`);
+    if (at > 0 && lines[at - 1].cls.includes("amb-table__subtotal")) bad(n, "two subtotals in a row: a subtotal totals the lines above it, and two together total nothing between them. A line of figures stands between, or the second is the next block's");
+    if (!th || th.tag !== "th" || attr(th, "scope") !== "row" || !said(th)) bad(n, 'a subtotal that does not open with its name: <tr class="amb-table__subtotal"><th scope="row">Gross margin</th>, then a cell for each column as the lines above have');
+  }
+}
+
 /* ---- verdict, findings, steps, change marks, links ---- */
 const verdicts = find(top, is("amb-verdict"));
 if (verdicts.length > 1) bad(verdicts[1], "a second verdict: a page has one judgement. What else was found is a finding");

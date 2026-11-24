@@ -179,6 +179,30 @@ const compareTable = `<table class="amb-table amb-table--figures amb-table--comp
 <tr><th scope="row">Financial covenant</th><td>None</td><td>DSCR of ${L.covenant.toFixed(2)}x or more<span class="amb-table__sub amb-neg">A new condition</span></td></tr>
 </tbody></table>
 <p class="amb-basis">Rates from the facility agreement and the offer letter. DSCR is cash available for debt service in the 2027 budget, ${myr(L.cfads)}, over that year's repayment and interest.</p>`;
+/* 0.7.41, G19: a statement in blocks, one <tbody> each. A block's lines, a subtotal that ends it under a heavier rule, and a group's name opening the
+   next block. The subtotals are worked out here from the lines, so what the page shows adds up */
+const ST = { rev: [412.6, 3905.4], cogs: [-251.9, -2402.7], frt: [-14.3, -131.8], sell: [-38.6, -366.0], cash: [398.2, 3741.0], kind: [6.4, 52.5] };
+const STH = ["October", "Year to date"].map((h) => `${h}, ${UNIT}`);
+const stLine = (name, v, sub) => `<tr${sub ? ' class="amb-table__subtotal"' : ""}><th scope="row">${name}</th>${v.map((x, i) => `<td data-label="${STH[i]}" class="is-num">${f1(x)}</td>`).join("")}</tr>`;
+const stBoth = (f) => [0, 1].map(f);
+const stGm = stBoth((i) => r1(ST.rev[i] + ST.cogs[i])), stOp = stBoth((i) => r1(stGm[i] + ST.frt[i] + ST.sell[i])), stUnc = stBoth((i) => r1(ST.rev[i] - ST.cash[i] - ST.kind[i]));
+const statement = `<table class="amb-table amb-table--stack amb-table--figures"><caption>Profit and cash for the shop, October 2026</caption>
+<thead><tr><th scope="col">Line</th>${STH.map((h) => `<th scope="col" class="is-num">${h}</th>`).join("")}</tr></thead>
+<tbody>
+${stLine("Revenue", ST.rev)}
+${stLine("Cost of goods", ST.cogs)}
+${stLine("Gross margin", stGm, 1)}
+${stLine("Freight in", ST.frt)}
+${stLine("Selling and delivery", ST.sell)}
+${stLine("Operating profit", stOp, 1)}
+</tbody>
+<tbody>
+<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Cash against it</th></tr>
+${stLine("Collected in cash", ST.cash)}
+${stLine("Settled in kind", ST.kind)}
+${stLine("Still uncollected", stUnc, 1)}
+</tbody></table>
+<p class="amb-basis">${claim("estimate")} Sales and costs from the shop's book for October and the year since 01 Jan 2026, cash from its bank statement. Gross margin is revenue less cost of goods; operating profit is gross margin less freight in and selling and delivery; still uncollected is revenue less the cash and the goods taken in kind.</p>`;
 const verdict = `<div class="amb-verdict">${chip("Proceed", "pos")}<p class="amb-verdict__reading">Move the loan to Meridian Bank once the break fee is confirmed in writing at 1.0% or less.</p><p class="amb-basis">${claim("estimate")} A net saving of ${myr(L.net)} over five years, with the costs won back in month ${L.payback}.</p></div>`;
 const finding = (word, tone, title, text, basis) => `<li class="amb-finding">${chip(word, tone)}<span class="amb-finding__title">${title}</span><p class="amb-finding__text">${text}</p><p class="amb-basis">${basis}</p></li>`;
 const findings = `<ol class="amb-findings">
@@ -1124,7 +1148,9 @@ ${TABLE.stage}
 <p class="spec-note">What a report, a plan or a memo is built from. Each stands in a section of a document page; the two finished documents under Screens show them together.</p>
 ${part("Prose", "Running text at a measure of about 68 characters, in the full ink. Paragraphs, a list, a word made strong. A link is never set inside a sentence: it would be a control under 44px.", prose, "spec-stage--col")}
 ${part("Evidence", "How far a claim can be trusted, as one of four words, each with a mark of its own shape; a source in one format; and the one line under a figure that says what it rests on.", evidence, "spec-stage--col")}
-${part("Financial table", "A caption that says what it shows, the unit in each heading and never in a cell, figures to the right on tabular numerals, a totals row under a heavier rule, and its basis beneath. On a phone each year becomes a short ledger.", `<div class="amb-stack">${figTable}</div>`, "spec-stage--col")}
+${part("Financial table", "A caption that says what it shows, the unit in each heading and never in a cell, figures to the right on tabular numerals, a totals row under a heavier rule, and its basis beneath. On a phone each year becomes a short ledger. A statement carries its blocks as one body each: a group row names what the lines under it are, and a subtotal ends a block under the same rule as the total.", `<div class="amb-stack">${figTable}</div>`, "spec-stage--col")}
+${more("Financial table", `<!-- a statement in blocks: a <tbody> each, a group row opening a block, a subtotal ending it under a heavier rule, the one total staying in <tfoot> -->
+<div class="amb-stack">${statement}</div>`, "spec-stage--col")}
 ${part("Compare", "Before and after for a few measures. What was steps back, what is now stands forward, and each move is said in words.", `<div class="amb-stack">${compareTable}</div>`, "spec-stage--col")}
 ${part("Verdict", "The judgement as a word on a line of its own, over one line that reads it. One a page.", `<div class="amb-stack">${verdict}</div>`, "spec-stage--col")}
 ${part("Findings", "Each finding with its severity as a word, most severe first, then what was found and what it rests on.", `<div class="amb-stack">${findings}</div>`, "spec-stage--col")}

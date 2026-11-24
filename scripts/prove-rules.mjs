@@ -166,6 +166,12 @@ const FOLDED = work.replace(foot, FOLD12 + foot);
 /* 0.7.41, G14: a fold with a line of words after its title (and a count), changed one way at a time */
 const F14T = "Prices by size</h3>", F14M = "</svg></summary>", F14LINE = (w, tag = "span") => `<${tag} class="amb-disclose__line">${w}</${tag}>`, F14CHIP = '<span class="amb-chip">3</span>';
 const fold14 = (fn) => work.replace(foot, fn(FOLD12) + foot);
+/* 0.7.41, G19: the Parts' statement (blocks, a subtotal ending each, a group row opening the second), put into the report's figures section ahead of its own table, changed one way at a time */
+const ST19 = cut(/<table class="amb-table amb-table--stack amb-table--figures"><caption>Profit and cash[\s\S]*?<\/table>\n<p class="amb-basis">[^\n]*<\/p>/);
+const G19 = '<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Cash against it</th></tr>', SUB19 = '<tr class="amb-table__subtotal"><th scope="row">Gross margin</th>';
+const COLL19 = /<tr><th scope="row">Collected in cash<\/th>.*?<\/tr>/.exec(ST19)[0], REV19 = '<tr><th scope="row">Revenue</th>', FIG19 = '<div class="amb-stack"><table class="amb-table amb-table--stack amb-table--figures"><caption>Interest';
+const T19 = (a, b, st = ST19) => { if (a && !st.includes(a)) throw new Error("not in the statement: " + a); return report.replace(FIG19, '<div class="amb-stack">' + (a ? st.replace(a, () => b) : st) + "\n" + FIG19.replace('<div class="amb-stack">', "")); };
+const ASSUB19 = (line) => '<tr class="amb-table__subtotal">' + line.slice(4);
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -1038,6 +1044,38 @@ const CASES = [
   ["a notice with its status before its actions", NA(ACTS + STAT, STAT + ACTS), "does not follow its actions"],
   ["a notice with a status and no actions", NA(ACTS, ""), "does not follow its actions"],
   ["a status standing in a stack beside a notice", abovePanes(ACTN.replace(STAT, "") + STAT), "does not follow its actions"],
+  /* 0.7.41: subtotal and group rows in a figures table (G19) */
+  ["a statement of blocks, group rows and subtotals", T19("", ""), null],
+  ["a group row opening the first block", T19("<tbody>\n" + REV19, "<tbody>\n" + G19 + "\n" + REV19), null],
+  ["a subtotal straight after a group row", T19(G19 + "\n" + COLL19, G19 + "\n" + ASSUB19(COLL19)), null],
+  ["a group row that is not first in its body", T19(G19 + "\n" + COLL19, COLL19 + "\n" + G19), "a group row that is not first in its <tbody>"],
+  ["a group row that holds a cell of figures", T19(G19, '<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Cash against it</th><td data-label="October, MYR \'000" class="is-num">1.0</td></tr>'), "a group row that holds a <td>"],
+  ["a group row of two headings", T19(G19, '<tr class="amb-table__group"><th scope="rowgroup" colspan="2">Cash against it</th><th scope="rowgroup" colspan="1">Year</th></tr>'), "a group row of 2 cells"],
+  ["a group row's heading with scope row", T19(G19, G19.replace('scope="rowgroup"', 'scope="row"')), 'a group row\'s heading with scope="row"'],
+  ["a group row's heading with no scope", T19(G19, G19.replace(' scope="rowgroup"', "")), "a group row's heading with no scope"],
+  ["a group row's heading with scope col", T19(G19, G19.replace('scope="rowgroup"', 'scope="col"')), 'a group row\'s heading with scope="col"'],
+  ["a group row's heading with is-num", T19(G19, G19.replace('colspan="3"', 'colspan="3" class="is-num"')), "a group row with is-num"],
+  ["a group row with is-num on its row", T19(G19, G19.replace('class="amb-table__group"', 'class="amb-table__group is-num"')), "a group row with is-num"],
+  ["a group row whose colspan is under the columns", T19(G19, G19.replace('colspan="3"', 'colspan="2"')), "a group row's colspan reads 2"],
+  ["a group row whose colspan is over the columns", T19(G19, G19.replace('colspan="3"', 'colspan="4"')), "a group row's colspan reads 4"],
+  ["a group row with no colspan", T19(G19, G19.replace(' colspan="3"', "")), "a group row's colspan reads nothing"],
+  ["a group row with no name", T19(G19, '<tr class="amb-table__group"><th scope="rowgroup" colspan="3"></th></tr>'), "a group row with no name"],
+  ["a group row that is also a subtotal", T19(G19, G19.replace('class="amb-table__group"', 'class="amb-table__group amb-table__subtotal"')), "a group row and a subtotal both"],
+  ["a subtotal that is the first row of its body", T19(REV19, SUB19.replace("Gross margin", "Revenue")), "a subtotal that is the first row of its <tbody>"],
+  ["a subtotal that is the first row of a later body", T19("<tbody>\n" + G19 + "\n" + COLL19, "<tbody>\n" + ASSUB19(COLL19) + "\n" + G19 + "\n" + COLL19), "a subtotal that is the first row of its <tbody>"],
+  ["two subtotals in a row", T19('<tr><th scope="row">Selling and delivery</th>', '<tr class="amb-table__subtotal"><th scope="row">Selling and delivery</th>'), "two subtotals in a row"],
+  ["a subtotal that opens with a cell and not its name", T19(SUB19, '<tr class="amb-table__subtotal"><td data-label="Line">Gross margin</td>'), "a subtotal that does not open with its name"],
+  ["a subtotal that opens with a cell that carries scope row", T19(SUB19, '<tr class="amb-table__subtotal"><td scope="row" data-label="Line">Gross margin</td>'), "a subtotal that does not open with its name"],
+  ["a subtotal with no name", T19(SUB19, '<tr class="amb-table__subtotal"><th scope="row"></th>'), "a subtotal that does not open with its name"],
+  ["a subtotal whose heading is scope col",T19(SUB19, SUB19.replace('scope="row"', 'scope="col"')), "a subtotal that does not open with its name"],
+  ["a subtotal whose figure holds its unit", T19('<td data-label="October, MYR \'000" class="is-num">160.7</td>', '<td data-label="October, MYR \'000" class="is-num">MYR 160.7</td>'), "number alone"],
+  ["a subtotal cell with no data-label", T19('<td data-label="October, MYR \'000" class="is-num">160.7</td>', '<td class="is-num">160.7</td>'), "no data-label"],
+  ["a subtotal in the foot", T19("</tbody></table>", '</tbody><tfoot><tr class="amb-table__subtotal"><th scope="row">Total</th><td data-label="October, MYR \'000" class="is-num">8.0</td><td data-label="Year to date, MYR \'000" class="is-num">111.9</td></tr></tfoot></table>'), "a subtotal in a <tfoot>"],
+  ["a group row in the head", T19("</tr></thead>", "</tr>" + G19 + "</thead>"), "a group row in a <thead>"],
+  ["a subtotal in a table that is not a figures table", report.replace(/(<table class="amb-table amb-table--stack"><caption>What each figure rests on<\/caption>[\s\S]*?<tbody>\n?<tr>[\s\S]*?<\/tr>\n?)<tr>/, '$1<tr class="amb-table__subtotal">'), "a subtotal outside a figures table"],
+  ["a group row in a table that is not a figures table", report.replace(/(<table class="amb-table amb-table--stack"><caption>What each figure rests on<\/caption>[\s\S]*?<tbody>\n?)<tr>/, '$1<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Notes</th></tr><tr>'), "a group row outside a figures table"],
+  ["a subtotal in a table that is not an amb-table", T19('<table class="amb-table amb-table--stack amb-table--figures">', "<table>"), "a subtotal outside a figures table"],
+  ["a subtotal class on a div", report.replace(FIG19, '<div class="amb-stack"><div class="amb-table__subtotal">Gross margin</div>' + FIG19.replace('<div class="amb-stack">', "")), "on a <div>"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;

@@ -3278,6 +3278,136 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a notice that carries actions", ...got, pass: ok });
 }
 
+/* 0.7.41: subtotal and group rows in a figures table (G19), the Parts' statement (Profit and cash: two blocks of ten rows, three subtotals and one
+   group row), at 390 (the table stacked) by touch in Edge and in WebKit and at 1180 and 1440 in Edge (the table in columns), light and dark. Each
+   subtotal: where the table is in columns every cell of it computes a 2px solid border on top in --amb-line-field and weight 700, and where it
+   stacks the row itself does and its cells draw no rule of their own; as drawn (the screenshot's pixels, decoded here) the rule is two pixel rows of
+   the rule's colour above every cell (the row's start, middle and end where it stacks), and the row above it has given up its own rule, so the pixel
+   row over the rule is the ground and not the line's colour. The group row: one heading across the whole table (the table's width), in the head's
+   own size (12px or more), weight 600, spacing and ink, upper case, 16px of room above it, no border under it and, as drawn, no rule of any colour
+   in the 8px under it, its words at 4.5:1 on the ground drawn under them; stacked, its row is that heading alone (no cell, no label, no padding of
+   its own) and its words stand whole inside the table. A plain line keeps weight 600 and 400. At 1180 in Edge, light: print keeps a group row with
+   the line after it (break-after: avoid). No page error. A failing case is named. G19_ENVS (a list of "390 edge", "1180 edge", "1440 edge",
+   "390 webkit") narrows a mutation run to the environments it needs */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  /* a PNG as Playwright writes it, as the long table's audit reads one */
+  const decode = (buf) => {
+    let p = 8, w = 0, h = 0, ct = 0;
+    const idat = [];
+    while (p < buf.length) {
+      const n = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8);
+      if (t === "IHDR") { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ct = buf[p + 17]; } else if (t === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + n));
+      p += 12 + n;
+    }
+    const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * h);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (stride + 1)];
+      for (let x = 0; x < stride; x++) {
+        const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        out[y * stride + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+    }
+    return { w, h, at: (x, y) => [out[y * stride + x * bpp], out[y * stride + x * bpp + 1], out[y * stride + x * bpp + 2]] };
+  };
+  const rgba = (c) => { const m = /rgba?\(([^)]*)\)/.exec(c) || [0, "0,0,0,0"], p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const blend = (top, under) => { const t = rgba(top), u = rgba(under); return [0, 1, 2].map((i) => t[i] * t[3] + u[i] * (1 - t[3])); };
+  const lum = (c) => { const [r, g, b] = rgba(c).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const near = (a, b, t = 10) => a.every((v, i) => Math.abs(v - b[i]) <= t);
+  /* page-side: row i of the statement's bodies scrolled to the middle of the window, with what it and its cells compute to */
+  const ROW = (tb, i) => {
+    const rows = [...tb.querySelectorAll("tbody > tr")], tr = rows[i], cs = (e) => getComputedStyle(e), R = (e) => e.getBoundingClientRect();
+    for (let n = tr; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    tr.scrollIntoView({ block: "center" });
+    const stacked = cs(tb.querySelector("tbody td")).display === "grid", r = R(tr), prev = tr.previousElementSibling, head = tb.querySelector("thead th"), th = tr.querySelector("th");
+    const probe = document.createElement("span"); probe.style.color = "var(--amb-line-field)"; tb.parentElement.append(probe); const rule = cs(probe).color; probe.remove();
+    const opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
+    let ground = ""; for (let n = tb.parentElement; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    const line = rows[0], lineCell = line.querySelector("td"), tx = document.createRange(); tx.selectNodeContents(th);
+    return {
+      stacked, rule, ground, vw: document.documentElement.clientWidth, table: { l: R(tb).left, w: R(tb).width },
+      tr: { l: r.left, t: r.top, b: r.bottom, w: r.width, h: r.height, bt: cs(tr).borderTopWidth, bs: cs(tr).borderTopStyle, bc: cs(tr).borderTopColor, bb: cs(tr).borderBottomWidth, pad: cs(tr).paddingTop + " " + cs(tr).paddingBottom, kids: tr.children.length },
+      cells: [...tr.children].map((c) => ({ tag: c.tagName.toLowerCase(), l: R(c).left, r: R(c).right, bt: cs(c).borderTopWidth, bs: cs(c).borderTopStyle, bc: cs(c).borderTopColor, weight: cs(c).fontWeight })),
+      prev: prev ? { row: cs(prev).borderBottomWidth, cells: [...prev.children].map((c) => cs(c).borderBottomWidth) } : null,
+      lineCol: stacked ? cs(line).borderBottomColor : cs(lineCell).borderBottomColor, linePlain: { th: cs(line.querySelector("th")).fontWeight, td: cs(lineCell).fontWeight },
+      th: { size: cs(th).fontSize, weight: cs(th).fontWeight, ls: cs(th).letterSpacing, tt: cs(th).textTransform, color: cs(th).color, padTop: cs(th).paddingTop, bb: cs(th).borderBottomWidth, display: cs(th).display, w: R(th).width, h: R(th).height, colspan: th.getAttribute("colspan"), text: th.innerText.trim(), textR: tx.getBoundingClientRect().right, scrollW: th.scrollWidth, clientW: th.clientWidth, before: cs(th, "::before").content },
+      head: { size: cs(head).fontSize, ls: cs(head).letterSpacing, color: cs(head).color },
+    };
+  };
+  const ENVS = [[390, true, "edge"], [1180, false, "edge"], [1440, false, "edge"], [390, true, "webkit"]].filter(([w, , k]) => !process.env.G19_ENVS || process.env.G19_ENVS.split(",").includes(w + " " + k));
+  for (const [w, touch, kit] of ENVS) for (const scheme of kit === "webkit" ? ["light"] : ["light", "dark"]) {
+    const K = `${w} ${kit} ${scheme}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const tb = page.locator("table", { has: page.locator("caption", { hasText: "Profit and cash" }) }).first();
+    const kinds = await tb.evaluate((t) => [...t.querySelectorAll("tbody > tr")].map((r) => (r.classList.contains("amb-table__subtotal") ? "sub" : r.classList.contains("amb-table__group") ? "group" : "line")));
+    need(K + ": ten rows, three subtotals and one group row", kinds.length === 10 && kinds.filter((k) => k === "sub").length === 3 && kinds.filter((k) => k === "group").length === 1);
+    got[K] = {};
+    /* a screenshot of a strip across the row, 8px either side of the edge asked for: its pixels, and the ground read at the strip's corner */
+    const strip = async (m, edge) => { const sh = decode(await page.screenshot({ type: "png", clip: { x: Math.round(m.tr.l) + 1, y: Math.round(edge) - 8, width: Math.max(8, Math.round(m.tr.w) - 2), height: 16 } })), g = sh.at(0, 0); return { sh, g, ground: `rgb(${g.join(",")})` }; };
+    for (let i = 0; i < kinds.length; i++) {
+      const m = await tb.evaluate(ROW, i), L = `${K} row ${i + 1} (${kinds[i]})`;
+      if (!i) { got[K].line = m.linePlain; need(L + ": a plain line keeps weight 600 and 400", m.linePlain.th === "600" && m.linePlain.td === "400"); need(K + ": the table stands " + (w < 720 ? "stacked" : "in columns"), m.stacked === (w < 720)); }
+      if (kinds[i] === "line") continue;
+      if (kinds[i] === "sub") {
+        const { sh, g, ground } = await strip(m, m.tr.t), want = blend(m.rule, ground), lineWant = blend(m.lineCol, ground);
+        const xs = m.stacked ? [4, Math.round(m.tr.w / 2), Math.round(m.tr.w) - 8] : m.cells.map((c) => Math.round((c.l + c.r) / 2 - (m.tr.l + 1)));
+        const runs = xs.map((x) => [...Array(16).keys()].filter((k) => near(sh.at(x, k), want, 10)));
+        got[K]["sub" + i] = { rule: m.rule, runs, ground: g.join(",") };
+        need(L + ": every cell's text is weight 700, " + m.cells.map((c) => c.weight).join(","), m.cells.every((c) => c.weight === "700"));
+        if (m.stacked) {
+          need(L + ": the row draws the rule, 2px solid in --amb-line-field (" + m.tr.bt + " " + m.tr.bs + " " + m.tr.bc + ")", m.tr.bt === "2px" && m.tr.bs === "solid" && m.tr.bc === m.rule);
+          need(L + ": its cells draw no rule of their own", m.cells.every((c) => c.bt === "0px"));
+          need(L + ": the row above has given up its rule (" + m.prev.row + ")", m.prev.row === "0px");
+        } else {
+          need(L + ": every cell draws a 2px solid border on top in --amb-line-field (" + m.cells.map((c) => c.bt + " " + c.bs).join(", ") + ")", m.cells.every((c) => c.bt === "2px" && c.bs === "solid" && c.bc === m.rule));
+          need(L + ": the cells of the row above have given up their rules (" + m.prev.cells.join(",") + ")", m.prev.cells.every((b) => b === "0px"));
+        }
+        need(L + ": the rule is two pixel rows of its colour above each of " + xs.length + " places across the row, as pixels " + runs.map((r) => r.join("+")).join(" | ") + " for " + want.map(Math.round).join(","), runs.every((r) => r.length === 2 && r[1] - r[0] === 1 && r[0] >= 4 && r[1] <= 11));
+        need(L + ": the pixel row over the rule is the ground, not the line's colour " + lineWant.map(Math.round).join(","), runs.every((r, j) => r.length === 2 && near(sh.at(xs[j], r[0] - 1), g, 6)));
+      } else {
+        const { sh, g, ground } = await strip(m, m.tr.b), want = blend(m.rule, ground), lineWant = blend(m.lineCol, ground);
+        const xs = [2, Math.round(m.tr.w / 2), Math.round(m.tr.w) - 6], t = m.th;
+        const lines = xs.map((x) => [...Array(16).keys()].filter((k) => near(sh.at(x, k), lineWant, 6) || near(sh.at(x, k), want, 6)));
+        got[K].group = { th: t, lines, ground: g.join(",") };
+        need(L + ": one heading across the whole table (" + Math.round(t.w) + "px of " + Math.round(m.table.w) + "px) and its row holds it alone", m.tr.kids === 1 && t.colspan === "3" && Math.abs(t.w - m.table.w) <= 1);
+        need(L + ": the words are Cash against it, upper case as drawn (" + t.text + ")", t.text === "CASH AGAINST IT");
+        need(L + ": the head's own size, " + t.size + ", 12px or more", t.size === m.head.size && parseFloat(t.size) >= 12);
+        need(L + ": weight 600, the head's spacing (" + t.ls + ") and upper case", t.weight === "600" && t.ls === m.head.ls && t.ls !== "normal" && t.ls !== "0px" && t.tt === "uppercase");
+        need(L + ": the head's own ink (" + t.color + ")", t.color === m.head.color);
+        need(L + ": 16px of room above it (" + t.padTop + ")", t.padTop === "16px");
+        need(L + ": no border under it (" + t.bb + ")", t.bb === "0px");
+        need(L + ": no rule of any colour in the 8px under it, as pixels " + lines.map((r) => r.length).join("+"), lines.every((r) => !r.length));
+        need(L + ": its words are 4.5:1 on the ground " + ratio(t.color, m.ground).toFixed(2), ratio(t.color, m.ground) >= 4.5);
+        if (m.stacked) {
+          need(L + ": stacked, a heading line and no label: it is a block, no cell, nothing drawn before it (" + t.display + ", " + t.before + ")", t.display === "block" && m.cells.length === 1 && m.cells[0].tag === "th" && /^(none|normal)$/.test(t.before));
+          need(L + ": stacked, its row has no padding of its own (" + m.tr.pad + ") and is as tall as the heading", m.tr.pad === "0px 0px" && m.tr.h <= t.h + 1);
+          need(L + ": stacked, its words stand whole inside the table", t.textR <= m.table.l + m.table.w + 0.5 && t.scrollW <= t.clientW + 1);
+        }
+      }
+    }
+    if (kit === "edge" && w === 1180 && scheme === "light") {
+      await page.emulateMedia({ media: "print" });
+      const after = await tb.evaluate((t) => getComputedStyle(t.querySelector("tr.amb-table__group")).breakAfter);
+      await page.emulateMedia({ media: "screen" });
+      got[K].print = after;
+      need(K + ": print keeps a group row with the line after it (break-after " + after + ")", after === "avoid");
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  subtotal and group rows (G19): a rule of two pixel rows above every cell of a subtotal, weight 700, the row above it giving up its own rule; a group row one heading across the table, 12px or more, 4.5:1, with room above and no rule under it; stacked, the rule on the row and the group a line with no label, at 390 in Edge and WebKit and 1180 and 1440 in Edge${ok ? "" : " " + bad.join("; ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "subtotal and group rows (G19)", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");
