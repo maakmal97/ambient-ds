@@ -1203,6 +1203,38 @@ for (const fs of find(top, is("amb-options"))) {
 const nameOf = (x) => (/(?:^|\s)name=(?:"([^"]*)"|'([^']*)')/.exec(x.attrs) || []).slice(1).find((v) => v !== undefined) || "";
 const isOpen = (x) => /(^|\s)open(?=\s|=|$)/.test(x.attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
 const groupOf = new Map();
+/* a row's answer that holds more than words (0.7.40, G13): <div class="amb-disclose__body"> of one or two paragraphs (280 letters in all), then one list of six items at
+   most, then one to three small quiet pills, a link with an href or a button. Words alone are the paragraphs themselves, with no body */
+const ANSWER = '<div class="amb-disclose__body"><p class="amb-disclose__text">Why, in a sentence.</p><div class="amb-prose"><ul><li>One thing it stands on</li><li>Another</li></ul></div><a class="amb-pill amb-pill--sm amb-pill--quiet" href="#ledger">The 2 rows</a><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Hide it</button></div>';
+const answerBody = (row, body) => {
+  const k = els(body), kind = (n) => (n.tag === "p" && n.cls.includes("amb-disclose__text") ? "t" : n.tag === "div" && n.cls.includes("amb-prose") ? "l" : n.cls.includes("amb-pill") ? "p" : "?");
+  const kinds = k.map(kind).join(""), texts = k.filter((n) => kind(n) === "t"), lists = k.filter((n) => kind(n) === "l"), pills = k.filter((n) => kind(n) === "p");
+  const inside = (tags, from = body) => find(from, (n) => tags.includes(n.tag));
+  if (inside(["h1", "h2", "h3", "h4", "h5", "h6"]).length) bad(row, "a heading in a row's answer: the answer is its words, one list and its pills, and the question above it is its heading: " + ANSWER);
+  if (inside(["table"]).length) bad(row, "a table in a row's answer: an answer is words, one list and pills, and a table is a page of its own");
+  if (inside(["input", "select", "textarea"]).length) bad(row, "a field in a row's answer: an answer is words, one list and pills, and a field belongs in a form or a sheet");
+  if (texts.some((p) => inside(["input", "select", "button", "textarea", "label"], p).length)) bad(row, "a control in the answer's words: an answer is words, and a link at most; a pill stands after the list: " + ANSWER);
+  if (kinds.includes("?")) bad(row, "the answer holds words, one list and pills, in that order, and nothing else: " + ANSWER);
+  if (!texts.length) bad(row, "an answer's body starts with its words, one or two <p class=\"amb-disclose__text\">: " + ANSWER);
+  else if (/p[tl]/.test(kinds)) bad(row, "a pill before the words or the list of an answer: the order is words, then the list, then the pills: " + ANSWER);
+  else if (/l[t]/.test(kinds)) bad(row, "words after the list of an answer: the order is words, then the list, then the pills: " + ANSWER);
+  if (texts.length > 2 || texts.map((p) => said(p)).join(" ").length > 280 || texts.some((p) => !said(p))) bad(row, "the words of an answer are one or two <p class=\"amb-disclose__text\">, 280 letters in all; more than that is a page of its own");
+  if (lists.length > 1) bad(row, "a second list in a row's answer: one list of six items at most");
+  for (const l of lists) {
+    const u = els(l)[0], items = u ? els(u).filter((n) => n.tag === "li") : [];
+    if (els(l).length !== 1 || !u || u.tag !== "ul" || !items.length || els(u).length !== items.length || items.some((n) => !said(n))) bad(l, "the list of an answer is <div class=\"amb-prose\"><ul><li>one thing it stands on</li></ul></div>, a bulleted list of items with words and nothing else: " + ANSWER);
+    else if (find(u, (n) => n.tag === "ul" || n.tag === "ol").length) bad(l, "a list inside a list in a row's answer: one list of six items at most, each a line of words");
+    else if (items.length > 6) bad(l, `a list of ${items.length} items in a row's answer: six at most; more than that is a page of its own`);
+  }
+  if (pills.length > 3) bad(row, `a fourth pill in a row's answer (${pills.length}): three at most`);
+  for (const p of pills) {
+    const set = p.cls.filter((c) => c.startsWith("amb-pill")).sort().join(" ");
+    if (set !== "amb-pill amb-pill--quiet amb-pill--sm") bad(p, "a filled or large pill in a row's answer: every pill there is small and quiet, class=\"amb-pill amb-pill--sm amb-pill--quiet\"");
+    if (!(p.tag === "a" ? attr(p, "href") : p.tag === "button")) bad(p, "a pill in a row's answer is a link with an href or a button: " + ANSWER);
+  }
+  if (texts.length && !lists.length && !pills.length) bad(row, "an answer of words alone is the paragraphs themselves, with no body: <details class=\"amb-disclose\"><summary>…</summary><p class=\"amb-disclose__text\">The words.</p></details>");
+};
+for (const n of find(top, is("amb-settings--wide"))) if (!n.cls.includes("amb-settings")) bad(n, 'amb-settings--wide is a modifier of a group of settings: <div class="amb-settings amb-settings--wide">');
 for (const st of find(top, is("amb-settings"))) {
   const k = els(st), head = k[0], list = k[1], rest = k.slice(2);
   if (!head || !head.cls.includes("amb-settings__head") || !/^h[2-4]$/.test(head.tag) || !said(head) || !list || list.tag !== "ul" || !list.cls.includes("amb-settings__list") || rest.length > 1 || (rest[0] && (rest[0].tag !== "p" || !rest[0].cls.includes("amb-settings__foot")))) { bad(st, 'a group of settings holds, in this order: <h3 class="amb-settings__head">, <ul class="amb-settings__list"> and at most one <p class="amb-settings__foot">'); continue; }
@@ -1217,7 +1249,8 @@ for (const st of find(top, is("amb-settings"))) {
       if (row.tag !== "details" || !q || q.tag !== "summary" || !q.cls.includes("amb-setting") || !words(q, "amb-setting__name")) { bad(row, 'a row that opens is <details class="amb-disclose"><summary class="amb-setting"><span class="amb-setting__name">The question</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary>, then its answer'); return; }
       if (!mark || mark.tag !== "svg" || !mark.cls.includes("amb-disclose__mark") || !use || attr(use, "href") !== "#amb-chevron") bad(q, 'a row that opens ends with its chevron, which turns as it opens: <svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg>');
       if (find(q, (n) => ["input", "select", "button", "a", "textarea", "label"].includes(n.tag)).length) bad(q, "a control in the question of a row that opens: the whole row is the one control, and it opens the answer");
-      if (text.length < 1 || text.length > 2 || text.some((p) => p.tag !== "p" || !p.cls.includes("amb-disclose__text") || !said(p)) || text.map((p) => said(p)).join(" ").length > 280) bad(row, 'the answer of a row that opens is one or two <p class="amb-disclose__text">, a sentence or two in all, 280 letters at most; more than that is a page of its own');
+      if (text.length === 1 && text[0].tag === "div" && text[0].cls.includes("amb-disclose__body")) answerBody(row, text[0]);
+      else if (text.length < 1 || text.length > 2 || text.some((p) => p.tag !== "p" || !p.cls.includes("amb-disclose__text") || !said(p)) || text.map((p) => said(p)).join(" ").length > 280) bad(row, 'the answer of a row that opens is one or two <p class="amb-disclose__text">, a sentence or two in all, 280 letters at most (or one <div class="amb-disclose__body"> holding them, one list and up to three pills: ' + ANSWER + '); more than that is a page of its own');
       else if (text.some((p) => find(p, (n) => ["input", "select", "button", "textarea", "label"].includes(n.tag)).length)) bad(row, "a control in the answer of a row that opens: an answer is words, and a link at most");
       return;
     }

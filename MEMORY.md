@@ -87,6 +87,22 @@
   weight 500, a line of 1.35 and 4.5:1, the name clear of the value and the value of the chevron, the row 56px, a 24-character figure whole at 320 and 390, and at 320 a plain row given the word standing under its name
   left aligned; proved red by 10 mutations (shrink, wrap, the 55% share, block, 11px, weight, line height, a pale ink, the 20rem wrap, the 20rem alignment). Measured (specimen, Edge): "MYR 1,200" with "measured"
   is 68px wide and 37px tall (19.5 + 17.55) in a 56px row at 320, 390 and 1180; the name 108px at 320, 178px at 390. Not verified: Firefox, a real iPhone, white-space: nowrap alone (with flex: none no value can be narrower than its words, so its mutation is caught by the computed style, not by a layout).
+- 0.7.40, G13 a row whose answer holds a list and pills (Salt Desk's observation rows; the moderator's answer of 24 Nov 2026: one or two sentences of 280 letters, one list of six items at most, three small quiet pills at most,
+  `amb-settings--wide` allowed): a row's answer may be one `<div class="amb-disclose__body">` (the fold's own body) of, in order, one or two `p.amb-disclose__text`, at most one `<div class="amb-prose"><ul>`, then one to three
+  `amb-pill amb-pill--sm amb-pill--quiet` (an `a` with an `href`, or a `button`). CSS: `.amb-disclose:not(.amb-disclose--fold) > .amb-disclose__body` takes `padding-bottom: var(--amb-space-3)` (a row's plain answer has that
+  under it in its paragraph's own padding; the body's paragraphs have none), its `> .amb-prose` takes the measure, no side padding, the answer's size (15px), a line of 1.45 and `--amb-ink-2` (the Desk's `today.css`
+  rule moved in, **scoped to a row's body, not the fold's**, so a fold's body that holds prose is not changed), and `.amb-settings--wide { max-width: var(--amb-measure); }`, after `.amb-settings`, which is 36rem. **`--amb-measure`
+  is the measure of the place, not a number**: 720px by default, 440px in `amb-wrap--narrow`, 1080px in `amb-wrap--wide` (the specimen's Parts, so its wide group fills its 834px place at 1180 and 324px at 390, and the
+  plain group beside it stays at 576px). The builder accepts the body and refuses a heading, a table, a field (input, select, textarea), a control in the words, a child that is none of words, list or pill, a body with no
+  words, a pill before the words or the list, words after the list, more than two paragraphs or 280 letters in all, a second list, a list that is not `<div class="amb-prose"><ul>` of items with words (an `ol`, a bare `ul`,
+  an empty item), a list inside a list, a list over six items, a fourth pill, a pill that is not exactly small and quiet, a pill that is not a link with an href or a button, a body of words alone (it is the paragraphs
+  themselves, one way to write it), and `amb-settings--wide` with no `amb-settings`: 31 more cases in `prove`, 698 in all, from 667; each refusal red with its check taken out (24 mutations of `build-page.mjs`). Shoot's
+  "a row whose answer holds a list and pills (G13)" (the Watching group: a row open on two paragraphs, a list and two pills, a row shut on a paragraph, a list and a pill; 320 and 390 by touch and 1180 by mouse in Edge, 390 by
+  touch in WebKit, light and dark) measures a tap shutting and opening a row and the second row shutting the first (one name), every answer's box inside the group's, the order, the list's size, line, ink, padding and
+  measure, every pill 44px tall at the answer's start as wide as its words, the body's foot 12px, and the group's max-width the measure of its place and as wide as the place allows; proved red by 10 mutations of the
+  CSS and 3 of the markup (the first row shut, the second row under another name, the group without its class). Measured (specimen, Edge): the pills 119px and 123px by 44px at every width, the list 49px tall (two items at
+  15px), the body foot 12px. Not verified: a place wider than its measure (no place of the specimen reaches 720px with the default measure, so the cap itself is read as the computed max-width, not as a rendered width),
+  Firefox, a real iPhone.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window

@@ -1012,6 +1012,86 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a row's second line (G15)", ...got, pass: ok });
 }
 
+/* 0.7.40: a row whose answer holds a list and pills (G13), in the Parts' group Watching (amb-settings--wide): its first row stands open
+   on two paragraphs, a list of two items and two small quiet pills, its second row shut on a paragraph, a list and one pill, at 320 and
+   390 by touch and at 1180 by mouse in Edge and at 390 by touch in WebKit, light and dark. A tap or a click opens a row and shuts it
+   again (the answer drawn, then not); in each open answer the paragraphs, the list and the pills stand in that order, all inside the
+   group's box; the list is the answer's own size (15px), line 1.45, the paragraphs' ink, with no padding of its own and the measure of its
+   place; each pill is 44px tall, stands at the answer's start as wide as its words and the last stands 12px clear of the row's end (the
+   body's foot); the group's max-width is the measure of its place (the token as that place sets it: 720px by default, 1080px in the
+   Parts' wide wrap, which no place of the specimen is wide enough to reach), it fills a place narrower than that and at 1180 stands
+   wider than the plain group (576px) beside it; no page error. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  /* the open rows of the group as they are drawn now: the boxes of the group, its list, each answer's body, paragraphs, list and pills */
+  const read = (g) => g.evaluate((st) => {
+    const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, cs = (e) => getComputedStyle(e);
+    const box = st.querySelector(".amb-settings__list"), help = [...document.querySelectorAll(".amb-settings")].find((x) => x !== st && x.querySelector(".amb-disclose") && !x.classList.contains("amb-settings--wide"));
+    return { group: R(st), box: R(box), plain: help ? R(help) : null, wide: st.classList.contains("amb-settings--wide"), vw: document.documentElement.clientWidth, place: st.parentElement.clientWidth - parseFloat(cs(st.parentElement).paddingLeft) - parseFloat(cs(st.parentElement).paddingRight), measure: parseFloat(cs(st).getPropertyValue("--amb-measure")), maxW: cs(st).maxWidth, rows: [...st.querySelectorAll(".amb-disclose")].map((d) => {
+      const body = d.querySelector(":scope > .amb-disclose__body"), drawn = !!body && (body.checkVisibility ? body.checkVisibility() : body.getClientRects().length > 0);
+      if (!body || !drawn) return { open: d.open, drawn, row: R(d), body: null, bodyFoot: "", texts: [], textInk: "", prose: null, proseSize: 0, proseLh: 0, proseInk: "", proseMax: "", prosePad: [], items: [], pills: [] };
+      const texts = [...body.querySelectorAll(":scope > .amb-disclose__text")], prose = body.querySelector(":scope > .amb-prose"), pills = [...body.querySelectorAll(":scope > .amb-pill")], items = prose ? [...prose.querySelectorAll("li")] : [];
+      return { open: d.open, drawn, row: R(d), body: R(body), bodyFoot: cs(body).paddingBottom, texts: texts.map(R), textInk: texts.length ? cs(texts[0]).color : "", prose: prose ? R(prose) : null, proseSize: prose ? parseFloat(cs(prose).fontSize) : 0, proseLh: prose ? parseFloat(cs(prose).lineHeight) : 0, proseInk: prose ? cs(prose).color : "",
+        proseMax: prose ? cs(prose).maxWidth : "", prosePad: prose ? [cs(prose).paddingLeft, cs(prose).paddingRight] : [], items: items.map(R), pills: pills.map((p) => ({ ...R(p), tag: p.tagName.toLowerCase(), href: p.getAttribute("href") })) };
+    }) };
+  });
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["webkit", 390, "light"]];
+  for (const [kit, w, scheme] of kits) {
+    const K = `${w} ${kit} ${scheme}`, touch = w < 500, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const g = page.locator(".amb-settings", { has: page.locator(".amb-disclose__body") }).first();
+    await g.evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "start" }); });
+    const press = async (i) => { const s = g.locator(".amb-disclose > summary").nth(i); if (touch) await s.tap(); else await s.click(); await page.waitForTimeout(150); };
+    const start = await read(g);
+    need(K + ": the group takes amb-settings--wide", start.wide);
+    need(K + ": two rows, the first open and the second shut", start.rows.length === 2 && start.rows[0].open && !start.rows[1].open && start.rows[0].drawn && !start.rows[1].drawn);
+    /* a tap shuts the open row (its answer is not drawn) and a second tap opens it again; the shut row opens too */
+    await press(0);
+    const shut = await read(g);
+    await press(0);
+    const again = await read(g);
+    await press(1);
+    const second = await read(g);
+    got[K] = { start, shut, again, second };
+    need(K + ": a tap shuts the open row, its answer not drawn", !shut.rows[0].open && !shut.rows[0].drawn);
+    need(K + ": a second tap opens it again and its answer is drawn", again.rows[0].open && again.rows[0].drawn && !again.rows[1].open && !again.rows[1].drawn);
+    need(K + ": opening the second row shuts the first (they share a name) and draws its answer", second.rows[1].open && second.rows[1].drawn && !second.rows[0].open && !second.rows[0].drawn);
+    const both = again;
+    /* the group's width: as wide as the measure where the place allows, never wider than the place */
+    need(K + ": the group is no wider than the window", both.group.r <= both.vw + 0.5 && both.group.l >= -0.5);
+    need(K + ": the group's max-width is the measure of its place, " + both.measure + "px (it is " + both.maxW + ")", both.maxW === both.measure + "px");
+    need(K + ": the group is as wide as its place allows, the measure or the place (" + Math.round(both.group.w) + "px of " + Math.round(Math.min(both.measure, both.place)) + "px)", Math.abs(both.group.w - Math.min(both.measure, both.place)) <= 1);
+    if (w >= 1180 && both.plain) { need(K + ": the plain group beside it stays at 36rem (" + Math.round(both.plain.w) + "px)", Math.abs(both.plain.w - 576) <= 1); need(K + ": the group is wider than the plain group beside it (" + Math.round(both.group.w) + "px, " + Math.round(both.plain.w) + "px)", both.group.w > both.plain.w + 100); }
+    else if (both.plain) need(K + ": a narrow place gives the group its width (" + Math.round(both.group.w) + "px, the plain group's " + Math.round(both.plain.w) + "px)", Math.abs(both.group.w - both.plain.w) <= 1);
+    [again.rows[0], second.rows[1]].forEach((r, i) => {
+      const X = i ? second : again, at = `${K} row ${i + 1}`, inside = (b) => b.l >= X.box.l - 0.5 && b.r <= X.box.r + 0.5 && b.b <= X.box.b + 0.5;
+      need(at + ": the answer is inside the group's box", !!r.body && inside(r.body));
+      need(at + ": a paragraph, then the list, then the pills, in that order", !!r.body && r.texts.length >= 1 && !!r.prose && r.pills.length >= 1 && r.texts.every((t, j) => j === 0 || t.t >= r.texts[j - 1].b - 1) && r.prose.t >= r.texts[r.texts.length - 1].b - 1 && r.pills[0].t >= r.prose.b - 1 && r.pills.every((p, j) => j === 0 || p.t >= r.pills[j - 1].b - 0.5));
+      need(at + ": the list and every item are inside the group's box", !!r.prose && inside(r.prose) && r.items.length >= 1 && r.items.every(inside));
+      need(at + ": the list is the answer's size, 15px, line 1.45", !!r.prose && r.proseSize === 15 && Math.abs(r.proseLh - 15 * 1.45) < 0.1);
+      need(at + ": the list is in the paragraphs' ink", !!r.prose && r.proseInk === r.textInk);
+      need(at + ": the list has no padding of its own", !!r.prose && r.prosePad.every((p) => p === "0px"));
+      need(at + ": the list has the measure of its place, " + X.measure + "px (it is " + r.proseMax + ")", !!r.prose && r.proseMax === X.measure + "px");
+      need(at + ": every pill is 44px or more tall and inside the group's box", r.pills.length >= 1 && r.pills.every((p) => p.h >= 44 && p.h <= 60 && inside(p)));
+      need(at + ": every pill stands at the answer's start, as wide as its words", r.pills.every((p) => Math.abs(p.l - r.body.l) <= 1 && (w < 1180 || p.w < r.body.w - 40)));
+      need(at + ": the pills are a link with an href and a button", r.pills.every((p) => (p.tag === "a" ? !!p.href : p.tag === "button")));
+      need(at + ": the body's foot is 12px", r.bodyFoot === "12px");
+      need(at + ": the last pill stands 12px clear of the row's end", r.pills.length > 0 && r.row.b - r.pills[r.pills.length - 1].b >= 11.5);
+    });
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a row whose answer holds a list and pills (G13): a paragraph, a list in the measure at the answer's size and ink, and small pills 44px tall at the answer's start, all inside the group's box, 12px clear of the row's end, the group's max-width the measure of its place and as wide as the place allows, at 320, 390 and 1180 in Edge and at 390 in WebKit${ok ? "" : " " + bad.join("; ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a row whose answer holds a list and pills (G13)", ...got, pass: ok });
+}
+
 /* 0.7.37: filters that combine, at 390 by touch and at 1440 by mouse, light and dark: the set filter's pill edged and
    Clear live; every menu opened inside the window, a menu that would leave it at its end opened toward its start; Clear
    puts every pill back to All, fires one amb:change with detail.clear and dims itself; a tap on it dimmed does nothing;

@@ -50,8 +50,12 @@ const HELP = cut(/<div class="amb-settings">\n<h3 class="amb-settings__head">Hel
 const Q1 = /<li><details class="amb-disclose"[\s\S]*?<\/li>/.exec(HELP)[0], SETFOOT = '<p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>\n</div>';
 const salt = (a, b) => salted.replace(SETFOOT, SETFOOT + "\n" + HELP).replace(a, b);
 /* 0.7.40, G15: the group Watching, rows whose value has a word under its figure, put into the work screen's settings, its first value changed one way at a time */
-const W15 = cut(/<div class="amb-settings">\n<h3 class="amb-settings__head">Watching<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/), S15 = '<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>';
+const W15 = cut(/<div class="amb-settings[^"]*">\n<h3 class="amb-settings__head">Watching<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/), S15 = '<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>';
 const salt15 = (b) => salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(S15, b));
+/* 0.7.40, G13: the same group's first row, whose answer is a body of words, a list and pills, changed one way at a time */
+const B13 = /<div class="amb-disclose__body">[\s\S]*?<\/div>(?=<\/details>)/.exec(W15)[0], T13 = '<p class="amb-disclose__text">Why, in a sentence.</p>', L13 = (n) => `<div class="amb-prose"><ul>${"<li>An item</li>".repeat(n)}</ul></div>`;
+const P13A = '<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#parts">The 2 orders</a>', P13B = '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Hide for now</button>';
+const body13 = (inner) => salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(B13, `<div class="amb-disclose__body">${inner}</div>`));
 const sub15 = (w, tag = "span") => `<span class="amb-setting__value">MYR 1,200<${tag} class="amb-setting__sub">${w}</${tag}></span>`;
 /* 0.7.5: the work screen's panes in the one place shown, a save bar over its tab bar, and a to-do to Watch */
 const PANES5 = '<div class="amb-split amb-split--panes">', HIDDEN = '<div class="amb-place" hidden><div class="amb-stack"><p class="amb-empty">No group orders open.</p></div></div>';
@@ -801,6 +805,37 @@ const CASES = [
   ["a sub line that is not a span", salt15(sub15("measured", "em")), "a sub line is a <span>"],
   ["a sub line with words after it", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span> a month</span>'), "the last child of its value"],
   ["an empty sub line", salt15(sub15("")), "an empty sub line"],
+  ["a row whose answer holds a list and pills", body13(T13 + L13(2) + P13A + P13B), null],
+  ["a row's answer of words and a pill", body13(T13 + P13B), null],
+  ["a row's answer of words and a list", body13(T13 + L13(2)), null],
+  ["a row's answer of two paragraphs, a list of six and three pills", body13(T13 + T13 + L13(6) + P13A + P13B + P13B), null],
+  ["a row's answer of 280 letters and a list", body13('<p class="amb-disclose__text">' + "abcd ".repeat(55) + "abcde</p>" + L13(2)), null],
+  ["a row's answer of 281 letters and a list", body13('<p class="amb-disclose__text">' + "abcd ".repeat(56) + "a</p>" + L13(2)), "280 letters in all"],
+  ["a row's answer of three paragraphs and a list", body13(T13 + T13 + T13 + L13(2) + P13B), "280 letters in all"],
+  ["a row's answer of a list of seven items", body13(T13 + L13(7) + P13B), "a list of 7 items"],
+  ["a row's answer of two lists", body13(T13 + L13(2) + L13(2) + P13B), "a second list in a row's answer"],
+  ["a row's answer with a pill before the words", body13(P13B + T13 + L13(2)), "a pill before the words or the list"],
+  ["a row's answer with a pill before the list", body13(T13 + P13B + L13(2)), "a pill before the words or the list"],
+  ["a row's answer with words after the list", body13(T13 + L13(2) + T13 + P13B), "words after the list"],
+  ["a row's answer of four pills", body13(T13 + L13(2) + P13A + P13B + P13B + P13B), "a fourth pill in a row's answer"],
+  ["a row's answer with a filled pill", body13(T13 + L13(2) + P13B.replace(" amb-pill--quiet", "")), "a filled or large pill"],
+  ["a row's answer with a large pill", body13(T13 + L13(2) + P13B.replace(" amb-pill--sm", "")), "a filled or large pill"],
+  ["a row's answer with an accent pill", body13(T13 + L13(2) + P13B.replace("amb-pill--quiet", "amb-pill--quiet amb-pill--accent")), "a filled or large pill"],
+  ["a row's answer with a pill that is not a link or a button", body13(T13 + L13(2) + P13B.replace("<button type=\"button\"", "<span").replace("</button>", "</span>")), "a link with an href or a button"],
+  ["a row's answer with a link pill that has no href", body13(T13 + L13(2) + P13A.replace(' href="#parts"', "")), "a link with an href or a button"],
+  ["a row's answer with a control in its words", body13('<p class="amb-disclose__text">Why <button type="button" class="amb-pill amb-pill--sm">Edit</button></p>' + L13(2) + P13B), "a control in the answer's words"],
+  ["a row's answer with a heading", body13(T13 + "<h4>What it stands on</h4>" + L13(2) + P13B), "a heading in a row's answer"],
+  ["a row's answer with a table", body13(T13 + '<table class="amb-table"><tbody><tr><td>A</td></tr></tbody></table>' + P13B), "a table in a row's answer"],
+  ["a row's answer with an input", body13(T13 + '<input class="amb-input" type="text" aria-label="Why">' + P13B), "a field in a row's answer"],
+  ["a row's answer with a bare list", body13(T13 + "<ul><li>An item</li></ul>" + P13B), "the answer holds words, one list and pills"],
+  ["a row's answer with a stray block", body13(T13 + '<div class="amb-stack">x</div>' + L13(2)), "the answer holds words, one list and pills"],
+  ["a row's answer with a numbered list", body13(T13 + '<div class="amb-prose"><ol><li>An item</li></ol></div>' + P13B), "the list of an answer is"],
+  ["a row's answer with an empty list item", body13(T13 + '<div class="amb-prose"><ul><li></li></ul></div>' + P13B), "the list of an answer is"],
+  ["a row's answer with a list in a list", body13(T13 + '<div class="amb-prose"><ul><li>An item<ul><li>Inner</li></ul></li></ul></div>' + P13B), "a list inside a list"],
+  ["a row's answer with no words", body13(L13(2) + P13B), "an answer's body starts with its words"],
+  ["a row's answer of words alone in a body", body13(T13 + T13), "an answer of words alone"],
+  ["a row's answer of two bodies", salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(B13, B13 + B13)), "one or two <p"],
+  ["amb-settings--wide with no group", salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace('class="amb-settings amb-settings--wide"', 'class="amb-settings--wide"')), "amb-settings--wide is a modifier"],
   ["the page on what is not a shell", salt('<main class="amb-screen', '<main class="amb-shell--page amb-screen'), "goes on the shell"],
   ["a mark's shape in a hue", salt(LG, LG.replace('amb-thumb__shape"', 'amb-thumb__shape amb-thumb__shape--kind"')), "drawn in the ink"],
   ["a carried day's words that leave the night out", salt("Until 02:00 from Fri, then 10:00 to 02:00", "10:00 to 02:00"), "its words say nothing of it"],
