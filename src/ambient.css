@@ -788,7 +788,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 /* ---- 0.7.38: a wide table (G1). A price board or a lot table with more columns than a phone holds keeps its columns at every
    width and scrolls inside its own frame, both ways, and nothing else of the page with it. Its first column and its head stay
    in sight, each on the ground the table stands on, so a figure is always read against its row and its column. The frame is a
-   named region that takes the focus, so a keyboard scrolls it by the arrow keys; its ring is the system's own, outside it, since the
+   named region that takes the focus, so a keyboard scrolls it by the arrow keys (it isolates what it pins, so a pane's foot, a bar
+   and the dock stand over every pinned cell and line); its ring is the system's own, outside it, since the
    pinned cells inside would cover its start and its top. It is never taller than the room the page
    leaves, less 88px of page in view to scroll by; a shorter table takes its own height; and where the frame meets an end the
    scroll goes on to the page or the pane (no overscroll-behavior here), so a thumb is never trapped. The owner's A3 for Salt
@@ -796,6 +797,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-wide {
   --amb-wide-pin: 9rem;
   --amb-wide-keep: 88px;
+  isolation: isolate;
   container-type: inline-size;
   width: 100%;
   max-width: 100%;

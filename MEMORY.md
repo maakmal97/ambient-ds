@@ -321,6 +321,9 @@ assertions go; its no-scrollbar assertion passes as it stands; `data.js` keeps i
   deck, a frame's included: `.amb-wide` is now left out of it.
 - WebKit (Playwright's build) reports no `overscroll-behavior`; an audit reads `CSS.supports` first. `cut-audit.mjs` wants the block's
   start with its `/* `. Heredocs lose backslashes in node and python alike: write code with a regex in a file, or use the Edit tool.
+- `container-type: inline-size` makes no stacking context in Edge: a wide frame's pinned cells (z-index 1 to 3) outranked the pane's foot (z-index 1)
+  and took the tap on the order's main action at 1180 by 820. The frame carries `isolation: isolate`, so nothing it pins climbs over a foot, a bar or
+  the dock; shoot's "a wide table" audit scrolls a head cell under the foot's pill and hit-tests it (0.7.38).
 - `offsetParent` is null under a `display:none` ancestor, on a fixed box and in jsdom: G3's `lineOpen` read it (`roomFor(null, ...)` threw on a click there, the
   Desk's finding c of 0.7.37). It now falls back to the head's button, and shoot's "an explained head opens where its line has no offset parent"
   makes a line read null by `Object.defineProperty(line, "offsetParent", { get: () => null })` before the tap (0.7.38).

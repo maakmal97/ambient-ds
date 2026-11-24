@@ -1179,6 +1179,24 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       need(K + " the frame took the swipe to its end", i0.ft >= i0.max - 1);
       need(K + " a swipe from the table at its end moves the page", after.st - before >= 100 && after.doc);
     }
+    /* the work screen's foot (the order's main action) stands over the frame: scrolled so a pinned head cell lies under the pill's centre, a
+       hit test there lands on the pill, not on the cell (0.7.38) */
+    if (which === "work") {
+      /* a pane is shorter than the table in a 900px window: the head row can reach the pill only in a window as tall as 820 */
+      if (w >= 960) { await page.setViewportSize({ width: w, height: 820 }); await wait(); }
+      const under = await frame.evaluate((f) => {
+        const pill = document.querySelector(".amb-foot .amb-pill");
+        let sc = f.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+        const mid = () => { const q = pill.getBoundingClientRect(); return q.top + q.height / 2; };
+        const cx = () => { const q = pill.getBoundingClientRect(); return q.left + q.width / 2; }, cell = [...f.querySelectorAll("thead th")].find((th) => th.getBoundingClientRect().left <= cx() && th.getBoundingClientRect().right >= cx());
+        f.scrollTop = 0; f.scrollLeft = 0; sc.scrollTop += cell.getBoundingClientRect().top + cell.getBoundingClientRect().height / 2 - mid();
+        const e = document.elementFromPoint(cx(), mid()), r = cell.getBoundingClientRect();
+        return { overlaps: r.top <= mid() && r.bottom >= mid(), on: !!e && pill.contains(e), hit: e ? e.tagName + "." + e.className.toString().slice(0, 30) : "" };
+      });
+      if (w >= 960) await page.setViewportSize({ width: w, height: h });
+      got[K].foot = under;
+      need(K + " the pane's foot stands over the frame", under.overlaps && under.on);
+    }
     /* forced colours (Edge, 1180, light): the pinned cells stay opaque and their end rule drawn */
     if (kit === "edge" && w === 1180 && scheme === "light") {
       await page.emulateMedia({ forcedColors: "active" });
