@@ -1716,11 +1716,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    controls and a long label, which the max-width holds, is as wide as the head less two gutters, 12rem and the room (the
    room as the bar has it, wherever the circles stand); a full end with a label too long to fit is no wider than the head less its
    gutters and the room, and reaches that in the steps that cut the title; with the script refused it is exactly that wide. Then at
-   1180 a circle hidden and shown again reads the status again: its step relaxes and tightens as the room does. A failing case
+   1180 a circle hidden and shown again reads the status again: its marks change as the room does and equal a fresh read. A failing case
    is named. Dark moves nothing here */
 {
   const bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, got = {}, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
-  const ORDER = ["", "state", "state words", "state words title", "state words flag", "state words title flag", "out", "out words", "out state words", "out state words flag"];
+  /* a mark is the steps taken (the fewest that fit, the given back ones left out), in the chain's order: in the bar's row from state, words,
+     title, flag, label; after "out" from words, state, flag */
+  const inOrder = (mark) => { const t = mark ? mark.split(" ") : [], o = t[0] === "out", chain = o ? ["words", "state", "flag"] : ["state", "words", "title", "flag", "label"]; let at = 0; return t.slice(o ? 1 : 0).every((x) => { const i = chain.indexOf(x, at); at = i + 1; return i >= 0; }); };
   const wk = await webkit.launch();
   const probe = (page, args) => page.evaluate(({ px, n, mode, hidden }) => {
     const sh = document.querySelector(".spec-frame--wide .amb-shell"), s = sh.querySelector(".amb-status"), head = s.parentElement, R = (e) => e.getBoundingClientRect();
@@ -1755,7 +1757,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       got[k] = r;
       const want = shown === 2 ? 108 : shown === 1 ? 56 : name === "one hidden" && height >= 640 ? 56 : 0;
       need(k + " bar padding " + r.padR, r.padR === want + "px");
-      need(k + " status in the bar's row or out of it", ORDER.includes(r.mark) && (r.lifted === !/^out/.test(r.mark)));
+      need(k + " status in the bar's row or out of it", inOrder(r.mark) && (r.lifted === !/^out/.test(r.mark)));
       if (r.lifted) need(k + " right edge is the bar's content edge, off by " + r.edge.toFixed(1), r.edge <= 0.5);
       need(k + " nothing under a circle " + r.under, r.under === 0);
       if (r.lifted && shown) need(k + " 12px before the first circle, " + (r.gap === null ? "" : r.gap.toFixed(1)), r.gap >= 11.9);
@@ -1822,8 +1824,14 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const m1 = await mark();
       await page.locator(".spec-frame--wide").first().locator(".amb-appbar .amb-circle").last().evaluate((c) => { c.hidden = false; }); await settle(page);
       const again = await mark();
-      got[kit + " toggle"] = { m2, m1, again };
-      need(`${kit} a circle hidden relaxes the step, ${JSON.stringify(m2)} then ${JSON.stringify(m1)}`, two.lifted && ORDER.indexOf(m1) < ORDER.indexOf(m2));
+      /* the mark read fresh, by a nudge of the width, with the circle hidden again */
+      await page.locator(".spec-frame--wide").first().locator(".amb-appbar .amb-circle").last().evaluate((c) => { c.hidden = true; }); await settle(page);
+      await st.evaluate(async (s) => { const sh = s.closest(".amb-shell"), w = parseFloat(sh.style.width), wait = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 150)))); sh.style.width = w + 40 + "px"; await wait(); sh.style.width = w + "px"; await wait(); });
+      const fresh = await mark();
+      await page.locator(".spec-frame--wide").first().locator(".amb-appbar .amb-circle").last().evaluate((c) => { c.hidden = false; }); await settle(page);
+      got[kit + " toggle"] = { m2, m1, again, fresh };
+      need(`${kit} a circle hidden reads the status again, ${JSON.stringify(m2)} then ${JSON.stringify(m1)}`, two.lifted && m1 !== m2 && inOrder(m1));
+      need(`${kit} the mark read at once is the mark read fresh, ${JSON.stringify(m1)} and ${JSON.stringify(fresh)}`, m1 === fresh);
       need(`${kit} the circle shown again tightens it, ${JSON.stringify(again)}`, again === m2);
     }
     need(`${kit} ${height} errors`, !errs.length);
