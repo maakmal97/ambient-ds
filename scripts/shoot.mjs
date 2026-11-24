@@ -1088,7 +1088,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const at = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && l.contains(e); };
     return { head: b.textContent.trim(), exp: b.getAttribute("aria-expanded"), vis: l.checkVisibility ? l.checkVisibility() : !l.hidden, span: l.hasAttribute("data-amb-span"),
       in: lr.left >= fr.left - 0.5 && lr.right <= fr.right + 0.5 && lr.top >= fr.top - 0.5 && lr.bottom <= fr.bottom + 0.5 && lr.left >= 0 && lr.right <= innerWidth,
-      clear: th === f.querySelector("thead th") || (tr.left >= pin.right - 0.5 && tr.right <= fr.right + 0.5), over: at(lr.left + lr.width / 2, lr.top + 10) && at(lr.left + 8, lr.bottom - 4) && at(lr.right - 8, lr.bottom - 4), w: Math.round(lr.width) };
+      clear: th === f.querySelector("thead th") || (tr.left >= pin.right - 0.5 && tr.right <= fr.right + 0.5), over: at(lr.left + lr.width / 2, lr.top + 10) && at(lr.left + 8, lr.bottom - 4) && at(lr.right - 8, lr.bottom - 4), w: Math.round(lr.width), at: Math.round(lr.left - fr.left) + " to " + Math.round(lr.right - fr.left) + " of " + Math.round(fr.width) };
   }, i);
   const ENVS = [[390, 844, true, "edge"], [390, 844, true, "webkit"], [1180, 820, false, "edge"], [1440, 900, false, "edge"]];
   for (const [w, h, touch, kit] of ENVS) for (const scheme of ["light", "dark"]) for (const which of ["parts", "work"]) {
@@ -1144,6 +1144,61 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         need(`${K} ${l.head} line (${how}) never spans the row`, !l.span);
         need(`${K} ${l.head} head (${how}) is clear of the pinned column and of the end`, l.clear);
         await page.keyboard.press("Escape"); await wait();
+      }
+    }
+    /* a long line in a narrow frame (0.7.38, the review's M2): the parts board's second head (Grade), its line a sentence of twenty-six words, the
+       frame held at 300 to 440px (a pane at 960 to 1100 is as wide), the head as text and as a column of figures, opened by a click from a script:
+       the line opens, stands wholly inside the frame's box, is drawn over the cells and never spans, and the head is left clear of the pinned column.
+       Neither side of a figures head held it between 380 and 440px: the line began 14 to 66px outside the frame and was clipped */
+    if (which === "parts") {
+      const LONG = "A is the first pick and B the second, as graded at the dock by the yard's own team before the lot is priced for sale.";
+      got[K].narrow = [];
+      for (const fig of [false, true]) for (const fw of [300, 340, 380, 400, 420, 440]) {
+        if (fw > w - 24) continue;
+        const was = await frame.evaluate((f, [fw, fig, text]) => { const th = f.querySelectorAll("thead th")[1], l = th.querySelector(".amb-explain__line"), was = l.textContent; l.textContent = text; th.classList.toggle("is-num", fig); f.style.width = fw + "px"; f.scrollIntoView({ block: "center" }); f.scrollLeft = 0; return was; }, [fw, fig, LONG]);
+        await wait();
+        await btns.nth(1).evaluate((b) => b.click());
+        await wait();
+        const l = await line(frame, 1), k2 = `${K} a long line in a ${fw}px frame, ${fig ? "figures" : "text"}`;
+        got[K].narrow.push({ fw, fig, ...l });
+        need(`${k2}: is Grade's, opens`, l.head === "Grade" && l.exp === "true" && l.vis);
+        need(`${k2}: stands inside the frame's box (${l.at})`, l.in);
+        need(`${k2}: is drawn over the cells`, l.over);
+        need(`${k2}: never spans the row`, !l.span);
+        need(`${k2}: the head is clear of the pinned column and of the end`, l.clear);
+        await page.keyboard.press("Escape"); await wait();
+        await frame.evaluate((f, was) => { const th = f.querySelectorAll("thead th")[1]; th.querySelector(".amb-explain__line").textContent = was; th.classList.remove("is-num"); f.style.width = ""; f.scrollLeft = 0; }, was);
+      }
+      /* a head neither side of which holds its line (the review's M2, the case the stylesheet's room alone does not reach): a narrow second column
+         puts the third column's narrow explained head 40px past the pinned column, so the longest line the frame allows (the frame less 160px) fits neither from its start
+         (it would end past the frame) nor from its end (it would begin before it). The frame is scrolled until the head stands against the pinned column and the line hangs
+         from its start, wholly inside the frame, never spanning. The board's markup is put back after */
+      for (const fw of [420, 440]) {
+        if (fw > w - 24) continue;
+        const keep = await frame.evaluate((f, [fw, text]) => {
+          const keep = f.innerHTML, heads = f.querySelectorAll("thead th"), ex = heads[1].querySelector(".amb-explain").cloneNode(true);
+          ex.querySelector(".amb-explain__btn").firstChild.nodeValue = "Qty";
+          ex.querySelector(".amb-explain__btn").setAttribute("aria-controls", "explain-narrow"); ex.querySelector(".amb-explain__btn").setAttribute("aria-describedby", "explain-narrow");
+          const ln = ex.querySelector(".amb-explain__line"); ln.id = "explain-narrow"; ln.textContent = text;
+          heads[1].textContent = "G"; heads[2].textContent = ""; heads[2].append(ex);
+          f.style.width = fw + "px"; f.scrollIntoView({ block: "center" }); f.scrollLeft = 0;
+          return keep;
+        }, [fw, LONG]);
+        await wait();
+        const before = await frame.evaluate((f) => { const b = f.querySelectorAll(".amb-explain__btn")[1].getBoundingClientRect(), fr = f.getBoundingClientRect(); return { b0: Math.round(b.left - fr.left), b1: Math.round(b.right - fr.left) }; });
+        await btns.nth(1).evaluate((b) => b.click());
+        await wait();
+        const l = await line(frame, 1), sl = await frame.evaluate((f) => Math.round(f.scrollLeft)), k2 = `${K} a head neither side holds, ${fw}px frame`;
+        got[K].neither = { fw, sl, ...before, ...l };
+        need(`${k2}: the head stands where neither side holds a ${fw - 160}px line (${before.b0} to ${before.b1})`, before.b0 + (fw - 160) > fw && before.b1 - (fw - 160) < 0);
+        need(`${k2}: is Qty's, opens`, l.head === "Qty" && l.exp === "true" && l.vis);
+        need(`${k2}: the frame scrolled to bring the head to the pinned column (${sl})`, sl > 0);
+        need(`${k2}: stands inside the frame's box (${l.at})`, l.in);
+        need(`${k2}: is drawn over the cells`, l.over);
+        need(`${k2}: never spans the row`, !l.span);
+        need(`${k2}: the head is clear of the pinned column and of the end`, l.clear);
+        await page.keyboard.press("Escape"); await wait();
+        await frame.evaluate((f, keep) => { f.innerHTML = keep; f.style.width = ""; f.scrollLeft = 0; }, keep);
       }
     }
     /* the keyboard (Edge): Tab reaches the frame, the arrow keys scroll it */

@@ -822,8 +822,9 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-pane { --amb-wide-ground: var(--amb-surface); }
 .amb-sheet { --amb-wide-ground: var(--amb-solid-sheet); }
 @media (forced-colors: active) { .amb-table--wide > :is(thead, tbody, tfoot) > tr > :first-child { border-right-color: CanvasText; } }
-/* the line a head opens inside the frame is no wider than what stands beside the pinned column, so one side of its head always holds it */
-.amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin))); }
+/* the line a head opens inside the frame is no wider than what stands beside the pinned column and the head's own padding, so a head at the
+   column's edge always holds it (0.7.38, the review's M2: ambient.js scrolls the frame there where neither side of the head does) */
+.amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
 .amb-code { margin: 0; padding: var(--amb-space-3) var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-md); background: var(--amb-well); font-family: var(--amb-font-mono); font-size: var(--amb-text-footnote); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- Documents: a page that is read, not operated (a report, a plan, a memo, a board) ---- */

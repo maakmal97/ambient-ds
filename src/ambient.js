@@ -444,9 +444,11 @@
     for (var i = 0; i < open.length; i++) { var box = open[i].closest(".amb-explain"); if (box && box !== keep) shutLine(box); }
   }
   /* a line hangs from its head's start (from its end in a column of figures); one that would leave what holds it turns
-     to the other side where that side has the room, and where neither side has it, it spans the table's head row (never in
-     a wide table's frame, which holds the line to its own box). A line that spans a stacked table's key hangs from the key,
-     and stays */
+     to the other side where that side has the room, and where neither side has it, it spans the table's head row (in a wide
+     table's frame, which holds the line to its own box, it hangs from its head's start and the scroll into view at the end of
+     lineOpen brings it in: the open line is part of the frame's scroll, and the stylesheet holds it to the frame less the pinned
+     column and the head's own padding, so it fits against the pinned column; the review's M2). A line that spans a stacked
+     table's key hangs from the key, and stays */
   function lineSide(box, line) {
     if (line.offsetParent && line.offsetParent !== box) return;
     var m = line.getBoundingClientRect(), b = box.getBoundingClientRect(), left = 0, right = document.documentElement.clientWidth, n = box.parentElement;
@@ -456,7 +458,7 @@
     var end = Math.abs(m.left - b.left) > 0.5, fromStart = b.left + m.width <= right + 0.5, fromEnd = b.right - m.width >= left - 0.5;
     if (end ? fromEnd : fromStart) return;
     if (end ? fromStart : fromEnd) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
-    else if (!box.closest(".amb-wide")) line.setAttribute("data-amb-span", "");
+    else line.setAttribute(box.closest(".amb-wide") ? "data-amb-start" : "data-amb-span", "");
   }
   /* the focus a key brings opens it (a tap's or a click's focus does not, so the click itself opens it once); the
      focus leaving shuts it, but a tap on its own line, which moves the focus to nothing, keeps it */
