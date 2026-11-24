@@ -1512,7 +1512,9 @@ svg.amb-option__glyph:not(.amb-icon) { fill: currentColor; }
 /* settings: a group of rows under a short head, one name and at most one control a row, and at
    most one line under the group. An action row is in the accent, a row that cannot be undone in
    the colour of a loss, and each says what it does in its own words. */
-.amb-settings { display: grid; gap: var(--amb-space-2); min-width: 0; max-width: 36rem; }
+/* 0.7.40, M1: the one column is minmax(0, 1fr), never auto: an auto column takes the list's least width, so a row that cannot narrow (a value that
+   holds its words whole) made the group grow past its place instead of the row giving way */
+.amb-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--amb-space-2); min-width: 0; max-width: 36rem; }
 /* 0.7.40, G13: a group that stands in a fold or a wide column, whose answers hold a list and pills, takes the measure (720px) instead of 36rem (576px) */
 .amb-settings--wide { max-width: var(--amb-measure); }
 /* 1: a group of settings in a stack stands apart from what comes before it, as a section does */
@@ -1529,7 +1531,9 @@ button.amb-setting, a.amb-setting, label.amb-setting { cursor: pointer; touch-ac
 /* 0.7.40, G15: one word under a row's value, how sure the figure is (measured, thin), so it reads on a shut row. A value that holds
    the word stays whole, never split mid-figure (overflow-wrap: anywhere on the value could break "MYR 1,200"): it neither shrinks nor
    wraps, takes the room its words need (no share of the row to run over) and the name gives way. Under the 20rem container query below
-   it stands under its name, left aligned, as any value does. What the word means is said in the row's answer, never in a title */
+   the row is a grid and the value stands under its name, left aligned, the chevron or arrow kept at the row's right end (M1: a row can be
+   no narrower than the name's longest word, the whole figure and the chevron, and a group of the window's width cannot grow to hold them).
+   What the word means is said in the row's answer, never in a title */
 .amb-setting__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.35; color: var(--amb-ink-2); }
 .amb-setting__value:has(> .amb-setting__sub) { flex: none; max-width: none; white-space: nowrap; }
 /* an action in a group of settings is the action list's own row, set to the group's rows: the
@@ -1579,6 +1583,12 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
   .amb-option:has(> .amb-option__glyph) > .amb-option__figure { grid-column: 3; }
   .amb-setting { flex-wrap: wrap; }
   .amb-setting__value { max-width: none; text-align: left; }
+  /* 0.7.40, M1: a row whose value holds a sub line stacks it under the name whatever the row is (a row that opens never wraps, so a grid, not a wrap): the name
+     over the figure in the first column, the chevron or arrow in the second spanning both lines (the row centres them, as before). The figure wraps at its
+     spaces only where one line of it is wider than the row (200% text), so the page never has to scroll sideways to read it */
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub) > .amb-setting__value { grid-area: 2 / 1; white-space: normal; }
+  .amb-setting:has(> .amb-setting__value > .amb-setting__sub) > .amb-icon { grid-area: 1 / 2 / span 2; margin-inline-start: var(--amb-space-3); }
 }
 @media (forced-colors: active) {
   .amb-task, .amb-settings__list, .amb-option, .amb-msg__text { border: 1px solid CanvasText; }

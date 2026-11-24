@@ -935,7 +935,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    ink at 4.5:1 on the ground drawn under it; the name stays clear of the value and the value of the chevron, which ends the row; a row is
    still 56px; at 320 and 390 a figure of twenty-four characters is whole and clear of the name and the chevron; and, under the 20rem container
    query, a value in a row that does not open, given the same word, stands under its name, left aligned and whole; no page error. A
-   failing case is named */
+   failing case is named.
+   M1 (the review's): under 20rem (320px at 100% text, 640px at 200%) every row with a sub line, one that opens, a button with an arrow and a
+   plain one, stacks the figure under its name with the chevron or arrow at the row's end, centred on both lines, and above 20rem it stays beside
+   the name; and the group, its list and every row stay inside their place at 320 and 360, at 100% and 200% text, in Edge and WebKit, with the
+   specimen's figure, a figure of MYR 12,670.00 and a figure of twenty-four characters (not at 360 and 100%, where a row beside its name holds
+   a figure of sixteen at most: the name's own longest word would run into it): nothing spills out of the group, the list or a row, the value and
+   the chevron are inside the row, the name's words are inside the name's box and the value is whole in its own box */
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -970,14 +976,15 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     rows.forEach((r, i) => {
       const at = `${K} row ${i + 1} (${r.figure} ${r.word})`;
       need(at + ": the value is not let to shrink or grow", r.grow === "0" && r.shrink === "0");
-      need(at + ": the value keeps its words whole (white-space nowrap)", r.wrap === "nowrap");
+      need(at + ": the value keeps its words whole (white-space nowrap; normal under 20rem, where only a figure wider than the row wraps, at its spaces)", r.wrap === (w <= 320 ? "normal" : "nowrap"));
       need(at + ": the figure stands on one line", r.figureLines === 1);
       need(at + ": the word is a block of its own under the figure", r.display === "block" && r.sub.t >= r.figB - 1);
       need(at + ": the word is 12px or more", r.size >= 12);
       need(at + ": the word is weight 500 on a line of 1.35", r.weight === "500" && Math.abs(r.lh - r.size * 1.35) < 0.1);
       need(at + ": the word's ink is 4.5:1 on its ground, " + ratio(seen(r.ink, r.ground), r.ground).toFixed(2), ratio(seen(r.ink, r.ground), r.ground) >= 4.5);
-      need(at + ": the name is clear of the value", r.name.r <= r.value.l + 0.5);
-      need(at + ": the value is clear of the chevron, which ends the row", !!r.mark && r.value.r <= r.mark.l + 0.5 && r.row.r - r.mark.r <= 1);
+      need(at + ": the name is clear of the value, beside it above 20rem and over it under 20rem", w <= 320 ? r.value.t >= r.name.b - 1 && Math.abs(r.value.l - r.name.l) <= 1 : r.name.r <= r.value.l + 0.5 && r.value.t < r.name.b);
+      need(at + ": the chevron ends the row, centred on its lines", !!r.mark && r.row.r - r.mark.r <= 1 && Math.abs((r.mark.t + r.mark.b) / 2 - (r.row.t + r.row.b) / 2) <= 2);
+      need(at + ": the value is clear of the chevron", !!r.mark && r.value.r <= r.mark.l + 0.5);
       need(at + ": the row is 56px or more and the sub line is inside it", r.row.h >= 55.5 && r.sub.b <= r.row.b + 0.5);
       need(at + ": the value is whole, not clipped or run over", r.whole);
     });
@@ -988,7 +995,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       got[K].wide = wide;
       need(K + " a wide figure: on one line", wide.figureLines === 1);
       need(K + " a wide figure: whole in its own box (no max-width of 55% to run over)", wide.whole && wide.maxW === "none");
-      need(K + " a wide figure: clear of the name and of the chevron", wide.name.r <= wide.value.l + 0.5 && wide.value.r <= wide.mark.l + 0.5);
+      need(K + " a wide figure: clear of the name and of the chevron", (w <= 320 ? wide.value.t >= wide.name.b - 1 : wide.name.r <= wide.value.l + 0.5) && wide.value.r <= wide.mark.l + 0.5);
     }
     if (w === 320) {
       /* under the 20rem container query: a row that does not open, given the same word, puts the value under its name, left aligned */
@@ -1005,9 +1012,59 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     need(K + " no page error", !errs.length);
     await context.close();
   }
+  /* M1: a group with sub lines in it, as it is drawn: what spills out of the group, its list and each row, and where the name, the value and the
+     chevron stand against the row */
+  const place = (st) => st.evaluate((g) => {
+    const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, cs = (e) => getComputedStyle(e);
+    const par = g.parentElement, pc = cs(par), pr = R(par), list = g.querySelector(".amb-settings__list");
+    return { vw: document.documentElement.clientWidth, group: R(g), spill: g.scrollWidth - g.clientWidth, list: R(list), listSpill: list.scrollWidth - list.clientWidth, placeL: pr.l + parseFloat(pc.paddingLeft) + parseFloat(pc.borderLeftWidth), placeR: pr.r - parseFloat(pc.paddingRight) - parseFloat(pc.borderRightWidth),
+      rows: [...g.querySelectorAll(".amb-setting")].filter((r) => r.querySelector(".amb-setting__sub")).map((row) => {
+        const v = row.querySelector(".amb-setting__value"), name = row.querySelector(".amb-setting__name"), mk = row.querySelector(":scope > .amb-icon");
+        return { what: name.textContent.trim(), tag: row.tagName.toLowerCase(), row: R(row), rowSpill: row.scrollWidth - row.clientWidth, name: R(name), nameSpill: name.scrollWidth - name.clientWidth, value: R(v), valueSpill: v.scrollWidth - v.clientWidth, mark: mk ? R(mk) : null };
+      }) };
+  });
+  const FIGS = ["MYR 1,200", "MYR 12,670.00", "MYR 1,234,567,890,123.00"];
+  for (const [kit, w, pct] of [["edge", 320, 100], ["edge", 320, 200], ["edge", 360, 100], ["edge", 360, 200], ["webkit", 320, 100], ["webkit", 320, 200], ["webkit", 360, 100], ["webkit", 360, 200]]) {
+    const K = `${w} ${kit} ${pct}% text`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: true, isMobile: true }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    if (pct !== 100) await page.evaluate((p) => { document.documentElement.style.fontSize = p + "%"; }, pct);
+    /* the two rows that do not open get a word too: the button with an arrow and the plain row */
+    await page.evaluate(() => { for (const t of ["Delivery window", "Placed by"]) { const row = [...document.querySelectorAll(".amb-setting")].find((r) => r.querySelector(".amb-setting__name")?.textContent.includes(t)), v = row.querySelector(".amb-setting__value"), s = document.createElement("span"); s.className = "amb-setting__sub"; s.textContent = "measured"; v.append(s); } });
+    const stack = w <= 20 * 16 * pct / 100;
+    for (const fig of FIGS) {
+      if (fig.length > 20 && w === 360 && pct === 100) continue;
+      for (const st of [page.locator(".amb-settings", { has: page.locator(".amb-disclose .amb-setting__sub") }).first(), page.locator(".amb-settings", { has: page.locator(".amb-setting__name", { hasText: "Placed by" }) }).first()]) {
+        await st.evaluate((g, f) => { for (const v of g.querySelectorAll(".amb-setting__value:has(> .amb-setting__sub)")) { const t = [...v.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (t) t.textContent = f; } }, fig);
+        const g = await place(st), at = `${K}, ${g.rows.some((r) => r.tag === "summary") ? "the group that opens" : "the group of plain rows"}, ${fig}`;
+        got["inside " + at] = g;
+        need(at + ": nothing spills out of the group", g.spill <= 1);
+        need(at + ": the group is inside its place and the window", g.group.l >= g.placeL - 0.5 && g.group.r <= g.placeR + 0.5 && g.group.r <= g.vw + 0.5);
+        need(at + ": the list is inside the group, nothing spilling out of it", g.list.r <= g.group.r + 0.5 && g.listSpill <= 1);
+        g.rows.forEach((r) => {
+          const on = at + " (" + r.what + ")";
+          need(on + ": nothing runs past the row's end", r.rowSpill <= 1 && r.row.r <= g.list.r + 0.5);
+          need(on + ": the value and the chevron are inside the row", r.value.l >= r.row.l - 0.5 && r.value.r <= r.row.r + 0.5 && (!r.mark || (r.mark.r <= r.row.r + 0.5 && r.value.r <= r.mark.l + 0.5)));
+          need(on + ": the name's words are inside its box", r.nameSpill <= 1);
+          need(on + ": the value is whole in its own box", r.valueSpill <= 1);
+          need(on + ": " + (stack ? "under 20rem the value stands right under its name, left aligned" : "above 20rem the value stands beside its name"), stack ? r.value.t >= r.name.b - 1 && r.value.t - r.name.b <= 2 && Math.abs(r.value.l - r.name.l) <= 1 : r.name.r <= r.value.l + 0.5 && r.value.t < r.name.b);
+          if (r.mark) need(on + ": the arrow ends the row" + (stack ? ", centred on both lines, 12px clear of the words" : ""), r.row.r - r.mark.r <= 1 && (!stack || (Math.abs((r.mark.t + r.mark.b) / 2 - (r.row.t + r.row.b) / 2) <= 2 && r.mark.l - Math.max(r.name.r, r.value.r) >= 11.5)));
+        });
+      }
+    }
+    /* a name that is one long word: the group's one column stays where it is (an auto column grew to the word's width, and the list past the group) */
+    const lone = page.locator(".amb-settings", { has: page.locator(".amb-setting__name", { hasText: "Placed by" }) }).first();
+    await lone.evaluate((g) => { g.querySelector(".amb-setting__name").textContent = "Reconciliationreconciliationreconciliation"; });
+    const lw = await place(lone);
+    need(K + ", a name of one long word: the list stays inside the group and the group inside its place", lw.list.r <= lw.group.r + 0.5 && lw.group.l >= lw.placeL - 0.5 && lw.group.r <= lw.placeR + 0.5 && lw.group.r <= lw.vw + 0.5);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a row's second line (G15): the figure whole on one line and its word under it, 12px or more, weight 500 and 4.5:1, the name clear of the value and the value of the chevron, a figure of twenty-four characters whole at 320 and 390, the value under its name under 20rem, at 320, 390 and 1180 in Edge and at 390 in WebKit${ok ? "" : " " + bad.join("; ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a row's second line (G15): the figure whole on one line and its word under it, 12px or more, weight 500 and 4.5:1, the name clear of the value and the value of the chevron, a figure of twenty-four characters whole at 320 and 390, the value under its name under 20rem, the group, its list and every row inside their place at 320 and 360 at 100% and 200% text, at 320, 390 and 1180 in Edge and at 390 in WebKit${ok ? "" : " " + bad.join("; ")}`);
   if (!ok) failed++;
   audits.push({ what: "a row's second line (G15)", ...got, pass: ok });
 }
