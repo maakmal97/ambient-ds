@@ -724,6 +724,9 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table th { padding: var(--amb-space-2) var(--amb-space-3) var(--amb-space-2) 0; border-bottom: 1px solid var(--amb-line-field); font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-align: left; text-transform: uppercase; color: var(--amb-ink-2); }
 .amb-table td { padding: 10px var(--amb-space-3) 10px 0; border-bottom: 1px solid var(--amb-line); vertical-align: top; }
 .amb-table .is-num { text-align: right; padding-right: 0; }
+/* 0.7.41, G22: a column of words after a column of figures is spaced from it, in every table. A figure stands flush to its right edge, so the words
+   after it would touch it: a cell that follows a figure and is not one takes 16px at its start. Where the table stacks the cells are lines, which pad nothing */
+.amb-table :is(th, td).is-num + :is(th, td):not(.is-num) { padding-left: var(--amb-space-4); }
 .amb-table td > .amb-chip { justify-self: start; }
 /* what a table of figures adds: a caption that says what it shows, a row's own heading, a totals
    row under a heavier rule, and a second line in a cell (a reason, or which way a figure moved) */
@@ -748,6 +751,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--amb-space-2); padding: 0; border: 0; }
   .amb-table--stack td::before { content: attr(data-label); font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
   .amb-table--stack .is-num { text-align: left; }
+  .amb-table--stack :is(th, td).is-num + :is(th, td):not(.is-num) { padding-left: 0; }
   /* a row's heading leads its stack of lines; the totals keep their rule; figures keep to the right */
   .amb-table--stack caption { padding-bottom: var(--amb-space-3); border-bottom: 1px solid var(--amb-line-field); font-size: var(--amb-text-callout); }
   .amb-table--stack tbody th, .amb-table--stack tfoot th { display: block; padding: 0 0 2px; border: 0; }

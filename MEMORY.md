@@ -191,6 +191,21 @@
   1180 and 1440 in Edge, light and dark; the rule read as pixels, decoded in the audit) is proved red by 17 mutations of `ambient.css` and 1 of the
   specimen's markup, each on its own. Not verified: a printed page (only the computed `break-after`), forced colours, a table with separate borders
   and a subtotal (`amb-table--long` with figures: the `:has()` rule is shared, not shot), Firefox, a real iPhone.
+- 0.7.41, G22 a gap between a figure and the words after it, in every table (his answer, "Every table", 24 Nov 2026; Salt Desk's cash lines, `money.css` 35):
+  one rule, `.amb-table :is(th, td).is-num + :is(th, td):not(.is-num) { padding-left: var(--amb-space-4) }`, so a cell of words that follows a cell of
+  figures starts 16px from the figure's right edge, in the head and in every line (a figure's own padding-right stays 0); where a table stacks (its own
+  719px query) the same selector resets it to 0, the cells being lines with their labels. Weight (0,3,2), so the stack's reset sits in the stack block after
+  it at the same weight. No builder rule (the guide's Table and FiguresTable pages say it). Read against every older table: the 156 tables of the nine
+  specimen pages (390, 1180, 1440, light, every `details` opened; each cell's box and its text range's box, diffed before and after) moved by nothing. The
+  only cell of words after a figure in them is the wide board's empty foot cell, which already had 16px; the compare table has no figure-then-words row (its
+  guide rule drops `is-num` from a line of words), a chart's figures tables, a slide's and a paper's hold figures only. A compare row that mixed them would
+  take 16px, not its own 12px: the guide forbids the mix, so no rule was added. The probe is sensitive (a deliberate 5px on the figure's padding moved 108
+  of the 159 tables by up to 30px). The specimen's Financial table gains a third stage, Cash lines (Line, `Amount, MYR '000`, What it is, with its net in
+  `tfoot`): 1180 and 1440 give exactly 16.00px from the figure's text range to the words' in the head and in the four lines. Shoot's "a gap between a figure and the words
+  after it (G22)" measures by text ranges (cash lines and a plain table the audit puts beside them, five columns that never stack, at 1180, 1440, 390 in
+  Edge and 390 in WebKit, and the compare and wide tables keep 12px and 16px), proved red by 8 mutations of `ambient.css`, each on its own. Prove stays at
+  804 (no builder change). Not verified: a head that explains itself in a stacked table (its key sets padding 0, and the stack's reset gives 0 as well: read, not
+  shot), print, Firefox, a real iPhone; Salt Admin's and the Counter's tables are for the directing session's re-shoot.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window

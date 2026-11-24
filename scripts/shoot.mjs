@@ -3408,6 +3408,86 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "subtotal and group rows (G19)", ...got, pass: ok });
 }
 
+/* 0.7.41: a gap between a figure and the words after it, in every table (G22). The Parts' cash lines (Line, the amount, What it is: a stacking table
+   whose words follow its figures) and a plain table the audit puts beside it (Line, Kind, a figure, a second figure, What it is: no amb-table--stack,
+   so it never stacks), at 1180 and 1440 in Edge and at 390 by touch in Edge and in WebKit. Where a table is in columns, the words after a figure start
+   16px or more from the figure's right edge, measured between the text ranges (the figure's own words to the next cell's), in the head and in every
+   line, and no further than 17px (the gap is one padding, never two); a cell after a figure that is a figure takes none, and nor does a cell after
+   a cell of words. Where the table stacks (390) the words' cell takes no padding at its start and stands on the same edge as the figure's cell, as the
+   line was; the plain table at 390 still opens the gap. The compare table and the wide table keep the padding they had (12px, 16px). No page error.
+   A failing case is named. G22_ENVS (a list of "390 edge", "1180 edge", "1440 edge", "390 webkit") narrows a mutation run to the environments it needs */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  /* page-side: a plain table that never stacks, put in the cash lines' place: a word, a word, a figure, a second figure, then words */
+  const PLAIN = (cash) => {
+    const t = document.createElement("table"); t.className = "amb-table"; t.id = "g22-plain";
+    t.innerHTML = '<thead><tr><th scope="col">Line</th><th scope="col">Kind</th><th scope="col" class="is-num">RM</th><th scope="col" class="is-num">Share</th><th scope="col">What it is</th></tr></thead><tbody><tr><th scope="row">Cash in</th><td>Inflow</td><td class="is-num">12,400</td><td class="is-num">64</td><td>every ringgit received</td></tr><tr><th scope="row">Cash out</th><td>Outflow</td><td class="is-num">-8,150</td><td class="is-num">36</td><td>paid to suppliers</td></tr></tbody>';
+    cash.parentElement.append(t);
+  };
+  /* page-side: every cell after another, whether each holds words or figures, its padding at the start, and the gap between the two text ranges */
+  const GAPS = (tb) => {
+    const cs = (e) => getComputedStyle(e), out = [], span = (c) => { const r = document.createRange(); r.selectNodeContents(c); const k = [...r.getClientRects()].filter((x) => x.width); return k.length ? { l: Math.min(...k.map((x) => x.left)), r: Math.max(...k.map((x) => x.right)) } : null; };
+    for (const tr of tb.querySelectorAll("tr")) {
+      const cells = [...tr.children];
+      cells.forEach((c, i) => {
+        if (!i) return;
+        const a = cells[i - 1], sa = span(a), sc = span(c);
+        if (!sa || !sc) return;
+        out.push({ part: tr.parentElement.tagName.toLowerCase(), after: a.classList.contains("is-num") ? "figure" : "words", cell: c.classList.contains("is-num") ? "figure" : "words", pad: cs(c).paddingLeft, gap: sc.l - sa.r, same: Math.abs(c.getBoundingClientRect().left - a.getBoundingClientRect().left) < 0.5 });
+      });
+    }
+    return { stacked: cs(tb.querySelector("tbody td")).display === "grid", cells: out, fits: tb.scrollWidth <= tb.clientWidth + 1 };
+  };
+  const ENVS = [[390, true, "edge"], [1180, false, "edge"], [1440, false, "edge"], [390, true, "webkit"]].filter(([w, , k]) => !process.env.G22_ENVS || process.env.G22_ENVS.split(",").includes(w + " " + k));
+  for (const [w, touch, kit] of ENVS) {
+    const K = `${w} ${kit}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const cash = page.locator("table", { has: page.locator("caption", { hasText: "Cash lines" }) }).first();
+    await cash.evaluate(PLAIN);
+    await cash.evaluate((t) => { for (let n = t; n; n = n.parentElement) n.style.scrollBehavior = "auto"; t.scrollIntoView({ block: "center" }); });
+    const c = await cash.evaluate(GAPS), plain = await page.locator("#g22-plain").evaluate(GAPS);
+    got[K] = { cash: c, plain };
+    need(K + ": the cash lines stand " + (w < 720 ? "stacked" : "in columns"), c.stacked === (w < 720));
+    need(K + ": the plain table never stacks and fits its place", !plain.stacked && plain.fits);
+    const fig = (t) => t.cells.filter((x) => x.after === "figure" && x.cell === "words");
+    need(K + ": the cash lines have words after a figure, in the head and in four lines (" + fig(c).length + ")", fig(c).length === 5);
+    need(K + ": the plain table has words after a figure, in the head and in two lines (" + fig(plain).length + ")", fig(plain).length === 3);
+    if (!c.stacked) {
+      need(K + ": the cash lines' words start 16px to 17px from the figure's edge, between the text ranges (" + fig(c).map((x) => x.gap.toFixed(1)).join(", ") + ")", fig(c).every((x) => x.gap >= 15.5 && x.gap <= 17));
+      need(K + ": the cash lines' padding is 16px at the words' start (" + fig(c).map((x) => x.pad).join(", ") + ")", fig(c).every((x) => x.pad === "16px"));
+    } else {
+      need(K + ": stacked, the words' cell takes no padding at its start (" + fig(c).map((x) => x.pad).join(", ") + ")", fig(c).every((x) => x.pad === "0px"));
+      need(K + ": stacked, the words' cell stands on the figure's edge, as the line was", fig(c).filter((x) => x.part === "tbody").every((x) => x.same));
+    }
+    need(K + ": the plain table's words start 16px to 17px from the figure's edge (" + fig(plain).map((x) => x.gap.toFixed(1)).join(", ") + ")", fig(plain).every((x) => x.gap >= 15.5 && x.gap <= 17 && x.pad === "16px"));
+    const second = plain.cells.filter((x) => x.after === "figure" && x.cell === "figure"), after = plain.cells.filter((x) => x.after === "words");
+    need(K + ": a figure after a figure takes none (" + second.map((x) => x.pad).join(", ") + ")", second.length === 3 && second.every((x) => x.pad === "0px"));
+    need(K + ": a cell after a cell of words takes none (" + after.map((x) => x.pad).join(", ") + ")", after.length === 6 && after.every((x) => x.pad === "0px"));
+    /* the compare table's and the wide table's cells keep the padding they had: 12px after the first column of the compare table, 16px after the first of the wide table */
+    const keep = await page.evaluate(() => {
+      const cs = (e) => getComputedStyle(e), cmp = document.querySelector(".amb-table--compare"), wide = document.querySelector(".amb-table--wide"), pads = (t) => [...t.querySelectorAll("tbody tr")].flatMap((tr) => [...tr.children].slice(1).map((c) => cs(c).paddingLeft));
+      /* the wide board has no cell of words after a figure, so make one: its second figure of the first line given up as words, read, and put back */
+      const pair = wide.querySelector("tbody tr").children[3]; pair.classList.remove("is-num"); const widePair = cs(pair).paddingLeft; pair.classList.add("is-num");
+      return { cmp: pads(cmp), wide: pads(wide), widePair };
+    });
+    got[K].keep = keep;
+    need(K + ": the compare table keeps its 12px after the first column (" + [...new Set(keep.cmp)].join(",") + ")", keep.cmp.length > 0 && keep.cmp.every((x) => x === "12px"));
+    need(K + ": the wide table's words after a figure keep its 16px (" + keep.widePair + ")", keep.widePair === "16px");
+    need(K + ": the wide table keeps its 16px after the first column (" + [...new Set(keep.wide)].join(",") + ")", keep.wide.length > 0 && keep.wide.every((x) => x === "16px"));
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a gap between a figure and the words after it (G22): 16px between the figure's edge and the words, measured between the text ranges, in the cash lines and in a plain table, none after a figure or after words, none where the table stacks, the compare and wide tables as they were, at 1180 and 1440 in Edge and 390 in Edge and WebKit${ok ? "" : " " + bad.join("; ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a gap between a figure and the words after it (G22)", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

@@ -203,6 +203,17 @@ ${stLine("Settled in kind", ST.kind)}
 ${stLine("Still uncollected", stUnc, 1)}
 </tbody></table>
 <p class="amb-basis">${claim("estimate")} Sales and costs from the shop's book for October and the year since 01 Jan 2026, cash from its bank statement. Gross margin is revenue less cost of goods; operating profit is gross margin less freight in and selling and delivery; still uncollected is revenue less the cash and the goods taken in kind.</p>`;
+/* 0.7.41, G22: a column of words after a column of figures, spaced from it (the Desk's cash lines: Line, the amount, What it is). The net is worked out from the lines */
+const CASH = { in: 398.2, goods: -238.4, fees: -22.7, wages: -61.0 }, cashNet = r1(CASH.in + CASH.goods + CASH.fees + CASH.wages), CASHH = `Amount, ${UNIT}`;
+const cashLine = (name, v, words) => `<tr><th scope="row">${name}</th><td data-label="${CASHH}" class="is-num">${f1(v)}</td><td data-label="What it is">${words}</td></tr>`;
+const cashLines = `<table class="amb-table amb-table--stack amb-table--figures"><caption>Cash lines, October 2026</caption>
+<thead><tr><th scope="col">Line</th><th scope="col" class="is-num">${CASHH}</th><th scope="col">What it is</th></tr></thead><tbody>
+${cashLine("Cash in from sales", CASH.in, "every ringgit actually received")}
+${cashLine("Goods bought", CASH.goods, "paid to suppliers for stock")}
+${cashLine("Freight and fees", CASH.fees, "carriers, and the bank's charges")}
+${cashLine("Wages", CASH.wages, "paid out in the month")}
+</tbody><tfoot><tr><th scope="row">Net cash</th><td data-label="${CASHH}" class="is-num">${f1(cashNet)}</td><td data-label="What it is"></td></tr></tfoot></table>
+<p class="amb-basis">${claim("estimate")} From the shop's bank statement for October 2026. Net cash is the four lines added up.</p>`;
 const verdict = `<div class="amb-verdict">${chip("Proceed", "pos")}<p class="amb-verdict__reading">Move the loan to Meridian Bank once the break fee is confirmed in writing at 1.0% or less.</p><p class="amb-basis">${claim("estimate")} A net saving of ${myr(L.net)} over five years, with the costs won back in month ${L.payback}.</p></div>`;
 const finding = (word, tone, title, text, basis) => `<li class="amb-finding">${chip(word, tone)}<span class="amb-finding__title">${title}</span><p class="amb-finding__text">${text}</p><p class="amb-basis">${basis}</p></li>`;
 const findings = `<ol class="amb-findings">
@@ -1148,9 +1159,11 @@ ${TABLE.stage}
 <p class="spec-note">What a report, a plan or a memo is built from. Each stands in a section of a document page; the two finished documents under Screens show them together.</p>
 ${part("Prose", "Running text at a measure of about 68 characters, in the full ink. Paragraphs, a list, a word made strong. A link is never set inside a sentence: it would be a control under 44px.", prose, "spec-stage--col")}
 ${part("Evidence", "How far a claim can be trusted, as one of four words, each with a mark of its own shape; a source in one format; and the one line under a figure that says what it rests on.", evidence, "spec-stage--col")}
-${part("Financial table", "A caption that says what it shows, the unit in each heading and never in a cell, figures to the right on tabular numerals, a totals row under a heavier rule, and its basis beneath. On a phone each year becomes a short ledger. A statement carries its blocks as one body each: a group row names what the lines under it are, and a subtotal ends a block under the same rule as the total.", `<div class="amb-stack">${figTable}</div>`, "spec-stage--col")}
+${part("Financial table", "A caption that says what it shows, the unit in each heading and never in a cell, figures to the right on tabular numerals, a totals row under a heavier rule, and its basis beneath. On a phone each year becomes a short ledger. A statement carries its blocks as one body each: a group row names what the lines under it are, and a subtotal ends a block under the same rule as the total. A column of words after a column of figures stands 16px from it.", `<div class="amb-stack">${figTable}</div>`, "spec-stage--col")}
 ${more("Financial table", `<!-- a statement in blocks: a <tbody> each, a group row opening a block, a subtotal ending it under a heavier rule, the one total staying in <tfoot> -->
 <div class="amb-stack">${statement}</div>`, "spec-stage--col")}
+${more("Financial table", `<!-- a column of words after a column of figures stands 16px from the figure; where the table stacks the lines have no gap to keep -->
+<div class="amb-stack">${cashLines}</div>`, "spec-stage--col")}
 ${part("Compare", "Before and after for a few measures. What was steps back, what is now stands forward, and each move is said in words.", `<div class="amb-stack">${compareTable}</div>`, "spec-stage--col")}
 ${part("Verdict", "The judgement as a word on a line of its own, over one line that reads it. One a page.", `<div class="amb-stack">${verdict}</div>`, "spec-stage--col")}
 ${part("Findings", "Each finding with its severity as a word, most severe first, then what was found and what it rests on.", `<div class="amb-stack">${findings}</div>`, "spec-stage--col")}
