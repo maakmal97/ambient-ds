@@ -1359,6 +1359,53 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "an explained head with a line that has no offset parent", ...got, pass: ok });
 }
 
+/* 0.7.39: a stacked table's head stands still, whatever a page sets (the Desk's finding b). A page's own CSS that makes `thead th`
+   sticky (written here as a consumer would, a plain `thead th { position: sticky; top: 0 }` in a stylesheet of the page's own origin,
+   which the page's policy allows) would make each cell of a stacked table's key the containing block of its line: the line drew as
+   wide as its word. At 390 by touch in Edge and in WebKit, in the Parts' stacking table whose heads explain themselves, the consumer's
+   rule is live (a table that does not stack has a sticky head), every head cell of the stacked table is static, and a tapped head's
+   line spans the key (the head row's width, within 1px), hangs from it (its top the row's foot, 4px under, within 2px) and is no
+   narrower than 100px nor taller than 120px (a line stuck to a cell drew 46px wide and 360px tall). A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  for (const kit of ["edge", "webkit"]) {
+    const K = "390 " + kit, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); page = await context.newPage(); }
+    else ({ context, page } = await open(390, 844, 1, { hasTouch: true, isMobile: true }, "about:blank"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.route("**/consumer-head.css", (r) => r.fulfill({ contentType: "text/css", body: "thead th { position: sticky; top: 0; background: Canvas; }" }));
+    await page.goto(URL, { waitUntil: "load" });
+    await page.waitForTimeout(400);
+    await page.evaluate(() => new Promise((done) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "./consumer-head.css"; l.onload = done; l.onerror = done; document.head.append(l); }));
+    const t = page.locator("table.amb-table--stack:has(.amb-explain)").first(), btn = t.locator(".amb-explain__btn").first();
+    await t.evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    await page.waitForTimeout(200);
+    await btn.tap();
+    await page.waitForTimeout(200);
+    got[K] = await t.evaluate((tb) => {
+      const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height, b: r.bottom, r: r.right }; }, th = [...tb.querySelectorAll("thead th")], own = th.find((x) => x.querySelector(".amb-explain")), tr = own.parentElement, line = tb.querySelector(".amb-explain__line:not([hidden])");
+      const plain = [...document.querySelectorAll("table.amb-table:not(.amb-table--stack) thead th")][0];
+      return { live: plain ? getComputedStyle(plain).position : "no plain table", stacked: getComputedStyle(tb).display, pos: th.map((x) => getComputedStyle(x).position), tr: rect(tr), line: line ? rect(line) : null };
+    });
+    const g = got[K];
+    need(K + " the consumer's sticky rule is live on a table that does not stack", g.live === "sticky");
+    need(K + " every head cell of the stacked table is static", g.pos.length >= 5 && g.pos.every((p) => p === "static" || p === "absolute"));
+    need(K + " a tapped head's line is drawn", !!g.line);
+    need(K + " the line spans the key", !!g.line && Math.abs(g.line.l - g.tr.l) <= 1 && Math.abs(g.line.r - g.tr.r) <= 1);
+    need(K + " the line hangs from the key's foot", !!g.line && Math.abs(g.line.t - (g.tr.b + 4)) <= 2);
+    need(K + " the line is no narrower than 100px and no taller than 120px (a few lines, not a tower)", !!g.line && g.line.w >= 100 && g.line.h <= 120);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a stacked table's head stands still: with a page's own rule that makes thead th sticky live, each head cell of the stacked table is static and a tapped head's line spans the key and hangs from its foot, at 390 by touch in Edge and WebKit${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a stacked table's head stands still", ...got, pass: ok });
+}
+
 /* 0.7.37: a status end of five (G11). What always holds, wherever it stands: every control 44px each way, inside its
    status and the window, its glyph drawn; in a working shell's bar row nothing of the bar within 12px of it and one line;
    the segment's row its own height; the link a real address with no target. And where the room is, what it keeps: its

@@ -780,6 +780,11 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack > thead:has(.amb-explain) > tr { position: relative; display: flex; flex-wrap: wrap; column-gap: var(--amb-space-4); padding: 0; border-bottom: 1px solid var(--amb-line-field); }
   .amb-table--stack > thead:has(.amb-explain) > tr > th { padding: var(--amb-space-2) 0; border: 0; text-align: start; }
   .amb-table--stack > thead:has(.amb-explain) > tr > th:not(:has(.amb-explain)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* 0.7.39, the Desk's finding (b): a head cell is never positioned where a table stacks. A page whose own CSS makes `thead th`
+     sticky would make each key cell the containing block of its line, which then drew as wide as its word (46px) and as tall as
+     the page's text could stack it, hung under the cell and not across the key. Written one class heavier than a page's
+     `thead th` or `.table thead th`, so a stacked table's head stands still whatever a page sets */
+  .amb-table--stack > thead > tr > th { position: static; }
   .amb-table--stack .amb-explain { position: static; }
   .amb-table--stack .amb-explain > .amb-explain__btn { justify-content: flex-start; }
   .amb-table--stack .amb-explain > .amb-explain__line { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
