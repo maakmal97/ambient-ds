@@ -548,6 +548,7 @@ export const COMPONENTS = [
       "A row tapped whole is `<li><button type=\"button\" class=\"amb-row\">…</button></li>` and trails one thing, its amount.",
       "A row with controls of its own is `<li class=\"amb-row\">` holding `<button class=\"amb-row__main\">` and the controls in `.amb-row__trail`; its amount then moves into the second line.",
       "The thumb is 56px, holds two letters or one icon, is `aria-hidden=\"true\"`, and carries the `data-mood` of its own kind. `amb-thumb--sm` in a dense list, `amb-thumb--round` for a payee.",
+      "A thumb may hold a picture instead: `<span class=\"amb-thumb\" aria-hidden=\"true\"><img src=\"/quay.png\" alt=\"\"></span>`, the `img` its only child. The picture fills the thumb and is cropped to its shape (centred), never stretched, whatever its proportions, in the squircle and in the round thumb.",
       "`.amb-row__title` is one line. `.amb-row__sub` is at most two. An `.amb-badge` may lead the second line, with `role=\"img\"` and an `aria-label` in words.",
       "A state in the second line is a word in `amb-neg` or `amb-pos`, then a comma: `<span class=\"amb-neg\">Overdue</span>, due 04 Nov 2026`. Never a chip inside a row.",
       "A row that measures something is `amb-row amb-row--meter`, with `<progress class=\"amb-meter\">` as its last child and an `aria-label` that says the measure in words.",

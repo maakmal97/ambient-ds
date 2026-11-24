@@ -839,6 +839,12 @@ ${sec("host", "Your host", "", `<div class="amb-stack">${hostPlate}</div>`)}
 const BOOKS = [["RI", "Rice", "10 kg bags", "140 bags"], ["OI", "Oil", "5 litre tins", "40 tins"], ["SU", "Sugar", "50 kg sacks", "85 sacks"],
   ["FL", "Flour", "25 kg sacks", "60 sacks"], ["TE", "Tea", "Cases of 48", "24 cases"], ["SP", "Spices", "Cases of 24", "12 cases"]];
 const kindChip = (i) => `<span class="amb-chip amb-kind-${i + 1}"><span class="amb-chip__dot"></span>${BOOKS[i][1]}</span>`;
+/* 0.7.38, G24: pictures that are not square, in the squircle and the round thumb. Files under specimen/, drawn here and not in a part
+   (a part is carried into the artifact, which holds no file of the specimen's) */
+const pictureRows = `<ul class="amb-list amb-list--ruled">
+${[["wide", "", "Quayside", "A wide picture, squircle"], ["wide", " amb-thumb--round", "Quayside", "A wide picture, round"], ["tall", "", "Lighthouse", "A tall picture, squircle"], ["tall", " amb-thumb--round", "Lighthouse", "A tall picture, round"]]
+  .map(([shape, c, name, sub]) => `<li class="amb-row"><span class="amb-thumb${c}" aria-hidden="true"><img src="./picture-${shape}.svg" alt=""></span>${text(name, sub)}</li>`).join("\n")}
+</ul>`;
 const kindThumb = (i) => `<span class="amb-thumb amb-thumb--ring amb-kind-${i + 1}" aria-hidden="true">${BOOKS[i][0]}</span>`;
 const kindStock = `<ul class="amb-list amb-list--ruled">
 ${BOOKS.map(([, name, sub, on], i) => `<li class="amb-row">${kindThumb(i)}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${on}</span></span></li>`).join("\n")}
@@ -997,6 +1003,7 @@ ${loanRow("HF", "Home financing", "Instalment 4 of 61, MYR 2,450.00 a month", 4,
 <li class="amb-row is-off">${thumb("JF")}${text("Juniper Finance", "Under maintenance")}</li>
 <li class="amb-row" aria-hidden="true"><span class="amb-thumb amb-skeleton"></span><span class="amb-row__text"><span class="amb-skeleton amb-skeleton--line"></span><span class="amb-skeleton amb-skeleton--line amb-skeleton--short"></span></span></li></ul>
 <p class="amb-empty">No account matches that.</p>`)}
+<h3 class="spec-h3">Thumb with a picture</h3><p class="spec-note">A picture fills its thumb and is cropped to the shape, never stretched: centred, so a wide one keeps its middle and a tall one too, in the squircle and in the round thumb. The pictures are invented files of this origin (a Content-Security-Policy that allows no <code>data:</code> image), so this stands in the specimen only.</p><div class="spec-stage spec-stage--col">${pictureRows}</div>
 ${part("Plate", "Label over value. Each value is a button that copies, and it wraps before it shrinks.", `<div class="amb-plate">${plateRow("Bank", "Meridian Bank Berhad", false, { words: true })}${plateRow("Account number", "5123 0098 4471", true, { raw: "512300984471" })}${plateRow("Reference", "INV-2041")}</div>`)}
 ${part("Code frame", "The system frames a payment code and never draws, rounds or covers one. The pattern here is a specimen and pays nobody.", code("Meridian Bank, DuitNow QR"))}
 ${part("Fields", "16px or more, 48px tall, an edge at 3:1. An error is a sentence, in words.",

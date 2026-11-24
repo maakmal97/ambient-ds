@@ -344,6 +344,10 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 /* for a picture the app draws itself (Salt QR's coin): no edge, no corner, nothing clipped */
 .amb-thumb--bare { overflow: visible; border: 0; border-radius: 0; background: none; }
 .amb-thumb > canvas, .amb-thumb > img { display: block; width: 100%; height: 100%; }
+/* a picture fills the thumb's shape and is cropped, never stretched: centred, so a wide or tall one keeps its middle (0.7.38,
+   G24). Its one track is the thumb's own size: left to size itself, a tall picture grew the track past the thumb */
+.amb-thumb > img { object-fit: cover; object-position: 50% 50%; }
+.amb-thumb:where(:has(> img)) { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 
 /* ---- Badge: a small mark that says a thing is so. Never a button. ---- */
 .amb-badge { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--amb-ink-2); color: var(--amb-base); }

@@ -6,6 +6,7 @@
 - 0.7.37 (Salt Desk's move): G7 filters that combine (`amb-filter-row`), G3 a head that explains itself (`amb-explain`), G11 a
   status end of up to five controls (`amb-status__end`, its steps marked by `ambient.js` as `data-amb-fit`), and the clock, the
   39th glyph. Each part reviewed by a fresh Opus at max standing in for Fable and re-checked to Ship.
+- 0.7.38, G24: an `img` in a thumb has `object-fit: cover`, centred, so a picture that is not square fills the squircle and the round thumb and is cropped, never stretched. A thumb holding an `img` takes one track of its own size (`:where(:has(> img))`): left to size itself, a tall picture grew the grid track past the thumb. The specimen's two pictures are files under `specimen/` (the policy allows no `data:` image), drawn outside the parts since a part is carried into the artifact, which holds no file of the specimen's. Shoot's "a thumb's picture covers its shape" decodes the screenshot's PNG itself (`node:zlib`, no dependency) to read what is drawn.
 - The agenda (`amb-agenda`, G6 of Salt Desk's move, 0.7.36) is a list up to 819px of its own width and a grid of seven from 820px:
   the owner's answer of 23 Nov 2026 ("At 820px", relayed by the moderator), amending his A6's 720 after the reviewer measured a
   day's chip splitting a figure after its MYR: a five-figure sum under about 770px, a six-figure one under about 815px, so 820

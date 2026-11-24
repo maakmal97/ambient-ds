@@ -10,6 +10,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { inflateSync } from "node:zlib";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -1311,6 +1312,68 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   console.log(`  ${ok ? "ok  " : "FAIL"}  a card's preview in dark: no margin, and the page's ground is the root's own (${Object.keys(got).join(", ")})${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "card preview ground", ...got, pass: ok });
+}
+
+/* 0.7.38: a thumb's picture covers its shape (G24). The specimen's four pictures (a wide one and a tall one, each in the
+   squircle and in the round thumb; their middle square is yellow, their sides blue and red, a dark disc at the centre),
+   at 390 and 1440, light and dark: the image's computed object-fit is cover, centred, its box the thumb's own inner box,
+   its intrinsic aspect not 1; and as drawn (the screenshot's pixels, decoded here) the middle of each of the four edges,
+   3px in, is the picture's yellow, so no side of the picture is stretched into view and the thumb's ground shows nowhere,
+   and the centre is the disc's dark blue, so the picture is drawn at all. A failing case is named */
+{
+  const bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, got = {};
+  /* a PNG as Playwright writes it: 8 bits, RGB or RGBA, not interlaced */
+  const decode = (buf) => {
+    let p = 8, w = 0, h = 0, ct = 0;
+    const idat = [];
+    while (p < buf.length) {
+      const n = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8);
+      if (t === "IHDR") { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ct = buf[p + 17]; } else if (t === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + n));
+      p += 12 + n;
+    }
+    const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * h);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (stride + 1)];
+      for (let x = 0; x < stride; x++) {
+        const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        out[y * stride + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+    }
+    return { w, h, at: (x, y) => [out[y * stride + x * bpp], out[y * stride + x * bpp + 1], out[y * stride + x * bpp + 2]] };
+  };
+  const near = (px, want) => px.every((v, i) => Math.abs(v - want[i]) <= 10), YELLOW = [0xf2, 0xc1, 0x4e], NAVY = [0x1f, 0x3a, 0x5f];
+  for (const [w, h] of [[390, 844], [1440, 900]]) for (const scheme of ["light", "dark"]) {
+    const { context, page } = await open(w, h, 1, { colorScheme: scheme }), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const imgs = page.locator(".spec-stage .amb-thumb > img");
+    need(`${w} ${scheme} four pictures`, (await imgs.count()) === 4);
+    for (let i = 0; i < (await imgs.count()); i++) {
+      const img = imgs.nth(i), k = `${w} ${scheme} picture ${i + 1}`;
+      await img.evaluate((e) => { document.getElementById("top").style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); return e.decode(); });
+      await page.waitForTimeout(150);
+      const r = await img.evaluate((e) => {
+        const t = e.parentElement, a = e.getBoundingClientRect(), b = t.getBoundingClientRect(), cs = getComputedStyle(e), near = (x, y) => Math.abs(x - y) < 0.5;
+        return { fit: cs.objectFit, pos: cs.objectPosition, aspect: e.naturalWidth / e.naturalHeight, drawn: e.complete && e.naturalWidth > 0, round: t.classList.contains("amb-thumb--round"),
+          box: near(a.left, b.left + t.clientLeft) && near(a.top, b.top + t.clientTop) && near(a.width, t.clientWidth) && near(a.height, t.clientHeight), x: a.left, y: a.top, w: a.width, h: a.height };
+      });
+      got[k] = r;
+      need(k + " cover", r.fit === "cover" && r.pos === "50% 50%");
+      need(k + " box", r.box && r.w > 40 && r.h > 40);
+      need(k + " not square", r.drawn && Math.abs(r.aspect - 1) > 0.3);
+      const px = decode(await page.screenshot({ type: "png", clip: { x: r.x, y: r.y, width: r.w, height: r.h } })), W = px.w, H = px.h;
+      const edges = [[3, H >> 1], [W - 4, H >> 1], [W >> 1, 3], [W >> 1, H - 4]], seen = edges.map(([x, y]) => px.at(x, y));
+      got[k].seen = seen.map((s) => s.join(","));
+      need(k + " drawn to every edge " + got[k].seen.join(" | "), seen.every((s) => near(s, YELLOW)));
+      need(k + " disc at the centre", near(px.at(W >> 1, H >> 1), NAVY));
+    }
+    need(`${w} ${scheme} errors`, !errs.length);
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a thumb's picture covers its shape: object-fit cover, centred, its box the thumb's inner box, its aspect not 1, and drawn to each of its four edges with no side stretched in and no ground showing, a wide and a tall picture in the squircle and the round thumb, at 390 and 1440, light and dark${ok ? "" : "\n        " + bad.join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a thumb's picture covers its shape", ...got, pass: ok });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
