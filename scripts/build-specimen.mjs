@@ -246,18 +246,26 @@ const legend = (names, lines) => `<ul class="amb-legend${lines ? " amb-legend--l
 /* where a bar stands in its point's own unit of width: one series, or two side by side */
 const BAR = { 1: { at: [0.2], w: 0.6 }, 2: { at: [0.14, 0.52], w: 0.34 } };
 /* c: what, note, top and floor of the axis, steps between them, short and long labels, head (the
-   table's first heading), series [{ name, values }], fmt, lines (else bars), open, basis, prov */
+   table's first heading), series [{ name, values }], fmt, lines (else bars), open, basis, prov.
+   0.7.39, bars of one series only: focus { points, name, rest } keeps those points in colour and puts the
+   rest out of focus, values writes each bar's figure beside it, ref { value, name } draws a target line. */
+const DIM = " amb-chart__dim";
 function chart(c) {
   const n = c.short.length, floor = c.floor || 0, fmt = c.fmt || f1, cell = (s, i) => (c.prov && c.prov[0] === s && c.prov[1] === i ? `<span class="amb-prov">${fmt(c.series[s].values[i])}</span>` : fmt(c.series[s].values[i]));
   const scale = Array.from({ length: c.steps + 1 }, (_, i) => (c.scaleFmt || f0)(c.top - (i * (c.top - floor)) / c.steps));
+  const dim = (i) => (c.focus && !c.focus.points.includes(i) ? DIM : "");
   const marks = c.lines
     ? c.series.map((s, k) => `<polyline class="amb-series-${k + 1}" points="${s.values.map((v, i) => `${i + 0.5},${v}`).join(" ")}"/>`).join("")
-    : c.short.map((_, i) => c.series.map((s, k) => `<rect class="amb-series-${k + 1}" x="${+(i + BAR[c.series.length].at[k]).toFixed(2)}" y="0" width="${BAR[c.series.length].w}" height="${s.values[i]}"/>`).join("")).join("");
+    : (c.ref ? `<polyline class="amb-chart__ref" points="0,${c.ref.value} ${n},${c.ref.value}"/>` : "") + c.short.map((_, i) => c.series.map((s, k) => `<rect class="amb-series-${k + 1}${dim(i)}" x="${+(i + BAR[c.series.length].at[k]).toFixed(2)}" y="0" width="${BAR[c.series.length].w}" height="${s.values[i]}"/>`).join("")).join("");
+  const values = c.values ? `\n<ol class="amb-chart__values" aria-hidden="true">${c.series[0].values.map((v, i) => `<li${dim(i) ? ` class="${dim(i).trim()}"` : ""}>${fmt(v)}</li>`).join("")}</ol>` : "";
+  const keys = [...(c.focus ? [`<li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">${c.focus.name}</span></li>`, `<li><span class="amb-legend__key amb-series-1${DIM}"></span><span class="amb-legend__name">${c.focus.rest}</span></li>`]
+    : c.series.length > 1 || c.ref ? c.series.map((s, i) => `<li><span class="amb-legend__key amb-series-${i + 1}"></span><span class="amb-legend__name">${s.name}</span></li>`) : []),
+    ...(c.ref ? [`<li><span class="amb-legend__key amb-chart__ref"></span><span class="amb-legend__name">${c.ref.name}</span></li>`] : [])];
   return `<figure class="amb-chart">${chartTitle(c.what, c.note)}
 <div class="amb-chart__plot${floor ? " amb-chart__plot--raised" : ""}"><ol class="amb-chart__scale" aria-hidden="true">${scale.map((v) => `<li>${v}</li>`).join("")}</ol>
-<svg class="amb-chart__marks" viewBox="0 0 ${n} ${+(c.top - floor).toFixed(4)}" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0 ${c.top}) scale(1 -1)">${marks}</g></svg>
+<svg class="amb-chart__marks" viewBox="0 0 ${n} ${+(c.top - floor).toFixed(4)}" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0 ${c.top}) scale(1 -1)">${marks}</g></svg>${values}
 <ol class="amb-chart__axis" aria-hidden="true">${c.short.map((l) => `<li>${l}</li>`).join("")}</ol></div>
-${c.series.length > 1 ? legend(c.series.map((s) => s.name), c.lines) + "\n" : ""}<details class="amb-chart__figures"${c.open ? " open" : ""}><summary>The figures</summary><table class="amb-table"><thead><tr><th scope="col">${c.head}</th>${c.series.map((s) => `<th scope="col" class="is-num">${s.name}</th>`).join("")}</tr></thead><tbody>
+${keys.length ? `<ul class="amb-legend${c.lines ? " amb-legend--lines" : ""}">${keys.join("")}</ul>\n` : ""}<details class="amb-chart__figures"${c.open ? " open" : ""}><summary>The figures</summary><table class="amb-table"><thead><tr><th scope="col">${c.head}</th>${c.series.map((s) => `<th scope="col" class="is-num">${s.name}</th>`).join("")}</tr></thead><tbody>
 ${c.long.map((l, i) => `<tr><th scope="row">${l}</th>${c.series.map((_, s) => `<td class="is-num">${cell(s, i)}</td>`).join("")}</tr>`).join("\n")}
 </tbody></table></details>
 <p class="amb-basis">${c.basis}</p></figure>`;
@@ -311,6 +319,13 @@ const ratesChart = chart({ what: "What the money costs and earns, % p.a.", note:
   basis: `${claim("verified")} Each lender's own notice of its rate, filed by month.` });
 const fxChart = chart({ what: "One US dollar, MYR", note: "May to October 2026, at each month's end. The axis starts at 4.40, not zero.", top: 4.48, floor: 4.4, steps: 4, scaleFmt: f2, short: S.months, long: longMonths, head: "Month end", fmt: (n) => n.toFixed(4), lines: true,
   series: [{ name: "MYR", values: [4.468, 4.4525, 4.459, 4.4415, 4.4245, 4.421] }], basis: `${claim("assumption")} Indicative mid rates, not a bank's quotation.` });
+/* 0.7.39: October's sales by branch against each branch's target, the two short of it in focus; the five add up to October's sales */
+S.branches = [["North", "Nth", 102.4], ["South", "Sth", 94.8], ["East", "East", 61.5], ["West", "West", 83.7], ["Port", "Port", 70.2]]; S.target = 75;
+S.missed = S.branches.map((b, i) => (b[2] < S.target ? i : -1)).filter((i) => i >= 0);
+if (r1(sum(S.branches.map((b) => b[2]))) !== S.sales || S.missed.length !== 2) throw new Error("the specimen's branches no longer add up to October's sales");
+const branchChart = chart({ what: "Sales by branch, October 2026, MYR '000", note: `Each branch's target is MYR ${f0(S.target * 1000)}`, top: 120, steps: 4, short: S.branches.map((b) => b[1]), long: S.branches.map((b) => b[0]), head: "Branch",
+  series: [{ name: "Sales", values: S.branches.map((b) => b[2]) }], focus: { points: S.missed, name: "Short of target", rest: "At or above target" }, values: true, ref: { value: S.target, name: `Target, ${S.target}` },
+  basis: `${claim("estimate")} Provisional until ${PROV}. Each target was set in January.` });
 const shareChart = share({ what: "October sales by channel, MYR '000", pieces: S.channels, basis: `${claim("estimate")} Provisional, as the month's sales are.` });
 const calChart = calendar({ what: "Orders by day, October 2026", note: `${f0(S.count)} orders. None on the four Sundays.`, first: 3, counts: S.orders, unit: "orders", basis: `${claim("verified")} The order book, as at 31 Oct 2026.` });
 const ratesStrip = strip([["US dollar", "MYR", "4.4210", "0.0035 lower than September", "muted"], ["Singapore dollar", "MYR", "3.4105", "0.0060 higher than September", "muted"], ["Euro", "MYR", "4.7820", "0.0110 lower than September", "muted"],
@@ -978,7 +993,7 @@ ${sec("timeline", "Timeline", "the dates that matter", `<div class="amb-stack">$
 ${sec("actions", "Actions", "by consequence: due first, done last", `<div class="amb-stack">${register}</div>`)}
 ${sec("changes", "Changes", "since the first draft", `<div class="amb-stack">${marks}</div>`)}
 </div></div>` },
-  { file: "dashboard", name: "DocDashboard", title: "A dashboard", attrs: 'data-mood="lagoon"', says: "The month in one headline, the large figure with three beside it, bars against last year, a share bar, a line, a calendar strip, a rates strip, and what is owed by age.",
+  { file: "dashboard", name: "DocDashboard", title: "A dashboard", attrs: 'data-mood="lagoon"', says: "The month in one headline, the large figure with three beside it, bars against last year, bars against a target with the two short of it in focus, a share bar, a line, a calendar strip, a rates strip, and what is owed by age.",
     body: `${docHero("Dashboard, October 2026", `October sales reached ${myr(S.sales)}, ${S.onYear}% up on last October`, "Sales have risen for three months running, and customers pay a week sooner than in May. October is provisional until its books close on 20 Nov 2026.", "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
 <div class="amb-dash">
 ${leadTiles}
@@ -986,7 +1001,8 @@ ${pane("wide", "Sales have risen for three months running", barsChart(false))}
 ${pane("", `Orders came in on ${S.days} of 31 days`, calChart)}
 ${pane("", "Wholesale brings in half of sales", shareChart)}
 ${pane("wide", `${myr(S.late[2])} is more than 60 days late`, ageingTable)}
-${pane("full", "Customers pay a week sooner than in May", dsoChart(false))}
+${pane("half", `East and Port fell short of their MYR ${f0(S.target * 1000)} target`, branchChart)}
+${pane("half", "Customers pay a week sooner than in May", dsoChart(false))}
 ${ratesStrip}
 </div>` },
   { file: "deck", name: "DocDeck", kind: "deck", title: "A deck", attrs: 'data-mood="dusk"', says: "Seven slides: a cover on the mood's mesh, a verdict over three figures, two section breaks, a chart, a table beside a notice, and the steps that follow. Each slide scales with its frame, and prints on a page of its own shape.",
@@ -1062,6 +1078,7 @@ ${part("Change marks", "On a draft only: the words that are new, that changed, a
 <h3 class="spec-h3">Parts for data</h3>
 <p class="spec-note">What a dashboard or an analysis is built from. A chart is drawn in the page with no library: an SVG in the data's own units, so a bar's height is its figure, with its figures as a table beside it. The series take the mood chosen above. The finished dashboard under Screens shows the parts together.</p>
 ${part("Bars", "Figures side by side, from a true zero: one series, or two to compare. What is measured and its unit above, the scale's own lines behind, the figures one tap away, the basis beneath.", `<div class="amb-stack">${barsChart(true)}</div>`, "spec-stage--col")}
+${part("Bars with a point", "One series of bars made to say one thing: the bars that carry the point in colour and the rest out of focus, each bar's figure written beside it, and a target line drawn behind the bars. The legend names what is in focus, what is not, and the target with its figure.", `<div class="amb-stack">${branchChart}</div>`, "spec-stage--col")}
 ${part("Lines", "A figure over time, up to four series, each with its own make of line as well as its colour. The axis starts at zero unless the note under the title says where it starts.", `<div class="amb-stack">${ratesChart}
 ${fxChart}</div>`, "spec-stage--col")}
 ${part("Share bar", "One whole in two to four pieces, each as long as its figure, largest first and everything else last. Its legend is its table: the name, the figure and the share.", `<div class="amb-stack">${shareChart}</div>`, "spec-stage--col")}
