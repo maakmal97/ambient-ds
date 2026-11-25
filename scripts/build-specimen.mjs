@@ -592,12 +592,17 @@ const thread = `<ol class="amb-thread" aria-label="Messages with Harbour Mart">
 const stepper = (id) => `<div class="amb-field"><label class="amb-field__label" for="${id}">Bags</label>
 <div class="amb-stepper">${circle("minus", "Ten bags fewer", "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="10" max="${WK.stock}" step="10" value="${WK.bags}">${circle("plus", "Ten bags more", "amb-circle--lg", 'data-amb-step="1"')}</div>
 <span class="amb-field__hint">${WK.stock} in stock, in tens.</span></div>`;
+/* 0.7.43 (G20): a stepper whose unit is not in its label says its figure with the unit, signed: a head above the row (the label, then the
+   figure in words) and data-amb-unit on the field, which ambient.js keeps as the figure moves. The word is written here as the script writes it */
+const planStepper = (id, label, what, by, value) => {
+  const word = (value > 0 ? "+" : value < 0 ? "\u2212" : "") + Math.abs(value) + "%";
+  return `<div class="amb-field"><div class="amb-stepper__head"><label class="amb-field__label" for="${id}">${label}</label><output class="amb-stepper__value" for="${id}">${word}</output></div>
+<div class="amb-stepper">${circle("minus", `${what} down ${by}%`, "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="-50" max="50" step="${by}" value="${value}" data-amb-unit="%" aria-valuetext="${word}">${circle("plus", `${what} up ${by}%`, "amb-circle--lg", 'data-amb-step="1"')}</div></div>`;
+};
 /* 0.7.42 (G21): a row of fields that set one result together: two steppers, a figure field and one quiet Reset */
-const planStepper = (id, label, what) => `<div class="amb-field"><label class="amb-field__label" for="${id}">${label}</label>
-<div class="amb-stepper">${circle("minus", `${what} down 10%`, "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="-50" max="50" step="10" value="10">${circle("plus", `${what} up 10%`, "amb-circle--lg", 'data-amb-step="1"')}</div></div>`;
 const fieldsRow = `<div class="amb-fields" role="group" aria-label="Plan the month">
-${planStepper("plan-demand", "Demand, %", "Demand")}
-${planStepper("plan-cost", "Buying cost, %", "Buying cost")}
+${planStepper("plan-demand", "Demand", "Demand", 10, 10)}
+${planStepper("plan-cost", "Buying cost", "Buying cost", 5, -5)}
 <div class="amb-field"><label class="amb-field__label" for="plan-run">Running costs, MYR a month</label><input class="amb-input" id="plan-run" type="number" inputmode="numeric" min="0" step="10" placeholder="0"></div>
 <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" aria-disabled="true" data-spec-toast="Put back where the row began">Reset</button>
 </div>`;
@@ -1224,7 +1229,8 @@ ${part("Tree of introductions", "Who brought whom, any number of people: each a 
 ${part("Agenda", "A calendar of names: who falls due on which day. Rails of names that sit on no day, each under its word and its count, then weeks of Monday to Sunday, each day holding the names that fall due on it. A name is a chip with its figure, and a tap opens its figures in a sheet; nothing opens on hover. Under 820px of its own width the weeks are a list of the days that hold a name.", agenda, "spec-stage--col", agSheets)}
 ${part("Thread", "A conversation about one record. Theirs on the left, mine on the right; under each line who and when, and of mine where it is, Sending, Sent or Not sent, never whether it was read. A line not sent says so and can be sent again.", `${thread}`, "spec-stage--col")}
 ${part("One-time code", "One field for the whole code, in the mono face and spaced to be counted. The device can fill it from a message, and a code pasted with its spaces or hyphens lands whole.", `${otpField("code-part")}`, "spec-stage--col")}
-${part("Stepper", "How many, a step at a time: one fewer and one more round the figure, which can also be typed. It holds between its least and its most, and a control at either end says it can go no further.", `${stepper("bags-part")}`, "spec-stage--col")}
+${part("Stepper", "How many, a step at a time: one fewer and one more round the figure, which can also be typed. It holds between its least and its most, and a control at either end says it can go no further. Where the unit is not in the label (a percentage), a head above the row says the figure with its unit and its sign as it moves: +10%, 0%, \u22125%.", `${stepper("bags-part")}
+${planStepper("demand-part", "Demand", "Demand", 10, 10)}`, "spec-stage--col")}
 ${part("Select", "One of many, in the device's own list, with the system's chevron at its end. For a few choices that should all be seen, a segment or a choice with its figure.", `${select}`, "spec-stage--col")}
 ${part("Row of fields", "Two to four fields that set one result together (a plan's demand and costs), side by side where each has 12rem and wrapping where not, and at most one quiet Reset, last. Each field stands at its foot, so a label that wraps lifts its own field and the controls still meet on one line. A hint or an error belongs in a form, not in this row.", `${fieldsRow}`, "spec-stage--col")}
 ${part("Filters", "More choices than a segment holds, each with its count. They wrap onto a second line and never slide sideways; the one pressed is the pill.", `${filters}`, "spec-stage--col")}

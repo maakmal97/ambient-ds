@@ -1180,7 +1180,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
-  const LONG = "Running costs, MYR a month, before any tax and any levy";
+  const LONG = "Running costs, MYR a month, before any tax, any levy and any rent paid ahead of the month";
   /* the row as it is drawn now: its boxes, its controls, its tracks (the resolved columns and rows) and the gaps */
   const read = (row) => row.evaluate((r) => {
     const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; }, cs = getComputedStyle(r);
@@ -1261,16 +1261,19 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const m1 = await row.evaluate(async (r) => {
       const act = r.querySelector(".amb-fields__act"), up = r.querySelector('.amb-stepper [data-amb-step="1"]'), field = up.closest(".amb-stepper").querySelector("input");
       const wait = () => new Promise((f) => setTimeout(f, 450)), was = field.value;
+      /* 0.7.43 (G20): the stepper's head says its figure too: the output follows the step and the Reset puts it back with the figure */
+      const outEl = field.closest(".amb-field").querySelector("output"), said0 = outEl ? outEl.textContent : null;
       const boxes = () => [r, ...r.children].map((k) => { const b = k.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
       const moved = (a, b) => Math.max(...a.flatMap((x, i) => x.map((v, j) => Math.abs(v - b[i][j]))));
       const ab = act.getBoundingClientRect(), drawn = act.checkVisibility(), state = act.getAttribute("aria-disabled"), dim = parseFloat(getComputedStyle(act).opacity), before = boxes();
       up.click(); await wait();
-      const live = boxes(), lit = parseFloat(getComputedStyle(act).opacity), woke = act.getAttribute("aria-disabled"), stepped = field.value;
+      const live = boxes(), lit = parseFloat(getComputedStyle(act).opacity), woke = act.getAttribute("aria-disabled"), stepped = field.value, said1 = outEl ? outEl.textContent : null, vt1 = field.getAttribute("aria-valuetext");
       act.click(); await wait();
-      return { drawn, state, dim, lit, woke, was, stepped, after: field.value, slept: act.getAttribute("aria-disabled"), w: ab.width, h: ab.height, live: moved(before, live), back: moved(before, boxes()) };
+      return { drawn, state, dim, lit, woke, was, stepped, said0, said1, vt1, said2: outEl ? outEl.textContent : null, vt2: field.getAttribute("aria-valuetext"), after: field.value, slept: act.getAttribute("aria-disabled"), w: ab.width, h: ab.height, live: moved(before, live), back: moved(before, boxes()) };
     });
     need(K + ': the Reset is drawn from the first draw, aria-disabled="true", 44px each way (' + m1.state + ", " + Math.round(m1.w) + " by " + Math.round(m1.h) + ")", m1.drawn && m1.state === "true" && m1.w >= 43.5 && m1.h >= 43.5);
     need(K + ": a stepper pressed wakes the Reset (" + m1.was + " to " + m1.stepped + ", " + m1.woke + "), and the live Reset puts the figure back and dims again (" + m1.after + ", " + m1.slept + ")", m1.stepped !== m1.was && m1.woke === "false" && m1.after === m1.was && m1.slept === "true");
+    need(K + ": the stepper's output says the figure with its unit through the step and the Reset (" + m1.said0 + ", " + m1.said1 + ", " + m1.said2 + "), and so does its aria-valuetext (" + m1.vt1 + ", " + m1.vt2 + ")", m1.said0 === "+10%" && m1.said1 === "+20%" && m1.said2 === "+10%" && m1.vt1 === "+20%" && m1.vt2 === "+10%");
     need(K + ": the Reset is dimmed while nothing differs (" + m1.dim + ") and whole once live (" + m1.lit + ")", m1.dim < 0.6 && m1.lit > 0.85);
     need(K + ": the Reset going live and back moves no field and not the row (" + m1.live.toFixed(2) + ", " + m1.back.toFixed(2) + "px)", m1.live <= 0.5 && m1.back <= 0.5);
     got[K + " M1"] = m1;
@@ -1283,6 +1286,182 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   for (const b of bad.slice(0, 400)) console.log("        " + b);
   if (!ok) failed++;
   audits.push({ what: "a row of fields with one action (G21)", ...got, pass: ok });
+}
+
+/* 0.7.43: a stepper that says its figure with its unit (G20), the Parts' Demand stepper and the Row of fields' two (Demand in tens, Buying cost
+   in fives, minus 50 to 50), at 390 by touch in Edge and WebKit and at 1180 by mouse in Edge. Each: the page opens with the output reading "+10%"
+   and aria-valuetext the same (and, in a copy of the page served with the word taken out of the markup, the script writes it on load); a tap on
+   plus reads "+20%"; two taps on minus read "0%" with no sign and then the true minus (U+2212) before 10; a typed figure updates it ("+35%",
+   the minus before 25, nothing and no aria-valuetext when the field is empty, "0%"); a change with no input before it updates it; a tap on a
+   circle updates it where the field's input and change are stopped (the step says it itself); the live region says "+20%" after a tap; the
+   field's value is the figure and no word; a word for a unit (bags) stands a space after the figure and a code (MYR) too, with the true minus;
+   a stepper with no data-amb-unit (the bags) gains neither a word nor an aria-valuetext, and the slider still says "+55%" and "+55kg" (no
+   space). Layout: the head's label and output share one line where they fit, the output wraps close under the label where not, and never
+   leaves the field (held to 164, 192 and 320px, with a long label and a long figure); the head is the stepper row's width and the output ends where
+   the row's right-hand circle ends; every circle is 44px each way or more; in the row, where the fields share a line, the stepper rows' and
+   the figure field's bottoms are within 1px. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  const MINUS = 0x2212;
+  const read = (page, id) => page.evaluate((i) => {
+    const f = document.getElementById(i), fl = f.closest(".amb-field"), o = fl.querySelector("output"), p = fl.querySelector('[data-amb-step="1"]'), m = fl.querySelector('[data-amb-step="-1"]');
+    return { value: f.value, out: o ? o.textContent : null, vt: f.getAttribute("aria-valuetext"), c0: o && o.textContent ? o.textContent.charCodeAt(0) : 0, plusOff: p.getAttribute("aria-disabled"), minusOff: m.getAttribute("aria-disabled"), outs: fl.querySelectorAll("output").length };
+  }, id);
+  const lay = (page, id) => page.evaluate((i) => {
+    const f = document.getElementById(i), fl = f.closest(".amb-field"), R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+    const head = fl.querySelector(".amb-stepper__head"), row = fl.querySelector(".amb-stepper");
+    return { field: R(fl), head: R(head), lab: R(head.querySelector("label")), out: R(head.querySelector("output")), row: R(row), input: R(f), circles: [...row.querySelectorAll(".amb-circle")].map(R), gap: parseFloat(getComputedStyle(head).columnGap), first: head.firstElementChild.tagName, last: head.lastElementChild.tagName, kids: head.children.length };
+  }, id);
+  const said = (page) => page.evaluate(() => (document.querySelector("[data-amb-live]") || {}).textContent || "");
+  const field = (page, id) => page.locator(".amb-field:has(#" + id + ")");
+  for (const [kit, w, touch] of [["edge", 390, true], ["edge", 1180, false], ["webkit", 390, true]]) {
+    const K = `${w} ${kit}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const hit = async (id, dir) => { const c = field(page, id).locator(`[data-amb-step="${dir}"]`); await c.scrollIntoViewIfNeeded(); if (touch) await c.tap(); else await c.click(); await page.waitForTimeout(80); };
+    const fix = (id) => page.evaluate((i) => { for (let n = document.getElementById(i); n; n = n.parentElement) n.style.scrollBehavior = "auto"; document.getElementById(i).scrollIntoView({ block: "center" }); }, id);
+    await fix("demand-part");
+    /* the page as it opens, the Parts' field */
+    let r = await read(page, "demand-part");
+    need(K + ": the field opens with the figure 10, the output reading +10% and aria-valuetext the same", r.value === "10" && r.out === "+10%" && r.vt === "+10%");
+    need(K + ": one output in the field", r.outs === 1);
+    await hit("demand-part", 1);
+    r = await read(page, "demand-part");
+    need(K + ": a tap on plus reads +20% (" + r.out + ")", r.value === "20" && r.out === "+20%" && r.vt === "+20%");
+    await page.waitForTimeout(150);
+    const sd = await said(page);
+    need(K + ": the live region says the figure with its unit (" + sd + ")", sd === "+20%");
+    await hit("demand-part", -1); await hit("demand-part", -1);
+    r = await read(page, "demand-part");
+    need(K + ": two taps on minus read 0% with no sign (" + r.out + ")", r.value === "0" && r.out === "0%" && r.vt === "0%");
+    await hit("demand-part", -1);
+    r = await read(page, "demand-part");
+    need(K + ": below nought the sign is the true minus, U+2212 (" + r.out + ", " + r.c0.toString(16) + ")", r.value === "-10" && r.out.length === 4 && r.c0 === MINUS && r.out.slice(1) === "10%" && r.vt === r.out);
+    /* a typed figure */
+    const inp = page.locator("#demand-part");
+    await inp.fill("35"); await page.waitForTimeout(40); r = await read(page, "demand-part");
+    need(K + ": a typed 35 reads +35% (" + r.out + ")", r.out === "+35%" && r.vt === "+35%");
+    await inp.fill("-25"); await page.waitForTimeout(40); r = await read(page, "demand-part");
+    need(K + ": a typed -25 reads the true minus, 25% (" + r.out + ")", r.c0 === MINUS && r.out.slice(1) === "25%" && r.vt === r.out);
+    await inp.fill(""); await page.waitForTimeout(40); r = await read(page, "demand-part");
+    need(K + ": an empty field says nothing: no output text and no aria-valuetext (" + JSON.stringify(r.out) + ", " + r.vt + ")", r.out === "" && r.vt === null);
+    await inp.fill("0"); await page.waitForTimeout(40); r = await read(page, "demand-part");
+    need(K + ": a typed 0 reads 0% (" + r.out + ")", r.out === "0%" && r.vt === "0%");
+    await page.evaluate(() => { const f = document.getElementById("demand-part"); f.value = "45"; f.dispatchEvent(new Event("change", { bubbles: true })); });
+    r = await read(page, "demand-part");
+    need(K + ": a change with no input before it reads +45% (" + r.out + ")", r.out === "+45%" && r.vt === "+45%");
+    await hit("demand-part", 1);
+    r = await read(page, "demand-part");
+    need(K + ": a step up from 45 holds at the field's max, +50%, and plus is then aria-disabled (" + r.out + ")", r.value === "50" && r.out === "+50%" && r.plusOff === "true");
+    /* the row's field, its input and change stopped on the way up: the step says the figure itself */
+    await fix("plan-cost");
+    r = await read(page, "plan-cost");
+    need(K + ": the row's Buying cost opens at -5 reading the true minus, 5% (" + r.out + ")", r.value === "-5" && r.c0 === MINUS && r.out.slice(1) === "5%" && r.vt === r.out);
+    await page.evaluate(() => { const f = document.getElementById("plan-cost"); for (const t of ["input", "change"]) f.addEventListener(t, (e) => e.stopPropagation()); });
+    await hit("plan-cost", 1);
+    r = await read(page, "plan-cost");
+    need(K + ": a step of 5 from -5 reads 0% with the field's input and change stopped (" + r.out + ")", r.value === "0" && r.out === "0%" && r.vt === "0%");
+    await hit("plan-cost", 1);
+    r = await read(page, "plan-cost");
+    need(K + ": and +5% after the next (" + r.out + ")", r.value === "5" && r.out === "+5%" && r.vt === "+5%");
+    /* a stepper with no unit is left as it was */
+    await fix("bags-part");
+    await hit("bags-part", 1);
+    const bags = await page.evaluate(() => { const f = document.getElementById("bags-part"); return { value: f.value, vt: f.getAttribute("aria-valuetext"), outs: f.closest(".amb-field").querySelectorAll("output").length, unit: f.hasAttribute("data-amb-unit") }; });
+    need(K + ": the bags stepper (no unit) steps to 130 and gains no aria-valuetext and no output", bags.value === "130" && bags.vt === null && bags.outs === 0 && !bags.unit);
+    /* the slider is as it was */
+    await fix("slide-part");
+    await page.evaluate(() => { const f = document.getElementById("slide-part"); f.value = "55"; f.dispatchEvent(new Event("input", { bubbles: true })); });
+    const sl = await page.evaluate(() => { const f = document.getElementById("slide-part"); return { out: f.closest(".amb-slider").querySelector(".amb-slider__value").textContent, vt: f.getAttribute("aria-valuetext") }; });
+    need(K + ": the slider still reads +55% (" + sl.out + ")", sl.out === "+55%" && sl.vt === "+55%");
+    const kg = await page.evaluate(() => { const f = document.getElementById("slide-part"); f.setAttribute("data-amb-unit", "kg"); f.value = "55"; f.dispatchEvent(new Event("input", { bubbles: true })); const o = f.closest(".amb-slider").querySelector(".amb-slider__value").textContent; f.setAttribute("data-amb-unit", "%"); f.dispatchEvent(new Event("input", { bubbles: true })); return o; });
+    need(K + ": the slider's word for a unit is as it was, no space after the figure (" + kg + ")", kg === "+55kg");
+    await fix("demand-part");
+    const words = await page.evaluate(() => {
+      const f = document.getElementById("demand-part"), o = f.closest(".amb-field").querySelector("output"), set = (u, v) => { f.setAttribute("data-amb-unit", u); f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); return [o.textContent, f.getAttribute("aria-valuetext")]; };
+      const a = set("bags", "20"), b = set("MYR", "-30"), c = set("%", "10");
+      return { a, b, c };
+    });
+    need(K + ": a word for a unit stands a space after the figure (" + words.a[0] + ")", words.a[0] === "+20 bags" && words.a[1] === "+20 bags");
+    need(K + ": and a currency code, with the true minus (" + words.b[0] + ")", words.b[0].charCodeAt(0) === MINUS && words.b[0].slice(1) === "30 MYR" && words.b[1] === words.b[0]);
+    need(K + ": put back to %, +10% (" + words.c[0] + ")", words.c[0] === "+10%" && words.c[1] === "+10%");
+    /* layout, the three fields as they stand */
+    const L = {};
+    for (const id of ["demand-part", "plan-demand", "plan-cost"]) {
+      await fix(id);
+      const x = L[id] = await lay(page, id);
+      const sameLine = x.lab.b > x.out.t && x.out.b > x.lab.t;
+      need(K + " " + id + ": the head holds the label then the output", x.kids === 2 && x.first === "LABEL" && x.last === "OUTPUT");
+      need(K + " " + id + ": the label and the output share a line (" + x.lab.t.toFixed(1) + "-" + x.lab.b.toFixed(1) + ", " + x.out.t.toFixed(1) + "-" + x.out.b.toFixed(1) + ")", sameLine);
+      need(K + " " + id + ": the head is the stepper row's width (" + x.head.w.toFixed(1) + ", " + x.row.w.toFixed(1) + ") and the output ends where its right-hand circle ends (" + x.out.r.toFixed(1) + ", " + x.row.r.toFixed(1) + ")", Math.abs(x.head.w - x.row.w) <= 0.6 && Math.abs(x.out.r - x.row.r) <= 1 && Math.abs(x.head.l - x.row.l) <= 0.6);
+      need(K + " " + id + ": the head is over the row and in the field", x.head.b <= x.row.t + 0.6 && x.head.l >= x.field.l - 0.5 && x.head.r <= x.field.r + 0.5);
+      need(K + " " + id + ": two circles, each 44px each way or more", x.circles.length === 2 && x.circles.every((c) => c.w >= 43.99 && c.h >= 43.99));
+    }
+    if (w === 1180) {
+      const b = ["plan-demand", "plan-cost"].map((i) => L[i].row.b);
+      const run = await page.evaluate(() => document.getElementById("plan-run").getBoundingClientRect().bottom);
+      need(K + ": in the Row of fields the controls' bottoms are within 1px of each other (" + [...b, run].map((n) => n.toFixed(1)).join(", ") + ")", Math.max(...b, run) - Math.min(...b, run) <= 1);
+    }
+    need(K + " no page error", !errs.length);
+    got[K] = L;
+    await context.close();
+  }
+  /* a head held to widths of its own, with a long label, in Edge at 1440 by mouse */
+  {
+    const { context, page } = await open(1440, 900, 1, {}, URL + "index.html");
+    const errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.evaluate(() => { for (let n = document.getElementById("demand-part"); n; n = n.parentElement) n.style.scrollBehavior = "auto"; document.getElementById("demand-part").scrollIntoView({ block: "center" }); });
+    const LONG = "Demand over the next quarter, all the stores";
+    const WIDE = "+12,500 stock units";
+    for (const [width, label, word] of [[320, "Demand", "+10%"], [192, "Demand", "+10%"], [164, "Demand", "+10%"], [192, LONG, "+10%"], [320, LONG, "+10%"], [192, "Demand", WIDE]]) {
+      await page.evaluate(([wd, lb, wo]) => { const f = document.getElementById("demand-part"), fl = f.closest(".amb-field"); fl.style.width = wd + "px"; fl.querySelector("label").textContent = lb; fl.querySelector("output").textContent = wo; }, [width, label, word]);
+      await page.waitForTimeout(60);
+      const x = await lay(page, "demand-part"), at = `held to ${width}px${label === LONG ? " with a long label" : ""}${word === WIDE ? " with a long figure" : ""}`;
+      const sameLine = x.lab.b > x.out.t && x.out.b > x.lab.t, below = x.out.t >= x.lab.b - 1;
+      const fits = x.lab.w + x.out.w + x.gap <= x.head.w + 0.5 && x.lab.h < 24 && x.out.h < 40;
+      need(at + ": the output is beside the label or under it", sameLine || below);
+      need(at + ": the output stands " + (fits ? "beside" : "under") + " the label where " + (fits ? "both fit one line" : "they do not fit one line") + " (label " + x.lab.w.toFixed(0) + ", output " + x.out.w.toFixed(0) + ", head " + x.head.w.toFixed(0) + ")", fits ? sameLine : below);
+      need(at + ": the label and the output stay inside the field", x.lab.l >= x.field.l - 0.5 && x.lab.r <= x.field.r + 0.5 && x.out.l >= x.field.l - 0.5 && x.out.r <= x.field.r + 0.5);
+      need(at + ": the output ends at the head's end", Math.abs(x.out.r - x.head.r) <= 1);
+      if (!sameLine) need(at + ": the output stands close under the label (" + (x.out.t - x.lab.b).toFixed(1) + "px)", x.out.t - x.lab.b <= 2);
+      got[at] = x;
+    }
+    need("held no page error", !errs.length);
+    await context.close();
+  }
+  /* the page served with the figure's word taken out of the markup: the script writes it on load */
+  {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 820 }, colorScheme: "light" });
+    await context.route("**/specimen/index.html", async (route) => {
+      const res = await route.fetch();
+      let body = await res.text();
+      const was = body;
+      body = body.replace(/(for="(?:demand-part|plan-demand|plan-cost)">)[^<]*(<\/output>)/g, "$1$2").replace(/ data-amb-unit="%" aria-valuetext="[^"]*"/g, ' data-amb-unit="%"');
+      got.served = { changed: body !== was };
+      await route.fulfill({ response: res, body });
+    });
+    const page = await context.newPage(), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.goto(URL + "index.html", { waitUntil: "load" });
+    await page.waitForTimeout(500);
+    need("served with no word: the markup was changed", got.served.changed);
+    for (const [id, want] of [["demand-part", "+10%"], ["plan-demand", "+10%"], ["plan-cost", String.fromCharCode(MINUS) + "5%"]]) {
+      const r = await read(page, id);
+      need("served with no word: " + id + " opens reading " + want + " on load (" + JSON.stringify(r.out) + ", " + r.vt + ")", r.out === want && r.vt === want);
+    }
+    need("served no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a stepper that says its figure with its unit (G20): +10% on load (and written on load into a page that holds no word), +20% after a tap, 0% with no sign and the true minus below nought, a typed figure, a change alone and a step with the field's events stopped each update it, the live region says it, a stepper with no unit and the slider as they were, the head's label and output on one line or the output under the label inside the field at 164 to 320px, circles 44px, the row's controls within 1px, at 390 in Edge and WebKit and 1180 in Edge`);
+  for (const b of bad.slice(0, 400)) console.log("        " + b);
+  if (!ok) failed++;
+  audits.push({ what: "a stepper that says its figure with its unit (G20)", ...got, pass: ok });
 }
 
 /* 0.7.37: filters that combine, at 390 by touch and at 1440 by mouse, light and dark: the set filter's pill edged and

@@ -660,8 +660,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-switch:checked::after { transform: translateX(20px); }
 /* ---- Slider: a figure set by sliding, a native range in even steps, 44px tall; the figure is said in words beside its label ---- */
 .amb-slider { display: grid; gap: 6px; max-width: 28rem; text-align: left; }
-.amb-slider__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--amb-space-3); }
-.amb-slider__value { font-size: var(--amb-text-title2); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--amb-ink); }
+.amb-slider__head, .amb-stepper__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--amb-space-3); }
+.amb-slider__value, .amb-stepper__value { font-size: var(--amb-text-title2); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--amb-ink); }
 .amb-slider__input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--amb-tap); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: pan-y; }
 .amb-slider__input::-webkit-slider-runnable-track { height: 6px; border-radius: var(--amb-radius-pill); background: var(--amb-line-field); }
 .amb-slider__input::-moz-range-track { height: 6px; border-radius: var(--amb-radius-pill); background: var(--amb-line-field); }
@@ -1511,6 +1511,11 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-stepper > .amb-input { flex: 1 1 auto; min-width: 0; font-size: var(--amb-text-title2); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 .amb-stepper > .amb-input::-webkit-inner-spin-button, .amb-stepper > .amb-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .amb-stepper > .amb-circle[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+/* 0.7.43 (G20): a stepper that says its figure with its unit, signed ("+10%"): the slider's head (label, then the figure in words) above the
+   row, as wide as the row and no wider, so the word ends where the right-hand circle ends; where the label and the word do not fit on one
+   line the word wraps under the label and stays in the field */
+.amb-stepper__head { flex-wrap: wrap; row-gap: 0; max-width: 22rem; min-width: 0; }
+.amb-stepper__value { margin-inline-start: auto; }
 /* a select: the native control and its native list, with the system's own chevron over its end */
 .amb-select { position: relative; display: block; max-width: 36rem; }
 .amb-select > .amb-input { -webkit-appearance: none; appearance: none; padding-right: 46px; text-overflow: ellipsis; }

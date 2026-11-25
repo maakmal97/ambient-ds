@@ -66,11 +66,17 @@ const VAL16 = /<span class="amb-setting__value">[^<]*<\/span>/.exec(work)[0], to
 /* 0.7.42, G21: a row of fields with one action, put into the work screen before the order's stepper, changed one way at a time */
 const ROW21 = cut(/<div class="amb-fields"[\s\S]*?<\/div>\n<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"[^>]*>Reset<\/button>\n<\/div>/);
 const r21 = (row) => salted.replace(BAGS, row + "\n" + BAGS), RW = (a, b) => r21(ROW21.replace(a, b));
-const F21 = /<div class="amb-field"><label class="amb-field__label" for="plan-demand">[\s\S]*?<\/div><\/div>\n/.exec(ROW21)[0], RUN21 = /<div class="amb-field"><label class="amb-field__label" for="plan-run">[\s\S]*?<\/div>\n/.exec(ROW21)[0];
+const F21 = /<div class="amb-field"><div class="amb-stepper__head"><label class="amb-field__label" for="plan-demand">[\s\S]*?<\/div><\/div>\n/.exec(ROW21)[0], RUN21 = /<div class="amb-field"><label class="amb-field__label" for="plan-run">[\s\S]*?<\/div>\n/.exec(ROW21)[0];
 const ACT21 = /<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"[^>]*>Reset<\/button>\n/.exec(ROW21)[0], INPUT21 = /<input class="amb-input" id="plan-run"[^>]*>/.exec(ROW21)[0];
 const F21B = F21.replace(/plan-demand/g, "plan-d2"), F21C = F21.replace(/plan-demand/g, "plan-d3"), OPEN21 = '<div class="amb-fields" role="group" aria-label="Plan the month">\n';
 const SEL21 = '<label class="amb-field"><span class="amb-field__label">Deliver from</span><span class="amb-select"><select class="amb-input"><option>North store</option><option selected>Port store</option></select><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-chevron"/></svg></span></label>\n';
 const ROWOF = (...inner) => r21(OPEN21 + inner.join("") + "</div>");
+/* 0.7.43, G20: a stepper that says its figure with its unit (the Parts' planner field), taken apart one way at a time: its head, its label and its output
+   are cut out of the field, and u20 changes the field in pairs of (from, to) before it is put into the work screen */
+const HEAD20 = /<div class="amb-stepper__head">[\s\S]*?<\/div>\n/.exec(F21)[0], LAB20 = /<label[^>]*>Demand<\/label>/.exec(HEAD20)[0], OUT20 = /<output[^>]*>[^<]*<\/output>/.exec(HEAD20)[0];
+const MINUS = String.fromCharCode(0x2212), s20 = (h) => r21(F21.replace(HEAD20, h));
+const u20 = (...p) => { let h = F21; for (let i = 0; i < p.length; i += 2) h = h.replace(p[i], () => p[i + 1]); return r21(h); };
+const W20 = (unit, word) => u20('data-amb-unit="%"', `data-amb-unit="${unit}"`, ">+10%<", `>${word}<`, 'aria-valuetext="+10%"', `aria-valuetext="${word}"`);
 const sub15 = (w, tag = "span") => `<span class="amb-setting__value">MYR 1,200<${tag} class="amb-setting__sub">${w}</${tag}></span>`;
 /* 0.7.5: the work screen's panes in the one place shown, a save bar over its tab bar, and a to-do to Watch */
 const PANES5 = '<div class="amb-split amb-split--panes">', HIDDEN = '<div class="amb-place" hidden><div class="amb-stack"><p class="amb-empty">No group orders open.</p></div></div>';
@@ -755,6 +761,46 @@ const CASES = [
   ["a row whose Reset names its state in its label as it stands", RW('amb-fields__act" aria-disabled="true"', 'amb-fields__act" aria-disabled="true" aria-label="Reset, not hidden or disabled"'), null],
   ["a row whose Reset names its state in a label in single quotes as it stands", RW('amb-fields__act" aria-disabled="true"', "amb-fields__act\" aria-disabled=\"true\" aria-label='Reset, not hidden or disabled'"), null],
   ["the row's action class on a pill in a field", r21('<div class="amb-field"><label class="amb-field__label" for="plan-solo">Solo</label><input class="amb-input" id="plan-solo" type="number">' + ACT21 + "</div>"), "amb-fields__act outside a row of fields"],
+  /* 0.7.43: a stepper that says its figure with its unit (G20), taken apart one way at a time */
+  ["a stepper that says its figure with its unit, alone, as it stands", r21(F21), null],
+  ["a stepper that says its figure in a word, a space after the figure, as it stands", W20("bags", "+10 bags"), null],
+  ["a stepper that says its figure in a currency code, a space after the figure, as it stands", W20("MYR", "+10 MYR"), null],
+  ["a stepper that says nought with no sign as it stands", u20(">+10%<", ">0%<", 'value="10"', 'value="0"', 'aria-valuetext="+10%"', 'aria-valuetext="0%"'), null],
+  ["a stepper whose least is nought says its figure with no sign as it stands", u20('min="-50"', 'min="0"', ">+10%<", ">10%<", 'aria-valuetext="+10%"', 'aria-valuetext="10%"'), null],
+  ["a stepper with a unit and no output in its head", u20(OUT20, ""), "no output in its head"],
+  ["a stepper with a unit whose label stands above it and no head", s20(LAB20 + "\n"), "no output in its head"],
+  ["a row whose first stepper has a unit and no output", RW(OUT20, ""), "no output in its head"],
+  ["the order's stepper with a unit and no head", work.replace('value="120">', 'value="120" data-amb-unit="bags">'), "no output in its head"],
+  ["a head that holds an output and no label", s20('<div class="amb-stepper__head">' + OUT20 + "</div>\n"), "holds its label and then its output"],
+  ["a head that holds a hint as well", u20(OUT20 + "</div>", OUT20 + '<span class="amb-field__hint">In tens.</span></div>'), "holds its label and then its output"],
+  ["a head that holds its output before its label", u20(LAB20 + OUT20, OUT20 + LAB20), "holds its label and then its output"],
+  ["a head whose label is a span", u20(LAB20, LAB20.replace("<label", "<span").replace("</label>", "</span>")), "holds its label and then its output"],
+  ["a head whose label has lost its class", u20(LAB20, LAB20.replace(' class="amb-field__label"', "")), "holds its label and then its output"],
+  ["a head whose label is empty", u20(LAB20, LAB20.replace(">Demand<", "><")), "holds its label and then its output"],
+  ["a head that is a span", s20(HEAD20.replace('<div class="amb-stepper__head">', '<span class="amb-stepper__head">').replace("</div>", "</span>")), "holds its label and then its output"],
+  ["a head under a label of the field's own", u20(HEAD20, '<label class="amb-field__label" for="plan-demand">Demand</label>\n' + HEAD20), "does not stand first"],
+  ["a head under the stepper", r21(F21.replace(HEAD20, "").replace(/<\/div>\n$/, HEAD20.trim() + "</div>\n")), "does not stand first"],
+  ["a head whose label names no field", u20(LAB20, LAB20.replace('for="plan-demand"', 'for="plan-else"')), "not tied to its field"],
+  ["a head whose label has no for", u20(LAB20, LAB20.replace(' for="plan-demand"', "")), "not tied to its field"],
+  ["an output that is a span", u20(OUT20, OUT20.replace("<output", "<span").replace("</output>", "</span>")), "is an <output>"],
+  ["an output whose for names no field", u20(OUT20, OUT20.replace('for="plan-demand"', 'for="plan-else"')), "an output whose for is"],
+  ["an output with no for", u20(OUT20, OUT20.replace(' for="plan-demand"', "")), "an output whose for is"],
+  ["an output that says another figure", u20(">+10%<", ">+20%<"), "a stepper's output reads"],
+  ["an output with no sign where one is due", u20(">+10%<", ">10%<"), "a stepper's output reads"],
+  ["an output with a sign where the least is nought", u20('min="-50"', 'min="0"'), "a stepper's output reads"],
+  ["an output with a hyphen for the minus", RW("for=\"plan-cost\">" + MINUS + "5%<", 'for="plan-cost">-5%<'), "a stepper's output reads"],
+  ["an output with no space before a word", W20("bags", "+10bags"), "a stepper's output reads"],
+  ["a figure with no aria-valuetext", u20(' aria-valuetext="+10%"', ""), "says its figure to a screen reader"],
+  ["a figure whose aria-valuetext is another word", u20('aria-valuetext="+10%"', 'aria-valuetext="10"'), "says its figure to a screen reader"],
+  ["a unit of two words", W20("per cent", "+10 per cent"), "a stepper's unit reads"],
+  ["a unit that is a symbol", W20("&euro;", "+10&euro;"), "a stepper's unit reads"],
+  ["a unit with a digit in it", W20("m2", "+10 m2"), "a stepper's unit reads"],
+  ["a unit that is nothing", W20("", "+10"), "a stepper's unit reads"],
+  ["a head over a field with no unit", u20(' data-amb-unit="%"', ""), "has no data-amb-unit"],
+  ["a stepper's output in a slider's head", r21(SLIDE.replace("amb-slider__value", "amb-stepper__value")), "outside a stepper's head"],
+  ["a second output beside the stepper's row", r21(F21.replace(/<\/div>\n$/, OUT20 + "</div>\n")), "outside a stepper's head"],
+  ["a stepper's head on its own", r21(HEAD20), "amb-stepper__head outside a stepper's field"],
+  ["a stepper's head in a field with no stepper", r21('<div class="amb-field">' + HEAD20 + '<input class="amb-input" id="plan-demand" type="number"></div>'), "amb-stepper__head outside a stepper's field"],
   ["a select with no chevron", work.replace(/(<\/select>)<svg[^>]*><use href="#amb-chevron"\/><\/svg>/, "$1"), "then its chevron"],
   ["filters with none pressed", work.replace('aria-pressed="true">All', 'aria-pressed="false">All'), "0 filters pressed"],
   ["a filter with no count", work.replace('Approvals <span class="amb-segment__count">1</span>', "Approvals"), "a filter with no count"],

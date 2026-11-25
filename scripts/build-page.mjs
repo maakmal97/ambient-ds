@@ -1238,6 +1238,37 @@ for (const s of find(top, is("amb-stepper"))) {
   if (isNaN(lo) || isNaN(hi) || !(lo < hi) || isNaN(v) || v < lo || v > hi) bad(fld, `a stepper's field has a min, a max and a value between them: here min="${attr(fld, "min") ?? ""}" max="${attr(fld, "max") ?? ""}" value="${attr(fld, "value") ?? ""}"`);
   if (!field || !find(field, is("amb-field__label")).length) bad(s, 'a stepper stands in <div class="amb-field"> after its <label class="amb-field__label" for="the field\'s id">, which says what is counted');
 }
+/* 0.7.43 (G20): a stepper whose unit is not in its label says its figure with the unit, signed ("+10%"). Its field carries data-amb-unit, and a
+   head stands first in the field: <div class="amb-stepper__head"> holding the label, then <output class="amb-stepper__value" for="the field's id">.
+   ambient.js writes the output and the field's aria-valuetext as the figure moves (a step, a typed figure, the page opening), so the page is
+   written with the word it would write at the figure now: the builder spells it as the script does and refuses a head, an output or a unit that
+   does not match. The unit is %, a currency code (three capitals) or one word; a word or a code stands a space after the figure */
+{
+  const UNIT = /^(%|[A-Z]{3}|[A-Za-z]+)$/, spell = (v, below, unit) => (v > 0 && below ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v) + (/^[A-Za-z]/.test(unit) ? " " : "") + unit;
+  const USE = '<div class="amb-field"><div class="amb-stepper__head"><label class="amb-field__label" for="plan-demand">Demand</label><output class="amb-stepper__value" for="plan-demand">+10%</output></div>, then the <div class="amb-stepper"> row, whose input is <input class="amb-input" id="plan-demand" type="number" min="-50" max="50" step="10" value="10" data-amb-unit="%" aria-valuetext="+10%">';
+  for (const o of find(top, is("amb-stepper__value"))) if (!o.parent || !o.parent.cls.includes("amb-stepper__head") || !o.parent.parent || !els(o.parent.parent).some(is("amb-stepper"))) bad(o, "amb-stepper__value outside a stepper's head: the figure in words is the output of the head over a stepper's row. " + USE);
+  for (const h of find(top, is("amb-stepper__head"))) if (!h.parent || !h.parent.cls.includes("amb-field") || !els(h.parent).some(is("amb-stepper"))) bad(h, "amb-stepper__head outside a stepper's field: it is the first child of the <div class=\"amb-field\"> that holds the stepper. " + USE);
+  for (const s of find(top, is("amb-stepper"))) {
+    const k = els(s), fld = k[1], field = within(s, "amb-field");
+    if (k.length !== 3 || !fld || fld.tag !== "input" || !field) continue;
+    const unit = attr(fld, "data-amb-unit"), kids = els(field), head = kids.find(is("amb-stepper__head")), inHead = head ? els(head) : [], out = inHead.find(is("amb-stepper__value")), lab = inHead[0];
+    if (unit === undefined && !head) continue;
+    const id = attr(fld, "id"), lo = num(attr(fld, "min") ?? ""), v = num(attr(fld, "value") ?? "");
+    if (unit === undefined) bad(head, "a head over a stepper whose field has no data-amb-unit: the head says the figure with its unit, so the field carries data-amb-unit=\"%\" (or a currency code, or one word). " + USE);
+    else if (!out) bad(fld, "data-amb-unit on a stepper's field with no output in its head: " + USE);
+    else if (kids[0] !== head || kids[1] !== s) bad(head, "a stepper's head that does not stand first in its field, straight above the stepper's row (the label is inside it, not above it): " + USE);
+    else if (head.tag !== "div" || inHead.length !== 2 || lab.tag !== "label" || !lab.cls.includes("amb-field__label") || !said(lab)) bad(head, "a stepper's head holds its label and then its output, and nothing else: " + USE);
+    else if (!id || attr(lab, "for") !== id) bad(lab, "a head's label that is not tied to its field: <label class=\"amb-field__label\" for=\"the field's id\">, the id the stepper's input carries");
+    else if (out.tag !== "output") bad(out, "a stepper's figure in words is an <output>, not a <" + out.tag + ">: " + USE);
+    else if (attr(out, "for") !== id) bad(out, `an output whose for is "${attr(out, "for") ?? ""}" and not its field's id "${id}": <output class="amb-stepper__value" for="${id}">`);
+    else if (!UNIT.test(unit)) bad(fld, `a stepper's unit reads "${unit}": data-amb-unit is %, a currency code (three capitals, MYR) or one word (bags), never a phrase, a symbol or nothing`);
+    else if (!isNaN(v)) {
+      const want = spell(v, lo < 0, unit);
+      if (said(out) !== want) bad(out, `a stepper's output reads "${said(out)}" and its field's figure ${v}${unit} is written "${want}": ambient.js writes it so as the figure moves, signed where the field's min is below nought, with the true minus; the page opens with the same word`);
+      else if (attr(fld, "aria-valuetext") !== want) bad(fld, `a stepper's field with data-amb-unit says its figure to a screen reader too: aria-valuetext="${want}", the same word as its output`);
+    }
+  }
+}
 for (const s of find(top, is("amb-slider"))) {
   const fld = find(s, is("amb-slider__input"))[0], out = find(s, is("amb-slider__value"))[0], lab = find(s, is("amb-field__label"))[0];
   if (!s.cls.includes("amb-field") || !fld || fld.tag !== "input" || attr(fld, "type") !== "range" || !out || out.tag !== "output" || !lab) { bad(s, 'a slider is <div class="amb-field amb-slider"> holding <span class="amb-slider__head"> (its <label class="amb-field__label" for="the range\'s id"> and <output class="amb-slider__value">), then <input class="amb-slider__input" type="range" min max step value>'); continue; }

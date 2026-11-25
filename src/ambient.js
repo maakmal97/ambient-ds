@@ -38,6 +38,10 @@
  *                           next value above the figure, or the last below it, so a typed figure between two
  *                           stands and the next step lands on a value; the up and down arrow keys walk it too.
  *                           Either way the field then fires input, change and amb:change (detail.value)
+ *     data-amb-unit="%"     on the field, with an .amb-stepper__value in the head above (0.7.43): says its figure with its
+ *                           unit as it moves, a step, a typed figure or the page opening, in that output and in the field's
+ *                           aria-valuetext, as a slider's is, signed when min is below nought (+10%, \u22125%, 0%); a unit
+ *                           that is a word or a code stands a space after the figure (12 bags)
  *   .amb-input--code        a one-time code: spaces and hyphens in what is typed or pasted are taken out
  *   .amb-slider__input      with data-amb-unit="%" (or any unit, empty for none), says its figure as it moves: the
  *                           field's .amb-slider__value and the input's aria-valuetext, signed when the range runs
@@ -766,10 +770,11 @@
     } else next = Math.min(b.hi, Math.max(b.lo, (isNaN(v) ? 0 : v) + by * b.step));
     if (String(next) === field.value) return;
     field.value = String(next);
+    slid(field);
     field.dispatchEvent(new Event("input", { bubbles: true }));
     field.dispatchEvent(new Event("change", { bubbles: true }));
     field.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: field.value } }));
-    say(field.value);
+    say(field.getAttribute("aria-valuetext") || field.value);
   }
   /* the arrow keys on a field that walks a list: the list's next or last value, never the browser's step */
   document.addEventListener("keydown", function (e) {
@@ -792,17 +797,27 @@
     if (f.classList.contains("amb-input--code")) { var v = f.value.replace(/[\s-]+/g, ""); if (v !== f.value) f.value = v; }
     var box = f.closest(".amb-stepper");
     if (box) bounds(box);
-    if (f.classList.contains("amb-slider__input")) slid(f);
+    if (unitful(f)) slid(f);
   });
-  function allSteppers() { Array.prototype.forEach.call(document.querySelectorAll(".amb-stepper"), bounds); }
+  document.addEventListener("change", function (e) { if (unitful(e.target)) slid(e.target); });
+  function allSteppers() {
+    Array.prototype.forEach.call(document.querySelectorAll(".amb-stepper"), function (box) {
+      bounds(box);
+      var field = box.querySelector("input");
+      if (field) slid(field);
+    });
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", allSteppers); else allSteppers();
-  /* a slider that carries its unit: its figure in words, beside its label and to a screen reader */
+  /* a slider's range, or a stepper's field */
+  function unitful(f) { return !!f && !!f.classList && (f.classList.contains("amb-slider__input") || (f.tagName === "INPUT" && !!f.closest(".amb-stepper"))); }
+  /* a slider or a stepper that carries its unit: its figure in words, in the output of its head and to a screen reader. A stepper's field
+     that holds no figure (it is being typed, or cleared) says nothing; a unit that is a word or a code stands a space after the figure */
   function slid(f) {
     if (!f.hasAttribute("data-amb-unit")) return;
-    var v = parseFloat(f.value) || 0, signed = parseFloat(f.min) < 0, out = f.closest(".amb-slider"), unit = f.getAttribute("data-amb-unit");
-    var text = (v > 0 && signed ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v) + unit;
-    f.setAttribute("aria-valuetext", text);
-    out = out && out.querySelector(".amb-slider__value");
+    var step = f.closest(".amb-stepper"), v = parseFloat(f.value), signed = parseFloat(f.min) < 0, unit = f.getAttribute("data-amb-unit");
+    var own = step ? step.parentNode : f.closest(".amb-slider"), out = own && own.querySelector(".amb-slider__value, .amb-stepper__value");
+    var text = isNaN(v) ? "" : (v > 0 && signed ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v) + (step && /^[A-Za-z]/.test(unit) ? " " : "") + unit;
+    if (text) f.setAttribute("aria-valuetext", text); else f.removeAttribute("aria-valuetext");
     if (out) out.textContent = text;
   }
 

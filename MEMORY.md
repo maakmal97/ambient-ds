@@ -277,6 +277,29 @@
   ledger (Handed over 16px after Owed, its neighbours up to 4px); the Counter's statement Refunds (Status 16px after Amount from 1180, Amount up to 16px left,
   the printed statement the same; in print at 1180 it already scrolled 18px sideways before). The Counter at 390: nothing moves. Not drawn: WebKit or
   Firefox for the apps, Admin's own script (a static snapshot), Admin's price table (no words after a figure).
+- 0.7.43, G20 a stepper that says its figure with its unit, signed (Salt Desk's planner, Demand in tens and Buying cost in fives, minus 50 to 50; the moderator's answer of 24 Nov 2026: the stepper gains the
+  slider's unit and signed word, `data-amb-unit`, "+10%"; the Desk keeps its steppers): `<div class="amb-field"><div class="amb-stepper__head"><label class="amb-field__label" for="plan-dem">Demand</label>
+  <output class="amb-stepper__value" for="plan-dem">+10%</output></div>`, then the `amb-stepper` row as before, its input `... min="-50" max="50" step="10" value="10" data-amb-unit="%" aria-valuetext="+10%"`; the
+  label drops ", %". CSS: the head and the value take the slider's rules (selectors added to `.amb-slider__head` and `.amb-slider__value`: flex, baseline, space-between, title2 bold tabular) and add
+  `flex-wrap: wrap; row-gap: 0; max-width: 22rem; min-width: 0` (the head is the stepper row's width, so the word ends where the right-hand circle ends) and `margin-inline-start: auto` on the value (it
+  ends the head beside the label and under it, close, where the two do not fit). ambient.js: `slid(f)` now runs for a stepper's field (`unitful()`): on `input`, on `change` (a new document listener), in
+  `stepBy` before its events fire (so a step says it where an app stops the field's events, and an app's own `change` handler sees the new word) and once on load for each stepper. A field with no
+  `data-amb-unit` is left as it was; an empty field says nothing (no output text, no `aria-valuetext`); `say()` after a step now says the `aria-valuetext` ("+20%"), not the bare "20". My decisions the brief
+  did not make: in a stepper a unit that is a word or a code stands a space after the figure ("+10 bags", "−30 MYR"; `%` closes up), the slider's figure-then-unit with no space left as it was (the audit
+  holds "+55kg"); the builder also needs `aria-valuetext` equal to the output (the slider's rule), a head only with `data-amb-unit` on the field and the field only with a head, the head first in its field
+  holding its label and its output and nothing else, the label and the output tied to the field's id. Builder refuses: `data-amb-unit` with no output in the head, an output whose `for` is not the field's
+  id, an output that disagrees with the figure as the script writes it (sign only where `min` is below nought, the true minus, no sign at nought), a unit that is not `%`, three capitals or one word, an
+  output (or head) outside a stepper's head (field), an output that is not an `<output>`, an `aria-valuetext` that is not the output's word, a head that is not first or holds anything else or a label
+  that is a span, has lost its class, is empty or names another field. The stepper's three-children rule stands (the head is outside the row). Prove 886 cases from 847 (39 new: 5 stand, 34 refused by name;
+  inside G21's `amb-fields` row a head-bearing stepper builds: the row's own case is now the standing one), each refusal red with its check taken out (24 mutations; one condition that proved redundant,
+  `inHead[1] !== out`, dropped first). Shoot's audit "a stepper that says its figure with its unit (G20)" (390 by touch in Edge and WebKit, 1180 by mouse in Edge; the Parts' Demand and the row's two;
+  then the head held to 164, 192 and 320px in Edge at 1440, with a long label and a long figure; then a copy of the page served with the word taken out of the markup) is proved red by 20 mutations (14
+  of ambient.js, each red in all three kits; 6 of ambient.css). G21's audit: its long third label is longer (a stepper's head makes those fields about 12px taller, so the old label's lift fell
+  under the audit's 8px; red again by `align-items: start`). Measured: the head is the row's width (324 at 390, 352 for the Parts' field at 1180, 199.5 in the row's track), the output ends 0px from
+  the right-hand circle, label and output on one line at 164 to 320px for "Demand" and "+10%" (50 and 60px wide), the output within 2px under the label when it wraps (192px with a 44-letter label or a
+  19-letter figure), circles 48 by 48, the row's three controls' bottoms equal at 1180. Edge draws a negative `type="number"` figure as "(5)" on this PC (its regional negative format): the field's own text
+  is not what a reader is told, the output and `aria-valuetext` are ("−5%"). WebKit logs one CSP refusal of a stylesheet at the first number input, at HEAD too. The specimen's own audit passes at 390, 1180
+  and 1440 light and dark. Not verified: Firefox, a real iPhone, a Haiku run of the guide page, a unit on a stepper that walks a list (`data-amb-values`; nothing in the specimen).
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
