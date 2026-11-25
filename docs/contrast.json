@@ -1,5 +1,5 @@
 {
- "version": "0.7.38",
+ "version": "0.7.39",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -1264,6 +1264,66 @@
       "bg": "well",
       "ratio": 3.11,
       "min": 3
+     },
+     {
+      "fg": "series-4 (a bar out of focus)",
+      "bg": "series-1 (a bar in focus)",
+      "ratio": 3.3,
+      "min": 1.3
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "base",
+      "ratio": 13.79,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "base",
+      "ratio": 13.79,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "base",
+      "ratio": 8.89,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "surface",
+      "ratio": 14.9,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "surface",
+      "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "surface",
+      "ratio": 9.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "well",
+      "ratio": 12.5,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "well",
+      "ratio": 12.5,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "well",
+      "ratio": 8.06,
+      "min": 4.5
      },
      {
       "fg": "kind-1",
@@ -3600,6 +3660,66 @@
       "bg": "well",
       "ratio": 4.15,
       "min": 3
+     },
+     {
+      "fg": "series-4 (a bar out of focus)",
+      "bg": "series-1 (a bar in focus)",
+      "ratio": 3.29,
+      "min": 1.3
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "base",
+      "ratio": 13.73,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "base",
+      "ratio": 13.73,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "base",
+      "ratio": 9.99,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "surface",
+      "ratio": 11.58,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "surface",
+      "ratio": 11.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "surface",
+      "ratio": 8.43,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "well",
+      "ratio": 15.47,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "well",
+      "ratio": 15.47,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "well",
+      "ratio": 11.26,
+      "min": 4.5
      },
      {
       "fg": "kind-1",
@@ -5946,6 +6066,66 @@
       "min": 3
      },
      {
+      "fg": "series-4 (a bar out of focus)",
+      "bg": "series-1 (a bar in focus)",
+      "ratio": 3.29,
+      "min": 1.3
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "base",
+      "ratio": 16.13,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "base",
+      "ratio": 16.13,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "base",
+      "ratio": 9.41,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "surface",
+      "ratio": 17.53,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "surface",
+      "ratio": 17.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "surface",
+      "ratio": 10.22,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "well",
+      "ratio": 14.62,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "well",
+      "ratio": 14.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "well",
+      "ratio": 8.53,
+      "min": 4.5
+     },
+     {
       "fg": "kind-1",
       "bg": "base",
       "ratio": 4.97,
@@ -8280,6 +8460,66 @@
       "bg": "well",
       "ratio": 4.16,
       "min": 3
+     },
+     {
+      "fg": "series-4 (a bar out of focus)",
+      "bg": "series-1 (a bar in focus)",
+      "ratio": 3.27,
+      "min": 1.3
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "base",
+      "ratio": 13.92,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "base",
+      "ratio": 13.92,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "base",
+      "ratio": 9.88,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "surface",
+      "ratio": 11.84,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "surface",
+      "ratio": 11.84,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "surface",
+      "ratio": 8.4,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "well",
+      "ratio": 15.8,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "well",
+      "ratio": 15.8,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "well",
+      "ratio": 11.21,
+      "min": 4.5
      },
      {
       "fg": "kind-1",
@@ -10626,6 +10866,66 @@
       "min": 3
      },
      {
+      "fg": "series-4 (a bar out of focus)",
+      "bg": "series-1 (a bar in focus)",
+      "ratio": 3.28,
+      "min": 1.3
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "base",
+      "ratio": 17.25,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "base",
+      "ratio": 17.25,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "base",
+      "ratio": 8.98,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "surface",
+      "ratio": 18.75,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "surface",
+      "ratio": 18.75,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "surface",
+      "ratio": 9.77,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "well",
+      "ratio": 15.67,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "well",
+      "ratio": 15.67,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "well",
+      "ratio": 8.16,
+      "min": 4.5
+     },
+     {
       "fg": "kind-1",
       "bg": "base",
       "ratio": 4.95,
@@ -12960,6 +13260,66 @@
       "bg": "well",
       "ratio": 4.14,
       "min": 3
+     },
+     {
+      "fg": "series-4 (a bar out of focus)",
+      "bg": "series-1 (a bar in focus)",
+      "ratio": 3.3,
+      "min": 1.3
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "base",
+      "ratio": 13.96,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "base",
+      "ratio": 13.96,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "base",
+      "ratio": 9.97,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "surface",
+      "ratio": 11.73,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "surface",
+      "ratio": 11.73,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "surface",
+      "ratio": 8.38,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "well",
+      "ratio": 15.69,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "well",
+      "ratio": 15.69,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "well",
+      "ratio": 11.21,
+      "min": 4.5
      },
      {
       "fg": "kind-1",
@@ -15306,6 +15666,66 @@
       "min": 3
      },
      {
+      "fg": "series-4 (a bar out of focus)",
+      "bg": "series-1 (a bar in focus)",
+      "ratio": 3.29,
+      "min": 1.3
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "base",
+      "ratio": 13.12,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "base",
+      "ratio": 13.12,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "base",
+      "ratio": 8.85,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "surface",
+      "ratio": 14.2,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "surface",
+      "ratio": 14.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "surface",
+      "ratio": 9.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "well",
+      "ratio": 11.9,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "well",
+      "ratio": 11.9,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "well",
+      "ratio": 8.03,
+      "min": 4.5
+     },
+     {
       "fg": "kind-1",
       "bg": "base",
       "ratio": 4.96,
@@ -17640,6 +18060,66 @@
       "bg": "well",
       "ratio": 4.19,
       "min": 3
+     },
+     {
+      "fg": "series-4 (a bar out of focus)",
+      "bg": "series-1 (a bar in focus)",
+      "ratio": 3.27,
+      "min": 1.3
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "base",
+      "ratio": 13.62,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "base",
+      "ratio": 13.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "base",
+      "ratio": 9.97,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "surface",
+      "ratio": 11.57,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "surface",
+      "ratio": 11.57,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "surface",
+      "ratio": 8.47,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a target line across bars)",
+      "bg": "well",
+      "ratio": 15.56,
+      "min": 3
+     },
+     {
+      "fg": "ink (a bar's value)",
+      "bg": "well",
+      "ratio": 15.56,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the value of a bar out of focus)",
+      "bg": "well",
+      "ratio": 11.39,
+      "min": 4.5
      },
      {
       "fg": "kind-1",

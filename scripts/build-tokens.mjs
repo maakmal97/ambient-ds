@@ -266,6 +266,14 @@ function measure(m, sh) {
     for (const [n, gr] of [named[0], named[1], named[3]]) add("series-" + (i + 1), c, n, gr, E);
     if (m.series[i + 1]) add("series-" + (i + 1), c, "series-" + (i + 2) + " (the next series)", m.series[i + 1], TARGET.floorApart);
   });
+  /* 0.7.39: a bar out of focus is the fourth series beside bars in the first, so the two read apart as neighbours
+     do; a target line is the ink, an edge on each ground a chart stands on; a value beside its bar is text */
+  add("series-4 (a bar out of focus)", m.series[3], "series-1 (a bar in focus)", m.series[0], TARGET.floorApart);
+  for (const [n, gr] of [named[0], named[1], named[3]]) {
+    add("ink (a target line across bars)", m.ink, n, gr, E);
+    add("ink (a bar's value)", m.ink, n, gr, T);
+    add("ink-2 (the value of a bar out of focus)", m.ink2, n, gr, T);
+  }
   /* 0.7, kinds: a kind is a mark's colour and never text's. A chip's dot stands on the chip's well; a
      thumb's ring on its face, which is a surface, and on whatever ground the thumb stands on. Two kinds on
      different rungs (this mode's) read apart by lightness, whatever the eye makes of their hues; the first,

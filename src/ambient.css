@@ -1041,6 +1041,21 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-chart__marks polyline.amb-series-4 { stroke-dasharray: 12 6 1 6; }
 .amb-chart__axis { grid-area: 2 / 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 6px 0 0; padding: 0; list-style: none; line-height: 1.3; text-align: center; }
 .amb-chart__axis > li { overflow: hidden; white-space: nowrap; }
+/* 0.7.39, the owner's word of 25 Nov 2026: a bar's value beside it, a bar out of focus, a target line across the bars.
+   The values stand in a row of their own between the bars and the axis, one to a bar, so each is read with its bar
+   and its name; the table still says them. A bar out of focus takes the fourth series, the mood's own neutral, which
+   is measured on every ground a chart stands on, so the bars in colour carry the point and the rest stay readable.
+   The target line is drawn first, behind the bars, in the ink: it shows above a short bar and between the bars, and
+   a tall bar stands in front of it, so the line never hides a bar's top. */
+.amb-chart__values { grid-area: 2 / 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 6px 0 0; padding: 0; list-style: none; line-height: 1.3; text-align: center; font-weight: 600; color: var(--amb-ink); }
+.amb-chart__values > li { overflow: hidden; white-space: nowrap; }
+.amb-chart__values > li.amb-chart__dim { font-weight: 400; color: var(--amb-ink-2); }
+.amb-chart__values ~ .amb-chart__axis { grid-area: 3 / 2; margin-top: 2px; }
+/* a chart narrower than a phone's (a 320px screen, a narrow pane) drops a row of seven or more values whole, never cuts a digit; the table still says them */
+@container (max-width: 18.5rem) { .amb-chart__values:has(> li:nth-child(7)) { display: none; } .amb-chart__values:has(> li:nth-child(7)) ~ .amb-chart__axis { margin-top: 6px; } }
+.amb-chart__marks rect.amb-chart__dim, .amb-legend__key.amb-chart__dim { color: var(--amb-series-4); }
+.amb-chart__marks polyline.amb-chart__ref { stroke: var(--amb-ink); stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linecap: butt; }
+.amb-legend__key.amb-chart__ref { width: 26px; height: 2px; border-radius: 0; background: repeating-linear-gradient(to right, var(--amb-ink) 0 6px, transparent 6px 10px); }
 /* the figures behind the drawing, one tap away: a table under a 44px line */
 .amb-chart__figures { border-top: 1px solid var(--amb-line); }
 .amb-chart__figures > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); min-height: var(--amb-tap); font-family: inherit; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); cursor: pointer; list-style: none; touch-action: manipulation; }
@@ -2016,6 +2031,10 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-meter { border-color: CanvasText; }
   /* a chart's marks: the text colour, so each stands off the canvas; the make of a line and the size of a mark still tell them apart */
   .amb-series-1, .amb-series-2, .amb-series-3, .amb-series-4 { color: CanvasText; }
+  /* a bar out of focus, its key and its value stay apart from the bars in focus; the target line is the text colour */
+  .amb-chart__marks rect.amb-chart__dim, .amb-legend__key.amb-chart__dim, .amb-chart__values > li.amb-chart__dim { color: GrayText; }
+  .amb-chart__marks polyline.amb-chart__ref { stroke: CanvasText; }
+  .amb-legend__key.amb-chart__ref { forced-color-adjust: none; background: repeating-linear-gradient(to right, CanvasText 0 6px, transparent 6px 10px); }
   .amb-cal__mark--1::before, .amb-cal__mark--2::before, .amb-cal__mark--3::before { background: CanvasText; }
   .amb-chart__share > rect { stroke: Canvas; }
   .amb-prov, .amb-tiles--strip { border-color: CanvasText; }
