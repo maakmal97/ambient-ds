@@ -129,6 +129,10 @@ if (!TODOM.includes("<progress")) throw new Error("the Parts' first to-do carrie
 const TMETER = /<progress class="amb-meter"[^>]*><\/progress>/.exec(TODOM)[0], TFIG = /<div class="amb-task__figures">[\s\S]*?<\/div>\n/.exec(TODOM)[0], TLABEL = ' aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance"';
 const TSW = (t) => work.replace(/<article class="amb-task amb-task--neg">\n<div class="amb-task__head">[\s\S]*?<\/article>/, () => t);
 const TM = (a, b) => { if (!TODOM.includes(a)) throw new Error("not in the to-do: " + a); return TSW(TODOM.replace(a, () => b)); };
+/* the figures and the meter written out: TF puts the stats given and the meter given in the to-do's place, TSTAT is one stat, TMET a meter, TOWED the to-do's own figure */
+const TSTAT = (label, v) => `<div class="amb-stat"><span class="amb-stat__label">${label}</span><span class="amb-stat__value">${v}</span></div>`, TMET = (max, value, label) => `<progress class="amb-meter" max="${max}" value="${value}" aria-label="${label}"></progress>`;
+const TOWED = '<span class="amb-unit">MYR</span> 2,670.00', TF = (stats, meter) => TSW(TODOM.replace(TFIG, () => `<div class="amb-task__figures">${stats}</div>\n`).replace(TMETER, () => meter));
+if (!TFIG.includes(TSTAT("Owed", TOWED))) throw new Error("the to-do's figure is not as the cases write it");
 const TDONE = TODOM.replace("amb-task amb-task--neg", "amb-task amb-task--pos").replace('amb-chip amb-chip--neg">Overdue', 'amb-chip amb-chip--pos">Done').replace(/<div class="amb-task__acts">[\s\S]*?<\/div>\n/, ""), TDONE0 = TDONE.replace(TMETER + "\n", "");
 const TAFTER = TODOM.replace(TMETER + "\n", "").replace(/(<p class="amb-task__text">[^<]*<\/p>\n)/, (m) => m + TMETER + "\n");
 if (TDONE === TODOM || TDONE.includes("amb-task__acts") || TAFTER === TODOM || !TAFTER.includes("</p>\n<progress")) throw new Error("the to-do's variants did not take");
@@ -959,6 +963,21 @@ const CASES = [
   ["a meter with no max", TM(' max="5000"', ""), "does not fit its whole"],
   ["a meter with no value", TM(' value="2670"', ""), "does not fit its whole"],
   ["a meter whose value is below nought", TM('value="2670"', 'value="-1"'), "does not fit its whole"],
+  /* the review's M2: value is the number of the figure the label names, max the number of the whole it names, a figure found on number boundaries only */
+  ["a meter whose value is not its figure", TM('value="2670"', 'value="1000"'), "is not its figure"],
+  ["a meter in thousands, 2.67 of 5 for MYR 2,670.00 of MYR 5,000.00", TM('max="5000" value="2670"', 'max="5" value="2.67"'), "is not its figure"],
+  ["a meter whose max is not the whole its label names", TM("of the MYR 5,000.00", "of the MYR 9,000.00"), "is not the whole its label names"],
+  ["a meter whose label names no whole", TM(TLABEL, ' aria-label="MYR 2,670.00 largest balance"'), "names no whole"],
+  ["a meter whose label holds its figure only inside a longer number", TM(TLABEL, ' aria-label="MYR 12,670.00 of the MYR 5,000.00 largest balance"'), "does not hold its figure"],
+  ["a meter whose second figure is 3 and whose label holds 3 only inside 13 and 30", TF(TSTAT("Owed", TOWED) + TSTAT("Orders", "3"), TMET(5000, 2670, "Due 13 Nov, 30 days late")), "does not hold its figure"],
+  ["a meter whose max is its own figure", TM('max="5000" value="2670"', 'max="2670" value="2670"'), "is not the whole its label names"],
+  ["a meter whose figure is the tail of a longer number in its label", TF(TSTAT("Owed", "670.00"), TMET(5000, 670, "2,670.00 of the 5,000.00 largest balance")), "does not hold its figure"],
+  ["a meter whose figure is the head of a longer number in its label", TF(TSTAT("Owed", "2,670"), TMET(5000, 2670, "2,670.50 of the 5,000.00 largest balance")), "does not hold its figure"],
+  ["a meter on a figure that holds no number", TF(TSTAT("State", "Late"), TMET(5000, 2670, "Late of the MYR 5,000.00 largest balance")), "holds no number"],
+  ["a meter with a percent in a unit span as it stands", TF(TSTAT("Used", '86<span class="amb-unit">%</span>'), TMET(100, 86, "86% of the 100% limit")), null],
+  ["a meter with a percent and a label that spaces it as it stands", TF(TSTAT("Used", '86<span class="amb-unit">%</span>'), TMET(100, 86, "86 % of the 100 % limit")), null],
+  ["a meter on the second of two figures as it stands", TF(TSTAT("Owed", TOWED) + TSTAT("Orders", "3"), TMET(5, 3, "3 of the 5 orders in one run")), null],
+  ["a meter whose label holds dates and a count of days as it stands", TM(TLABEL, ' aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance, due on 10 Nov, 30 days late"'), null],
   /* 0.7.40: a notice that acts (G12) */
   ["a notice with two actions and a status as it stands", abovePanes(ACTN), null],
   ["a notice with one filled action as it stands", NA(THROW, ""), null],

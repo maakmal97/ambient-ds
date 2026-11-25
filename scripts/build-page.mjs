@@ -720,7 +720,16 @@ for (const t of find(top, is("amb-task"))) {
   if (meters.length) {
     const m = meters[0], figs = k.find(is("amb-task__figures")), label = (attr(m, "aria-label") || "").trim(), max = Number(attr(m, "max")), val = Number(attr(m, "value"));
     const state = kind === "Approval" ? "Approval" : (() => { const c = els(head).find(is("amb-chip")); return c ? said(c) : ""; })();
-    const figures = figs ? find(figs, is("amb-stat__value")).map(spoken).filter(Boolean) : [];
+    /* M2: a figure as the stat writes it is a list of parts (a unit span, then the number: MYR, 2,670.00; or the number, then its unit: 86, %). It is found
+       in the label on number boundaries only (never inside a longer number: "3" in "13" or "30", "670.00" in "2,670.00") with the space between its parts
+       optional (86% or 86 %); its number is the first one in it (2,670.00 is 2670, a figure in thousands is not rescaled); the whole the label names is a
+       number of the label outside the figures. The meter's value is the figure's number and its max the whole's */
+    const parts = (n) => (n.text !== undefined ? [n.text.replace(/\s+/g, " ").trim()] : n.kids.flatMap(parts)).filter(Boolean);
+    const stats = figs ? find(figs, is("amb-stat__value")).map(parts).filter((p) => p.length) : [], figures = stats.map((p) => p.join(" "));
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), NUM = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, num = (s) => { const t = s.match(NUM); return t ? Number(t[0].replace(/,/g, "")) : NaN; };
+    const found = stats.map((p) => ({ fig: p.join(" "), re: new RegExp("(?<![\\p{L}\\p{N}])(?<!\\d[.,])" + p.map((x) => x.split(" ").map(esc).join("\\s+")).join("\\s*") + "(?![\\p{L}\\p{N}])(?![.,]\\d)", "gu") })).filter((x) => label.match(x.re));
+    const wholes = [...found.reduce((s, x) => s.replace(x.re, " "), label).matchAll(NUM)].map((t) => Number(t[0].replace(/,/g, ""))), mine = found.map((x) => num(x.fig));
+    const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
     const MARK = '<progress class="amb-meter" max="5000" value="2670" aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance"></progress>';
     if (kind === "Approval") bad(m, "a meter on an approval: its figures decide it and are not a share of anything. Take the <progress> out; a meter is for a to-do whose figure is a share of a stated whole");
     else if (state === "Done") bad(m, "a meter on a to-do that is Done: nothing is left to measure. Take the <progress> out");
@@ -728,8 +737,12 @@ for (const t of find(top, is("amb-task"))) {
     else if (!figs) bad(m, "a meter on a to-do with no figures: a meter measures a figure, so the figure stands first, <div class=\"amb-task__figures\"> of one or two .amb-stat, then " + MARK);
     else if (k[k.indexOf(figs) + 1] !== m) bad(m, "a meter that is not straight after the to-do's figures: " + MARK + " stands in the article itself, right after <div class=\"amb-task__figures\"> and before its <p class=\"amb-task__text\">");
     else if (!label) bad(m, "a meter with no aria-label: say the measure in words, with the figure and the whole, aria-label=\"MYR 2,670.00 of the MYR 5,000.00 largest balance\"");
-    else if (!figures.some((v) => label.includes(v))) bad(m, `a meter whose aria-label ("${label}") does not hold its figure (${figures.map((v) => '"' + v + '"').join(" or ")}): say the figure as the stat does, then the whole, aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance"`);
+    else if (!found.length) bad(m, `a meter whose aria-label ("${label}") does not hold its figure (${figures.map((v) => '"' + v + '"').join(" or ")}) as a number of its own (a figure is not found inside a longer number, "3" is not in "13" or "30"): say the figure as the stat does, then the whole, aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance"`);
     else if (!(max > 0) || !(val >= 0) || val > max) bad(m, `a meter that does not fit its whole (max="${attr(m, "max") ?? ""}" value="${attr(m, "value") ?? ""}"): max is the whole, above 0, and value the figure, from 0 to max, both in the data's own units`);
+    else if (mine.every(Number.isNaN)) bad(m, `a meter on a figure that holds no number (${found.map((x) => '"' + x.fig + '"').join(" or ")}): a meter measures a figure against a stated whole, so the figure is a number, as the stat writes it`);
+    else if (!mine.some((n) => same(val, n))) bad(m, `a meter whose value (value="${attr(m, "value")}") is not its figure: the label names ${found.map((x) => '"' + x.fig + '"').join(" and ")}, so value="${mine.find((n) => !Number.isNaN(n))}", the figure's number as the stat writes it (MYR 2,670.00 is 2670, a figure in thousands is not rescaled)`);
+    else if (!wholes.length) bad(m, `a meter whose aria-label ("${label}") names no whole: after its figure it says what the figure is a share of, aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance"`);
+    else if (!wholes.some((n) => same(max, n))) bad(m, `a meter whose max (max="${attr(m, "max")}") is not the whole its label names (${wholes.join(" or ")}): max is the whole as the label writes it (MYR 5,000.00 is 5000), in the same units as value`);
   }
 }
 /* 0.7.40 (G12): a notice that acts. After its sentence, inside its text span, one or two small pills in <span class="amb-notice__acts">, then an
