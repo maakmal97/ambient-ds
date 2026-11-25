@@ -1279,6 +1279,14 @@ for (const st of find(top, is("amb-settings"))) {
 }
 for (const d of find(top, (n) => n.cls.includes("amb-disclose") && !n.cls.includes("amb-disclose--fold"))) if (d.parent.tag !== "li" || !d.parent.parent.cls.includes("amb-settings__list")) bad(d, 'a row that opens outside a group of settings: <details class="amb-disclose"> is a row of <ul class="amb-settings__list">, one to an <li>');
 
+/* a tone on a settings value itself (0.7.40, G16, the review's M3): .amb-setting__value sets its own colour, as heavy as a tone class and later in
+   the sheet, so a tone written on it is lost and the words are drawn in the second ink, with no error. The tone goes on a span inside the value */
+const TONEWRAP = '<span class="amb-setting__value"><span class="amb-warn">Near the limit</span></span>';
+for (const v of find(top, is("amb-setting__value"))) {
+  const tones = ["amb-warn", "amb-pos", "amb-neg", "amb-muted"].filter((c) => v.cls.includes(c));
+  if (tones.length) bad(v, `a tone on a settings value itself (${tones.join(" and ")}): the value sets its own colour after the tone's, so the tone is lost and the words are drawn in the second ink. Wrap the words in a span inside the value: ${TONEWRAP}`);
+}
+
 /* a second line under a row's value (0.7.40, G15): one word on how sure the figure is, the last child of the value, read on a shut row. The word's
    meaning is said in the row's answer, never in a title (a hover alone) */
 const SUB = '<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>';

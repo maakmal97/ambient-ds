@@ -61,6 +61,8 @@ const salt15 = (b) => salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(S15, 
 const B13 = /<div class="amb-disclose__body">[\s\S]*?<\/div>(?=<\/details>)/.exec(W15)[0], T13 = '<p class="amb-disclose__text">Why, in a sentence.</p>', L13 = (n) => `<div class="amb-prose"><ul>${"<li>An item</li>".repeat(n)}</ul></div>`;
 const P13A = '<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#parts">The 2 orders</a>', P13B = '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Hide for now</button>';
 const body13 = (inner) => salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(B13, `<div class="amb-disclose__body">${inner}</div>`));
+/* the review's M3: the work screen's first settings value, with a tone class on it or wrapped inside it */
+const VAL16 = /<span class="amb-setting__value">[^<]*<\/span>/.exec(work)[0], tone16 = (c) => work.replace(VAL16, VAL16.replace('class="amb-setting__value"', 'class="amb-setting__value ' + c + '"'));
 const sub15 = (w, tag = "span") => `<span class="amb-setting__value">MYR 1,200<${tag} class="amb-setting__sub">${w}</${tag}></span>`;
 /* 0.7.5: the work screen's panes in the one place shown, a save bar over its tab bar, and a to-do to Watch */
 const PANES5 = '<div class="amb-split amb-split--panes">', HIDDEN = '<div class="amb-place" hidden><div class="amb-stack"><p class="amb-empty">No group orders open.</p></div></div>';
@@ -963,6 +965,12 @@ const CASES = [
   ["a meter with no max", TM(' max="5000"', ""), "does not fit its whole"],
   ["a meter with no value", TM(' value="2670"', ""), "does not fit its whole"],
   ["a meter whose value is below nought", TM('value="2670"', 'value="-1"'), "does not fit its whole"],
+  /* the review's M3: a tone on a settings value itself is lost (the value sets its own colour), so the tone goes on a span inside it */
+  ["a settings value with the warn tone wrapped inside it as it stands", work.replace(VAL16, VAL16.replace(/>([^<]*)</, '><span class="amb-warn">$1</span><')), null],
+  ["a settings value carrying amb-warn itself", tone16("amb-warn"), "a tone on a settings value itself (amb-warn)"],
+  ["a settings value carrying amb-pos itself", tone16("amb-pos"), "a tone on a settings value itself (amb-pos)"],
+  ["a settings value carrying amb-neg itself", tone16("amb-neg"), "a tone on a settings value itself (amb-neg)"],
+  ["a settings value carrying amb-muted itself", tone16("amb-muted"), "a tone on a settings value itself (amb-muted)"],
   /* the review's M2: value is the number of the figure the label names, max the number of the whole it names, a figure found on number boundaries only */
   ["a meter whose value is not its figure", TM('value="2670"', 'value="1000"'), "is not its figure"],
   ["a meter in thousands, 2.67 of 5 for MYR 2,670.00 of MYR 5,000.00", TM('max="5000" value="2670"', 'max="5" value="2.67"'), "is not its figure"],
