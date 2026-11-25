@@ -1078,6 +1078,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    body's foot); the group's max-width is the measure of its place (the token as that place sets it: 720px by default, 1080px in the
    Parts' wide wrap, which no place of the specimen is wide enough to reach), it fills a place narrower than that and at 1180 stands
    wider than the plain group (576px) beside it; no page error. A failing case is named.
+   L2 (the review's): a row's answer lines up with a plain answer in the group beside it (its words start straight under the question and end 24px short
+   of the row's end), and its pills are a wrapping row with 8px between them, side by side where they fit and the next under the first where they do not.
    L1 (the review's): the group stops at 720px whatever the place's measure (1080px in the Parts' wide wrap: 1014px at 1440 was about 720px of empty row
    between a name and its figure), so at 1440 it is 720px and the place's own measure rules only where it is narrower; and the answer's list stands in
    prose's measure, 60ch at its own size, never the place's, so at 1180 and 1440 it is narrower than the paragraphs over it */
@@ -1089,12 +1091,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, cs = (e) => getComputedStyle(e);
     const ch60 = (el) => { const d = document.createElement("div"); d.style.width = "60ch"; el.append(d); const w = d.getBoundingClientRect().width; d.remove(); return w; };
     const box = st.querySelector(".amb-settings__list"), help = [...document.querySelectorAll(".amb-settings")].find((x) => x !== st && x.querySelector(".amb-disclose") && !x.classList.contains("amb-settings--wide"));
-    return { group: R(st), box: R(box), plain: help ? R(help) : null, wide: st.classList.contains("amb-settings--wide"), vw: document.documentElement.clientWidth, place: st.parentElement.clientWidth - parseFloat(cs(st.parentElement).paddingLeft) - parseFloat(cs(st.parentElement).paddingRight), measure: parseFloat(cs(st).getPropertyValue("--amb-measure")), maxW: cs(st).maxWidth, rows: [...st.querySelectorAll(".amb-disclose")].map((d) => {
+    return { group: R(st), box: R(box), plain: help ? R(help) : null, plainAns: (() => { const pd = help && help.querySelector(".amb-disclose[open]"), pp = pd && pd.querySelector(":scope > .amb-disclose__text"), ps = pd && pd.querySelector(":scope > summary"); return pp ? { top: pp.getBoundingClientRect().top - ps.getBoundingClientRect().bottom, endGap: pd.getBoundingClientRect().right - (pp.getBoundingClientRect().right - parseFloat(cs(pp).paddingRight)) } : null; })(), wide: st.classList.contains("amb-settings--wide"), vw: document.documentElement.clientWidth, place: st.parentElement.clientWidth - parseFloat(cs(st.parentElement).paddingLeft) - parseFloat(cs(st.parentElement).paddingRight), measure: parseFloat(cs(st).getPropertyValue("--amb-measure")), maxW: cs(st).maxWidth, rows: [...st.querySelectorAll(".amb-disclose")].map((d) => {
       const body = d.querySelector(":scope > .amb-disclose__body"), drawn = !!body && (body.checkVisibility ? body.checkVisibility() : body.getClientRects().length > 0);
       if (!body || !drawn) return { open: d.open, drawn, row: R(d), body: null, bodyFoot: "", texts: [], textInk: "", prose: null, proseSize: 0, proseLh: 0, proseInk: "", proseMax: "", prose60: 0, prosePad: [], items: [], pills: [] };
       const texts = [...body.querySelectorAll(":scope > .amb-disclose__text")], prose = body.querySelector(":scope > .amb-prose"), pills = [...body.querySelectorAll(":scope > .amb-pill")], items = prose ? [...prose.querySelectorAll("li")] : [];
-      return { open: d.open, drawn, row: R(d), body: R(body), bodyFoot: cs(body).paddingBottom, texts: texts.map(R), textInk: texts.length ? cs(texts[0]).color : "", prose: prose ? R(prose) : null, proseSize: prose ? parseFloat(cs(prose).fontSize) : 0, proseLh: prose ? parseFloat(cs(prose).lineHeight) : 0, proseInk: prose ? cs(prose).color : "",
-        proseMax: prose ? cs(prose).maxWidth : "", prose60: prose ? ch60(prose) : 0, prosePad: prose ? [cs(prose).paddingLeft, cs(prose).paddingRight] : [], items: items.map(R), pills: pills.map((p) => ({ ...R(p), tag: p.tagName.toLowerCase(), href: p.getAttribute("href") })) };
+      const ul = prose ? prose.querySelector(":scope > ul") : null;
+      return { open: d.open, drawn, row: R(d), sum: R(d.querySelector(":scope > summary")), body: R(body), bodyFoot: cs(body).paddingBottom, bodyPad: [cs(body).paddingTop, cs(body).paddingRight], textPadR: texts.length ? parseFloat(cs(texts[0]).paddingRight) : 0, ul: ul ? R(ul) : null, texts: texts.map(R), textInk: texts.length ? cs(texts[0]).color : "", prose: prose ? R(prose) : null, proseSize: prose ? parseFloat(cs(prose).fontSize) : 0, proseLh: prose ? parseFloat(cs(prose).lineHeight) : 0, proseInk: prose ? cs(prose).color : "",
+        proseMax: ul ? cs(ul).maxWidth : "", prose60: prose ? ch60(prose) : 0, prosePad: prose ? [cs(prose).paddingLeft, cs(prose).paddingRight] : [], items: items.map(R), pills: pills.map((p) => ({ ...R(p), tag: p.tagName.toLowerCase(), href: p.getAttribute("href") })) };
     }) };
   });
   const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"], ["webkit", 390, "light"]];
@@ -1135,17 +1138,22 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     [again.rows[0], second.rows[1]].forEach((r, i) => {
       const X = i ? second : again, at = `${K} row ${i + 1}`, inside = (b) => b.l >= X.box.l - 0.5 && b.r <= X.box.r + 0.5 && b.b <= X.box.b + 0.5;
       need(at + ": the answer is inside the group's box", !!r.body && inside(r.body));
-      need(at + ": a paragraph, then the list, then the pills, in that order", !!r.body && r.texts.length >= 1 && !!r.prose && r.pills.length >= 1 && r.texts.every((t, j) => j === 0 || t.t >= r.texts[j - 1].b - 1) && r.prose.t >= r.texts[r.texts.length - 1].b - 1 && r.pills[0].t >= r.prose.b - 1 && r.pills.every((p, j) => j === 0 || p.t >= r.pills[j - 1].b - 0.5));
+      need(at + ": a paragraph, then the list, then the pills, in that order", !!r.body && r.texts.length >= 1 && !!r.prose && r.pills.length >= 1 && r.texts.every((t, j) => j === 0 || t.t >= r.texts[j - 1].b - 1) && r.prose.t >= r.texts[r.texts.length - 1].b - 1 && r.pills[0].t >= r.prose.b - 1 && r.pills.every((p, j) => j === 0 || p.t >= r.pills[j - 1].b - 0.5 || (Math.abs(p.t - r.pills[j - 1].t) <= 1 && p.l >= r.pills[j - 1].r - 0.5)));
       need(at + ": the list and every item are inside the group's box", !!r.prose && inside(r.prose) && r.items.length >= 1 && r.items.every(inside));
       need(at + ": the list is the answer's size, 15px, line 1.45", !!r.prose && r.proseSize === 15 && Math.abs(r.proseLh - 15 * 1.45) < 0.1);
       need(at + ": the list is in the paragraphs' ink", !!r.prose && r.proseInk === r.textInk);
       need(at + ": the list has no padding of its own", !!r.prose && r.prosePad.every((p) => p === "0px"));
-      need(at + ": the list has prose's measure, 60ch (" + Math.round(r.prose60) + "px), never the place's (it is " + r.proseMax + ")", !!r.prose && /px$/.test(r.proseMax) && Math.abs(parseFloat(r.proseMax) - r.prose60) <= 0.5 && r.prose.w <= r.prose60 + 0.5);
-      need(at + ": where the paragraphs are wider than 60ch the list is narrower than they are", !!r.prose && r.texts.length > 0 && (r.texts[0].w <= r.prose60 + 50 || r.prose.w < r.texts[0].w - 50));
+      need(at + ": the list has prose's measure, 60ch (" + Math.round(r.prose60) + "px), never the place's (its max-width is " + r.proseMax + ")", !!r.ul && /px$/.test(r.proseMax) && Math.abs(parseFloat(r.proseMax) - r.prose60) <= 0.5 && r.ul.w <= r.prose60 + 0.5);
+      need(at + ": where the paragraphs are wider than 60ch the list is narrower than they are", !!r.ul && r.texts.length > 0 && (r.texts[0].w <= r.prose60 + 50 || r.ul.w < r.texts[0].w - 50));
       need(at + ": every pill is 44px or more tall and inside the group's box", r.pills.length >= 1 && r.pills.every((p) => p.h >= 44 && p.h <= 60 && inside(p)));
-      need(at + ": every pill stands at the answer's start, as wide as its words", r.pills.every((p) => Math.abs(p.l - r.body.l) <= 1 && (w < 1180 || p.w < r.body.w - 40)));
+      need(at + ": the first pill stands at the answer's start, as wide as its words", r.pills.length > 0 && Math.abs(r.pills[0].l - r.body.l) <= 1 && r.pills.every((p) => w < 1180 || p.w < r.body.w - 40));
+      need(at + ": the pills are a wrapping row, 8px apart: side by side where they fit, the next at the start 8px under where they do not", r.pills.every((p, j) => { if (!j) return true; const q = r.pills[j - 1], room = r.body.r - parseFloat(r.bodyPad[1]); return q.r + 8 + p.w <= room + 0.5 ? Math.abs(p.t - q.t) <= 1 && Math.abs(p.l - q.r - 8) <= 1 : p.t - q.b >= 7 && p.t - q.b <= 9 && Math.abs(p.l - r.body.l) <= 1; }));
+      need(at + ": two pills share a line from 390px, where both fit", r.pills.length < 2 || w < 390 || Math.abs(r.pills[1].t - r.pills[0].t) <= 1);
       need(at + ": the pills are a link with an href and a button", r.pills.every((p) => (p.tag === "a" ? !!p.href : p.tag === "button")));
       need(at + ": the body's foot is 12px", r.bodyFoot === "12px");
+      need(at + ": the body has no room over its words and 24px at their end, as a plain answer has", r.bodyPad[0] === "0px" && r.bodyPad[1] === "24px");
+      need(at + ": the answer starts straight under its question, as a plain answer does (" + (X.plainAns ? Math.round(X.plainAns.top) : "none") + "px)", !!X.plainAns && Math.abs(r.texts[0].t - r.sum.b) <= 0.5 && Math.abs(r.texts[0].t - r.sum.b - X.plainAns.top) <= 0.5);
+      need(at + ": its words end 24px short of the row's end, as a plain answer's do", !!X.plainAns && Math.abs(r.row.r - (r.texts[0].r - r.textPadR) - 24) <= 1 && Math.abs(r.row.r - (r.texts[0].r - r.textPadR) - X.plainAns.endGap) <= 1);
       need(at + ": the last pill stands 12px clear of the row's end", r.pills.length > 0 && r.row.b - r.pills[r.pills.length - 1].b >= 11.5);
     });
     need(K + " no page error", !errs.length);
@@ -1153,7 +1161,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a row whose answer holds a list and pills (G13): a paragraph, a list in the measure at the answer's size and ink, and small pills 44px tall at the answer's start, all inside the group's box, 12px clear of the row's end, the group's max-width 720px at most (the place's measure only where less) and as wide as the place allows, the list prose's 60ch, at 320, 390, 1180 and 1440 in Edge and at 390 in WebKit${ok ? "" : " " + bad.join("; ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a row whose answer holds a list and pills (G13): a paragraph, a list in the measure at the answer's size and ink, and small pills 44px tall at the answer's start, all inside the group's box, 12px clear of the row's end, the group's max-width 720px at most (the place's measure only where less) and as wide as the place allows, the list prose's 60ch, the answer lined up with a plain one and its pills a wrapping row, at 320, 390, 1180 and 1440 in Edge and at 390 in WebKit${ok ? "" : " " + bad.join("; ")}`);
   if (!ok) failed++;
   audits.push({ what: "a row whose answer holds a list and pills (G13)", ...got, pass: ok });
 }
