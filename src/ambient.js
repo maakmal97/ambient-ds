@@ -427,7 +427,27 @@
        opens upward, and what is left out of sight is brought in. A line with no offset parent (null where nothing is laid
        out) is read from its button, and stands as though hung from its head */
     roomFor(line.offsetParent && line.offsetParent !== box ? line.offsetParent : btn, line);
-    if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" });
+    lineInto(box, line);
+  }
+  /* what scrolls an element up and down: the nearest ancestor that scrolls vertically, else the page */
+  function vScroller(el) {
+    for (var n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      var o = getComputedStyle(n).overflowY;
+      if (o === "auto" || o === "scroll") return n;
+    }
+    return document.scrollingElement;
+  }
+  /* the open line brought into view. In a wide table's frame the sideways scroll is the point, so the browser's own call; anywhere else
+     only the nearest vertical scroller moves, by its scrollTop, holding its scroll-padding as the browser's call does: scrollIntoView also
+     scrolls an overflow-x: hidden screen sideways (94px at 390 with the text at 200%, left there once the line shut; the review's L1, 0.7.39) */
+  function lineInto(box, line) {
+    if (box.closest(".amb-wide")) { if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" }); return; }
+    var sc = vScroller(line);
+    if (!sc) return;
+    var cs = getComputedStyle(sc), r = line.getBoundingClientRect(), s = sc === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : sc.getBoundingClientRect();
+    var top = s.top + (parseFloat(cs.scrollPaddingTop) || 0), bottom = s.bottom - (parseFloat(cs.scrollPaddingBottom) || 0);
+    if ((r.top >= top && r.bottom <= bottom) || (r.top < top && r.bottom > bottom)) return;
+    sc.scrollTop += r.bottom > bottom ? Math.min(r.bottom - bottom, r.top - top) : r.top - top;
   }
   /* ---- a head that sorts (0.7.39, G2): its th takes aria-sort (ascending, descending, then back; a head with
      data-amb-sort-first="descending" begins descending), every other head of the table loses it, and the table hears
@@ -497,14 +517,8 @@
   function headClear(t) {
     var table = t.closest(".amb-table--long"), th = table && table.tHead && table.tHead.rows[0] && table.tHead.rows[0].cells[0];
     if (!th || document.activeElement !== t) return;
-    var lack = th.getBoundingClientRect().bottom + 8 - t.getBoundingClientRect().top, sc = t.parentElement;
-    if (lack <= 0) return;
-    for (; sc && sc !== document.body && sc !== document.documentElement; sc = sc.parentElement) {
-      var o = getComputedStyle(sc).overflowY;
-      if (o === "auto" || o === "scroll") break;
-    }
-    if (!sc || sc === document.body || sc === document.documentElement) sc = document.scrollingElement;
-    if (sc) sc.scrollTop -= Math.ceil(lack);
+    var lack = th.getBoundingClientRect().bottom + 8 - t.getBoundingClientRect().top, sc = vScroller(t);
+    if (lack > 0 && sc) sc.scrollTop -= Math.ceil(lack);
   }
   document.addEventListener("focusin", function (e) {
     var t = e.target, key = false;

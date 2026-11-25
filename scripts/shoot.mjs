@@ -1635,6 +1635,110 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "an explained head with a line that has no offset parent", ...got, pass: ok });
 }
 
+/* 0.7.39 (the review's L1): an explained head's line opens and shuts without moving the screen sideways. At 390 with the text at 200% the
+   Parts' ledger (four columns, 431 to 448px wide in a screen 390px wide that clips what it holds) is wider than its screen, and a line
+   that fits neither side was brought into view by scrollIntoView, which also scrolls an overflow-x: hidden screen sideways (94px for the
+   Date head, 74px for Units) and left it there once the line shut. A line is opened by a click and shut by a second (from the page: a tap
+   by Playwright scrolls the screen itself to reach a button that stands partly outside it, as the Units head's does), the long ledger
+   and the same ledger as a plain table, the Date head given the Code head's explanation (as the long table's audit does) and the Units
+   head's own, in Edge and in WebKit by touch. Read before the tap, with the line open and after it shut: the screen's scrollLeft and the
+   page's are 0 each time, and the line is drawn and its head's button says so. In a wide table's frame the sideways scroll is the point
+   (the wide table's audit holds that). What the vertical scroll still does is held too: in a window 330px tall the Units head's line, which has no room
+   above it and too little below, opens downward and the screen scrolls up to bring the whole line in, clear of its scroll padding at the foot. No page error.
+   A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  /* page-side: the ledger found by its mark, the screen that scrolls it, and the two sideways positions */
+  const READ = (tb) => {
+    let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    sc = sc || document.scrollingElement;
+    return [sc.scrollLeft, document.scrollingElement.scrollLeft, sc.scrollWidth > sc.clientWidth + 1];
+  };
+  for (const kit of ["edge", "webkit"]) for (const table of ["long", "plain"]) for (const head of [1, 3]) {
+    const K = `390 ${kit} 200% ${table} table, the ${["Code", "Date", "Entry", "Units"][head]} head's line`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(390, 800, 1, { hasTouch: true, isMobile: true }));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.evaluate(([table, head]) => {
+      document.documentElement.style.fontSize = "200%";
+      const tb = document.querySelector("table.amb-table--long:not(.amb-table--stack)");
+      tb.setAttribute("data-k", "ledger");
+      if (table === "plain") tb.classList.remove("amb-table--long");
+      const heads = [...tb.querySelectorAll("thead > tr > th")];
+      if (head === 1) {
+        const from = heads[0].querySelector(".amb-explain"), clone = from.cloneNode(true), line = clone.querySelector(".amb-explain__line"), btn = clone.querySelector(".amb-explain__btn");
+        line.id = "explain-ledger-date"; btn.setAttribute("aria-controls", line.id); btn.setAttribute("aria-describedby", line.id); btn.firstChild.nodeValue = "Date";
+        heads[1].textContent = ""; heads[1].append(clone);
+      }
+      for (let n = tb; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+      let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+      sc = sc || document.scrollingElement;
+      sc.scrollTop += tb.getBoundingClientRect().top - (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) - 120;
+    }, [table, head]);
+    await page.waitForTimeout(200);
+    const tbl = page.locator("table[data-k]"), btn = tbl.locator("thead > tr > th").nth(head).locator(".amb-explain__btn");
+    const before = got[K] = { before: await tbl.evaluate(READ) };
+    need(K + " the ledger is wider than its screen's room and the screen clips it, so the case means something", before.before[2]);
+    await btn.evaluate((b) => b.click());
+    await page.waitForTimeout(300);
+    before.open = await tbl.evaluate(READ);
+    before.line = await tbl.evaluate((tb, head) => { const b = tb.querySelectorAll("thead > tr > th")[head].querySelector(".amb-explain__btn"), l = document.getElementById(b.getAttribute("aria-controls")); return { vis: l.checkVisibility ? l.checkVisibility() : !l.hidden, exp: b.getAttribute("aria-expanded"), fit: l.hasAttribute("data-amb-fit"), span: l.hasAttribute("data-amb-span") }; }, head);
+    need(K + " the click opened the line", before.line.vis && before.line.exp === "true");
+    need(K + " the screen's and the page's scrollLeft stay 0 with the line open (" + before.open[0] + " and " + before.open[1] + ")", before.open[0] === 0 && before.open[1] === 0);
+    await btn.evaluate((b) => b.click());
+    await page.waitForTimeout(300);
+    before.shut = await tbl.evaluate(READ);
+    need(K + " the second click shut it", (await btn.getAttribute("aria-expanded")) === "false");
+    need(K + " the screen's and the page's scrollLeft stay 0 once it is shut (" + before.shut[0] + " and " + before.shut[1] + ")", before.shut[0] === 0 && before.shut[1] === 0);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  /* what the vertical scroll still does: in a window 330px tall with the text at 200%, the Units head 110px from the screen's top has no room for its line
+     above it and not enough under it (the dock and the screen's scroll padding hold the foot), so it opens downward and the screen scrolls up by what is
+     left out of sight: the whole line stands within the screen less its scroll padding at the foot, the screen moved up, the screen's scrollLeft 0 */
+  for (const kit of ["edge", "webkit"]) {
+    const K = `330 tall ${kit} 200% the Units head's line under a short room`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 390, height: 330 }, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(390, 330, 1, { hasTouch: true, isMobile: true }));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const set = await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+      const R = (e) => e.getBoundingClientRect(), tb = document.querySelector("table.amb-table--long:not(.amb-table--stack)");
+      tb.setAttribute("data-k", "ledger");
+      for (let n = tb; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+      let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+      const th = tb.querySelectorAll("thead > tr > th")[3];
+      sc.scrollTop += R(tb).top - R(sc).top;
+      sc.scrollTop += R(th).top - R(sc).top - 110;
+      return { headAt: Math.round(R(th).top - R(sc).top), scrolled: sc.scrollTop };
+    });
+    await page.waitForTimeout(200);
+    await page.locator("table[data-k] thead > tr > th").nth(3).locator(".amb-explain__btn").evaluate((b) => b.click());
+    await page.waitForTimeout(300);
+    const g = got[K] = await page.evaluate(() => {
+      const R = (e) => e.getBoundingClientRect(), tb = document.querySelector("table[data-k]"), l = tb.querySelectorAll("thead > tr > th")[3].querySelector(".amb-explain__line");
+      let sc = tb.parentElement; while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+      const cs = getComputedStyle(sc), S = R(sc), r = R(l);
+      return { up: l.hasAttribute("data-amb-up"), vis: l.checkVisibility ? l.checkVisibility() : !l.hidden, top: r.top - S.top, bottom: S.bottom - r.bottom, padFoot: parseFloat(cs.scrollPaddingBottom) || 0, scrolled: sc.scrollTop, left: sc.scrollLeft };
+    });
+    got[K].headAt = set.headAt; got[K].before = set.scrolled;
+    need(K + " the head stood 110px down and the line opened downward, with no room above it", set.headAt === 110 && g.vis && !g.up);
+    need(K + " the screen scrolled up to bring the line in (" + Math.round(set.scrolled) + " to " + Math.round(g.scrolled) + ")", g.scrolled > set.scrolled + 5);
+    need(K + " the whole line stands clear of the screen's scroll padding at its foot (" + Math.round(g.bottom) + "px of room against " + g.padFoot + "px)", g.bottom >= g.padFoot - 1.5 && g.top >= 0);
+    need(K + " the screen's scrollLeft is 0", g.left === 0);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  an explained head's line opens and shuts without moving the screen sideways: at 390 with the text at 200%, the long ledger and the plain one, the Date head's line and the Units head's, a click and a second click, scrollLeft 0 on the screen and the page before, open and shut, in Edge and WebKit; and in a window 330px tall the line the screen has to scroll up for is brought in whole${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "an explained head's line moves nothing sideways", ...got, pass: ok });
+}
+
 /* 0.7.39: a stacked table's head stands still, whatever a page sets (the Desk's finding b). A page's own CSS that makes `thead th`
    sticky (written here as a consumer would, a plain `thead th { position: sticky; top: 0 }` in a stylesheet of the page's own origin,
    which the page's policy allows) would make each cell of a stacked table's key the containing block of its line: the line drew as
