@@ -14,6 +14,10 @@
   Edge by touch: 137px at 667 by 375 (was 89, the Grade head's line cut at 41 of 54px, now whole) and 82 at 568 by 320 (was 34); the page a
   thumb reaches between the frame and the pill is 52px (was 100), over a tap's 44. Upright phones and 960px up are as before (558 at 390 by
   844, 436 at 1180 by 820). Shoot's "a wide table" audit reads both windows at 390 (Edge and WebKit, light), red by three mutations.
+  The review (0.7.39, its L3) settled the bound and the floor, no code: 480px is the right bound for the phone held wide (every phone held
+  wide is 320 to 430px tall, and no tablet is), and 51 to 52px of page is room above a 44px tap. Residual, recorded as the floor: at 568 by 320
+  the 82px frame still cuts every head's line (34 of 54px), and no keep that leaves a 44px band can hold it; the review measured 137 at 667 by
+  375, 122 at 740 by 360, 152 at 844 by 390 and 192 at 932 by 430, each with every line whole.
 - 0.7.39, the Desk's finding (b): a stacked table's head cells are `position: static` (`.amb-table--stack > thead > tr > th`, inside the stack's container
   query, one class heavier than a page's own `thead th` or `.table thead th`). A page whose CSS made `thead th` sticky made each cell of G3's key the
   containing block of its line, which drew 46px wide and 360px tall under the cell, not across the key (60px on the Desk's own text). Shoot's "a stacked
