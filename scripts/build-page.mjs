@@ -409,13 +409,14 @@ for (const f of find(top, is("amb-chart"))) {
     const steps = els(scale).map((li) => said(li)), ticks = steps.map(num), topV = ticks[0], floor = ticks[ticks.length - 1], foot = steps[steps.length - 1];
     if (ticks.length < 3 || ticks.length > 6 || ticks.some(isNaN) || !(topV > floor) || ticks.some((t, i) => i && !near(ticks[i - 1] - t, (topV - floor) / (ticks.length - 1))) || steps.some((s) => s.length > 6)) { bad(scale, `the scale reads [${steps.join(", ")}]: three to six figures in equal steps, from the top of the axis down to its foot (500, 400, 300, 200, 100, 0), each six characters at most (15,000). Shorten larger numbers with the unit (MYR '000, MYR m)`); continue; }
     if (steps.some(bare)) { uncommaed(scale, steps.find(bare)); continue; }
-    const rects = find(svg, (n) => n.tag === "rect"), lines = find(svg, (n) => n.tag === "polyline"), g = els(svg)[0], vb = box(svg), a = geo;
+    /* 0.7.39: a reference line (amb-chart__ref) is a polyline but no series; it is checked on its own below */
+    const rects = find(svg, (n) => n.tag === "rect"), polys = find(svg, (n) => n.tag === "polyline"), refs = polys.filter(is("amb-chart__ref")), lines = polys.filter((n) => !n.cls.includes("amb-chart__ref")), g = els(svg)[0], vb = box(svg), a = geo;
     if (vb.length !== 4 || vb[0] || vb[1] || vb[2] !== N || !near(vb[3], topV - floor) || attr(svg, "preserveAspectRatio") !== "none") bad(svg, `the drawing's viewBox is "${attr(svg, "viewBox")}": it is the data's own, viewBox="0 0 ${N} ${show(topV - floor)}" preserveAspectRatio="none", as wide as the points are many (${N}) and as tall as the axis runs (${show(topV)} less ${show(floor)})`);
     const turn = /^translate\(0[ ,]+(-?[\d.]+)\)\s*scale\(1[ ,]+-1\)$/.exec(g && g.tag === "g" && els(svg).length === 1 ? (attr(g, "transform") || "").trim() : "");
     if (!turn || !near(+turn[1], topV)) bad(svg, `every mark of the drawing stands in one <g transform="translate(0 ${show(topV)}) scale(1 -1)">, the top of the axis in it: that turns the drawing the right way up, so a bar's height is its figure`);
     if (find(svg, (n) => !["g", "rect", "polyline"].includes(n.tag)).length) bad(svg, "only <g>, <rect> and <polyline> stand in a chart's drawing: no text, path, line or circle. Words stand outside it, in the scale, the axis, the legend and the table");
     if (els(axis).length !== N || els(axis).some((li) => !said(li) || said(li).length > (N > 8 ? 3 : 4))) bad(axis, `the axis has ${els(axis).length} labels for ${N} points: one <li> for each line of the table, four characters at most (May, Q3, 2027), and three when there are more than eight points (Jan, W9). The table carries the point's full name`);
-    if (!rects.length === !lines.length) { bad(svg, "a plot draws bars (<rect>) or lines (<polyline>), and one kind only: bars with a line across them are not in the system. Draw two charts"); continue; }
+    if (!rects.length === !lines.length) { bad(svg, 'a plot draws bars (<rect>) or lines (<polyline>), and one kind only: a series of lines across bars is not in the system. Draw two charts, or, for a target the bars are held against, one <polyline class="amb-chart__ref">'); continue; }
     if (floor !== 0 && rects.length) bad(scale, `bars on an axis that starts at ${foot}: a bar is read by its length, so the scale of a bar chart ends at 0`);
     else if (floor !== 0 && !said(cap).includes("starts at " + foot)) bad(cap, `the axis starts at ${foot} and the chart does not say so: put <span class="amb-chart__note">The axis starts at ${foot}, not zero.</span> inside the title`);
     if ((floor !== 0 && !rects.length) !== plot.cls.includes("amb-chart__plot--raised") && !(rects.length && floor !== 0)) bad(plot, floor !== 0 ? `the axis starts at ${foot}, so the plot is <div class="amb-chart__plot amb-chart__plot--raised">: its foot is then drawn as one more line of the scale and not as zero` : "amb-chart__plot--raised on an axis that starts at 0: take the class off. It is for a line chart whose scale ends above zero");
@@ -439,10 +440,43 @@ for (const f of find(top, is("amb-chart"))) {
         if (seriesOf(pl) !== k || pts.length !== N || pts.some((p, i) => p.length !== 2 || !near(p[0], i + 0.5) || !near(p[1], vals[i][k]))) bad(pl, `the line for ${names[k]} does not follow its figures: write <polyline class="${SERIES[k]}" points="${vals.map((r, i) => `${i + 0.5},${r[k]}`).join(" ")}"/>. One point for each line of the table: x is half way along its place (0.5, 1.5, 2.5) and y is the figure itself`);
       });
     }
-    const items = leg ? els(leg) : [];
-    if (names.length > 1 || leg) {
-      if (!leg || items.length !== names.length || items.some((li, i) => !keyed(li, i) || words(li, "amb-legend__name") !== names[i]) || leg.cls.includes("amb-legend--lines") !== !!lines.length)
-        bad(leg || f, `${leg ? "the legend does not match the series" : "a legend missing"}: a chart of two or more series has, after its plot, <ul class="amb-legend${lines.length ? " amb-legend--lines" : ""}"> holding ${names.map((n, i) => `<li><span class="amb-legend__key ${SERIES[i]}"></span><span class="amb-legend__name">${n}</span></li>`).join("")}: one for each series, named as the table's headings are, in their order${lines.length ? "" : ". amb-legend--lines is for lines only"}`);
+    /* 0.7.39, the owner's word of 25 Nov 2026: bars out of focus, the values beside the bars, and a target line across them */
+    const dims = rects.filter(is("amb-chart__dim")), focus = dims.length > 0 && names.length === 1;
+    const dimElse = find(plot, (n) => n.cls.includes("amb-chart__dim") && n.tag !== "rect" && !(n.tag === "li" && n.parent.cls.includes("amb-chart__values")))[0];
+    if (dimElse) bad(dimElse, "amb-chart__dim stands only on a bar (<rect>) and on its value: a line, a scale or an axis is never out of focus");
+    if (dims.length && names.length !== 1) bad(dims[0], "bars out of focus (amb-chart__dim) are for a bar chart of one series: with two, the second series is already what the first is held against");
+    else if (dims.length && dims.length === rects.length) bad(svg, "every bar is out of focus (amb-chart__dim): leave the bars that carry the point in full colour, and take the class off them");
+    const shown = els(plot).find(is("amb-chart__values")), kidsOf = els(plot);
+    if (shown) {
+      const cells = rows.map((tr) => said(els(tr)[1] || tr)), lis = els(shown), byPoint = Array.from({ length: N }, (_, i) => rects.find((r) => Math.floor(a(r, "x") + 1e-9) === i));
+      if (!rects.length || names.length !== 1) bad(shown, "values beside the bars (amb-chart__values) are for a bar chart of one series: with two series, or lines, the figures table carries them");
+      else if (shown.tag !== "ol" || attr(shown, "aria-hidden") !== "true" || !(kidsOf.indexOf(svg) < kidsOf.indexOf(shown) && kidsOf.indexOf(shown) < kidsOf.indexOf(axis))) bad(shown, 'the values are <ol class="amb-chart__values" aria-hidden="true">, between the drawing and the axis: the table already says them to a reader who cannot see the bars');
+      else if (lis.length !== N || lis.some((li, i) => said(li) !== cells[i])) bad(shown, `the values read [${lis.map((li) => said(li)).join(", ")}]: one <li> for each bar, in the axis's order, each written as its figure in the table: ${cells.map((c) => `<li>${c}</li>`).join("")}`);
+      else if (lis.some((li) => said(li).length > (N > 8 ? 3 : 5))) bad(shown, `a value is too long to stand under its bar on a phone: with ${N} bars each is ${N > 8 ? "three" : "five"} characters at most (${N > 8 ? "999, 9.5" : "102.4, 9,999"}). Write the table in a larger unit (MYR '000, MYR m), or leave amb-chart__values out: the table carries the figures`);
+      else { const off = lis.findIndex((li, i) => li.cls.includes("amb-chart__dim") !== !!(byPoint[i] && byPoint[i].cls.includes("amb-chart__dim"))); if (off >= 0) bad(lis[off], `the value for ${point(off)} is out of step with its bar: a value takes amb-chart__dim when, and only when, its bar does, so the two read together`); }
+    }
+    let rv = NaN;
+    if (refs.length) {
+      const R = refs[0], pts = (attr(R, "points") || "").trim().split(/\s+/).map((p) => p.split(",").map(Number));
+      rv = pts[0] ? pts[0][1] : NaN;
+      if (refs.length > 1) bad(refs[1], "two reference lines: a chart holds one target. Draw a second chart, or say the second figure in words");
+      else if (!rects.length) bad(R, "a reference line (amb-chart__ref) is for bars: on a line chart a target is a series of its own, the same figure at every point");
+      else if (seriesOf(R) >= 0) bad(R, "a reference line takes no series class: it is <polyline class=\"amb-chart__ref\">, drawn in the ink, so it never reads as one more series");
+      else if (pts.length !== 2 || pts.some((p) => p.length !== 2 || isNaN(p[1])) || pts[0][0] !== 0 || pts[1][0] !== N || pts[0][1] !== pts[1][1] || !(rv > floor && rv <= topV)) bad(R, `the reference line is drawn points="${attr(R, "points")}": it runs level across the whole drawing at its figure, points="0,V ${N},V", with V above ${foot} and at most ${steps[0]}`);
+      else if (els(g)[0] !== R) bad(R, "the reference line is the first mark in the <g>, so the bars stand in front of it and none is hidden behind the line");
+    }
+    const items = leg ? els(leg) : [], keyOf = (li) => find(li, is("amb-legend__key"))[0], isRef = (li) => !!(keyOf(li) && keyOf(li).cls.includes("amb-chart__ref"));
+    const refLi = items.length && isRef(items[items.length - 1]) ? items[items.length - 1] : null, own = refLi ? items.slice(0, -1) : items;
+    if (refs.length && !isNaN(rv)) {
+      const named = refLi ? (words(refLi, "amb-legend__name").match(/-?[\d,]*\.?\d+/g) || []).map(num) : [];
+      if (!refLi || !named.some((x) => near(x, rv)) || leg.cls.includes("amb-legend--lines")) bad(leg || f, `${refLi ? "the reference line's key does not say its figure" : "a reference line with no key"}: the legend, <ul class="amb-legend">, ends with <li><span class="amb-legend__key amb-chart__ref"></span><span class="amb-legend__name">Target, ${show(rv)}</span></li>, its name saying what the line is and the figure it stands at`);
+    } else if (refLi || items.slice(0, -1).some(isRef)) bad(leg, "a reference line's key with no reference line in the drawing: take the key out, or draw <polyline class=\"amb-chart__ref\">");
+    if (focus) {
+      if (!leg || own.length !== 2 || !keyed(own[0], 0) || keyOf(own[0]).cls.includes("amb-chart__dim") || !keyed(own[1], 0) || !keyOf(own[1]).cls.includes("amb-chart__dim") || leg.cls.includes("amb-legend--lines"))
+        bad(leg || f, `${leg ? "the legend does not say what is in focus" : "bars out of focus with no legend"}: after the plot comes <ul class="amb-legend"> holding <li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">what the bars in colour are (Short of target)</span></li><li><span class="amb-legend__key amb-series-1 amb-chart__dim"></span><span class="amb-legend__name">what the rest are (At or above target)</span></li>${refs.length ? ", then the reference line's key" : ""}. A colour never carries a meaning alone`);
+    } else if (names.length > 1 || leg) {
+      if (!leg || own.length !== names.length || own.some((li, i) => !keyed(li, i) || words(li, "amb-legend__name") !== names[i]) || leg.cls.includes("amb-legend--lines") !== !!lines.length)
+        bad(leg || f, `${leg ? "the legend does not match the series" : "a legend missing"}: ${refs.length ? "a chart with a reference line" : "a chart of two or more series"} has, after its plot, <ul class="amb-legend${lines.length ? " amb-legend--lines" : ""}"> holding ${names.map((n, i) => `<li><span class="amb-legend__key ${SERIES[i]}"></span><span class="amb-legend__name">${n}</span></li>`).join("")}${refs.length ? ", then the reference line's key" : ""}: one for each series, named as the table's headings are, in their order${lines.length ? "" : ". amb-legend--lines is for lines only"}`);
     }
   }
   if (shareBar) {

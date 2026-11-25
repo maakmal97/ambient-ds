@@ -22,6 +22,8 @@ const nine = (label) => { const v = [3, 4, 5, 6, 7, 8, 9, 8, 7]; return `<figure
 <details class="amb-chart__figures"><summary>The figures</summary><table class="amb-table"><thead><tr><th scope="col">Week</th><th scope="col" class="is-num">Orders</th></tr></thead><tbody>${v.map((h, i) => `<tr><th scope="row">Week ${i + 1}</th><td class="is-num">${h}</td></tr>`).join("")}</tbody></table></details>
 <p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Counted from the order book.</p></figure>`; };
 const swap = (fig) => dash.replace(/<figure class="amb-chart">[\s\S]*?<\/figure>/, fig);
+/* the dashboard with one or more replacements, each of which must find its text, so a fault never passes by missing its mark */
+const D = (...ab) => { let s = dash; for (let i = 0; i < ab.length; i += 2) { const t = s.replace(ab[i], ab[i + 1]); if (t === s) throw new Error("not in the dashboard: " + ab[i]); s = t; } return s; };
 /* the work screen with a kind on a chip in the approval's head and on a ringed thumb in the inbox (0.7), and its foot and its box to write in */
 const HEAD = '<div class="amb-task__head"><span class="amb-task__kind">Approval</span></div>', TP = '<span class="amb-thumb" aria-hidden="true">TP</span>';
 const kinded = work.replace(HEAD, HEAD.replace("</div>", '<span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span></div>')).replace(TP, '<span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">TP</span>');
@@ -422,6 +424,32 @@ const CASES = [
   ["dashboard headline is a label", dash.replace(/<h1 class="amb-hero__title">[^<]*<\/h1>/, '<h1 class="amb-hero__title">Sales dashboard</h1>'), "what the figures say"],
   ["pane of two sizes", dash.replace('class="amb-pane amb-pane--wide"', 'class="amb-pane amb-pane--wide amb-pane--half"'), "two sizes"],
   ["dashboard and document at once", dash.replace('<div class="amb-dash">', '<div class="amb-doc"><div class="amb-doc__body"></div></div><div class="amb-dash">'), "not both"],
+  /* 0.7.39: bars out of focus, values beside the bars, a target line (the dashboard's branch chart) */
+  ["focus on a chart of two series", D('<rect class="amb-series-1" x="0.14"', '<rect class="amb-series-1 amb-chart__dim" x="0.14"'), "are for a bar chart of one series"],
+  ["every bar out of focus", D('<rect class="amb-series-1" x="2.2"', '<rect class="amb-series-1 amb-chart__dim" x="2.2"', '<rect class="amb-series-1" x="4.2"', '<rect class="amb-series-1 amb-chart__dim" x="4.2"'), "every bar is out of focus"],
+  ["a line out of focus", D('<polyline class="amb-series-1" points="0.5,41', '<polyline class="amb-series-1 amb-chart__dim" points="0.5,41'), "stands only on a bar"],
+  ["focus with no key for the rest", D('<li><span class="amb-legend__key amb-series-1 amb-chart__dim"></span><span class="amb-legend__name">At or above target</span></li>', ""), "does not say what is in focus"],
+  ["focus with no legend", D(/<ul class="amb-legend"><li><span class="amb-legend__key amb-series-1"><\/span><span class="amb-legend__name">Short of target[\s\S]*?<\/ul>\n/, ""), "out of focus with no legend"],
+  ["a value that is not its figure", D("<li>61.5</li>", "<li>62.5</li>"), "the values read"],
+  ["a value a bar short", D("<li>70.2</li></ol>", "</ol>"), "the values read"],
+  ["a value out of step with its bar", D('<li class="amb-chart__dim">94.8</li>', "<li>94.8</li>"), "out of step with its bar"],
+  ["values a screen reader hears twice", D('<ol class="amb-chart__values" aria-hidden="true">', '<ol class="amb-chart__values">'), "between the drawing and the axis"],
+  ["values under the axis", D(/(<ol class="amb-chart__values"[^\n]*<\/ol>)\n(<ol class="amb-chart__axis"[^\n]*?<\/ol>)/, "$2\n$1"), "between the drawing and the axis"],
+  ["values on a line chart", D('points="0.5,41 1.5,40 2.5,38 3.5,39 4.5,36 5.5,34"/></g></svg>', 'points="0.5,41 1.5,40 2.5,38 3.5,39 4.5,36 5.5,34"/></g></svg><ol class="amb-chart__values" aria-hidden="true"><li>41</li><li>40</li><li>38</li><li>39</li><li>36</li><li>34</li></ol>'), "are for a bar chart of one series"],
+  ["a target line in front of the bars", D('<polyline class="amb-chart__ref" points="0,75 5,75"/>', "", 'height="70.2"/></g>', 'height="70.2"/><polyline class="amb-chart__ref" points="0,75 5,75"/></g>'), "the first mark in the <g>"],
+  ["a target line on a slant", D('points="0,75 5,75"', 'points="0,75 5,80"'), "runs level across the whole drawing"],
+  ["a target line short of the edge", D('points="0,75 5,75"', 'points="0,75 4,75"'), "runs level across the whole drawing"],
+  ["a target line off the scale", D('points="0,75 5,75"', 'points="0,130 5,130"'), "runs level across the whole drawing"],
+  ["a target line as a series", D('<polyline class="amb-chart__ref" points', '<polyline class="amb-chart__ref amb-series-2" points'), "takes no series class"],
+  ["two target lines", D('<polyline class="amb-chart__ref" points="0,75 5,75"/>', '<polyline class="amb-chart__ref" points="0,75 5,75"/><polyline class="amb-chart__ref" points="0,90 5,90"/>'), "two reference lines"],
+  ["a target line on a line chart", D('<g transform="translate(0 50) scale(1 -1)"><polyline class="amb-series-1" points="0.5,41', '<g transform="translate(0 50) scale(1 -1)"><polyline class="amb-chart__ref" points="0,40 6,40"/><polyline class="amb-series-1" points="0.5,41'), "is for bars"],
+  ["a target line with no key", D('<li><span class="amb-legend__key amb-chart__ref"></span><span class="amb-legend__name">Target, 75</span></li>', ""), "a reference line with no key"],
+  ["a target key with no figure", D(">Target, 75<", ">Target<"), "does not say its figure"],
+  ["a target key at the wrong figure", D(">Target, 75<", ">Target, 70<"), "does not say its figure"],
+  ["a target key with no line", D('<polyline class="amb-chart__ref" points="0,75 5,75"/>', ""), "with no reference line in the drawing"],
+  ["a value too long for a phone", D('<li class="amb-chart__dim">102.4</li>', '<li class="amb-chart__dim">102.40</li>', '<td class="is-num">102.4</td>', '<td class="is-num">102.40</td>'), "too long to stand under its bar"],
+  ["a target alone, its series keyed first", D(/ amb-chart__dim"/g, '"', /<li class="amb-chart__dim">/g, "<li>", '<li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">Short of target</span></li><li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">At or above target</span></li>', '<li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">Sales</span></li>'), null],
+  ["a target alone keyed with no series", D(/ amb-chart__dim"/g, '"', /<li class="amb-chart__dim">/g, "<li>", '<li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">Short of target</span></li><li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">At or above target</span></li>', ""), "a chart with a reference line"],
   ["dashboard with a chart of nine points", swap(nine("W")), null],
   ["axis labels too long for nine points", swap(nine("Wk ")), "three when there are more than eight"],
   ["a figure with no comma in the table", dash.replace('<td class="is-num">338.0</td>', '<td class="is-num">1338.0</td>'), "without its comma"],
