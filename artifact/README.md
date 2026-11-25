@@ -184,7 +184,8 @@ K3. Pick each part by what the reader must see. Read the part's page before you 
 |---|---|
 | The one number the page is about | `LeadFigure`: the first tile takes `amb-tile--lead` |
 | Two to twelve figures side by side, or each against last year's | `Bars` |
-| A figure against a fixed target or budget, point by point | `Bars` with two series: the figure, then the target (`Budget`), the same in every point. Say the gap in words in a tile |
+| One series against one fixed target, or a few bars that carry the point | `Bars` of one series with any of: a target line, bars out of focus, the values beside the bars (K4 step 7) |
+| A figure against a budget that differs point by point | `Bars` with two series: the figure, then the budget. Say the gap in words in a tile |
 | How a figure moved over time, for one to four series | `Lines` |
 | What a whole is made of, in two to four pieces | `ShareBar`. Given five or more pieces: the three largest and then the rest added up as `Everything else`, or all of them as meter rows (`Row`) |
 | On which days of a month something happened, and how much | `Calendar` |
@@ -200,8 +201,12 @@ K4. Write a chart of bars or lines in this order.
 3. The drawing: `<svg class="amb-chart__marks" viewBox="0 0 POINTS TOP" preserveAspectRatio="none" aria-hidden="true">` and inside it one `<g transform="translate(0 TOP) scale(1 -1)">`. POINTS is the number of lines in your table. TOP is the first figure of your scale.
 4. The marks, inside the `<g>`. A bar for point number i, counting from 0: `<rect class="amb-series-1" x="i.2" y="0" width="0.6" height="FIGURE"/>`. With two series: `x="i.14" width="0.34"` for the first and `x="i.52" width="0.34"` for the second (`amb-series-2`). A line: one `<polyline class="amb-series-1" points="0.5,FIGURE 1.5,FIGURE 2.5,FIGURE"/>` for each series. FIGURE is the number from the table without its comma: the table says `12,490.80` and the bar says `height="12490.80"`. Only `height`, `width`, `x` and `points` drop the comma.
 5. The axis: `<ol class="amb-chart__axis" aria-hidden="true">`, one `<li>` for each point, four characters at most, and three when there are more than eight points.
-6. The legend, when there are two or more series: `<ul class="amb-legend">` for bars, `<ul class="amb-legend amb-legend--lines">` for lines, each series named exactly as its column is headed.
-7. The basis: `<p class="amb-basis">`, the chart's last child.
+6. The legend, when there are two or more series, or step 7's Focus or Target: `<ul class="amb-legend">` for bars, `<ul class="amb-legend amb-legend--lines">` for lines, each series named exactly as its column is headed.
+7. Optional, and for bars of ONE series only (the builder refuses each on two series or on lines). Any of these three, alone or together; each goes back into what steps 4 to 6 wrote:
+   - Focus: add `amb-chart__dim` to each bar that is not the point: `<rect class="amb-series-1 amb-chart__dim" x="0.2" y="0" width="0.6" height="102.4"/>`. Leave at least one bar without it. The legend then has two lines: `<li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">IN FOCUS</span></li><li><span class="amb-legend__key amb-series-1 amb-chart__dim"></span><span class="amb-legend__name">THE REST</span></li>`. IN FOCUS and THE REST are your words for the two groups, which between them cover every bar: with a target, `Short of target` and `At or above target`; without one, `The two smallest` and `The other branches`.
+   - Values: between the drawing and the axis, `<ol class="amb-chart__values" aria-hidden="true">` with one `<li>` for each bar, written exactly as its cell in the table (`<li>102.4</li>`). Each is five characters at most (`102.4`, `9,999`), and three when there are more than eight bars (`999`, `9.5`): given longer figures, write the table in a larger unit (`MYR '000`) or leave the values out. A value whose bar has `amb-chart__dim` takes it too: `<li class="amb-chart__dim">102.4</li>`.
+   - Target: the FIRST mark inside the `<g>`, before the bars: `<polyline class="amb-chart__ref" points="0,TARGET POINTS,TARGET"/>`, for example `points="0,75 5,75"`. The legend ends with `<li><span class="amb-legend__key amb-chart__ref"></span><span class="amb-legend__name">Target, 75</span></li>`, saying the target's figure as `points` has it (`75`, not `75,000`). TARGET is above 0 and at most TOP. With no Focus, the series' own key comes first, named as its column is headed: `<li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">Sales</span></li>`, then the target's key.
+8. The basis: `<p class="amb-basis">`, the chart's last child.
 
 K5. Hold to these rules. The builder refuses a body that breaks one, and names the line.
 
@@ -209,7 +214,7 @@ K5. Hold to these rules. The builder refuses a body that breaks one, and names t
 2. Every chart carries its figures as text: bars and lines in `<details class="amb-chart__figures">`, a share bar in its legend, a calendar in each day's `<span class="amb-vh">`.
 3. Every bar is `y="0"` and its scale ends at `0`. A line's scale may end above zero only when the title says so in these words: `<span class="amb-chart__note">The axis starts at 4.40, not zero.</span>`, and the plot is then `<div class="amb-chart__plot amb-chart__plot--raised">`.
 4. A colour is a class: `amb-series-1` to `amb-series-4`, in the legend's order. Never `fill`, `stroke`, a colour, `amb-pos` or `amb-neg` on a mark. A series colour never means good or bad: say that in words.
-5. Only `<g>`, `<rect>` and `<polyline>` stand in a drawing. No text, no value label, no second scale, never bars and lines together.
+5. Only `<g>`, `<rect>` and `<polyline>` stand in a drawing. No text in it: a bar's value goes in `amb-chart__values` (K4 step 7). No second scale, never bars and a series of lines together; the one line allowed across bars is a target, `amb-chart__ref`.
 6. On a dashboard and in a document, every chart ends with `<p class="amb-basis">` and every tile with `<span class="amb-basis">`. A rates strip has one basis for all its tiles, as its last child, and every move in it is `amb-muted`. Given no source for a figure, the basis opens with `Unverified` and says that no source was given.
 7. A pane's heading is a short sentence that says what the pane shows (`Sales have risen for three months running`). The chart's title says what is measured. Never the same words twice.
 8. The `<h1>` states what the figures say, as a sentence with its figure: `October sales reached MYR 412,600.00, 11.8% up on last October`. Never `Sales dashboard`.

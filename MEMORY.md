@@ -2,7 +2,8 @@
 
 ## State
 
-- Current version: read `package.json` (0.7.38 on 24 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
+- 0.7.39, the owner's word of 25 Nov 2026 (after the Chartosaur playbook, modules 1.3, 1.5, 1.6), lifting "a target line across bars" and "a value written on a mark" from what the system does not have: on bars of ONE series, `amb-chart__dim` puts a bar out of focus (the fourth series, the mood's neutral, measured against the first), `<ol class="amb-chart__values" aria-hidden="true">` writes each bar's figure in a row between the drawing and the axis (never text inside the SVG), and `<polyline class="amb-chart__ref">`, the first mark in the `<g>` so the bars stand in front of it, is a target in the ink, keyed last in the legend with its figure. A focus needs a legend of two lines (in colour, the rest). The builder refuses each on two series or lines; 22 faults in `npm run prove`. Forced colours: a bar out of focus is `GrayText`. The specimen's dashboard shows all three on October's sales by branch (they add up to its sales). Fable reviewed it and re-checked its six findings: a value is five characters at most (three over eight bars), a row of seven or more values drops whole in a chart under 18.5rem, the target's key keeps its dashes in forced colours (unverified in a real contrast theme), and the guide's focus names are placeholders (`IN FOCUS`, `THE REST`). Haiku built the guide's target chart right first time.
+- Current version: read `package.json` (0.7.39 on 25 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
 - 0.7.37 (Salt Desk's move): G7 filters that combine (`amb-filter-row`), G3 a head that explains itself (`amb-explain`), G11 a
   status end of up to five controls (`amb-status__end`, its steps marked by `ambient.js` as `data-amb-fit`), and the clock, the
   39th glyph. Each part reviewed by a fresh Opus at max standing in for Fable and re-checked to Ship.
@@ -95,9 +96,9 @@
   loyalty barcode (49), the EMV chip (44), the mesh allocation ribbons (85), simulation and
   FX-cycle controls (88, 89), top-up and rebalance (47, 48: they move money), the sheet's
   grabber (92), the offline cache as a part (98), the Dynamic Island pill (99).
-- In a chart: a target or budget line across bars (a budget is a second series of bars), a pie
-  or a donut, stacked bars, a negative bar, bars with a line, a second scale, a gap in a line, a
-  value written on a mark, more than twelve points or four series (two for bars), horizontal
+- In a chart: a pie or a donut, stacked bars, a negative bar, a series of lines across bars, a
+  second scale, a gap in a line, text inside a drawing, more than twelve points or four series
+  (two for bars), horizontal
   ranked bars beyond meter rows, hover. A chart stands on the base, a surface or a well, never
   on the mesh, a card's face or glass.
 - In a place (0.6): a map tile or a picture of a map; a word or a label on the drawing (every name
