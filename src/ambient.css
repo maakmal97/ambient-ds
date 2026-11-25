@@ -1515,8 +1515,10 @@ svg.amb-option__glyph:not(.amb-icon) { fill: currentColor; }
 /* 0.7.40, M1: the one column is minmax(0, 1fr), never auto: an auto column takes the list's least width, so a row that cannot narrow (a value that
    holds its words whole) made the group grow past its place instead of the row giving way */
 .amb-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--amb-space-2); min-width: 0; max-width: 36rem; }
-/* 0.7.40, G13: a group that stands in a fold or a wide column, whose answers hold a list and pills, takes the measure (720px) instead of 36rem (576px) */
-.amb-settings--wide { max-width: var(--amb-measure); }
+/* 0.7.40, G13: a group that stands in a fold or a wide column, whose answers hold a list and pills, takes the default measure (720px) instead of 36rem (576px), and
+   the place's own measure only where that is narrower (440px in a narrow wrap). It stops at 720px in a wide wrap too (the review's L1: at 1440 the group ran 1014px, about
+   720px of empty row between a name and its figure), since a row of a name and a figure is read across, not set as a column of prose */
+.amb-settings--wide { max-width: min(var(--amb-measure), 720px); }
 /* 1: a group of settings in a stack stands apart from what comes before it, as a section does */
 .amb-stack > * + .amb-settings { margin-top: var(--amb-space-4); }
 .amb-settings__head { margin: 0; padding: 0 var(--amb-space-4); font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--amb-ink-2); }
@@ -1568,9 +1570,9 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
 .amb-disclose__line { order: 1; flex: 1 0 100%; min-width: 0; margin: 0; padding-bottom: var(--amb-space-1); font-size: var(--amb-text-footnote); font-weight: 400; line-height: 1.4; color: var(--amb-ink-2); overflow-wrap: anywhere; }
 .amb-disclose__body { display: grid; gap: var(--amb-space-2); min-width: 0; padding-top: var(--amb-space-2); }
 /* 0.7.40, G13: a row's answer may be a body (words, then one list of six items at most, then up to three small quiet pills); the row's body keeps
-   the room under it that the plain answer's own padding gives, and the list stands in the measure, in the answer's size and ink, with no side padding */
+   the room under it that the plain answer's own padding gives, and the list stands in prose's own measure (60ch, never the place's: the review's L1), in the answer's size and ink, with no side padding */
 .amb-disclose:not(.amb-disclose--fold) > .amb-disclose__body { padding-bottom: var(--amb-space-3); }
-.amb-disclose:not(.amb-disclose--fold) > .amb-disclose__body > .amb-prose { max-width: var(--amb-measure); padding-inline: 0; font-size: var(--amb-text-subhead); line-height: 1.45; color: var(--amb-ink-2); }
+.amb-disclose:not(.amb-disclose--fold) > .amb-disclose__body > .amb-prose { max-width: 60ch; padding-inline: 0; font-size: var(--amb-text-subhead); line-height: 1.45; color: var(--amb-ink-2); }
 .amb-disclose__body > .amb-list { margin-inline: 0; }
 .amb-disclose__body > .amb-disclose__text { padding: 0; }
 .amb-disclose__body > .amb-disclose__text + .amb-disclose__text { margin-top: 0; }
