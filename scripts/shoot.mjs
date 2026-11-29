@@ -1499,6 +1499,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const lots = await t1.evaluate((t) => [...t.tBodies[0].rows].map((r) => r.cells[0].textContent.trim().split(" ")[0]));
       got[K].lots = lots;
       need(K + " words with digits in them sort as numbers, A3 before A12 in a column sorted ascending (" + lots.join(",") + ")", lots.indexOf("A3") >= 0 && lots.indexOf("A3") < lots.indexOf("A12") && lots.indexOf("A12") < lots.indexOf("B03"));
+      /* figures with a percent sign sort by their number (0.7.40, the review's L2 of 0.7.40): a column of another sortable head given -1.3%, +4.2%,
+         -5.0%, 12.5% and 0.4% in turn, sorted ascending, reads -5.0% before -1.3% before +4.2% (by words, -1.3% stood before -5.0%) */
+      const pk = await t1.evaluate((t) => { const b = [...t.querySelectorAll(".amb-sort")].find((x) => x.getAttribute("data-amb-sort") !== "lot"), th = b.closest("th"), at = [...th.parentNode.children].indexOf(th), v = ["-1.3%", "+4.2%", "-5.0%", "12.5%", "0.4%"];
+        [...t.tBodies[0].rows].forEach((r, i) => { r.children[at].textContent = v[i % v.length]; }); return b.getAttribute("data-amb-sort"); });
+      for (let i = 0; i < 2 && (await t1.evaluate((t, k) => t.querySelector('.amb-sort[data-amb-sort="' + k + '"]').closest("th").getAttribute("aria-sort"), pk)) !== "ascending"; i++) { await tap(head(t1, pk), "figures with a percent sign"); await wait(); }
+      const pcts = got[K].pcts = await t1.evaluate((t, k) => { const th = t.querySelector('.amb-sort[data-amb-sort="' + k + '"]').closest("th"), at = [...th.parentNode.children].indexOf(th); return [...t.tBodies[0].rows].map((r) => r.children[at].textContent.trim()); }, pk);
+      need(K + " figures with a percent sign sort by their number, ascending (" + pcts.join(",") + ")", pcts.length > 4 && pcts.map((x) => parseFloat(x)).every((x, i, a) => !i || a[i - 1] <= x));
     }
     need(K + ": no page error", !errs.length);
     await context.close();
