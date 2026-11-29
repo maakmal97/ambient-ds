@@ -997,6 +997,7 @@ const CASES = [
   ["a warn notice that acts as it stands", NA('<div class="amb-notice">', '<div class="amb-notice amb-notice--warn">'), null],
   ["a notice with three actions", NA(THROW, THROW + THROW.replace("Throw it away", "Remind me")), "a notice with 3 actions"],
   ["a notice with two filled pills", NA(THROW, THROW.replace(" amb-pill--quiet", "")), "two filled pills in a notice"],
+  ["a notice with a quiet action first and a filled one second", NA(OPEN + THROW, THROW + OPEN), "a filled pill after a quiet one in a notice"],
   ["a notice with a large pill", NA(OPEN, OPEN.replace("amb-pill amb-pill--sm", "amb-pill")), "louder than its sentence"],
   ["a notice with an accent pill", NA(OPEN, OPEN.replace("amb-pill--sm", "amb-pill--sm amb-pill--accent")), "louder than its sentence"],
   ["a notice with two actions of one name", NA("Throw it away</button>", "Open the draft</button>"), "both read"],
