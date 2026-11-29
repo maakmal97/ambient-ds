@@ -131,6 +131,15 @@
   `bad(sp, chain)` line proved red by its own mutation (7). The `no hero` cases also raise the page's own "0 h1 headings", which is collateral. Rendered in Edge, probe at 390 and
   1180: head and lead above the panes, panes fill what is left (1180: split top 128, bottom 702 as without the head, 574 against 625 high; the dock's room under it is the probe's
   own). Not verified: WebKit, a head holding a segment over panes at 1180 (the specimen's Working shell part draws it), the Desk's own page.
+  **The review's L3 (30 Nov 2026): a head over panes belongs in a working shell.** The guide's W2 skeleton builds `amb-shell--rail` with no
+  `amb-shell--work`; there, from 960 to 1440, the head keeps a 52px status row and the head and the lead stand 16px in from the panes' edge (their
+  text from 296px, the first pane's card at 280; measured on the work screen with a head and lead put over its panes, Edge, 820 tall). With
+  `amb-shell--work` the status is lifted into the bar's row (the head 0px tall) and both stand at 280. W2's step 3 now says so in one sentence, and
+  that the lead is never inside the head. Chosen over widening 0.7.22's edge rule to every rail shell with an app bar: that rule and the lifted
+  status are both the working shell's (the owner's answers for Salt Admin on a laptop), and widening it would move the stacks of every rail
+  screen, the specimen's own page among them. Still a sentence, not a refusal: a head in a plain rail shell is drawn as designed (its status in a
+  row of its own), only 16px off the panes' edge. The builder now refuses a lead inside the head, by name (1 case in `prove`, red by 2 mutations:
+  the refusal let through, and any lead refused).
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
