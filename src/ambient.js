@@ -524,6 +524,8 @@
     var t = e.target, key = false;
     if (!t || !t.closest || !t.scrollIntoView || !t.closest(".amb-table--long > tbody")) return;
     try { key = t.matches(":focus-visible"); } catch (x) { key = false; }
+    /* a text field is :focus-visible on a click too: a press in its own line just before is a pointer's focus, left alone (the review's L1 of 0.7.40) */
+    if (key && down.on && t.closest("tr").contains(down.on) && Date.now() - (down.at || 0) < 800) key = false;
     if (!key) return;
     t.scrollIntoView({ block: "nearest" });
     if (window.requestAnimationFrame) window.requestAnimationFrame(function () { headClear(t); });

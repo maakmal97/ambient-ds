@@ -2107,7 +2107,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    under a bar), the report (a document's page, nothing floating; at 1180 only, since its ledger stacks on a phone), the work screen (a docked screen at 390, a pane from 960) and the Salt
    QR accounts frame's plain screen under a bar (the long ledger cloned into it), at 100% and at 200% text, at 390 by touch and at 1180,
    in Edge and WebKit. A click's focus is left alone: a click on a control that stands 2px below the head takes the focus (not
-   :focus-visible), and the scroller moves nothing, the 6px that 8px clear would ask for included. A failing case is named. G4_ENVS narrows a mutation run to environments ("390 edge" and the
+   :focus-visible), and the scroller moves nothing, the 6px that 8px clear would ask for included; so does a click in a text field there, which
+   is :focus-visible (the review's L1 of 0.7.40). A failing case is named. G4_ENVS narrows a mutation run to environments ("390 edge" and the
    like) and G4_PLACES to places ("parts", "plain", "work", "doc") */
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
@@ -2116,7 +2117,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   const PLACES = [["parts", URL], ["work", URL + "work.html"], ["doc", URL + "report.html"], ["plain", URL]].filter(([p]) => !process.env.G4_PLACES || process.env.G4_PLACES.split(",").includes(p));
   /* page-side: the text size set, the plain screen made where asked, a link set in the fifth and in the eighth line, and the ledger scrolled until the
      fifth line's link stands wholly under the stuck head */
-  const SET = ([pct, plain, near, stacked]) => {
+  const SET = ([pct, plain, near, stacked, field]) => {
     document.documentElement.style.fontSize = pct;
     const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e);
     let tb = document.querySelector(stacked ? "table.amb-table--long" : "table.amb-table--long:not(.amb-table--stack)");
@@ -2138,7 +2139,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const S = sc === document.scrollingElement ? { top: 0 } : R(sc), rows = tb.tBodies[0].rows;
     const mk = (r, id) => { const a = document.createElement("a"); a.href = "#" + id; a.id = id; a.textContent = "Open"; rows[r].children[2].append(" ", a); return a; };
     let tgt;
-    if (near) { tgt = document.createElement("span"); tgt.tabIndex = 0; tgt.id = "k-tgt"; tgt.textContent = "Note"; rows[4].children[2].append(" ", tgt); } else { tgt = mk(4, "k-tgt"); mk(7, "k-start"); }
+    if (near) { tgt = document.createElement(field ? "input" : "span"); if (field) { tgt.type = "text"; tgt.size = 6; tgt.setAttribute("aria-label", "Note"); } else { tgt.tabIndex = 0; tgt.textContent = "Note"; } tgt.id = "k-tgt"; rows[4].children[2].append(" ", tgt); } else { tgt = mk(4, "k-tgt"); mk(7, "k-start"); }
     const th = tb.querySelector("thead > tr > th");
     sc.scrollTop += R(tb).top - S.top + 0.3 * R(tb).height;
     sc.scrollTop += R(tgt).top - (near ? R(th).bottom + 2 : R(th).top + 6);
@@ -2175,14 +2176,15 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   /* a click's focus is left alone: a note (a span with a tab stop) stands 2px below the head; a real click on it takes the focus, which is not
      :focus-visible, and the scroller moves nothing (where the keyboard's focus would move it the 6px that lacks of 8px) */
-  for (const [w, h, touch, kit] of ENVS.filter(([w]) => w === 1180)) for (const which of ["plain", "parts"]) {
+  /* a click in a text field (the review's L1 of 0.7.40): a field matches :focus-visible on a click, so the keyboard's scroll ran under the pointer */
+  for (const [w, h, touch, kit] of ENVS.filter(([w]) => w === 1180)) for (const which of ["plain", "parts"]) for (const field of [false, true]) {
     if (!PLACES.some(([p]) => p === which)) continue;
-    const K = `${w} ${kit} ${which} click`, errs = [];
+    const K = `${w} ${kit} ${which} click${field ? " in a text field" : ""}`, errs = [];
     let context, page;
     if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
     else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }));
     page.on("pageerror", (e) => errs.push(String(e)));
-    const set = await page.evaluate(SET, ["200%", which === "plain", true]);
+    const set = await page.evaluate(SET, ["200%", which === "plain", true, false, field]);
     need(K + " the case was made (" + (set.err || "") + ")", !set.err && set.under);
     if (!set.err) {
       await page.waitForTimeout(150);
@@ -2194,7 +2196,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       await page.waitForTimeout(300);
       const c = got[K] = await page.evaluate(() => { const t = document.getElementById("k-tgt"); return { focused: document.activeElement === t, fv: t.matches(":focus-visible") }; });
       c.before = before; c.after = await page.evaluate(SCROLL);
-      need(K + " the click took the focus, and it is not :focus-visible", c.focused && !c.fv);
+      need(K + " the click took the focus" + (field ? "" : ", and it is not :focus-visible"), c.focused && (field || !c.fv));
       need(K + " the scroller does not move (" + c.before + " to " + c.after + ")", c.before === c.after);
     }
     need(K + " no page error", !errs.length);
