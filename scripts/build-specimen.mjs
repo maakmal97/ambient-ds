@@ -464,7 +464,7 @@ const todo = (tone, word, kind, title, text, figures, acts, meter = "") => `<art
 ${figures ? `<div class="amb-task__figures">${figures}</div>\n` : ""}${meter ? meter + "\n" : ""}<p class="amb-task__text">${text}</p>
 ${acts ? `<div class="amb-task__acts">${acts.map(ctl).join("")}</div>` : ""}
 </article>`;
-/* 0.7.40 (G17): a to-do's figure against a stated whole, a meter straight after its figures (the Parts' to-do; the work screen's has none) */
+/* 0.7.41 (G17): a to-do's figure against a stated whole, a meter straight after its figures (the Parts' to-do; the work screen's has none) */
 const owedMeter = `<progress class="amb-meter" max="5000" value="${WK.owed}" aria-label="MYR ${f2(WK.owed)} of the MYR 5,000.00 largest balance"></progress>`;
 const mkTodos = (meter = "") => [
   todo("neg", "Overdue", "To do", "Chase the payment for order 0402", "Juniper Kitchens was due to pay on 10 Nov 2026 and has not.", stat("Owed", money("MYR " + f2(WK.owed))), [["Send a reminder", "Nothing was sent: this is a specimen"], `<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-copy="Juniper Kitchens: order 0402, MYR ${f2(WK.owed)}, was due on 10 Nov 2026.">Copy the reminder</button>`, ["Their rows", "This opens their rows: this is a specimen", "#rows"]], meter),
@@ -592,7 +592,7 @@ const help = (name) => `<div class="amb-settings">
 </ul>
 <p class="amb-settings__foot">One answer stands open at a time.</p>
 </div>`;
-/* 0.7.40, G15 and G13: a row's figure with one word under it, how sure the figure is, read on a shut row; the word's meaning is said in the row's answer, which
+/* 0.7.41, G15 and G13: a row's figure with one word under it, how sure the figure is, read on a shut row; the word's meaning is said in the row's answer, which
    holds its why, a list of what it stands on and small quiet pills; the group is wide, as one in a fold or a wide column is */
 const CHEV = '<svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg>';
 const watch = (name) => `<div class="amb-settings amb-settings--wide">

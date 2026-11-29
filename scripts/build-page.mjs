@@ -517,7 +517,7 @@ for (const t of find(top, is("amb-tiles"))) {
   const k = els(t), lead = k.filter(is("amb-tile--lead")), strip = t.cls.includes("amb-tiles--strip");
   if (lead.length > 1 || (lead.length && (k[0] !== lead[0] || strip))) bad(t, "the large figure is one tile, the first of its tiles, and never in a rates strip: a page is about one number");
   if (strip && find(t, (n) => n.cls.includes("amb-pos") || n.cls.includes("amb-neg") || n.cls.includes("amb-warn")).length) bad(t, 'a move in a rates strip is coloured: higher is good for a deposit and bad for a loan, so a rate\'s move is said in words and takes amb-muted (<span class="amb-tile__delta amb-muted">75 bp lower than September</span>)');
-  /* 0.7.40 (G16): a tile's change is one tone, and the tone has words to agree with */
+  /* 0.7.41 (G16): a tile's change is one tone, and the tone has words to agree with */
   for (const d of find(t, is("amb-tile__delta"))) {
     const tones = ["amb-pos", "amb-neg", "amb-warn", "amb-muted"].filter((c) => d.cls.includes(c));
     if (tones.length > 1) bad(d, `a tile's change carries two tones (${tones.join(" and ")}): it takes one, the one its words agree with`);
@@ -715,7 +715,7 @@ for (const t of find(top, is("amb-task"))) {
     else if (buttons.length > 1 && buttons.some((b) => !b.cls.includes("amb-pill--quiet"))) bad(acts[0], "a to-do with several controls, one of them filled: with more than one, each is small and quiet (amb-pill amb-pill--sm amb-pill--quiet), the way there first, so none outranks another");
     else if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) bad(acts[0], `two controls on a to-do both read "${names.find((n, i) => names.findIndex((m) => m.toLowerCase() === n.toLowerCase()) !== i)}": each is named by what it does`);
   }
-  /* 0.7.40 (G17): a to-do may carry one meter, straight after its figures, measuring that figure against a stated whole */
+  /* 0.7.41 (G17): a to-do may carry one meter, straight after its figures, measuring that figure against a stated whole */
   const meters = find(t, (n) => n.tag === "progress" && n.cls.includes("amb-meter"));
   if (meters.length) {
     const m = meters[0], figs = k.find(is("amb-task__figures")), label = (attr(m, "aria-label") || "").trim(), max = Number(attr(m, "max")), val = Number(attr(m, "value"));
@@ -745,7 +745,7 @@ for (const t of find(top, is("amb-task"))) {
     else if (!wholes.some((n) => same(max, n))) bad(m, `a meter whose max (max="${attr(m, "max")}") is not the whole its label names (${wholes.join(" or ")}): max is the whole as the label writes it (MYR 5,000.00 is 5000), in the same units as value`);
   }
 }
-/* 0.7.40 (G12): a notice that acts. After its sentence, inside its text span, one or two small pills in <span class="amb-notice__acts">, then an
+/* 0.7.41 (G12): a notice that acts. After its sentence, inside its text span, one or two small pills in <span class="amb-notice__acts">, then an
    optional <span class="amb-notice__status" role="status">. An acting notice is the screen's one notice (the guide says so; the builder does not count notices) */
 {
   const NOTICE = '<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Draft kept on this device.</span> Open it to finish, or throw it away.<span class="amb-notice__acts"><button type="button" class="amb-pill amb-pill--sm">Open the draft</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Throw it away</button></span></span></div>';
@@ -1216,7 +1216,7 @@ for (const fs of find(top, is("amb-options"))) {
 const nameOf = (x) => (/(?:^|\s)name=(?:"([^"]*)"|'([^']*)')/.exec(x.attrs) || []).slice(1).find((v) => v !== undefined) || "";
 const isOpen = (x) => /(^|\s)open(?=\s|=|$)/.test(x.attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
 const groupOf = new Map();
-/* a row's answer that holds more than words (0.7.40, G13): <div class="amb-disclose__body"> of one or two paragraphs (280 letters in all), then one list of six items at
+/* a row's answer that holds more than words (0.7.41, G13): <div class="amb-disclose__body"> of one or two paragraphs (280 letters in all), then one list of six items at
    most, then one to three small quiet pills, a link with an href or a button. Words alone are the paragraphs themselves, with no body */
 const ANSWER = '<div class="amb-disclose__body"><p class="amb-disclose__text">Why, in a sentence.</p><div class="amb-prose"><ul><li>One thing it stands on</li><li>Another</li></ul></div><a class="amb-pill amb-pill--sm amb-pill--quiet" href="#ledger">The 2 rows</a><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Hide it</button></div>';
 const answerBody = (row, body) => {
@@ -1279,7 +1279,7 @@ for (const st of find(top, is("amb-settings"))) {
 }
 for (const d of find(top, (n) => n.cls.includes("amb-disclose") && !n.cls.includes("amb-disclose--fold"))) if (d.parent.tag !== "li" || !d.parent.parent.cls.includes("amb-settings__list")) bad(d, 'a row that opens outside a group of settings: <details class="amb-disclose"> is a row of <ul class="amb-settings__list">, one to an <li>');
 
-/* a tone on a settings value itself (0.7.40, G16, the review's M3): .amb-setting__value sets its own colour, as heavy as a tone class and later in
+/* a tone on a settings value itself (0.7.41, G16, the review's M3): .amb-setting__value sets its own colour, as heavy as a tone class and later in
    the sheet, so a tone written on it is lost and the words are drawn in the second ink, with no error. The tone goes on a span inside the value */
 const TONEWRAP = '<span class="amb-setting__value"><span class="amb-warn">Near the limit</span></span>';
 for (const v of find(top, is("amb-setting__value"))) {
@@ -1287,7 +1287,7 @@ for (const v of find(top, is("amb-setting__value"))) {
   if (tones.length) bad(v, `a tone on a settings value itself (${tones.join(" and ")}): the value sets its own colour after the tone's, so the tone is lost and the words are drawn in the second ink. Wrap the words in a span inside the value: ${TONEWRAP}`);
 }
 
-/* a second line under a row's value (0.7.40, G15): one word on how sure the figure is, the last child of the value, read on a shut row. The word's
+/* a second line under a row's value (0.7.41, G15): one word on how sure the figure is, the last child of the value, read on a shut row. The word's
    meaning is said in the row's answer, never in a title (a hover alone) */
 const SUB = '<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>';
 for (const s of find(top, is("amb-setting__sub"))) {
@@ -1313,7 +1313,7 @@ for (const d of find(top, is("amb-disclose--fold"))) {
   if (!mark || mark.tag !== "svg" || !mark.cls.includes("amb-disclose__mark") || !use || attr(use, "href") !== "#amb-chevron") bad(head, "a fold's head ends with its chevron, which turns as it opens: " + FOLD);
   const ctl = (n) => ["input", "select", "button", "a", "textarea", "label"].includes(n.tag), lines = hk.filter(is("amb-disclose__line")), line = lines[0];
   if (hk.filter((x) => x !== line).some((x) => ctl(x) || find(x, ctl).length)) bad(head, "a control in a fold's head: the whole head opens the fold, and its controls go in its body");
-  /* a line of words in the head (0.7.40, G14): one span straight after the title, shown shut and open, read after the title and before the count */
+  /* a line of words in the head (0.7.41, G14): one span straight after the title, shown shut and open, read after the title and before the count */
   if (lines.length > 1) bad(lines[1], "a second line in a fold's head: a fold's head has one line of words under its title, and what more there is to say goes in its body");
   if (line) {
     if (line.tag !== "span" || hk[hk.indexOf(title) + 1] !== line) bad(line, "a fold's line is " + FOLDLINE + ": a <span> straight after the title, before the count and the chevron");
@@ -1522,9 +1522,9 @@ const flagged = (x, a) => new RegExp("(^|\\s)" + a + "(?=\\s|=|$)").test(x.attrs
 const kindOf = (x) => x.cls.includes("amb-head") ? "head" : x.cls.includes("amb-lead") ? "lead" : "";
 const heroAbove = (x) => { for (let n = x; n.parent; n = n.parent) { const sb = els(n.parent); if (sb.slice(0, sb.indexOf(n)).some((y) => y.cls.includes("amb-hero"))) return true; if (n.parent.cls.includes("amb-screen")) break; } return false; };
 const HEAD_FIX = 'a place opens hero, head, lead, then its first block (PlaceHead): <header class="amb-hero ...">, <div class="amb-head">, <p class="amb-lead">, each at most once and in that order, straight after the hero and before any filters or notice';
-/* a lead inside a hero (0.7.40, from Haiku's work screen): the lead is the place's one sentence after its hero and head, never in the hero */
+/* a lead inside a hero (0.7.41, from Haiku's work screen): the lead is the place's one sentence after its hero and head, never in the hero */
 for (const n of find(top, is("amb-lead"))) for (let p = n.parent; p && p !== top; p = p.parent) if (p.cls.includes("amb-hero")) { bad(n, 'a lead inside the hero: a place\'s lead is its one sentence after the hero and its head, <p class="amb-lead">Three things wait on you today.</p> straight after the </header> (and after the <div class="amb-head"> where there is one). The hero holds its title, its line and its time'); break; }
-/* a place's head (0.7.40, G18): between the hero and the split, in this order, each at most once: the head, then the lead, then what overPanes allows.
+/* a place's head (0.7.41, G18): between the hero and the split, in this order, each at most once: the head, then the lead, then what overPanes allows.
    Returns the refusal that names the fault, or "" */
 const headFault = (before, part) => {
   for (let j = 0; j < before.length; j++) {

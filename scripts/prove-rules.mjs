@@ -32,7 +32,7 @@ const foot = /<div class="amb-foot">[\s\S]*?<\/div>/.exec(work)[0], compose = /<
 /* what may stand between the hero and the panes, for both: the filters, or a notice, in a stack of their own */
 const filters = /<div class="amb-segment amb-segment--wrap"[\s\S]*?<\/div>/.exec(work)[0], PANES = '<div class="amb-split amb-split--panes">';
 const abovePanes = (inner) => work.replace(PANES, `<div class="amb-stack">${inner}</div>\n${PANES}`);
-/* 0.7.40 (G18): a place's head and its lead, between the hero and the split: the probe's markup, and the split under them as a screen, in a place, three deep */
+/* 0.7.41 (G18): a place's head and its lead, between the hero and the split: the probe's markup, and the split under them as a screen, in a place, three deep */
 const PHEAD = '<div class="amb-head"><div class="amb-status"><span class="amb-status__live"><span class="amb-chip__dot"></span>Live</span><span class="amb-status__time">14:20</span></div></div>', PLEAD = '<p class="amb-lead">Six things wait.</p>';
 const HERO18 = /<header class="amb-hero[\s\S]*?<\/header>\n/.exec(work)[0], FILTERS18 = '<div class="amb-stack">' + filters + '</div>\n';
 const NOTICE18 = '<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Prices change at 17:00</span>An order agreed before then keeps today\'s price.</span></div>';
@@ -54,10 +54,10 @@ const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE, SLI
 const HELP = cut(/<div class="amb-settings">\n<h3 class="amb-settings__head">Help<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/);
 const Q1 = /<li><details class="amb-disclose"[\s\S]*?<\/li>/.exec(HELP)[0], SETFOOT = '<p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>\n</div>';
 const salt = (a, b) => salted.replace(SETFOOT, SETFOOT + "\n" + HELP).replace(a, b);
-/* 0.7.40, G15: the group Watching, rows whose value has a word under its figure, put into the work screen's settings, its first value changed one way at a time */
+/* 0.7.41, G15: the group Watching, rows whose value has a word under its figure, put into the work screen's settings, its first value changed one way at a time */
 const W15 = cut(/<div class="amb-settings[^"]*">\n<h3 class="amb-settings__head">Watching<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/), S15 = '<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>';
 const salt15 = (b) => salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(S15, b));
-/* 0.7.40, G13: the same group's first row, whose answer is a body of words, a list and pills, changed one way at a time */
+/* 0.7.41, G13: the same group's first row, whose answer is a body of words, a list and pills, changed one way at a time */
 const B13 = /<div class="amb-disclose__body">[\s\S]*?<\/div>(?=<\/details>)/.exec(W15)[0], T13 = '<p class="amb-disclose__text">Why, in a sentence.</p>', L13 = (n) => `<div class="amb-prose"><ul>${"<li>An item</li>".repeat(n)}</ul></div>`;
 const P13A = '<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#parts">The 2 orders</a>', P13B = '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Hide for now</button>';
 const body13 = (inner) => salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(B13, `<div class="amb-disclose__body">${inner}</div>`));
@@ -123,7 +123,7 @@ const SORTDATE = '<th scope="col" aria-sort="ascending"><button type="button" cl
 const SLOT = '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="lot">Lot' + SMARK + '</button></th>';
 const SHELD = '<th scope="col" class="is-num"><button type="button" class="amb-sort" data-amb-sort="held" data-amb-sort-first="descending">Held' + SMARK + '</button></th>';
 const SLINES = (names) => SORTT.replace(new RegExp('<tr><th scope="row">(' + names.join("|") + ')[^\n]*\n?', "g"), "");
-/* 0.7.40: a to-do's meter (G17), the Parts' first to-do (Overdue, one figure and a meter straight under it), put into the work screen's queue.
+/* 0.7.41: a to-do's meter (G17), the Parts' first to-do (Overdue, one figure and a meter straight under it), put into the work screen's queue.
    TM swaps one exact string in it; TMETER is the meter whole, TFIG the figures block, TLABEL its aria-label; TDONE is the same to-do Done and
    with no controls (TDONE0 without the meter), TAFTER the meter put after the to-do's text */
 const TODOM = cut(/<article class="amb-task amb-task--neg">\n<div class="amb-task__head">[\s\S]*?<\/article>/);
@@ -138,7 +138,7 @@ if (!TFIG.includes(TSTAT("Owed", TOWED))) throw new Error("the to-do's figure is
 const TDONE = TODOM.replace("amb-task amb-task--neg", "amb-task amb-task--pos").replace('amb-chip amb-chip--neg">Overdue', 'amb-chip amb-chip--pos">Done').replace(/<div class="amb-task__acts">[\s\S]*?<\/div>\n/, ""), TDONE0 = TDONE.replace(TMETER + "\n", "");
 const TAFTER = TODOM.replace(TMETER + "\n", "").replace(/(<p class="amb-task__text">[^<]*<\/p>\n)/, (m) => m + TMETER + "\n");
 if (TDONE === TODOM || TDONE.includes("amb-task__acts") || TAFTER === TODOM || !TAFTER.includes("</p>\n<progress")) throw new Error("the to-do's variants did not take");
-/* 0.7.40: a notice that acts (G12), the Parts' notice with two small pills and an empty status, put over the work screen's panes (where a notice
+/* 0.7.41: a notice that acts (G12), the Parts' notice with two small pills and an empty status, put over the work screen's panes (where a notice
    may stand for both). NA swaps one exact string in it; ACTS is the actions whole, STAT the status, OPEN and THROW the two pills, SENT the
    sentence, TITLE the title */
 const ACTN = cut(/<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"\/><\/svg><span><span class="amb-notice__title">Draft kept[\s\S]*?<\/span><\/span><\/div>/);
@@ -163,7 +163,7 @@ const PARTED = work.replace(PANES5, '<div class="amb-place"><div class="amb-plac
 /* 0.7.12: a fold of size rows in the open record */
 const FOLD12 = '<details class="amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Prices by size</h3><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body"><ul class="amb-list amb-list--ruled amb-list--full"><li><button type="button" class="amb-row"><span class="amb-row__text"><span class="amb-row__title">1 bag</span></span><span class="amb-row__trail"><span class="amb-row__amount">MYR 44.50</span></span></button></li></ul></div></details>';
 const FOLDED = work.replace(foot, FOLD12 + foot);
-/* 0.7.40, G14: a fold with a line of words after its title (and a count), changed one way at a time */
+/* 0.7.41, G14: a fold with a line of words after its title (and a count), changed one way at a time */
 const F14T = "Prices by size</h3>", F14M = "</svg></summary>", F14LINE = (w, tag = "span") => `<${tag} class="amb-disclose__line">${w}</${tag}>`, F14CHIP = '<span class="amb-chip">3</span>';
 const fold14 = (fn) => work.replace(foot, fn(FOLD12) + foot);
 const CASES = [
@@ -597,7 +597,7 @@ const CASES = [
   ["a raised axis with no class", dash.replace("<li>50</li><li>40</li><li>30</li><li>20</li><li>10</li><li>0</li>", "<li>50</li><li>45</li><li>40</li><li>35</li><li>30</li>"), "amb-chart__plot--raised"],
   ["share figures of mixed decimal places", dash.replace('<span class="amb-legend__value">20.6</span>', '<span class="amb-legend__value">20.60</span>'), "different numbers of decimal places"],
   ["a coloured move in a rates strip", dash.replace('amb-muted">75 bp lower', 'amb-pos">75 bp lower'), "a move in a rates strip is coloured"],
-  /* 0.7.40: a warn tone for words (G16) */
+  /* 0.7.41: a warn tone for words (G16) */
   ["a tile's change in the warn tone as it stands", dash.replace('<span class="amb-tile__delta amb-muted">On 27 of 31 days</span>', '<span class="amb-tile__delta amb-warn">On 27 of 31 days, near the limit</span>'), null],
   ["a tile's change carrying two tones", dash.replace('<span class="amb-tile__delta amb-muted">On 27 of 31 days</span>', '<span class="amb-tile__delta amb-muted amb-warn">On 27 of 31 days</span>'), "carries two tones (amb-warn and amb-muted)"],
   ["a tile's change that is good and bad at once", dash.replace('<span class="amb-tile__delta amb-muted">On 27 of 31 days</span>', '<span class="amb-tile__delta amb-pos amb-neg">On 27 of 31 days</span>'), "carries two tones (amb-pos and amb-neg)"],
@@ -747,7 +747,7 @@ const CASES = [
   ["the filters for both panes, over them", abovePanes(filters).replace(filters + "\n<h2", "<h2"), null],
   ["a notice for both panes, over them", abovePanes('<div class="amb-notice"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Prices change at 17:00</span>An order agreed before then keeps today\'s price.</span></div>'), null],
   ["a blurb over the panes", abovePanes('<p class="amb-blurb">Six things wait.</p>'), "after the hero and last"],
-  /* 0.7.40 (G18): hero, head, lead, then the split */
+  /* 0.7.41 (G18): hero, head, lead, then the split */
   ["a head and its lead over the panes", headed(PHEAD + PLEAD), null],
   ["a head alone over the panes", headed(PHEAD), null],
   ["a lead alone over the panes", headed(PLEAD), null],
@@ -946,7 +946,7 @@ const CASES = [
   ["an open road with a key", sys.replace('<span class="amb-row__sub">A staff sign-in, by HTTPS</span></span>', '<span class="amb-row__sub">A staff sign-in, by HTTPS</span></span><span class="amb-row__trail"><code class="amb-row__key">GATE_AUDIENCE</code></span>'), "an open road with a key"],
   ["a diagram with no table", sys.replace(/<details class="amb-chart__figures">[\s\S]*?<\/details>\n/, ""), "only on the drawing"],
   ["a table out of step with the drawing", sys.replace("<tr><th scope=\"row\">Build job</th><td>Build</td>", "<tr><th scope=\"row\">Build job</th><td>Cloud</td>"), "the table's line 3"],
-  /* 0.7.40: a to-do that carries a meter (G17) */
+  /* 0.7.41: a to-do that carries a meter (G17) */
   ["a to-do's meter as it stands", TSW(TODOM), null],
   ["a to-do's meter with two figures as it stands, the label holding one", TSW(TODOM.replace(TFIG, TFIG.replace(/<\/div>\n$/, '<div class="amb-stat"><span class="amb-stat__label">Orders</span><span class="amb-stat__value">3</span></div></div>\n'))), null],
   ["a done to-do with a figure and no meter as it stands", treed(TDONE0), null],
@@ -986,7 +986,7 @@ const CASES = [
   ["a meter with a percent and a label that spaces it as it stands", TF(TSTAT("Used", '86<span class="amb-unit">%</span>'), TMET(100, 86, "86 % of the 100 % limit")), null],
   ["a meter on the second of two figures as it stands", TF(TSTAT("Owed", TOWED) + TSTAT("Orders", "3"), TMET(5, 3, "3 of the 5 orders in one run")), null],
   ["a meter whose label holds dates and a count of days as it stands", TM(TLABEL, ' aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance, due on 10 Nov, 30 days late"'), null],
-  /* 0.7.40: a notice that acts (G12) */
+  /* 0.7.41: a notice that acts (G12) */
   ["a notice with two actions and a status as it stands", abovePanes(ACTN), null],
   ["a notice with one filled action as it stands", NA(THROW, ""), null],
   ["a notice with one quiet action as it stands", NA(OPEN, ""), null],

@@ -583,7 +583,7 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "fold", ...got, pass: ok });
 }
-/* 0.7.40: a fold's line (G14), in the Parts' two folds (one open, one shut), each a title, a line of words, a count and the chevron, at 320
+/* 0.7.41: a fold's line (G14), in the Parts' two folds (one open, one shut), each a title, a line of words, a count and the chevron, at 320
    and 390 by touch and at 1180 by mouse in Edge and at 390 by touch in WebKit, light and dark where the colour is read. The line is drawn
    while its fold is shut and while it is open (each fold is also toggled and read again), on a line of its own under the title, from
    the title's left edge across the head; the count and the chevron stay on the title's line, the chevron at the head's end and the count
@@ -928,7 +928,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "disclose", ...got, pass: ok });
 }
 
-/* 0.7.40: a row's second line under its value (G15), in the Parts' group of rows that open (Watching), whose two rows carry a figure and
+/* 0.7.41: a row's second line under its value (G15), in the Parts' group of rows that open (Watching), whose two rows carry a figure and
    a word under it ("MYR 1,200", "measured": one open, one shut), at 320 and 390 by touch and at 1180 by mouse in Edge and at 390 by touch
    in WebKit, light and dark. The value holds its words whole (no shrink, no wrap: its computed flex and white-space), the figure stands
    on one line and the word under it as a block of its own, in the footnote size (12px or more), weight 500, a line of 1.35 and the second
@@ -1069,7 +1069,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a row's second line (G15)", ...got, pass: ok });
 }
 
-/* 0.7.40: a row whose answer holds a list and pills (G13), in the Parts' group Watching (amb-settings--wide): its first row stands open
+/* 0.7.41: a row whose answer holds a list and pills (G13), in the Parts' group Watching (amb-settings--wide): its first row stands open
    on two paragraphs, a list of two items and two small quiet pills, its second row shut on a paragraph, a list and one pill, at 320 and
    390 by touch and at 1180 by mouse in Edge and at 390 by touch in WebKit, light and dark. A tap or a click opens a row and shuts it
    again (the answer drawn, then not); in each open answer the paragraphs, the list and the pills stand in that order, all inside the
@@ -3155,7 +3155,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a working shell at the top of a page keeps the circles' room", ...got, pass: ok });
 }
 
-/* 0.7.40: a warn tone for words (G16). `amb-warn` is the colour of the page's --amb-warn on a tile's change (the Parts' Tiles, twice: in the part
+/* 0.7.41: a warn tone for words (G16). `amb-warn` is the colour of the page's --amb-warn on a tile's change (the Parts' Tiles, twice: in the part
    and in a frame), on a table cell's word (the Parts' Table) and, wrapped inside it, on a settings row's value (the value sets its own colour,
    so the class on the value itself would lose: the guide says to wrap). In Edge at 390 and 1440, light and dark: each word's computed colour is
    the --amb-warn its own place resolves (a probe inside it reads it), and it reads 4.5:1 or more on the ground drawn under it (the layers
@@ -3204,7 +3204,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a warn tone for words", low, ...got, pass: ok });
 }
 
-/* 0.7.40: a notice that carries actions (G12). The specimen's notice (two small pills and an empty status) and four written beside it as a
+/* 0.7.41: a notice that carries actions (G12). The specimen's notice (two small pills and an empty status) and four written beside it as a
    page would write them (the Desk's long words with a status that speaks, a short sentence with one pill, one pill whose name is longer than
    the row, an unbroken word), at 320, 390 and 1180 in Edge and at 390 by touch in WebKit. Each: it stands in the window; its text takes the
    row's room; the icon stays at the top of its first line; the pills stand 8px under the sentence, never beside the icon, none past the row's
