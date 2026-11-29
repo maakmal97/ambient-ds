@@ -780,7 +780,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack > thead:has(.amb-explain, .amb-sort) > tr { position: relative; display: flex; flex-wrap: wrap; column-gap: var(--amb-space-4); padding: 0; border-bottom: 1px solid var(--amb-line-field); }
   .amb-table--stack > thead:has(.amb-explain, .amb-sort) > tr > th { padding: var(--amb-space-2) 0; border: 0; text-align: start; }
   .amb-table--stack > thead:has(.amb-explain, .amb-sort) > tr > th:not(:has(.amb-explain, .amb-sort)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* 0.7.39, the Desk's finding (b): a head cell is never positioned where a table stacks. A page whose own CSS makes `thead th`
+  /* 0.7.40, the Desk's finding (b): a head cell is never positioned where a table stacks. A page whose own CSS makes `thead th`
      sticky would make each key cell the containing block of its line, which then drew as wide as its word (46px) and as tall as
      the page's text could stack it, hung under the cell and not across the key. Written one class heavier than a page's
      `thead th` or `.table thead th`, so a stacked table's head stands still whatever a page sets */
@@ -790,7 +790,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack .amb-explain > .amb-explain__line { top: calc(100% + var(--amb-space-1)); left: 0; right: 0; width: auto; max-width: none; }
   .amb-table--stack .amb-explain > .amb-explain__line[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 }
-/* ---- 0.7.39: a head that sorts (G2). A column's head whose word is a button: a tap, a click, Enter or Space sets the head's
+/* ---- 0.7.40: a head that sorts (G2). A column's head whose word is a button: a tap, a click, Enter or Space sets the head's
    aria-sort (ascending, then descending, then back) and takes it off every other head of the table, and ambient.js tells the
    app (amb:sort), which sorts its rows: Ambient never moves one. The button is the head's whole height, 44px, by taking the
    head's own padding as G3's does, in the head's own type. The mark after the word says the order where the eye lands: a
@@ -808,7 +808,7 @@ th[aria-sort="ascending"] > .amb-sort > .amb-sort__mark { transform: rotate(180d
 th:not([aria-sort]) > .amb-sort > .amb-sort__mark { transform: translateY(3px); }
 th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 16px; height: 16px; background: var(--amb-sort-mark); clip-path: polygon(22.1% 37.7%, 50% 9.8%, 77.9% 37.7%, 72.1% 43.6%, 50% 21.5%, 27.9% 43.6%); }
 /* forced colours draw the whole mark in the text's colour: Chromium keeps an svg's own colour, so the mark (the sorted chevron, the pair's lower
-   half) is set here beside the upper half's ::after, or the sorted chevron is the ink of a mood held against the palette (0.7.39, the review's M1) */
+   half) is set here beside the upper half's ::after, or the sorted chevron is the ink of a mood held against the palette (0.7.40, the review's M1) */
 @media (forced-colors: active) {
   th > .amb-sort > .amb-sort__mark { color: CanvasText; }
   th:not([aria-sort]) > .amb-sort::after { background: CanvasText; }
@@ -844,7 +844,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    pane's foot and its room under the pill is not in the bleed) the room under the pill. Measured in the work screen with the frame's top at
    the view's top: 52px of page at 390 and 35px at 1180 and 1440 before, 100 and 107 after */
 .amb-stack:has(> .amb-foot) .amb-wide { --amb-wide-keep: calc(88px + var(--amb-pill-h)); }
-/* a phone held wide (0.7.39, the re-check's Low): under 480px of window the pill's height is not left too, or the frame beside a foot
+/* a phone held wide (0.7.40, the re-check's Low): under 480px of window the pill's height is not left too, or the frame beside a foot
    was 89px at 667 by 375 (a head and a line, the head's line cut) and 34px at 568 by 320. It keeps 88px as a frame with no foot does:
    137 and 82px, with 52px of page a thumb can reach between the frame and the pill, more than the 44px of a tap */
 @media (max-height: 479.98px) { .amb-stack:has(> .amb-foot) .amb-wide { --amb-wide-keep: 88px; } }
@@ -867,7 +867,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 /* the line a head opens inside the frame is no wider than what stands beside the pinned column and the head's own padding, so a head at the
    column's edge always holds it (0.7.38, the review's M2: ambient.js scrolls the frame there where neither side of the head does) */
 .amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
-/* ---- 0.7.39: a long table's head kept in view (G4). A table of ten lines or more (the Desk's Clients list and its Ledger) keeps its
+/* ---- 0.7.40: a long table's head kept in view (G4). A table of ten lines or more (the Desk's Clients list and its Ledger) keeps its
    column heads in sight as the rows scroll under them: amb-table--long, on a table that is not wide (a wide table pins its own head,
    in its own frame). Each head cell is sticky at the room above it: nothing in a pane that scrolls apart under its place head, the
    app bar's foot where the bar floats over the screen, the safe area at the top of a page. A sticky box keeps clear of the padding

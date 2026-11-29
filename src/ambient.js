@@ -439,7 +439,7 @@
   }
   /* the open line brought into view. In a wide table's frame the sideways scroll is the point, so the browser's own call; anywhere else
      only the nearest vertical scroller moves, by its scrollTop, holding its scroll-padding as the browser's call does: scrollIntoView also
-     scrolls an overflow-x: hidden screen sideways (94px at 390 with the text at 200%, left there once the line shut; the review's L1, 0.7.39) */
+     scrolls an overflow-x: hidden screen sideways (94px at 390 with the text at 200%, left there once the line shut; the review's L1, 0.7.40) */
   function lineInto(box, line) {
     if (box.closest(".amb-wide")) { if (line.scrollIntoView) line.scrollIntoView({ block: "nearest" }); return; }
     var sc = vScroller(line);
@@ -449,7 +449,7 @@
     if ((r.top >= top && r.bottom <= bottom) || (r.top < top && r.bottom > bottom)) return;
     sc.scrollTop += r.bottom > bottom ? Math.min(r.bottom - bottom, r.top - top) : r.top - top;
   }
-  /* ---- a head that sorts (0.7.39, G2): its th takes aria-sort (ascending, descending, then back; a head with
+  /* ---- a head that sorts (0.7.40, G2): its th takes aria-sort (ascending, descending, then back; a head with
      data-amb-sort-first="descending" begins descending), every other head of the table loses it, and the table hears
      amb:sort with the key and the order. The app sorts its rows and may draw them again: aria-sort is already set ---- */
   function sortBy(btn) {
@@ -488,7 +488,7 @@
      table's frame, which holds the line to its own box, it hangs from its head's start and the scroll into view at the end of
      lineOpen brings it in: the open line is part of the frame's scroll, and the stylesheet holds it to the frame less the pinned
      column and the head's own padding, so it fits against the pinned column; the review's M2). A line that spans a stacked
-     table's key hangs from the key, and stays. In a long table (0.7.39, G4) the head is sticky, so the head and not the row is
+     table's key hangs from the key, and stays. In a long table (0.7.40, G4) the head is sticky, so the head and not the row is
      the line's containing block and a line cannot span: one that fits neither side narrows (data-amb-fit, 11rem) and keeps its
      side, or takes the other, where that holds it */
   function lineSide(box, line) {
@@ -507,11 +507,11 @@
     fromStart = b.left + m.width <= right + 0.5; fromEnd = b.right - m.width >= left - 0.5;
     if (!(end ? fromEnd : fromStart) && (end ? fromStart : fromEnd)) line.setAttribute(end ? "data-amb-start" : "data-amb-end", "");
   }
-  /* a control the keyboard takes to in a long table's lines (0.7.39, G4) comes to rest below the head: scroll-margin gives it the room,
+  /* a control the keyboard takes to in a long table's lines (0.7.40, G4) comes to rest below the head: scroll-margin gives it the room,
      and where a browser's focus ignores the margin (WebKit's does) the scroll is asked for, honouring it. A click's focus is left alone.
      The margin is the head's room only where the scroller holds the room above the head in its own scroll-padding (a docked screen, a
      pane); a plain screen under a bar has none, and a head taller than the margin (a larger text) is taller than the room, so a control
-     could end wholly under the stuck head and count as in view (the review's H1, 0.7.39). One frame later the head's cell and the control
+     could end wholly under the stuck head and count as in view (the review's H1, 0.7.40). One frame later the head's cell and the control
      are measured, and the nearest vertical scroller is moved up by what the control still lacks of 8px clear below the head, in whole
      pixels (a scroll offset that rounds to the pixel left 7.5px) */
   function headClear(t) {

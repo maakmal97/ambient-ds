@@ -2,7 +2,7 @@
  * of the specimen (two documents, a dashboard, a deck and a paper), which the builder passes, breaks each one way at
  * a time, and expects the refusal that names the fault. A rule that stops refusing, or a finished document that stops passing, fails the run.
  *   node scripts/prove-rules.mjs   (after npm run build)
- *   node scripts/prove-rules.mjs --only sort   only the cases whose name holds that word: to prove one part's refusals alone (0.7.39) */
+ *   node scripts/prove-rules.mjs --only sort   only the cases whose name holds that word: to prove one part's refusals alone (0.7.40) */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -90,17 +90,17 @@ const PAPEREX = '<thead><tr><th scope="col">Action</th><th scope="col"><span cla
 const WIDEBOARD = cut(/<div class="amb-wide" role="region" aria-labelledby="lots-cap" tabindex="0">[\s\S]*?<\/table><\/div>/), WB = (a, b) => { if (!WIDEBOARD.includes(a)) throw new Error("not in the board: " + a); return treed(WIDEBOARD.replace(a, () => b)); };
 const WBFRAME = '<div class="amb-wide" role="region" aria-labelledby="lots-cap" tabindex="0">', WBROWS = (names) => WIDEBOARD.replace(new RegExp('<tr><th scope="row">(' + names.join("|") + ')[^\n]*\n?', "g"), "");
 const MINI = '<div class="amb-wide" role="region" aria-labelledby="mini-cap" tabindex="0"><table class="amb-table amb-table--wide"><caption id="mini-cap">Four columns</caption><thead><tr><th scope="col">Lot</th><th scope="col">Grade</th><th scope="col" class="is-num">Held, units</th><th scope="col" class="is-num">Out, units</th></tr></thead><tbody><tr><th scope="row">A12</th><td>A</td><td class="is-num">1</td><td class="is-num">2</td></tr></tbody></table></div>';
-/* 0.7.39: the specimen's long ledger of twelve lines (G4), two heads explaining themselves, in the work screen's inbox place. LT swaps one exact string in it;
+/* 0.7.40: the specimen's long ledger of twelve lines (G4), two heads explaining themselves, in the work screen's inbox place. LT swaps one exact string in it;
    LTROWS is the ledger less the lines named; LTHEAD its opening tag */
 const LONGTABLE = cut(/<table class="amb-table amb-table--long"><caption>Entries on the book, in whole units<\/caption>[\s\S]*?<\/table>/), LT = (a, b) => { if (!LONGTABLE.includes(a)) throw new Error("not in the ledger: " + a); return treed(LONGTABLE.replace(a, () => b)); };
 const LONGSTACK = cut(/<table class="amb-table amb-table--long amb-table--stack"><caption>The same entries, stacked on a phone<\/caption>[\s\S]*?<\/table>/), LTHEAD = '<table class="amb-table amb-table--long">', LTROWS = (codes) => LONGTABLE.replace(new RegExp('<tr><th scope="row">(' + codes.join("|") + ')[^\n]*\n?', "g"), "");
-/* 0.7.39: the specimen's heads that sort (G2), a stacking table of four sortable heads (sorted by lot) and a wide board of eight (sorted by
+/* 0.7.40: the specimen's heads that sort (G2), a stacking table of four sortable heads (sorted by lot) and a wide board of eight (sorted by
    price). SO swaps one exact string in the first and puts it before the work screen's inbox heading; SW does the same in the wide board.
    SMARK is a head's mark, SLOT the Lot head whole, SHELD the Held head whole; SFIVE is SORTT with the lines named taken away */
 const SORTT = cut(/<table class="amb-table amb-table--stack"><caption>Lots on the shelf<\/caption>[\s\S]*?<\/table>/), SO = (a, b) => { if (!SORTT.includes(a)) throw new Error("not in the table: " + a); return treed(SORTT.replace(a, () => b)); };
 const WIDESORT = cut(/<div class="amb-wide" role="region" aria-labelledby="sorted-cap" tabindex="0">[\s\S]*?<\/table><\/div>/), SW = (a, b) => { if (!WIDESORT.includes(a)) throw new Error("not in the board: " + a); return treed(WIDESORT.replace(a, () => b)); };
 const SMARK = '<svg class="amb-icon amb-sort__mark" aria-hidden="true"><use href="#amb-chevron"/></svg>';
-/* 0.7.39 (the review's L2): a column that sorts holds its dates as <time datetime>. DATED turns the ledger's plain dates (DD Mon YYYY cells) into them;
+/* 0.7.40 (the review's L2): a column that sorts holds its dates as <time datetime>. DATED turns the ledger's plain dates (DD Mon YYYY cells) into them;
    SORTDATE is the Date head made a sortable one, sorted ascending */
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DATED = (h) => h.replace(/<td([^>]*)>(\d{2}) ([A-Z][a-z]{2}) (\d{4})<\/td>/g, (m, a, d, mo, y) => `<td${a}><time datetime="${y}-${String(MON.indexOf(mo) + 1).padStart(2, "0")}-${d}">${d} ${mo} ${y}</time></td>`);
@@ -268,7 +268,7 @@ const CASES = [
   ["a wide table on a tile", treed('<div class="amb-tile">' + WIDEBOARD + "</div>"), "a wide table standing on amb-tile"],
   ["a wide table whose head hints in title", WB('<th scope="col" class="is-num">Held, units</th>', '<th scope="col" class="is-num" title="On the shelf">Held, units</th>'), "make it a head that explains itself"],
   ["a wide table's explained head with another line's id", WB('aria-controls="explain-lots-free"', 'aria-controls="explain-lots-days"'), "opens and describes its own line"],
-  /* 0.7.39: a long table (G4) */
+  /* 0.7.40: a long table (G4) */
   ["a long table as it stands, on the page", treed(LONGTABLE), null],
   ["a long table in a pane as it stands", treed('<div class="amb-pane">' + LONGTABLE + "</div>"), null],
   ["a long table in a sheet as it stands", work.replace("</dialog>", LONGTABLE + "</dialog>"), null],
@@ -282,11 +282,11 @@ const CASES = [
   ["a long table on a slide", deck.replace('<div class="amb-slide__body">', '<div class="amb-slide__body">' + LONGTABLE), "a long table on a slide or a paper"],
   ["a long table on a tile", treed('<div class="amb-tile">' + LONGTABLE + "</div>"), "a long table standing on amb-tile"],
   ["a long table whose head hints in title", LT('<th scope="col">Date</th>', '<th scope="col" title="The day">Date</th>'), "make it a head that explains itself"],
-  /* 0.7.39: the two parts together, a head that sorts (G2) in a long table (G4), as a plain one and as one that stacks */
+  /* 0.7.40: the two parts together, a head that sorts (G2) in a long table (G4), as a plain one and as one that stacks */
   ["a long table with a head that sorts, as it stands", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE)), null],
   ["a stacking long table with a head that sorts, as it stands", treed(LONGSTACK.split('<th scope="col">Date</th>').length === 2 ? DATED(LONGSTACK).replace('<th scope="col">Date</th>', () => SORTDATE) : "no Date head"), null],
   ["a stacking long table whose sortable head's cells are labelled apart", treed(DATED(LONGSTACK).replace('<th scope="col">Date</th>', '<th scope="col"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>").replace('data-label="Date"', 'data-label="Day"')), 'labelled "Day"'],
-  /* 0.7.39 (the review's L2): a column of dates that sorts is put in order by the day, so each date is a <time datetime> */
+  /* 0.7.40 (the review's L2): a column of dates that sorts is put in order by the day, so each date is a <time datetime> */
   ["a long table with a head that sorts over plain dates", LT('<th scope="col">Date</th>', SORTDATE), "holds dates as words"],
   ["a stacking long table with a head that sorts over plain dates", treed(LONGSTACK.replace('<th scope="col">Date</th>', () => SORTDATE)), "holds dates as words"],
   ["a head that sorts over dates, the last of them plain", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace('<td><time datetime="2026-11-12">12 Nov 2026</time></td>', "<td>12 Nov 2026</td>")), 'holds dates as words ("12 Nov 2026")'],
@@ -295,7 +295,7 @@ const CASES = [
   ["a head that sorts over a column whose row heads are dates, as it stands", SO('<th scope="row">E04 Table salt</th>', '<th scope="row"><time datetime="2026-11-12">12 Nov 2026</time></th>'), null],
   ["a head that sorts over a column whose row heads are dates, one of them plain", SO('<th scope="row">E04 Table salt</th>', '<th scope="row">12 Nov 2026</th>'), 'holds dates as words ("12 Nov 2026")'],
   ["a long table's explained head with another line's id", LT('aria-controls="explain-ledger-code"', 'aria-controls="explain-ledger-units"'), "opens and describes its own line"],
-  /* 0.7.39: a head that sorts (G2) */
+  /* 0.7.40: a head that sorts (G2) */
   ["a head that sorts as it stands", treed(SORTT), null],
   ["sortable heads in a wide table as they stand", treed(WIDESORT), null],
   ["sortable heads in a wide table in a sheet as they stand", work.replace("</dialog>", WIDESORT + "</dialog>"), null],

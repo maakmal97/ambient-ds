@@ -656,7 +656,7 @@ const wideBoard = (id, caption, n, foot, lotLine) => {
 ${body}
 </tbody>${tot}</table></div>`;
 };
-/* a head that sorts (0.7.39, G2): the word is the button, its mark last, and the head carries aria-sort once it is the one the rows
+/* a head that sorts (0.7.40, G2): the word is the button, its mark last, and the head carries aria-sort once it is the one the rows
    are sorted by. A stacking table of four columns, sorted by lot, and a wide board of eight whose sorted head is Price; the specimen's own
    listener (specimen.js) sorts the rows, as an app does on amb:sort */
 const SORT = (word, key, o = {}) => `<th scope="col"${o.num ? ' class="is-num"' : ""}${o.sort ? ` aria-sort="${o.sort}"` : ""}><button type="button" class="amb-sort" data-amb-sort="${key}"${o.first ? ` data-amb-sort-first="${o.first}"` : ""}>${word}${ic("chevron", "amb-sort__mark")}</button></th>`;
@@ -673,7 +673,7 @@ const wideSort = `<div class="amb-wide" role="region" aria-labelledby="sorted-ca
 ${WIDE_LOTS.slice(0, 6).sort((a, b) => parseFloat(a[6]) - parseFloat(b[6])).map(([lot, grade, held, out, days, floor, price]) => `<tr><th scope="row">${lot}</th><td>${grade}</td><td class="is-num">${held.toLocaleString("en-GB")}</td><td class="is-num">${out.toLocaleString("en-GB")}</td><td class="is-num">${(held - out).toLocaleString("en-GB")}</td><td class="is-num">${days}</td><td class="is-num">${floor}</td><td class="is-num">${price}</td></tr>`).join("\n")}
 </tbody></table></div>`;
 const wideParts = wideBoard("lots", "Lots on the board, in whole units", 6, true, true), wideWork = wideBoard("work", "Prices by lot, MYR a unit", 12, false);
-/* a long table (0.7.39, G4): a ledger of twelve entries, invented and in whole units, its head kept in view as the rows scroll. Four short columns,
+/* a long table (0.7.40, G4): a ledger of twelve entries, invented and in whole units, its head kept in view as the rows scroll. Four short columns,
    so it stays a table at a phone's width (the stacked one is for the part's second table); two heads explain themselves, the code's from its start
    and the units' from its end. Cells of the stacked one carry data-label, the other none */
 const LEDGER = [["EN-1041", "02 Nov 2026", "Rice, 25 unit bags", "1,240"], ["EN-1042", "02 Nov 2026", "Palm oil, 5 unit tins", "640"], ["EN-1043", "03 Nov 2026", "Sugar, 10 unit bags", "980"], ["EN-1044", "04 Nov 2026", "Plain flour, 10 unit bags", "730"], ["EN-1045", "04 Nov 2026", "Table salt, 1 unit packs", "1,500"], ["EN-1046", "05 Nov 2026", "Dried lentils, 5 unit bags", "450"], ["EN-1047", "06 Nov 2026", "Sunflower oil, 5 unit tins", "410"], ["EN-1048", "09 Nov 2026", "Brown sugar, 10 unit bags", "520"], ["EN-1049", "09 Nov 2026", "Wholemeal flour, 10 unit bags", "330"], ["EN-1050", "10 Nov 2026", "Coarse salt, 5 unit bags", "270"], ["EN-1051", "11 Nov 2026", "Dried chickpeas, 5 unit bags", "380"], ["EN-1052", "12 Nov 2026", "Short grain rice, 25 unit bags", "860"]];

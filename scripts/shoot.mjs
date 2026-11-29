@@ -1253,7 +1253,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       got[K].band = band;
       need(`${K} the page a thumb can reach beside the frame, to the foot's pill, is ${band.px}px, not 88 or more (frame top ${band.frameTop} from the view's top, bottom ${band.frameBottom}, pill top ${band.pillTop}, keeping ${band.keep})`, band.px >= 88 && band.stop === "foot" && Math.abs(band.frameTop) <= 2);
     }
-    /* a phone held wide (0.7.39, the re-check's Low of 0.7.38): in a window under 480px tall the frame beside the foot keeps 88px, not 88 and the
+    /* a phone held wide (0.7.40, the re-check's Low of 0.7.38): in a window under 480px tall the frame beside the foot keeps 88px, not 88 and the
        pill's height, so it holds its head and the head's line whole (the frame was 89px at 667 by 375 and 34px at 568 by 320, the line cut at 41
        of its 54px); the band a thumb reaches, to the pill, stays a tap's 44px or more. Read at 390 by touch, the window turned for the case */
     if (which === "work" && w === 390 && scheme === "light") {
@@ -1337,7 +1337,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a wide table", ...got, pass: ok });
 }
 
-/* 0.7.39: a sortable head (G2), the specimen's stacking table of four sortable heads (sorted by lot) and its wide board of eight (sorted
+/* 0.7.40: a sortable head (G2), the specimen's stacking table of four sortable heads (sorted by lot) and its wide board of eight (sorted
    by price), at 390 by touch in Edge and in WebKit and at 1180 and 1440 by mouse and by key in Edge, light and dark. Every head's
    button is 44px each way and the head's whole height, in the head's own type; at 390 the stacked table keeps every sortable head in
    sight as a key (and no other head); a tap, a click, Enter or Space sets that head's aria-sort (ascending first, descending first
@@ -1493,7 +1493,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const fc = await t1.evaluate((t) => { const p = document.createElement("span"); p.style.color = "CanvasText"; p.style.backgroundColor = "Canvas"; document.body.appendChild(p); const want = getComputedStyle(p).color, canvas = getComputedStyle(p).backgroundColor; p.remove(); const b = [...t.querySelectorAll("thead th:not([aria-sort]) .amb-sort")][0]; if (!b) return { none: true, want, canvas }; return { bg: getComputedStyle(b, "::after").backgroundColor, want, canvas }; });
       need(K + " forced colours: the unsorted pair's up chevron is drawn in the text's colour, never in the ground's", !fc.none && fc.bg === fc.want && fc.bg !== fc.canvas);
       await page.emulateMedia({ forcedColors: "none" });
-      /* the specimen's listener sorts words with digits in them as numbers (0.7.39, the review's L2): a lot A3 stands before A12, as it does in a ledger */
+      /* the specimen's listener sorts words with digits in them as numbers (0.7.40, the review's L2): a lot A3 stands before A12, as it does in a ledger */
       await t1.evaluate((t) => { const r = t.tBodies[0].rows[0].cloneNode(true); r.cells[0].textContent = "A3 Brown rice"; t.tBodies[0].append(r); });
       for (let i = 0; i < 2 && (await t1.evaluate((t) => t.querySelector('.amb-sort[data-amb-sort="lot"]').closest("th").getAttribute("aria-sort"))) !== "ascending"; i++) { await tap(head(t1, "lot"), "A3 before A12"); await wait(); }
       const lots = await t1.evaluate((t) => [...t.tBodies[0].rows].map((r) => r.cells[0].textContent.trim().split(" ")[0]));
@@ -1510,7 +1510,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a sortable head", ...got, pass: ok, failures: bad.slice(0, 40) });
 }
 
-/* 0.7.39 (the review's M1): the sort mark under forced colours is drawn in the colour of its word, both halves of the unsorted pair and the sorted
+/* 0.7.40 (the review's M1): the sort mark under forced colours is drawn in the colour of its word, both halves of the unsorted pair and the sorted
    chevron. Chromium keeps an svg's own colour under forced colours, so the mark's own colour was drawn in the palette's Canvas or in a
    mid grey and only the pair's upper half (a ::after) took the system's text colour: on a dark palette with the shell held light the sorted chevron
    was a dark blue on black (1.41:1), and on a light palette with the shell held dark a white one on white. Each case is read as pixels (the page at four times the
@@ -1635,7 +1635,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "an explained head with a line that has no offset parent", ...got, pass: ok });
 }
 
-/* 0.7.39 (the review's L1): an explained head's line opens and shuts without moving the screen sideways. At 390 with the text at 200% the
+/* 0.7.40 (the review's L1): an explained head's line opens and shuts without moving the screen sideways. At 390 with the text at 200% the
    Parts' ledger (four columns, 431 to 448px wide in a screen 390px wide that clips what it holds) is wider than its screen, and a line
    that fits neither side was brought into view by scrollIntoView, which also scrolls an overflow-x: hidden screen sideways (94px for the
    Date head, 74px for Units) and left it there once the line shut. A line is opened by a click and shut by a second (from the page: a tap
@@ -1739,7 +1739,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "an explained head's line moves nothing sideways", ...got, pass: ok });
 }
 
-/* 0.7.39: a stacked table's head stands still, whatever a page sets (the Desk's finding b). A page's own CSS that makes `thead th`
+/* 0.7.40: a stacked table's head stands still, whatever a page sets (the Desk's finding b). A page's own CSS that makes `thead th`
    sticky (written here as a consumer would, a plain `thead th { position: sticky; top: 0 }` in a stylesheet of the page's own origin,
    which the page's policy allows) would make each cell of a stacked table's key the containing block of its line: the line drew as
    wide as its word. At 390 by touch in Edge and in WebKit, in the Parts' stacking table whose heads explain themselves, the consumer's
@@ -1786,7 +1786,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a stacked table's head stands still", ...got, pass: ok });
 }
 
-/* 0.7.39: a long table's head kept in view (G4). A long ledger of twelve lines (amb-table--long) in the Parts (the page's screen, its app bar
+/* 0.7.40: a long table's head kept in view (G4). A long ledger of twelve lines (amb-table--long) in the Parts (the page's screen, its app bar
    floating over it and its dock under it), in the work screen's order (a screen at 390; from 960 a pane that scrolls apart under its place
    head) and in the report (a document's page, nothing floating), at 390 by touch in Edge and in WebKit, at 1180 in Edge and WebKit and
    at 1440 in Edge, light and dark. Scrolled to 40 per cent of the table, every head cell stands where it was sent and nowhere else:
@@ -2085,7 +2085,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a long table's head kept in view", ...got, pass: ok });
 }
 
-/* 0.7.39 (the review's H1): a control the keyboard takes to in a long table comes to rest clear below the stuck head. The control's scroll
+/* 0.7.40 (the review's H1): a control the keyboard takes to in a long table comes to rest clear below the stuck head. The control's scroll
    margin (52px) clears the head only where the scroller holds the room above the head in its own scroll-padding (a docked screen, a pane);
    a plain screen under an app bar has none, and a larger text makes the head taller than 52px, so a link wholly under the stuck head
    counted as in view and nothing scrolled. A link is set in the fifth line of the Parts' long ledger and the ledger scrolled until the link

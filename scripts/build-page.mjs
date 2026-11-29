@@ -933,7 +933,7 @@ for (const t of find(top, is("amb-table--wide"))) {
   if (ex.length && bodied.length < 4) bad(ex[0], `a wide table of ${bodied.length} lines whose heads explain themselves: four lines at least, so a line has room under its head inside the frame, which clips. With fewer, write what the heads mean in the table's basis`);
 }
 
-/* ---- a long table (0.7.39, G4): ten lines or more whose head stays in view as the rows scroll under it; never a wide table, which pins
+/* ---- a long table (0.7.40, G4): ten lines or more whose head stays in view as the rows scroll under it; never a wide table, which pins
    its own head in its own frame, and never on a slide or a paper, which cannot scroll ---- */
 const LONG_IS = '<table class="amb-table amb-table--long"><caption>Entries on the book, in whole units</caption><thead><tr><th scope="col">Code</th>...</tr></thead><tbody><tr><th scope="row">EN-1041</th><td>...</td></tr>...ten lines or more...</tbody></table>';
 for (const t of find(top, is("amb-table--long"))) {
@@ -948,7 +948,7 @@ for (const t of find(top, is("amb-table--long"))) {
   else if (ground && ground !== "amb-pane" && ground !== "amb-sheet") bad(t, `a long table standing on ${ground}, whose ground its kept head does not draw: stand it on the page, in a pane (amb-pane) or in a sheet`);
 }
 
-/* ---- a head that sorts (0.7.39, G2): a column's head whose word is a button, its mark last; the head carries aria-sort
+/* ---- a head that sorts (0.7.40, G2): a column's head whose word is a button, its mark last; the head carries aria-sort
    (ascending or descending) only while the rows are sorted by it, and only one head of a table does ---- */
 const SORT_IS = '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="lot">Lot<svg class="amb-icon amb-sort__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></button></th> (a head the rows are not sorted by is the same with no aria-sort)';
 for (const n of find(top, (n) => /(^|\s)aria-sort(\s|=|$)/.test(n.attrs))) {
@@ -984,7 +984,7 @@ for (const m of find(top, is("amb-sort__mark"))) if (!m.parent || !m.parent.cls.
     if (lines.length < 3 && !thin.has(table)) { thin.add(table); bad(b, `a table of ${lines.length} line${lines.length === 1 ? "" : "s"} whose heads sort: three at least, since two lines are put in order by looking. With fewer, leave the heads plain words`); }
     const at = els(tr).indexOf(th);
     /* a column of dates is put in order by the day, which the cell's words do not hold (02 Nov 2026 stands before 09 Oct 2026 as words): each
-       date in it is a <time datetime> the app's listener reads (0.7.39, the review's L2) */
+       date in it is a <time datetime> the app's listener reads (0.7.40, the review's L2) */
     for (const row of lines) {
       const c = els(row)[at], shown = c && (c.tag === "td" || c.tag === "th") ? said(c) : "", m = new RegExp("^(\\d{2}) (" + MONTHS.join("|") + ") (\\d{4})(?:, (\\d{2}:\\d{2}))?$").exec(shown);
       if (!m || find(c, (n) => n.tag === "time" && attr(n, "datetime")).length) continue;
