@@ -140,6 +140,17 @@
   screen, the specimen's own page among them. Still a sentence, not a refusal: a head in a plain rail shell is drawn as designed (its status in a
   row of its own), only 16px off the panes' edge. The builder now refuses a lead inside the head, by name (1 case in `prove`, red by 2 mutations:
   the refusal let through, and any lead refused).
+- 0.7.41, the Lows N1 and N2 the 0.7.40 re-check left: (N1) the work screen's own long ledger (`longWork`, four columns) now takes
+  `amb-table--stack` with its data-labels, as the guide's W3 row asks (its stack answers to the shell, `@container amb`, so it is a table from
+  720px: in the work screen at 1180 a pane's table whose head sticks, as before). (N2) a document's long table is audited at 390 again: G4's and
+  H1's audits read the work screen's and the report's ledgers as they stand from 720px, and at 390 take `amb-table--stack` off them page-side, so
+  each is read as a long table that fits a phone would stand (G4: heads at 52px under the bar in the work screen, 0 on the report's page; H1: the
+  link 8.2 to 15.3px clear), and G4's stacked block reads both stacked at 390 (each lays out as without `amb-table--long`). The sheet's copy and
+  the screen with no hero take the class off their copy of the work ledger. Proved red, each on its own: the stack reset widened to every long
+  table under 720px (three cases named: the report's and the work screen's 390 cases and the screen with no hero), the reset's `top: auto` dropped
+  (the work screen's stacked ledger moves), its `background: none` dropped (the report's stacked head draws a ground), and headClear's 8px set to
+  0 (the report's 390 keyboard case, 0.2px). The work screen's 390 keyboard case stays green with the script's scroll alone taken out (the docked
+  screen's scroll padding and the control's margin hold the link): red with both the margin and the script's scroll taken out (-36.7 to -42.7px).
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window

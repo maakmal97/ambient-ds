@@ -2122,8 +2122,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 
 /* 0.7.40: a long table's head kept in view (G4). A long ledger of twelve lines (amb-table--long) in the Parts (the page's screen, its app bar
    floating over it and its dock under it), in the work screen's order (a screen at 390; from 960 a pane that scrolls apart under its place
-   head) and in the report (a document's page, nothing floating; its ledger stacks on a phone, so from 720px only: the review's M2 of 0.7.40),
-   at 390 by touch in Edge and in WebKit, at 1180 in Edge and WebKit and at 1440 in Edge, light and dark. Scrolled to 40 per cent of the table, every head cell stands where it was sent and nowhere else:
+   head) and in the report (a document's page, nothing floating); the work screen's and the report's ledgers stack on a phone (the review's M2
+   and N1 of 0.7.40), so at 390 each is read with amb-table--stack taken off, as a long table that fits a phone would stand (N2), at 390 by touch in Edge and in WebKit, at 1180 in Edge and WebKit and at 1440 in Edge, light and dark. Scrolled to 40 per cent of the table, every head cell stands where it was sent and nowhere else:
    its top is the room above it (the bar's foot where the bar floats over the scroller, 0 in a pane and a page), within 1px; each is
    sticky; its ground is the nearest ground drawn under the table; its rule is a 1px solid bottom border, the table's borders
    are separate, and as drawn (the screenshot's pixels, decoded here) the row at the head's foot is that rule's colour; nothing
@@ -2131,8 +2131,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    the body is positioned as a chip or a glyph may make it (the head is over the rows); the caption is not pinned. In light: a head's
    line opens below it (or above), never spans the row, stays inside what scrolls it, is no wider than 11rem where it was narrowed,
    and is drawn over the cells, positioned or not; the dock and a pane's foot stand over the head where it passes under them, and the
-   app bar's circle stands over the head where the table's end pushes it up under it. Where a table stacks (390), the stacked long
-   table lays out exactly as it does without amb-table--long; from 720px of its container its head sticks as the other's does. A
+   app bar's circle stands over the head where the table's end pushes it up under it. Where a table stacks (390: the Parts' second, the
+   work screen's and the report's), the stacked long table lays out exactly as it does without amb-table--long; from 720px of its container its head sticks as the other's does. A
    control the keyboard takes to in a line is the next audit's. At 1180 in Edge (light, Parts): forced colours keep the head
    opaque with its rule drawn, and print sets nothing sticky. In Edge (a page at 1180, and a screen with a bar at 390) the safe area is
    part of the room above. A screen at 390 and a pane at 1180 that run under the bar (the hero taken away) keep their head below the
@@ -2198,16 +2198,18 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   };
   const ENVS = [[390, 844, true, "edge"], [390, 844, true, "webkit"], [1180, 820, false, "edge"], [1180, 820, false, "webkit"], [1440, 900, false, "edge"]].filter(([w, , , k]) => !process.env.G4_ENVS || process.env.G4_ENVS.split(",").includes(w + " " + k));
   const PLACES = [["parts", URL], ["work", URL + "work.html"], ["doc", URL + "report.html"]], SEL = "table.amb-table--long:not(.amb-table--stack)";
-  /* the report's ledger stacks (the review's M2 of 0.7.40): it is read from 720px, where it is a table and its head sticks */
-  const SELOF = (which) => (which === "doc" ? "table.amb-table--long" : SEL);
+  /* the report's and the work screen's ledgers stack on a phone (the review's M2 and N1 of 0.7.40): from 720px each is read as it stands, a table
+     whose head sticks; at 390 amb-table--stack is taken off it, so each is read as a long table that fits a phone would stand there (N2: a
+     document's long table read at 390), and the stacked block below reads them stacked */
+  const SELOF = (which) => (which === "parts" ? SEL : "table.amb-table--long");
   for (const [w, h, touch, kit] of ENVS) for (const scheme of ["light", "dark"]) for (const [which, at] of PLACES) {
-    if (which === "doc" && w < 720) continue;
     const K = `${w} ${kit} ${scheme} ${which}`, errs = [];
     let context, page;
     if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(at, { waitUntil: "load" }); await page.waitForTimeout(500); }
     else ({ context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }, at));
     page.on("pageerror", (e) => errs.push(String(e)));
     const tbl = page.locator(SELOF(which)).first(), wait = () => page.waitForTimeout(150), press = (loc) => loc.evaluate((b) => b.click());
+    if (which !== "parts" && w < 720) { await tbl.evaluate((tb) => tb.classList.remove("amb-table--stack")); await wait(); }
     const g = got[K] = await tbl.evaluate(HALF, false);
     await wait();
     const room = g.room;
@@ -2285,12 +2287,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     need(K + " no page error", !errs.length);
     await context.close();
   }
-  /* where a table stacks: the stacked long table lays out as it does without amb-table--long (390), and from 720px of its container its head sticks as the other's does */
-  for (const [w, h, touch, kit] of ENVS.filter(([w]) => w === 390 || w === 1180)) {
-    const K = `${w} ${kit} stacked`, errs = [];
+  /* where a table stacks: the stacked long table lays out as it does without amb-table--long (390: the Parts' second table, the work screen's and
+     the report's, 0.7.41), and from 720px of its container its head sticks as the other's does (the Parts' second table) */
+  for (const [w, h, touch, kit] of ENVS.filter(([w]) => w === 390 || w === 1180)) for (const [which, at] of w === 390 ? PLACES : PLACES.slice(0, 1)) {
+    const K = `${w} ${kit} ${which === "parts" ? "" : which + " "}stacked`, errs = [];
     let context, page;
-    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
-    else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }));
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(at, { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }, at));
     page.on("pageerror", (e) => errs.push(String(e)));
     const stk = page.locator("table.amb-table--long.amb-table--stack").first();
     if (w === 390) {
@@ -2353,6 +2356,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     got[K] = await page.evaluate(async () => {
       const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), src = document.querySelector("table.amb-table--long"), sheet = document.querySelector("dialog.amb-sheet"), body = sheet.querySelector(".amb-sheet__body") || sheet, tb = src.cloneNode(true);
       for (const x of tb.querySelectorAll(".amb-explain")) x.parentElement.textContent = x.querySelector(".amb-explain__btn").textContent;
+      /* the work screen's ledger stacks under 720px (0.7.41), and a sheet is its own amb container: the copy is the long table a sheet would hold */
+      tb.classList.remove("amb-table--stack");
       body.append(tb); body.append(tb.cloneNode(true));
       sheet.showModal();
       await new Promise((done) => setTimeout(done, 700));
@@ -2382,9 +2387,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   for (const [w, h, touch] of [[390, 844, true], [1180, 820, false]]) {
     if (process.env.G4_ENVS && !process.env.G4_ENVS.split(",").includes(w + " edge")) continue;
     const K = `${w} edge ${w < 960 ? "a screen" : "a pane"} with no hero under the bar`, { context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }, URL + "work.html");
-    await page.evaluate(() => { for (const x of document.querySelectorAll(".amb-screen > .amb-hero")) x.remove(); });
+    /* the work screen's ledger stacks under 720px (0.7.41): at 390 it is read without amb-table--stack, as a long table that fits a phone */
+    await page.evaluate(() => { for (const x of document.querySelectorAll(".amb-screen > .amb-hero")) x.remove(); document.querySelector("table.amb-table--long").classList.remove("amb-table--stack"); });
     await page.waitForTimeout(150);
-    const s = got[K] = await page.locator(SEL).first().evaluate(HALF, false);
+    const s = got[K] = await page.locator("table.amb-table--long").first().evaluate(HALF, false);
     need(K + ": it scrolls (" + s.kind + "), and its head stands at the bar's foot (" + s.tops.join(",") + " for " + Math.round(s.room) + ")", s.kind === (w < 960 ? "screen" : "pane") && s.room >= 40 && s.sticky && s.tops.every((t) => Math.abs(t - s.room) <= 1));
     await context.close();
   }
@@ -2431,11 +2437,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    stands wholly under the head (its top 6px under the head's top); then the keyboard takes the focus to it: a real Shift+Tab from a link
    in the eighth line in Edge, a script's focus after a key press in WebKit (whose Tab does not reach a link). At rest the link is 8px or
    more below the head's foot and is what a point at its centre lands on. In the Parts (a docked screen
-   under a bar), the report (a document's page, nothing floating; at 1180 only, since its ledger stacks on a phone), the work screen (a docked screen at 390, a pane from 960) and the Salt
+   under a bar), the report (a document's page, nothing floating), the work screen (a docked screen at 390, a pane from 960) and the Salt
    QR accounts frame's plain screen under a bar (the long ledger cloned into it), at 100% and at 200% text, at 390 by touch and at 1180,
    in Edge and WebKit. A click's focus is left alone: a click on a control that stands 2px below the head takes the focus (not
    :focus-visible), and the scroller moves nothing, the 6px that 8px clear would ask for included; so does a click in a text field there, which
-   is :focus-visible (the review's L1 of 0.7.40). A failing case is named. G4_ENVS narrows a mutation run to environments ("390 edge" and the
+   is :focus-visible (the review's L1 of 0.7.40). The report's and the work screen's ledgers stack on a phone (four columns, the guide's W3 row):
+   at 390 the audit takes amb-table--stack off them, so each is read as a long table that fits a phone would stand there (the review's N1 and
+   N2 of 0.7.40), and as they stand from 720px. A failing case is named. G4_ENVS narrows a mutation run to environments ("390 edge" and the
    like) and G4_PLACES to places ("parts", "plain", "work", "doc") */
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
@@ -2444,10 +2452,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   const PLACES = [["parts", URL], ["work", URL + "work.html"], ["doc", URL + "report.html"], ["plain", URL]].filter(([p]) => !process.env.G4_PLACES || process.env.G4_PLACES.split(",").includes(p));
   /* page-side: the text size set, the plain screen made where asked, a link set in the fifth and in the eighth line, and the ledger scrolled until the
      fifth line's link stands wholly under the stuck head */
-  const SET = ([pct, plain, near, stacked, field]) => {
+  const SET = ([pct, plain, near, stacked, field, unstack]) => {
     document.documentElement.style.fontSize = pct;
     const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e);
     let tb = document.querySelector(stacked ? "table.amb-table--long" : "table.amb-table--long:not(.amb-table--stack)");
+    if (unstack) tb.classList.remove("amb-table--stack");
     if (plain) {
       const shell = [...document.querySelectorAll(".spec-frame > .amb-shell")].find((s) => s.querySelector(":scope > .amb-appbar") && s.querySelector(":scope > .amb-screen:not(.amb-screen--docked)"));
       if (!shell) return { err: "no plain screen under a bar" };
@@ -2478,13 +2487,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     return { focused: document.activeElement === t, fv: t.matches(":focus-visible"), gap: Math.round((r.top - h.bottom) * 10) / 10, seen: hit === t || t.contains(hit) };
   };
   for (const [w, h, touch, kit] of ENVS) for (const pct of ["", "200%"]) for (const [which, at] of PLACES) {
-    if (which === "doc" && w < 720) continue;
     const K = `${w} ${kit} ${which} ${pct || "100%"} keyboard`, errs = [];
     let context, page;
     if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(at, { waitUntil: "load" }); await page.waitForTimeout(500); }
     else ({ context, page } = await open(w, h, 1, { hasTouch: touch, isMobile: touch }, at));
     page.on("pageerror", (e) => errs.push(String(e)));
-    const set = got[K] = await page.evaluate(SET, [pct, which === "plain", false, which === "doc"]);
+    const own = which === "doc" || which === "work", set = got[K] = await page.evaluate(SET, [pct, which === "plain", false, own, false, own && w < 720]);
     need(K + " the case was made (" + (set.err || "") + ")", !set.err);
     if (!set.err) {
       await page.waitForTimeout(150);

@@ -691,7 +691,8 @@ ${WIDE_LOTS.slice(0, 6).sort((a, b) => parseFloat(a[6]) - parseFloat(b[6])).map(
 const wideParts = wideBoard("lots", "Lots on the board, in whole units", 6, true, true), wideWork = wideBoard("work", "Prices by lot, MYR a unit", 12, false);
 /* a long table (0.7.40, G4): a ledger of twelve entries, invented and in whole units, its head kept in view as the rows scroll. The Parts' first one
    stays a table at a phone's width so its kept head is seen there; a page's own long table of four columns stacks on a phone, since at 200% text it
-   does not fit (the report's does, and so does the part's second table: the review's M2 of 0.7.40). Two heads explain themselves, the code's from its
+   does not fit (the report's does, the work screen's does from 0.7.41 as the guide's W3 row asks, the review's N1 of 0.7.40, and so does the part's
+   second table: the review's M2 of 0.7.40). Two heads explain themselves, the code's from its
    start and the units' from its end. Cells of a stacked one carry data-label, the other none */
 const LEDGER = [["EN-1041", "02 Nov 2026", "Rice, 25 unit bags", "1,240"], ["EN-1042", "02 Nov 2026", "Palm oil, 5 unit tins", "640"], ["EN-1043", "03 Nov 2026", "Sugar, 10 unit bags", "980"], ["EN-1044", "04 Nov 2026", "Plain flour, 10 unit bags", "730"], ["EN-1045", "04 Nov 2026", "Table salt, 1 unit packs", "1,500"], ["EN-1046", "05 Nov 2026", "Dried lentils, 5 unit bags", "450"], ["EN-1047", "06 Nov 2026", "Sunflower oil, 5 unit tins", "410"], ["EN-1048", "09 Nov 2026", "Brown sugar, 10 unit bags", "520"], ["EN-1049", "09 Nov 2026", "Wholemeal flour, 10 unit bags", "330"], ["EN-1050", "10 Nov 2026", "Coarse salt, 5 unit bags", "270"], ["EN-1051", "11 Nov 2026", "Dried chickpeas, 5 unit bags", "380"], ["EN-1052", "12 Nov 2026", "Short grain rice, 25 unit bags", "860"]];
 const LEDGER_HEADS = [["Code", 0, "code", "The entry's number on the book, kept for good and never used twice."], ["Date"], ["Entry"], ["Units", 1, "units", "What the book holds of the entry, counted in whole units."]];
@@ -704,7 +705,7 @@ const longTable = (id, caption, o = {}) => {
 ${rows.map(([code, date, entry, units]) => `<tr><th scope="row">${code}</th><td${label(1)}>${date}</td><td${label(2)}>${entry}</td><td${label(3)} class="is-num">${units}</td></tr>`).join("\n")}
 </tbody></table>`;
 };
-const longParts = longTable("ledger", "Entries on the book, in whole units"), longStack = longTable("ledger-stack", "The same entries, stacked on a phone", { stack: true }), longWork = longTable("work-ledger", "Entries on the book, in whole units");
+const longParts = longTable("ledger", "Entries on the book, in whole units"), longStack = longTable("ledger-stack", "The same entries, stacked on a phone", { stack: true }), longWork = longTable("work-ledger", "Entries on the book, in whole units", { stack: true });
 const longDoc = longTable("doc-ledger", "Instalments paid on the term loan, in whole ringgit", { stack: true, rows: LOANS, heads: [["Code", 0, "code", "The instalment's number on the loan's book, kept for good and never used twice."], ["Date"], ["Instalment"], ["Paid, MYR", 1, "paid", "What was paid on the day, the late fee included."]] });
 const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
   .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page" aria-label="Queue, 6 waiting"' : ""}>${ic(i)}<span>${l}</span>${l === "Queue" ? '<span class="amb-tab__count" aria-hidden="true">6</span>' : ""}</button>`).join("")}</nav>`;
