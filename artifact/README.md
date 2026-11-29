@@ -124,7 +124,7 @@ D3. Give each section one job, and build it from the part that does that job. Re
 | Give the judgement of the whole page | `Verdict` | an `.amb-stack` |
 | Show figures in lines and columns, with totals | `FiguresTable` | an `.amb-stack` |
 | Show a board of five columns or more that stays as columns, never stacked (a price board, a lot table) | `WideTable` | an `.amb-stack` |
-| Keep the heads of a table of ten lines or more in view as it scrolls (a ledger, a client list) | `LongTable` | an `.amb-stack` |
+| Keep the heads of a table of ten lines or more in view as it scrolls (a ledger, a client list) | `LongTable`, and `amb-table--stack` with it when it has four columns or more | an `.amb-stack` |
 | Show what a change did to a few figures | `Compare` | an `.amb-stack` |
 | List what was found, by severity | `Findings` | an `.amb-stack` |
 | Show a sequence of stages and which one is in hand | `Steps` | an `.amb-stack` |
@@ -256,7 +256,7 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | Say what a column's head means, on a tap or a key, never on a hover | `ExplainHead`, in a stacking table, a `WideTable` or a `LongTable` |
 | Let a reader put a table's lines in another order by a column (which is dearest, which is first) | `SortHead`, in a stacking table, a plain one, a `WideTable` or a `LongTable`; the app sorts the rows when `amb:sort` fires |
 | Show a board of five columns or more that stays as columns and scrolls in a frame of its own (a price board, a lot table) | `WideTable`, in an `.amb-pane`, a sheet or on the page |
-| Keep the head of a table of ten lines or more in view as its lines scroll (a ledger, a client list); a wide table pins its own | `LongTable`, in an `.amb-pane`, a sheet or on the page |
+| Keep the head of a table of ten lines or more in view as its lines scroll (a ledger, a client list); a wide table pins its own | `LongTable`, in an `.amb-pane`, a sheet or on the page, and `amb-table--stack` with it when it has four columns or more |
 | Show on every place what waits, a way to another app, the bell and the key | `StatusEnd`, at the end of the status of a `PlaceHead` (read both) |
 | Show what was done to a record, and when | `Journal` |
 | Show who brought whom, any number of people | `Tree` |
