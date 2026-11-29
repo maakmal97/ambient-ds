@@ -2165,7 +2165,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       await page.keyboard.press("Shift");
       if (kit === "edge") { await page.evaluate(() => document.getElementById("k-start").focus({ preventScroll: true })); await page.keyboard.press("Shift+Tab"); }
       else await page.evaluate(() => document.getElementById("k-tgt").focus());
+      /* a bounded poll, never a fixed pause: under a full shoot's load WebKit read the link at 300ms before the frame that clears it had run
+         (1180, the report at 200%, once in a full run, green five times alone). It waits up to 2s in wall time for 8px clear, then reads */
       await page.waitForTimeout(300);
+      await page.waitForFunction(() => { const t = document.getElementById("k-tgt"), th = t && t.closest("table").querySelector("thead > tr > th"); return !!th && t.getBoundingClientRect().top - th.getBoundingClientRect().bottom >= 8; }, null, { timeout: 2000, polling: 50 }).catch(() => {});
       const a = got[K].after = await page.evaluate(AFTER);
       need(K + " the keyboard's focus reached the link, as :focus-visible", a.focused && a.fv);
       need(K + " the link comes to rest 8px or more below the head's foot (" + a.gap + "px, the head " + set.headH + "px, " + set.kind + ")", a.gap >= 8);
