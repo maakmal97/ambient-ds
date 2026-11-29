@@ -5,9 +5,9 @@
       "width": 390,
       "what": "light",
       "pass": true,
-      "controls": 286,
+      "controls": 302,
       "fields": 11,
-      "texts": 3383,
+      "texts": 3577,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -25,9 +25,9 @@
       "width": 390,
       "what": "sheet open",
       "pass": true,
-      "controls": 291,
+      "controls": 307,
       "fields": 11,
-      "texts": 3392,
+      "texts": 3586,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -45,9 +45,9 @@
       "width": 390,
       "what": "dark",
       "pass": true,
-      "controls": 286,
+      "controls": 302,
       "fields": 11,
-      "texts": 3383,
+      "texts": 3577,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -65,9 +65,9 @@
       "width": 1180,
       "what": "light",
       "pass": true,
-      "controls": 286,
+      "controls": 302,
       "fields": 11,
-      "texts": 3446,
+      "texts": 3640,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -85,9 +85,9 @@
       "width": 1180,
       "what": "sheet open",
       "pass": true,
-      "controls": 291,
+      "controls": 307,
       "fields": 11,
-      "texts": 3455,
+      "texts": 3649,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -105,9 +105,9 @@
       "width": 1180,
       "what": "dark",
       "pass": true,
-      "controls": 286,
+      "controls": 302,
       "fields": 11,
-      "texts": 3446,
+      "texts": 3640,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -125,9 +125,9 @@
       "width": 1440,
       "what": "light",
       "pass": true,
-      "controls": 286,
+      "controls": 302,
       "fields": 11,
-      "texts": 3446,
+      "texts": 3640,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -145,9 +145,9 @@
       "width": 1440,
       "what": "sheet open",
       "pass": true,
-      "controls": 291,
+      "controls": 307,
       "fields": 11,
-      "texts": 3455,
+      "texts": 3649,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -165,9 +165,9 @@
       "width": 1440,
       "what": "dark",
       "pass": true,
-      "controls": 286,
+      "controls": 302,
       "fields": 11,
-      "texts": 3446,
+      "texts": 3640,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -185,9 +185,9 @@
       "width": 390,
       "what": "report document, light",
       "pass": true,
-      "controls": 4,
+      "controls": 7,
       "fields": 0,
-      "texts": 142,
+      "texts": 198,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -205,9 +205,9 @@
       "width": 390,
       "what": "report document, dark",
       "pass": true,
-      "controls": 4,
+      "controls": 7,
       "fields": 0,
-      "texts": 142,
+      "texts": 198,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -225,9 +225,9 @@
       "width": 1180,
       "what": "report document, light",
       "pass": true,
-      "controls": 4,
+      "controls": 7,
       "fields": 0,
-      "texts": 142,
+      "texts": 198,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -245,9 +245,9 @@
       "width": 1180,
       "what": "report document, dark",
       "pass": true,
-      "controls": 4,
+      "controls": 7,
       "fields": 0,
-      "texts": 142,
+      "texts": 198,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -265,9 +265,9 @@
       "width": 1440,
       "what": "report document, light",
       "pass": true,
-      "controls": 4,
+      "controls": 7,
       "fields": 0,
-      "texts": 142,
+      "texts": 198,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -285,9 +285,9 @@
       "width": 1440,
       "what": "report document, dark",
       "pass": true,
-      "controls": 4,
+      "controls": 7,
       "fields": 0,
-      "texts": 142,
+      "texts": 198,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -785,9 +785,9 @@
       "width": 390,
       "what": "work, light",
       "pass": true,
-      "controls": 34,
+      "controls": 36,
       "fields": 3,
-      "texts": 222,
+      "texts": 276,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -805,9 +805,9 @@
       "width": 390,
       "what": "work, dark",
       "pass": true,
-      "controls": 34,
+      "controls": 36,
       "fields": 3,
-      "texts": 222,
+      "texts": 276,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -825,9 +825,9 @@
       "width": 1180,
       "what": "work, light",
       "pass": true,
-      "controls": 34,
+      "controls": 36,
       "fields": 3,
-      "texts": 222,
+      "texts": 276,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -845,9 +845,9 @@
       "width": 1180,
       "what": "work, dark",
       "pass": true,
-      "controls": 34,
+      "controls": 36,
       "fields": 3,
-      "texts": 222,
+      "texts": 276,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -865,9 +865,9 @@
       "width": 1440,
       "what": "work, light",
       "pass": true,
-      "controls": 34,
+      "controls": 36,
       "fields": 3,
-      "texts": 222,
+      "texts": 276,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -885,9 +885,9 @@
       "width": 1440,
       "what": "work, dark",
       "pass": true,
-      "controls": 34,
+      "controls": 36,
       "fields": 3,
-      "texts": 222,
+      "texts": 276,
       "small": [],
       "thin": [],
       "tiny": [],
@@ -1668,7 +1668,7 @@
         "w": 366,
         "h": 62,
         "pad": 166,
-        "splitClear": -3250,
+        "splitClear": -4174,
         "content": -4,
         "dim": [
           "rgb(115, 93, 88)",
@@ -1762,7 +1762,7 @@
         "panes": "auto,auto",
         "scrolled": [
           0,
-          1564
+          2236
         ],
         "footGap": 0
       },
@@ -1917,6 +1917,7 @@
           "none",
           "none",
           "none",
+          "none",
           "none"
         ],
         "bar": [
@@ -1937,6 +1938,7 @@
           "none",
           "none",
           "none",
+          "none",
           "none"
         ],
         "bar": [
@@ -1950,6 +1952,7 @@
         "mini": "rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset",
         "field": "rgba(18, 22, 38, 0.12) 0px 0px 0px 1px",
         "cards": [
+          "none",
           "none",
           "none",
           "none",
@@ -2203,18 +2206,18 @@
       "390": {
         "bare": {
           "pad": 98,
-          "foot": -3108
+          "foot": -4032
         },
         "hidden": {
           "pad": 98,
-          "foot": -3108,
+          "foot": -4032,
           "shows": 0,
           "footSame": true
         },
         "shown": {
           "pad": 166,
-          "foot": -3108,
-          "clear": -3250
+          "foot": -4032,
+          "clear": -4174
         }
       },
       "1180": {
@@ -4008,7 +4011,7 @@
         "swipe": {
           "reached": true,
           "before": 2118,
-          "after": 2438,
+          "after": 2403,
           "doc": true
         },
         "band": {
@@ -4018,6 +4021,22 @@
           "frameBottom": 610,
           "pillTop": 710,
           "keep": "calc(88px + 48px)"
+        },
+        "land": {
+          "667x375": {
+            "h": 137,
+            "px": 51,
+            "stop": "foot",
+            "frameTop": 0,
+            "keep": "88px"
+          },
+          "568x320": {
+            "h": 82,
+            "px": 51,
+            "stop": "foot",
+            "frameTop": 0,
+            "keep": "88px"
+          }
         },
         "foot": {
           "overlaps": true,
@@ -4505,7 +4524,7 @@
         "swipe": {
           "reached": true,
           "before": 2118,
-          "after": 2534,
+          "after": 2433,
           "doc": true
         },
         "band": {
@@ -4988,6 +5007,22 @@
           "frameBottom": 611,
           "pillTop": 710,
           "keep": "calc(88px + 48px)"
+        },
+        "land": {
+          "667x375": {
+            "h": 137,
+            "px": 50,
+            "stop": "foot",
+            "frameTop": 0,
+            "keep": "88px"
+          },
+          "568x320": {
+            "h": 82,
+            "px": 50,
+            "stop": "foot",
+            "frameTop": 0,
+            "keep": "88px"
+          }
         },
         "foot": {
           "overlaps": true,
@@ -7932,6 +7967,543 @@
       "pass": true
     },
     {
+      "what": "a sortable head",
+      "390 edge light": {
+        "rest": [
+          [
+            "lot",
+            "ascending",
+            44,
+            44,
+            44
+          ],
+          [
+            "held",
+            null,
+            51.9,
+            44,
+            44
+          ],
+          [
+            "out",
+            null,
+            45.9,
+            44,
+            44
+          ],
+          [
+            "price",
+            null,
+            89.3,
+            44,
+            44
+          ]
+        ],
+        "key": {
+          "all": 4,
+          "seen": 4,
+          "sortable": 4,
+          "row": 1,
+          "rows": 45
+        }
+      },
+      "390 edge dark": {
+        "rest": [
+          [
+            "lot",
+            "ascending",
+            44,
+            44,
+            44
+          ],
+          [
+            "held",
+            null,
+            51.9,
+            44,
+            44
+          ],
+          [
+            "out",
+            null,
+            45.9,
+            44,
+            44
+          ],
+          [
+            "price",
+            null,
+            89.3,
+            44,
+            44
+          ]
+        ],
+        "key": {
+          "all": 4,
+          "seen": 4,
+          "sortable": 4,
+          "row": 1,
+          "rows": 45
+        }
+      },
+      "390 webkit light": {
+        "rest": [
+          [
+            "lot",
+            "ascending",
+            44,
+            44,
+            44
+          ],
+          [
+            "held",
+            null,
+            51.9,
+            44,
+            44
+          ],
+          [
+            "out",
+            null,
+            45.9,
+            44,
+            44
+          ],
+          [
+            "price",
+            null,
+            89.3,
+            44,
+            44
+          ]
+        ],
+        "key": {
+          "all": 4,
+          "seen": 4,
+          "sortable": 4,
+          "row": 1,
+          "rows": 45
+        }
+      },
+      "390 webkit dark": {
+        "rest": [
+          [
+            "lot",
+            "ascending",
+            44,
+            44,
+            44
+          ],
+          [
+            "held",
+            null,
+            51.9,
+            44,
+            44
+          ],
+          [
+            "out",
+            null,
+            45.9,
+            44,
+            44
+          ],
+          [
+            "price",
+            null,
+            89.3,
+            44,
+            44
+          ]
+        ],
+        "key": {
+          "all": 4,
+          "seen": 4,
+          "sortable": 4,
+          "row": 1,
+          "rows": 45
+        }
+      },
+      "1180 edge light": {
+        "rest": [
+          [
+            "lot",
+            "ascending",
+            44,
+            44,
+            44
+          ],
+          [
+            "held",
+            null,
+            51.9,
+            44,
+            44
+          ],
+          [
+            "out",
+            null,
+            45.9,
+            44,
+            44
+          ],
+          [
+            "price",
+            null,
+            89.3,
+            44,
+            44
+          ]
+        ],
+        "clear": {
+          "key": "grade",
+          "scrolls": true,
+          "left": 457,
+          "pin": 457,
+          "right": 547,
+          "end": 833
+        },
+        "lots": [
+          "A3",
+          "A12",
+          "B03",
+          "C21",
+          "D02",
+          "E04"
+        ],
+        "pcts": [
+          "-5.0%",
+          "-1.3%",
+          "-1.3%",
+          "0.4%",
+          "+4.2%",
+          "12.5%"
+        ]
+      },
+      "1180 edge dark": {
+        "rest": [
+          [
+            "lot",
+            "ascending",
+            44,
+            44,
+            44
+          ],
+          [
+            "held",
+            null,
+            51.9,
+            44,
+            44
+          ],
+          [
+            "out",
+            null,
+            45.9,
+            44,
+            44
+          ],
+          [
+            "price",
+            null,
+            89.3,
+            44,
+            44
+          ]
+        ],
+        "clear": {
+          "key": "grade",
+          "scrolls": true,
+          "left": 457,
+          "pin": 457,
+          "right": 547,
+          "end": 833
+        },
+        "lots": [
+          "A3",
+          "A12",
+          "B03",
+          "C21",
+          "D02",
+          "E04"
+        ],
+        "pcts": [
+          "-5.0%",
+          "-1.3%",
+          "-1.3%",
+          "0.4%",
+          "+4.2%",
+          "12.5%"
+        ]
+      },
+      "1440 edge light": {
+        "rest": [
+          [
+            "lot",
+            "ascending",
+            44,
+            44,
+            44
+          ],
+          [
+            "held",
+            null,
+            51.9,
+            44,
+            44
+          ],
+          [
+            "out",
+            null,
+            45.9,
+            44,
+            44
+          ],
+          [
+            "price",
+            null,
+            89.3,
+            44,
+            44
+          ]
+        ],
+        "clear": {
+          "key": "grade",
+          "scrolls": true,
+          "left": 497,
+          "pin": 497,
+          "right": 587,
+          "end": 873
+        },
+        "lots": [
+          "A3",
+          "A12",
+          "B03",
+          "C21",
+          "D02",
+          "E04"
+        ],
+        "pcts": [
+          "-5.0%",
+          "-1.3%",
+          "-1.3%",
+          "0.4%",
+          "+4.2%",
+          "12.5%"
+        ]
+      },
+      "1440 edge dark": {
+        "rest": [
+          [
+            "lot",
+            "ascending",
+            44,
+            44,
+            44
+          ],
+          [
+            "held",
+            null,
+            51.9,
+            44,
+            44
+          ],
+          [
+            "out",
+            null,
+            45.9,
+            44,
+            44
+          ],
+          [
+            "price",
+            null,
+            89.3,
+            44,
+            44
+          ]
+        ],
+        "clear": {
+          "key": "grade",
+          "scrolls": true,
+          "left": 497,
+          "pin": 497,
+          "right": 587,
+          "end": 873
+        },
+        "lots": [
+          "A3",
+          "A12",
+          "B03",
+          "C21",
+          "D02",
+          "E04"
+        ],
+        "pcts": [
+          "-5.0%",
+          "-1.3%",
+          "-1.3%",
+          "0.4%",
+          "+4.2%",
+          "12.5%"
+        ]
+      },
+      "pass": true,
+      "failures": []
+    },
+    {
+      "what": "the sort mark under forced colours",
+      "1180 edge forced colours, device light": [
+        {
+          "head": "lot",
+          "sort": "ascending",
+          "word": "rgb(0, 0, 0)",
+          "reads": [
+            "chevron 0,0,0 on 255,255,255 21.00"
+          ]
+        },
+        {
+          "head": "held",
+          "sort": "no",
+          "word": "rgb(0, 0, 0)",
+          "reads": [
+            "upper half (the ::after) 0,0,0 on 255,255,255 21.00",
+            "lower half (the glyph) 0,0,0 on 255,255,255 21.00"
+          ]
+        },
+        {
+          "head": "out",
+          "sort": "no",
+          "word": "rgb(0, 0, 0)",
+          "reads": [
+            "upper half (the ::after) 0,0,0 on 255,255,255 21.00",
+            "lower half (the glyph) 0,0,0 on 255,255,255 21.00"
+          ]
+        },
+        {
+          "head": "price",
+          "sort": "no",
+          "word": "rgb(0, 0, 0)",
+          "reads": [
+            "upper half (the ::after) 0,0,0 on 255,255,255 21.00",
+            "lower half (the glyph) 0,0,0 on 255,255,255 21.00"
+          ]
+        }
+      ],
+      "1180 edge forced colours, device dark": [
+        {
+          "head": "lot",
+          "sort": "ascending",
+          "word": "rgb(255, 255, 255)",
+          "reads": [
+            "chevron 255,255,255 on 0,0,0 21.00"
+          ]
+        },
+        {
+          "head": "held",
+          "sort": "no",
+          "word": "rgb(255, 255, 255)",
+          "reads": [
+            "upper half (the ::after) 255,255,255 on 0,0,0 21.00",
+            "lower half (the glyph) 255,255,255 on 0,0,0 21.00"
+          ]
+        },
+        {
+          "head": "out",
+          "sort": "no",
+          "word": "rgb(255, 255, 255)",
+          "reads": [
+            "upper half (the ::after) 255,255,255 on 0,0,0 21.00",
+            "lower half (the glyph) 255,255,255 on 0,0,0 21.00"
+          ]
+        },
+        {
+          "head": "price",
+          "sort": "no",
+          "word": "rgb(255, 255, 255)",
+          "reads": [
+            "upper half (the ::after) 255,255,255 on 0,0,0 21.00",
+            "lower half (the glyph) 255,255,255 on 0,0,0 21.00"
+          ]
+        }
+      ],
+      "1180 edge forced colours, device dark, shell held light": [
+        {
+          "head": "lot",
+          "sort": "ascending",
+          "word": "rgb(255, 255, 255)",
+          "reads": [
+            "chevron 255,255,255 on 0,0,0 21.00"
+          ]
+        },
+        {
+          "head": "held",
+          "sort": "no",
+          "word": "rgb(255, 255, 255)",
+          "reads": [
+            "upper half (the ::after) 255,255,255 on 0,0,0 21.00",
+            "lower half (the glyph) 255,255,255 on 0,0,0 21.00"
+          ]
+        },
+        {
+          "head": "out",
+          "sort": "no",
+          "word": "rgb(255, 255, 255)",
+          "reads": [
+            "upper half (the ::after) 255,255,255 on 0,0,0 21.00",
+            "lower half (the glyph) 255,255,255 on 0,0,0 21.00"
+          ]
+        },
+        {
+          "head": "price",
+          "sort": "no",
+          "word": "rgb(255, 255, 255)",
+          "reads": [
+            "upper half (the ::after) 255,255,255 on 0,0,0 21.00",
+            "lower half (the glyph) 255,255,255 on 0,0,0 21.00"
+          ]
+        }
+      ],
+      "1180 edge forced colours, device light, shell held dark": [
+        {
+          "head": "lot",
+          "sort": "ascending",
+          "word": "rgb(0, 0, 0)",
+          "reads": [
+            "chevron 0,0,0 on 255,255,255 21.00"
+          ]
+        },
+        {
+          "head": "held",
+          "sort": "no",
+          "word": "rgb(0, 0, 0)",
+          "reads": [
+            "upper half (the ::after) 0,0,0 on 255,255,255 21.00",
+            "lower half (the glyph) 0,0,0 on 255,255,255 21.00"
+          ]
+        },
+        {
+          "head": "out",
+          "sort": "no",
+          "word": "rgb(0, 0, 0)",
+          "reads": [
+            "upper half (the ::after) 0,0,0 on 255,255,255 21.00",
+            "lower half (the glyph) 0,0,0 on 255,255,255 21.00"
+          ]
+        },
+        {
+          "head": "price",
+          "sort": "no",
+          "word": "rgb(0, 0, 0)",
+          "reads": [
+            "upper half (the ::after) 0,0,0 on 255,255,255 21.00",
+            "lower half (the glyph) 0,0,0 on 255,255,255 21.00"
+          ]
+        }
+      ],
+      "pass": true
+    },
+    {
       "what": "an explained head with a line that has no offset parent",
       "1180 edge": {
         "exp": "true",
@@ -7948,6 +8520,5824 @@
         "turned": true,
         "in": true,
         "op": null
+      },
+      "pass": true
+    },
+    {
+      "what": "an explained head's line moves nothing sideways",
+      "390 edge 200% long table, the Date head's line": {
+        "before": [
+          0,
+          0,
+          true
+        ],
+        "open": [
+          0,
+          0,
+          true
+        ],
+        "line": {
+          "vis": true,
+          "exp": "true",
+          "fit": true,
+          "span": false
+        },
+        "shut": [
+          0,
+          0,
+          true
+        ]
+      },
+      "390 edge 200% long table, the Units head's line": {
+        "before": [
+          0,
+          0,
+          true
+        ],
+        "open": [
+          0,
+          0,
+          true
+        ],
+        "line": {
+          "vis": true,
+          "exp": "true",
+          "fit": false,
+          "span": false
+        },
+        "shut": [
+          0,
+          0,
+          true
+        ]
+      },
+      "390 edge 200% plain table, the Date head's line": {
+        "before": [
+          0,
+          0,
+          true
+        ],
+        "open": [
+          0,
+          0,
+          true
+        ],
+        "line": {
+          "vis": true,
+          "exp": "true",
+          "fit": false,
+          "span": true
+        },
+        "shut": [
+          0,
+          0,
+          true
+        ]
+      },
+      "390 edge 200% plain table, the Units head's line": {
+        "before": [
+          0,
+          0,
+          true
+        ],
+        "open": [
+          0,
+          0,
+          true
+        ],
+        "line": {
+          "vis": true,
+          "exp": "true",
+          "fit": false,
+          "span": false
+        },
+        "shut": [
+          0,
+          0,
+          true
+        ]
+      },
+      "390 webkit 200% long table, the Date head's line": {
+        "before": [
+          0,
+          0,
+          true
+        ],
+        "open": [
+          0,
+          0,
+          true
+        ],
+        "line": {
+          "vis": true,
+          "exp": "true",
+          "fit": true,
+          "span": false
+        },
+        "shut": [
+          0,
+          0,
+          true
+        ]
+      },
+      "390 webkit 200% long table, the Units head's line": {
+        "before": [
+          0,
+          0,
+          true
+        ],
+        "open": [
+          0,
+          0,
+          true
+        ],
+        "line": {
+          "vis": true,
+          "exp": "true",
+          "fit": false,
+          "span": false
+        },
+        "shut": [
+          0,
+          0,
+          true
+        ]
+      },
+      "390 webkit 200% plain table, the Date head's line": {
+        "before": [
+          0,
+          0,
+          true
+        ],
+        "open": [
+          0,
+          0,
+          true
+        ],
+        "line": {
+          "vis": true,
+          "exp": "true",
+          "fit": false,
+          "span": true
+        },
+        "shut": [
+          0,
+          0,
+          true
+        ]
+      },
+      "390 webkit 200% plain table, the Units head's line": {
+        "before": [
+          0,
+          0,
+          true
+        ],
+        "open": [
+          0,
+          0,
+          true
+        ],
+        "line": {
+          "vis": true,
+          "exp": "true",
+          "fit": false,
+          "span": false
+        },
+        "shut": [
+          0,
+          0,
+          true
+        ]
+      },
+      "330 tall edge 200% the Units head's line under a short room": {
+        "up": false,
+        "vis": true,
+        "top": 105.59375,
+        "bottom": 97.234375,
+        "padFoot": 98,
+        "scrolled": 46586,
+        "left": 0,
+        "headAt": 110,
+        "before": 46527
+      },
+      "330 tall webkit 200% the Units head's line under a short room": {
+        "up": false,
+        "vis": true,
+        "top": 105.703125,
+        "bottom": 97.125,
+        "padFoot": 98,
+        "scrolled": 46502,
+        "left": 0,
+        "headAt": 110,
+        "before": 46444
+      },
+      "pass": true
+    },
+    {
+      "what": "a stacked table's head stands still",
+      "390 edge": {
+        "live": "sticky",
+        "stacked": "table",
+        "pos": [
+          "absolute",
+          "absolute",
+          "static",
+          "static",
+          "static"
+        ],
+        "tr": {
+          "l": 33,
+          "t": 171.28125,
+          "w": 324,
+          "h": 45,
+          "b": 216.28125,
+          "r": 357
+        },
+        "line": {
+          "l": 33,
+          "t": 219.28125,
+          "w": 324,
+          "h": 36.1875,
+          "b": 255.46875,
+          "r": 357
+        }
+      },
+      "390 webkit": {
+        "live": "sticky",
+        "stacked": "table",
+        "pos": [
+          "absolute",
+          "absolute",
+          "static",
+          "static",
+          "static"
+        ],
+        "tr": {
+          "l": 33,
+          "t": 171.28125,
+          "w": 324,
+          "h": 45,
+          "b": 216.28125,
+          "r": 357
+        },
+        "line": {
+          "l": 33,
+          "t": 219.28125,
+          "w": 324,
+          "h": 36.1875,
+          "b": 255.46875,
+          "r": 357
+        }
+      },
+      "pass": true
+    },
+    {
+      "what": "a long table's head kept in view",
+      "390 edge light parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 20730,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(237, 248, 253)",
+        "bgs": [
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(110, 132, 142)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 452.0625,
+        "head": {
+          "left": 33,
+          "top": 52,
+          "bottom": 97,
+          "width": 67.4375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "237,248,253",
+          "110,132,142",
+          "237,248,253"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 20730,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(237, 248, 253)",
+          "bgs": [
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(110, 132, 142)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 452.0625,
+          "head": {
+            "left": 33,
+            "top": 52,
+            "bottom": 97,
+            "width": 67.4375
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 33,
+              "right": 100.4375
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 33,
+              "right": 100.4375
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 299.921875,
+              "right": 357
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 299.921875,
+              "right": 357
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": true,
+            "on": true
+          },
+          "bar": {
+            "overlaps": true,
+            "on": true
+          }
+        }
+      },
+      "390 edge light work": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 3113,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(255, 255, 255)",
+        "bgs": [
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(145, 122, 117)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 450.125,
+        "head": {
+          "left": 33,
+          "top": 52,
+          "bottom": 97,
+          "width": 67.4375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "255,255,255",
+          "145,122,117",
+          "255,255,255"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 3113,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(255, 255, 255)",
+          "bgs": [
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(145, 122, 117)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 450.125,
+          "head": {
+            "left": 33,
+            "top": 52,
+            "bottom": 97,
+            "width": 67.4375
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 33,
+              "right": 100.4375
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 33,
+              "right": 100.4375
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 299.921875,
+              "right": 357
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 299.921875,
+              "right": 357
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": true,
+            "on": true
+          },
+          "foot": {
+            "overlaps": true,
+            "on": true
+          },
+          "bar": {
+            "overlaps": true,
+            "on": true
+          }
+        }
+      },
+      "390 edge dark parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 20730,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(27, 45, 77)",
+        "bgs": [
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(127, 150, 160)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 452.0625,
+        "head": {
+          "left": 33,
+          "top": 52,
+          "bottom": 97,
+          "width": 67.4375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "27,45,77",
+          "127,150,160",
+          "27,45,77"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 20730,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(27, 45, 77)",
+          "bgs": [
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(127, 150, 160)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 452.0625,
+          "head": {
+            "left": 33,
+            "top": 52,
+            "bottom": 97,
+            "width": 67.4375
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "390 edge dark work": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 3113,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(85, 44, 37)",
+        "bgs": [
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(163, 140, 134)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 450.125,
+        "head": {
+          "left": 33,
+          "top": 52,
+          "bottom": 97,
+          "width": 67.4375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "85,44,37",
+          "163,140,134",
+          "85,44,37"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 3113,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(85, 44, 37)",
+          "bgs": [
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(163, 140, 134)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 450.125,
+          "head": {
+            "left": 33,
+            "top": 52,
+            "bottom": 97,
+            "width": 67.4375
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "390 webkit light parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 20981,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(237, 248, 253)",
+        "bgs": [
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(110, 132, 142)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 453.0625,
+        "head": {
+          "left": 33,
+          "top": 52,
+          "bottom": 97,
+          "width": 65.421875
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "237,248,253",
+          "110,132,142",
+          "237,248,253"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 20981,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(237, 248, 253)",
+          "bgs": [
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(110, 132, 142)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 453.0625,
+          "head": {
+            "left": 33,
+            "top": 52,
+            "bottom": 97,
+            "width": 65.421875
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 33,
+              "right": 98.421875
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 33,
+              "right": 98.421875
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 299.953125,
+              "right": 357.015625
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 299.953125,
+              "right": 357.015625
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": true,
+            "on": true
+          },
+          "bar": {
+            "overlaps": true,
+            "on": true
+          }
+        }
+      },
+      "390 webkit light work": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 3113,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(255, 255, 255)",
+        "bgs": [
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(145, 122, 117)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 450.828125,
+        "head": {
+          "left": 33,
+          "top": 52,
+          "bottom": 97,
+          "width": 65.421875
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "255,255,255",
+          "145,122,117",
+          "255,255,255"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 3113,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(255, 255, 255)",
+          "bgs": [
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(145, 122, 117)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 450.828125,
+          "head": {
+            "left": 33,
+            "top": 52,
+            "bottom": 97,
+            "width": 65.421875
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 33,
+              "right": 98.421875
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 33,
+              "right": 98.421875
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 299.953125,
+              "right": 357.015625
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 299.953125,
+              "right": 357.015625
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": true,
+            "on": true
+          },
+          "foot": {
+            "overlaps": true,
+            "on": true
+          },
+          "bar": {
+            "overlaps": true,
+            "on": true
+          }
+        }
+      },
+      "390 webkit dark parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 20981,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(27, 45, 77)",
+        "bgs": [
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(127, 150, 160)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 453.0625,
+        "head": {
+          "left": 33,
+          "top": 52,
+          "bottom": 97,
+          "width": 65.421875
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "27,45,77",
+          "127,150,160",
+          "27,45,77"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 20981,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(27, 45, 77)",
+          "bgs": [
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(127, 150, 160)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 453.0625,
+          "head": {
+            "left": 33,
+            "top": 52,
+            "bottom": 97,
+            "width": 65.421875
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "390 webkit dark work": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 3113,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(85, 44, 37)",
+        "bgs": [
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(163, 140, 134)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 450.828125,
+        "head": {
+          "left": 33,
+          "top": 52,
+          "bottom": 97,
+          "width": 65.421875
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "85,44,37",
+          "163,140,134",
+          "85,44,37"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 3113,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(85, 44, 37)",
+          "bgs": [
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(163, 140, 134)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 450.828125,
+          "head": {
+            "left": 33,
+            "top": 52,
+            "bottom": 97,
+            "width": 65.421875
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "1180 edge light parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 11419,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(237, 248, 253)",
+        "bgs": [
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(110, 132, 142)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 300.828125,
+        "head": {
+          "left": 313,
+          "top": 52,
+          "bottom": 97,
+          "width": 135.546875
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "237,248,253",
+          "110,132,142",
+          "237,248,253"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 11419,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(237, 248, 253)",
+          "bgs": [
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(110, 132, 142)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 300.828125,
+          "head": {
+            "left": 313,
+            "top": 52,
+            "bottom": 97,
+            "width": 135.546875
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 313,
+              "right": 448.546875
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 313,
+              "right": 448.546875
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1037.4375,
+              "right": 1147
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1037.4375,
+              "right": 1147
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": false,
+            "on": true
+          },
+          "bar": {
+            "overlaps": true,
+            "on": true
+          }
+        }
+      },
+      "1180 edge light work": {
+        "kind": "pane",
+        "room": 0,
+        "scrolled": 1267,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(255, 255, 255)",
+        "bgs": [
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(145, 122, 117)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 299.640625,
+        "head": {
+          "left": 677,
+          "top": 205.6875,
+          "bottom": 250.6875,
+          "width": 75.734375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "255,255,255",
+          "145,122,117",
+          "255,255,255"
+        ],
+        "positioned": {
+          "kind": "pane",
+          "room": 0,
+          "scrolled": 1267,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(255, 255, 255)",
+          "bgs": [
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(145, 122, 117)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 299.640625,
+          "head": {
+            "left": 677,
+            "top": 205.6875,
+            "bottom": 250.6875,
+            "width": 75.734375
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 677,
+              "right": 752.734375
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 677,
+              "right": 752.734375
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1081.78125,
+              "right": 1143
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1081.78125,
+              "right": 1143
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": false,
+            "on": true
+          },
+          "foot": {
+            "overlaps": true,
+            "on": true
+          },
+          "bar": {
+            "overlaps": true,
+            "on": true
+          }
+        }
+      },
+      "1180 edge light doc": {
+        "kind": "screen",
+        "room": 0,
+        "scrolled": 2286,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(243, 245, 255)",
+        "bgs": [
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(124, 127, 146)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 300,
+        "head": {
+          "left": 322,
+          "top": 0,
+          "bottom": 45,
+          "width": 114.015625
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "243,245,255",
+          "124,127,146",
+          "243,245,255"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 0,
+          "scrolled": 2286,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(243, 245, 255)",
+          "bgs": [
+            "rgb(243, 245, 255)",
+            "rgb(243, 245, 255)",
+            "rgb(243, 245, 255)",
+            "rgb(243, 245, 255)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(124, 127, 146)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 300,
+          "head": {
+            "left": 322,
+            "top": 0,
+            "bottom": 45,
+            "width": 114.015625
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 322,
+              "right": 436.015625
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 322,
+              "right": 436.015625
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Paid, MYR",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 975.53125,
+              "right": 1114
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Paid, MYR",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 975.53125,
+              "right": 1114
+            }
+          }
+        ],
+        "over": {}
+      },
+      "1180 edge dark parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 11419,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(27, 45, 77)",
+        "bgs": [
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(127, 150, 160)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 300.828125,
+        "head": {
+          "left": 313,
+          "top": 52,
+          "bottom": 97,
+          "width": 135.546875
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "27,45,77",
+          "127,150,160",
+          "27,45,77"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 11419,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(27, 45, 77)",
+          "bgs": [
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(127, 150, 160)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 300.828125,
+          "head": {
+            "left": 313,
+            "top": 52,
+            "bottom": 97,
+            "width": 135.546875
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "1180 edge dark work": {
+        "kind": "pane",
+        "room": 0,
+        "scrolled": 1267,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(85, 44, 37)",
+        "bgs": [
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(163, 140, 134)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 299.640625,
+        "head": {
+          "left": 677,
+          "top": 205.6875,
+          "bottom": 250.6875,
+          "width": 75.734375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "85,44,37",
+          "163,140,134",
+          "85,44,37"
+        ],
+        "positioned": {
+          "kind": "pane",
+          "room": 0,
+          "scrolled": 1267,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(85, 44, 37)",
+          "bgs": [
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(163, 140, 134)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 299.640625,
+          "head": {
+            "left": 677,
+            "top": 205.6875,
+            "bottom": 250.6875,
+            "width": 75.734375
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "1180 edge dark doc": {
+        "kind": "screen",
+        "room": 0,
+        "scrolled": 2286,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(49, 38, 73)",
+        "bgs": [
+          "rgb(49, 38, 73)",
+          "rgb(49, 38, 73)",
+          "rgb(49, 38, 73)",
+          "rgb(49, 38, 73)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(141, 144, 163)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 300,
+        "head": {
+          "left": 322,
+          "top": 0,
+          "bottom": 45,
+          "width": 114.015625
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "49,38,73",
+          "141,144,163",
+          "49,38,73"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 0,
+          "scrolled": 2286,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(49, 38, 73)",
+          "bgs": [
+            "rgb(49, 38, 73)",
+            "rgb(49, 38, 73)",
+            "rgb(49, 38, 73)",
+            "rgb(49, 38, 73)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(141, 144, 163)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 300,
+          "head": {
+            "left": 322,
+            "top": 0,
+            "bottom": 45,
+            "width": 114.015625
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "1180 webkit light parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 11418,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(237, 248, 253)",
+        "bgs": [
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(110, 132, 142)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 301.203125,
+        "head": {
+          "left": 313,
+          "top": 52,
+          "bottom": 97,
+          "width": 135.5625
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "237,248,253",
+          "110,132,142",
+          "237,248,253"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 11418,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(237, 248, 253)",
+          "bgs": [
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(110, 132, 142)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 301.203125,
+          "head": {
+            "left": 313,
+            "top": 52,
+            "bottom": 97,
+            "width": 135.5625
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 313,
+              "right": 448.5625
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 313,
+              "right": 448.5625
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1037.484375,
+              "right": 1147.03125
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1037.484375,
+              "right": 1147.03125
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": false,
+            "on": true
+          },
+          "bar": {
+            "overlaps": true,
+            "on": true
+          }
+        }
+      },
+      "1180 webkit light work": {
+        "kind": "pane",
+        "room": 0,
+        "scrolled": 1267,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(255, 255, 255)",
+        "bgs": [
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(145, 122, 117)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 299.640625,
+        "head": {
+          "left": 677,
+          "top": 205.6875,
+          "bottom": 250.6875,
+          "width": 75.75
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "255,255,255",
+          "145,122,117",
+          "255,255,255"
+        ],
+        "positioned": {
+          "kind": "pane",
+          "room": 0,
+          "scrolled": 1267,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(255, 255, 255)",
+          "bgs": [
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(145, 122, 117)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 299.640625,
+          "head": {
+            "left": 677,
+            "top": 205.6875,
+            "bottom": 250.6875,
+            "width": 75.75
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 677,
+              "right": 752.75
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 677,
+              "right": 752.75
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1081.828125,
+              "right": 1143.046875
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1081.828125,
+              "right": 1143.046875
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": false,
+            "on": true
+          },
+          "foot": {
+            "overlaps": true,
+            "on": true
+          },
+          "bar": {
+            "overlaps": true,
+            "on": true
+          }
+        }
+      },
+      "1180 webkit light doc": {
+        "kind": "screen",
+        "room": 0,
+        "scrolled": 2285,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(243, 245, 255)",
+        "bgs": [
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(124, 127, 146)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 301,
+        "head": {
+          "left": 322,
+          "top": 0,
+          "bottom": 45,
+          "width": 114.03125
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "243,245,255",
+          "124,127,146",
+          "243,245,255"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 0,
+          "scrolled": 2285,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(243, 245, 255)",
+          "bgs": [
+            "rgb(243, 245, 255)",
+            "rgb(243, 245, 255)",
+            "rgb(243, 245, 255)",
+            "rgb(243, 245, 255)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(124, 127, 146)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 301,
+          "head": {
+            "left": 322,
+            "top": 0,
+            "bottom": 45,
+            "width": 114.03125
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 322,
+              "right": 436.03125
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 322,
+              "right": 436.03125
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Paid, MYR",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 975.578125,
+              "right": 1114.03125
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Paid, MYR",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 975.578125,
+              "right": 1114.03125
+            }
+          }
+        ],
+        "over": {}
+      },
+      "1180 webkit dark parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 11418,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(27, 45, 77)",
+        "bgs": [
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(127, 150, 160)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 301.203125,
+        "head": {
+          "left": 313,
+          "top": 52,
+          "bottom": 97,
+          "width": 135.5625
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "27,45,77",
+          "127,150,160",
+          "27,45,77"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 11418,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(27, 45, 77)",
+          "bgs": [
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(127, 150, 160)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 301.203125,
+          "head": {
+            "left": 313,
+            "top": 52,
+            "bottom": 97,
+            "width": 135.5625
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "1180 webkit dark work": {
+        "kind": "pane",
+        "room": 0,
+        "scrolled": 1267,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(85, 44, 37)",
+        "bgs": [
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(163, 140, 134)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 299.640625,
+        "head": {
+          "left": 677,
+          "top": 205.6875,
+          "bottom": 250.6875,
+          "width": 75.75
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "85,44,37",
+          "163,140,134",
+          "85,44,37"
+        ],
+        "positioned": {
+          "kind": "pane",
+          "room": 0,
+          "scrolled": 1267,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(85, 44, 37)",
+          "bgs": [
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(163, 140, 134)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 299.640625,
+          "head": {
+            "left": 677,
+            "top": 205.6875,
+            "bottom": 250.6875,
+            "width": 75.75
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "1180 webkit dark doc": {
+        "kind": "screen",
+        "room": 0,
+        "scrolled": 2285,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(49, 38, 73)",
+        "bgs": [
+          "rgb(49, 38, 73)",
+          "rgb(49, 38, 73)",
+          "rgb(49, 38, 73)",
+          "rgb(49, 38, 73)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(141, 144, 163)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 301,
+        "head": {
+          "left": 322,
+          "top": 0,
+          "bottom": 45,
+          "width": 114.03125
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "49,38,73",
+          "141,144,163",
+          "49,38,73"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 0,
+          "scrolled": 2285,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(49, 38, 73)",
+          "bgs": [
+            "rgb(49, 38, 73)",
+            "rgb(49, 38, 73)",
+            "rgb(49, 38, 73)",
+            "rgb(49, 38, 73)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(141, 144, 163)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 301,
+          "head": {
+            "left": 322,
+            "top": 0,
+            "bottom": 45,
+            "width": 114.03125
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "1440 edge light parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 10794,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(237, 248, 253)",
+        "bgs": [
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(110, 132, 142)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 300.65625,
+        "head": {
+          "left": 353,
+          "top": 52,
+          "bottom": 97,
+          "width": 164.796875
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "237,248,253",
+          "110,132,142",
+          "237,248,253"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 10794,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(237, 248, 253)",
+          "bgs": [
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)",
+            "rgb(237, 248, 253)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(110, 132, 142)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 300.65625,
+          "head": {
+            "left": 353,
+            "top": 52,
+            "bottom": 97,
+            "width": 164.796875
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 353,
+              "right": 517.796875
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 353,
+              "right": 517.796875
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1233.796875,
+              "right": 1367
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1233.796875,
+              "right": 1367
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": false,
+            "on": true
+          },
+          "bar": {
+            "overlaps": false,
+            "on": true
+          }
+        }
+      },
+      "1440 edge light work": {
+        "kind": "pane",
+        "room": 0,
+        "scrolled": 1347,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(255, 255, 255)",
+        "bgs": [
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(145, 122, 117)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 299.640625,
+        "head": {
+          "left": 677,
+          "top": 205.6875,
+          "bottom": 250.6875,
+          "width": 117.984375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "255,255,255",
+          "145,122,117",
+          "255,255,255"
+        ],
+        "positioned": {
+          "kind": "pane",
+          "room": 0,
+          "scrolled": 1347,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(255, 255, 255)",
+          "bgs": [
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)",
+            "rgb(255, 255, 255)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(145, 122, 117)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 299.640625,
+          "head": {
+            "left": 677,
+            "top": 205.6875,
+            "bottom": 250.6875,
+            "width": 117.984375
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 677,
+              "right": 794.984375
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 677,
+              "right": 794.984375
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1307.609375,
+              "right": 1403
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Units",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1307.609375,
+              "right": 1403
+            }
+          }
+        ],
+        "over": {
+          "dock": {
+            "overlaps": false,
+            "on": true
+          },
+          "foot": {
+            "overlaps": true,
+            "on": true
+          },
+          "bar": {
+            "overlaps": true,
+            "on": true
+          }
+        }
+      },
+      "1440 edge light doc": {
+        "kind": "screen",
+        "room": 0,
+        "scrolled": 2286,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(243, 245, 255)",
+        "bgs": [
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(124, 127, 146)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 300,
+        "head": {
+          "left": 452,
+          "top": 0,
+          "bottom": 45,
+          "width": 114.015625
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "243,245,255",
+          "124,127,146",
+          "243,245,255"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 0,
+          "scrolled": 2286,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(243, 245, 255)",
+          "bgs": [
+            "rgb(243, 245, 255)",
+            "rgb(243, 245, 255)",
+            "rgb(243, 245, 255)",
+            "rgb(243, 245, 255)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(124, 127, 146)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 300,
+          "head": {
+            "left": 452,
+            "top": 0,
+            "bottom": 45,
+            "width": 114.015625
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        },
+        "lines": [
+          {
+            "positioned": false,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 452,
+              "right": 566.015625
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Code",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 452,
+              "right": 566.015625
+            }
+          },
+          {
+            "positioned": false,
+            "head": "Paid, MYR",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1105.53125,
+              "right": 1244
+            }
+          },
+          {
+            "positioned": true,
+            "head": "Paid, MYR",
+            "exp": "true",
+            "vis": true,
+            "span": false,
+            "fit": false,
+            "start": false,
+            "up": false,
+            "below": true,
+            "in": true,
+            "over": true,
+            "w": 288,
+            "th": {
+              "left": 1105.53125,
+              "right": 1244
+            }
+          }
+        ],
+        "over": {}
+      },
+      "1440 edge dark parts": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 10794,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(27, 45, 77)",
+        "bgs": [
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)",
+          "rgb(27, 45, 77)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(127, 150, 160)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 300.65625,
+        "head": {
+          "left": 353,
+          "top": 52,
+          "bottom": 97,
+          "width": 164.796875
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "27,45,77",
+          "127,150,160",
+          "27,45,77"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 52,
+          "scrolled": 10794,
+          "tops": [
+            52,
+            52,
+            52,
+            52
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(27, 45, 77)",
+          "bgs": [
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)",
+            "rgb(27, 45, 77)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(127, 150, 160)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 300.65625,
+          "head": {
+            "left": 353,
+            "top": 52,
+            "bottom": 97,
+            "width": 164.796875
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "1440 edge dark work": {
+        "kind": "pane",
+        "room": 0,
+        "scrolled": 1347,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(85, 44, 37)",
+        "bgs": [
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)",
+          "rgb(85, 44, 37)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(163, 140, 134)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 299.640625,
+        "head": {
+          "left": 677,
+          "top": 205.6875,
+          "bottom": 250.6875,
+          "width": 117.984375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "85,44,37",
+          "163,140,134",
+          "85,44,37"
+        ],
+        "positioned": {
+          "kind": "pane",
+          "room": 0,
+          "scrolled": 1347,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(85, 44, 37)",
+          "bgs": [
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)",
+            "rgb(85, 44, 37)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(163, 140, 134)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 299.640625,
+          "head": {
+            "left": 677,
+            "top": 205.6875,
+            "bottom": 250.6875,
+            "width": 117.984375
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "1440 edge dark doc": {
+        "kind": "screen",
+        "room": 0,
+        "scrolled": 2286,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(49, 38, 73)",
+        "bgs": [
+          "rgb(49, 38, 73)",
+          "rgb(49, 38, 73)",
+          "rgb(49, 38, 73)",
+          "rgb(49, 38, 73)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(141, 144, 163)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 300,
+        "head": {
+          "left": 452,
+          "top": 0,
+          "bottom": 45,
+          "width": 114.015625
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true,
+        "drawn": [
+          "49,38,73",
+          "141,144,163",
+          "49,38,73"
+        ],
+        "positioned": {
+          "kind": "screen",
+          "room": 0,
+          "scrolled": 2286,
+          "tops": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sticky": true,
+          "z": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ground": "rgb(49, 38, 73)",
+          "bgs": [
+            "rgb(49, 38, 73)",
+            "rgb(49, 38, 73)",
+            "rgb(49, 38, 73)",
+            "rgb(49, 38, 73)"
+          ],
+          "collapse": "separate",
+          "rule": [
+            "solid",
+            1,
+            "rgb(141, 144, 163)"
+          ],
+          "caption": "static",
+          "hits": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ],
+          "inTable": 300,
+          "head": {
+            "left": 452,
+            "top": 0,
+            "bottom": 45,
+            "width": 114.015625
+          },
+          "rows": 48,
+          "doc": true,
+          "scr": true
+        }
+      },
+      "390 edge stacked": {
+        "same": true,
+        "n": 66,
+        "pos": [
+          "static",
+          "absolute",
+          "absolute",
+          "static"
+        ],
+        "bg": [
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)"
+        ]
+      },
+      "390 webkit stacked": {
+        "same": true,
+        "n": 66,
+        "pos": [
+          "static",
+          "absolute",
+          "absolute",
+          "static"
+        ],
+        "bg": [
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)",
+          "rgba(0, 0, 0, 0)"
+        ]
+      },
+      "1180 edge stacked": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 12011,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(237, 248, 253)",
+        "bgs": [
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(110, 132, 142)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 301.328125,
+        "head": {
+          "left": 313,
+          "top": 52,
+          "bottom": 97,
+          "width": 135.546875
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true
+      },
+      "1180 webkit stacked": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 12010,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(237, 248, 253)",
+        "bgs": [
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(110, 132, 142)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 301.703125,
+        "head": {
+          "left": 313,
+          "top": 52,
+          "bottom": 97,
+          "width": 135.5625
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true
+      },
+      "360 edge a line that fits neither side, hung from its start": {
+        "head": "Date",
+        "exp": "true",
+        "vis": true,
+        "span": false,
+        "fit": true,
+        "start": false,
+        "up": false,
+        "below": true,
+        "in": true,
+        "over": true,
+        "w": 176,
+        "th": {
+          "left": 99.109375,
+          "right": 166.375
+        }
+      },
+      "360 edge a line that fits neither side, hung from its end": {
+        "head": "Date",
+        "exp": "true",
+        "vis": true,
+        "span": false,
+        "fit": true,
+        "start": true,
+        "up": false,
+        "below": true,
+        "in": true,
+        "over": true,
+        "w": 176,
+        "th": {
+          "left": 99.421875,
+          "right": 159
+        }
+      },
+      "360 webkit a line that fits neither side, hung from its start": {
+        "head": "Date",
+        "exp": "true",
+        "vis": true,
+        "span": false,
+        "fit": true,
+        "start": false,
+        "up": false,
+        "below": true,
+        "in": true,
+        "over": true,
+        "w": 176,
+        "th": {
+          "left": 98.421875,
+          "right": 161.21875
+        }
+      },
+      "360 webkit a line that fits neither side, hung from its end": {
+        "head": "Date",
+        "exp": "true",
+        "vis": true,
+        "span": false,
+        "fit": true,
+        "start": true,
+        "up": false,
+        "below": true,
+        "in": true,
+        "over": true,
+        "w": 176,
+        "th": {
+          "left": 98.421875,
+          "right": 155.0625
+        }
+      },
+      "390 edge a long table in a sheet": {
+        "scrolled": 672,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "hits": true
+      },
+      "1180 edge a long table in a sheet": {
+        "scrolled": 571,
+        "tops": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sticky": true,
+        "hits": true
+      },
+      "1180 edge doc safe area": {
+        "kind": "screen",
+        "room": 0,
+        "scrolled": 2333,
+        "tops": [
+          47,
+          47,
+          47,
+          47
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(243, 245, 255)",
+        "bgs": [
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)",
+          "rgb(243, 245, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(124, 127, 146)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 253,
+        "head": {
+          "left": 322,
+          "top": 47,
+          "bottom": 92,
+          "width": 114.015625
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true
+      },
+      "390 edge parts safe area": {
+        "kind": "screen",
+        "room": 99,
+        "scrolled": 20683,
+        "tops": [
+          99,
+          99,
+          99,
+          99
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(237, 248, 253)",
+        "bgs": [
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)",
+          "rgb(237, 248, 253)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(110, 132, 142)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 452.0625,
+        "head": {
+          "left": 33,
+          "top": 99,
+          "bottom": 144,
+          "width": 67.4375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true
+      },
+      "390 edge a screen with no hero under the bar": {
+        "kind": "screen",
+        "room": 52,
+        "scrolled": 2962,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(255, 255, 255)",
+        "bgs": [
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(145, 122, 117)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 450.546875,
+        "head": {
+          "left": 33,
+          "top": 52,
+          "bottom": 97,
+          "width": 67.4375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true
+      },
+      "1180 edge a pane with no hero under the bar": {
+        "kind": "pane",
+        "room": 52,
+        "scrolled": 1259,
+        "tops": [
+          52,
+          52,
+          52,
+          52
+        ],
+        "sticky": true,
+        "z": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "ground": "rgb(255, 255, 255)",
+        "bgs": [
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)",
+          "rgb(255, 255, 255)"
+        ],
+        "collapse": "separate",
+        "rule": [
+          "solid",
+          1,
+          "rgb(145, 122, 117)"
+        ],
+        "caption": "static",
+        "hits": [
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "inTable": 299.640625,
+        "head": {
+          "left": 677,
+          "top": 52,
+          "bottom": 97,
+          "width": 75.734375
+        },
+        "rows": 48,
+        "doc": true,
+        "scr": true
+      },
+      "1180 edge a foot": {
+        "last": [
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "foot": [
+          "2px",
+          "2px",
+          "2px",
+          "2px"
+        ]
+      },
+      "1180 edge forced colours and print": {
+        "fc": {
+          "opaque": true,
+          "rule": true
+        },
+        "pr": {
+          "sticky": false,
+          "clear": true,
+          "fits": true
+        }
+      },
+      "pass": true
+    },
+    {
+      "what": "a control the keyboard takes to rests clear below the stuck head",
+      "390 edge parts 100% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "16px",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 20748,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.1,
+          "seen": true
+        }
+      },
+      "390 edge work 100% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "60px",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 3129,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 15.1,
+          "seen": true
+        }
+      },
+      "390 edge plain 100% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 1160,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.5,
+          "seen": true
+        }
+      },
+      "390 edge parts 200% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "16px",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 47868,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.9,
+          "seen": true
+        }
+      },
+      "390 edge work 200% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "60px",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 5965,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 9.3,
+          "seen": true
+        }
+      },
+      "390 edge plain 200% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 1882,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.9,
+          "seen": true
+        }
+      },
+      "390 webkit parts 100% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "16px",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 21000,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.6,
+          "seen": true
+        }
+      },
+      "390 webkit work 100% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "60px",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 3130,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 15.3,
+          "seen": true
+        }
+      },
+      "390 webkit plain 100% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 1160,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8,
+          "seen": true
+        }
+      },
+      "390 webkit parts 200% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "16px",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 47785,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.1,
+          "seen": true
+        }
+      },
+      "390 webkit work 200% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "60px",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 5966,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 9.5,
+          "seen": true
+        }
+      },
+      "390 webkit plain 200% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 1881,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.9,
+          "seen": true
+        }
+      },
+      "1180 edge parts 100% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "16px",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 11433,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.8,
+          "seen": true
+        }
+      },
+      "1180 edge work 100% keyboard": {
+        "kind": "pane",
+        "docked": false,
+        "spt": "28px",
+        "headH": 45,
+        "headTop": 0,
+        "under": true,
+        "scrolled": 1280,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 178,
+          "seen": true
+        }
+      },
+      "1180 edge doc 100% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 45,
+        "headTop": 0,
+        "under": true,
+        "scrolled": 2300,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8,
+          "seen": true
+        }
+      },
+      "1180 edge plain 100% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 1160,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.5,
+          "seen": true
+        }
+      },
+      "1180 edge parts 200% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "16px",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 22213,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.7,
+          "seen": true
+        }
+      },
+      "1180 edge work 200% keyboard": {
+        "kind": "pane",
+        "docked": false,
+        "spt": "28px",
+        "headH": 51,
+        "headTop": 0,
+        "under": true,
+        "scrolled": 2142,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 147.2,
+          "seen": true
+        }
+      },
+      "1180 edge doc 200% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 68,
+        "headTop": 0,
+        "under": true,
+        "scrolled": 4339,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.4,
+          "seen": true
+        }
+      },
+      "1180 edge plain 200% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 1840,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.3,
+          "seen": true
+        }
+      },
+      "1180 webkit parts 100% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "16px",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 11432,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.7,
+          "seen": true
+        }
+      },
+      "1180 webkit work 100% keyboard": {
+        "kind": "pane",
+        "docked": false,
+        "spt": "28px",
+        "headH": 45,
+        "headTop": 0,
+        "under": true,
+        "scrolled": 1280,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 35.1,
+          "seen": true
+        }
+      },
+      "1180 webkit doc 100% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 45,
+        "headTop": 0,
+        "under": true,
+        "scrolled": 2300,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.5,
+          "seen": true
+        }
+      },
+      "1180 webkit plain 100% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 45,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 1160,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8,
+          "seen": true
+        }
+      },
+      "1180 webkit parts 200% keyboard": {
+        "kind": "screen",
+        "docked": true,
+        "spt": "16px",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 22339,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.7,
+          "seen": true
+        }
+      },
+      "1180 webkit work 200% keyboard": {
+        "kind": "pane",
+        "docked": false,
+        "spt": "28px",
+        "headH": 51,
+        "headTop": 0,
+        "under": true,
+        "scrolled": 2142,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 29,
+          "seen": true
+        }
+      },
+      "1180 webkit doc 200% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 68,
+        "headTop": 0,
+        "under": true,
+        "scrolled": 4339,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.1,
+          "seen": true
+        }
+      },
+      "1180 webkit plain 200% keyboard": {
+        "kind": "screen",
+        "docked": false,
+        "spt": "auto",
+        "headH": 51,
+        "headTop": 52,
+        "under": true,
+        "scrolled": 1839,
+        "after": {
+          "focused": true,
+          "fv": true,
+          "gap": 8.3,
+          "seen": true
+        }
+      },
+      "1180 edge plain click": {
+        "focused": true,
+        "fv": false,
+        "before": 1751,
+        "after": 1751
+      },
+      "1180 edge plain click in a text field": {
+        "focused": true,
+        "fv": true,
+        "before": 1792,
+        "after": 1792
+      },
+      "1180 edge parts click": {
+        "focused": true,
+        "fv": false,
+        "before": 21999,
+        "after": 21999
+      },
+      "1180 edge parts click in a text field": {
+        "focused": true,
+        "fv": true,
+        "before": 22208,
+        "after": 22208
+      },
+      "1180 webkit plain click": {
+        "focused": true,
+        "fv": false,
+        "before": 1751,
+        "after": 1751
+      },
+      "1180 webkit plain click in a text field": {
+        "focused": true,
+        "fv": true,
+        "before": 1792,
+        "after": 1792
+      },
+      "1180 webkit parts click": {
+        "focused": true,
+        "fv": false,
+        "before": 22124,
+        "after": 22124
+      },
+      "1180 webkit parts click in a text field": {
+        "focused": true,
+        "fv": true,
+        "before": 22333,
+        "after": 22333
       },
       "pass": true
     },
@@ -13687,7 +20077,7 @@
         "round": false,
         "box": true,
         "x": 34,
-        "y": 354.21875,
+        "y": 353.984375,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13705,7 +20095,7 @@
         "round": true,
         "box": true,
         "x": 34,
-        "y": 354.21875,
+        "y": 353.984375,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13723,7 +20113,7 @@
         "round": false,
         "box": true,
         "x": 34,
-        "y": 354.21875,
+        "y": 353.984375,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13741,7 +20131,7 @@
         "round": true,
         "box": true,
         "x": 34,
-        "y": 354.21875,
+        "y": 353.984375,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13759,7 +20149,7 @@
         "round": false,
         "box": true,
         "x": 34,
-        "y": 354.21875,
+        "y": 353.984375,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13777,7 +20167,7 @@
         "round": true,
         "box": true,
         "x": 34,
-        "y": 354.21875,
+        "y": 353.984375,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13795,7 +20185,7 @@
         "round": false,
         "box": true,
         "x": 34,
-        "y": 354.21875,
+        "y": 353.984375,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13813,7 +20203,7 @@
         "round": true,
         "box": true,
         "x": 34,
-        "y": 354.21875,
+        "y": 353.984375,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13831,7 +20221,7 @@
         "round": false,
         "box": true,
         "x": 354,
-        "y": 430.546875,
+        "y": 430.71875,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13849,7 +20239,7 @@
         "round": true,
         "box": true,
         "x": 354,
-        "y": 430.546875,
+        "y": 430.71875,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13867,7 +20257,7 @@
         "round": false,
         "box": true,
         "x": 354,
-        "y": 430.546875,
+        "y": 430.71875,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13885,7 +20275,7 @@
         "round": true,
         "box": true,
         "x": 354,
-        "y": 430.546875,
+        "y": 430.71875,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13903,7 +20293,7 @@
         "round": false,
         "box": true,
         "x": 354,
-        "y": 430.546875,
+        "y": 430.71875,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13921,7 +20311,7 @@
         "round": true,
         "box": true,
         "x": 354,
-        "y": 430.546875,
+        "y": 430.71875,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13939,7 +20329,7 @@
         "round": false,
         "box": true,
         "x": 354,
-        "y": 430.546875,
+        "y": 430.71875,
         "w": 54,
         "h": 54,
         "seen": [
@@ -13957,7 +20347,7 @@
         "round": true,
         "box": true,
         "x": 354,
-        "y": 430.546875,
+        "y": 430.71875,
         "w": 54,
         "h": 54,
         "seen": [
@@ -15907,9 +22297,9 @@
       "width": 390,
       "what": "reduced motion",
       "pass": true,
-      "controls": 286,
+      "controls": 302,
       "fields": 11,
-      "texts": 3383,
+      "texts": 3577,
       "small": [],
       "thin": [],
       "tiny": [],
