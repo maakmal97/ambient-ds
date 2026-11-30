@@ -188,6 +188,10 @@ const CASES = [
   ["a button in a fold's line", fold14((x) => x.replace(F14T, F14T + F14LINE('What one bag costs <button type="button" class="amb-pill amb-pill--sm">Edit</button>'))), "a control or a link in a fold's line", "a control in a fold's head"],
   ["a fold's line that repeats its title", fold14((x) => x.replace(F14T, F14T + F14LINE("Prices by size, one bag at a time"))), "repeats its title"],
   ["a fold's line with no words", fold14((x) => x.replace(F14T, F14T + F14LINE(""))), "a fold's line with no words"],
+  /* the review's R3: a fold's line takes no tone, on it or inside it; its count's chip may carry one */
+  ["a fold with a line and a warn count as it stands", fold14((x) => x.replace(F14T, F14T + F14LINE("What one bag costs at each size") + '<span class="amb-chip amb-chip--warn">4</span>')), null],
+  ["a fold's line carrying amb-warn", fold14((x) => x.replace(F14T, F14T + '<span class="amb-disclose__line amb-warn">What one bag costs at each size</span>' + F14CHIP)), "a tone on a fold's line (amb-warn)"],
+  ["a fold's line with amb-muted inside it", fold14((x) => x.replace(F14T, F14T + F14LINE('What <span class="amb-muted">one bag</span> costs at each size') + F14CHIP)), "a tone on a fold's line (amb-muted)"],
   ["a fold's line in its body", fold14((x) => x.replace('<div class="amb-disclose__body">', '<div class="amb-disclose__body">' + F14LINE("What one bag costs at each size"))), "a line outside a fold's head"],
   ["places three deep as they stand", NESTED, null],
   ["a split that is one part of a place", PARTED, null],
@@ -838,6 +842,10 @@ const CASES = [
   ["a sub line that is not a span", salt15(sub15("measured", "em")), "a sub line is a <span>"],
   ["a sub line with words after it", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span> a month</span>'), "the last child of its value"],
   ["an empty sub line", salt15(sub15("")), "an empty sub line"],
+  /* the review's R3: a tone on a sub line, or inside it, is refused (on the line itself it was lost in the cascade) */
+  ["a sub line carrying amb-warn", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub amb-warn">thin</span></span>'), "a tone on a sub line (amb-warn)"],
+  ["a sub line carrying amb-neg", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub amb-neg">thin</span></span>'), "a tone on a sub line (amb-neg)"],
+  ["a sub line with a tone wrapped inside it", salt15(sub15('<span class="amb-warn">thin</span>')), "a tone on a sub line (amb-warn)"],
   ["a row whose answer holds a list and pills", body13(T13 + L13(2) + P13A + P13B), null],
   ["a row's answer of words and a pill", body13(T13 + P13B), null],
   ["a row's answer of words and a list", body13(T13 + L13(2)), null],

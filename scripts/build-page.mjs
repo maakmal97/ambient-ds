@@ -1292,6 +1292,8 @@ for (const v of find(top, is("amb-setting__value"))) {
 /* a second line under a row's value (0.7.41, G15): one word on how sure the figure is, the last child of the value, read on a shut row. The word's
    meaning is said in the row's answer, never in a title (a hover alone) */
 const SUB = '<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub">measured</span></span>';
+/* the four tones for words; a sub line and a fold's line (0.7.41, the review's R3) are words in the second ink and take none, on them or inside them */
+const TONES = ["amb-warn", "amb-pos", "amb-neg", "amb-muted"];
 for (const s of find(top, is("amb-setting__sub"))) {
   const v = s.parent, ctl = (n) => ["input", "select", "button", "a", "textarea", "label"].includes(n.tag);
   if (!v.cls.includes("amb-setting__value") || !v.parent.cls.includes("amb-setting")) { bad(s, "a sub line with no value above it, on a row with no value: .amb-setting__sub is the last child of a row's <span class=\"amb-setting__value\">, under its figure: " + SUB); continue; }
@@ -1300,6 +1302,8 @@ for (const s of find(top, is("amb-setting__sub"))) {
   if (s.tag !== "span") bad(s, "a sub line is a <span>, the last child of the value: " + SUB);
   else if (v.kids.filter((k) => k.tag || k.text.trim()).pop() !== s) bad(s, "a sub line is the last child of its value, with nothing after it: " + SUB);
   if (attr(s, "title") !== undefined) bad(s, "a title on a sub line: a title is read by a hover alone, so say what the word means in the row's answer");
+  const subTone = [s, ...find(s, () => true)].flatMap((x) => x.cls).find((c) => TONES.includes(c));
+  if (subTone) bad(s, `a tone on a sub line (${subTone}): the word under the figure is drawn in the second ink and never coloured (on the line itself the tone is lost, since the sub line sets its colour after it). The word says how sure the figure is; a value that needs care takes the tone inside it, ${TONEWRAP}`);
   if (ctl(s) || find(s, ctl).length) bad(s, "a control in a sub line: the row is the one control, and the word under its figure is words only");
   if (!said(s)) bad(s, "an empty sub line: write the one word, or take the span away");
   else if (said(s).split(" ").length > 3) bad(s, `a sub line of ${said(s).split(" ").length} words: one to three words (measured, thin, no sample); what it means goes in the row's answer`);
@@ -1320,6 +1324,8 @@ for (const d of find(top, is("amb-disclose--fold"))) {
   if (line) {
     if (line.tag !== "span" || hk[hk.indexOf(title) + 1] !== line) bad(line, "a fold's line is " + FOLDLINE + ": a <span> straight after the title, before the count and the chevron");
     if (ctl(line) || find(line, ctl).length) bad(line, "a control or a link in a fold's line: the head is the one control, so a link or a pill goes in the body");
+    const lineTone = [line, ...find(line, () => true)].flatMap((x) => x.cls).find((c) => TONES.includes(c));
+    if (lineTone) bad(line, `a tone on a fold's line (${lineTone}): the line is words in the second ink and never coloured (on the line itself the tone is lost, since the line sets its colour after it). What needs care in the fold is said by its count's chip, <span class="amb-chip amb-chip--warn">4</span>, and in its body`);
     if (!said(line)) bad(line, "a fold's line with no words: write the line, or take the span away");
     else if (said(line).length > 80) bad(line, `a fold's line is ${said(line).length} letters: one line of 80 at most (what the fold holds, in a few words); more goes in the body`);
     const lw = (x) => said(x).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [], tw = lw(title), sw = lw(line);
