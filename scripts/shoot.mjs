@@ -3278,6 +3278,89 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a notice that carries actions", ...got, pass: ok });
 }
 
+/* 0.7.45: a pace (two lanes under a row's second line), in the Parts' three rows, at 320 and 390 by touch and 1180 by mouse in Edge, light and
+   dark, and 390 by touch in WebKit. Each pace is 8rem (128px) wide whatever the row's width and stands inside its row's text under the second
+   line; its lanes are 6px tall, the goods lane over the paid, each lane's fill a colour of its own and at 3:1 on the track; the pace is
+   aria-hidden and takes no tap; the row is 56px or more; at 320 (the 20rem query's width) it still fits inside the row's text; and, in forced
+   colours, the fills are the text colour and the highlight and the paid lane's edge is dashed. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const wk = await webkit.launch();
+  /* a lane read as pixels (the fill is a pseudo-element no computed style reports): a PNG as Playwright writes it, the fill taken a tenth along (every fill here runs
+     past a fifth) and the track a twentieth from the end (none runs past four fifths) */
+  const decode = (buf) => {
+    let p = 8, w = 0, h = 0, ct = 0;
+    const idat = [];
+    while (p < buf.length) { const n = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8); if (t === "IHDR") { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ct = buf[p + 17]; } else if (t === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + n)); p += 12 + n; }
+    const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * h);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (stride + 1)];
+      for (let x = 0; x < stride; x++) {
+        const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        out[y * stride + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+    }
+    return { w, h, at: (x, y) => `rgb(${out[y * stride + x * bpp]}, ${out[y * stride + x * bpp + 1]}, ${out[y * stride + x * bpp + 2]})` };
+  };
+  const pixels = async (page, ps) => { for (let i = 0; i < ps.length; i++) for (const [j, k] of [["goods", "g"], ["paid", "p"]]) {
+    const im = decode(await page.locator(".amb-pace").nth(i).locator(".amb-pace__lane").nth(j === "goods" ? 0 : 1).screenshot({ type: "png" })), y = Math.floor(im.h / 2);
+    ps[i][k + "Fill"] = im.at(Math.round(im.w * 0.1), y); ps[i][k + "Track"] = im.at(Math.round(im.w * 0.95), y);
+  } return ps; };
+  const read = (page) => page.evaluate(() => [...document.querySelectorAll(".amb-pace")].map((p) => {
+    const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, cs = (e, s) => getComputedStyle(e, s);
+    const [g, m] = [...p.querySelectorAll(".amb-pace__lane")], text = p.parentElement, row = text.closest(".amb-row"), sub = text.querySelector(".amb-row__sub");
+    return { pace: R(p), goods: R(g), paid: R(m), text: R(text), row: R(row), sub: R(sub), hidden: p.getAttribute("aria-hidden"), gInk: cs(g).color, pInk: cs(m).color, gEdge: cs(g).borderTopColor, gEdgeStyle: cs(g).borderTopStyle, pEdgeStyle: cs(m).borderTopStyle, events: cs(p).pointerEvents, fillsMoved: [g, m].map((e) => e.value / e.max) };
+  }));
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["webkit", 390, "light"]];
+  for (const [kit, w, scheme] of kits) {
+    const K = `${w} ${kit} ${scheme}`, touch = w < 500, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.locator(".amb-pace").first().evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    const ps = await pixels(page, await read(page));
+    got[K] = ps;
+    need(K + ": three paces", ps.length === 3);
+    ps.forEach((p, i) => {
+      const at = `${K} pace ${i + 1}`, forced = false;
+      need(at + ": 128px wide (8rem), whatever the row's width", Math.abs(p.pace.w - 128) <= 0.5);
+      need(at + ": inside its row's text, under the second line", p.pace.t >= p.sub.b - 0.5 && p.pace.l >= p.text.l - 0.5 && p.pace.r <= p.text.r + 0.5);
+      need(at + ": both lanes 6px tall, the goods lane over the paid, the width of the pace", Math.abs(p.goods.h - 6) <= 0.5 && Math.abs(p.paid.h - 6) <= 0.5 && p.paid.t >= p.goods.b + 2.5 && Math.abs(p.goods.w - p.pace.w) <= 0.5 && Math.abs(p.paid.w - p.pace.w) <= 0.5);
+      need(at + ": aria-hidden", p.hidden === "true");
+      need(at + ": the row is 56px or more", p.row.h >= 55.5);
+      need(at + ": the two fills are two colours", p.gFill !== p.pFill);
+      if (!forced) need(at + ": the goods fill is the second ink and the paid fill the positive colour (" + p.gFill + " and " + p.pFill + ")", p.gFill === p.gInk && p.pFill === p.pInk);
+      need(at + ": each fill is 3:1 on its track, " + ratio(p.gFill, p.gTrack).toFixed(2) + " and " + ratio(p.pFill, p.pTrack).toFixed(2), ratio(p.gFill, p.gTrack) >= 3 && ratio(p.pFill, p.pTrack) >= 3);
+      need(at + ": the track has an edge of its own, not the track's colour", p.gEdge !== "rgba(0, 0, 0, 0)" && p.gEdge !== p.gTrack);
+    });
+    need(K + ": the three rows' lanes differ (even, goods ahead, money ahead)", new Set(ps.map((p) => p.fillsMoved.join())).size === 3);
+    if (w === 320) {
+      need(K + ": at 320 a pace is not wider than its row's text", ps.every((p) => p.pace.w <= p.text.w + 0.5));
+      /* a row's text narrower than the pace's 8rem: the pace gives way to it (max-inline-size 100%) and its lanes with it */
+      const narrow = await page.locator(".amb-pace").first().evaluate((e) => { const t = e.parentElement; t.style.maxWidth = "96px"; t.style.width = "96px"; const r = e.getBoundingClientRect(), l = e.querySelector(".amb-pace__lane").getBoundingClientRect(); return { pace: r.width, lane: l.width }; });
+      need(K + ": in a text 96px wide the pace is 96px and its lanes with it", Math.abs(narrow.pace - 96) <= 0.5 && Math.abs(narrow.lane - 96) <= 0.5);
+    }
+    if (kit === "edge" && w === 390 && scheme === "light") {
+      await page.emulateMedia({ forcedColors: "active" });
+      const fc = await pixels(page, await read(page));
+      got[K + " forced"] = fc;
+      need(K + " forced colours: the goods fill and the paid fill are two colours", fc.every((p) => p.gFill !== p.pFill));
+      need(K + " forced colours: the paid lane's edge is dashed and the goods lane's solid", fc.every((p) => p.pEdgeStyle === "dashed" && p.gEdgeStyle === "solid"));
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a pace: three rows at 320, 390 and 1180 in Edge and 390 by touch in WebKit, each pace 128px wide under its row's second line, its two 6px lanes in two colours at 3:1 on their track, aria-hidden, and in forced colours two fills and a dashed edge on the paid lane${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a pace", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

@@ -166,6 +166,12 @@ const FOLDED = work.replace(foot, FOLD12 + foot);
 /* 0.7.41, G14: a fold with a line of words after its title (and a count), changed one way at a time */
 const F14T = "Prices by size</h3>", F14M = "</svg></summary>", F14LINE = (w, tag = "span") => `<${tag} class="amb-disclose__line">${w}</${tag}>`, F14CHIP = '<span class="amb-chip">3</span>';
 const fold14 = (fn) => work.replace(foot, fn(FOLD12) + foot);
+/* 0.7.45: a pace in the work screen's first inbox row. GL and PL are the goods and the paid lane (whole, figure), PA the row with a pace of the lanes given */
+const ROWSUB = '<span class="amb-row__sub">Tide Provisions, a question</span>';
+if (!work.includes(ROWSUB)) throw new Error("the work screen's first inbox row is not as the pace cases read it");
+const GL = (max, value) => `<progress class="amb-meter amb-pace__lane" max="${max}" value="${value}"></progress>`, PL = (max, value) => `<progress class="amb-meter amb-pace__lane amb-pace__lane--paid" max="${max}" value="${value}"></progress>`;
+const PACE0 = `<span class="amb-pace" aria-hidden="true">${GL(5, 2.5)}${PL(450, 225)}</span>`;
+const PA = (g = GL(5, 2.5), p = PL(450, 225)) => work.replace(ROWSUB, () => ROWSUB + `<span class="amb-pace" aria-hidden="true">${g}${p}</span>`);
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -1038,6 +1044,34 @@ const CASES = [
   ["a notice with its status before its actions", NA(ACTS + STAT, STAT + ACTS), "does not follow its actions"],
   ["a notice with a status and no actions", NA(ACTS, ""), "does not follow its actions"],
   ["a status standing in a stack beside a notice", abovePanes(ACTN.replace(STAT, "") + STAT), "does not follow its actions"],
+  /* 0.7.45: a pace, two lanes under a row's second line, put into the work screen's first inbox row; PA swaps one exact string in it */
+  ["a pace under a row's second line", PA(), null],
+  ["a pace with goods ahead of money", PA(GL(5, 4), PL(450, 90)), null],
+  ["a pace with money ahead of goods", PA(GL(5, 1), PL(450, 270)), null],
+  ["a pace with goods done and money not begun", PA(GL(5, 5), PL(450, 0)), null],
+  ["a pace with every lane complete", PA(GL(5, 5), PL(450, 450)), "drawn only while one measure is partial"],
+  ["a pace with no lane begun", PA(GL(5, 0), PL(450, 0)), "drawn only while one measure is partial"],
+  ["a pace that is not aria-hidden", PA().replace('<span class="amb-pace" aria-hidden="true">', '<span class="amb-pace">'), "not aria-hidden"],
+  ["a pace outside a row's text", PA().replace(PACE0, "").replace('<span class="amb-row__age">12 min</span>', '<span class="amb-row__age">12 min</span>' + PACE0), "outside a row's text"],
+  ["a pace before the row's second line", PA().replace(PACE0, "").replace('<span class="amb-row__sub">Tide', PACE0 + '<span class="amb-row__sub">Tide'), "straight after the row's second line"],
+  ["a pace with a word after it", PA().replace(PACE0, PACE0 + "<span>2.5 t</span>"), "straight after the row's second line"],
+  ["a pace with three lanes", PA(GL(5, 2.5) + GL(5, 3), PL(450, 225)), "a pace of 3 parts"],
+  ["a pace with one lane", PA(GL(5, 2.5), ""), "a pace of 1 parts"],
+  ["a pace with a word between its lanes", PA(GL(5, 2.5) + "goods", PL(450, 225)), "words loose in a pace"],
+  ["a pace with its lanes the wrong way round", PA(PL(450, 225), GL(5, 2.5)), "not the goods lane"],
+  ["a pace with two goods lanes", PA(GL(5, 2.5), GL(450, 225)), "not the paid lane"],
+  ["a pace lane that is not a meter", PA(GL(5, 2.5).replace("amb-meter ", ""), PL(450, 225)), "not the goods lane"],
+  ["a pace lane with a label", PA(GL(5, 2.5).replace("<progress ", '<progress aria-label="Goods" '), PL(450, 225)), "a label or a title"],
+  ["a pace lane with a title", PA(GL(5, 2.5), PL(450, 225).replace("<progress ", '<progress title="Paid" ')), "a label or a title"],
+  ["a pace lane with no whole", PA(GL(0, 0), PL(450, 225)), "no whole or a figure outside it"],
+  ["a pace lane above its whole", PA(GL(5, 6), PL(450, 225)), "no whole or a figure outside it"],
+  ["a pace lane with no figure", PA(GL(5, 2.5).replace(' value="2.5"', ""), PL(450, 225)), "no whole or a figure outside it"],
+  ["a pace lane with a figure in words", PA(GL(5, "half"), PL(450, 225)), "no whole or a figure outside it"],
+  ["a pace lane outside a pace", PA().replace(PACE0, GL(5, 2.5)), "a pace's lane outside a pace"],
+  ["a pace that is a div", PA().replace(PACE0, PACE0.replace("<span ", "<div ").replace("</span>", "</div>")), "outside a row's text"],
+  ["a pace with a lane that is a div", PA(GL(5, 2.5).replace("<progress ", "<div ").replace("</progress>", "</div>"), PL(450, 225)), "a pace of 2 parts"],
+  ["a pace beside a meter", PA().replace('<span class="amb-row__age">12 min</span>', '<span class="amb-row__age">12 min</span><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress>'), "a second measure"],
+  ["two paces on one row", PA().replace(PACE0, PACE0 + PACE0), "straight after the row's second line"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;

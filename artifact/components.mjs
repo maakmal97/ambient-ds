@@ -562,6 +562,18 @@ export const COMPONENTS = [
     gives: "The name, the second line, the amount, the mood of the row's kind, and what a tap opens.",
   },
   {
+    name: "Pace", group: "Lists", part: "Pace", height: 330, subtitle: "two lanes on one scale, goods and money",
+    rules: [
+      "Use it for a row that runs at two paces, drawn only while one is partial; the host row's label says both in words. It is two slim lanes on one fixed scale: goods handed over on top, money paid beneath.",
+      "It stands in the row's `.amb-row__text`, straight after `.amb-row__sub`, as its last child: `<span class=\"amb-pace\" aria-hidden=\"true\"><progress class=\"amb-meter amb-pace__lane\" max=\"5\" value=\"2.5\"></progress><progress class=\"amb-meter amb-pace__lane amb-pace__lane--paid\" max=\"450\" value=\"225\"></progress></span>`.",
+      "The lanes are for the eye alone, so the span is `aria-hidden=\"true\"` and the lanes carry no `aria-label`: the row's own second line says both paces in words (`2.5 of 5 t handed over, MYR 225.00 of MYR 450.00 paid`).",
+      "`max` is the whole and `value` the figure, in the data's own units. The goods lane is always first (the second ink), the paid lane second, with `amb-pace__lane--paid` (the positive colour). The two are told apart by their place and their shade, and in forced colours by the paid lane's dashed edge.",
+      "It is eight rem long whatever the row's width (less only where its row's text is narrower), so every row's lanes compare. Never give it a width of your own.",
+      "Draw it only while one measure is partial. A row whose goods and money are both complete, or both not begun, has nothing to compare and carries none. A row has one pace, and never a pace beside an `amb-row--meter`'s meter.",
+    ],
+    gives: "Both lanes' whole and figure, and the row's words that say the same.",
+  },
+  {
     name: "Table", group: "Lists", part: "Table", height: 250, subtitle: "figures in columns, stacked when narrow",
     rules: [
       "Use `<table class=\"amb-table amb-table--stack\">` for dated lines and figures that are compared down a column. For anything a person taps, use rows.",

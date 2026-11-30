@@ -746,6 +746,33 @@ for (const t of find(top, is("amb-task"))) {
     else if (!wholes.some((n) => same(max, n))) bad(m, `a meter whose max (max="${attr(m, "max")}") is not the whole its label names (${wholes.join(" or ")}): max is the whole as the label writes it (MYR 5,000.00 is 5000), in the same units as value`);
   }
 }
+/* 0.7.45: a pace, two lanes for a row that runs at two paces (goods handed over, money paid). It is the last child of .amb-row__text, straight after
+   .amb-row__sub, aria-hidden (the row's words say both), holds the goods lane then the paid lane, each a progress with a whole and a figure, and is drawn
+   only while one measure is partial: a row with both complete, or both not begun, has nothing to compare */
+{
+  const PACE = '<span class="amb-pace" aria-hidden="true"><progress class="amb-meter amb-pace__lane" max="5" value="2.5"></progress><progress class="amb-meter amb-pace__lane amb-pace__lane--paid" max="450" value="225"></progress></span>';
+  const num = (v) => (v !== undefined && /^\d+(\.\d+)?$/.test(v) ? +v : NaN);
+  for (const l of find(top, is("amb-pace__lane"))) if (!l.parent || !l.parent.cls.includes("amb-pace")) bad(l, "a pace's lane outside a pace: " + PACE);
+  for (const p of find(top, is("amb-pace"))) {
+    const text = p.parent, k = els(p), at = text ? els(text).indexOf(p) : -1, sub = at > 0 ? els(text)[at - 1] : null;
+    if (p.tag !== "span" || !text || !text.cls.includes("amb-row__text")) { bad(p, "a pace outside a row's text: it stands in <span class=\"amb-row__text\">, under the second line, " + PACE); continue; }
+    if (!sub || !sub.cls.includes("amb-row__sub") || at !== els(text).length - 1) { bad(p, "a pace that does not stand straight after the row's second line, as the last thing in its text: " + PACE); continue; }
+    if (attr(p, "aria-hidden") !== "true") { bad(p, `a pace that is not aria-hidden="true": its lanes are for the eye, and the row's own second line says both paces in words`); continue; }
+    const row = text.parent || top;
+    if (find(row, (n) => n.tag === "progress" && !k.includes(n)).length) { bad(p, "a second measure on a pace's row: a row has one pace, and no meter beside it"); continue; }
+    if (p.kids.some((x) => x.text !== undefined && x.text.trim())) { bad(p, "words loose in a pace: it holds its two lanes and nothing else"); continue; }
+    if (k.length !== 2 || k.some((x) => x.tag !== "progress")) { bad(p, `a pace of ${k.length} parts: it holds exactly two <progress> lanes, goods then money, ` + PACE); continue; }
+    const [g, m] = k, want = (n, paid) => n.cls.join(" ") === (paid ? "amb-meter amb-pace__lane amb-pace__lane--paid" : "amb-meter amb-pace__lane");
+    if (!want(g, false)) { bad(g, `a pace's first lane that is not the goods lane: class="amb-meter amb-pace__lane", with no --paid, first`); continue; }
+    if (!want(m, true)) { bad(m, `a pace's second lane that is not the paid lane: class="amb-meter amb-pace__lane amb-pace__lane--paid", second`); continue; }
+    if (k.some((x) => attr(x, "aria-label") !== undefined || attr(x, "title") !== undefined)) { bad(p, "a lane with a label or a title: the pace is aria-hidden and its words are the row's second line"); continue; }
+    const mx = k.map((x) => num(attr(x, "max"))), v = k.map((x) => num(attr(x, "value")));
+    const badN = k.findIndex((_, i) => !(mx[i] > 0) || !(v[i] >= 0) || v[i] > mx[i]);
+    if (badN >= 0) { bad(k[badN], "a pace's lane with no whole or a figure outside it: max is the whole (above 0) and value runs from 0 to max, both plain numbers in the data's own units"); continue; }
+    const full = v.map((x, i) => x === mx[i]), none = v.map((x) => x === 0);
+    if (full.every(Boolean) || none.every(Boolean)) bad(p, "a pace on a row that is " + (full[0] ? "complete in both" : "not begun in either") + ": it is drawn only while one measure is partial, so take the pace out and let the second line say it");
+  }
+}
 /* 0.7.41 (G12): a notice that acts. After its sentence, inside its text span, one or two small pills in <span class="amb-notice__acts">, then an
    optional <span class="amb-notice__status" role="status">. An acting notice is the screen's one notice (the guide says so; the builder does not count notices) */
 {
