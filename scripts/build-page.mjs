@@ -723,13 +723,14 @@ for (const t of find(top, is("amb-task"))) {
     /* M2: a figure as the stat writes it is a list of parts (a unit span, then the number: MYR, 2,670.00; or the number, then its unit: 86, %). It is found
        in the label on number boundaries only (never inside a longer number: "3" in "13" or "30", "670.00" in "2,670.00") with the space between its parts
        optional (86% or 86 %); its number is the first one in it (2,670.00 is 2670, a figure in thousands is not rescaled); the whole the label names is a
-       number of the label outside the figures. The meter's value is the figure's number and its max the whole's */
+       number of the label outside the figure it measures (0.7.41, the review's R2: taken out once, so a whole may be the to-do's other figure, or the
+       figure itself where the to-do stands at its whole, MYR 5,000.00 of the MYR 5,000.00 limit). The meter's value is the figure's number and its max the whole's */
     const parts = (n) => (n.text !== undefined ? [n.text.replace(/\s+/g, " ").trim()] : n.kids.flatMap(parts)).filter(Boolean);
     const stats = figs ? find(figs, is("amb-stat__value")).map(parts).filter((p) => p.length) : [], figures = stats.map((p) => p.join(" "));
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), NUM = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, num = (s) => { const t = s.match(NUM); return t ? Number(t[0].replace(/,/g, "")) : NaN; };
     const found = stats.map((p) => ({ fig: p.join(" "), re: new RegExp("(?<![\\p{L}\\p{N}])(?<!\\d[.,])" + p.map((x) => x.split(" ").map(esc).join("\\s+")).join("\\s*") + "(?![\\p{L}\\p{N}])(?![.,]\\d)", "gu") })).filter((x) => label.match(x.re));
-    const wholes = [...found.reduce((s, x) => s.replace(x.re, " "), label).matchAll(NUM)].map((t) => Number(t[0].replace(/,/g, ""))), mine = found.map((x) => num(x.fig));
-    const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+    const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), mine = found.map((x) => num(x.fig)), measured = found.find((x) => same(val, num(x.fig)));
+    const wholes = [...(measured ? label.replace(new RegExp(measured.re.source, "u"), " ") : label).matchAll(NUM)].map((t) => Number(t[0].replace(/,/g, "")));
     const MARK = '<progress class="amb-meter" max="5000" value="2670" aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance"></progress>';
     if (kind === "Approval") bad(m, "a meter on an approval: its figures decide it and are not a share of anything. Take the <progress> out; a meter is for a to-do whose figure is a share of a stated whole");
     else if (state === "Done") bad(m, "a meter on a to-do that is Done: nothing is left to measure. Take the <progress> out");

@@ -986,6 +986,8 @@ const CASES = [
   ["a meter with a percent in a unit span as it stands", TF(TSTAT("Used", '86<span class="amb-unit">%</span>'), TMET(100, 86, "86% of the 100% limit")), null],
   ["a meter with a percent and a label that spaces it as it stands", TF(TSTAT("Used", '86<span class="amb-unit">%</span>'), TMET(100, 86, "86 % of the 100 % limit")), null],
   ["a meter on the second of two figures as it stands", TF(TSTAT("Owed", TOWED) + TSTAT("Orders", "3"), TMET(5, 3, "3 of the 5 orders in one run")), null],
+  ["a meter whose whole is the to-do's other figure as it stands", TF(TSTAT("Owed", TOWED) + TSTAT("Limit", '<span class="amb-unit">MYR</span> 5,000.00'), TMET(5000, 2670, "MYR 2,670.00 of the MYR 5,000.00 limit")), null],
+  ["a meter at its whole, the figure written twice, as it stands", TF(TSTAT("Owed", '<span class="amb-unit">MYR</span> 5,000.00'), TMET(5000, 5000, "MYR 5,000.00 of the MYR 5,000.00 largest balance")), null],
   ["a meter whose label holds dates and a count of days as it stands", TM(TLABEL, ' aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance, due on 10 Nov, 30 days late"'), null],
   /* 0.7.41: a notice that acts (G12) */
   ["a notice with two actions and a status as it stands", abovePanes(ACTN), null],
