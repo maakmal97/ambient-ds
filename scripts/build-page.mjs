@@ -1303,6 +1303,9 @@ for (const s of find(top, is("amb-setting__sub"))) {
   else if (v.kids.filter((k) => k.tag || k.text.trim()).pop() !== s) bad(s, "a sub line is the last child of its value, with nothing after it: " + SUB);
   if (attr(s, "title") !== undefined) bad(s, "a title on a sub line: a title is read by a hover alone, so say what the word means in the row's answer");
   const subTone = [s, ...find(s, () => true)].flatMap((x) => x.cls).find((c) => TONES.includes(c));
+  /* the review's R5: a value with a word under it never shrinks, so beside its name at 360px a figure of more than 16 characters runs the name into it */
+  const subFig = v.kids.filter((k) => !(k.tag && k.cls.includes("amb-setting__sub"))).map(spoken).join(" ").replace(/\s+/g, " ").trim();
+  if (subFig.length > 16) bad(s, `a figure of ${subFig.length} characters with a sub line ("${subFig}"): a value with a word under it does not shrink, so it holds 16 characters at most (MYR 1,234,567.00) or the row's name runs into it on a phone. Write it shorter (MYR 12.3m) or take the sub line away`);
   if (subTone) bad(s, `a tone on a sub line (${subTone}): the word under the figure is drawn in the second ink and never coloured (on the line itself the tone is lost, since the sub line sets its colour after it). The word says how sure the figure is; a value that needs care takes the tone inside it, ${TONEWRAP}`);
   if (ctl(s) || find(s, ctl).length) bad(s, "a control in a sub line: the row is the one control, and the word under its figure is words only");
   if (!said(s)) bad(s, "an empty sub line: write the one word, or take the span away");

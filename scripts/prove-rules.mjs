@@ -846,6 +846,10 @@ const CASES = [
   ["a sub line carrying amb-warn", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub amb-warn">thin</span></span>'), "a tone on a sub line (amb-warn)"],
   ["a sub line carrying amb-neg", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub amb-neg">thin</span></span>'), "a tone on a sub line (amb-neg)"],
   ["a sub line with a tone wrapped inside it", salt15(sub15('<span class="amb-warn">thin</span>')), "a tone on a sub line (amb-warn)"],
+  /* the review's R5: a figure with a sub line is 16 characters at most, a unit span read with its space */
+  ["a sub line under a figure of 16 characters as it stands", salt15('<span class="amb-setting__value">MYR 1,234,567.00<span class="amb-setting__sub">measured</span></span>'), null],
+  ["a sub line under a figure of 17 characters", salt15('<span class="amb-setting__value">MYR 12,345,678.00<span class="amb-setting__sub">measured</span></span>'), "a figure of 17 characters with a sub line"],
+  ["a sub line under a figure of 17 characters with its unit in a span", salt15('<span class="amb-setting__value"><span class="amb-unit">MYR</span> 12,345,678.00<span class="amb-setting__sub">measured</span></span>'), "a figure of 17 characters with a sub line"],
   ["a row whose answer holds a list and pills", body13(T13 + L13(2) + P13A + P13B), null],
   ["a row's answer of words and a pill", body13(T13 + P13B), null],
   ["a row's answer of words and a list", body13(T13 + L13(2)), null],
