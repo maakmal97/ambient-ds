@@ -3278,8 +3278,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a notice that carries actions", ...got, pass: ok });
 }
 
-/* 0.7.45: a pace (two lanes under a row's second line), in the Parts' three rows, at 320 and 390 by touch and 1180 by mouse in Edge, light and
-   dark, and 390 by touch in WebKit. Each pace is 8rem (128px) wide whatever the row's width and stands inside its row's text under the second
+/* 0.7.45: a pace (two lanes under a row's second line), in the Parts' four rows (the fourth trails a five-figure amount and a 44px pill), and the two meter rows that take its fills, at 320 and 390 by touch and 1180 by mouse in Edge, light and
+   dark, and 390 by touch in WebKit. Each pace is 8rem (128px) wide whatever the row's width or what trails it (at 390 and wider, the long trail included; at 320 the fourth gives way to its text) and stands inside its row's text under the second
    line; its lanes are 6px tall, the goods lane over the paid, each lane's fill a colour of its own and at 3:1 on the track; the pace is
    aria-hidden and takes no tap; the row is 56px or more; at 320 (the 20rem query's width) it still fits inside the row's text; and, in forced
    colours, the fills are the text colour and the highlight and the paid lane's edge is dashed. A failing case is named */
@@ -3324,10 +3324,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     await page.locator(".amb-pace").first().evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
     const ps = await pixels(page, await read(page));
     got[K] = ps;
-    need(K + ": three paces", ps.length === 3);
+    need(K + ": four paces", ps.length === 4);
     ps.forEach((p, i) => {
       const at = `${K} pace ${i + 1}`, forced = false;
-      need(at + ": 128px wide (8rem), whatever the row's width", Math.abs(p.pace.w - 128) <= 0.5);
+      need(at + (w < 390 && i === 3 ? ": at most 128px wide, and no wider than its text, beside a long trail" : ": 128px wide (8rem), whatever the row's width or what trails it (a long amount and a 44px pill included)"), w < 390 && i === 3 ? p.pace.w <= 128.5 && p.pace.w <= p.text.w + 0.5 : Math.abs(p.pace.w - 128) <= 0.5);
       need(at + ": inside its row's text, under the second line", p.pace.t >= p.sub.b - 0.5 && p.pace.l >= p.text.l - 0.5 && p.pace.r <= p.text.r + 0.5);
       need(at + ": both lanes 6px tall, the goods lane over the paid, the width of the pace", Math.abs(p.goods.h - 6) <= 0.5 && Math.abs(p.paid.h - 6) <= 0.5 && p.paid.t >= p.goods.b + 2.5 && Math.abs(p.goods.w - p.pace.w) <= 0.5 && Math.abs(p.paid.w - p.pace.w) <= 0.5);
       need(at + ": aria-hidden", p.hidden === "true");
@@ -3337,10 +3337,16 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       need(at + ": each fill is 3:1 on its track, " + ratio(p.gFill, p.gTrack).toFixed(2) + " and " + ratio(p.pFill, p.pTrack).toFixed(2), ratio(p.gFill, p.gTrack) >= 3 && ratio(p.pFill, p.pTrack) >= 3);
       need(at + ": the track has an edge of its own, not the track's colour", p.gEdge !== "rgba(0, 0, 0, 0)" && p.gEdge !== p.gTrack);
     });
-    need(K + ": the three rows' lanes differ (even, goods ahead, money ahead)", new Set(ps.map((p) => p.fillsMoved.join())).size === 3);
+    need(K + ": the first three rows' lanes differ (even, goods ahead, money ahead)", new Set(ps.slice(0, 3).map((p) => p.fillsMoved.join())).size === 3);
+    /* a labelled meter of a meter row takes the same two fills by amb-meter--goods and amb-meter--paid: read as pixels, equal to the pace's own, and the paid one dashed in forced colours */
+    const meters = async () => { const o = []; for (const c of ["goods", "paid"]) { const l = page.locator(".amb-meter--" + c).first(), im = decode(await l.screenshot({ type: "png" })); o.push({ c, fill: im.at(Math.round(im.w * 0.1), Math.floor(im.h / 2)), ink: await l.evaluate((e) => getComputedStyle(e).color), edge: await l.evaluate((e) => getComputedStyle(e).borderTopStyle), h: await l.evaluate((e) => e.getBoundingClientRect().height) }); } return o; };
+    const mt = await meters();
+    got[K + " meters"] = mt;
+    need(K + ": a goods meter and a paid meter take the pace's two fills", mt[0].fill === mt[0].ink && mt[1].fill === mt[1].ink && mt[0].fill === ps[0].gFill && mt[1].fill === ps[0].pFill && mt[0].fill !== mt[1].fill);
+    need(K + ": the two meters stay a meter's 8px tall with a solid edge", mt.every((m) => Math.abs(m.h - 8) <= 0.5 && m.edge === "solid"));
     if (w === 320) {
       need(K + ": at 320 a pace is not wider than its row's text", ps.every((p) => p.pace.w <= p.text.w + 0.5));
-      /* a row's text narrower than the pace's 8rem: the pace gives way to it (max-inline-size 100%) and its lanes with it */
+      /* a row's text narrower than the pace's 8rem: the pace gives way to it (inline-size: min(8rem, 100%)) and its lanes with it */
       const narrow = await page.locator(".amb-pace").first().evaluate((e) => { const t = e.parentElement; t.style.maxWidth = "96px"; t.style.width = "96px"; const r = e.getBoundingClientRect(), l = e.querySelector(".amb-pace__lane").getBoundingClientRect(); return { pace: r.width, lane: l.width }; });
       need(K + ": in a text 96px wide the pace is 96px and its lanes with it", Math.abs(narrow.pace - 96) <= 0.5 && Math.abs(narrow.lane - 96) <= 0.5);
     }
@@ -3350,13 +3356,16 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       got[K + " forced"] = fc;
       need(K + " forced colours: the goods fill and the paid fill are two colours", fc.every((p) => p.gFill !== p.pFill));
       need(K + " forced colours: the paid lane's edge is dashed and the goods lane's solid", fc.every((p) => p.pEdgeStyle === "dashed" && p.gEdgeStyle === "solid"));
+      const fm = await meters();
+      got[K + " forced meters"] = fm;
+      need(K + " forced colours: the goods meter and the paid meter fill in two colours, the paid one with a dashed edge", fm[0].fill !== fm[1].fill && fm[0].edge === "solid" && fm[1].edge === "dashed");
     }
     need(K + " no page error", !errs.length);
     await context.close();
   }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a pace: three rows at 320, 390 and 1180 in Edge and 390 by touch in WebKit, each pace 128px wide under its row's second line, its two 6px lanes in two colours at 3:1 on their track, aria-hidden, and in forced colours two fills and a dashed edge on the paid lane${ok ? "" : " " + JSON.stringify(bad)}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a pace: four rows at 320, 390 and 1180 in Edge and 390 by touch in WebKit, each pace 128px wide under its row's second line (a long amount and a 44px pill beside it included, from 390), its two 6px lanes in two colours at 3:1 on their track, aria-hidden, and in forced colours two fills and a dashed edge on the paid lane${ok ? "" : " " + JSON.stringify(bad)}`);
   if (!ok) failed++;
   audits.push({ what: "a pace", ...got, pass: ok });
 }

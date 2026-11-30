@@ -748,8 +748,15 @@ for (const t of find(top, is("amb-task"))) {
 }
 /* 0.7.45: a pace, two lanes for a row that runs at two paces (goods handed over, money paid). It is the last child of .amb-row__text, straight after
    .amb-row__sub, aria-hidden (the row's words say both), holds the goods lane then the paid lane, each a progress with a whole and a figure, and is drawn
-   only while one measure is partial: a row with both complete, or both not begun, has nothing to compare */
+   from the first movement until both are complete: a row with both complete, or both not begun, has nothing to compare. A labelled meter of an
+   amb-row--meter row may take amb-meter--goods or amb-meter--paid (the pace's two fills), one of them, never on a pace's lane */
 {
+  for (const m of find(top, (n) => n.cls.includes("amb-meter--goods") || n.cls.includes("amb-meter--paid"))) {
+    const both = m.cls.includes("amb-meter--goods") && m.cls.includes("amb-meter--paid");
+    if (both) bad(m, "amb-meter--goods and amb-meter--paid on one meter: a meter measures goods or money, one fill, never both");
+    else if (m.cls.includes("amb-pace__lane")) bad(m, "a goods or a paid modifier on a pace's lane: a lane's fill is set by its place (the first is goods, amb-pace__lane--paid the second), and takes no amb-meter-- modifier");
+    else if (m.tag !== "progress" || !m.cls.includes("amb-meter") || !m.parent || !m.parent.cls.includes("amb-row--meter")) bad(m, 'a goods or a paid modifier outside a meter row: it goes on the <progress class="amb-meter amb-meter--paid"> that is a child of <li class="amb-row amb-row--meter">, and nowhere else');
+  }
   const PACE = '<span class="amb-pace" aria-hidden="true"><progress class="amb-meter amb-pace__lane" max="5" value="2.5"></progress><progress class="amb-meter amb-pace__lane amb-pace__lane--paid" max="450" value="225"></progress></span>';
   const num = (v) => (v !== undefined && /^\d+(\.\d+)?$/.test(v) ? +v : NaN);
   for (const l of find(top, is("amb-pace__lane"))) if (!l.parent || !l.parent.cls.includes("amb-pace")) bad(l, "a pace's lane outside a pace: " + PACE);
@@ -758,7 +765,7 @@ for (const t of find(top, is("amb-task"))) {
     if (p.tag !== "span" || !text || !text.cls.includes("amb-row__text")) { bad(p, "a pace outside a row's text: it stands in <span class=\"amb-row__text\">, under the second line, " + PACE); continue; }
     if (!sub || !sub.cls.includes("amb-row__sub") || at !== els(text).length - 1) { bad(p, "a pace that does not stand straight after the row's second line, as the last thing in its text: " + PACE); continue; }
     if (attr(p, "aria-hidden") !== "true") { bad(p, `a pace that is not aria-hidden="true": its lanes are for the eye, and the row's own second line says both paces in words`); continue; }
-    const row = text.parent || top;
+    let row = text.parent || top; while (row !== top && !row.cls.includes("amb-row") && row.parent) row = row.parent;
     if (find(row, (n) => n.tag === "progress" && !k.includes(n)).length) { bad(p, "a second measure on a pace's row: a row has one pace, and no meter beside it"); continue; }
     if (p.kids.some((x) => x.text !== undefined && x.text.trim())) { bad(p, "words loose in a pace: it holds its two lanes and nothing else"); continue; }
     if (k.length !== 2 || k.some((x) => x.tag !== "progress")) { bad(p, `a pace of ${k.length} parts: it holds exactly two <progress> lanes, goods then money, ` + PACE); continue; }
@@ -770,7 +777,7 @@ for (const t of find(top, is("amb-task"))) {
     const badN = k.findIndex((_, i) => !(mx[i] > 0) || !(v[i] >= 0) || v[i] > mx[i]);
     if (badN >= 0) { bad(k[badN], "a pace's lane with no whole or a figure outside it: max is the whole (above 0) and value runs from 0 to max, both plain numbers in the data's own units"); continue; }
     const full = v.map((x, i) => x === mx[i]), none = v.map((x) => x === 0);
-    if (full.every(Boolean) || none.every(Boolean)) bad(p, "a pace on a row that is " + (full[0] ? "complete in both" : "not begun in either") + ": it is drawn only while one measure is partial, so take the pace out and let the second line say it");
+    if (full.every(Boolean) || none.every(Boolean)) bad(p, "a pace on a row that is " + (full[0] ? "complete in both" : "not begun in either") + ": a pace is drawn from the first movement until both are complete, so take it out and let the second line say it");
   }
 }
 /* 0.7.41 (G12): a notice that acts. After its sentence, inside its text span, one or two small pills in <span class="amb-notice__acts">, then an
