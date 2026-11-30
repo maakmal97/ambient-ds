@@ -245,7 +245,8 @@
   said to be unavailable). (M1) a natively `disabled` Reset built: the builder refuses it, as the filter row's Clear, and reads `hidden` by `rowHas()` (single-quoted
   values taken out too); 5 cases (hidden in single quotes, disabled with and without `aria-disabled` refused; a label naming both words, in double and in single
   quotes, stands), red by their mutations (M1c, M1e, M1f); the FieldsRow page says never `disabled`. (M2) Haiku, given only the built guide (at `729eb2c`), built a planning page with a row of two steppers, a figure field and a
-  select first time, its Reset `aria-disabled="true"` from the first draw and last, never `disabled`. Unclear to it: a choice of three in a row (a field holds
+  select first time, its Reset `aria-disabled="true"` from the first draw and last, never `disabled`; its page rendered on the merged tree (01 Dec 2026, Edge, 390
+  and 1180): one row of four fields, the Reset drawn and dimmed to .45, no control under 44px, nothing sideways, no console error. Unclear to it: a choice of three in a row (a field holds
   one control and a Choice cannot stand in the row, so it took a select against the W3 table's "six or more": a sentence owed on FieldsRow), prose in a work
   screen's stack (`amb-prose`), whether a record needs a foot, and that a document's table does not list FieldsRow. (L1) the
   row's fix strings print the Reset with `aria-disabled="true"`. (L2) the specimen's Reset wakes: `specimen.js` sets its `aria-disabled` from whether a figure differs
@@ -260,6 +261,22 @@
   390 (16px wider a pair under `overflow-x: hidden`: nothing cut, no cell wrapping a line more); lines with words in a figures column (L4); the apps' own CSS (a
   gap already added, a table stacked by the app's own query); a last cell holding a button or chip after a figure; the Counter's printed statements; suite checks
   pinned to column positions.
+- 0.7.42, how it landed over 0.7.45 and 0.7.46 (01 Dec 2026): main went to 0.7.46 (`55b86a3`, another lane) while this stack waited, so its four picked
+  subjects were reworded 0.7.41 to 0.7.42 and `origin/main` merged in once (`33a3eb8`): three conflicts (this file, `prove-rules.mjs`, `shoot.mjs`), where each
+  side had only added whole blocks; all kept, ours first. On the merged tree: build, check 256 checks on 98 files (49 walked twice: the 0.7.46 lane's worktree
+  under `.claude\worktrees` is walked too, as at 0.7.41), prove 972 cases (126 pages that stand, 846 faults), shoot 105 audits and 113 shots. The first shoot
+  had one red, G19's own check: it read its strip from 8px above the group row's foot at x=2, which in WebKit at 390 fell on the heading's capital C, and took
+  the ground for a translucent line from x=0, also on the C, so a rule under a stacked group row went unseen. It now reads the ground and its three places past
+  the heading's words; on a scratch copy the stacked group row's `border-bottom: 0` taken out is red (green before) and a 1px shadow under the heading red.
+  Salt Admin and the Counter drawn locally (his "Yes, draw them", 30 Nov 2026): Salt's `origin/master` `3d4e636c` exported to scratch, Ambient pulled as a
+  preview from 0.7.46 and from this tree, Edge at 390 by touch, 1180, 1440 and 1920 (Admin by its jsdom harness with invented stock, ledger and associates;
+  the Counter from CZ4-MK's live statement, signed in with fixtures; 65 pages, 45 tables). Nothing wraps a line more, no page gains a sideways scroll, nothing
+  changes how it stacks. G22 moves: Admin's Associates (a 20px gap the app already set before Reward becomes 16px from 1180; stacked at 390, the Reward line
+  that stood 20px in lines up with the other lines at 0); Admin's Stock by book (Of shelf and Next lot 16px from their figures, were 12, the table 8px wider; it
+  already ran 275px past its column at 1180 and 183px at 1440 and 1920 before 0.7.42, 283 and 191 after: Admin's own layout, not this version's); Admin's
+  ledger (Handed over 16px after Owed, its neighbours up to 4px); the Counter's statement Refunds (Status 16px after Amount from 1180, Amount up to 16px left,
+  the printed statement the same; in print at 1180 it already scrolled 18px sideways before). The Counter at 390: nothing moves. Not drawn: WebKit or
+  Firefox for the apps, Admin's own script (a static snapshot), Admin's price table (no words after a figure).
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
