@@ -199,6 +199,37 @@ const PN = (fn) => plan.replace(MROW, (r) => fn(r));
 const PM = (c) => plan.replace(PLANM, () => PLANM.replace('class="amb-meter"', `class="${c}"`)), PLAN = plan;
 const PACE0 = `<span class="amb-pace" aria-hidden="true">${GL(5, 2.5)}${PL(450, 225)}</span>`;
 const PA = (g = GL(5, 2.5), p = PL(450, 225)) => work.replace(ROWSUB, () => ROWSUB + `<span class="amb-pace" aria-hidden="true">${g}${p}</span>`);
+/* 0.7.43, G23: the Parts' wide statement in column groups (its Segment, frame and basis), put before the work screen's inbox heading, changed one way at a time;
+   GS is a small one made from a list of groups, [name, columns] each: two lines, a subtotal, a group row and a foot, every column carrying its head's marks.
+   UNGROUP takes the marks and the group head row off one; FN is a stacking figures table of n columns, put into the report ahead of its own */
+const STMT = cut(/<div class="amb-segment" role="group" aria-label="Columns shown">[\s\S]*?<p class="amb-basis">[^\n]*<\/p>\n(?=<\/div>)/);
+const SG = (a, b) => { if (!STMT.includes(a)) throw new Error("not in the statement: " + a); return treed(STMT.replace(a, () => b)); };
+const GS = (spec = [["months", 6], ["quarters", 4], ["halves", 2], ["year", 1]]) => {
+  const cols = spec.flatMap(([g, n]) => Array.from({ length: n }, (_, i) => ({ g, i, w: g[0].toUpperCase() + (i + 1) })));
+  const m = (c) => ` data-amb-group="${c.g}"${c.i ? "" : " data-amb-group-start"}`, cells = (v) => cols.map((c) => `<td class="is-num"${m(c)}>${v}</td>`).join("");
+  return `<div class="amb-wide" role="region" aria-labelledby="gs-cap" tabindex="0"><table class="amb-table amb-table--wide amb-table--figures"><caption id="gs-cap">A statement</caption>
+<thead>
+<tr><td></td>${spec.map(([g, n]) => `<th scope="colgroup" colspan="${n}" data-amb-group="${g}" data-amb-group-start>${g}</th>`).join("")}</tr>
+<tr><th scope="col">Line, MYR '000</th>${cols.map((c) => `<th scope="col" class="is-num"${m(c)}>${c.w}</th>`).join("")}</tr>
+</thead>
+<tbody>
+<tr><th scope="row">Revenue</th>${cells("4.0")}</tr>
+<tr><th scope="row">Cost of goods</th>${cells("-1.5")}</tr>
+<tr class="amb-table__subtotal"><th scope="row">Gross margin</th>${cells("2.5")}</tr>
+</tbody>
+<tbody>
+<tr class="amb-table__group"><th scope="rowgroup" colspan="${cols.length + 1}"><span>After margin</span></th></tr>
+<tr><th scope="row">Tax</th>${cells("-0.5")}</tr>
+</tbody>
+<tfoot><tr><th scope="row">Profit</th>${cells("2.0")}</tr></tfoot></table></div>
+<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Invented, and level in every column.</p>`;
+};
+const GSHEAD1 = /<tr><td><\/td>.*?<\/tr>\n/, MARKS = / data-amb-group(-start|="[^"]*")/g, UNGROUP = (t) => t.replace(GSHEAD1, "").replace(MARKS, "").replace(/(<th scope="col" class="is-num">)(\w+)</g, "$1$2, MYR '000<");
+const GSBASE = GS(), GSB = (a, b) => { if (!GSBASE.includes(a)) throw new Error("not in the small statement: " + a); return treed(GSBASE.replace(a, () => b)); };
+const FN = (n) => { const h = Array.from({ length: n - 1 }, (_, i) => `Column ${i + 1}, MYR '000`); return `<div class="amb-stack"><table class="amb-table amb-table--stack amb-table--figures"><caption>Many columns</caption><thead><tr><th scope="col">Line</th>${h.map((x) => `<th scope="col" class="is-num">${x}</th>`).join("")}</tr></thead><tbody><tr><th scope="row">Revenue</th>${h.map((x) => `<td data-label="${x}" class="is-num">1.0</td>`).join("")}</tr></tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Invented.</p>`; };
+const FNREP = (n) => report.replace(FIG19, FN(n) + "\n" + FIG19.replace('<div class="amb-stack">', ""));
+const GSROW1 = '<tr><td></td>', GSMON = 'colspan="6" data-amb-group="months" data-amb-group-start>months</th>', GSHEAD2 = '<th scope="col" class="is-num" data-amb-group="months" data-amb-group-start>M1</th>';
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -1251,6 +1282,74 @@ const CASES = [
   ["a pace beside a meter that stands outside its button, in the same row", PA().replace('<li><button type="button" class="amb-row"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold', '<li class="amb-row"><button type="button" class="amb-row__main"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold').replace('<span class="amb-row__act">Answer</span></span></button></li>', '<span class="amb-row__act">Answer</span></span></button><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress></li>'), "a second measure"],
   ["a pace beside a meter", PA().replace('<span class="amb-row__age">12 min</span>', '<span class="amb-row__age">12 min</span><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress>'), "a second measure"],
   ["two paces on one row", PA().replace(PACE0, PACE0 + PACE0), "straight after the row's second line"],
+  /* 0.7.43: column groups in a wide statement (G23) */
+  ["a wide statement in column groups as the Parts show it", treed(STMT), null],
+  ["a small wide statement of three groups and a year", treed(GSBASE), null],
+  ["a wide statement of three groups and no year", treed(GS([["months", 3], ["quarters", 2], ["halves", 2]])), null],
+  ["a wide statement of one group of six and the year", treed(GS([["months", 6], ["year", 1]])), null],
+  ["a wide statement in column groups in a pane", treed('<div class="amb-pane">' + STMT + "</div>"), null],
+  ["a wide figures table of six columns and no groups", treed(UNGROUP(GS([["months", 5]]))), null],
+  ["a wide figures table of seven columns and no groups", treed(UNGROUP(GS([["months", 6]]))), "in a wide frame with no column groups: six at most"],
+  ["a stacking figures table of six columns and no groups", FNREP(6), null],
+  ["a stacking figures table of seven columns and no groups", FNREP(7), "a financial table of 7 columns: six at most"],
+  ["a wide statement in column groups whose frame has no basis straight after it", GSB('</table></div>\n<p class="amb-basis">', '</table></div>\n<p class="amb-prose">'), "straight after the frame's </div>"],
+  ["a wide statement in column groups with no unit in its corner head or its columns", GSB("<th scope=\"col\">Line, MYR '000</th>", '<th scope="col">Line</th>'), "a figure with no unit"],
+  ["group marks on a table that is not wide", T19('<td data-label="October, MYR \'000" class="is-num">160.7</td>', '<td data-label="October, MYR \'000" class="is-num" data-amb-group="months">160.7</td>'), "column groups on a table that is not wide"],
+  ["a group head row in a table that is not wide", T19("<thead><tr>", '<thead><tr><td></td><th scope="colgroup" colspan="2">Months</th></tr><tr>'), "a group head row in a table with no column groups, and no wide frame"],
+  ["a group mark outside any table", treed('<div data-amb-group="months">Months</div>'), "data-amb-group outside a table"],
+  ["a group mark on a span in a cell", GSB('<td class="is-num" data-amb-group="months" data-amb-group-start>4.0</td>', '<td class="is-num" data-amb-group="months" data-amb-group-start><span data-amb-group="months">4.0</span></td>'), "data-amb-group on a <span>"],
+  ["a group start on a row", GSB('<tr><th scope="row">Revenue</th>', '<tr data-amb-group-start><th scope="row">Revenue</th>'), "data-amb-group-start on a <tr>"],
+  ["a group mark with no name", GSB('<td class="is-num" data-amb-group="months" data-amb-group-start>4.0</td>', '<td class="is-num" data-amb-group data-amb-group-start>4.0</td>'), "data-amb-group with no name"],
+  ["a group of seven columns", treed(GS([["months", 7], ["year", 1]])), "a group of 7 columns"],
+  ["a group of six columns beside a group of six", treed(GS([["months", 6], ["quarters", 6], ["halves", 6], ["year", 1]])), null],
+  ["a fourth group beside the year", treed(GS([["months", 2], ["quarters", 2], ["halves", 2], ["thirds", 2], ["year", 1]])), "a fourth group of columns"],
+  ["a group of one column that is not last", treed(GS([["months", 3], ["quarters", 1], ["halves", 2]])), "a group of one column that is not last"],
+  ["a group of one column before the year", treed(GS([["months", 3], ["quarters", 1], ["year", 1]])), "a group of one column that is not last"],
+  ["a group's columns not side by side", treed(GS([["months", 2], ["quarters", 2], ["months", 2], ["year", 1]])), "columns not side by side"],
+  ["a start on the second column of a group, in the head", GSB('<th scope="col" class="is-num" data-amb-group="months">M2</th>', '<th scope="col" class="is-num" data-amb-group="months" data-amb-group-start>M2</th>'), "data-amb-group-start on the second column"],
+  ["a start missing from a group's first column, in the head", GSB(GSHEAD2, GSHEAD2.replace(" data-amb-group-start", "")), "data-amb-group-start missing from the first column"],
+  ["a start missing from a group's first column, in a line", GSB('<td class="is-num" data-amb-group="months" data-amb-group-start>4.0</td>', '<td class="is-num" data-amb-group="months">4.0</td>'), "data-amb-group-start differs from its column head's"],
+  ["a start on a cell of a group's second column, in a line", GSB('<td class="is-num" data-amb-group="months">4.0</td>', '<td class="is-num" data-amb-group="months" data-amb-group-start>4.0</td>'), "data-amb-group-start differs from its column head's"],
+  ["a start missing from a cell of the foot", GSB('<tfoot><tr><th scope="row">Profit</th><td class="is-num" data-amb-group="months" data-amb-group-start>', '<tfoot><tr><th scope="row">Profit</th><td class="is-num" data-amb-group="months">'), "data-amb-group-start differs from its column head's"],
+  ["a cell of another group than its column's, in a line", GSB('<td class="is-num" data-amb-group="months">4.0</td>', '<td class="is-num" data-amb-group="quarters">4.0</td>'), "a cell whose group differs from its column head's"],
+  ["a cell of no group in a column of a group", GSB('<td class="is-num" data-amb-group="months">4.0</td>', '<td class="is-num">4.0</td>'), "a cell whose group differs from its column head's"],
+  ["a cell of another group than its column's, in the foot", GSB('<tfoot><tr><th scope="row">Profit</th><td class="is-num" data-amb-group="months" data-amb-group-start>2.0</td><td class="is-num" data-amb-group="months">', '<tfoot><tr><th scope="row">Profit</th><td class="is-num" data-amb-group="months" data-amb-group-start>2.0</td><td class="is-num" data-amb-group="halves">'), "a cell whose group differs from its column head's"],
+  ["a cell of a group in the column of the line's own heading", GSB('<tr><th scope="row">Tax</th>', '<tr><th scope="row" data-amb-group="months">Tax</th>'), "a group mark on a line's own heading"],
+  ["a group mark on a group row", GSB('<th scope="rowgroup" colspan="14"><span>', '<th scope="rowgroup" colspan="14" data-amb-group="months"><span>'), "a group mark on a cell that is no single column's"],
+  ["a group mark on the heading of the lines' own column", GSB('<th scope="col">Line, MYR \'000</th>', '<th scope="col" data-amb-group="months">Line, MYR \'000</th>'), "carrying a group mark"],
+  ["a column that belongs to no group", GSB('<th scope="col" class="is-num" data-amb-group="quarters">Q2</th>', '<th scope="col" class="is-num">Q2</th>'), "a column of a grouped statement that belongs to no group"],
+  ["a group head row with no corner", GSB(GSROW1, "<tr>"), "does not open with the empty corner"],
+  ["a group head row whose corner holds words", GSB(GSROW1, "<tr><td>Line</td>"), "does not open with the empty corner"],
+  ["a group head row whose corner is a heading", GSB(GSROW1, '<tr><th scope="col"></th>'), "does not open with the empty corner"],
+  ["a group head row whose corner carries a group mark", GSB(GSROW1, '<tr><td data-amb-group="months"></td>'), "does not open with the empty corner"],
+  ["a group head row whose corner holds an empty element", GSB(GSROW1, "<tr><td><span></span></td>"), "does not open with the empty corner"],
+  ["a group head row whose corner spans two columns", GSB(GSROW1, '<tr><td colspan="2"></td>'), "does not open with the empty corner"],
+  ["a group head that is a plain heading", GSB('<th scope="colgroup" colspan="6" data-amb-group="months"', '<th scope="col" colspan="6" data-amb-group="months"'), 'a group head that is not <th scope="colgroup">'],
+  ["a group head that is a cell", GSB('<th scope="colgroup" colspan="6" data-amb-group="months" data-amb-group-start>months</th>', '<td colspan="6" data-amb-group="months" data-amb-group-start>months</td>'), 'a group head that is not <th scope="colgroup">'],
+  ["a group head with no name", GSB(GSMON, GSMON.replace(">months<", "><")), "a group head with no name"],
+  ["a group head with no data-amb-group", GSB(GSMON, GSMON.replace(' data-amb-group="months"', "")), "a group head without data-amb-group:"],
+  ["a group head with no data-amb-group-start", GSB(GSMON, GSMON.replace(" data-amb-group-start", "")), "a group head without data-amb-group-start:"],
+  ["a colgroup head whose colspan is under its group", GSB('colspan="6" data-amb-group="months"', 'colspan="5" data-amb-group="months"'), "a colgroup head whose colspan reads 5"],
+  ["a colgroup head whose colspan is over its group", GSB('colspan="2" data-amb-group="halves"', 'colspan="3" data-amb-group="halves"'), "a colgroup head whose colspan reads 3"],
+  ["a colgroup head with no colspan", GSB('colspan="6" data-amb-group="months"', 'data-amb-group="months"'), "a colgroup head whose colspan reads nothing"],
+  ["a group head row whose groups are out of the columns' order", GSB(/<th scope="colgroup" colspan="4"[^\n]*?quarters<\/th>/.exec(GSBASE)[0] + /<th scope="colgroup" colspan="2"[^\n]*?halves<\/th>/.exec(GSBASE)[0], /<th scope="colgroup" colspan="2"[^\n]*?halves<\/th>/.exec(GSBASE)[0] + /<th scope="colgroup" colspan="4"[^\n]*?quarters<\/th>/.exec(GSBASE)[0]), "a group head row whose groups are not in the columns' order"],
+  ["a group head row that leaves a group out", GSB(/<th scope="colgroup" colspan="1"[^\n]*?year<\/th>/.exec(GSBASE)[0], ""), "a group head row whose groups are not in the columns' order"],
+  ["a group head row that names a group twice", GSB(/<th scope="colgroup" colspan="1"[^\n]*?year<\/th>/.exec(GSBASE)[0], '<th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>year</th><th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>year</th>'), "a group head row whose groups are not in the columns' order"],
+  ["a group head outside the group head row", GSB('<tr><th scope="col">Line, MYR \'000</th>', '<tr><th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>year</th><th scope="col">Line, MYR \'000</th>'), "a group head outside the group head row"],
+  ["column groups with no group head row", treed(GSBASE.replace(GSHEAD1, "")), "column groups with no group head row naming them"],
+  ["a head of three rows over column groups", GSB("</thead>", "<tr><th scope=\"col\">Line</th></tr></thead>"), "a head of 3 rows"],
+  ["a group head row over columns that carry no groups", treed(GSBASE.replace(/(<\/tr>\n)([\s\S]*)/, (m, a, rest) => a + rest.replace(MARKS, ""))), "a group head row in a table with no column groups: its columns carry no data-amb-group"],
+  ["a head that explains itself in a table of column groups", GSB('<th scope="col" class="is-num" data-amb-group="months">M2</th>', '<th scope="col" class="is-num" data-amb-group="months"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-m2" aria-describedby="explain-m2">M2' + EXGLYPH + '</button><span class="amb-explain__line" id="explain-m2" aria-hidden="true" hidden>The second month of the group, as booked.</span></span></th>'), "a head that explains itself or sorts in a table of column groups"],
+  ["a head that sorts in a table of column groups", GSB('<th scope="col" class="is-num" data-amb-group="months">M2</th>', '<th scope="col" class="is-num" data-amb-group="months"><button type="button" class="amb-sort" data-amb-sort="m2">M2' + SMARK + '</button></th>'), "a head that explains itself or sorts in a table of column groups"],
+  ["a wide statement whose group row's name is loose words", SG('<span>After operating profit</span>', "After operating profit"), "a group row's name in a wide table with no <span> of its own"],
+  ["a wide statement whose group row's name has an element in its span", SG('<span>After operating profit</span>', "<span><b>After operating profit</b></span>"), "a group row's name in a wide table with no <span> of its own"],
+  ["a wide statement whose group row's name has words beside its span", SG('<span>After operating profit</span>', "<span>After</span> operating profit"), "a group row's name in a wide table with no <span> of its own"],
+  ["a wide statement whose group row's name is in a b and not a span", SG('<span>After operating profit</span>', "<b>After operating profit</b>"), "a group row's name in a wide table with no <span> of its own"],
+  ["a wide statement whose group row's name has two spans", SG('<span>After operating profit</span>', "<span>After</span><span>operating profit</span>"), "a group row's name in a wide table with no <span> of its own"],
+  /* 0.7.43, G23: the finishing cases (the marks on a table that is no figures table, a subtotal one cell short, the guide's listener in a script after the shell) */
+  ["column groups on a wide table that is not a figures table", treed(GSBASE.replace("amb-table--wide amb-table--figures", "amb-table--wide")), "column groups on a wide table that is not a figures table"],
+  ["a wide statement in column groups with a subtotal one cell short", GSB('<td class="is-num" data-amb-group="year" data-amb-group-start>2.5</td></tr>', "</tr>"), "a subtotal of 13 cells in a table of 14 columns"],
+  ["a wide statement in column groups with the guide's listener in a script after the shell", treed(STMT) + "<script>document.addEventListener(\"amb:change\", function (e) { var seg = e.target.closest(\".amb-segment\"), frame = seg && seg.nextElementSibling; if (!frame || !frame.classList.contains(\"amb-wide\")) return; Array.prototype.forEach.call(frame.querySelectorAll(\"[data-amb-group]\"), function (cell) { var group = cell.getAttribute(\"data-amb-group\"); cell.hidden = e.detail.value !== \"all\" && group !== e.detail.value && group !== \"year\"; }); });</script>", null],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;

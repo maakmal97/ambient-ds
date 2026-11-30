@@ -300,8 +300,36 @@
   19-letter figure), circles 48 by 48, the row's three controls' bottoms equal at 1180. Edge draws a negative `type="number"` figure as "(5)" on this PC (its regional negative format): the field's own text
   is not what a reader is told, the output and `aria-valuetext` are ("−5%"). WebKit logs one CSP refusal of a stylesheet at the first number input, at HEAD too. The specimen's own audit passes at 390, 1180
   and 1440 light and dark. Not verified: Firefox, a real iPhone, a Haiku run of the guide page, a unit on a stepper that walks a list (`data-amb-values`; nothing in the specimen).
+- 0.7.43, G23 column groups on a wide statement (Salt Desk's Financials; his answer of 24 Nov 2026, "Yes, extend A3", which reaches his A3 from the price board and the lot tables to a statement of
+  figures; the Desk's `money.css` 17 to 32 and `fg-pm` become a Segment whose handler sets `hidden`). A wide table of figures (`amb-table amb-table--wide amb-table--figures` in G1's frame, its
+  basis straight after the frame's `</div>`) may keep its columns in groups: up to three groups of up to six columns, then the year as a group of one, last. The head is two rows: the first
+  `<tr><td></td><th scope="colgroup" colspan="N" data-amb-group="months" data-amb-group-start>Months</th>...</tr>` (an empty corner, then a head for each group in the columns' order), the second the column
+  heads, each carrying `data-amb-group="its group"` and, on a group's first column, `data-amb-group-start`; every cell below (lines, subtotals, the foot) carries its column's two marks, the line
+  headings none, and a G19 group row spans the whole count with its name in one `<span>`. The unit is said once, in the corner head (`Line, MYR '000`), and a figures table in a wide frame with groups
+  has no six-column cap (a wide one with none keeps it). Ambient marks the groups and hides nothing: the app's Segment (`All`, `Months`, `Quarters`, `Halves`, each `value` the group's word) fires
+  `amb:change` and its handler sets `hidden` on every `[data-amb-group]` cell outside the choice, the year always shown (`specimen/specimen.js`; the guide's listener, which the builder keeps in a
+  `<script>` after the shell). CSS (`src/ambient.css`, tokens only, no colour, no new pairing: `--amb-line-field` and the head's ink-2 are G1's and G19's): a start has 12px of padding at its left and
+  the column before a start 12px at its right; the rule is a `border-left` of 1px drawn only on a start after the first one shown (`[start]:not([hidden]) ~ [start]:not([hidden])`), the first
+  shown group's rule being the pinned column's own end edge, so none is drawn twice whichever group a choice stands down; both head rows pinned (`--amb-group-h`, 1.5 caption lines and two of
+  `--amb-space-2`, the set height of the group head row, the column heads' `top`), the corner over both; a group row's `th` takes no max-width or border at its end and its span is sticky at the pinned
+  column's edge with a `max-width` of the frame less 12px. Builder (`build-page.mjs`, the "column groups" block after G19's): the column heads are now the cells of the head's last row (`colHeads`), the
+  six-column cap, the unit in the corner and the basis after the frame are read for it, and it refuses group marks with no name, outside a table, on a non-cell or a row, on a table that is not wide or
+  (mine) not a figures table; a head of three rows; the line headings or a group row carrying a mark; a column in no group; a group's columns not side by side; a group of more than six columns, a
+  fourth group beside the year, a group of one that is not last; a start missing from a group's first column or on a later one, in the head, a line and the foot; a cell whose group or start differs
+  from its column head's; a group head row that does not open with the empty corner (five variants), whose groups are out of the columns' order, left out or named twice, whose `colspan` is not its
+  group's column count (under, over, missing), or that stands outside the first row; a group head that is not `<th scope="colgroup">` with a name, `data-amb-group` and `data-amb-group-start`; groups
+  with no group head row and a group head row over columns with none; a head that explains itself or sorts; and a group row's name that is not alone in one span. Specimen: a `Wide table` stage
+  (`statementGroups`: Jul to Dec, Q1 to Q4, H1, H2 and CY 2026, two subtotals, a group row and a foot, figures worked out in tenths so they add across and down) under a Segment. Prove: COUNTS TO COME.
+  Shoot's audit "column groups in a wide statement (G23)" (390 by touch in Edge and WebKit, 1180 and 1440 in Edge, light and dark; `G23_ENVS` narrows a run) reads each group's start in the head, the
+  group head, a line, a subtotal and the foot as pixels, the paddings by kind, both head rows and the corner pinned with hit tests at the ends and the middle of the scroll, a group row's name at either
+  end (a 140-letter name too), a subtotal's rule across the table, and what each Segment choice leaves (no cell of the group drawn, no gap, the year kept, the first group shown with no rule of its own,
+  the table's width): COUNTS TO COME for its mutations. Not verified: Firefox, a real iPhone, print (the group head's set height and the sticky span are not unpinned), forced colours, 200% text (the
+  second head row's `top` is token arithmetic, not a measure), a wide statement in a sheet, a group head wider than the view with its words under the pinned column. To check on the first run: the group
+  row's `colspan` stays the whole count while a stood-down group's cells are `display: none`, so the table keeps columns nothing draws (the audit's "group row still spans the table" and "cells meet and
+  fill the table" read it); if they fail, the fix is the handler (`specimen/specimen.js` and the guide's listener) also setting each group row's `colspan` to the shown columns plus one.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
-  five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
+  five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"; **extended
+  by his answer of 24 Nov 2026, "Yes, extend A3", to Salt Desk's Financials: a statement in column groups, 0.7.43, G23**), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
   under the app bar (52px) and over the dock (98px) less 88px of page in view, from 960px the window less the bar and three head rows
   (the pane's room) less the same 88px (beside a foot, 88px of page the thumb can reach: the pill's height too, and in a pane the room under the pill, the review's M1; measured by hit tests with the frame's top at the view's top, 100px at 390 and 107px at 1180 and 1440, from 52 and 35); a shorter table takes its own height; `overscroll-behavior` stays auto, so at either end the

@@ -104,6 +104,17 @@
     }).forEach(function (r) { body.appendChild(r); });
   });
 
+  /* ---- column groups in a wide statement (G23): the Segment above the frame chooses which group shows, as an app does it. Ambient marks the
+     groups and hides nothing: this sets hidden on every cell of a group the choice stands down, and on its head. The year always shows ---- */
+  document.addEventListener("amb:change", function (e) {
+    var seg = e.target.closest ? e.target.closest(".amb-segment") : null, frame = seg && seg.nextElementSibling;
+    if (!frame || !frame.classList.contains("amb-wide") || !frame.querySelector("[data-amb-group]")) return;
+    $$("[data-amb-group]", frame).forEach(function (cell) {
+      var group = cell.getAttribute("data-amb-group");
+      cell.hidden = e.detail.value !== "all" && group !== e.detail.value && group !== "year";
+    });
+  });
+
   /* ---- the map's filter ---- */
   var filter = document.getElementById("mapfilter");
   if (filter) filter.addEventListener("amb:change", function (e) {

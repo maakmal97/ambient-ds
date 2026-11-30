@@ -744,6 +744,54 @@ const wideSort = `<div class="amb-wide" role="region" aria-labelledby="sorted-ca
 ${WIDE_LOTS.slice(0, 6).sort((a, b) => parseFloat(a[6]) - parseFloat(b[6])).map(([lot, grade, held, out, days, floor, price]) => `<tr><th scope="row">${lot}</th><td>${grade}</td><td class="is-num">${held.toLocaleString("en-GB")}</td><td class="is-num">${out.toLocaleString("en-GB")}</td><td class="is-num">${(held - out).toLocaleString("en-GB")}</td><td class="is-num">${days}</td><td class="is-num">${floor}</td><td class="is-num">${price}</td></tr>`).join("\n")}
 </tbody></table></div>`;
 const wideParts = wideBoard("lots", "Lots on the board, in whole units", 6, true, true), wideWork = wideBoard("work", "Prices by lot, MYR a unit", 12, false);
+/* 0.7.43, G23: a wide statement in column groups, the last six months, the four quarters, the two halves and the year, with G19's subtotals, a
+   group row and the foot. Every figure is worked out here, in tenths of MYR '000 so it adds exactly: a quarter is the three months it holds,
+   a half the six, the year the twelve, and each subtotal is worked out from its column's lines, so the statement adds up across and down.
+   The Segment above it is the app's: its handler (specimen.js) hides the groups it stands down, and the year always shows */
+const GMON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const GREV = [3012, 2874, 3290, 3388, 3541, 3467, 3650, 3721, 3589, 3920, 4016, 4380];
+const GLINE = { rev: GREV, cogs: GREV.map((v) => -Math.round(v * 0.61)), frt: GREV.map((v) => -Math.round(v * 0.035)), sell: GREV.map((v) => -Math.round(v * 0.088)),
+  int: [-128, -126, -125, -123, -121, -120, -118, -116, -115, -113, -111, -109], tax: GREV.map((v) => -Math.round(v * 0.012)) };
+const GCOLS = [...[6, 7, 8, 9, 10, 11].map((i) => ({ g: "months", label: GMON[i], m: [i] })),
+  ...[["Q1", 0, 1, 2], ["Q2", 3, 4, 5], ["Q3", 6, 7, 8], ["Q4", 9, 10, 11]].map(([label, ...m]) => ({ g: "quarters", label, m })),
+  { g: "halves", label: "H1", m: [0, 1, 2, 3, 4, 5] }, { g: "halves", label: "H2", m: [6, 7, 8, 9, 10, 11] },
+  { g: "year", label: "CY 2026", m: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }].map((c, i, all) => ({ ...c, start: !i || all[i - 1].g !== c.g }));
+const GNAMES = { months: "Months", quarters: "Quarters", halves: "Halves", year: "Year" };
+const gcol = (k) => GCOLS.map((c) => c.m.reduce((a, i) => a + GLINE[k][i], 0));
+const gadd = (...cols) => cols[0].map((_, i) => cols.reduce((a, c) => a + c[i], 0));
+const GGM = gadd(gcol("rev"), gcol("cogs")), GOP = gadd(GGM, gcol("frt"), gcol("sell")), GPP = gadd(GOP, gcol("int"), gcol("tax"));
+const gcells = (vals) => vals.map((v, i) => `<td class="is-num" data-amb-group="${GCOLS[i].g}"${GCOLS[i].start ? " data-amb-group-start" : ""}>${f1(v / 10)}</td>`).join("");
+const gline = (name, vals, sub) => `<tr${sub ? ' class="amb-table__subtotal"' : ""}><th scope="row">${name}</th>${gcells(vals)}</tr>`;
+const GGROUPS = [...new Set(GCOLS.map((c) => c.g))].map((g) => ({ g, n: GCOLS.filter((c) => c.g === g).length }));
+const statementGroups = `<!-- column groups: a first head row names the groups over their columns, each group's first column carries data-amb-group-start (a rule at its left) in every row, and the Segment is the app's, hiding the groups it stands down -->
+<div class="amb-stack">
+<div class="amb-segment" role="group" aria-label="Columns shown">
+<button type="button" class="amb-segment__opt" aria-pressed="true" value="all">All</button>
+<button type="button" class="amb-segment__opt" aria-pressed="false" value="months">Months</button>
+<button type="button" class="amb-segment__opt" aria-pressed="false" value="quarters">Quarters</button>
+<button type="button" class="amb-segment__opt" aria-pressed="false" value="halves">Halves</button>
+</div>
+<div class="amb-wide" role="region" aria-labelledby="stmt-cap" tabindex="0"><table class="amb-table amb-table--wide amb-table--figures"><caption id="stmt-cap">Shop statement by period, 2026</caption>
+<thead>
+<tr><td></td>${GGROUPS.map(({ g, n }) => `<th scope="colgroup" colspan="${n}" data-amb-group="${g}" data-amb-group-start>${GNAMES[g]}</th>`).join("")}</tr>
+<tr><th scope="col">Line, ${UNIT}</th>${GCOLS.map((c) => `<th scope="col" class="is-num" data-amb-group="${c.g}"${c.start ? " data-amb-group-start" : ""}>${c.label}</th>`).join("")}</tr>
+</thead>
+<tbody>
+${gline("Revenue", gcol("rev"))}
+${gline("Cost of goods", gcol("cogs"))}
+${gline("Gross margin", GGM, 1)}
+${gline("Freight in", gcol("frt"))}
+${gline("Selling and delivery", gcol("sell"))}
+${gline("Operating profit", GOP, 1)}
+</tbody>
+<tbody>
+<tr class="amb-table__group"><th scope="rowgroup" colspan="${GCOLS.length + 1}"><span>After operating profit</span></th></tr>
+${gline("Loan interest", gcol("int"))}
+${gline("Tax", gcol("tax"))}
+</tbody>
+<tfoot><tr><th scope="row">Profit for the period</th>${gcells(GPP)}</tr></tfoot></table></div>
+<p class="amb-basis">${claim("estimate")} From the shop's book for 2026, the months being the last six. A quarter is the three months it holds, a half is two quarters and the year is the two halves. Gross margin is revenue less cost of goods; operating profit is gross margin less freight in and selling and delivery; profit for the period is operating profit less loan interest and tax.</p>
+</div>`;
 /* a long table (0.7.40, G4): a ledger of twelve entries, invented and in whole units, its head kept in view as the rows scroll. The Parts' first one
    stays a table at a phone's width so its kept head is seen there; a page's own long table of four columns stacks on a phone, since at 200% text it
    does not fit (the report's does, the work screen's does from 0.7.41 as the guide's W3 row asks, the review's N1 of 0.7.40, and so does the part's
@@ -1139,7 +1187,8 @@ ${part("Status end of five", "Up to five controls at the end of the status, each
 ${part("Filter", "A choice that narrows a list, at the head of that list: a quiet pill that names the choice made and opens a menu of the choices, each counted, the pressed one ticked. Escape or a tap elsewhere closes it.", filterPart, "spec-stage--col")}
 ${part("Filters that combine", "Several filters of different kinds over one list, in one row: each pill names its kind and the choice made, a filter set to anything but All is edged, and one Clear at the row's end puts every filter back to All. Each choice is counted with the other filters as they stand, so every pressed choice holds the same number.", filterRow, "spec-stage--col")}
 ${part("Head that explains", "A column's head whose word opens its line of explanation, on a tap, a click or the focus a key brings, never on a hover alone: the info glyph after the word says a line is there. A second tap, Escape or a tap elsewhere shuts it. On a phone the stacked table keeps these heads in sight as a key over its lines.", explainTable, "spec-stage--col")}
-${part("Wide table", "A board with more columns than a phone holds keeps its columns at every width and scrolls inside its own frame, both ways: the first column and the head stay in sight, a head can explain itself, and where the frame meets an end the scroll goes on to the page. A table that fits takes no scroll, and a short one its own height.", wideParts, "spec-stage--col")}
+${part("Wide table", "A board with more columns than a phone holds keeps its columns at every width and scrolls inside its own frame, both ways: the first column and the head stay in sight, a head can explain itself, and where the frame meets an end the scroll goes on to the page. A table that fits takes no scroll, and a short one its own height. A statement of figures may keep its columns in groups (months, quarters, halves, then the year): a first head row names them over their columns, a rule starts each, and the app's Segment chooses which group shows.", wideParts, "spec-stage--col")}
+${more("Wide table", statementGroups, "spec-stage--col")}
 ${part("Long table", "A table of ten lines or more keeps its column heads in sight as the rows scroll under them: amb-table--long, on a table that is not wide (a wide table pins its own head in its own frame). The head stands just under what floats over the screen, the app bar here, on the ground the table stands on, and its rule moves with it; the caption scrolls away. A head can still explain itself, its line opening over the rows. The first stays a table at every width, to show its kept head on a phone. A page's own long table of four columns or more takes amb-table--stack as the second does: on a phone it stacks, its head already out of the way and nothing sticking, and from 720px it is a table whose head stays in view.", `<div class="amb-stack">${longParts}\n${longStack}</div>`, "spec-stage--col")}
 ${part("Head that sorts", "A column's head whose word is a button: a tap, a click, Enter or Space sorts the table by that column, ascending first (descending first for figures that matter most when large), and a second tap turns it. The mark says the order: the sorted head's chevron points up for ascending and down for descending, an unsorted head shows a quiet pair. The app sorts its rows. On a phone the stacked table keeps these heads in sight as a key over its lines.", sortTable, "spec-stage--col")}
 ${part("Sortable heads in a wide table", "The same heads in a wide board: the sorted one is in the ink, the others show their pair, and a key's focus brings a head clear of the pinned column.", wideSort, "spec-stage--col")}

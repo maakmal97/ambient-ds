@@ -123,7 +123,7 @@ D3. Give each section one job, and build it from the part that does that job. Re
 |---|---|---|
 | Give the judgement of the whole page | `Verdict` | an `.amb-stack` |
 | Show figures in lines and columns, with totals | `FiguresTable` | an `.amb-stack` |
-| Show a board of five columns or more that stays as columns, never stacked (a price board, a lot table) | `WideTable` | an `.amb-stack` |
+| Show a board of five columns or more that stays as columns, never stacked (a price board, a lot table; a statement in column groups, months then quarters then halves then the year) | `WideTable` | an `.amb-stack` |
 | Keep the heads of a table of ten lines or more in view as it scrolls (a ledger, a client list) | `LongTable`, and `amb-table--stack` with it when it has four columns or more | an `.amb-stack` |
 | Show what a change did to a few figures | `Compare` | an `.amb-stack` |
 | List what was found, by severity | `Findings` | an `.amb-stack` |
@@ -149,7 +149,7 @@ D4. Hold to these rules. The builder refuses a body that breaks one, and names t
 3. The contents hold one `<a class="amb-contents__link" href="#id">` for each section, in the same order. From four sections a document must have contents.
 4. Every figure carries its basis: each `.amb-tile` ends with `<span class="amb-basis">`, and each financial table is followed by `<p class="amb-basis">`. A tile's second line is `amb-pos` or `amb-neg` only where it says which way a figure moved (`125 bp lower`), `amb-warn` where its words say take care (`near the limit`); what a figure is made of is `amb-muted`.
 5. An evidence word is one of four, written exactly so: `<span class="amb-claim amb-claim--verified">Verified</span>`, `<span class="amb-claim amb-claim--estimate">Estimate</span>`, `<span class="amb-claim amb-claim--assumption">Assumption</span>`, `<span class="amb-claim amb-claim--unverified">Unverified</span>`.
-6. In a financial table the unit is in the heading, after a comma, and never in a cell: the heading is `Interest, MYR '000` and the cell is `732.0`. The table has a `<caption>`, a `scope` on every `<th>`, a `data-label` on every `<td>`, and six columns at most.
+6. In a financial table the unit is in the heading, after a comma, and never in a cell: the heading is `Interest, MYR '000` and the cell is `732.0`. The table has a `<caption>`, a `scope` on every `<th>`, a `data-label` on every `<td>`, and six columns at most (a statement in column groups inside a wide frame is the one exception: `WideTable`).
 7. A source is `<cite class="amb-cite">` in one format: `Name, DD Mon YYYY, "Subject" (#id)`. A source that carries no date has the word `undated` in the date's place (`Kite Leasing, undated, "Quotation" (#021)`): never make a date up. Each filing number stands in brackets of its own: `(#021) and (#022)`, never `(#021, #022)` and never `#021` loose.
 8. No link inside a sentence. A link is a row (`<a class="amb-row">`) or a quiet pill.
 9. A state is a word in an `.amb-chip`, one or two words: a finding's severity is `High`, `Medium` or `Low`; a step that is done or in hand says `Done` or `Now`; a verdict is `Proceed`, `Conditional` (go ahead once a condition is met), `Hold` or `Decline`; an action is `Overdue`, `Due`, `Open`, `Watch` or `Done`. One word has one look everywhere on the page: copy the chip's class with its word from the part's page.
@@ -255,7 +255,7 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | Narrow one list by several kinds at once (its state, its month, its kind), with one Clear | `FilterRow` |
 | Say what a column's head means, on a tap or a key, never on a hover | `ExplainHead`, in a stacking table, a `WideTable` or a `LongTable` |
 | Let a reader put a table's lines in another order by a column (which is dearest, which is first) | `SortHead`, in a stacking table, a plain one, a `WideTable` or a `LongTable`; the app sorts the rows when `amb:sort` fires |
-| Show a board of five columns or more that stays as columns and scrolls in a frame of its own (a price board, a lot table) | `WideTable`, in an `.amb-pane`, a sheet or on the page |
+| Show a board of five columns or more that stays as columns and scrolls in a frame of its own (a price board, a lot table; a statement in column groups, whose group the app's Segment chooses) | `WideTable`, in an `.amb-pane`, a sheet or on the page |
 | Keep the head of a table of ten lines or more in view as its lines scroll (a ledger, a client list); a wide table pins its own | `LongTable`, in an `.amb-pane`, a sheet or on the page, and `amb-table--stack` with it when it has four columns or more |
 | Show on every place what waits, a way to another app, the bell and the key | `StatusEnd`, at the end of the status of a `PlaceHead` (read both) |
 | Show what was done to a record, and when | `Journal` |
@@ -499,7 +499,7 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 
 1. No `style="…"` attribute, ever. In an app, also no `<style>` and no inline `<script>`: styles and behaviour are files of the app's own origin. A page that inlines the three files does so because it must, and adds no CSS of its own.
 2. Nothing loads from another origin: no CDN, no web font, no remote image.
-3. Heights use `dvh`, never `vh`. No scrollbar is drawn. Nothing scrolls sideways but two boxes, each inside itself: a place's parts in a sliding segment (`amb-segment--slide`), and a wide table in its own frame (`amb-wide`, the `WideTable` page; the owner's A3 for Salt Desk's price board and lot tables).
+3. Heights use `dvh`, never `vh`. No scrollbar is drawn. Nothing scrolls sideways but two boxes, each inside itself: a place's parts in a sliding segment (`amb-segment--slide`), and a wide table in its own frame (`amb-wide`, the `WideTable` page; the owner's A3 for Salt Desk's price board, lot tables and Financials).
 4. A payment code stands in `.amb-codeframe__field` and is drawn by the app. Nothing is drawn over it, its canvas takes no radius, and the system never draws a code.
 5. A card's full number may be shown on any unlocked device. Its CVV and PIN are `data-state="sealed"` everywhere but the laptop, and say `Opens on the laptop`.
 6. A hidden secret is never read out or copied as dots: its button's `aria-label` says what it holds.

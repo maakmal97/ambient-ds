@@ -925,6 +925,24 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 /* the line a head opens inside the frame is no wider than what stands beside the pinned column and the head's own padding, so a head at the
    column's edge always holds it (0.7.38, the review's M2: ambient.js scrolls the frame there where neither side of the head does) */
 .amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
+/* ---- 0.7.43: column groups in a wide statement (G23; his answer of 24 Nov 2026, "Yes, extend A3", for Salt Desk's Financials). A wide table of
+   figures may keep its columns in groups (months, quarters, halves, then the year). A first head row names them over their columns: an
+   empty corner, then one <th scope="colgroup" colspan="N"> for each group. Every cell that starts a group, in both head rows, the lines
+   and the foot, carries data-amb-group-start, and every cell of a group data-amb-group="its name". A group starts under a 1px rule in
+   --amb-line-field at its left, with 12px of room after it, and its name stands at its start in the head's own type. The app chooses which
+   group shows (it sets hidden on every cell of a group it stands down and on its head), so the rule is drawn at each start after the first
+   one shown, whose rule is the pinned column's own edge, and the column before a start keeps 12px of air from the rule whichever groups
+   stand down. Both head rows are pinned, the second under the first (the first has one set height), and the corner stands over both. A
+   statement's group row (G19) keeps its name at the pinned column's edge as the frame scrolls sideways ---- */
+.amb-table--wide { --amb-group-h: calc(1.5 * var(--amb-text-caption) + 2 * var(--amb-space-2)); }
+.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > :is(th, td) { height: var(--amb-group-h); box-sizing: border-box; border-bottom: 0; }
+.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > td { top: 0; }
+.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) + tr > th { top: var(--amb-group-h); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start] { padding-left: var(--amb-space-3); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > :has(+ [data-amb-group-start]) { padding-right: var(--amb-space-3); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start]:not([hidden]) ~ [data-amb-group-start]:not([hidden]) { border-left: 1px solid var(--amb-line-field); }
+.amb-table--wide > tbody > tr.amb-table__group > th { max-width: none; border-right: 0; }
+.amb-table--wide > tbody > tr.amb-table__group > th > span { position: sticky; left: 0; display: inline-block; max-width: calc(100cqi - var(--amb-space-3)); }
 /* ---- 0.7.40: a long table's head kept in view (G4). A table of ten lines or more (the Desk's Clients list and its Ledger) keeps its
    column heads in sight as the rows scroll under them: amb-table--long, on a table that is not wide (a wide table pins its own head,
    in its own frame). Each head cell is sticky at the room above it: nothing in a pane that scrolls apart under its place head, the

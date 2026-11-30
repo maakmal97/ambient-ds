@@ -3927,6 +3927,262 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a meter row with no thumb", ...got, pass: ok });
 }
 
+/* 0.7.43: column groups in a wide statement (G23), the Parts' shop statement (Months six, Quarters four, Halves two and the year, with two subtotals, a group row and a
+   foot) and the Segment above it that chooses which group shows, at 390 by touch in Edge and in WebKit and at 1180 and 1440 in Edge, light and dark, in a window 700px
+   tall so the frame scrolls both ways where the table is larger than it. Where each group starts (head, group head, a line, a subtotal and the foot, scrolled to bring
+   each in view beside the pinned column): the cell draws a 1px solid border at its left in --amb-line-field, as pixels (one pixel of the rule's colour at the cell's
+   left edge, none beside it), and 12px of padding after it, except the first group shown, whose rule is the pinned column's own end edge (the start draws none of its
+   own, so no rule is drawn twice); the column before a start keeps 12px of padding at its right and no other figure takes any, and a column that does not start a group
+   keeps the wide table's 16px before it (the G22 gap is not added to the group's). Each group head is 12px or more, weight 600, 4.5:1 on the ground drawn under it, its
+   text at its start, no border under it, one set height (34px) and the column heads' row stands directly under it. After the frame is scrolled to its ends and to its
+   middle both ways: both head rows stay at the frame's top (the first at it, the second a whole first row under it), the corner and the line heads stay at the frame's
+   left, each is drawn on the ground the table stands on and over the cells scrolled under it (hit tests), and a line scrolled under the heads is the cell under the
+   point just below them. A group row's name stays at the pinned column's edge as the frame scrolls to either end (the row itself spans every column and scrolls away),
+   whole in the frame. A subtotal's rule is two pixel rows of the rule's colour across every pixel of the frame between the vertical rules, at the start and at the end
+   of the scroll, and the group stood down by each choice (Months, Quarters, Halves, then All) leaves no cell of it drawn, a zero-width box, no gap in any row (the
+   visible cells meet and fill the table), the year always shown, the table as wide as its columns or the frame, no scroll beyond it, and the first group shown without
+   a rule of its own whichever it is. Nothing outside the frame scrolls sideways. No page error. A failing case is named. G23_ENVS (a list of "390 edge", "1180 edge",
+   "1440 edge", "390 webkit") narrows a mutation run to the environments it needs */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  /* a PNG as Playwright writes it, as the G19 audit reads one */
+  const decode = (buf) => {
+    let p = 8, w = 0, h = 0, ct = 0;
+    const idat = [];
+    while (p < buf.length) {
+      const n = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8);
+      if (t === "IHDR") { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ct = buf[p + 17]; } else if (t === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + n));
+      p += 12 + n;
+    }
+    const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * h);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (stride + 1)];
+      for (let x = 0; x < stride; x++) {
+        const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        out[y * stride + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+    }
+    return { w, h, at: (x, y) => [out[y * stride + x * bpp], out[y * stride + x * bpp + 1], out[y * stride + x * bpp + 2]] };
+  };
+  const rgba = (c) => { const m = /rgba?\(([^)]*)\)/.exec(c) || [0, "0,0,0,0"], p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const blend = (top, under) => { const t = rgba(top), u = rgba(under); return [0, 1, 2].map((i) => t[i] * t[3] + u[i] * (1 - t[3])); };
+  const lum = (c) => { const [r, g, b] = rgba(c).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const near = (a, b, t = 10) => a.every((v, i) => Math.abs(v - b[i]) <= t);
+  /* page-side: the cell that starts a group in the row of a kind, brought in view beside the pinned column (the row clear of the heads), with what it and the cell before it compute to */
+  const PUT = (f, [g, kind]) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), px = (s) => parseFloat(s) || 0;
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollIntoView({ block: "center" });
+    const rows = { group: t.tHead.rows[0], head: t.tHead.rows[1], line: t.tBodies[0].rows[0], sub: t.tBodies[0].rows[2], foot: t.tFoot.rows[0] }, row = rows[kind], start = row.querySelector(`[data-amb-group="${g}"][data-amb-group-start]`);
+    const fr = R(f), pinW = R(t.tHead.rows[1].cells[0]).width, heads = R(t.tHead.rows[0]).height + R(t.tHead.rows[1]).height;
+    f.scrollLeft = Math.max(0, f.scrollLeft + (R(start).left - fr.left) - pinW - 24);
+    f.scrollTop = kind === "foot" ? 99999 : kind === "line" || kind === "sub" ? Math.max(0, f.scrollTop + R(row).top - fr.top - heads - 6) : 0;
+    const r = R(start), prev = start.previousElementSibling, s = cs(start), p = cs(prev), tx = document.createRange(); tx.selectNodeContents(start);
+    const words = [...tx.getClientRects()].filter((x) => x.width), probe = document.createElement("span"); probe.style.color = "var(--amb-line-field)"; f.parentElement.append(probe); const rule = cs(probe).color; probe.remove();
+    const opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
+    let ground = ""; for (let n = start; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    return {
+      l: r.left, t: r.top, w: r.width, h: r.height, rule, ground, bl: s.borderLeftWidth, bs: s.borderLeftStyle, bc: s.borderLeftColor, bb: s.borderBottomWidth, pl: s.paddingLeft, prevPr: p.paddingRight, prevBb: p.borderBottomWidth, prevBr: p.borderRightWidth, prevBs: p.borderRightStyle, prevBc: p.borderRightColor,
+      text: words.length ? Math.min(...words.map((x) => x.left)) : null, size: s.fontSize, weight: s.fontWeight, color: s.color, bg: s.backgroundColor, inFrame: r.left >= fr.left + pinW - 1 && r.left < fr.right, tag: start.tagName,
+    };
+  };
+  /* page-side: the padding of every cell of a line, by what it is: a start, the cell before a start, or neither */
+  const PADS = (f) => {
+    const t = f.querySelector("table"), cs = (e) => getComputedStyle(e), out = { start: [], before: [], plain: [], plainRight: [] };
+    for (const tr of [t.tBodies[0].rows[0], t.tBodies[0].rows[2], t.tFoot.rows[0]]) {
+      const cells = [...tr.cells].slice(1);
+      cells.forEach((c, i) => {
+        const next = cells[i + 1], start = c.hasAttribute("data-amb-group-start"), before = !!next && next.hasAttribute("data-amb-group-start");
+        if (start) out.start.push(cs(c).paddingLeft); else out.plain.push(cs(c).paddingLeft);
+        if (before) out.before.push(cs(c).paddingRight); else if (next) out.plainRight.push(cs(c).paddingRight);
+      });
+    }
+    return out;
+  };
+  /* page-side: both head rows, the corner and the pinned column with the frame scrolled to its ends ("max") or its middle, and what stands on top at each */
+  const PINS = (f, mode) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), h1 = t.tHead.rows[0], h2 = t.tHead.rows[1], corner = h1.cells[0], line = h2.cells[0];
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollIntoView({ block: "center" });
+    const canX = f.scrollWidth > f.clientWidth + 1, canY = f.scrollHeight > f.clientHeight + 1;
+    if (mode === "max") { f.scrollLeft = 99999; f.scrollTop = 99999; } else { f.scrollLeft = (f.scrollWidth - f.clientWidth) / 2; f.scrollTop = (f.scrollHeight - f.clientHeight) / 2; }
+    const fr = R(f), at = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest("th, td"); };
+    const hh1 = R(corner).height, hh2 = R(line).height, pinW = R(line).width, c2 = [...h2.cells].find((c, i) => i && R(c).left >= fr.left + pinW + 2 && R(c).right <= fr.right - 2), x2 = c2 ? (R(c2).left + R(c2).right) / 2 : null;
+    const opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
+    let ground = ""; for (let n = f.parentElement; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    const gh = x2 === null ? undefined : at(x2, fr.top + hh1 / 2), ch = x2 === null ? null : at(x2, fr.top + hh1 + hh2 / 2), below = x2 === null ? null : at(x2, fr.top + hh1 + hh2 + 4), pinBelow = at(fr.left + 10, fr.top + hh1 + hh2 + 8);
+    return {
+      canX, canY, scroll: [Math.round(f.scrollLeft), Math.round(f.scrollTop)], h1: hh1, h2: hh2, pinW, fr: { l: fr.left, t: fr.top },
+      top1: [...h1.cells].filter((c) => c.getClientRects().length).map((c) => R(c).top - fr.top), top2: [...h2.cells].filter((c) => c.getClientRects().length).map((c) => R(c).top - fr.top), left: [R(corner).left - fr.left, R(line).left - fr.left],
+      pins: [...t.querySelectorAll("tbody > tr > th, tfoot > tr > th")].filter((c) => c.getAttribute("scope") === "row").map((c) => R(c).left - fr.left),
+      over: { corner: at(fr.left + 10, fr.top + 5) === corner, line: at(fr.left + 10, fr.top + hh1 + 5) === line, group: gh === undefined ? null : !!gh && gh.getAttribute("scope") === "colgroup", col: x2 === null ? null : ch === c2,
+        below: below === null ? null : !!below && !!below.closest("tbody, tfoot"), pinBelow: !!pinBelow && !!pinBelow.closest("tbody, tfoot") },
+      grounded: [corner, line, ...h1.cells, ...h2.cells].filter((c) => c.getClientRects().length).every((c) => cs(c).backgroundColor === ground), z: [cs(corner).zIndex, cs(line).zIndex, cs(h1.cells[1]).zIndex, cs(h2.cells[1]).zIndex], pos: [cs(corner).position, cs(line).position, cs(h1.cells[1]).position, cs(h2.cells[1]).position],
+    };
+  };
+  /* page-side: the group row, with the frame scrolled to its start or its end: the row's cell spans the table and scrolls away, its name stays at the pinned column's edge */
+  const GROUPROW = (f, end) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), tr = t.querySelector("tr.amb-table__group"), th = tr.cells[0], span = th.firstElementChild;
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollIntoView({ block: "center" });
+    const fr = R(f), heads = R(t.tHead.rows[0]).height + R(t.tHead.rows[1]).height;
+    f.scrollTop = Math.max(0, f.scrollTop + R(tr).top - fr.top - heads - 10); f.scrollLeft = end ? 99999 : 0;
+    const rs = R(span), rt = R(th), rg = document.createRange(); rg.selectNodeContents(span); const w = rg.getBoundingClientRect(), hit = document.elementFromPoint((w.left + w.right) / 2, (w.top + w.bottom) / 2);
+    const was = span.textContent; span.textContent = "A group of lines named at such length that no frame of a phone or a laptop could hold the name in one line of its own, so it wraps inside the frame " + was; const lg = R(span), lw = document.createRange(); lw.selectNodeContents(span); const lr = lw.getBoundingClientRect(); span.textContent = was;
+    return { long: { l: lg.left - fr.left, r: fr.right - lg.right, words: lr.right - lr.left }, thBr: cs(th).borderRightWidth, canX: f.scrollWidth > f.clientWidth + 1, th: { l: rt.left - fr.left, w: rt.width, cols: th.colSpan }, table: R(t).width, span: { l: rs.left - fr.left, r: fr.right - rs.right, pos: cs(span).position }, words: { l: w.left - fr.left, r: fr.right - w.right }, hit: !!hit && (hit === span || span.contains(hit)), row: { t: R(tr).top - fr.top - heads } };
+  };
+  /* page-side: what a choice left: every cell of each group (hidden, drawn, zero wide), each row's visible cells against the table's edges, the table against the frame, the starts shown */
+  const STATE = (f) => {
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollLeft = 0; f.scrollTop = 0; /* the pinned cells stand where the table does only at the start of its scroll */
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), tr = R(t), by = {}, drawn = (c) => (c.checkVisibility ? c.checkVisibility() : c.getClientRects().length > 0);
+    for (const c of t.querySelectorAll("[data-amb-group]")) (by[c.getAttribute("data-amb-group")] ||= []).push(c);
+    const groups = Object.fromEntries(Object.entries(by).map(([g, a]) => [g, { n: a.length, hidden: a.filter((c) => c.hidden).length, drawn: a.filter(drawn).length, zero: a.filter((c) => R(c).width === 0).length }]));
+    const rows = [...t.rows].filter((r) => !r.classList.contains("amb-table__group")).map((r) => { const v = [...r.cells].filter(drawn); return { first: R(v[0]).left - tr.left, last: tr.right - R(v[v.length - 1]).right, gap: Math.max(0, ...v.slice(1).map((c, i) => Math.abs(R(c).left - R(v[i]).right))), n: v.length }; });
+    const heads = [...t.tHead.rows[1].cells], starts = heads.filter((c) => drawn(c) && c.hasAttribute("data-amb-group-start")).map((c) => ({ g: c.getAttribute("data-amb-group"), bl: cs(c).borderLeftWidth, bs: cs(c).borderLeftStyle }));
+    const gr = t.querySelector("tr.amb-table__group > th"), pin = cs(heads[0]);
+    return { groups, rows, tw: tr.width, fw: f.clientWidth, sw: f.scrollWidth, starts, pin: pin.borderRightWidth + " " + pin.borderRightStyle, grow: gr ? Math.abs(R(gr).width - tr.width) : -1, cols: heads.filter(drawn).length };
+  };
+  /* page-side: the subtotal row, scrolled clear of the heads, with the frame at the start or at the end of its scroll: its edges, the vertical rules that cross it, its cells' borders */
+  const SUB = (f, end) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), tr = t.tBodies[0].rows[2];
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollIntoView({ block: "center" });
+    const fr = R(f), heads = R(t.tHead.rows[0]).height + R(t.tHead.rows[1]).height;
+    f.scrollTop = Math.max(0, f.scrollTop + R(tr).top - fr.top - heads - 14); f.scrollLeft = end ? 99999 : 0;
+    const v = [...tr.cells].filter((c) => c.getClientRects().length), probe = document.createElement("span"); probe.style.color = "var(--amb-line-field)"; f.parentElement.append(probe); const rule = cs(probe).color; probe.remove();
+    const opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
+    let ground = ""; for (let n = tr.cells[1]; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    return { l: fr.left, w: f.clientWidth, t: R(tr).top, rule, ground, borders: v.map((c) => cs(c).borderTopWidth + " " + cs(c).borderTopStyle + " " + (cs(c).borderTopColor === rule)), vertical: [...tr.querySelectorAll("[data-amb-group-start]")].map((c) => R(c).left - fr.left).concat([R(tr.cells[0]).right - 1 - fr.left]), covers: v.reduce((a, c) => a + R(c).width, 0) };
+  };
+  /* page-side: everything above the frame that could scroll sideways, and the frame's own scrollbars */
+  const SIDE = (f) => { const out = []; for (let n = f.parentElement; n; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible") out.push(n.tagName.toLowerCase() + "." + [...n.classList].join(".") + " " + n.scrollWidth + " in " + n.clientWidth); const fs = getComputedStyle(f); return { out, doc: document.documentElement.scrollWidth <= innerWidth + 1, bar: f.offsetWidth - f.clientWidth - parseFloat(fs.borderLeftWidth) - parseFloat(fs.borderRightWidth) }; };
+  const ENVS = [[390, true, "edge"], [1180, false, "edge"], [1440, false, "edge"], [390, true, "webkit"]].filter(([w, , k]) => !process.env.G23_ENVS || process.env.G23_ENVS.split(",").includes(w + " " + k));
+  const KINDS = ["group", "head", "line", "sub", "foot"];
+  for (const [w, touch, kit] of ENVS) for (const scheme of kit === "webkit" ? ["light"] : ["light", "dark"]) {
+    const K = `${w} ${kit} ${scheme}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 700 }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 700, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const frame = page.locator(".amb-wide", { has: page.locator("#stmt-cap") }), seg = frame.locator("xpath=preceding-sibling::div[contains(@class,'amb-segment')][1]");
+    await frame.evaluate((f) => { for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto"; f.scrollIntoView({ block: "center" }); });
+    got[K] = { starts: {} };
+    /* a tap or a click at the centre of the choice, which the page has scrolled to the middle of the window */
+    const choose = async (word) => {
+      const o = seg.locator(".amb-segment__opt", { hasText: word }), at = await o.evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      if (touch) await page.touchscreen.tap(at[0], at[1]); else await page.mouse.click(at[0], at[1]);
+      await page.waitForTimeout(120);
+      need(`${K} ${word} is pressed after the tap`, (await o.getAttribute("aria-pressed")) === "true");
+    };
+    /* each group's start in each kind of row */
+    const GROUPS = ["months", "quarters", "halves", "year"];
+    for (const g of GROUPS) for (const kind of KINDS) {
+      const L = `${K} ${g} start in the ${kind} row`;
+      const m = await frame.evaluate(PUT, [g, kind]);
+      if (!m.inFrame) { need(L + ": brought in view beside the pinned column", false); continue; }
+      const ground = m.ground, want = blend(m.rule, ground), x0 = Math.floor(m.l) - 3, y = Math.round(m.t + m.h / 2);
+      const sh = decode(await page.screenshot({ type: "png", clip: { x: x0, y, width: 9, height: 2 } }));
+      const hits = [...Array(9).keys()].filter((k) => near(sh.at(k, 0), want, 12));
+      got[K].starts[g + " " + kind] = { hits, bl: m.bl, pl: m.pl, prevBr: m.prevBr, prevPr: m.prevPr };
+      need(L + ": the start cell is a " + (kind === "group" || kind === "head" ? "th" : "td") + " (" + m.tag + ")", m.tag === (kind === "group" || kind === "head" ? "TH" : "TD"));
+      need(L + ": 12px of padding after the rule (" + m.pl + ")", m.pl === "12px");
+      need(L + ": exactly one pixel of the rule's colour at the start's edge, none beside it (as pixels " + hits.join("+") + " of " + x0 + " to " + (x0 + 8) + ")", hits.length === 1 && Math.abs(hits[0] - (g === "months" ? 2 : 3)) <= 1);
+      if (g === "months") {
+        need(L + ": the first group shown draws no rule of its own (" + m.bl + "), the pinned column's end edge is the rule (" + m.prevBr + " " + m.prevBs + ")", m.bl === "0px" && m.prevBr === "1px" && m.prevBs === "solid" && m.prevBc === m.rule);
+      } else {
+        need(L + ": a 1px solid border at its left in --amb-line-field (" + m.bl + " " + m.bs + " " + m.bc + ")", m.bl === "1px" && m.bs === "solid" && m.bc === m.rule);
+        need(L + ": the column before it keeps 12px of padding at its right (" + m.prevPr + ")", m.prevPr === "12px");
+      }
+      if (kind === "group") {
+        need(L + ": the group head is 12px or more (" + m.size + "), weight 600 (" + m.weight + ")", parseFloat(m.size) >= 12 && m.weight === "600");
+        need(L + ": the group head's words are 4.5:1 on the ground (" + ratio(m.color, m.bg).toFixed(2) + ")", ratio(m.color, m.bg) >= 4.5);
+        need(L + ": the group head's words start " + (m.text - m.l).toFixed(1) + "px from its edge, 12px after the rule's", Math.abs(m.text - m.l - (g === "months" ? 12 : 13)) <= 1.5);
+        need(L + ": the group head draws no rule under it (" + m.bb + ")" + (g === "months" ? ", nor does the corner (" + m.prevBb + ")" : ""), m.bb === "0px" && (g !== "months" || m.prevBb === "0px"));
+        need(L + ": the group head is 34px high, one set height (" + m.h.toFixed(1) + ")", Math.abs(m.h - 34) <= 0.5);
+      }
+    }
+    /* the padding of every cell of a line: the starts 12px, the column before a start 12px at its right, no other figure any, the rest 16px before them */
+    const pads = await frame.evaluate(PADS);
+    got[K].pads = pads;
+    need(K + ": every start has 12px of padding before it, none doubled with the wide table's 16px (" + [...new Set(pads.start)].join(",") + ")", pads.start.length > 0 && pads.start.every((p) => p === "12px"));
+    need(K + ": every cell that is no start keeps the wide table's 16px before it (" + [...new Set(pads.plain)].join(",") + ")", pads.plain.length > 0 && pads.plain.every((p) => p === "16px"));
+    need(K + ": the column before a start has 12px at its right and every other figure none (" + [...new Set(pads.before)].join(",") + " and " + [...new Set(pads.plainRight)].join(",") + ")", pads.before.length > 0 && pads.before.every((p) => p === "12px") && pads.plainRight.every((p) => p === "0px"));
+    /* the heads and the corner, pinned, with the frame at its ends and at its middle */
+    for (const mode of ["max", "mid"]) {
+      const p = await frame.evaluate(PINS, mode), L = `${K} scrolled to its ${mode === "max" ? "ends" : "middle"} (${p.scroll.join(",")})`;
+      got[K]["pins " + mode] = p;
+      need(L + ": the frame scrolls both ways here (x " + p.canX + ", y " + p.canY + ")", p.canY && (p.canX || w >= 1440));
+      need(L + ": the first head row stays at the frame's top (" + p.top1.map((v) => v.toFixed(1)).join(",") + ")", p.top1.every((v) => Math.abs(v) <= 1));
+      need(L + ": the second head row stands directly under the first, " + p.h1.toFixed(1) + "px under it (" + p.top2.map((v) => v.toFixed(1)).join(",") + ")", p.top2.every((v) => Math.abs(v - p.h1) <= 1));
+      need(L + ": the corner and the line heads stay at the frame's left (" + p.left.map((v) => v.toFixed(1)).join(",") + ") and so does every pinned line (" + [...new Set(p.pins.map((v) => Math.round(v)))].join(",") + ")", p.left.every((v) => Math.abs(v) <= 1) && p.pins.every((v) => Math.abs(v) <= 1));
+      need(L + ": every head cell is drawn on the ground the table stands on", p.grounded);
+      need(L + ": the corner is over what is scrolled under it, and the line heads over it (hit tests " + JSON.stringify(p.over) + ")", p.over.corner && p.over.line);
+      need(L + ": the group heads and the column heads are over the lines scrolled under them (hit tests " + JSON.stringify(p.over) + ")", p.over.group !== false && p.over.col !== false);
+      need(L + ": a line scrolled under the heads is what stands just under them, in the columns and in the pinned column (hit tests " + JSON.stringify(p.over) + ")", p.over.below !== false && p.over.pinBelow);
+      need(L + ": the cells are sticky (" + p.pos.join(",") + ") and the corner over the heads (" + p.z.join(",") + ")", p.pos.every((v) => v === "sticky") && +p.z[0] > +p.z[2] && +p.z[1] >= +p.z[2]);
+    }
+    /* the group row's name, at the frame's start and at its end */
+    for (const end of [false, true]) {
+      const g = await frame.evaluate(GROUPROW, end), L = `${K} the group row at the ${end ? "end" : "start"} of the scroll`;
+      got[K]["group row " + (end ? "end" : "start")] = g;
+      need(L + ": the row is one cell across every column (" + g.th.cols + " columns, " + Math.round(g.th.w) + "px of " + Math.round(g.table) + "px)", g.th.cols === 14 && Math.abs(g.th.w - g.table) <= 1);
+      need(L + ": the name stays at the pinned column's edge, sticky (" + g.span.pos + ", " + g.span.l.toFixed(1) + "px from the frame's left)", g.span.pos === "sticky" && Math.abs(g.span.l) <= 1);
+      need(L + ": the name is whole in the frame (" + g.words.l.toFixed(1) + " from the left, " + g.words.r.toFixed(1) + " from the right) and drawn (a hit test)", g.words.l >= -0.5 && g.words.r >= -0.5 && g.hit);
+      need(L + ": the row's cell draws no rule at its end (" + g.thBr + ")", g.thBr === "0px");
+      need(L + ": a name of 140 letters wraps inside the frame, at the pinned column's edge (" + g.long.l.toFixed(1) + " from the left, " + g.long.r.toFixed(1) + " from the right)", Math.abs(g.long.l) <= 1 && g.long.r >= -0.5);
+      if (end && g.canX) need(L + ": the row's cell itself has scrolled away (" + g.th.l.toFixed(0) + "px), so the name is the span's doing", g.th.l < -10);
+    }
+    /* the rule above a subtotal runs the table's width, at the start and at the end of the scroll */
+    for (const end of [false, true]) {
+      const s = await frame.evaluate(SUB, end), L = `${K} the subtotal's rule at the ${end ? "end" : "start"} of the scroll`;
+      const sh = decode(await page.screenshot({ type: "png", clip: { x: Math.round(s.l) + 1, y: Math.round(s.t) - 8, width: Math.max(8, Math.round(s.w) - 2), height: 16 } })), want = blend(s.rule, s.ground);
+      const skip = new Set(s.vertical.flatMap((x) => [-2, -1, 0, 1, 2].map((d) => Math.round(x) - 1 + d))), runs = [];
+      for (let x = 0; x < sh.w; x++) { if (skip.has(x)) continue; runs.push([...Array(16).keys()].filter((k) => near(sh.at(x, k), want, 10))); }
+      const whole = runs.filter((r) => r.length === 2 && r[1] - r[0] === 1 && r[0] >= 4 && r[1] <= 11).length;
+      got[K]["subtotal " + (end ? "end" : "start")] = { checked: runs.length, whole, borders: [...new Set(s.borders)] };
+      need(L + ": every cell draws 2px solid in --amb-line-field (" + [...new Set(s.borders)].join(" | ") + ")", s.borders.every((b) => b === "2px solid true"));
+      need(L + ": two pixel rows of the rule's colour at every one of " + runs.length + " places across the frame (" + whole + " do)", runs.length > 100 && whole === runs.length);
+    }
+    /* each choice stands the others down; the year stays; no gap; the first group shown has no rule of its own */
+    for (const [word, shown] of [["Months", ["months", "year"]], ["Quarters", ["quarters", "year"]], ["Halves", ["halves", "year"]], ["All", GROUPS]]) {
+      await choose(word);
+      const s = await frame.evaluate(STATE), L = `${K} ${word} chosen`;
+      got[K]["choose " + word] = { cols: s.cols, tw: Math.round(s.tw), fw: s.fw, sw: s.sw, starts: s.starts };
+      need(L + ": the groups not chosen have every cell hidden, none drawn and none with a box (" + GROUPS.filter((g) => !shown.includes(g)).map((g) => g + " " + s.groups[g].hidden + "/" + s.groups[g].n + " hidden, " + s.groups[g].drawn + " drawn, " + s.groups[g].zero + " empty").join("; ") + ")",
+        GROUPS.filter((g) => !shown.includes(g)).every((g) => s.groups[g].hidden === s.groups[g].n && s.groups[g].drawn === 0 && s.groups[g].zero === s.groups[g].n));
+      need(L + ": the groups chosen, and the year, keep every cell drawn (" + shown.map((g) => g + " " + s.groups[g].drawn + "/" + s.groups[g].n).join("; ") + ")", shown.every((g) => s.groups[g].hidden === 0 && s.groups[g].drawn === s.groups[g].n));
+      need(L + ": every row's drawn cells meet, and fill the table from edge to edge (worst gap " + Math.max(...s.rows.map((r) => r.gap)).toFixed(2) + ", first " + Math.max(...s.rows.map((r) => Math.abs(r.first))).toFixed(2) + ", last " + Math.max(...s.rows.map((r) => Math.abs(r.last))).toFixed(2) + ")", s.rows.every((r) => r.gap <= 0.5 && Math.abs(r.first) <= 0.5 && Math.abs(r.last) <= 0.5));
+      need(L + ": every row under the group heads draws a cell for each of the " + s.cols + " columns shown (" + [...new Set(s.rows.slice(1).map((r) => r.n))].join(",") + ")", s.rows.slice(1).every((r) => r.n === s.cols));
+      need(L + ": the group row still spans the table (" + s.grow.toFixed(1) + "px short)", s.grow >= 0 && s.grow <= 1);
+      need(L + ": the table is as wide as its columns or the frame, and the frame scrolls no further (" + Math.round(s.tw) + " table, " + s.fw + " frame, " + s.sw + " scroll)", s.tw >= s.fw - 0.5 && Math.abs(s.sw - Math.max(s.tw, s.fw)) <= 1);
+      need(L + ": the first group shown draws no rule of its own and the others one (" + s.starts.map((x) => x.g + " " + x.bl).join(", ") + "), the pinned column's end edge being the first (" + s.pin + ")", s.starts.length === shown.length && s.starts.every((x, i) => (i ? x.bl === "1px" && x.bs === "solid" : x.bl === "0px")) && s.pin === "1px solid");
+      if (word === "Quarters") {
+        /* the subtotal's rule with only Quarters and the year shown: the whole table's width at once */
+        const sub = await frame.evaluate(SUB, false), shot = decode(await page.screenshot({ type: "png", clip: { x: Math.round(sub.l) + 1, y: Math.round(sub.t) - 8, width: Math.max(8, Math.round(sub.w) - 2), height: 16 } })), w2 = blend(sub.rule, sub.ground);
+        const skip = new Set(sub.vertical.flatMap((x) => [-2, -1, 0, 1, 2].map((d) => Math.round(x) - 1 + d))), cols = [];
+        for (let x = 0; x < shot.w; x++) { if (skip.has(x)) continue; cols.push([...Array(16).keys()].filter((k) => near(shot.at(x, k), w2, 10))); }
+        need(L + ": the subtotal's rule runs the table's width, two pixel rows at every one of " + cols.length + " places", cols.length > 100 && cols.every((r) => r.length === 2 && r[1] - r[0] === 1 && r[0] >= 4 && r[1] <= 11));
+        const p = await frame.evaluate(PINS, "max");
+        need(L + ": both head rows stay pinned, the second under the first, the corner over both (" + p.top1.map((v) => v.toFixed(1)).join(",") + " / " + p.top2.map((v) => v.toFixed(1)).join(",") + ")", p.top1.every((v) => Math.abs(v) <= 1) && p.top2.every((v) => Math.abs(v - p.h1) <= 1) && p.over.corner && p.over.line && p.grounded);
+      }
+    }
+    const side = await frame.evaluate(SIDE);
+    got[K].side = side;
+    need(K + ": nothing outside the frame scrolls sideways (" + side.out.join("; ") + "), the page does not, no scrollbar takes room (" + side.bar + ")", side.out.length === 0 && side.doc && side.bar === 0);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  column groups in a wide statement (G23): each group's start a 1px rule in --amb-line-field with 12px after it (the first shown, the pinned column's edge) in the head, the group head, a line, a subtotal and the foot, as pixels; the group heads 12px, 4.5:1, 34px; both head rows and the corner pinned both ways, the second under the first; a group row's name kept at the pinned column's edge; the subtotal's rule the table's width; each choice stands the others down with no gap, the year kept; nothing outside the frame scrolls sideways${ok ? "" : "\n        " + bad.join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "column groups in a wide statement (G23)", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");
