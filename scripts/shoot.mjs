@@ -3279,7 +3279,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 }
 
 /* 0.7.45: a pace (two lanes under a row's second line), in the Parts' four rows (the fourth trails a five-figure amount and a 44px pill), and the two meter rows that take its fills, at 320 and 390 by touch and 1180 by mouse in Edge, light and
-   dark, and 390 by touch in WebKit. Each pace is 8rem (128px) wide whatever the row's width or what trails it (at 390 and wider, the long trail included; at 320 the fourth gives way to its text) and stands inside its row's text under the second
+   dark, and 390 by touch in WebKit. Each pace is 8rem (128px) wide whatever the row's width, the long trail included from 1180 (at 390 and 320 the fourth, beside a long amount and a 44px pill, takes the whole of its text, 83px at 390, since the trail leaves no more) and stands inside its row's text under the second
    line; its lanes are 6px tall, the goods lane over the paid, each lane's fill a colour of its own and at 3:1 on the track; the pace is
    aria-hidden and takes no tap; the row is 56px or more; at 320 (the 20rem query's width) it still fits inside the row's text; and, in forced
    colours, the fills are the text colour and the highlight and the paid lane's edge is dashed. A failing case is named */
@@ -3327,7 +3327,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     need(K + ": four paces", ps.length === 4);
     ps.forEach((p, i) => {
       const at = `${K} pace ${i + 1}`, forced = false;
-      need(at + (w < 390 && i === 3 ? ": at most 128px wide, and no wider than its text, beside a long trail" : ": 128px wide (8rem), whatever the row's width or what trails it (a long amount and a 44px pill included)"), w < 390 && i === 3 ? p.pace.w <= 128.5 && p.pace.w <= p.text.w + 0.5 : Math.abs(p.pace.w - 128) <= 0.5);
+      need(at + (w < 1180 && i === 3 ? ": beside a long amount and a 44px pill, 128px or the whole of its text where that is less (83px at 390: the trail leaves no more)" : ": 128px wide (8rem), whatever the row's width"), w < 1180 && i === 3 ? Math.abs(p.pace.w - Math.min(128, p.text.w)) <= 0.5 : Math.abs(p.pace.w - 128) <= 0.5);
       need(at + ": inside its row's text, under the second line", p.pace.t >= p.sub.b - 0.5 && p.pace.l >= p.text.l - 0.5 && p.pace.r <= p.text.r + 0.5);
       need(at + ": both lanes 6px tall, the goods lane over the paid, the width of the pace", Math.abs(p.goods.h - 6) <= 0.5 && Math.abs(p.paid.h - 6) <= 0.5 && p.paid.t >= p.goods.b + 2.5 && Math.abs(p.goods.w - p.pace.w) <= 0.5 && Math.abs(p.paid.w - p.pace.w) <= 0.5);
       need(at + ": aria-hidden", p.hidden === "true");
@@ -3365,7 +3365,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a pace: four rows at 320, 390 and 1180 in Edge and 390 by touch in WebKit, each pace 128px wide under its row's second line (a long amount and a 44px pill beside it included, from 390), its two 6px lanes in two colours at 3:1 on their track, aria-hidden, and in forced colours two fills and a dashed edge on the paid lane${ok ? "" : " " + JSON.stringify(bad)}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a pace: four rows at 320, 390 and 1180 in Edge and 390 by touch in WebKit, each pace 128px wide under its row's second line (beside a long amount and a 44px pill, from 1180; below that the whole of its text), its two 6px lanes in two colours at 3:1 on their track, aria-hidden, and in forced colours two fills and a dashed edge on the paid lane${ok ? "" : " " + JSON.stringify(bad)}`);
   if (!ok) failed++;
   audits.push({ what: "a pace", ...got, pass: ok });
 }
