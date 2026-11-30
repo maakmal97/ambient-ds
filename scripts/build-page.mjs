@@ -1214,7 +1214,7 @@ for (const s of find(top, is("amb-select"))) {
    field in the row carries no hint and no error (it would lift its control off its neighbours' line), no slider (its ends and hint
    would too), and the row holds no heading and no other part */
 {
-  const ROW = '<div class="amb-fields" role="group" aria-label="Plan the month"> holding two to four <div class="amb-field"> (each its <label class="amb-field__label" for="the control\'s id"> and one control), then at most one <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act">Reset</button>, last';
+  const ROW = '<div class="amb-fields" role="group" aria-label="Plan the month"> holding two to four <div class="amb-field"> (each its <label class="amb-field__label" for="the control\'s id"> and one control), then at most one <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" aria-disabled="true">Reset</button>, last';
   const isField = (x) => (x.tag === "div" || x.tag === "label") && x.cls.includes("amb-field");
   const isPill = (x) => x.tag === "button" || x.cls.includes("amb-pill") || x.cls.includes("amb-fields__act");
   for (const a of find(top, is("amb-fields__act"))) if (!a.parent || !a.parent.cls.includes("amb-fields")) bad(a, "amb-fields__act outside a row of fields: it is the row's own action, the row's last child: " + ROW);
@@ -1227,7 +1227,7 @@ for (const s of find(top, is("amb-select"))) {
     else if (fields.length < 2 || fields.length > 4) bad(r, `a row of ${fields.length} field${fields.length === 1 ? "" : "s"}: two to four. A lone field stands in its own field with no row; five or more are a form, or two rows of their own`);
     else if (acts.length > 1) bad(acts[1], "two actions in a row of fields: at most one, a quiet Reset, last");
     else if (act && k.indexOf(act) !== k.length - 1) bad(act, "an action before a field: the row's action is last, after its fields");
-    else if (act && (act.tag !== "button" || attr(act, "type") !== "button" || !act.cls.includes("amb-pill") || !act.cls.includes("amb-fields__act"))) bad(act, "an action in a row of fields that is not the row's own button: <button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet amb-fields__act\">Reset</button>");
+    else if (act && (act.tag !== "button" || attr(act, "type") !== "button" || !act.cls.includes("amb-pill") || !act.cls.includes("amb-fields__act"))) bad(act, "an action in a row of fields that is not the row's own button: <button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet amb-fields__act\" aria-disabled=\"true\">Reset</button>");
     else if (act && (!act.cls.includes("amb-pill--sm") || !act.cls.includes("amb-pill--quiet") || ["amb-pill--accent", "amb-pill--danger", "amb-pill--block"].some((c) => act.cls.includes(c)))) bad(act, "an action in a row of fields that is not a small quiet pill: a filled, large, accent or block pill would outweigh the fields it puts back, so it is amb-pill amb-pill--sm amb-pill--quiet amb-fields__act");
     /* the review's M1 (0.7.42): a Reset drawn on the first change, or shown then, re-flows the row under the hand, so a second tap lands in
        another field. It stands from the first draw, dimmed while every figure is where the row began */
