@@ -3323,8 +3323,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
     else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html"));
     page.on("pageerror", (e) => errs.push(String(e)));
-    /* at 390 the app's row is 358px (16px gutters); the specimen's stage is narrower, so the list is held to the app's width for the measure */
-    if (w === 390) await page.locator(".amb-pace").first().evaluate((e) => { const u = e.closest("ul"); u.style.width = "358px"; u.style.maxWidth = "none"; });
+    /* at 390 the app's row is 358px (16px gutters); the specimen's stage (a flex box that shrinks the list to 324px) is narrower, so the list is held to the app's width for the measure */
+    if (w === 390) await page.locator(".amb-pace").first().evaluate((e) => { const u = e.closest("ul"); u.style.flex = "none"; u.style.width = "358px"; u.style.maxWidth = "none"; });
     await page.locator(".amb-pace").first().evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
     const ps = await pixels(page, await read(page));
     got[K] = ps;
