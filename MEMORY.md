@@ -3,7 +3,7 @@
 ## State
 
 - 0.7.39, the owner's word of 25 Nov 2026 (after the Chartosaur playbook, modules 1.3, 1.5, 1.6), lifting "a target line across bars" and "a value written on a mark" from what the system does not have: on bars of ONE series, `amb-chart__dim` puts a bar out of focus (the fourth series, the mood's neutral, measured against the first), `<ol class="amb-chart__values" aria-hidden="true">` writes each bar's figure in a row between the drawing and the axis (never text inside the SVG), and `<polyline class="amb-chart__ref">`, the first mark in the `<g>` so the bars stand in front of it, is a target in the ink, keyed last in the legend with its figure. A focus needs a legend of two lines (in colour, the rest). The builder refuses each on two series or lines; 22 faults in `npm run prove`. Forced colours: a bar out of focus is `GrayText`. The specimen's dashboard shows all three on October's sales by branch (they add up to its sales). Fable reviewed it and re-checked its six findings: a value is five characters at most (three over eight bars), a row of seven or more values drops whole in a chart under 18.5rem, the target's key keeps its dashes in forced colours (unverified in a real contrast theme), and the guide's focus names are placeholders (`IN FOCUS`, `THE REST`). Haiku built the guide's target chart right first time.
-- Current version: read `package.json` (0.7.41 on 30 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
+- Current version: read `package.json` (0.7.42 on 30 Nov 2026). Release notes are `git log`; the entries this file held to 22 Nov 2026 are in `docs/HISTORY-from-MEMORY.md`.
 - 0.7.37 (Salt Desk's move): G7 filters that combine (`amb-filter-row`), G3 a head that explains itself (`amb-explain`), G11 a
   status end of up to five controls (`amb-status__end`, its steps marked by `ambient.js` as `data-amb-fit`), and the clock, the
   39th glyph. Each part reviewed by a fresh Opus at max standing in for Fable and re-checked to Ship.
@@ -223,6 +223,20 @@
   both ways; a field is its track's width; the Reset 70.7px wide at its cell's start (the row's start alone on a line, or the end of the last line); controls of a shared line end within 1px (0.00)
   with a label that wraps onto a second line (36.4px against 18.2px), that field lifting 18.2px; every control 44px or more (pill 44, input 48, circles 48 = `--amb-pill-h`, kept at every width). Below 164px a stepper's
   figure is squeezed under 44px wide (the audit only counts controls there). Not verified: Firefox, a real iPhone, G20's `amb-stepper__head` inside the row, a Haiku run of the guide page.
+- 0.7.42, how it landed and its review's fixes (30 Nov 2026): `parts/v0741` (G19, G22, G21, the FiguresTable wording) was built and reviewed as "0.7.41"
+  on the stack that became 0.7.41, then picked onto main's 0.7.41 (`70bd36c`; one conflict, `prove-rules.mjs`, both sides added lines and both were kept) and
+  its own 18 lines renumbered 0.7.42. Its review (a fresh Opus at max standing in for Fable, 25 Nov 2026, on the frozen `692c3f6`): "Ship after M1". (M1) G21's
+  Reset drawn on the Desk's first change re-flowed the row (the auto-fit grid gains an item), so a second tap landed in another field: the Reset stands from the
+  first draw with `aria-disabled="true"`, dimmed by the pill's own rule, while every figure is where the row began, and the app sets `"false"` once one differs.
+  The builder refuses a Reset that is `hidden`, has no `aria-disabled` or another word in it (one that stands live, three refused); shoot's G21 audit reads, at
+  its five places, the Reset drawn from the first draw, dimmed, whole once live, and the row and every field unmoved as it goes live and back (to 0.5px). (L4)
+  the builder refuses a subtotal with a cell too few or too many (colspans counted against the head's first row) and a field of a row in its error state
+  (`is-error` with no sentence: colour alone); three refusals. (0.7.41's re-check's nit) a figure with a sub line is read from the source with its tags taken
+  out, so `86<span class="amb-unit">%</span>` counts no space (one case that stands). The is-error refusal went into M1's commit by a hunk split; its case is
+  in L4's. Left, recorded and not fixed: L1 a subtotal straight under its group row, stacked, stands 2.8px off; L2 two of G19's rules are proved by a computed
+  value only, not as pixels; L3 a group row in G1's wide frame (its `th` spans the pinned column) is not audited; L5 is the Desk's (drop `money.css` 35 when it
+  adopts G19). G22 moves columns on Salt Admin's and the Counter's tables (measured on copies of their markup, `parts-n\g22moves\moves.txt`); the real apps were
+  not drawn, on the moderator's conditions, pending the owner's answer.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
