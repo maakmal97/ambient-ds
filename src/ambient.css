@@ -363,7 +363,7 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 /* ---- Pace (0.7.45): two slim lanes on one fixed scale, for a row whose thing runs at two paces: goods handed over (the top
    lane) and money paid (the bottom). It stands in .amb-row__text under .amb-row__sub, is for the eye (aria-hidden: the host
    row's own words say both paces), and is drawn from the first movement until both are complete. Its length is fixed (6rem, 96px, never the row's), so
-   every row's lanes compare; it is the longest of 8rem, 7rem and 6rem that Salt's worst row keeps whole on a phone (a 358px row, a
+   every row's lanes compare; it is the longest of 8rem, 7rem and 6rem that a wide side-by-side row keeps whole on a phone (a 358px row, a
    five-figure amount and a pill that says Received); in a text narrower than that it gives way (min(), since a fixed width with a max
    of 100% let the text's auto track grow to it and run over). Each lane is an .amb-meter, so the meter's 3:1 edge and pill radius hold; the fills are the
    second ink (goods) and the positive colour (paid), each measured against the well. The two differ by place and by shade,

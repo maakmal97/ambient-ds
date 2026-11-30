@@ -3278,7 +3278,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a notice that carries actions", ...got, pass: ok });
 }
 
-/* 0.7.45: a pace (two lanes under a row's second line), in the Parts' four rows (the fourth trails Salt's worst trail: a five-figure amount and a 44px
+/* 0.7.45: a pace (two lanes under a row's second line), in the Parts' four rows (the fourth trails a wide trail: a five-figure amount and a 44px
    pill that says Received), and the two meter rows that take its fills, at 320 and 390 by touch and 1180 and 1440 by mouse in Edge, light and dark, and
    390 by touch in WebKit. ONE LENGTH: every pace is 6rem (96px), the same in all four rows, at 390 (the list held to 358px, a 390 viewport with 16px
    gutters, which is the app's row and wider than the specimen's stage), 1180 and 1440, and stands inside its row's text under the second line; at
