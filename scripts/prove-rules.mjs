@@ -845,6 +845,9 @@ const CASES = [
   /* the review's R3: a tone on a sub line, or inside it, is refused (on the line itself it was lost in the cascade) */
   ["a sub line carrying amb-warn", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub amb-warn">thin</span></span>'), "a tone on a sub line (amb-warn)"],
   ["a sub line carrying amb-neg", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub amb-neg">thin</span></span>'), "a tone on a sub line (amb-neg)"],
+  ["a sub line carrying amb-pos", salt15('<span class="amb-setting__value">MYR 1,200<span class="amb-setting__sub amb-pos">thin</span></span>'), "a tone on a sub line (amb-pos)"],
+  /* the re-check's Low 1: the way out the refusal names, a tone wrapped inside the value beside its sub line, builds */
+  ["a sub line beside a tone wrapped in its value as it stands", salt15('<span class="amb-setting__value"><span class="amb-warn">MYR 1,200</span><span class="amb-setting__sub">thin</span></span>'), null],
   ["a sub line with a tone wrapped inside it", salt15(sub15('<span class="amb-warn">thin</span>')), "a tone on a sub line (amb-warn)"],
   /* the review's R5: a figure with a sub line is 16 characters at most, a unit span read with its space */
   ["a sub line under a figure of 16 characters as it stands", salt15('<span class="amb-setting__value">MYR 1,234,567.00<span class="amb-setting__sub">measured</span></span>'), null],
@@ -999,6 +1002,8 @@ const CASES = [
   ["a meter with a percent and a label that spaces it as it stands", TF(TSTAT("Used", '86<span class="amb-unit">%</span>'), TMET(100, 86, "86 % of the 100 % limit")), null],
   ["a meter on the second of two figures as it stands", TF(TSTAT("Owed", TOWED) + TSTAT("Orders", "3"), TMET(5, 3, "3 of the 5 orders in one run")), null],
   ["a meter whose whole is the to-do's other figure as it stands", TF(TSTAT("Owed", TOWED) + TSTAT("Limit", '<span class="amb-unit">MYR</span> 5,000.00'), TMET(5000, 2670, "MYR 2,670.00 of the MYR 5,000.00 limit")), null],
+  /* the re-check's Low 2: the figure taken out is the one measured, not the first found */
+  ["a meter on the second figure whose whole is the first as it stands", TF(TSTAT("Limit", '<span class="amb-unit">MYR</span> 5,000.00') + TSTAT("Owed", TOWED), TMET(5000, 2670, "MYR 2,670.00 of the MYR 5,000.00 limit")), null],
   ["a meter at its whole, the figure written twice, as it stands", TF(TSTAT("Owed", '<span class="amb-unit">MYR</span> 5,000.00'), TMET(5000, 5000, "MYR 5,000.00 of the MYR 5,000.00 largest balance")), null],
   ["a meter whose label holds dates and a count of days as it stands", TM(TLABEL, ' aria-label="MYR 2,670.00 of the MYR 5,000.00 largest balance, due on 10 Nov, 30 days late"'), null],
   /* 0.7.41: a notice that acts (G12) */
