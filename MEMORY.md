@@ -242,7 +242,10 @@
   against its four source commits, the renumbering and the nit clean, the earlier M1 sound (a `button` with `aria-disabled="true"` stays in the tab order and is
   said to be unavailable). (M1) a natively `disabled` Reset built: the builder refuses it, as the filter row's Clear, and reads `hidden` by `rowHas()` (single-quoted
   values taken out too); 5 cases (hidden in single quotes, disabled with and without `aria-disabled` refused; a label naming both words, in double and in single
-  quotes, stands), red by their mutations (M1c, M1e, M1f); the FieldsRow page says never `disabled`. (M2) a Haiku run of the FieldsRow page: owed, below. (L1) the
+  quotes, stands), red by their mutations (M1c, M1e, M1f); the FieldsRow page says never `disabled`. (M2) Haiku, given only the built guide (at `729eb2c`), built a planning page with a row of two steppers, a figure field and a
+  select first time, its Reset `aria-disabled="true"` from the first draw and last, never `disabled`. Unclear to it: a choice of three in a row (a field holds
+  one control and a Choice cannot stand in the row, so it took a select against the W3 table's "six or more": a sentence owed on FieldsRow), prose in a work
+  screen's stack (`amb-prose`), whether a record needs a foot, and that a document's table does not list FieldsRow. (L1) the
   row's fix strings print the Reset with `aria-disabled="true"`. (L2) the specimen's Reset wakes: `specimen.js` sets its `aria-disabled` from whether a figure differs
   from where the row began, and a live Reset puts each back (its toast "Put back where the row began"); shoot's G21 block presses the first stepper's up, then the
   live Reset, red by S4 (the listener never wakes it) and S5 (it puts nothing back), with S1 to S3 as before. Recorded, not fixed: (L3) a dimmed pill's focus ring
