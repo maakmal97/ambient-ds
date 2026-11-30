@@ -3468,7 +3468,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     need(K + ": ten rows, three subtotals and one group row", kinds.length === 10 && kinds.filter((k) => k === "sub").length === 3 && kinds.filter((k) => k === "group").length === 1);
     got[K] = {};
     /* a screenshot of a strip across the row, 8px either side of the edge asked for: its pixels, and the ground read at the strip's corner */
-    const strip = async (m, edge) => { const sh = decode(await page.screenshot({ type: "png", clip: { x: Math.round(m.tr.l) + 1, y: Math.round(edge) - 8, width: Math.max(8, Math.round(m.tr.w) - 2), height: 16 } })), g = sh.at(0, 0); return { sh, g, ground: `rgb(${g.join(",")})` }; };
+    const strip = async (m, edge, gx = 0) => { const sh = decode(await page.screenshot({ type: "png", clip: { x: Math.round(m.tr.l) + 1, y: Math.round(edge) - 8, width: Math.max(8, Math.round(m.tr.w) - 2), height: 16 } })), g = sh.at(gx, 0); return { sh, g, ground: `rgb(${g.join(",")})` }; };
     for (let i = 0; i < kinds.length; i++) {
       const m = await tb.evaluate(ROW, i), L = `${K} row ${i + 1} (${kinds[i]})`;
       if (!i) { got[K].line = m.linePlain; need(L + ": a plain line keeps weight 600 and 400", m.linePlain.th === "600" && m.linePlain.td === "400"); need(K + ": the table stands " + (w < 720 ? "stacked" : "in columns"), m.stacked === (w < 720)); }
@@ -3490,8 +3490,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         need(L + ": the rule is two pixel rows of its colour above each of " + xs.length + " places across the row, as pixels " + runs.map((r) => r.join("+")).join(" | ") + " for " + want.map(Math.round).join(","), runs.every((r) => r.length === 2 && r[1] - r[0] === 1 && r[0] >= 4 && r[1] <= 11));
         need(L + ": the pixel row over the rule is the ground, not the line's colour " + lineWant.map(Math.round).join(","), runs.every((r, j) => r.length === 2 && near(sh.at(xs[j], r[0] - 1), g, 6)));
       } else {
-        const { sh, g, ground } = await strip(m, m.tr.b), want = blend(m.rule, ground), lineWant = blend(m.lineCol, ground);
-        const xs = [2, Math.round(m.tr.w / 2), Math.round(m.tr.w) - 6], t = m.th;
+        /* the ground and the reads are taken past the heading's own words: at x=0 and x=2 they fell on its capital C, so the ground
+           a translucent line was blended over was a glyph's colour and WebKit's C read as a rule (01 Dec 2026) */
+        const { sh, g, ground } = await strip(m, m.tr.b, Math.round(m.tr.w) - 6), want = blend(m.rule, ground), lineWant = blend(m.lineCol, ground);
+        const t = m.th, x0 = Math.ceil(t.textR - (Math.round(m.tr.l) + 1)) + 4, xs = [x0, Math.round((x0 + m.tr.w) / 2), Math.round(m.tr.w) - 6];
+        need(L + ": room past its words to read for a rule (" + x0 + " to " + (Math.round(m.tr.w) - 6) + "px)", x0 + 8 < Math.round(m.tr.w) - 6);
         const lines = xs.map((x) => [...Array(16).keys()].filter((k) => near(sh.at(x, k), lineWant, 6) || near(sh.at(x, k), want, 6)));
         got[K].group = { th: t, lines, ground: g.join(",") };
         need(L + ": one heading across the whole table (" + Math.round(t.w) + "px of " + Math.round(m.table.w) + "px) and its row holds it alone", m.tr.kids === 1 && t.colspan === "3" && Math.abs(t.w - m.table.w) <= 1);
