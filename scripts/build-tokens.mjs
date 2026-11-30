@@ -191,6 +191,9 @@ function measure(m, sh) {
   add("on-accent", sh.onAccent, "accent", sh.accent, T);
   add("on-accent (switch knob)", sh.onAccent, "line-field (switch off)", m.edge, E);
   add("accent (meter)", sh.accent, "well", m.g.well, E);
+  /* 0.7.45, a pace's two lanes: each fill stands on the lane's track, the well, and is read against it at 3:1 */
+  add("ink-2 (a pace's goods lane)", m.ink2, "well (a pace's track)", m.g.well, E);
+  add("pos (a pace's paid lane)", sh.pos, "well (a pace's track)", m.g.well, E);
   /* 0.5, work: a task's rule, a chosen option's edge and mark, my line in a thread, a pressed filter */
   for (const [n, c] of [["neg", sh.neg], ["warn", sh.warn], ["pos", sh.pos]]) add(n + " (a task's rule)", c, "surface", m.g.surface, E);
   add("accent (a chosen option's edge and mark)", sh.accent, "surface", m.g.surface, E);
