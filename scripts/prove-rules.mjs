@@ -716,7 +716,7 @@ const CASES = [
   ["a row with a heading in it", RW(F21, '<h3 class="amb-section">The plan</h3>\n' + F21), "a heading in a row of fields"],
   ["a row with a heading inside a field", RW(RUN21, RUN21.replace("<label", "<h4>Costs</h4><label")), "a heading in a row of fields"],
   ["a row with a part of another kind in it", RW(ACT21, '<p class="amb-field__hint">Reset puts the plan back.</p>\n' + ACT21), "something other than a field or the one action"],
-  ["a row with words loose in it", RW(ACT21, "or " + ACT21), "something other than a field or the one action"],
+  ["a row of fields with words loose in it", RW(ACT21, "or " + ACT21), "something other than a field or the one action"],
   ["a row with an action first", ROWOF(ACT21, F21, RUN21), "an action before a field"],
   ["a row with an action between its fields", ROWOF(F21, ACT21, RUN21), "an action before a field"],
   ["a row with two actions", RW(ACT21, ACT21 + ACT21.replace("Reset", "Clear")), "two actions in a row of fields"],

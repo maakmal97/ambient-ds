@@ -186,7 +186,7 @@
   `thead` or `tfoot`, or both at once. A subtotal straight after a group row is accepted (the Desk's Closing inventory is exactly that). The unit rule,
   "a cell of figures holds the number alone" and a stack's `data-label` still apply to a subtotal's cells; "work the totals out" is the guide's alone (a
   subtotal is not always a sum: the Desk's is revenue less cash and goods in kind). The specimen's Financial table gains a second stage, a statement of two
-  bodies (three subtotals, one group row, figures worked out in the generator so they add up). Prove 773 to 804 (29 new: 3 stand, 26 refused by name), each
+  bodies (three subtotals, one group row, figures worked out in the generator so they add up). Prove: 31 new cases (3 stand, 28 refused by name; 773 to 804 on the branch's own base), each
   refusal red with its check taken out (20 mutations of `build-page.mjs`). Shoot's "subtotal and group rows (G19)" (390 stacked by touch in Edge and WebKit,
   1180 and 1440 in Edge, light and dark; the rule read as pixels, decoded in the audit) is proved red by 17 mutations of `ambient.css` and 1 of the
   specimen's markup, each on its own. Not verified: a printed page (only the computed `break-after`), forced colours, a table with separate borders
@@ -203,12 +203,13 @@
   of the 159 tables by up to 30px). The specimen's Financial table gains a third stage, Cash lines (Line, `Amount, MYR '000`, What it is, with its net in
   `tfoot`): 1180 and 1440 give exactly 16.00px from the figure's text range to the words' in the head and in the four lines. Shoot's "a gap between a figure and the words
   after it (G22)" measures by text ranges (cash lines and a plain table the audit puts beside them, five columns that never stack, at 1180, 1440, 390 in
-  Edge and 390 in WebKit, and the compare and wide tables keep 12px and 16px), proved red by 8 mutations of `ambient.css`, each on its own. Prove stays at
-  804 (no builder change). Not verified: a head that explains itself in a stacked table (its key sets padding 0, and the stack's reset gives 0 as well: read, not
+  Edge and 390 in WebKit, and the compare and wide tables keep 12px and 16px), proved red by 8 mutations of `ambient.css`, each on its own. No prove
+  case (no builder change). The gap is per row (the 0.7.42 review's L4, recorded): a line whose figure cell is words (the guide drops `is-num` from it) gives
+  the next cell no gap, so on that line the words column starts 16px nearer the figures; no specimen table has such a line (7 pairs, all uniform). Not verified: a head that explains itself in a stacked table (its key sets padding 0, and the stack's reset gives 0 as well: read, not
   shot), print, Firefox, a real iPhone; Salt Admin's and the Counter's tables are for the directing session's re-shoot.
 - 0.7.42, G21 a row of fields with one action (Salt Desk's planner; the moderator's answer of 24 Nov 2026: a part of its own beside Fields and FilterRow, two to four fields and at most one quiet Reset, last):
   `<div class="amb-fields" role="group" aria-label="Plan the month">` holding two to four `<div class="amb-field">` (a `<label class="amb-field__label" for="id">` and one control: an `amb-input`, an
-  `amb-stepper` or a select; a wrapping `<label class="amb-field">` stands too), then at most one `<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act">Reset</button>`.
+  `amb-stepper` or a select; a wrapping `<label class="amb-field">` stands too), then at most one `<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" aria-disabled="true">Reset</button>`.
   CSS (tokens only, 3 rules): `display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--amb-space-3); align-items: end`, and the action `justify-self: start`.
   The `min()` is mine: without it a row narrower than 12rem overflows (red at 150px). Auto-fit gives the one column by itself: two tracks need 396px (24.75rem), so a row under 396px is one column, which
   also covers "under 20rem". The brief's `min-width: 0` on the row stays but is not proved: taking it away (and an item reset I tried, dropped) changed nothing in Edge or WebKit, in a grid or a flex parent,
@@ -216,7 +217,7 @@
   "Row of fields" (two steppers, a figure field, Reset). The builder refuses a row with no group role or name or that is not a div, a heading, another part or loose words in it, one or five fields, a
   field with no label, an empty one, or one not tied to its control (`for` and `id`), a field holding no control or two, a hint, an error or a slider in a field (my decision: they would lift that
   control off its neighbours' line, so the audit's "bottoms within 1px" would not hold), two actions, an action before a field, an action that is not `<button type="button">` with
-  `amb-pill amb-fields__act`, one that is filled, large, accent, danger or block, and `amb-fields__act` outside a row. Prove 815 cases from 773 (42 new: 4 stand, 38 refused by name); each refusal
+  `amb-pill amb-fields__act`, one that is filled, large, accent, danger or block, and `amb-fields__act` outside a row. Prove: 42 new cases (4 stand, 38 refused by name; 773 to 815 on the branch's own base); each refusal
   red with its check taken out (34 mutations; two conditions that proved redundant were rewritten or dropped first: a label's tag, a link's tag). Shoot's audit "a row of fields with one action (G21)"
   (320 and 390 by touch, 1180 and 1440 by mouse in Edge, 390 by touch in WebKit, then the row held to 150, 240, 319, 395, 396, 599, 600, 803, 804 and 1100px in Edge at 1440 and WebKit at 390, each with
   and without a long third label) is proved red by 11 mutations. Measured (Edge, WebKit alike): the row of 4 items makes 1 column at 150 to 395px, 2 at 396, 3 at 600, 4 at 804; tracks equal, gaps 12px
@@ -237,6 +238,23 @@
   value only, not as pixels; L3 a group row in G1's wide frame (its `th` spans the pinned column) is not audited; L5 is the Desk's (drop `money.css` 35 when it
   adopts G19). G22 moves columns on Salt Admin's and the Counter's tables (measured on copies of their markup, `parts-n\g22moves\moves.txt`); the real apps were
   not drawn, on the moderator's conditions, pending the owner's answer.
+- 0.7.42, Fable's review of the landing (fresh, high, git objects only, 30 Nov 2026, on `681c078`): "Ship after M1 and M2"; the pick checked line for line
+  against its four source commits, the renumbering and the nit clean, the earlier M1 sound (a `button` with `aria-disabled="true"` stays in the tab order and is
+  said to be unavailable). (M1) a natively `disabled` Reset built: the builder refuses it, as the filter row's Clear, and reads `hidden` by `rowHas()` (single-quoted
+  values taken out too); 5 cases (hidden in single quotes, disabled with and without `aria-disabled` refused; a label naming both words, in double and in single
+  quotes, stands), red by their mutations (M1c, M1e, M1f); the FieldsRow page says never `disabled`. (M2) a Haiku run of the FieldsRow page: owed, below. (L1) the
+  row's fix strings print the Reset with `aria-disabled="true"`. (L2) the specimen's Reset wakes: `specimen.js` sets its `aria-disabled` from whether a figure differs
+  from where the row began, and a live Reset puts each back (its toast "Put back where the row began"); shoot's G21 block presses the first stepper's up, then the
+  live Reset, red by S4 (the listener never wakes it) and S5 (it puts nothing back), with S1 to S3 as before. Recorded, not fixed: (L3) a dimmed pill's focus ring
+  is dimmed with it: `--amb-accent` at .45 reads 2.04 to 2.65:1 on base, surface and well in every mood and mode (whole, 5.58 to 7.61:1), worked out from the
+  tokens, not shot; the filter row's Clear has had it since 0.7.37; a fix (the ring drawn whole on focus, or a dim that leaves the outline whole) is a later
+  version's. (L4) G22's gap is per row (on G22's line). (L5) L4's cell count reads no `rowspan` in the lines, so a line under a cell that spans down into it is
+  wrongly refused. (L6) these records: the counts on G19's and G21's lines were their branch's own base; at `681c078` prove held 922 cases (0.7.41's 841, and 31
+  G19, 42 G21, 4 M1, 3 L4, 1 nit); one of two cases named "a row with words loose in it" is now "a row of fields with words loose in it". What a render of Salt
+  Admin and the Counter checks for G22 before it lands: every figure-then-words pair at 390, 1180 and 1440 (16px, head and lines); a table that does not stack at
+  390 (16px wider a pair under `overflow-x: hidden`: nothing cut, no cell wrapping a line more); lines with words in a figures column (L4); the apps' own CSS (a
+  gap already added, a table stacked by the app's own query); a last cell holding a button or chip after a figure; the Counter's printed statements; suite checks
+  pinned to column positions.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
