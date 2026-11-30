@@ -729,6 +729,11 @@ const CASES = [
   ["a row with an action that is a bare button", RW('class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"', 'class="amb-fields__act"'), "not the row's own button"],
   ["a row with a pill that lacks the row's action class", RW(" amb-fields__act", ""), "not the row's own button"],
   ["the row's action class on a pill outside a row", r21(ACT21), "amb-fields__act outside a row of fields"],
+  /* 0.7.42, the review's M1: the Reset stands from the first draw, aria-disabled while nothing differs */
+  ["a row whose Reset is live once a figure differs as it stands", RW('amb-fields__act" aria-disabled="true"', 'amb-fields__act" aria-disabled="false"'), null],
+  ["a row whose Reset has no aria-disabled", RW('amb-fields__act" aria-disabled="true"', 'amb-fields__act"'), "a row's Reset with no aria-disabled"],
+  ["a row whose Reset has aria-disabled of another word", RW('amb-fields__act" aria-disabled="true"', 'amb-fields__act" aria-disabled="yes"'), `a row's Reset with aria-disabled="yes"`],
+  ["a row whose Reset is hidden until a change", RW('amb-fields__act" aria-disabled="true"', 'amb-fields__act" aria-disabled="true" hidden'), "a hidden Reset in a row of fields"],
   ["the row's action class on a pill in a field", r21('<div class="amb-field"><label class="amb-field__label" for="plan-solo">Solo</label><input class="amb-input" id="plan-solo" type="number">' + ACT21 + "</div>"), "amb-fields__act outside a row of fields"],
   ["a select with no chevron", work.replace(/(<\/select>)<svg[^>]*><use href="#amb-chevron"\/><\/svg>/, "$1"), "then its chevron"],
   ["filters with none pressed", work.replace('aria-pressed="true">All', 'aria-pressed="false">All'), "0 filters pressed"],

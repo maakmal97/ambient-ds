@@ -1175,7 +1175,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    12px both ways; the Reset is as wide as its words and stands at the start of its cell, which is the row's start on a line of its own or
    the end of the last line; no field or control passes the row's edge; the controls of a shared line end within 1px of each other, and still
    do with a label that wraps (that field lifts, the controls do not); every control is 44px each way or more and a stepper's circles are the
-   pill's height at every width; no page error. A failing case is named */
+   pill's height at every width; no page error. And (the review's M1) at each of the five: the Reset drawn from the first draw with
+   aria-disabled="true", dimmed, whole once "false", and the row and every field where they were when it goes live and back. A failing case is named */
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
@@ -1255,6 +1256,21 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       got[name] = { base, long };
     }
     await row.evaluate((e) => { e.style.width = ""; e.style.maxWidth = ""; });
+    /* the review's M1 (0.7.42): the Reset stands from the first draw, dimmed while nothing differs, and going live and back moves no field */
+    const m1 = await row.evaluate(async (r) => {
+      const act = r.querySelector(".amb-fields__act"), wait = () => new Promise((f) => setTimeout(f, 450));
+      const boxes = () => [r, ...r.children].map((k) => { const b = k.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+      const moved = (a, b) => Math.max(...a.flatMap((x, i) => x.map((v, j) => Math.abs(v - b[i][j]))));
+      const ab = act.getBoundingClientRect(), drawn = act.checkVisibility(), state = act.getAttribute("aria-disabled"), dim = parseFloat(getComputedStyle(act).opacity), before = boxes();
+      act.setAttribute("aria-disabled", "false"); await wait();
+      const live = boxes(), lit = parseFloat(getComputedStyle(act).opacity);
+      act.setAttribute("aria-disabled", "true"); await wait();
+      return { drawn, state, dim, lit, w: ab.width, h: ab.height, live: moved(before, live), back: moved(before, boxes()) };
+    });
+    need(K + ': the Reset is drawn from the first draw, aria-disabled="true", 44px each way (' + m1.state + ", " + Math.round(m1.w) + " by " + Math.round(m1.h) + ")", m1.drawn && m1.state === "true" && m1.w >= 43.5 && m1.h >= 43.5);
+    need(K + ": the Reset is dimmed while nothing differs (" + m1.dim + ") and whole once live (" + m1.lit + ")", m1.dim < 0.6 && m1.lit > 0.85);
+    need(K + ": the Reset going live and back moves no field and not the row (" + m1.live.toFixed(2) + ", " + m1.back.toFixed(2) + "px)", m1.live <= 0.5 && m1.back <= 0.5);
+    got[K + " M1"] = m1;
     need(K + " no page error", !errs.length);
     await context.close();
   }
