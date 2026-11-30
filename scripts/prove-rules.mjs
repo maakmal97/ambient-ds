@@ -740,6 +740,7 @@ const CASES = [
   ["a row whose Reset is disabled as well as dimmed", RW('amb-fields__act" aria-disabled="true"', 'amb-fields__act" aria-disabled="true" disabled'), "a disabled Reset in a row of fields"],
   ["a row whose Reset is disabled and not dimmed", RW('amb-fields__act" aria-disabled="true"', 'amb-fields__act" disabled'), "a disabled Reset in a row of fields"],
   ["a row whose Reset names its state in its label as it stands", RW('amb-fields__act" aria-disabled="true"', 'amb-fields__act" aria-disabled="true" aria-label="Reset, not hidden or disabled"'), null],
+  ["a row whose Reset names its state in a label in single quotes as it stands", RW('amb-fields__act" aria-disabled="true"', "amb-fields__act\" aria-disabled=\"true\" aria-label='Reset, not hidden or disabled'"), null],
   ["the row's action class on a pill in a field", r21('<div class="amb-field"><label class="amb-field__label" for="plan-solo">Solo</label><input class="amb-input" id="plan-solo" type="number">' + ACT21 + "</div>"), "amb-fields__act outside a row of fields"],
   ["a select with no chevron", work.replace(/(<\/select>)<svg[^>]*><use href="#amb-chevron"\/><\/svg>/, "$1"), "then its chevron"],
   ["filters with none pressed", work.replace('aria-pressed="true">All', 'aria-pressed="false">All'), "0 filters pressed"],
