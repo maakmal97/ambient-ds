@@ -780,6 +780,15 @@ for (const t of find(top, is("amb-task"))) {
     if (full.every(Boolean) || none.every(Boolean)) bad(p, "a pace on a row that is " + (full[0] ? "complete in both" : "not begun in either") + ": a pace is drawn from the first movement until both are complete, so take it out and let the second line say it");
   }
 }
+/* 0.7.46: a meter row (amb-row--meter) holds its text, what trails it and one meter as its last child; a thumb is optional (a Bill's Collected and
+   Paid stand without one under an order that shows its coin) and, when there is one, leads. The grid places the thumb in the first column, so a thumb after the
+   text would take the wrong one */
+for (const r of find(top, is("amb-row--meter"))) {
+  const k = els(r), ms = k.filter((x) => x.tag === "progress" && x.cls.includes("amb-meter")), th = k.findIndex((x) => x.cls.includes("amb-thumb"));
+  if (ms.length !== 1) bad(r, `a meter row with ${ms.length} meters: it holds one <progress class="amb-meter"> as its last child, under its text and what trails it`);
+  else if (k[k.length - 1] !== ms[0]) bad(ms[0], "the meter of a meter row that is not its last child: it runs under the text and what trails it, so it stands last");
+  else if (th > 0) bad(k[th], "a thumb that is not the first child of a meter row: it leads (a meter row may also stand with no thumb at all)");
+}
 /* 0.7.41 (G12): a notice that acts. After its sentence, inside its text span, one or two small pills in <span class="amb-notice__acts">, then an
    optional <span class="amb-notice__status" role="status">. An acting notice is the screen's one notice (the guide says so; the builder does not count notices) */
 {

@@ -544,7 +544,7 @@ export const COMPONENTS = [
     gives: "The kinds and their choices; each choice's count with the other filters as they stand; the choice pressed in each.",
   },
   {
-    name: "Row", group: "Lists", part: "Row", height: 560, subtitle: "thumb, two lines, what trails",
+    name: "Row", group: "Lists", part: "Row", height: 640, subtitle: "thumb, two lines, what trails",
     rules: [
       "Rows stand in `<ul class=\"amb-list\">`. Add `amb-list--ruled` for hairlines, and `amb-list--full` when rows start with a handle.",
       "A row tapped whole is `<li><button type=\"button\" class=\"amb-row\">…</button></li>` and trails one thing, its amount.",
@@ -554,6 +554,7 @@ export const COMPONENTS = [
       "`.amb-row__title` is one line. `.amb-row__sub` is at most two. An `.amb-badge` may lead the second line, with `role=\"img\"` and an `aria-label` in words.",
       "A state in the second line is a word in `amb-neg` or `amb-pos`, then a comma: `<span class=\"amb-neg\">Overdue</span>, due 04 Nov 2026`. Never a chip inside a row.",
       "A row that measures something is `amb-row amb-row--meter`, with `<progress class=\"amb-meter\">` as its last child and an `aria-label` that says the measure in words.",
+      "A meter row may stand with no thumb, where the thing already shows its own mark (a Bill's `Collected` and `Paid` under an order that carries its product coin): `<li class=\"amb-row amb-row--meter\"><span class=\"amb-row__text\"><span class=\"amb-row__title\">Collected</span></span><span class=\"amb-row__trail\"><span class=\"amb-row__amount\">1 of 2 units</span></span><progress class=\"amb-meter amb-meter--goods\" max=\"2\" value=\"1\" aria-label=\"1 of 2 units collected\"></progress></li>`. Its label then starts at the list's edge, its hairline from the row's own edge, and the meter runs the row's whole width. A thumb, when there is one, is the row's first child and the meter is its last; the builder refuses a meter row with no meter or more than one, a meter that is not last, and a thumb that is not first.",
       "A meter draws the same measure its words give: a row that says `24% of October` has `max=\"100\" value=\"24\"`. Shares of one whole (spending by category) are a list of meter rows, largest first and `Everything else` last, or, for two to four pieces, a ShareBar.",
       "A value to copy is shown before it is copied: put it in a Plate under the list, not behind an icon in a row.",
       "A row that is off carries `is-off` and says why in its second line (`Under maintenance`, `Suspended`).",

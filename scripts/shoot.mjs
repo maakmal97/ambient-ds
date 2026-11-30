@@ -3375,6 +3375,47 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a pace", ...got, pass: ok });
 }
 
+/* 0.7.46: a meter row with no thumb (a Bill's Collected and Paid), in the Parts' Row part, at 320 and 390 by touch and 1180 by mouse in Edge, light and dark. Each
+   bare row's label starts at the list's own edge (no thumb's column in front of it), its meter spans the row from edge to edge, its hairline starts at the row's
+   own edge (0, not the 68px inset) and its minimum height is 0; what trails it stands at the row's end beside the label and, where the row is narrow enough for the
+   one-column form, under the label at the same edge; and the thumbed meter row beside it keeps its label past the thumb. No page error, nothing run over sideways. A
+   failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"]];
+  for (const [, w, scheme] of kits) {
+    const K = `${w} edge ${scheme}`, touch = w < 500, errs = [];
+    const { context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html");
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.locator(".amb-row--meter:not(:has(> .amb-thumb))").first().evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    const rows = await page.evaluate(() => {
+      const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+      const read = (row) => { const cs = getComputedStyle(row), t = row.querySelector(".amb-row__title"), tr = row.querySelector(".amb-row__trail"), m = row.querySelector(".amb-meter"); return { row: R(row), title: R(t), trail: R(tr), meter: R(m), list: R(row.closest("ul")), after: getComputedStyle(row, "::after").left, afterShown: getComputedStyle(row, "::after").display !== "none", minH: cs.minHeight, cols: cs.gridTemplateColumns.split(" ").length, view: document.documentElement.clientWidth }; };
+      return { bare: [...document.querySelectorAll(".amb-row--meter:not(:has(> .amb-thumb))")].map(read), thumbed: [...document.querySelectorAll(".amb-row--meter:has(> .amb-thumb)")].map(read).slice(0, 1) };
+    });
+    got[K] = rows;
+    need(K + ": two bare meter rows (Collected and Paid)", rows.bare.length === 2);
+    rows.bare.forEach((r, i) => {
+      const at = `${K} bare row ${i + 1}`;
+      need(at + ": the label starts at the list's edge", Math.abs(r.title.l - r.list.l) <= 0.5 && Math.abs(r.row.l - r.list.l) <= 0.5);
+      need(at + ": the meter spans the row from edge to edge", Math.abs(r.meter.l - r.row.l) <= 0.5 && Math.abs(r.meter.r - r.row.r) <= 0.5);
+      need(at + ": the minimum height is 0 (no thumb to hold the row up)", r.minH === "0px");
+      need(at + ": what trails stands at the row's end beside the label, or under it at the label's edge in the one-column form", r.cols === 2 ? Math.abs(r.trail.r - r.row.r) <= 0.5 && r.trail.t < r.title.b : r.cols === 1 && Math.abs(r.trail.l - r.title.l) <= 0.5 && r.trail.t >= r.title.b - 0.5);
+      need(at + ": the meter is under the label and what trails", r.meter.t >= r.title.b - 0.5 && r.meter.t >= r.trail.b - 0.5);
+      need(at + ": inside the window, nothing run over", r.row.r <= r.view + 0.5 && r.row.l >= -0.5);
+      if (r.afterShown) need(at + ": the hairline starts at the row's own edge", r.after === "0px");
+    });
+    need(K + ": the first bare row's hairline is drawn (it is not the list's last)", rows.bare[0] && rows.bare[0].afterShown);
+    need(K + ": the thumbed meter row keeps its label past the thumb", rows.thumbed.length === 1 && rows.thumbed[0].title.l - rows.thumbed[0].row.l >= 56);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a meter row with no thumb: at 320, 390 and 1180, light and dark, its label at the list's edge, its meter across the row, its hairline from the row's own edge, nothing held up by a thumb, and the thumbed row's label still past its thumb${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a meter row with no thumb", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

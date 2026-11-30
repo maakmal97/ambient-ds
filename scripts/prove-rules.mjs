@@ -172,6 +172,10 @@ if (!work.includes(ROWSUB)) throw new Error("the work screen's first inbox row i
 const GL = (max, value) => `<progress class="amb-meter amb-pace__lane" max="${max}" value="${value}"></progress>`, PL = (max, value) => `<progress class="amb-meter amb-pace__lane amb-pace__lane--paid" max="${max}" value="${value}"></progress>`;
 const PLANM = '<progress class="amb-meter" max="100" value="38" aria-label="38 per cent of the target is held"></progress>';
 if (!plan.includes(PLANM)) throw new Error("the plan's meter row is not as the pace cases read it");
+/* 0.7.46: the plan's meter row (a thumb, the text, the trail, the meter), changed one way at a time by PN */
+const MROW = /<li class="amb-row amb-row--meter">[\s\S]*?<\/li>/, THUMB = '<span class="amb-thumb" data-mood="lagoon" aria-hidden="true">HS</span>', ROWTRAIL = '<span class="amb-row__trail">';
+if (!MROW.test(plan) || !MROW.exec(plan)[0].includes(THUMB) || !MROW.exec(plan)[0].includes(ROWTRAIL)) throw new Error("the plan's meter row is not as the meter row cases read it");
+const PN = (fn) => plan.replace(MROW, (r) => fn(r));
 const PM = (c) => plan.replace(PLANM, () => PLANM.replace('class="amb-meter"', `class="${c}"`)), PLAN = plan;
 const PACE0 = `<span class="amb-pace" aria-hidden="true">${GL(5, 2.5)}${PL(450, 225)}</span>`;
 const PA = (g = GL(5, 2.5), p = PL(450, 225)) => work.replace(ROWSUB, () => ROWSUB + `<span class="amb-pace" aria-hidden="true">${g}${p}</span>`);
@@ -1085,6 +1089,13 @@ const CASES = [
   ["an element that is not a meter with the pace's goods fill", PM("amb-meter--goods"), "outside a meter row"],
   ["a span that is a meter by class with the pace's goods fill, in a meter row", PLAN.replace("</progress>", '</progress><span class="amb-meter amb-meter--goods"></span>'), "outside a meter row"],
   ["a span with the pace's goods fill in a meter row", PLAN.replace("</progress>", '</progress><span class="amb-meter--goods"></span>'), "outside a meter row"],
+  /* 0.7.46: a meter row with no thumb; PN builds the plan's meter row with the changes given (the thumb taken out, the meter moved, a second meter, a thumb after the text) */
+  ["a meter row with no thumb", PN((r) => r.replace(THUMB, "")), null],
+  ["a meter row with no thumb and the goods fill, as a Bill's Collected stands", PN((r) => r.replace(THUMB, "").replace('class="amb-meter"', 'class="amb-meter amb-meter--goods"')), null],
+  ["a meter row whose meter is not last", PN((r) => r.replace(PLANM, "").replace(THUMB, THUMB + PLANM)), "not its last child"],
+  ["a meter row with two meters", PN((r) => r.replace(PLANM, PLANM + PLANM)), "a meter row with 2 meters"],
+  ["a meter row with no meter", PN((r) => r.replace(PLANM, "")), "a meter row with 0 meters"],
+  ["a meter row with its thumb after the text", PN((r) => r.replace(THUMB, "").replace(ROWTRAIL, THUMB + ROWTRAIL)), "not the first child of a meter row"],
   ["a pace beside a meter that stands outside its button, in the same row", PA().replace('<li><button type="button" class="amb-row"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold', '<li class="amb-row"><button type="button" class="amb-row__main"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold').replace('<span class="amb-row__act">Answer</span></span></button></li>', '<span class="amb-row__act">Answer</span></span></button><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress></li>'), "a second measure"],
   ["a pace beside a meter", PA().replace('<span class="amb-row__age">12 min</span>', '<span class="amb-row__age">12 min</span><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress>'), "a second measure"],
   ["two paces on one row", PA().replace(PACE0, PACE0 + PACE0), "straight after the row's second line"],
