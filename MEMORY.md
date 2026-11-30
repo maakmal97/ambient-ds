@@ -174,6 +174,16 @@
   lines with its total, five beside another part; five steps, rows or points, four beside another
   part; three findings), and a slide still more than 52px over prints its foot on a second page
   (`shoot` counts the specimen deck's printed pages against its slides).
+- In a deck, a table's columns are not held (a gap, found 30 Nov 2026 on a deck of 27 slides built on 0.7.40; not
+  fixed): `amb-table` sets no `table-layout`, so on a slide the browser sizes every column from its longest cell.
+  Shortening the longest cell of one column narrows that column and makes cells in the others wrap, and one long
+  cell (over about 68 letters in a table of three columns at 1180) squeezes the first column until its words wrap.
+  A slide went 20px over 16:9 three times on two slides: twice when one cell grew to 79 and 83 letters (a cell of
+  66 or fewer put it right), and once where shortening cells did not help until the first column's longest cells
+  stood in rows that already wrapped. The builder cannot see it (it counts a table's lines and cannot measure), so
+  every slide is measured again after any change of words, and a column's longest cell is kept in a row that
+  already wraps. To close it: held columns on a slide (a share for the first column, or a class naming the column
+  that gives way), or a refusal by letters in a cell, the way a system diagram's box is estimated.
 - On a paper: a footnote, a page number in the contents, a size other than A4 upright, a first
   page with a different head, a page mark that leaves the cover out, a page mark in a browser
   other than Edge and Chrome, a button or anything that opens. In print a compare table and a
