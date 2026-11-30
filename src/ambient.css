@@ -315,6 +315,12 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-row--meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px var(--amb-space-3); }
 .amb-row--meter > .amb-thumb { grid-row: 1 / span 2; }
 .amb-row--meter > .amb-meter { grid-column: 2 / -1; }
+/* 0.7.46: a meter row with no thumb (a Bill's "Collected" and "Paid" under an order that already shows its product coin): two columns, the
+   label and what trails it, the meter across both, the hairline from the row's own edge, and no minimum height, since there is no thumb to
+   hold the row up */
+.amb-row--meter:not(:has(> .amb-thumb)) { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
+.amb-row--meter:not(:has(> .amb-thumb)) > .amb-meter { grid-column: 1 / -1; }
+.amb-row--meter:not(:has(> .amb-thumb))::after { left: 0; }
 .amb-row__trail { flex: none; display: flex; align-items: center; gap: var(--amb-space-2); }
 .amb-row__amount { font-size: var(--amb-text-subhead); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* the row on screen in the pane beside the list */
@@ -359,6 +365,24 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-meter::-webkit-progress-bar { background: var(--amb-well); }
 .amb-meter::-webkit-progress-value { border-radius: var(--amb-radius-pill); background: var(--amb-accent); }
 .amb-meter::-moz-progress-bar { border-radius: var(--amb-radius-pill); background: var(--amb-accent); }
+
+/* ---- Pace (0.7.45): two slim lanes on one fixed scale, for a row whose thing runs at two paces: goods handed over (the top
+   lane) and money paid (the bottom). It stands in .amb-row__text under .amb-row__sub, is for the eye (aria-hidden: the host
+   row's own words say both paces), and is drawn from the first movement until both are complete. Its length is fixed (6rem, 96px, never the row's), so
+   every row's lanes compare; it is the longest of 8rem, 7rem and 6rem that a wide side-by-side row keeps whole on a phone (a 358px row, a
+   five-figure amount and a pill that says Received); in a text narrower than that it gives way (min(), since a fixed width with a max
+   of 100% let the text's auto track grow to it and run over). Each lane is an .amb-meter, so the meter's 3:1 edge and pill radius hold; the fills are the
+   second ink (goods) and the positive colour (paid), each measured against the well. The two differ by place and by shade,
+   never hue alone, and in forced colours by the paid lane's dashed edge as well. The same two fills are open to a labelled meter
+   of an amb-row--meter row (the order card's "Collected" and "Paid"): amb-meter--goods and amb-meter--paid, never both on one meter */
+.amb-pace { display: grid; gap: 3px; inline-size: min(6rem, 100%); min-inline-size: 0; margin-top: 3px; }
+.amb-pace__lane { height: 6px; }
+.amb-meter--goods, .amb-pace__lane { color: var(--amb-ink-2); }
+.amb-meter--goods::-webkit-progress-value, .amb-pace__lane::-webkit-progress-value { background: var(--amb-ink-2); }
+.amb-meter--goods::-moz-progress-bar, .amb-pace__lane::-moz-progress-bar { background: var(--amb-ink-2); }
+.amb-meter--paid, .amb-pace__lane--paid { color: var(--amb-pos); }
+.amb-meter--paid::-webkit-progress-value, .amb-pace__lane--paid::-webkit-progress-value { background: var(--amb-pos); }
+.amb-meter--paid::-moz-progress-bar, .amb-pace__lane--paid::-moz-progress-bar { background: var(--amb-pos); }
 
 /* ---- Segment: one choice of a few. Salt QR's rail switch; it wraps and never scrolls. ---- */
 .amb-segment { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--amb-line); border-radius: calc(var(--amb-tap) / 2 + 4px); background: var(--amb-well); }
@@ -2140,6 +2164,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-row--meter { grid-template-columns: auto minmax(0, 1fr); }
   .amb-row--meter > .amb-thumb { grid-row: 1 / span 3; }
   .amb-row--meter > .amb-row__trail, .amb-row--meter > .amb-meter { grid-column: 2; }
+  /* the bare meter row (no thumb) is one column: the label, what trails it and the meter each in their own line */
+  .amb-row--meter:not(:has(> .amb-thumb)) { grid-template-columns: minmax(0, 1fr); }
+  .amb-row--meter:not(:has(> .amb-thumb)) > .amb-row__trail, .amb-row--meter:not(:has(> .amb-thumb)) > .amb-meter { grid-column: 1; }
   .amb-row__amount { white-space: normal; }
   .amb-cluster { flex-wrap: wrap; gap: var(--amb-space-3); }
   .amb-pill { min-width: 0; }
@@ -2180,6 +2207,12 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-meter::-webkit-progress-bar { background: Canvas; }
   .amb-meter::-webkit-progress-value { background: Highlight; }
   .amb-meter::-moz-progress-bar { background: Highlight; }
+  /* a pace's two lanes: the goods in the text colour, the money paid in the highlight, and the paid lane's edge dashed (a gradient is dropped in forced colours, a border style is not), so the two differ by more than a colour */
+  .amb-meter--goods::-webkit-progress-value, .amb-pace__lane::-webkit-progress-value { background: CanvasText; }
+  .amb-meter--goods::-moz-progress-bar, .amb-pace__lane::-moz-progress-bar { background: CanvasText; }
+  .amb-meter--paid::-webkit-progress-value, .amb-pace__lane--paid::-webkit-progress-value { background: Highlight; }
+  .amb-meter--paid::-moz-progress-bar, .amb-pace__lane--paid::-moz-progress-bar { background: Highlight; }
+  .amb-meter--paid, .amb-pace__lane--paid { border-style: dashed; }
 }
 
 /* ---- 0.7.2, for the Salt apps' move: a count on a tab, a ringed thumb that holds an app's own mark, a week

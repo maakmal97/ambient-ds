@@ -544,7 +544,7 @@ export const COMPONENTS = [
     gives: "The kinds and their choices; each choice's count with the other filters as they stand; the choice pressed in each.",
   },
   {
-    name: "Row", group: "Lists", part: "Row", height: 560, subtitle: "thumb, two lines, what trails",
+    name: "Row", group: "Lists", part: "Row", height: 640, subtitle: "thumb, two lines, what trails",
     rules: [
       "Rows stand in `<ul class=\"amb-list\">`. Add `amb-list--ruled` for hairlines, and `amb-list--full` when rows start with a handle.",
       "A row tapped whole is `<li><button type=\"button\" class=\"amb-row\">…</button></li>` and trails one thing, its amount.",
@@ -554,12 +554,26 @@ export const COMPONENTS = [
       "`.amb-row__title` is one line. `.amb-row__sub` is at most two. An `.amb-badge` may lead the second line, with `role=\"img\"` and an `aria-label` in words.",
       "A state in the second line is a word in `amb-neg` or `amb-pos`, then a comma: `<span class=\"amb-neg\">Overdue</span>, due 04 Nov 2026`. Never a chip inside a row.",
       "A row that measures something is `amb-row amb-row--meter`, with `<progress class=\"amb-meter\">` as its last child and an `aria-label` that says the measure in words.",
+      "A meter row may stand with no thumb, where the thing already shows its own mark (a Bill's `Collected` and `Paid` under an order that carries its product coin): `<li class=\"amb-row amb-row--meter\"><span class=\"amb-row__text\"><span class=\"amb-row__title\">Collected</span></span><span class=\"amb-row__trail\"><span class=\"amb-row__amount\">1 of 2 units</span></span><progress class=\"amb-meter amb-meter--goods\" max=\"2\" value=\"1\" aria-label=\"1 of 2 units collected\"></progress></li>`. Its label then starts at the list's edge, its hairline from the row's own edge, and the meter runs the row's whole width. A thumb, when there is one, is the row's first child and the meter is its last; the builder refuses a meter row with no meter or more than one, a meter that is not last, and a thumb that is not first.",
       "A meter draws the same measure its words give: a row that says `24% of October` has `max=\"100\" value=\"24\"`. Shares of one whole (spending by category) are a list of meter rows, largest first and `Everything else` last, or, for two to four pieces, a ShareBar.",
       "A value to copy is shown before it is copied: put it in a Plate under the list, not behind an icon in a row.",
       "A row that is off carries `is-off` and says why in its second line (`Under maintenance`, `Suspended`).",
       "While loading, show `.amb-skeleton` rows with `aria-hidden=\"true\"`. When there is nothing, show one `<p class=\"amb-empty\">` sentence.",
     ],
     gives: "The name, the second line, the amount, the mood of the row's kind, and what a tap opens.",
+  },
+  {
+    name: "Pace", group: "Lists", part: "Pace", height: 520, subtitle: "two lanes on one scale, goods and money",
+    rules: [
+      "Use it for a row that runs at two paces, drawn from the first movement until both are complete; the host row's label says both in words. It is two slim lanes on one fixed scale: goods handed over on top, money paid beneath.",
+      "It stands in the row's `.amb-row__text`, straight after `.amb-row__sub`, as its last child: `<span class=\"amb-pace\" aria-hidden=\"true\"><progress class=\"amb-meter amb-pace__lane\" max=\"5\" value=\"2.5\"></progress><progress class=\"amb-meter amb-pace__lane amb-pace__lane--paid\" max=\"450\" value=\"225\"></progress></span>`.",
+      "The lanes are for the eye alone, so the span is `aria-hidden=\"true\"` and the lanes carry no `aria-label`: the row's own second line says both paces in words (`2.5 of 5 t handed over, MYR 225.00 of MYR 450.00 paid`).",
+      "`max` is the whole and `value` the figure, in the data's own units. The goods lane is always first (the second ink), the paid lane second, with `amb-pace__lane--paid` (the positive colour). The two are told apart by their place and their shade, and in forced colours by the paid lane's dashed edge.",
+      "It is six rem (96px) long whatever the row's width or what trails it (less only where its row's text is narrower than that), so every row's lanes compare; it is the longest length that a 358px row on a phone keeps whole beside a five-figure amount and a 44px pill that says `Received`. Never give it a width of your own.",
+      "Draw it from the first movement until both are complete. A row whose goods and money are both complete, or both not begun, has nothing to compare and carries none (goods all handed over and nothing paid yet is drawn). A row has one pace, and never a pace beside an `amb-row--meter`'s meter.",
+      "Where each pace has a row and a label of its own (an order card's `Collected` and `Paid`), the row is an `amb-row amb-row--meter` and its meter takes the same fill by a modifier: `<progress class=\"amb-meter amb-meter--goods\" max=\"5\" value=\"2.5\" aria-label=\"2.5 of 5 t collected\"></progress>` or `amb-meter--paid` for the money. One modifier to a meter, only on a meter that is the child of an `amb-row--meter`, never on a pace's lane (a lane's fill is set by its place).",
+    ],
+    gives: "Both lanes' whole and figure, and the row's words that say the same.",
   },
   {
     name: "Table", group: "Lists", part: "Table", height: 250, subtitle: "figures in columns, stacked when narrow",

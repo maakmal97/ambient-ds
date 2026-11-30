@@ -3607,6 +3607,144 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a gap between a figure and the words after it (G22)", ...got, pass: ok });
 }
 
+/* 0.7.45: a pace (two lanes under a row's second line), in the Parts' four rows (the fourth trails a wide trail: a five-figure amount and a 44px
+   pill that says Received), and the two meter rows that take its fills, at 320 and 390 by touch and 1180 and 1440 by mouse in Edge, light and dark, and
+   390 by touch in WebKit. ONE LENGTH: every pace is 6rem (96px), the same in all four rows, at 390 (the list held to 358px, a 390 viewport with 16px
+   gutters, which is the app's row and wider than the specimen's stage), 1180 and 1440, and stands inside its row's text under the second line; at
+   320 (the 20rem query's width) each is fit-only, at most 96px and no wider than its text. Its lanes are 6px tall, the goods lane over the paid, each
+   lane's fill a colour of its own and at 3:1 on the track; the pace is aria-hidden and takes no tap; the row is 56px or more; and, in forced
+   colours, the fills are the text colour and the highlight and the paid lane's edge is dashed. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const wk = await webkit.launch();
+  /* a lane read as pixels (the fill is a pseudo-element no computed style reports): a PNG as Playwright writes it, the fill taken a tenth along (every fill here runs
+     past a fifth) and the track a twentieth from the end (none runs past four fifths) */
+  const decode = (buf) => {
+    let p = 8, w = 0, h = 0, ct = 0;
+    const idat = [];
+    while (p < buf.length) { const n = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8); if (t === "IHDR") { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ct = buf[p + 17]; } else if (t === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + n)); p += 12 + n; }
+    const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * h);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (stride + 1)];
+      for (let x = 0; x < stride; x++) {
+        const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        out[y * stride + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+    }
+    return { w, h, at: (x, y) => `rgb(${out[y * stride + x * bpp]}, ${out[y * stride + x * bpp + 1]}, ${out[y * stride + x * bpp + 2]})` };
+  };
+  const pixels = async (page, ps) => { for (let i = 0; i < ps.length; i++) for (const [j, k] of [["goods", "g"], ["paid", "p"]]) {
+    const im = decode(await page.locator(".amb-pace").nth(i).locator(".amb-pace__lane").nth(j === "goods" ? 0 : 1).screenshot({ type: "png" })), y = Math.floor(im.h / 2);
+    ps[i][k + "Fill"] = im.at(Math.round(im.w * 0.1), y); ps[i][k + "Track"] = im.at(Math.round(im.w * 0.95), y);
+  } return ps; };
+  const read = (page) => page.evaluate(() => [...document.querySelectorAll(".amb-pace")].map((p) => {
+    const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, cs = (e, s) => getComputedStyle(e, s);
+    const [g, m] = [...p.querySelectorAll(".amb-pace__lane")], text = p.parentElement, row = text.closest(".amb-row"), sub = text.querySelector(".amb-row__sub");
+    return { pace: R(p), goods: R(g), paid: R(m), text: R(text), row: R(row), sub: R(sub), hidden: p.getAttribute("aria-hidden"), gInk: cs(g).color, pInk: cs(m).color, gEdge: cs(g).borderTopColor, gEdgeStyle: cs(g).borderTopStyle, pEdgeStyle: cs(m).borderTopStyle, events: cs(p).pointerEvents, fillsMoved: [g, m].map((e) => e.value / e.max) };
+  }));
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"], ["webkit", 390, "light"]];
+  for (const [kit, w, scheme] of kits) {
+    const K = `${w} ${kit} ${scheme}`, touch = w < 500, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    /* at 390 the app's row is 358px (16px gutters); the specimen's stage (a flex box that shrinks the list to 324px) is narrower, so the list is held to the app's width for the measure */
+    if (w === 390) await page.locator(".amb-pace").first().evaluate((e) => { const u = e.closest("ul"); u.style.flex = "none"; u.style.width = "358px"; u.style.maxWidth = "none"; });
+    await page.locator(".amb-pace").first().evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    const ps = await pixels(page, await read(page));
+    got[K] = ps;
+    need(K + ": four paces", ps.length === 4);
+    ps.forEach((p, i) => {
+      const at = `${K} pace ${i + 1}`, forced = false;
+      need(at + (w < 390 ? ": fit-only at " + w + ", at most 96px and no wider than its text" : ": 96px wide (6rem), the long trail of the fourth row included (" + p.pace.w.toFixed(1) + "px, its text " + p.text.w.toFixed(1) + "px)"), w < 390 ? p.pace.w <= 96.5 && p.pace.w <= p.text.w + 0.5 : Math.abs(p.pace.w - 96) <= 0.5);
+      need(at + ": inside its row's text, under the second line", p.pace.t >= p.sub.b - 0.5 && p.pace.l >= p.text.l - 0.5 && p.pace.r <= p.text.r + 0.5);
+      need(at + ": both lanes 6px tall, the goods lane over the paid, the width of the pace", Math.abs(p.goods.h - 6) <= 0.5 && Math.abs(p.paid.h - 6) <= 0.5 && p.paid.t >= p.goods.b + 2.5 && Math.abs(p.goods.w - p.pace.w) <= 0.5 && Math.abs(p.paid.w - p.pace.w) <= 0.5);
+      need(at + ": aria-hidden", p.hidden === "true");
+      need(at + ": the row is 56px or more", p.row.h >= 55.5);
+      need(at + ": the two fills are two colours", p.gFill !== p.pFill);
+      if (!forced) need(at + ": the goods fill is the second ink and the paid fill the positive colour (" + p.gFill + " and " + p.pFill + ")", p.gFill === p.gInk && p.pFill === p.pInk);
+      need(at + ": each fill is 3:1 on its track, " + ratio(p.gFill, p.gTrack).toFixed(2) + " and " + ratio(p.pFill, p.pTrack).toFixed(2), ratio(p.gFill, p.gTrack) >= 3 && ratio(p.pFill, p.pTrack) >= 3);
+      need(at + ": the track has an edge of its own, not the track's colour", p.gEdge !== "rgba(0, 0, 0, 0)" && p.gEdge !== p.gTrack);
+    });
+    if (w >= 390) need(K + ": every pace is the same length (" + ps.map((p) => p.pace.w.toFixed(1)).join(", ") + ")", ps.every((p) => Math.abs(p.pace.w - ps[0].pace.w) <= 0.25) && ps.every((p) => Math.abs(p.goods.w - ps[0].goods.w) <= 0.25 && Math.abs(p.paid.w - ps[0].paid.w) <= 0.25));
+    need(K + ": the first three rows' lanes differ (even, goods ahead, money ahead)", new Set(ps.slice(0, 3).map((p) => p.fillsMoved.join())).size === 3);
+    /* a labelled meter of a meter row takes the same two fills by amb-meter--goods and amb-meter--paid: read as pixels, equal to the pace's own, and the paid one dashed in forced colours */
+    const meters = async () => { const o = []; for (const c of ["goods", "paid"]) { const l = page.locator(".amb-meter--" + c).first(), im = decode(await l.screenshot({ type: "png" })); o.push({ c, fill: im.at(Math.round(im.w * 0.1), Math.floor(im.h / 2)), ink: await l.evaluate((e) => getComputedStyle(e).color), edge: await l.evaluate((e) => getComputedStyle(e).borderTopStyle), h: await l.evaluate((e) => e.getBoundingClientRect().height) }); } return o; };
+    const mt = await meters();
+    got[K + " meters"] = mt;
+    need(K + ": a goods meter and a paid meter take the pace's two fills", mt[0].fill === mt[0].ink && mt[1].fill === mt[1].ink && mt[0].fill === ps[0].gFill && mt[1].fill === ps[0].pFill && mt[0].fill !== mt[1].fill);
+    need(K + ": the two meters stay a meter's 8px tall with a solid edge", mt.every((m) => Math.abs(m.h - 8) <= 0.5 && m.edge === "solid"));
+    if (w === 320) {
+      need(K + ": at 320 a pace is not wider than its row's text", ps.every((p) => p.pace.w <= p.text.w + 0.5));
+      /* a row's text narrower than the pace's 6rem: the pace gives way to it (inline-size: min(6rem, 100%)) and its lanes with it */
+      const narrow = await page.locator(".amb-pace").first().evaluate((e) => { const t = e.parentElement; t.style.maxWidth = "72px"; t.style.width = "72px"; const r = e.getBoundingClientRect(), l = e.querySelector(".amb-pace__lane").getBoundingClientRect(); return { pace: r.width, lane: l.width }; });
+      need(K + ": in a text 72px wide the pace is 72px and its lanes with it", Math.abs(narrow.pace - 72) <= 0.5 && Math.abs(narrow.lane - 72) <= 0.5);
+    }
+    if (kit === "edge" && w === 390 && scheme === "light") {
+      await page.emulateMedia({ forcedColors: "active" });
+      const fc = await pixels(page, await read(page));
+      got[K + " forced"] = fc;
+      need(K + " forced colours: the goods fill and the paid fill are two colours", fc.every((p) => p.gFill !== p.pFill));
+      need(K + " forced colours: the paid lane's edge is dashed and the goods lane's solid", fc.every((p) => p.pEdgeStyle === "dashed" && p.gEdgeStyle === "solid"));
+      const fm = await meters();
+      got[K + " forced meters"] = fm;
+      need(K + " forced colours: the goods meter and the paid meter fill in two colours, the paid one with a dashed edge", fm[0].fill !== fm[1].fill && fm[0].edge === "solid" && fm[1].edge === "dashed");
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a pace: four rows at 320 (fit only), 390 (a 358px list), 1180 and 1440 in Edge and 390 by touch in WebKit, every pace 96px wide, one length in all four rows, under its row's second line (the fourth beside a five-figure amount and a 44px Received pill), its two 6px lanes in two colours at 3:1 on their track, aria-hidden, and in forced colours two fills and a dashed edge on the paid lane${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a pace", ...got, pass: ok });
+}
+
+/* 0.7.46: a meter row with no thumb (a Bill's Collected and Paid), in the Parts' Row part, at 320 and 390 by touch and 1180 by mouse in Edge, light and dark. Each
+   bare row's label starts at the list's own edge (no thumb's column in front of it), its meter spans the row from edge to edge, its hairline starts at the row's
+   own edge (0, not the 68px inset) and its minimum height is 0; what trails it stands at the row's end beside the label and, where the row is narrow enough for the
+   one-column form, under the label at the same edge; and the thumbed meter row beside it keeps its label past the thumb. No page error, nothing run over sideways. A
+   failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"]];
+  for (const [, w, scheme] of kits) {
+    const K = `${w} edge ${scheme}`, touch = w < 500, errs = [];
+    const { context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html");
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.locator(".amb-row--meter:not(:has(> .amb-thumb))").first().evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    const rows = await page.evaluate(() => {
+      const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+      const read = (row) => { const cs = getComputedStyle(row), t = row.querySelector(".amb-row__title"), tr = row.querySelector(".amb-row__trail"), m = row.querySelector(".amb-meter"); return { row: R(row), title: R(t), trail: R(tr), meter: R(m), list: R(row.closest("ul")), after: getComputedStyle(row, "::after").left, afterShown: getComputedStyle(row, "::after").display !== "none", minH: cs.minHeight, cols: cs.gridTemplateColumns.split(" ").length, view: document.documentElement.clientWidth }; };
+      return { bare: [...document.querySelectorAll(".amb-row--meter:not(:has(> .amb-thumb))")].map(read), thumbed: [...document.querySelectorAll(".amb-row--meter:has(> .amb-thumb)")].map(read).slice(0, 1) };
+    });
+    got[K] = rows;
+    need(K + ": two bare meter rows (Collected and Paid)", rows.bare.length === 2);
+    rows.bare.forEach((r, i) => {
+      const at = `${K} bare row ${i + 1}`;
+      need(at + ": the label starts at the list's edge", Math.abs(r.title.l - r.list.l) <= 0.5 && Math.abs(r.row.l - r.list.l) <= 0.5);
+      need(at + ": the meter spans the row from edge to edge", Math.abs(r.meter.l - r.row.l) <= 0.5 && Math.abs(r.meter.r - r.row.r) <= 0.5);
+      need(at + ": the minimum height is 0 (no thumb to hold the row up)", r.minH === "0px");
+      need(at + ": what trails stands at the row's end beside the label, or under it at the label's edge in the one-column form", r.cols === 2 ? Math.abs(r.trail.r - r.row.r) <= 0.5 && r.trail.t < r.title.b : r.cols === 1 && Math.abs(r.trail.l - r.title.l) <= 0.5 && r.trail.t >= r.title.b - 0.5);
+      need(at + ": the meter is under the label and what trails", r.meter.t >= r.title.b - 0.5 && r.meter.t >= r.trail.b - 0.5);
+      need(at + ": inside the window, nothing run over", r.row.r <= r.view + 0.5 && r.row.l >= -0.5);
+      if (r.afterShown) need(at + ": the hairline starts at the row's own edge", r.after === "0px");
+    });
+    need(K + ": the first bare row's hairline is drawn (it is not the list's last)", rows.bare[0] && rows.bare[0].afterShown);
+    need(K + ": the thumbed meter row keeps its label past the thumb", rows.thumbed.length === 1 && rows.thumbed[0].title.l - rows.thumbed[0].row.l >= 56);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a meter row with no thumb: at 320, 390 and 1180, light and dark, its label at the list's edge, its meter across the row, its hairline from the row's own edge, nothing held up by a thumb, and the thumbed row's label still past its thumb${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a meter row with no thumb", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

@@ -1,5 +1,5 @@
 {
- "version": "0.7.41",
+ "version": "0.7.46",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -812,6 +812,18 @@
      {
       "fg": "accent (meter)",
       "bg": "well",
+      "ratio": 5.63,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a pace's goods lane, a goods meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 8.06,
+      "min": 3
+     },
+     {
+      "fg": "pos (a pace's paid lane, a paid meter)",
+      "bg": "well (a pace's or a meter's track)",
       "ratio": 5.63,
       "min": 3
      },
@@ -3293,6 +3305,18 @@
       "fg": "accent (meter)",
       "bg": "well",
       "ratio": 7.45,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a pace's goods lane, a goods meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 11.26,
+      "min": 3
+     },
+     {
+      "fg": "pos (a pace's paid lane, a paid meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 7.65,
       "min": 3
      },
      {
@@ -5784,6 +5808,18 @@
       "min": 3
      },
      {
+      "fg": "ink-2 (a pace's goods lane, a goods meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 8.53,
+      "min": 3
+     },
+     {
+      "fg": "pos (a pace's paid lane, a paid meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 5.6,
+      "min": 3
+     },
+     {
       "fg": "neg (a task's rule)",
       "bg": "surface",
       "ratio": 6.73,
@@ -8261,6 +8297,18 @@
       "fg": "accent (meter)",
       "bg": "well",
       "ratio": 7.61,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a pace's goods lane, a goods meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 11.21,
+      "min": 3
+     },
+     {
+      "fg": "pos (a pace's paid lane, a paid meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 7.81,
       "min": 3
      },
      {
@@ -10752,6 +10800,18 @@
       "min": 3
      },
      {
+      "fg": "ink-2 (a pace's goods lane, a goods meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 8.16,
+      "min": 3
+     },
+     {
+      "fg": "pos (a pace's paid lane, a paid meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 5.61,
+      "min": 3
+     },
+     {
       "fg": "neg (a task's rule)",
       "bg": "surface",
       "ratio": 6.73,
@@ -13229,6 +13289,18 @@
       "fg": "accent (meter)",
       "bg": "well",
       "ratio": 7.56,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a pace's goods lane, a goods meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 11.21,
+      "min": 3
+     },
+     {
+      "fg": "pos (a pace's paid lane, a paid meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 7.76,
       "min": 3
      },
      {
@@ -15720,6 +15792,18 @@
       "min": 3
      },
      {
+      "fg": "ink-2 (a pace's goods lane, a goods meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 8.03,
+      "min": 3
+     },
+     {
+      "fg": "pos (a pace's paid lane, a paid meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 5.62,
+      "min": 3
+     },
+     {
       "fg": "neg (a task's rule)",
       "bg": "surface",
       "ratio": 6.73,
@@ -18197,6 +18281,18 @@
       "fg": "accent (meter)",
       "bg": "well",
       "ratio": 7.49,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (a pace's goods lane, a goods meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 11.39,
+      "min": 3
+     },
+     {
+      "fg": "pos (a pace's paid lane, a paid meter)",
+      "bg": "well (a pace's or a meter's track)",
+      "ratio": 7.69,
       "min": 3
      },
      {

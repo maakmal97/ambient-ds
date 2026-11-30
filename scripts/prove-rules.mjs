@@ -180,6 +180,19 @@ const G19 = '<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Cash 
 const COLL19 = /<tr><th scope="row">Collected in cash<\/th>.*?<\/tr>/.exec(ST19)[0], REV19 = '<tr><th scope="row">Revenue</th>', FIG19 = '<div class="amb-stack"><table class="amb-table amb-table--stack amb-table--figures"><caption>Interest';
 const T19 = (a, b, st = ST19) => { if (a && !st.includes(a)) throw new Error("not in the statement: " + a); return report.replace(FIG19, '<div class="amb-stack">' + (a ? st.replace(a, () => b) : st) + "\n" + FIG19.replace('<div class="amb-stack">', "")); };
 const ASSUB19 = (line) => '<tr class="amb-table__subtotal">' + line.slice(4), GM19 = /<tr class="amb-table__subtotal"><th scope="row">Gross margin<\/th>.*?<\/tr>/.exec(ST19)[0];
+/* 0.7.45: a pace in the work screen's first inbox row. GL and PL are the goods and the paid lane (whole, figure), PA the row with a pace of the lanes given */
+const ROWSUB = '<span class="amb-row__sub">Tide Provisions, a question</span>';
+if (!work.includes(ROWSUB)) throw new Error("the work screen's first inbox row is not as the pace cases read it");
+const GL = (max, value) => `<progress class="amb-meter amb-pace__lane" max="${max}" value="${value}"></progress>`, PL = (max, value) => `<progress class="amb-meter amb-pace__lane amb-pace__lane--paid" max="${max}" value="${value}"></progress>`;
+const PLANM = '<progress class="amb-meter" max="100" value="38" aria-label="38 per cent of the target is held"></progress>';
+if (!plan.includes(PLANM)) throw new Error("the plan's meter row is not as the pace cases read it");
+/* 0.7.46: the plan's meter row (a thumb, the text, the trail, the meter), changed one way at a time by PN */
+const MROW = /<li class="amb-row amb-row--meter">[\s\S]*?<\/li>/, THUMB = '<span class="amb-thumb" data-mood="lagoon" aria-hidden="true">HS</span>', ROWTRAIL = '<span class="amb-row__trail">';
+if (!MROW.test(plan) || !MROW.exec(plan)[0].includes(THUMB) || !MROW.exec(plan)[0].includes(ROWTRAIL)) throw new Error("the plan's meter row is not as the meter row cases read it");
+const PN = (fn) => plan.replace(MROW, (r) => fn(r));
+const PM = (c) => plan.replace(PLANM, () => PLANM.replace('class="amb-meter"', `class="${c}"`)), PLAN = plan;
+const PACE0 = `<span class="amb-pace" aria-hidden="true">${GL(5, 2.5)}${PL(450, 225)}</span>`;
+const PA = (g = GL(5, 2.5), p = PL(450, 225)) => work.replace(ROWSUB, () => ROWSUB + `<span class="amb-pace" aria-hidden="true">${g}${p}</span>`);
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -1144,6 +1157,54 @@ const CASES = [
   ["a group row in a table that is not a figures table", report.replace(/(<table class="amb-table amb-table--stack"><caption>What each figure rests on<\/caption>[\s\S]*?<tbody>\n?)<tr>/, '$1<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Notes</th></tr><tr>'), "a group row outside a figures table"],
   ["a subtotal in a table that is not an amb-table", T19('<table class="amb-table amb-table--stack amb-table--figures">', "<table>"), "a subtotal outside a figures table"],
   ["a subtotal class on a div", report.replace(FIG19, '<div class="amb-stack"><div class="amb-table__subtotal">Gross margin</div>' + FIG19.replace('<div class="amb-stack">', "")), "on a <div>"],
+  /* 0.7.45: a pace, two lanes under a row's second line, put into the work screen's first inbox row; PA swaps one exact string in it */
+  ["a pace under a row's second line", PA(), null],
+  ["a pace with goods ahead of money", PA(GL(5, 4), PL(450, 90)), null],
+  ["a pace with money ahead of goods", PA(GL(5, 1), PL(450, 270)), null],
+  ["a pace with goods done and money not begun", PA(GL(5, 5), PL(450, 0)), null],
+  ["a pace with goods not begun and money paid in full", PA(GL(5, 0), PL(450, 450)), null],
+  ["a pace with goods handed over and money part paid", PA(GL(5, 5), PL(450, 225)), null],
+  ["a pace with every lane complete", PA(GL(5, 5), PL(450, 450)), "from the first movement until both are complete"],
+  ["a pace with no lane begun", PA(GL(5, 0), PL(450, 0)), "from the first movement until both are complete"],
+  ["a pace that is not aria-hidden", PA().replace('<span class="amb-pace" aria-hidden="true">', '<span class="amb-pace">'), "not aria-hidden"],
+  ["a pace outside a row's text", PA().replace(PACE0, "").replace('<span class="amb-row__age">12 min</span>', '<span class="amb-row__age">12 min</span>' + PACE0), "outside a row's text"],
+  ["a pace before the row's second line", PA().replace(PACE0, "").replace('<span class="amb-row__sub">Tide', PACE0 + '<span class="amb-row__sub">Tide'), "straight after the row's second line"],
+  ["a pace with a word after it", PA().replace(PACE0, PACE0 + "<span>2.5 t</span>"), "straight after the row's second line"],
+  ["a pace with three lanes", PA(GL(5, 2.5) + GL(5, 3), PL(450, 225)), "a pace of 3 parts"],
+  ["a pace with one lane", PA(GL(5, 2.5), ""), "a pace of 1 parts"],
+  ["a pace with a word between its lanes", PA(GL(5, 2.5) + "goods", PL(450, 225)), "words loose in a pace"],
+  ["a pace with its lanes the wrong way round", PA(PL(450, 225), GL(5, 2.5)), "not the goods lane"],
+  ["a pace with two goods lanes", PA(GL(5, 2.5), GL(450, 225)), "not the paid lane"],
+  ["a pace lane that is not a meter", PA(GL(5, 2.5).replace("amb-meter ", ""), PL(450, 225)), "not the goods lane"],
+  ["a pace lane with a label", PA(GL(5, 2.5).replace("<progress ", '<progress aria-label="Goods" '), PL(450, 225)), "a label or a title"],
+  ["a pace lane with a title", PA(GL(5, 2.5), PL(450, 225).replace("<progress ", '<progress title="Paid" ')), "a label or a title"],
+  ["a pace lane with no whole", PA(GL(0, 0), PL(450, 225)), "no whole or a figure outside it"],
+  ["a pace lane above its whole", PA(GL(5, 6), PL(450, 225)), "no whole or a figure outside it"],
+  ["a pace lane with no figure", PA(GL(5, 2.5).replace(' value="2.5"', ""), PL(450, 225)), "no whole or a figure outside it"],
+  ["a pace lane with a figure in words", PA(GL(5, "half"), PL(450, 225)), "no whole or a figure outside it"],
+  ["a pace lane outside a pace", PA().replace(PACE0, GL(5, 2.5)), "a pace's lane outside a pace"],
+  ["a pace that is a div", PA().replace(PACE0, PACE0.replace("<span ", "<div ").replace("</span>", "</div>")), "outside a row's text"],
+  ["a pace with a lane that is a div", PA(GL(5, 2.5).replace("<progress ", "<div ").replace("</progress>", "</div>"), PL(450, 225)), "a pace of 2 parts"],
+  /* the same two fills on a labelled meter of an amb-row--meter row (the plan's one meter row); PM puts a class on that meter */
+  ["a goods meter in a meter row, the pace's fill", PM("amb-meter amb-meter--goods"), null],
+  ["a paid meter in a meter row, the pace's fill", PM("amb-meter amb-meter--paid"), null],
+  ["a meter with the pace's goods and paid fills both", PM("amb-meter amb-meter--goods amb-meter--paid"), "one fill, never both"],
+  ["a pace lane with the pace's goods modifier on it", PA(GL(5, 2.5).replace("amb-pace__lane", "amb-pace__lane amb-meter--goods"), PL(450, 225)), "on a pace's lane"],
+  ["a pace lane with the pace's paid modifier on it", PA(GL(5, 2.5), PL(450, 225).replace("amb-pace__lane--paid", "amb-pace__lane--paid amb-meter--paid")), "on a pace's lane"],
+  ["a meter outside a meter row with the pace's paid fill", PA().replace('<span class="amb-row__age">12 min</span>', '<span class="amb-row__age">12 min</span><progress class="amb-meter amb-meter--paid" max="100" value="40" aria-label="40 per cent"></progress>'), "outside a meter row"],
+  ["an element that is not a meter with the pace's goods fill", PM("amb-meter--goods"), "outside a meter row"],
+  ["a span that is a meter by class with the pace's goods fill, in a meter row", PLAN.replace("</progress>", '</progress><span class="amb-meter amb-meter--goods"></span>'), "outside a meter row"],
+  ["a span with the pace's goods fill in a meter row", PLAN.replace("</progress>", '</progress><span class="amb-meter--goods"></span>'), "outside a meter row"],
+  /* 0.7.46: a meter row with no thumb; PN builds the plan's meter row with the changes given (the thumb taken out, the meter moved, a second meter, a thumb after the text) */
+  ["a meter row with no thumb", PN((r) => r.replace(THUMB, "")), null],
+  ["a meter row with no thumb and the goods fill, as a Bill's Collected stands", PN((r) => r.replace(THUMB, "").replace('class="amb-meter"', 'class="amb-meter amb-meter--goods"')), null],
+  ["a meter row whose meter is not last", PN((r) => r.replace(PLANM, "").replace(THUMB, THUMB + PLANM)), "not its last child"],
+  ["a meter row with two meters", PN((r) => r.replace(PLANM, PLANM + PLANM)), "a meter row with 2 meters"],
+  ["a meter row with no meter", PN((r) => r.replace(PLANM, "")), "a meter row with 0 meters"],
+  ["a meter row with its thumb after the text", PN((r) => r.replace(THUMB, "").replace(ROWTRAIL, THUMB + ROWTRAIL)), "not the first child of a meter row"],
+  ["a pace beside a meter that stands outside its button, in the same row", PA().replace('<li><button type="button" class="amb-row"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold', '<li class="amb-row"><button type="button" class="amb-row__main"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold').replace('<span class="amb-row__act">Answer</span></span></button></li>', '<span class="amb-row__act">Answer</span></span></button><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress></li>'), "a second measure"],
+  ["a pace beside a meter", PA().replace('<span class="amb-row__age">12 min</span>', '<span class="amb-row__age">12 min</span><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress>'), "a second measure"],
+  ["two paces on one row", PA().replace(PACE0, PACE0 + PACE0), "straight after the row's second line"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;

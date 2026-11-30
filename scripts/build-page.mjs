@@ -782,6 +782,49 @@ for (const t of find(top, is("amb-task"))) {
     else if (!wholes.some((n) => same(max, n))) bad(m, `a meter whose max (max="${attr(m, "max")}") is not the whole its label names (${wholes.join(" or ")}): max is the whole as the label writes it (MYR 5,000.00 is 5000), in the same units as value`);
   }
 }
+/* 0.7.45: a pace, two lanes for a row that runs at two paces (goods handed over, money paid). It is the last child of .amb-row__text, straight after
+   .amb-row__sub, aria-hidden (the row's words say both), holds the goods lane then the paid lane, each a progress with a whole and a figure, and is drawn
+   from the first movement until both are complete: a row with both complete, or both not begun, has nothing to compare. A labelled meter of an
+   amb-row--meter row may take amb-meter--goods or amb-meter--paid (the pace's two fills), one of them, never on a pace's lane */
+{
+  for (const m of find(top, (n) => n.cls.includes("amb-meter--goods") || n.cls.includes("amb-meter--paid"))) {
+    const both = m.cls.includes("amb-meter--goods") && m.cls.includes("amb-meter--paid");
+    if (both) bad(m, "amb-meter--goods and amb-meter--paid on one meter: a meter measures goods or money, one fill, never both");
+    else if (m.cls.includes("amb-pace__lane")) bad(m, "a goods or a paid modifier on a pace's lane: a lane's fill is set by its place (the first is goods, amb-pace__lane--paid the second), and takes no amb-meter-- modifier");
+    else if (m.tag !== "progress" || !m.cls.includes("amb-meter") || !m.parent || !m.parent.cls.includes("amb-row--meter")) bad(m, 'a goods or a paid modifier outside a meter row: it goes on the <progress class="amb-meter amb-meter--paid"> that is a child of <li class="amb-row amb-row--meter">, and nowhere else');
+  }
+  const PACE = '<span class="amb-pace" aria-hidden="true"><progress class="amb-meter amb-pace__lane" max="5" value="2.5"></progress><progress class="amb-meter amb-pace__lane amb-pace__lane--paid" max="450" value="225"></progress></span>';
+  const num = (v) => (v !== undefined && /^\d+(\.\d+)?$/.test(v) ? +v : NaN);
+  for (const l of find(top, is("amb-pace__lane"))) if (!l.parent || !l.parent.cls.includes("amb-pace")) bad(l, "a pace's lane outside a pace: " + PACE);
+  for (const p of find(top, is("amb-pace"))) {
+    const text = p.parent, k = els(p), at = text ? els(text).indexOf(p) : -1, sub = at > 0 ? els(text)[at - 1] : null;
+    if (p.tag !== "span" || !text || !text.cls.includes("amb-row__text")) { bad(p, "a pace outside a row's text: it stands in <span class=\"amb-row__text\">, under the second line, " + PACE); continue; }
+    if (!sub || !sub.cls.includes("amb-row__sub") || at !== els(text).length - 1) { bad(p, "a pace that does not stand straight after the row's second line, as the last thing in its text: " + PACE); continue; }
+    if (attr(p, "aria-hidden") !== "true") { bad(p, `a pace that is not aria-hidden="true": its lanes are for the eye, and the row's own second line says both paces in words`); continue; }
+    let row = text.parent || top; while (row !== top && !row.cls.includes("amb-row") && row.parent) row = row.parent;
+    if (find(row, (n) => n.tag === "progress" && !k.includes(n)).length) { bad(p, "a second measure on a pace's row: a row has one pace, and no meter beside it"); continue; }
+    if (p.kids.some((x) => x.text !== undefined && x.text.trim())) { bad(p, "words loose in a pace: it holds its two lanes and nothing else"); continue; }
+    if (k.length !== 2 || k.some((x) => x.tag !== "progress")) { bad(p, `a pace of ${k.length} parts: it holds exactly two <progress> lanes, goods then money, ` + PACE); continue; }
+    const [g, m] = k, want = (n, paid) => n.cls.join(" ") === (paid ? "amb-meter amb-pace__lane amb-pace__lane--paid" : "amb-meter amb-pace__lane");
+    if (!want(g, false)) { bad(g, `a pace's first lane that is not the goods lane: class="amb-meter amb-pace__lane", with no --paid, first`); continue; }
+    if (!want(m, true)) { bad(m, `a pace's second lane that is not the paid lane: class="amb-meter amb-pace__lane amb-pace__lane--paid", second`); continue; }
+    if (k.some((x) => attr(x, "aria-label") !== undefined || attr(x, "title") !== undefined)) { bad(p, "a lane with a label or a title: the pace is aria-hidden and its words are the row's second line"); continue; }
+    const mx = k.map((x) => num(attr(x, "max"))), v = k.map((x) => num(attr(x, "value")));
+    const badN = k.findIndex((_, i) => !(mx[i] > 0) || !(v[i] >= 0) || v[i] > mx[i]);
+    if (badN >= 0) { bad(k[badN], "a pace's lane with no whole or a figure outside it: max is the whole (above 0) and value runs from 0 to max, both plain numbers in the data's own units"); continue; }
+    const full = v.map((x, i) => x === mx[i]), none = v.map((x) => x === 0);
+    if (full.every(Boolean) || none.every(Boolean)) bad(p, "a pace on a row that is " + (full[0] ? "complete in both" : "not begun in either") + ": a pace is drawn from the first movement until both are complete, so take it out and let the second line say it");
+  }
+}
+/* 0.7.46: a meter row (amb-row--meter) holds its text, what trails it and one meter as its last child; a thumb is optional (a Bill's Collected and
+   Paid stand without one under an order that shows its coin) and, when there is one, leads. The grid places the thumb in the first column, so a thumb after the
+   text would take the wrong one */
+for (const r of find(top, is("amb-row--meter"))) {
+  const k = els(r), ms = k.filter((x) => x.tag === "progress" && x.cls.includes("amb-meter")), th = k.findIndex((x) => x.cls.includes("amb-thumb"));
+  if (ms.length !== 1) bad(r, `a meter row with ${ms.length} meters: it holds one <progress class="amb-meter"> as its last child, under its text and what trails it`);
+  else if (k[k.length - 1] !== ms[0]) bad(ms[0], "the meter of a meter row that is not its last child: it runs under the text and what trails it, so it stands last");
+  else if (th > 0) bad(k[th], "a thumb that is not the first child of a meter row: it leads (a meter row may also stand with no thumb at all)");
+}
 /* 0.7.41 (G12): a notice that acts. After its sentence, inside its text span, one or two small pills in <span class="amb-notice__acts">, then an
    optional <span class="amb-notice__status" role="status">. An acting notice is the screen's one notice (the guide says so; the builder does not count notices) */
 {
