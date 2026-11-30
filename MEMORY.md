@@ -173,7 +173,7 @@
   builds; a meter on the second of two figures whose whole is the first builds; `amb-pos` on a sub line is refused), each red by its own mutation (the
   sub line's tone read over the whole value; the first figure found taken out, not the measured one; `amb-pos` left out of the tones); its Low 4 is a
   residual recorded on G17's line (a second figure of the measured figure's number passes as the whole); its Low 5 is this line and G17's corrected.
-- 0.7.41, G19 subtotal and group rows in a figures table (Salt Desk's profit and loss statement; the Desk's `money.css` 25 to 27 moved in): a figures table
+- 0.7.42, G19 subtotal and group rows in a figures table (Salt Desk's profit and loss statement; the Desk's `money.css` 25 to 27 moved in): a figures table
   carries its blocks as one `<tbody>` each; a block may open with `<tr class="amb-table__group"><th scope="rowgroup" colspan="N">Cash against it</th></tr>`
   and end with `<tr class="amb-table__subtotal"><th scope="row">Gross margin</th><td class="is-num">...</td>...</tr>`; the one total stays the one `<tr>` in
   `<tfoot>`. CSS, tokens only: a subtotal's cells carry a 2px rule in `--amb-line-field` and weight 700, and the row above gives up its own rule
@@ -191,7 +191,7 @@
   1180 and 1440 in Edge, light and dark; the rule read as pixels, decoded in the audit) is proved red by 17 mutations of `ambient.css` and 1 of the
   specimen's markup, each on its own. Not verified: a printed page (only the computed `break-after`), forced colours, a table with separate borders
   and a subtotal (`amb-table--long` with figures: the `:has()` rule is shared, not shot), Firefox, a real iPhone.
-- 0.7.41, G22 a gap between a figure and the words after it, in every table (his answer, "Every table", 24 Nov 2026; Salt Desk's cash lines, `money.css` 35):
+- 0.7.42, G22 a gap between a figure and the words after it, in every table (his answer, "Every table", 24 Nov 2026; Salt Desk's cash lines, `money.css` 35):
   one rule, `.amb-table :is(th, td).is-num + :is(th, td):not(.is-num) { padding-left: var(--amb-space-4) }`, so a cell of words that follows a cell of
   figures starts 16px from the figure's right edge, in the head and in every line (a figure's own padding-right stays 0); where a table stacks (its own
   719px query) the same selector resets it to 0, the cells being lines with their labels. Weight (0,3,2), so the stack's reset sits in the stack block after
@@ -206,7 +206,7 @@
   Edge and 390 in WebKit, and the compare and wide tables keep 12px and 16px), proved red by 8 mutations of `ambient.css`, each on its own. Prove stays at
   804 (no builder change). Not verified: a head that explains itself in a stacked table (its key sets padding 0, and the stack's reset gives 0 as well: read, not
   shot), print, Firefox, a real iPhone; Salt Admin's and the Counter's tables are for the directing session's re-shoot.
-- 0.7.41, G21 a row of fields with one action (Salt Desk's planner; the moderator's answer of 24 Nov 2026: a part of its own beside Fields and FilterRow, two to four fields and at most one quiet Reset, last):
+- 0.7.42, G21 a row of fields with one action (Salt Desk's planner; the moderator's answer of 24 Nov 2026: a part of its own beside Fields and FilterRow, two to four fields and at most one quiet Reset, last):
   `<div class="amb-fields" role="group" aria-label="Plan the month">` holding two to four `<div class="amb-field">` (a `<label class="amb-field__label" for="id">` and one control: an `amb-input`, an
   `amb-stepper` or a select; a wrapping `<label class="amb-field">` stands too), then at most one `<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act">Reset</button>`.
   CSS (tokens only, 3 rules): `display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--amb-space-3); align-items: end`, and the action `justify-self: start`.

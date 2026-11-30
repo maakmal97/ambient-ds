@@ -170,7 +170,7 @@ for (const t of find(top, is("amb-table"))) {
   }
 }
 
-/* ---- 0.7.41 (G19): subtotal and group rows. A figures table may carry its blocks as one <tbody> each; a block may open with a group row
+/* ---- 0.7.42 (G19): subtotal and group rows. A figures table may carry its blocks as one <tbody> each; a block may open with a group row
    (the name of what the lines under it are) and end with a subtotal (a total of the lines above it, in the lines' own column). The one total
    stays the one <tr> in <tfoot>. A group row is one <th scope="rowgroup"> across every column; a subtotal is a line, opening with its name ---- */
 const GROUP_IS = '<tbody><tr class="amb-table__group"><th scope="rowgroup" colspan="3">Cash against it</th></tr><tr><th scope="row">Collected in cash</th><td data-label="October, MYR \'000" class="is-num">398.2</td><td data-label="Year to date, MYR \'000" class="is-num">3,741.0</td></tr>...<tr class="amb-table__subtotal"><th scope="row">Still uncollected</th><td data-label="October, MYR \'000" class="is-num">8.0</td><td data-label="Year to date, MYR \'000" class="is-num">111.9</td></tr></tbody>';
@@ -1204,7 +1204,7 @@ for (const s of find(top, is("amb-select"))) {
   const k = els(s), use = k[1] && find(k[1], (n) => n.tag === "use")[0];
   if (k.length !== 2 || k[0].tag !== "select" || !k[0].cls.includes("amb-input") || !use || attr(use, "href") !== "#amb-chevron") bad(s, 'a select is <span class="amb-select"><select class="amb-input">...</select><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-chevron"/></svg></span>: the select, then its chevron');
 }
-/* 0.7.41 (G21): a row of fields with one action. <div class="amb-fields" role="group" aria-label="..."> holds two to four fields (each a
+/* 0.7.42 (G21): a row of fields with one action. <div class="amb-fields" role="group" aria-label="..."> holds two to four fields (each a
    .amb-field with its label tied to its one control: a figure field, a stepper or a select), then at most one small quiet pill, last. A
    field in the row carries no hint and no error (it would lift its control off its neighbours' line), no slider (its ends and hint
    would too), and the row holds no heading and no other part */

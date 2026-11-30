@@ -179,7 +179,7 @@ const compareTable = `<table class="amb-table amb-table--figures amb-table--comp
 <tr><th scope="row">Financial covenant</th><td>None</td><td>DSCR of ${L.covenant.toFixed(2)}x or more<span class="amb-table__sub amb-neg">A new condition</span></td></tr>
 </tbody></table>
 <p class="amb-basis">Rates from the facility agreement and the offer letter. DSCR is cash available for debt service in the 2027 budget, ${myr(L.cfads)}, over that year's repayment and interest.</p>`;
-/* 0.7.41, G19: a statement in blocks, one <tbody> each. A block's lines, a subtotal that ends it under a heavier rule, and a group's name opening the
+/* 0.7.42, G19: a statement in blocks, one <tbody> each. A block's lines, a subtotal that ends it under a heavier rule, and a group's name opening the
    next block. The subtotals are worked out here from the lines, so what the page shows adds up */
 const ST = { rev: [412.6, 3905.4], cogs: [-251.9, -2402.7], frt: [-14.3, -131.8], sell: [-38.6, -366.0], cash: [398.2, 3741.0], kind: [6.4, 52.5] };
 const STH = ["October", "Year to date"].map((h) => `${h}, ${UNIT}`);
@@ -203,7 +203,7 @@ ${stLine("Settled in kind", ST.kind)}
 ${stLine("Still uncollected", stUnc, 1)}
 </tbody></table>
 <p class="amb-basis">${claim("estimate")} Sales and costs from the shop's book for October and the year since 01 Jan 2026, cash from its bank statement. Gross margin is revenue less cost of goods; operating profit is gross margin less freight in and selling and delivery; still uncollected is revenue less the cash and the goods taken in kind.</p>`;
-/* 0.7.41, G22: a column of words after a column of figures, spaced from it (the Desk's cash lines: Line, the amount, What it is). The net is worked out from the lines */
+/* 0.7.42, G22: a column of words after a column of figures, spaced from it (the Desk's cash lines: Line, the amount, What it is). The net is worked out from the lines */
 const CASH = { in: 398.2, goods: -238.4, fees: -22.7, wages: -61.0 }, cashNet = r1(CASH.in + CASH.goods + CASH.fees + CASH.wages), CASHH = `Amount, ${UNIT}`;
 const cashLine = (name, v, words) => `<tr><th scope="row">${name}</th><td data-label="${CASHH}" class="is-num">${f1(v)}</td><td data-label="What it is">${words}</td></tr>`;
 const cashLines = `<table class="amb-table amb-table--stack amb-table--figures"><caption>Cash lines, October 2026</caption>
@@ -586,7 +586,7 @@ const thread = `<ol class="amb-thread" aria-label="Messages with Harbour Mart">
 const stepper = (id) => `<div class="amb-field"><label class="amb-field__label" for="${id}">Bags</label>
 <div class="amb-stepper">${circle("minus", "Ten bags fewer", "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="10" max="${WK.stock}" step="10" value="${WK.bags}">${circle("plus", "Ten bags more", "amb-circle--lg", 'data-amb-step="1"')}</div>
 <span class="amb-field__hint">${WK.stock} in stock, in tens.</span></div>`;
-/* 0.7.41 (G21): a row of fields that set one result together: two steppers, a figure field and one quiet Reset */
+/* 0.7.42 (G21): a row of fields that set one result together: two steppers, a figure field and one quiet Reset */
 const planStepper = (id, label, what) => `<div class="amb-field"><label class="amb-field__label" for="${id}">${label}</label>
 <div class="amb-stepper">${circle("minus", `${what} down 10%`, "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="-50" max="50" step="10" value="10">${circle("plus", `${what} up 10%`, "amb-circle--lg", 'data-amb-step="1"')}</div></div>`;
 const fieldsRow = `<div class="amb-fields" role="group" aria-label="Plan the month">

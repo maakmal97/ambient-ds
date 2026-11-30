@@ -619,7 +619,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-search > .amb-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--amb-ink-2); pointer-events: none; }
 .amb-search > .amb-input { padding-left: 46px; border-radius: var(--amb-radius-pill); }
 .amb-form { display: grid; gap: var(--amb-space-3); width: min(100%, 400px); margin-inline: auto; padding: 0 var(--amb-space-4); }
-/* 0.7.41 (G21): a row of two to four fields that set one result together, and one quiet Reset. The fields share a line where 12rem each
+/* 0.7.42 (G21): a row of two to four fields that set one result together, and one quiet Reset. The fields share a line where 12rem each
    fits and wrap where not (one column where two do not fit, and never wider than the row: a track's least is 12rem or the row, whichever is
    less); each stands at its foot, so a label that wraps lifts its own field and every control's bottom meets its neighbours'; the
    Reset stands at the start of its cell, as wide as its words */
@@ -730,7 +730,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table th { padding: var(--amb-space-2) var(--amb-space-3) var(--amb-space-2) 0; border-bottom: 1px solid var(--amb-line-field); font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; text-align: left; text-transform: uppercase; color: var(--amb-ink-2); }
 .amb-table td { padding: 10px var(--amb-space-3) 10px 0; border-bottom: 1px solid var(--amb-line); vertical-align: top; }
 .amb-table .is-num { text-align: right; padding-right: 0; }
-/* 0.7.41, G22: a column of words after a column of figures is spaced from it, in every table. A figure stands flush to its right edge, so the words
+/* 0.7.42, G22: a column of words after a column of figures is spaced from it, in every table. A figure stands flush to its right edge, so the words
    after it would touch it: a cell that follows a figure and is not one takes 16px at its start. Where the table stacks the cells are lines, which pad nothing */
 .amb-table :is(th, td).is-num + :is(th, td):not(.is-num) { padding-left: var(--amb-space-4); }
 .amb-table td > .amb-chip { justify-self: start; }
@@ -772,7 +772,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--figures.amb-table--stack .is-num { text-align: right; }
   .amb-table--register.amb-table--stack td:last-child { white-space: normal; }
 }
-/* ---- 0.7.41: subtotal and group rows in a figures table (G19). A statement's blocks are one <tbody> each. A block may open with a
+/* ---- 0.7.42: subtotal and group rows in a figures table (G19). A statement's blocks are one <tbody> each. A block may open with a
    group row, the name of what the lines under it are (<tr class="amb-table__group"><th scope="rowgroup" colspan="N">), in the
    caption's type with room above it and no rule under it, and may end with a subtotal (<tr class="amb-table__subtotal">), whose
    cells carry a 2px rule above them and weight 700, as the one total in <tfoot> does. The row above a subtotal gives up its own

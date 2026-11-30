@@ -1166,7 +1166,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a row whose answer holds a list and pills (G13)", ...got, pass: ok });
 }
 
-/* 0.7.41: a row of fields with one action (G21), the Parts' Row of fields (two steppers, a figure field and one quiet Reset), at 320 and 390 by
+/* 0.7.42: a row of fields with one action (G21), the Parts' Row of fields (two steppers, a figure field and one quiet Reset), at 320 and 390 by
    touch and at 1180 and 1440 by mouse in Edge and at 390 by touch in WebKit, then the row held to widths of its own (150, 240, 319, 395, 396,
    599, 600, 803, 804 and 1100px) in Edge at 1440 and in WebKit at 390, each read as it stands and with the third field's label made long
    enough to wrap. Each: the group has its role and its name and holds three fields, then the Reset last; the fields share a line where 12rem
@@ -3378,7 +3378,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a notice that carries actions", ...got, pass: ok });
 }
 
-/* 0.7.41: subtotal and group rows in a figures table (G19), the Parts' statement (Profit and cash: two blocks of ten rows, three subtotals and one
+/* 0.7.42: subtotal and group rows in a figures table (G19), the Parts' statement (Profit and cash: two blocks of ten rows, three subtotals and one
    group row), at 390 (the table stacked) by touch in Edge and in WebKit and at 1180 and 1440 in Edge (the table in columns), light and dark. Each
    subtotal: where the table is in columns every cell of it computes a 2px solid border on top in --amb-line-field and weight 700, and where it
    stacks the row itself does and its cells draw no rule of their own; as drawn (the screenshot's pixels, decoded here) the rule is two pixel rows of
@@ -3508,7 +3508,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "subtotal and group rows (G19)", ...got, pass: ok });
 }
 
-/* 0.7.41: a gap between a figure and the words after it, in every table (G22). The Parts' cash lines (Line, the amount, What it is: a stacking table
+/* 0.7.42: a gap between a figure and the words after it, in every table (G22). The Parts' cash lines (Line, the amount, What it is: a stacking table
    whose words follow its figures) and a plain table the audit puts beside it (Line, Kind, a figure, a second figure, What it is: no amb-table--stack,
    so it never stacks), at 1180 and 1440 in Edge and at 390 by touch in Edge and in WebKit. Where a table is in columns, the words after a figure start
    16px or more from the figure's right edge, measured between the text ranges (the figure's own words to the next cell's), in the head and in every

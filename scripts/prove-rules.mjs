@@ -63,7 +63,7 @@ const P13A = '<a class="amb-pill amb-pill--sm amb-pill--quiet" href="#parts">The
 const body13 = (inner) => salted.replace(SETFOOT, SETFOOT + "\n" + W15.replace(B13, `<div class="amb-disclose__body">${inner}</div>`));
 /* the review's M3: the work screen's first settings value, with a tone class on it or wrapped inside it */
 const VAL16 = /<span class="amb-setting__value">[^<]*<\/span>/.exec(work)[0], tone16 = (c) => work.replace(VAL16, VAL16.replace('class="amb-setting__value"', 'class="amb-setting__value ' + c + '"'));
-/* 0.7.41, G21: a row of fields with one action, put into the work screen before the order's stepper, changed one way at a time */
+/* 0.7.42, G21: a row of fields with one action, put into the work screen before the order's stepper, changed one way at a time */
 const ROW21 = cut(/<div class="amb-fields"[\s\S]*?<\/div>\n<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"[^>]*>Reset<\/button>\n<\/div>/);
 const r21 = (row) => salted.replace(BAGS, row + "\n" + BAGS), RW = (a, b) => r21(ROW21.replace(a, b));
 const F21 = /<div class="amb-field"><label class="amb-field__label" for="plan-demand">[\s\S]*?<\/div><\/div>\n/.exec(ROW21)[0], RUN21 = /<div class="amb-field"><label class="amb-field__label" for="plan-run">[\s\S]*?<\/div>\n/.exec(ROW21)[0];
@@ -174,7 +174,7 @@ const FOLDED = work.replace(foot, FOLD12 + foot);
 /* 0.7.41, G14: a fold with a line of words after its title (and a count), changed one way at a time */
 const F14T = "Prices by size</h3>", F14M = "</svg></summary>", F14LINE = (w, tag = "span") => `<${tag} class="amb-disclose__line">${w}</${tag}>`, F14CHIP = '<span class="amb-chip">3</span>';
 const fold14 = (fn) => work.replace(foot, fn(FOLD12) + foot);
-/* 0.7.41, G19: the Parts' statement (blocks, a subtotal ending each, a group row opening the second), put into the report's figures section ahead of its own table, changed one way at a time */
+/* 0.7.42, G19: the Parts' statement (blocks, a subtotal ending each, a group row opening the second), put into the report's figures section ahead of its own table, changed one way at a time */
 const ST19 = cut(/<table class="amb-table amb-table--stack amb-table--figures"><caption>Profit and cash[\s\S]*?<\/table>\n<p class="amb-basis">[^\n]*<\/p>/);
 const G19 = '<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Cash against it</th></tr>', SUB19 = '<tr class="amb-table__subtotal"><th scope="row">Gross margin</th>';
 const COLL19 = /<tr><th scope="row">Collected in cash<\/th>.*?<\/tr>/.exec(ST19)[0], REV19 = '<tr><th scope="row">Revenue</th>', FIG19 = '<div class="amb-stack"><table class="amb-table amb-table--stack amb-table--figures"><caption>Interest';
@@ -687,7 +687,7 @@ const CASES = [
   ["a code with a maxlength", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="text" maxlength="6"'), "cut short"],
   ["a stepper with no max", work.replace(' max="140"', ""), "a min, a max"],
   ["a stepper's control called Minus", work.replace('aria-label="Ten bags fewer"', 'aria-label="Minus"'), "never Minus"],
-  /* 0.7.41: a row of fields with one action (G21) */
+  /* 0.7.42: a row of fields with one action (G21) */
   ["a row of fields with two steppers, a figure field and a Reset as it stands", r21(ROW21), null],
   ["a row of two fields and no action as it stands", ROWOF(F21, RUN21), null],
   ["a row of four fields and a Reset as it stands", ROWOF(F21, F21B, RUN21, SEL21, ACT21), null],
@@ -1095,7 +1095,7 @@ const CASES = [
   ["a notice with its status before its actions", NA(ACTS + STAT, STAT + ACTS), "does not follow its actions"],
   ["a notice with a status and no actions", NA(ACTS, ""), "does not follow its actions"],
   ["a status standing in a stack beside a notice", abovePanes(ACTN.replace(STAT, "") + STAT), "does not follow its actions"],
-  /* 0.7.41: subtotal and group rows in a figures table (G19) */
+  /* 0.7.42: subtotal and group rows in a figures table (G19) */
   ["a statement of blocks, group rows and subtotals", T19("", ""), null],
   ["a group row opening the first block", T19("<tbody>\n" + REV19, "<tbody>\n" + G19 + "\n" + REV19), null],
   ["a subtotal straight after a group row", T19(G19 + "\n" + COLL19, G19 + "\n" + ASSUB19(COLL19)), null],
