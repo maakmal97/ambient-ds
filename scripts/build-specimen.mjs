@@ -593,7 +593,7 @@ const fieldsRow = `<div class="amb-fields" role="group" aria-label="Plan the mon
 ${planStepper("plan-demand", "Demand, %", "Demand")}
 ${planStepper("plan-cost", "Buying cost, %", "Buying cost")}
 <div class="amb-field"><label class="amb-field__label" for="plan-run">Running costs, MYR a month</label><input class="amb-input" id="plan-run" type="number" inputmode="numeric" min="0" step="10" placeholder="0"></div>
-<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" aria-disabled="true" data-spec-toast="Nothing was reset: this is a specimen">Reset</button>
+<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" aria-disabled="true" data-spec-toast="Put back where the row began">Reset</button>
 </div>`;
 const select = `<label class="amb-field"><span class="amb-field__label">Deliver from</span><span class="amb-select"><select class="amb-input"><option>North store</option><option selected>Port store</option><option>South store</option></select>${ic("chevron", "amb-icon--sm")}</span></label>`;
 const option = (name, value, title, figure, sub, on, off) => `<label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="${name}" value="${value}"${on ? " checked" : ""}${off ? " disabled" : ""}><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">${title}</span>${figure ? `<span class="amb-option__figure">${figure}</span>` : ""}<span class="amb-option__sub">${sub}</span></label>`;

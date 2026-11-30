@@ -54,6 +54,27 @@
     if (el && el.getAttribute("aria-disabled") !== "true") Ambient.toast(el.getAttribute("data-spec-toast"));
   });
 
+  /* ---- a row of fields: its Reset stands from the first draw, dimmed while every figure is where the row began; it wakes once one
+     differs and puts them back, as an app does (the 0.7.42 review's L2). Registered after the toast, so a live Reset still says so ---- */
+  function firstChoice(s) { var d = Array.prototype.findIndex.call(s.options, function (o) { return o.defaultSelected; }); return d < 0 ? 0 : d; }
+  function rowMoved(row) {
+    return Array.prototype.some.call(row.querySelectorAll("input, select"), function (c) {
+      return c.tagName === "SELECT" ? c.selectedIndex !== firstChoice(c) : c.value !== c.defaultValue;
+    });
+  }
+  document.addEventListener("input", function (e) {
+    var row = e.target.closest ? e.target.closest(".amb-fields") : null, act = row && row.querySelector(".amb-fields__act");
+    if (act) act.setAttribute("aria-disabled", rowMoved(row) ? "false" : "true");
+  });
+  document.addEventListener("click", function (e) {
+    var act = e.target.closest ? e.target.closest(".amb-fields__act") : null, row = act && act.closest(".amb-fields");
+    if (!row || act.getAttribute("aria-disabled") === "true") return;
+    Array.prototype.forEach.call(row.querySelectorAll("input, select"), function (c) {
+      if (c.tagName === "SELECT") c.selectedIndex = firstChoice(c); else c.value = c.defaultValue;
+      c.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+
   /* ---- a form here goes nowhere: the policy allows no form to be sent ---- */
   document.addEventListener("submit", function (e) {
     e.preventDefault();

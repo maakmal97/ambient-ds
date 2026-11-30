@@ -1256,18 +1256,21 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       got[name] = { base, long };
     }
     await row.evaluate((e) => { e.style.width = ""; e.style.maxWidth = ""; });
-    /* the review's M1 (0.7.42): the Reset stands from the first draw, dimmed while nothing differs, and going live and back moves no field */
+    /* the review's M1 (0.7.42): the Reset stands from the first draw, dimmed while nothing differs, and going live and back moves no field.
+       The 0.7.42 review's L2: a real stepper is pressed (the specimen's own listener wakes the Reset, as an app does), then the live Reset */
     const m1 = await row.evaluate(async (r) => {
-      const act = r.querySelector(".amb-fields__act"), wait = () => new Promise((f) => setTimeout(f, 450));
+      const act = r.querySelector(".amb-fields__act"), up = r.querySelector('.amb-stepper [data-amb-step="1"]'), field = up.closest(".amb-stepper").querySelector("input");
+      const wait = () => new Promise((f) => setTimeout(f, 450)), was = field.value;
       const boxes = () => [r, ...r.children].map((k) => { const b = k.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
       const moved = (a, b) => Math.max(...a.flatMap((x, i) => x.map((v, j) => Math.abs(v - b[i][j]))));
       const ab = act.getBoundingClientRect(), drawn = act.checkVisibility(), state = act.getAttribute("aria-disabled"), dim = parseFloat(getComputedStyle(act).opacity), before = boxes();
-      act.setAttribute("aria-disabled", "false"); await wait();
-      const live = boxes(), lit = parseFloat(getComputedStyle(act).opacity);
-      act.setAttribute("aria-disabled", "true"); await wait();
-      return { drawn, state, dim, lit, w: ab.width, h: ab.height, live: moved(before, live), back: moved(before, boxes()) };
+      up.click(); await wait();
+      const live = boxes(), lit = parseFloat(getComputedStyle(act).opacity), woke = act.getAttribute("aria-disabled"), stepped = field.value;
+      act.click(); await wait();
+      return { drawn, state, dim, lit, woke, was, stepped, after: field.value, slept: act.getAttribute("aria-disabled"), w: ab.width, h: ab.height, live: moved(before, live), back: moved(before, boxes()) };
     });
     need(K + ': the Reset is drawn from the first draw, aria-disabled="true", 44px each way (' + m1.state + ", " + Math.round(m1.w) + " by " + Math.round(m1.h) + ")", m1.drawn && m1.state === "true" && m1.w >= 43.5 && m1.h >= 43.5);
+    need(K + ": a stepper pressed wakes the Reset (" + m1.was + " to " + m1.stepped + ", " + m1.woke + "), and the live Reset puts the figure back and dims again (" + m1.after + ", " + m1.slept + ")", m1.stepped !== m1.was && m1.woke === "false" && m1.after === m1.was && m1.slept === "true");
     need(K + ": the Reset is dimmed while nothing differs (" + m1.dim + ") and whole once live (" + m1.lit + ")", m1.dim < 0.6 && m1.lit > 0.85);
     need(K + ": the Reset going live and back moves no field and not the row (" + m1.live.toFixed(2) + ", " + m1.back.toFixed(2) + "px)", m1.live <= 0.5 && m1.back <= 0.5);
     got[K + " M1"] = m1;
