@@ -179,7 +179,7 @@ const ST19 = cut(/<table class="amb-table amb-table--stack amb-table--figures"><
 const G19 = '<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Cash against it</th></tr>', SUB19 = '<tr class="amb-table__subtotal"><th scope="row">Gross margin</th>';
 const COLL19 = /<tr><th scope="row">Collected in cash<\/th>.*?<\/tr>/.exec(ST19)[0], REV19 = '<tr><th scope="row">Revenue</th>', FIG19 = '<div class="amb-stack"><table class="amb-table amb-table--stack amb-table--figures"><caption>Interest';
 const T19 = (a, b, st = ST19) => { if (a && !st.includes(a)) throw new Error("not in the statement: " + a); return report.replace(FIG19, '<div class="amb-stack">' + (a ? st.replace(a, () => b) : st) + "\n" + FIG19.replace('<div class="amb-stack">', "")); };
-const ASSUB19 = (line) => '<tr class="amb-table__subtotal">' + line.slice(4);
+const ASSUB19 = (line) => '<tr class="amb-table__subtotal">' + line.slice(4), GM19 = /<tr class="amb-table__subtotal"><th scope="row">Gross margin<\/th>.*?<\/tr>/.exec(ST19)[0];
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -710,6 +710,8 @@ const CASES = [
   ["a row with a field with two controls", RW(INPUT21, INPUT21 + '<input class="amb-input" id="plan-two" type="number" aria-label="Two">'), "holding 2 controls"],
   ["a row with a hint under a field", RW(RUN21, RUN21.replace("</div>", '<span class="amb-field__hint">Rent and wages.</span></div>')), "a hint or an error in a field of a row"],
   ["a row with an error under a field", RW(RUN21, RUN21.replace("</div>", '<span class="amb-field__error">Not a figure.</span></div>')), "a hint or an error in a field of a row"],
+  /* 0.7.42, the review's L4: an error state in a row's field is told by colour alone */
+  ["a row with a field in its error state", RW('<div class="amb-field"><label class="amb-field__label" for="plan-run">', '<div class="amb-field is-error"><label class="amb-field__label" for="plan-run">'), "a field of a row in its error state"],
   ["a row with a slider in it", RW(RUN21, SLIDE + "\n"), "a slider in a row of fields"],
   ["a row with a heading in it", RW(F21, '<h3 class="amb-section">The plan</h3>\n' + F21), "a heading in a row of fields"],
   ["a row with a heading inside a field", RW(RUN21, RUN21.replace("<label", "<h4>Costs</h4><label")), "a heading in a row of fields"],
@@ -1124,7 +1126,10 @@ const CASES = [
   ["a subtotal that opens with a cell that carries scope row", T19(SUB19, '<tr class="amb-table__subtotal"><td scope="row" data-label="Line">Gross margin</td>'), "a subtotal that does not open with its name"],
   ["a subtotal with no name", T19(SUB19, '<tr class="amb-table__subtotal"><th scope="row"></th>'), "a subtotal that does not open with its name"],
   ["a subtotal whose heading is scope col",T19(SUB19, SUB19.replace('scope="row"', 'scope="col"')), "a subtotal that does not open with its name"],
-  ["a subtotal whose figure holds its unit", T19('<td data-label="October, MYR \'000" class="is-num">160.7</td>', '<td data-label="October, MYR \'000" class="is-num">MYR 160.7</td>'), "number alone"],
+  /* 0.7.42, the review's L4: a subtotal has a cell for each column */
+  ["a subtotal one cell short", T19(GM19, GM19.replace(/<td[^>]*>[^<]*<\/td><\/tr>$/, "</tr>")), "a subtotal of 2 cells in a table of 3 columns"],
+  ["a subtotal one cell over", T19(GM19, GM19.replace(/<\/tr>$/, '<td data-label="Year to date, MYR \'000" class="is-num">1.0</td></tr>')), "a subtotal of 4 cells in a table of 3 columns"],
+  ["a subtotal whose figure holds its unit",T19('<td data-label="October, MYR \'000" class="is-num">160.7</td>', '<td data-label="October, MYR \'000" class="is-num">MYR 160.7</td>'), "number alone"],
   ["a subtotal cell with no data-label", T19('<td data-label="October, MYR \'000" class="is-num">160.7</td>', '<td class="is-num">160.7</td>'), "no data-label"],
   ["a subtotal in the foot", T19("</tbody></table>", '</tbody><tfoot><tr class="amb-table__subtotal"><th scope="row">Total</th><td data-label="October, MYR \'000" class="is-num">8.0</td><td data-label="Year to date, MYR \'000" class="is-num">111.9</td></tr></tfoot></table>'), "a subtotal in a <tfoot>"],
   ["a group row in the head", T19("</tr></thead>", "</tr>" + G19 + "</thead>"), "a group row in a <thead>"],

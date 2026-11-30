@@ -198,6 +198,11 @@ for (const n of find(top, (x) => x.cls.includes("amb-table__group") || x.cls.inc
     if (at === 0) bad(n, `a subtotal that is the first row of its <tbody>: it totals the lines above it and there are none. A block's lines come first, the subtotal ends it: ${GROUP_IS}`);
     if (at > 0 && lines[at - 1].cls.includes("amb-table__subtotal")) bad(n, "two subtotals in a row: a subtotal totals the lines above it, and two together total nothing between them. A line of figures stands between, or the second is the next block's");
     if (!th || th.tag !== "th" || attr(th, "scope") !== "row" || !said(th)) bad(n, 'a subtotal that does not open with its name: <tr class="amb-table__subtotal"><th scope="row">Gross margin</th>, then a cell for each column as the lines above have');
+    /* 0.7.42, the review's L4: a subtotal one cell short leaves its last column's rule undrawn and its figure under the wrong head */
+    else {
+      const cols = first ? els(first).reduce((s, c) => s + (Number(attr(c, "colspan")) || 1), 0) : 0, has = cells.reduce((s, c) => s + (Number(attr(c, "colspan")) || 1), 0);
+      if (cols && has !== cols) bad(n, `a subtotal of ${has} cell${has === 1 ? "" : "s"} in a table of ${cols} columns: its name, then a cell for each column as the lines above have, so its rule runs the width of the table and each figure stands under its own head`);
+    }
   }
 }
 
