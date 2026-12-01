@@ -4380,6 +4380,66 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a line holding a reference is its 44px", ...got, pass: ok });
 }
 
+/* 0.7.49 (c): a figure keeps to one line in every table. In Edge at 390 by touch and 1180 and 1440 by mouse, and in WebKit at 1180, light: every drawn
+   td.is-num and figure in a foot on the Parts has its own words (its second line aside) on one line; every second line under a figure keeps its words
+   inside its cell, at 390 and 1180 one of them wraps, and where the table stacks each stands under its figure, not its label; the table in the column of 494px stands in a room under 720px wide (494px where the page has
+   the room), stacks, and is cut nowhere: every cell's words inside the room, the table no wider than it, nothing it stands in scrolling or clipping
+   sideways, the page not scrolling sideways; and, stacked, its label longer than 7.5rem wraps in its own column, its line taller than a line of words.
+   As a control, at 1180 in Edge the room taken away stands the table in columns, past the column. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  const read = (page) => page.evaluate(() => {
+    const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
+    const lines = (rs) => { let n = 0, foot = -Infinity; for (const r of [...rs].filter((x) => x.width > 0).sort((a, b) => a.top - b.top)) { if (r.top >= foot - 2) { n++; foot = r.bottom; } else foot = Math.max(foot, r.bottom); } return n; };
+    const rects = (node) => { const g = document.createRange(); g.selectNodeContents(node); return [...g.getClientRects()].filter((x) => x.width > 0); };
+    const own = (c) => { const rs = [], w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() && !n.parentElement.closest(".amb-table__sub") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT }); for (let n; (n = w.nextNode());) rs.push(...rects(n)); return lines(rs); };
+    const name = (c) => { const t = c.closest("table"); return (t.caption ? t.caption.textContent : "a table") + ": " + c.textContent.trim().slice(0, 32); };
+    const cells = [...document.querySelectorAll(".amb-table td.is-num, .amb-table tfoot .is-num")].filter((c) => c.checkVisibility() && c.textContent.trim());
+    const subs = [...document.querySelectorAll(".amb-table td.is-num > .amb-table__sub")].filter((s) => s.checkVisibility()).map((s) => {
+      const td = s.closest("td"), c = R(td), rs = rects(s), fig = [...td.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap(rects);
+      return { at: name(td), lines: lines(rs), inside: rs.every((x) => x.left >= c.l - 0.5 && x.right <= c.r + 0.5), stacked: getComputedStyle(td).display === "grid", under: fig.length && rs.length ? Math.min(...rs.map((x) => x.left)) - Math.min(...fig.map((x) => x.left)) : null };
+    });
+    const tb = [...document.querySelectorAll("table.amb-table")].find((t) => t.caption && /^Earlier orders/.test(t.caption.textContent)), room = tb.parentElement;
+    const out = [...tb.querySelectorAll("th, td")].filter((c) => c.checkVisibility() && rects(c).some((x) => x.left < R(room).l - 0.5 || x.right > R(room).r + 0.5)).map(name);
+    const ups = []; for (let n = room; n && n !== document.documentElement; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible") ups.push(n.tagName.toLowerCase() + "." + [...n.classList].join("."));
+    const first = tb.tBodies[0].rows[0], long = [...first.cells].find((c) => c.getAttribute("data-label") === "Owed after fees and refunds"), plain = [...first.cells].find((c) => c.getAttribute("data-label") === "Sold");
+    return { count: cells.length, broken: cells.filter((c) => own(c) > 1).map(name), subs, room: { isRoom: room.classList.contains("amb-room"), w: R(room).w, tw: R(tb).w, stacked: [...tb.tBodies[0].rows].every((tr) => getComputedStyle(tr).display === "grid"), out, ups, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, label: R(long).h, line: R(plain).h } };
+  });
+  for (const [kit, w] of [["edge", 390], ["edge", 1180], ["edge", 1440], ["webkit", 1180]]) {
+    const K = `${w} ${kit}`, touch = w < 500, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 } }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const t = await read(page), r = t.room;
+    got[K] = t;
+    need(`${K}: figures to read (${t.count})`, t.count >= 40);
+    need(`${K}: every figure's own words are one line (${t.broken.join("; ")})`, !t.broken.length);
+    need(`${K}: every second line under a figure keeps its words inside its cell (${t.subs.filter((s) => !s.inside).map((s) => s.at).join("; ")})`, t.subs.length >= 2 && t.subs.every((s) => s.inside));
+    if (w < 1440) need(`${K}: a second line under a figure still wraps (${t.subs.map((s) => s.lines).join(",")} lines)`, t.subs.some((s) => s.lines >= 2));
+    need(`${K}: where the table stacks a second line stands under its figure, not its label (${t.subs.filter((s) => s.stacked).map((s) => s.under === null ? "none" : s.under.toFixed(1)).join(", ")}px from the figure's start)`, t.subs.some((s) => s.stacked) && t.subs.filter((s) => s.stacked).every((s) => s.under !== null && Math.abs(s.under) <= 1));
+    need(`${K}: the table in the narrow column stands in a room under 720px wide (${r.w.toFixed(1)}px)${w >= 720 ? ", 494px" : ""}`, r.isRoom && r.w < 720 && (w < 720 || Math.abs(r.w - 494) <= 1));
+    need(`${K}: it stacks`, r.stacked);
+    need(`${K}: it is cut nowhere: its words inside the room (${r.out.join("; ")}), the table ${r.tw.toFixed(1)}px in ${r.w.toFixed(1)}px, nothing it stands in scrolling or clipping sideways (${r.ups.join(", ")}), the page not scrolling sideways (${r.page}px)`, !r.out.length && r.tw <= r.w + 0.5 && !r.ups.length && r.page <= 0);
+    need(`${K}: the label longer than 7.5rem wraps in its own column (its line ${r.label.toFixed(1)}px against ${r.line.toFixed(1)}px)`, r.label >= r.line + 8);
+    if (kit === "edge" && w === 1180) {
+      /* the control: without its room the table stands in columns in 494px and runs past the column */
+      await page.evaluate(() => [...document.querySelectorAll("table.amb-table")].find((x) => x.caption && /^Earlier orders/.test(x.caption.textContent)).parentElement.classList.remove("amb-room"));
+      const u = (await read(page)).room;
+      got[K + " without the room"] = u;
+      need(`${K}: without its room the table stands in columns and runs past the column (${u.stacked ? "stacked" : "columns"}, ${u.tw.toFixed(1)}px in ${u.w.toFixed(1)}px, ${u.out.length} cells outside), so the audit sees what it asks for`, !u.stacked && (u.tw > u.w + 1 || u.out.length > 0));
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a figure keeps to one line in every table: at 390, 1180 and 1440 in Edge and 1180 in WebKit, every figure's own words one line, a second line under one inside its cell, wrapping and, stacked, under its figure, the table in the column of 494px in a room, stacked, cut nowhere and scrolling nowhere, its long label wrapping in its column; without the room it runs past${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a figure keeps to one line in every table", ...got, pass: ok });
+}
+
 /* 0.7.47: a group that folds, in the Parts' register at 390 and 320 by touch and 1180 and 1440 by mouse in Edge, light and dark. The folded part (Gas): its rows are not drawn (display
    none, no height), at the brief widths and at the table's own; the open part's rows are drawn; each toggle is 44px tall or more, takes its cell's whole width, and
    its group row is no taller than the button needs (44px and a hairline); the chevron stands at 45 degrees folded and -135 open; a click on the folded one opens it

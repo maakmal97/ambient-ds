@@ -766,6 +766,11 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table tbody th, .amb-table tfoot th { padding: var(--amb-cell-y, 10px) var(--amb-space-3) var(--amb-cell-y, 10px) 0; border-bottom: 1px solid var(--amb-line); font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: inherit; vertical-align: top; }
 .amb-table tfoot th, .amb-table tfoot td { border-top: 2px solid var(--amb-line-field); border-bottom: 0; font-weight: 700; }
 .amb-table__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 500; line-height: 1.35; white-space: normal; }
+/* 0.7.49: a figure keeps to one line in every table, a total in the foot too, with its code where a cell writes one (RM 123,456.00). Only a
+   figures table held it before, and where an app's columns ran short "RM" broke from its sum. A second line under a figure (amb-table__sub,
+   above) still wraps, and where the table stacks its label still wraps in its own 7.5rem */
+.amb-table td.is-num, .amb-table tfoot .is-num { white-space: nowrap; }
+.amb-table td.is-num:not(.amb-table__lead)::before { white-space: normal; }
 /* the financial table: the unit is in the heading, so a cell holds a figure and a figure never wraps */
 .amb-table--figures thead th { vertical-align: bottom; }
 .amb-table--figures td.is-num { white-space: nowrap; }
@@ -782,6 +787,9 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack tr { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--amb-line); }
   .amb-table--stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--amb-space-2); padding: 0; border: 0; }
   .amb-table--stack td::before { content: attr(data-label); font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
+  /* 0.7.49: a second line in a stacked cell stands under its figure or words, not under the label (it was the grid's next item, so it took the
+     label's column) */
+  .amb-table--stack:not(.amb-table--figures) td > .amb-table__sub { grid-column: 2; }
   .amb-table--stack .is-num { text-align: left; }
   .amb-table--stack :is(th, td).is-num + :is(th, td) { padding-left: 0; }
   /* 0.7.47: a meter alone on its line stands level with its label, not at the line's top */

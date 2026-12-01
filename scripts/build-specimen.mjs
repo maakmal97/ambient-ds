@@ -838,7 +838,7 @@ const evenTables47 = `${evenTable("Oil, November 2026", [["AX1-ZED", "", "04 Nov
 <p class="amb-basis">Another book, another card: its heads are the same, so its columns are too.</p>
 ${evenTable("Gas, November 2026", [["CM2-LUX", "Two lots to the East store", "18 Nov 2026", "4,980.00"], ["DR9-NIB", "One lot to the Port store", "25 Nov 2026", "720.00"]])}`;
 /* 0.7.49: a figure after a figure in tables that share their heads. Each figure keeps its 7rem and its column adds the 16px before it, as a day's does
-   after a figure, so "RM 999,999.00" stands on one line 16px clear of the figure before. A cell here writes its money with its code, as an app's
+   after a figure, so "RM 999,999.00" stands on one line 16px or more clear of the figure before. A cell here writes its money with its code, as an app's
    register may. Codes and sums are invented */
 const ASSOC_HEADS = [["Associate"], ["Sold", "num"], ["Introduced", "num"], ["Last paid", "day"]];
 const assocTable = (caption, rows) => `<table class="amb-table amb-table--stack amb-table--even"><caption>${caption}</caption>
@@ -849,6 +849,29 @@ ${rows.map(([code, sub, sold, intro, day]) => `<tr><th scope="row"><button type=
 const assocTables49 = `${assocTable("Associates on the oil book, November 2026", [["KT2-ROV", "", "RM 123,456.00", "RM 999,999.00", "28 Nov 2026"], ["LM5-TAS", "", "RM 87,250.50", "RM 312,400.00", "21 Nov 2026"]])}
 <p class="amb-basis">The gas book's associates, under a select of their own: the same heads, so the same columns.</p>
 ${assocTable("Associates on the gas book, November 2026", [["NP8-WEL", "Introduced by KT2-ROV in October", "RM 45,900.00", "RM 128,000.00", "26 Nov 2026"], ["QR3-DUN", "", "RM 6,120.00", "RM 9,875.25", "14 Nov 2026"]])}`;
+/* 0.7.49: a figure keeps to one line in every table. Five columns of money with six-figure sums, written with their code as an app's register may:
+   at the page's width the words give way and every figure, the totals included, keeps its line (a second line under a figure still wraps); in a column
+   of 494px the same columns cannot stand, so the table stands in a room and stacks by the room's width, uncut. The longest label wraps in its own
+   column where it stacks. Codes and sums are invented; each line's Owed is its Sold and Fees less its Paid and Refunded */
+const rm49 = (v) => "RM " + v.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const MONEY49 = ["Sold", "Paid", "Refunded", "Fees", "Owed after fees and refunds"];
+const money49 = (first, caption, rows) => {
+  const owed = (r) => r[2] + r[5] - r[3] - r[4], tot = (i) => rows.reduce((a, r) => a + (i === 6 ? owed(r) : r[i]), 0);
+  const cells = (v, note) => v.map((x, i) => `<td data-label="${MONEY49[i]}" class="is-num">${rm49(x)}${i === 2 && note ? `<span class="amb-table__sub amb-muted">${note}</span>` : ""}</td>`).join("");
+  return `<table class="amb-table amb-table--stack"><caption>${caption}</caption>
+<thead><tr><th scope="col">${first}</th>${MONEY49.map((w) => `<th scope="col" class="is-num">${w}</th>`).join("")}</tr></thead>
+<tbody>
+${rows.map((r) => `<tr><th scope="row"><button type="button" class="amb-ref" data-spec-toast="Opened ${r[0]}">${r[0]}</button><span class="amb-table__sub amb-muted">${r[1]}</span></th>${cells([r[2], r[3], r[4], r[5], owed(r)], r[6])}</tr>`).join("\n")}
+</tbody><tfoot><tr><th scope="row">Total</th>${cells([2, 3, 4, 5, 6].map(tot))}</tr></tfoot></table>`;
+};
+const wideMoney49 = money49("Associate", "Associates, the year to November 2026", [
+  ["KT2-ROV", "Sells to the Port, North and East stores, three lots a week", 456789.5, 398200, 2400, 1250, "a late lot, returned on 12 Nov 2026"],
+  ["NP8-WEL", "Introduced in October, sells to the North store alone", 123456, 120000, 0, 480],
+  ["QR3-DUN", "Sells by the bag at the East store's counter, paid weekly", 419753.5, 400000, 15000, 2100]]);
+const roomMoney49 = `<div class="amb-room">${money49("Order", "Earlier orders, in a column of 494px", [
+  ["EO1-PAL", "Placed on 04 Nov 2026", 212500, 200000, 0, 640],
+  ["EO2-HUN", "Placed on 11 Nov 2026", 148920.5, 148920.5, 0, 0],
+  ["EO3-VAR", "Placed on 18 Nov 2026", 305000, 250000, 12500, 1100, "two lots short, refunded on 20 Nov 2026"]])}</div>`;
 const workTabs = `<nav class="amb-tabbar" aria-label="Places">${[["check", "Queue"], ["doc", "Orders"], ["chart", "Prices"], ["search", "Search"]]
   .map(([i, l]) => `<button type="button" class="amb-tab"${l === "Queue" ? ' aria-current="page" aria-label="Queue, 6 waiting"' : ""}>${ic(i)}<span>${l}</span>${l === "Queue" ? '<span class="amb-tab__count" aria-hidden="true">6</span>' : ""}</button>`).join("")}</nav>`;
 /* a working shell (0.7.16, redrawn 0.7.20): the same kind of screen with amb-shell--work, in a wide frame: the hero a
@@ -1234,6 +1257,8 @@ ${part("Sortable heads in a wide table", "The same heads in a wide board: the so
 ${part("Table in parts", "One table, a part to each tbody, each opened by a group row that names it. A part that needs no room stands folded behind its own group row's button (ambient.js turns aria-expanded, and the stylesheet hides or draws the rows), and a part with nothing in it says so in one line. Where the table has no room, a line is a brief line: its title and a second line, its one lead figure at the right, the words that say what they are, the labelled figures, and the meter last. A register whose folded part may hold wider cells than the open ones takes amb-table--even, since an automatic layout fits its columns to the cells it draws and folding would move them. A reference that opens its record is amb-ref, words in a button, 44px for a thumb, and a line that holds one is 44px tall or more, its words level with the line's; where the table stacks, a reference alone in its cell has its 44px in its own line.", register47, "spec-stage--col")}
 ${part("Tables that share their heads", "Where the heads are the same, the columns are the same. Tables that follow each other are one table, a part to each tbody; tables set apart by something else (a card each, a month's select) are each amb-table--even (with amb-table--stack where a table has three columns or more, so it stacks where there is no room), a fixed layout in which a figure is 7rem, a day (is-day) 7.5rem and the words share what is left, so the columns meet down the page at any width, whatever each table holds; a reference or a code that has no break in it is broken at its column's edge.", evenTables47, "spec-stage--col")}
 ${part("Figures after figures", "In tables that share their heads, a figure after a figure keeps its own 7rem, and its column adds the 16px that stands it off the figure before; a day after a figure the same. So every figure has 7rem whatever stands before it, and RM 999,999.00 stands on one line, 16px or more clear of the figure before.", assocTables49, "spec-stage--col")}
+${part("A figure keeps its line", "In every table a figure keeps to one line, a total in the foot too, with its code where a cell writes one: where the columns run short the words give way, and a second line under a figure still wraps.", wideMoney49, "spec-stage--col")}
+${part("A table in a narrow column", "A column of 494px cannot hold five columns of six-figure sums. The table stands in a room (amb-room), which stacks it by the room's own width, so nothing is cut and nothing scrolls sideways; a label longer than its 7.5rem wraps in its own column.", roomMoney49, "spec-stage--col spec-stage--494")}
 ${part("Row", "A 56px thumb, two lines, what trails, and a hairline that starts where the text does. The thumb takes the mood of its own kind. A row is tappable whole and trails its amount, or it carries controls of its own and the amount moves to the second line. A suspended row says why in words. A meter row may stand with no thumb (an order's Collected and Paid, under a coin the order already shows): its label starts at the list's edge, its meter runs the row's whole width and its hairline from the row's own edge.",
   `<ul class="amb-list amb-list--ruled">${ACCOUNTS.slice(0, 2).map(accountRow).join("")}${controlRow(ACCOUNTS[3])}
 ${loanRow("HF", "Home financing", "Instalment 4 of 61, MYR 2,450.00 a month", 4, 61, "MYR 139,650.00")}
