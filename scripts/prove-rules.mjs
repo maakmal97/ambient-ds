@@ -1325,6 +1325,7 @@ const CASES = [
   ["a group mark on the heading of the lines' own column", GSB('<th scope="col">Line, MYR \'000</th>', '<th scope="col" data-amb-group="months">Line, MYR \'000</th>'), "carrying a group mark"],
   ["a column that belongs to no group", GSB('<th scope="col" class="is-num" data-amb-group="quarters">Q2</th>', '<th scope="col" class="is-num">Q2</th>'), "a column of a grouped statement that belongs to no group"],
   ["a group head row with no corner", GSB(GSROW1, "<tr>"), "does not open with the empty corner"],
+  ["a group head row with no corner and no cell", treed(GSBASE.replace(GSHEAD1, "<tr></tr>\n")), "does not open with the empty corner"],
   ["a group head row whose corner holds words", GSB(GSROW1, "<tr><td>Line</td>"), "does not open with the empty corner"],
   ["a group head row whose corner is a heading", GSB(GSROW1, '<tr><th scope="col"></th>'), "does not open with the empty corner"],
   ["a group head row whose corner carries a group mark", GSB(GSROW1, '<tr><td data-amb-group="months"></td>'), "does not open with the empty corner"],

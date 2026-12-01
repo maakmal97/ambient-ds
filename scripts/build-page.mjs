@@ -268,7 +268,7 @@ for (const t of find(top, (x) => x.tag === "table" && isGrouped(x))) {
   for (const h of gheads) if (grow && h.parent !== grow) say("outside", h, "a group head outside the group head row: the heads that name the groups are all in the first head row, over the column heads");
   if (grow) {
     const cells = els(grow), corner = cells[0], gh = cells.slice(1);
-    if (!corner || corner.tag !== "td" || said(corner) || corner.kids.length || (Number(attr(corner, "colspan")) || 1) !== 1 || grouped(corner) || started(corner)) bad(corner || grow, "a group head row that does not open with the empty corner: <td></td>, one cell over the lines' own headings, before the first group's head");
+    if (!corner || corner.tag !== "td" || corner.kids.length || (Number(attr(corner, "colspan")) || 1) !== 1 || grouped(corner) || started(corner)) bad(corner || grow, "a group head row that does not open with the empty corner: <td></td>, one cell over the lines' own headings, before the first group's head");
     for (const h of gh) {
       if (h.tag !== "th" || attr(h, "scope") !== "colgroup") say("hscope", h, `a group head that is not <th scope="colgroup"> (it is ${h.tag === "th" ? (attr(h, "scope") ? `scope="${attr(h, "scope")}"` : "a <th> with no scope") : "a <" + h.tag + ">"}): ${GROUPS_IS}`);
       else if (!said(h)) say("hname", h, 'a group head with no name: <th scope="colgroup" colspan="6" data-amb-group="months" data-amb-group-start>Months</th>');
