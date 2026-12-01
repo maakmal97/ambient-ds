@@ -131,9 +131,17 @@ for (const n of find(top, is("amb-claim--verified"))) {
   if (held && scope.tag !== "tr" && !find(scope, is("amb-cite")).length && !/\(#[\w-]+\)/.test(said(scope)) && !DATE.test(said(scope))) bad(n, 'Verified with nothing to check it against: follow it with the source, <cite class="amb-cite">Name, DD Mon YYYY, "Subject" (#014)</cite>, with the number of one written whole elsewhere on the page, (#014), or with a record and its date (Bank statement, 31 Oct 2026). What nobody can check is an Assumption or Unverified');
 }
 
+/* ---- column groups (0.7.43, G23): what the tables below read of them. A table's column heads are the cells of its last head row (a wide
+   statement has the group head row over it); it is grouped when a cell carries data-amb-group or a head is <th scope="colgroup"> ---- */
+const GROUP_ATTR = /(^|\s)data-amb-group(\s|=|$)/, START_ATTR = /(^|\s)data-amb-group-start(\s|=|$)/;
+const grouped = (n) => GROUP_ATTR.test(n.attrs || ""), started = (n) => START_ATTR.test(n.attrs || "");
+const headRows = (t) => find(t, (n) => n.tag === "tr" && n.parent.tag === "thead");
+const colHeads = (t) => { const r = headRows(t); return r.length ? els(r[r.length - 1]).filter((c) => c.tag === "th") : []; };
+const isGrouped = (t) => find(t, (n) => grouped(n) || started(n) || (n.tag === "th" && attr(n, "scope") === "colgroup")).length > 0;
+
 /* ---- tables: a stack's labels; then the financial table, before and after, the action register ---- */
 for (const t of find(top, is("amb-table"))) {
-  const heads = find(t, (n) => n.tag === "th" && n.parent.parent.tag === "thead"), rows = find(t, (n) => n.tag === "tr" && n.parent.tag !== "thead");
+  const heads = colHeads(t), rows = find(t, (n) => n.tag === "tr" && n.parent.tag !== "thead");
   const stack = t.cls.includes("amb-table--stack"), figures = t.cls.includes("amb-table--figures"), compare = t.cls.includes("amb-table--compare"), register = t.cls.includes("amb-table--register");
   if (stack) for (const td of find(t, (n) => n.tag === "td" && !n.parent.cls.includes("amb-table__none"))) if (!attr(td, "data-label")) { bad(td, `a cell of an amb-table--stack with no data-label: every <td> carries data-label="its column's heading", word for word, or it has no label on a phone`); break; }
   const src = heads.findIndex((h) => said(h, "amb-explain__line") === "Source");
@@ -147,19 +155,23 @@ for (const t of find(top, is("amb-table"))) {
     for (const th of find(t, (n) => n.tag === "th")) if (!attr(th, "scope")) { bad(th, 'a <th> with no scope: scope="col" in the heading row, scope="row" at the start of a line'); break; }
   }
   if (figures) {
-    if (heads.length > 6) bad(t, `a financial table of ${heads.length} columns: six at most, so it never runs off the page. Split it in two, each with its own caption`);
-    if (compare ? stack || heads.length !== 3 : heads.length > 3 && !stack) bad(t, compare ? "before and after is three columns (the measure, before, after) and never amb-table--stack" : "a financial table of more than three columns also takes amb-table--stack, so it reads on a phone");
+    const wide = t.cls.includes("amb-table--wide"), bands = wide && isGrouped(t);
+    /* 0.7.43 (G23): in a wide frame with column groups the cap is the groups' (read below); outside one it stays at six. A figures table in a
+       wide frame with no groups is refused (the review's L4): his A3 lets a table of figures scroll sideways only as a statement in groups */
+    if (wide && !bands) bad(t, `a financial table in a wide frame with no column groups: a table of figures scrolls sideways only as a statement in column groups (the owner's A3 for Salt Desk's Financials, 24 Nov 2026). Stack it (amb-table--stack, six columns at most), or name its groups over their columns (a first head row of <th scope="colgroup">, data-amb-group on each cell), up to three groups of six columns and a year`);
+    else if (!bands && heads.length > 6) bad(t, `a financial table of ${heads.length} columns: six at most, so it never runs off the page. Split it in two, each with its own caption`);
+    if (compare ? stack || heads.length !== 3 : heads.length > 3 && !stack && !wide) bad(t, compare ? "before and after is three columns (the measure, before, after) and never amb-table--stack" : "a financial table of more than three columns also takes amb-table--stack, so it reads on a phone");
     const numHeads = heads.filter(is("is-num"));
     if (!numHeads.length) bad(t, 'a financial table with no column of figures: class="is-num" goes on the <th> and every <td> of a column of numbers');
-    const inCols = numHeads.every((th) => said(th, "amb-explain__line").includes(", "));
+    const inCols = numHeads.every((th) => said(th, "amb-explain__line").includes(", ")) || (bands && heads.length > 0 && said(heads[0]).includes(", "));
     for (const tr of rows) {
       const nums = els(tr).filter((n) => n.tag === "td" && n.cls.includes("is-num")), head = els(tr).find((n) => n.tag === "th");
       if (nums.length && !inCols && !(head && said(head, "amb-table__sub").includes(", "))) { bad(tr, `a figure with no unit: put it in the column's heading ("Interest, MYR '000") or, where each line has its own, in the line's heading ("Rate, % p.a.")`); break; }
       const lettered = nums.find((td) => !/^([\d.,()+\- ]*|n\/a)$/.test(said(td, "amb-table__sub")));
       if (lettered) { bad(lettered, `a cell of figures reads "${said(lettered, "amb-table__sub")}": the unit goes in the heading, never in the cell, so the cell is the number alone (1,250.0). A cell of words drops is-num`); break; }
     }
-    const kids = els(t.parent), next = kids[kids.indexOf(t) + 1];
-    if (!next || !next.cls.includes("amb-basis")) bad(t, 'a financial table with no basis: straight after </table> comes <p class="amb-basis">what the figures rest on, in one line</p>');
+    const frame = wide && t.parent && t.parent.cls.includes("amb-wide") ? t.parent : t, kids = els(frame.parent), next = kids[kids.indexOf(frame) + 1];
+    if (!next || !next.cls.includes("amb-basis")) bad(t, `a financial table with no basis: straight after ${frame === t ? "</table>" : "the frame's </div>"} comes <p class="amb-basis">what the figures rest on, in one line</p>`);
   }
   if (register) {
     if (heads.map((h) => said(h, "amb-explain__line")).join("|") !== "Action|Owner|Due|State") bad(t, "an action register's four headings are Action, Owner, Due, State, in that order");
@@ -197,6 +209,8 @@ for (const n of find(top, (x) => x.cls.includes("amb-table__group") || x.cls.inc
       if (!said(th)) bad(th, 'a group row with no name: <th scope="rowgroup" colspan="3">Cash against it</th>');
       if (th.cls.includes("is-num") || n.cls.includes("is-num")) bad(th, "a group row with is-num: its name is words, set at the start of the line. Drop is-num");
       if (cols && (Number(attr(th, "colspan")) || 1) !== cols) bad(th, `a group row's colspan reads ${attr(th, "colspan") || "nothing"}: it spans every column of the table, colspan="${cols}"`);
+      /* 0.7.43 (G23): in a wide frame the row spans the whole table, so its name stands in one <span> that stays at the pinned column's edge as the frame scrolls sideways */
+      if (table.cls.includes("amb-table--wide") && (els(th).length !== 1 || els(th)[0].tag !== "span" || th.kids.some((x) => x.text !== undefined && x.text.trim()) || els(els(th)[0]).length)) bad(th, `a group row's name in a wide table with no <span> of its own: the row spans the whole table, and only a name inside one span stays in sight at the pinned column as the frame scrolls sideways, <th scope="rowgroup" colspan="${cols || "N"}"><span>Cash against it</span></th>`);
     }
   } else {
     const th = cells[0];
@@ -211,9 +225,82 @@ for (const n of find(top, (x) => x.cls.includes("amb-table__group") || x.cls.inc
   }
 }
 
+/* ---- column groups (0.7.43, G23; his answer of 24 Nov 2026, "Yes, extend A3"): a wide table of figures keeps its columns in groups (months,
+   quarters, halves, then the year), a first head row naming them over their columns and a rule at the start of each. The app chooses which
+   group shows, setting hidden on the cells of a group it stands down. Up to three groups of six columns and a year, only in a wide frame ---- */
+const GROUPS_IS = '<thead><tr><td></td><th scope="colgroup" colspan="6" data-amb-group="months" data-amb-group-start>Months</th>...<th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>Year</th></tr><tr><th scope="col">Line, MYR \'000</th><th scope="col" class="is-num" data-amb-group="months" data-amb-group-start>Jul</th><th scope="col" class="is-num" data-amb-group="months">Aug</th>...<th scope="col" class="is-num" data-amb-group="year" data-amb-group-start>CY 2026</th></tr></thead>, and every cell of a column below carries the attributes its head does';
+const tableOf = (n) => { let t = n.parent; while (t && t !== top && t.tag !== "table") t = t.parent; return t && t !== top ? t : null; };
+for (const n of find(top, (x) => grouped(x) || started(x))) {
+  const mark = grouped(n) && started(n) ? "data-amb-group and data-amb-group-start" : grouped(n) ? "data-amb-group" : "data-amb-group-start", table = tableOf(n);
+  if (grouped(n) && !attr(n, "data-amb-group")) { bad(n, `data-amb-group with no name: data-amb-group="months", the group's own word, the same on every cell of its columns and on its head`); continue; }
+  if (!table) { bad(n, `${mark} outside a table: column groups are marks on the cells of a wide statement, ${GROUPS_IS}`); continue; }
+  if (!((n.tag === "th" || n.tag === "td") && n.parent.tag === "tr" && n.parent.parent && ["thead", "tbody", "tfoot"].includes(n.parent.parent.tag))) bad(n, `${mark} on a <${n.tag}>: it marks a cell of a wide statement, a <th> or a <td> in its head, lines or foot`);
+}
+for (const t of find(top, (x) => x.tag === "table" && isGrouped(x))) {
+  const wide = t.cls.includes("amb-table--wide") && t.parent && t.parent.cls.includes("amb-wide"), gheads = find(t, (x) => x.tag === "th" && attr(x, "scope") === "colgroup");
+  const marks = find(t, (x) => grouped(x) || started(x));
+  if (!wide) { if (marks.length) bad(marks[0], `column groups on a table that is not wide: they stand only in a wide statement, <div class="amb-wide" role="region" aria-labelledby="stmt-cap" tabindex="0"><table class="amb-table amb-table--wide amb-table--figures">. Drop the marks, or put the table in its frame`); else bad(gheads[0], 'a group head row in a table with no column groups, and no wide frame to hold them: a head of <th scope="colgroup"> stands only over the columns of a wide statement'); continue; }
+  if (!t.cls.includes("amb-table--figures")) { bad(marks[0] || gheads[0], "column groups on a wide table that is not a figures table: a statement of figures carries them, <table class=\"amb-table amb-table--wide amb-table--figures\">, with its caption, its unit in the corner head and its basis. A price board or a lot table keeps one head row and no group marks"); continue; }
+  const rowsH = headRows(t);
+  if (rowsH.length > 2) { bad(rowsH[2], "a head of " + rowsH.length + " rows: a grouped statement has two, the group names, then the column heads"); continue; }
+  const crow = rowsH[rowsH.length - 1], cols = (crow ? els(crow) : []).map((c) => ({ el: c, g: grouped(c) ? attr(c, "data-amb-group") : undefined, s: started(c) }));
+  const once = new Set(), say = (k, n, what) => { if (!once.has(k)) { once.add(k); bad(n, what); } };
+  const groups = [];
+  for (const c of cols.slice(1)) {
+    if (!c.g) { say("none", c.el, `a column of a grouped statement that belongs to no group: every column after the lines' own headings carries data-amb-group="its group", the year's too, as a group of one`); continue; }
+    const last = groups[groups.length - 1], seen = groups.find((x) => x.key === c.g);
+    if (last && last.key === c.g) last.cols.push(c);
+    else if (seen) { say("apart" + c.g, c.el, `the "${c.g}" group's columns not side by side: a group is one run of columns, and the columns between belong to another. Put them together, or give the later ones a group of their own`); seen.cols.push(c); }
+    else groups.push({ key: c.g, cols: [c] });
+  }
+  if (cols[0] && (cols[0].g !== undefined || cols[0].s)) bad(cols[0].el, "the lines' own headings column carrying a group mark: it belongs to no group, since it is the pinned column that names each line");
+  if (!groups.length) { if (gheads.length) bad(gheads[0], "a group head row in a table with no column groups: its columns carry no data-amb-group, so there is nothing for the heads to name. Drop the row, or mark the groups on the cells, " + GROUPS_IS); continue; }
+  for (const g of groups) g.cols.forEach((c, i) => {
+    if (!i && !c.s) say("start" + g.key, c.el, `data-amb-group-start missing from the first column of the "${g.key}" group: its head and every cell of that column carry it, and it draws the rule`);
+    if (i && c.s) say("second" + g.key, c.el, `data-amb-group-start on the ${i === 1 ? "second" : "later"} column of the "${g.key}" group: only a group's first column carries it, since it draws the rule that starts the group`);
+  });
+  for (const g of groups) if (g.cols.length > 6) say("six" + g.key, g.cols[6].el, `a group of ${g.cols.length} columns ("${g.key}"): six at most. Split it in two groups, or leave out what a reader does not need`);
+  groups.forEach((g, i) => { if (g.cols.length === 1 && i < groups.length - 1) say("lone", g.cols[0].el, `a group of one column that is not last ("${g.key}"): only the year, last, stands alone; a group beside others holds two columns or more`); });
+  /* the review's L6: the app's listener keeps the year shown by its name, so a last group of one is named "year", and "year" is one column, last */
+  const lastG = groups[groups.length - 1];
+  if (lastG.cols.length === 1 && lastG.key !== "year") say("yearname", lastG.cols[0].el, `a last group of one column named "${lastG.key}": the year, alone and last, is data-amb-group="year", the name the listener keeps shown whatever the reader chooses`);
+  groups.forEach((g, i) => { if (g.key === "year" && (g.cols.length !== 1 || i !== groups.length - 1)) say("yearat", g.cols[0].el, `a "year" group of ${g.cols.length} column(s) that is ${i === groups.length - 1 ? "last" : "not last"}: the year is one column, last, since the listener keeps it shown whatever the reader chooses`); });
+  const big = groups.filter((g) => g.cols.length > 1);
+  if (big.length > 3) say("fourth", big[3].cols[0].el, `a fourth group of columns ("${big[3].key}"): up to three groups of six, then the year as a group of one, last. Leave a group out, or split the statement in two`);
+  /* the group head row stands over the column heads: an empty corner, then each group's head in the columns' order */
+  if (rowsH.length === 1) bad(rowsH[0], "column groups with no group head row naming them: a first head row stands over the column heads, " + GROUPS_IS);
+  const grow = rowsH.length === 2 ? rowsH[0] : null;
+  for (const h of gheads) if (grow && h.parent !== grow) say("outside", h, "a group head outside the group head row: the heads that name the groups are all in the first head row, over the column heads");
+  if (grow) {
+    const cells = els(grow), corner = cells[0], gh = cells.slice(1);
+    if (!corner || corner.tag !== "td" || corner.kids.length || (Number(attr(corner, "colspan")) || 1) !== 1 || grouped(corner) || started(corner)) bad(corner || grow, "a group head row that does not open with the empty corner: <td></td>, one cell over the lines' own headings, before the first group's head");
+    for (const h of gh) {
+      if (h.tag !== "th" || attr(h, "scope") !== "colgroup") say("hscope", h, `a group head that is not <th scope="colgroup"> (it is ${h.tag === "th" ? (attr(h, "scope") ? `scope="${attr(h, "scope")}"` : "a <th> with no scope") : "a <" + h.tag + ">"}): ${GROUPS_IS}`);
+      else if (!said(h)) say("hname", h, 'a group head with no name: <th scope="colgroup" colspan="6" data-amb-group="months" data-amb-group-start>Months</th>');
+      if (!grouped(h) || !started(h)) say("hmark", h, `a group head without ${!grouped(h) && !started(h) ? "data-amb-group and data-amb-group-start" : !grouped(h) ? "data-amb-group" : "data-amb-group-start"}: it carries both, the group's own word (the app hides the head with the group) and the start that draws its rule`);
+    }
+    const names = gh.map((h) => attr(h, "data-amb-group")), want = groups.map((g) => g.key);
+    if (names.join("|") !== want.join("|")) bad(gh[0] || grow, `a group head row whose groups are not in the columns' order: it reads ${names.map((x) => x || "no group").join(", ") || "no group"}, and the columns run ${want.join(", ")}, one head for each group, in that order`);
+    else gh.forEach((h, i) => { const n = groups[i].cols.length; if ((Number(attr(h, "colspan")) || 1) !== n) say("span" + i, h, `a colgroup head whose colspan reads ${attr(h, "colspan") || "nothing"}: its group ("${groups[i].key}") runs ${n} column${n === 1 ? "" : "s"}, colspan="${n}"`); });
+  }
+  /* every cell below the heads carries the attributes of its column's head; a group row spans every column and carries none */
+  for (const tr of find(t, (x) => x.tag === "tr" && x.parent.tag !== "thead")) {
+    let at = 0;
+    for (const c of els(tr)) {
+      const span = Number(attr(c, "colspan")) || 1, col = span === 1 && !tr.cls.includes("amb-table__group") ? cols[at] : null;
+      at += span;
+      if (!col) { if (grouped(c) || started(c)) say("spanning", c, "a group mark on a cell that is no single column's (a group row, or a cell past the heads' columns): it carries none"); continue; }
+      if (c.tag === "th" && at === 1) { if (grouped(c) || started(c)) say("first", c, "a group mark on a line's own heading: the pinned column belongs to no group"); continue; }
+      if (grouped(c) ? attr(c, "data-amb-group") !== col.g : col.g !== undefined) say("cellgroup", c, `a cell whose group differs from its column head's: the head says ${col.g ? `"${col.g}"` : "no group"} and the cell ${grouped(c) ? `"${attr(c, "data-amb-group")}"` : "none"}. Every cell of a column carries the same data-amb-group as the column's head`);
+      if (started(c) !== col.s) say("cellstart", c, `a cell whose data-amb-group-start differs from its column head's: the head ${col.s ? "carries it" : "does not"} and the cell ${started(c) ? "does" : "does not"}. A group's first column carries it in the head, every line and the foot, and no other column does`);
+    }
+  }
+  const sorted = find(t, (x) => x.cls.includes("amb-explain") || x.cls.includes("amb-sort"));
+  if (sorted.length) bad(sorted[0], "a head that explains itself or sorts in a table of column groups: the two head rows are pinned and the statement's lines stand in a fixed order, so its heads are plain words. Write what a column means in the table's basis");
+}
+
 /* ---- 0.7.47: the parts of a register. A group that folds, a brief line, a part with nothing in it, tables that share their heads, a reference.
    (The owner's words of 01 Dec 2026: a book with no reward starts folded; tables with the same column headers do not take different widths.) ---- */
-const tableOf = (n) => { let t = n.parent; while (t && t !== top && t.tag !== "table") t = t.parent; return t && t !== top ? t : null; };
 const colsOf = (t) => { const first = find(t, (x) => x.tag === "tr" && x.parent.tag === "thead")[0]; return first ? els(first).reduce((s, c) => s + (Number(attr(c, "colspan")) || 1), 0) : 0; };
 /* a group that folds: the group row's own words are one button, the page's script flips its aria-expanded, the stylesheet hides or draws the part */
 const TOGGLE_IS = '<tbody id="assoc-oil"><tr class="amb-table__group"><th scope="rowgroup" colspan="6"><button class="amb-table__toggle" type="button" aria-controls="assoc-oil" aria-expanded="false">Oil, 1 associate, no reward on this book</button></th></tr><tr>...the part\'s rows...</tr></tbody>';
@@ -1169,11 +1256,11 @@ for (const fr of find(top, is("amb-wide"))) {
   else if (ground && ground !== "amb-pane" && ground !== "amb-sheet") bad(fr, `a wide table standing on ${ground}, whose ground its pinned cells do not draw: stand it on the page, in a pane (amb-pane) or in a sheet`);
 }
 for (const t of find(top, is("amb-table--wide"))) {
-  const heads = find(t, (n) => n.tag === "th" && n.parent.parent.tag === "thead"), bodied = find(t, (n) => n.tag === "tr" && n.parent.tag === "tbody");
+  const heads = colHeads(t), bodied = find(t, (n) => n.tag === "tr" && n.parent.tag === "tbody");
   if (t.tag !== "table" || !t.parent || !t.parent.cls.includes("amb-wide")) bad(t, `an amb-table--wide outside an amb-wide frame: the frame is what scrolls, so the table stands inside one, ${WIDE_IS}`);
   if (t.cls.includes("amb-table--stack")) bad(t, "amb-table--wide with amb-table--stack: a wide table keeps its columns at every width and never stacks. One that stacks drops amb-table--wide and its frame");
   if (heads.length < 5) bad(t, `a wide table of ${heads.length} columns: five at least, for fewer fit a phone. A plain table, or amb-table--stack, holds fewer columns`);
-  for (const tr of find(t, (n) => n.tag === "tr" && n.parent.tag !== "thead")) { const c = els(tr)[0]; if (!c || c.tag !== "th" || attr(c, "scope") !== "row") { bad(tr, 'a line of a wide table is led by its name, <th scope="row">, which stays in sight as the table scrolls, then its <td> cells'); break; } }
+  for (const tr of find(t, (n) => n.tag === "tr" && n.parent.tag !== "thead" && !n.cls.includes("amb-table__group"))) { const c = els(tr)[0]; if (!c || c.tag !== "th" || attr(c, "scope") !== "row") { bad(tr, 'a line of a wide table is led by its name, <th scope="row">, which stays in sight as the table scrolls, then its <td> cells'); break; } }
   const ex = find(t, is("amb-explain"));
   if (ex.length && bodied.length < 4) bad(ex[0], `a wide table of ${bodied.length} lines whose heads explain themselves: four lines at least, so a line has room under its head inside the frame, which clips. With fewer, write what the heads mean in the table's basis`);
 }
@@ -1332,6 +1419,39 @@ for (const s of find(top, is("amb-stepper"))) {
   const lo = num(attr(fld, "min") ?? ""), hi = num(attr(fld, "max") ?? ""), v = num(attr(fld, "value") ?? "");
   if (isNaN(lo) || isNaN(hi) || !(lo < hi) || isNaN(v) || v < lo || v > hi) bad(fld, `a stepper's field has a min, a max and a value between them: here min="${attr(fld, "min") ?? ""}" max="${attr(fld, "max") ?? ""}" value="${attr(fld, "value") ?? ""}"`);
   if (!field || !find(field, is("amb-field__label")).length) bad(s, 'a stepper stands in <div class="amb-field"> after its <label class="amb-field__label" for="the field\'s id">, which says what is counted');
+}
+/* 0.7.43 (G20): a stepper whose unit is not in its label says its figure with the unit, signed ("+10%"). Its field carries data-amb-unit, and a
+   head stands first in the field: <div class="amb-stepper__head"> holding the label, then <output class="amb-stepper__value" for="the field's id">.
+   ambient.js writes the output and the field's aria-valuetext as the figure moves (a step, a typed figure, the page opening), so the page is
+   written with the word it would write at the figure now: the builder spells it as the script does and refuses a head, an output or a unit that
+   does not match. The unit is % or one word; a word stands a space after the figure, and a figure in the thousands takes its comma. A
+   currency code is never a unit (the review's M2): money writes its code first (MYR 1,250.00), so it stands in the label (Buying cost, MYR) */
+{
+  const UNIT = /^(%|[A-Za-z]+)$/, spell = (v, below, unit) => (v > 0 && below ? "+" : v < 0 ? "\u2212" : "") + comma(Math.abs(v)) + (/^[A-Za-z]/.test(unit) ? " " : "") + unit;
+  const USE = '<div class="amb-field"><div class="amb-stepper__head"><label class="amb-field__label" for="plan-demand">Demand</label><output class="amb-stepper__value" for="plan-demand">+10%</output></div>, then the <div class="amb-stepper"> row, whose input is <input class="amb-input" id="plan-demand" type="number" min="-50" max="50" step="10" value="10" data-amb-unit="%" aria-valuetext="+10%">';
+  for (const o of find(top, is("amb-stepper__value"))) if (!o.parent || !o.parent.cls.includes("amb-stepper__head") || !o.parent.parent || !els(o.parent.parent).some(is("amb-stepper"))) bad(o, "amb-stepper__value outside a stepper's head: the figure in words is the output of the head over a stepper's row. " + USE);
+  for (const h of find(top, is("amb-stepper__head"))) if (!h.parent || !h.parent.cls.includes("amb-field") || !els(h.parent).some(is("amb-stepper"))) bad(h, "amb-stepper__head outside a stepper's field: it is the first child of the <div class=\"amb-field\"> that holds the stepper. " + USE);
+  for (const s of find(top, is("amb-stepper"))) {
+    const k = els(s), fld = k[1], field = within(s, "amb-field");
+    if (k.length !== 3 || !fld || fld.tag !== "input" || !field) continue;
+    const unit = attr(fld, "data-amb-unit"), kids = els(field), head = kids.find(is("amb-stepper__head")), inHead = head ? els(head) : [], out = inHead.find(is("amb-stepper__value")), lab = inHead[0];
+    if (unit === undefined && !head) continue;
+    const id = attr(fld, "id"), lo = num(attr(fld, "min") ?? ""), v = num(attr(fld, "value") ?? "");
+    if (unit === undefined) bad(head, "a head over a stepper whose field has no data-amb-unit: the head says the figure with its unit, so the field carries data-amb-unit=\"%\" (or one word). " + USE);
+    else if (!out) bad(fld, "data-amb-unit on a stepper's field with no output in its head: " + USE);
+    else if (kids[0] !== head || kids[1] !== s) bad(head, "a stepper's head that does not stand first in its field, straight above the stepper's row (the label is inside it, not above it): " + USE);
+    else if (head.tag !== "div" || inHead.length !== 2 || lab.tag !== "label" || !lab.cls.includes("amb-field__label") || !said(lab)) bad(head, "a stepper's head holds its label and then its output, and nothing else: " + USE);
+    else if (!id || attr(lab, "for") !== id) bad(lab, "a head's label that is not tied to its field: <label class=\"amb-field__label\" for=\"the field's id\">, the id the stepper's input carries");
+    else if (out.tag !== "output") bad(out, "a stepper's figure in words is an <output>, not a <" + out.tag + ">: " + USE);
+    else if (attr(out, "for") !== id) bad(out, `an output whose for is "${attr(out, "for") ?? ""}" and not its field's id "${id}": <output class="amb-stepper__value" for="${id}">`);
+    else if (/^[A-Z]{3}$/.test(unit)) bad(fld, `a stepper's unit reads "${unit}", a currency code: money keeps its code in the label, written first as a reader sees money (<label class="amb-field__label" for="${id}">Buying cost, ${unit}</label>), so it is never a stepper's unit. A stepper of money has its label above the row and no head`);
+    else if (!UNIT.test(unit)) bad(fld, `a stepper's unit reads "${unit}": data-amb-unit is % or one word (bags), never a phrase, a symbol, a currency code or nothing`);
+    else if (!isNaN(v)) {
+      const want = spell(v, lo < 0, unit);
+      if (said(out) !== want) bad(out, `a stepper's output reads "${said(out)}" and its field's figure ${v}${unit} is written "${want}": ambient.js writes it so as the figure moves, signed where the field's min is below nought, with the true minus; the page opens with the same word`);
+      else if (attr(fld, "aria-valuetext") !== want) bad(fld, `a stepper's field with data-amb-unit says its figure to a screen reader too: aria-valuetext="${want}", the same word as its output`);
+    }
+  }
 }
 for (const s of find(top, is("amb-slider"))) {
   const fld = find(s, is("amb-slider__input"))[0], out = find(s, is("amb-slider__value"))[0], lab = find(s, is("amb-field__label"))[0];

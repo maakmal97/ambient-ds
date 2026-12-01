@@ -66,11 +66,17 @@ const VAL16 = /<span class="amb-setting__value">[^<]*<\/span>/.exec(work)[0], to
 /* 0.7.42, G21: a row of fields with one action, put into the work screen before the order's stepper, changed one way at a time */
 const ROW21 = cut(/<div class="amb-fields"[\s\S]*?<\/div>\n<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"[^>]*>Reset<\/button>\n<\/div>/);
 const r21 = (row) => salted.replace(BAGS, row + "\n" + BAGS), RW = (a, b) => r21(ROW21.replace(a, b));
-const F21 = /<div class="amb-field"><label class="amb-field__label" for="plan-demand">[\s\S]*?<\/div><\/div>\n/.exec(ROW21)[0], RUN21 = /<div class="amb-field"><label class="amb-field__label" for="plan-run">[\s\S]*?<\/div>\n/.exec(ROW21)[0];
+const F21 = /<div class="amb-field"><div class="amb-stepper__head"><label class="amb-field__label" for="plan-demand">[\s\S]*?<\/div><\/div>\n/.exec(ROW21)[0], RUN21 = /<div class="amb-field"><label class="amb-field__label" for="plan-run">[\s\S]*?<\/div>\n/.exec(ROW21)[0];
 const ACT21 = /<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act"[^>]*>Reset<\/button>\n/.exec(ROW21)[0], INPUT21 = /<input class="amb-input" id="plan-run"[^>]*>/.exec(ROW21)[0];
 const F21B = F21.replace(/plan-demand/g, "plan-d2"), F21C = F21.replace(/plan-demand/g, "plan-d3"), OPEN21 = '<div class="amb-fields" role="group" aria-label="Plan the month">\n';
 const SEL21 = '<label class="amb-field"><span class="amb-field__label">Deliver from</span><span class="amb-select"><select class="amb-input"><option>North store</option><option selected>Port store</option></select><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-chevron"/></svg></span></label>\n';
 const ROWOF = (...inner) => r21(OPEN21 + inner.join("") + "</div>");
+/* 0.7.43, G20: a stepper that says its figure with its unit (the Parts' planner field), taken apart one way at a time: its head, its label and its output
+   are cut out of the field, and u20 changes the field in pairs of (from, to) before it is put into the work screen */
+const HEAD20 = /<div class="amb-stepper__head">[\s\S]*?<\/div>\n/.exec(F21)[0], LAB20 = /<label[^>]*>Demand<\/label>/.exec(HEAD20)[0], OUT20 = /<output[^>]*>[^<]*<\/output>/.exec(HEAD20)[0];
+const MINUS = String.fromCharCode(0x2212), s20 = (h) => r21(F21.replace(HEAD20, h));
+const u20 = (...p) => { let h = F21; for (let i = 0; i < p.length; i += 2) h = h.replace(p[i], () => p[i + 1]); return r21(h); };
+const W20 = (unit, word) => u20('data-amb-unit="%"', `data-amb-unit="${unit}"`, ">+10%<", `>${word}<`, 'aria-valuetext="+10%"', `aria-valuetext="${word}"`);
 const sub15 = (w, tag = "span") => `<span class="amb-setting__value">MYR 1,200<${tag} class="amb-setting__sub">${w}</${tag}></span>`;
 /* 0.7.5: the work screen's panes in the one place shown, a save bar over its tab bar, and a to-do to Watch */
 const PANES5 = '<div class="amb-split amb-split--panes">', HIDDEN = '<div class="amb-place" hidden><div class="amb-stack"><p class="amb-empty">No group orders open.</p></div></div>';
@@ -203,6 +209,37 @@ const PN = (fn) => plan.replace(MROW, (r) => fn(r));
 const PM = (c) => plan.replace(PLANM, () => PLANM.replace('class="amb-meter"', `class="${c}"`)), PLAN = plan;
 const PACE0 = `<span class="amb-pace" aria-hidden="true">${GL(5, 2.5)}${PL(450, 225)}</span>`;
 const PA = (g = GL(5, 2.5), p = PL(450, 225)) => work.replace(ROWSUB, () => ROWSUB + `<span class="amb-pace" aria-hidden="true">${g}${p}</span>`);
+/* 0.7.43, G23: the Parts' wide statement in column groups (its Segment, frame and basis), put before the work screen's inbox heading, changed one way at a time;
+   GS is a small one made from a list of groups, [name, columns] each: two lines, a subtotal, a group row and a foot, every column carrying its head's marks.
+   UNGROUP takes the marks and the group head row off one; FN is a stacking figures table of n columns, put into the report ahead of its own */
+const STMT = cut(/<div class="amb-segment" role="group" aria-label="Columns shown">[\s\S]*?<p class="amb-basis">[^\n]*<\/p>\n(?=<\/div>)/);
+const SG = (a, b) => { if (!STMT.includes(a)) throw new Error("not in the statement: " + a); return treed(STMT.replace(a, () => b)); };
+const GS = (spec = [["months", 6], ["quarters", 4], ["halves", 2], ["year", 1]]) => {
+  const cols = spec.flatMap(([g, n]) => Array.from({ length: n }, (_, i) => ({ g, i, w: g[0].toUpperCase() + (i + 1) })));
+  const m = (c) => ` data-amb-group="${c.g}"${c.i ? "" : " data-amb-group-start"}`, cells = (v) => cols.map((c) => `<td class="is-num"${m(c)}>${v}</td>`).join("");
+  return `<div class="amb-wide" role="region" aria-labelledby="gs-cap" tabindex="0"><table class="amb-table amb-table--wide amb-table--figures"><caption id="gs-cap">A statement</caption>
+<thead>
+<tr><td></td>${spec.map(([g, n]) => `<th scope="colgroup" colspan="${n}" data-amb-group="${g}" data-amb-group-start>${g}</th>`).join("")}</tr>
+<tr><th scope="col">Line, MYR '000</th>${cols.map((c) => `<th scope="col" class="is-num"${m(c)}>${c.w}</th>`).join("")}</tr>
+</thead>
+<tbody>
+<tr><th scope="row">Revenue</th>${cells("4.0")}</tr>
+<tr><th scope="row">Cost of goods</th>${cells("-1.5")}</tr>
+<tr class="amb-table__subtotal"><th scope="row">Gross margin</th>${cells("2.5")}</tr>
+</tbody>
+<tbody>
+<tr class="amb-table__group"><th scope="rowgroup" colspan="${cols.length + 1}"><span>After margin</span></th></tr>
+<tr><th scope="row">Tax</th>${cells("-0.5")}</tr>
+</tbody>
+<tfoot><tr><th scope="row">Profit</th>${cells("2.0")}</tr></tfoot></table></div>
+<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Invented, and level in every column.</p>`;
+};
+const GSHEAD1 = /<tr><td><\/td>.*?<\/tr>\n/, MARKS = / data-amb-group(-start|="[^"]*")/g, UNGROUP = (t) => t.replace(GSHEAD1, "").replace(MARKS, "").replace(/(<th scope="col" class="is-num">)(\w+)</g, "$1$2, MYR '000<");
+const GSBASE = GS(), GSB = (a, b) => { if (!GSBASE.includes(a)) throw new Error("not in the small statement: " + a); return treed(GSBASE.replace(a, () => b)); };
+const FN = (n) => { const h = Array.from({ length: n - 1 }, (_, i) => `Column ${i + 1}, MYR '000`); return `<div class="amb-stack"><table class="amb-table amb-table--stack amb-table--figures"><caption>Many columns</caption><thead><tr><th scope="col">Line</th>${h.map((x) => `<th scope="col" class="is-num">${x}</th>`).join("")}</tr></thead><tbody><tr><th scope="row">Revenue</th>${h.map((x) => `<td data-label="${x}" class="is-num">1.0</td>`).join("")}</tr></tbody></table>
+<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Invented.</p>`; };
+const FNREP = (n) => report.replace(FIG19, FN(n) + "\n" + FIG19.replace('<div class="amb-stack">', ""));
+const GSROW1 = '<tr><td></td>', GSMON = 'colspan="6" data-amb-group="months" data-amb-group-start>months</th>', GSHEAD2 = '<th scope="col" class="is-num" data-amb-group="months" data-amb-group-start>M1</th>';
 /* 0.7.47: the Parts' register in parts (a brief table, a part open behind its toggle, a part folded, a part with nothing in it) and its two tables that share
    their heads, each put into the work screen before the inbox heading and changed one way at a time. RG swaps one exact string in the register, EV in the two tables;
    TOGO is the open part's toggle whole, GASP the folded part whole, NONER the none row, REFB a reference's button */
@@ -778,6 +815,48 @@ const CASES = [
   ["a row whose Reset names its state in its label as it stands", RW('amb-fields__act" aria-disabled="true"', 'amb-fields__act" aria-disabled="true" aria-label="Reset, not hidden or disabled"'), null],
   ["a row whose Reset names its state in a label in single quotes as it stands", RW('amb-fields__act" aria-disabled="true"', "amb-fields__act\" aria-disabled=\"true\" aria-label='Reset, not hidden or disabled'"), null],
   ["the row's action class on a pill in a field", r21('<div class="amb-field"><label class="amb-field__label" for="plan-solo">Solo</label><input class="amb-input" id="plan-solo" type="number">' + ACT21 + "</div>"), "amb-fields__act outside a row of fields"],
+  /* 0.7.43: a stepper that says its figure with its unit (G20), taken apart one way at a time */
+  ["a stepper that says its figure with its unit, alone, as it stands", r21(F21), null],
+  ["a stepper that says its figure in a word, a space after the figure, as it stands", W20("bags", "+10 bags"), null],
+  ["a stepper whose unit is a currency code", W20("MYR", "+10 MYR"), "a currency code: money keeps its code in the label"],
+  ["a stepper that says a figure in the thousands with its comma, as it stands", u20('data-amb-unit="%"', 'data-amb-unit="bags"', 'max="50"', 'max="5000"', 'value="10"', 'value="1250"', ">+10%<", ">+1,250 bags<", 'aria-valuetext="+10%"', 'aria-valuetext="+1,250 bags"'), null],
+  ["a stepper whose figure in the thousands is written without its comma", u20('data-amb-unit="%"', 'data-amb-unit="bags"', 'max="50"', 'max="5000"', 'value="10"', 'value="1250"', ">+10%<", ">+1250 bags<", 'aria-valuetext="+10%"', 'aria-valuetext="+1250 bags"'), 'is written "+1,250 bags"'],
+  ["a stepper that says nought with no sign as it stands", u20(">+10%<", ">0%<", 'value="10"', 'value="0"', 'aria-valuetext="+10%"', 'aria-valuetext="0%"'), null],
+  ["a stepper whose least is nought says its figure with no sign as it stands", u20('min="-50"', 'min="0"', ">+10%<", ">10%<", 'aria-valuetext="+10%"', 'aria-valuetext="10%"'), null],
+  ["a stepper with a unit and no output in its head", u20(OUT20, ""), "no output in its head"],
+  ["a stepper with a unit whose label stands above it and no head", s20(LAB20 + "\n"), "no output in its head"],
+  ["a row whose first stepper has a unit and no output", RW(OUT20, ""), "no output in its head"],
+  ["the order's stepper with a unit and no head", work.replace('value="120">', 'value="120" data-amb-unit="bags">'), "no output in its head"],
+  ["a head that holds an output and no label", s20('<div class="amb-stepper__head">' + OUT20 + "</div>\n"), "holds its label and then its output"],
+  ["a head that holds a hint as well", u20(OUT20 + "</div>", OUT20 + '<span class="amb-field__hint">In tens.</span></div>'), "holds its label and then its output"],
+  ["a head that holds its output before its label", u20(LAB20 + OUT20, OUT20 + LAB20), "holds its label and then its output"],
+  ["a head whose label is a span", u20(LAB20, LAB20.replace("<label", "<span").replace("</label>", "</span>")), "holds its label and then its output"],
+  ["a head whose label has lost its class", u20(LAB20, LAB20.replace(' class="amb-field__label"', "")), "holds its label and then its output"],
+  ["a head whose label is empty", u20(LAB20, LAB20.replace(">Demand<", "><")), "holds its label and then its output"],
+  ["a head that is a span", s20(HEAD20.replace('<div class="amb-stepper__head">', '<span class="amb-stepper__head">').replace("</div>", "</span>")), "holds its label and then its output"],
+  ["a head under a label of the field's own", u20(HEAD20, '<label class="amb-field__label" for="plan-demand">Demand</label>\n' + HEAD20), "does not stand first"],
+  ["a head under the stepper", r21(F21.replace(HEAD20, "").replace(/<\/div>\n$/, HEAD20.trim() + "</div>\n")), "does not stand first"],
+  ["a head whose label names no field", u20(LAB20, LAB20.replace('for="plan-demand"', 'for="plan-else"')), "not tied to its field"],
+  ["a head whose label has no for", u20(LAB20, LAB20.replace(' for="plan-demand"', "")), "not tied to its field"],
+  ["an output that is a span", u20(OUT20, OUT20.replace("<output", "<span").replace("</output>", "</span>")), "is an <output>"],
+  ["an output whose for names no field", u20(OUT20, OUT20.replace('for="plan-demand"', 'for="plan-else"')), "an output whose for is"],
+  ["an output with no for", u20(OUT20, OUT20.replace(' for="plan-demand"', "")), "an output whose for is"],
+  ["an output that says another figure", u20(">+10%<", ">+20%<"), "a stepper's output reads"],
+  ["an output with no sign where one is due", u20(">+10%<", ">10%<"), "a stepper's output reads"],
+  ["an output with a sign where the least is nought", u20('min="-50"', 'min="0"'), "a stepper's output reads"],
+  ["an output with a hyphen for the minus", RW("for=\"plan-cost\">" + MINUS + "5%<", 'for="plan-cost">-5%<'), "a stepper's output reads"],
+  ["an output with no space before a word", W20("bags", "+10bags"), "a stepper's output reads"],
+  ["a figure with no aria-valuetext", u20(' aria-valuetext="+10%"', ""), "says its figure to a screen reader"],
+  ["a figure whose aria-valuetext is another word", u20('aria-valuetext="+10%"', 'aria-valuetext="10"'), "says its figure to a screen reader"],
+  ["a unit of two words", W20("per cent", "+10 per cent"), "a stepper's unit reads"],
+  ["a unit that is a symbol", W20("&euro;", "+10&euro;"), "a stepper's unit reads"],
+  ["a unit with a digit in it", W20("m2", "+10 m2"), "a stepper's unit reads"],
+  ["a unit that is nothing", W20("", "+10"), "a stepper's unit reads"],
+  ["a head over a field with no unit", u20(' data-amb-unit="%"', ""), "has no data-amb-unit"],
+  ["a stepper's output in a slider's head", r21(SLIDE.replace("amb-slider__value", "amb-stepper__value")), "outside a stepper's head"],
+  ["a second output beside the stepper's row", r21(F21.replace(/<\/div>\n$/, OUT20 + "</div>\n")), "outside a stepper's head"],
+  ["a stepper's head on its own", r21(HEAD20), "amb-stepper__head outside a stepper's field"],
+  ["a stepper's head in a field with no stepper", r21('<div class="amb-field">' + HEAD20 + '<input class="amb-input" id="plan-demand" type="number"></div>'), "amb-stepper__head outside a stepper's field"],
   ["a select with no chevron", work.replace(/(<\/select>)<svg[^>]*><use href="#amb-chevron"\/><\/svg>/, "$1"), "then its chevron"],
   ["filters with none pressed", work.replace('aria-pressed="true">All', 'aria-pressed="false">All'), "0 filters pressed"],
   ["a filter with no count", work.replace('Approvals <span class="amb-segment__count">1</span>', "Approvals"), "a filter with no count"],
@@ -1226,6 +1305,79 @@ const CASES = [
   ["a pace beside a meter that stands outside its button, in the same row", PA().replace('<li><button type="button" class="amb-row"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold', '<li class="amb-row"><button type="button" class="amb-row__main"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold').replace('<span class="amb-row__act">Answer</span></span></button></li>', '<span class="amb-row__act">Answer</span></span></button><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress></li>'), "a second measure"],
   ["a pace beside a meter", PA().replace('<span class="amb-row__age">12 min</span>', '<span class="amb-row__age">12 min</span><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress>'), "a second measure"],
   ["two paces on one row", PA().replace(PACE0, PACE0 + PACE0), "straight after the row's second line"],
+  /* 0.7.43: column groups in a wide statement (G23) */
+  ["a wide statement in column groups as the Parts show it", treed(STMT), null],
+  ["a small wide statement of three groups and a year", treed(GSBASE), null],
+  ["a wide statement of three groups and no year", treed(GS([["months", 3], ["quarters", 2], ["halves", 2]])), null],
+  ["a wide statement of one group of six and the year", treed(GS([["months", 6], ["year", 1]])), null],
+  ["a wide statement in column groups in a pane", treed('<div class="amb-pane">' + STMT + "</div>"), null],
+  ["a wide figures table of six columns and no groups", treed(UNGROUP(GS([["months", 5]]))), "in a wide frame with no column groups: a table of figures scrolls"],
+  ["a wide figures table of seven columns and no groups", treed(UNGROUP(GS([["months", 6]]))), "in a wide frame with no column groups: a table of figures scrolls"],
+  /* the review's L6: the year is named "year", one column, last */
+  ["a wide statement whose last group of one is not named year", treed(GS([["months", 3], ["quarters", 2], ["cy", 1]])), 'a last group of one column named "cy"'],
+  ["a wide statement whose year group has two columns", treed(GS([["months", 3], ["quarters", 2], ["year", 2]])), 'a "year" group of 2 column(s) that is last'],
+  ["a wide statement whose year group is not last", treed(GS([["months", 3], ["year", 1], ["quarters", 2]])), 'a "year" group of 1 column(s) that is not last'],
+  ["a stacking figures table of six columns and no groups", FNREP(6), null],
+  ["a stacking figures table of seven columns and no groups", FNREP(7), "a financial table of 7 columns: six at most"],
+  ["a wide statement in column groups whose frame has no basis straight after it", GSB('</table></div>\n<p class="amb-basis">', '</table></div>\n<p class="amb-prose">'), "straight after the frame's </div>"],
+  ["a wide statement in column groups with no unit in its corner head or its columns", GSB("<th scope=\"col\">Line, MYR '000</th>", '<th scope="col">Line</th>'), "a figure with no unit"],
+  ["group marks on a table that is not wide", T19('<td data-label="October, MYR \'000" class="is-num">160.7</td>', '<td data-label="October, MYR \'000" class="is-num" data-amb-group="months">160.7</td>'), "column groups on a table that is not wide"],
+  ["a group head row in a table that is not wide", T19("<thead><tr>", '<thead><tr><td></td><th scope="colgroup" colspan="2">Months</th></tr><tr>'), "a group head row in a table with no column groups, and no wide frame"],
+  ["a group mark outside any table", treed('<div data-amb-group="months">Months</div>'), "data-amb-group outside a table"],
+  ["a group mark on a span in a cell", GSB('<td class="is-num" data-amb-group="months" data-amb-group-start>4.0</td>', '<td class="is-num" data-amb-group="months" data-amb-group-start><span data-amb-group="months">4.0</span></td>'), "data-amb-group on a <span>"],
+  ["a group start on a row", GSB('<tr><th scope="row">Revenue</th>', '<tr data-amb-group-start><th scope="row">Revenue</th>'), "data-amb-group-start on a <tr>"],
+  ["a group mark with no name", GSB('<td class="is-num" data-amb-group="months" data-amb-group-start>4.0</td>', '<td class="is-num" data-amb-group data-amb-group-start>4.0</td>'), "data-amb-group with no name"],
+  ["a group of seven columns", treed(GS([["months", 7], ["year", 1]])), "a group of 7 columns"],
+  ["a group of six columns beside a group of six", treed(GS([["months", 6], ["quarters", 6], ["halves", 6], ["year", 1]])), null],
+  ["a fourth group beside the year", treed(GS([["months", 2], ["quarters", 2], ["halves", 2], ["thirds", 2], ["year", 1]])), "a fourth group of columns"],
+  ["a group of one column that is not last", treed(GS([["months", 3], ["quarters", 1], ["halves", 2]])), "a group of one column that is not last"],
+  ["a group of one column before the year", treed(GS([["months", 3], ["quarters", 1], ["year", 1]])), "a group of one column that is not last"],
+  ["a group's columns not side by side", treed(GS([["months", 2], ["quarters", 2], ["months", 2], ["year", 1]])), "columns not side by side"],
+  ["a start on the second column of a group, in the head", GSB('<th scope="col" class="is-num" data-amb-group="months">M2</th>', '<th scope="col" class="is-num" data-amb-group="months" data-amb-group-start>M2</th>'), "data-amb-group-start on the second column"],
+  ["a start missing from a group's first column, in the head", GSB(GSHEAD2, GSHEAD2.replace(" data-amb-group-start", "")), "data-amb-group-start missing from the first column"],
+  ["a start missing from a group's first column, in a line", GSB('<td class="is-num" data-amb-group="months" data-amb-group-start>4.0</td>', '<td class="is-num" data-amb-group="months">4.0</td>'), "data-amb-group-start differs from its column head's"],
+  ["a start on a cell of a group's second column, in a line", GSB('<td class="is-num" data-amb-group="months">4.0</td>', '<td class="is-num" data-amb-group="months" data-amb-group-start>4.0</td>'), "data-amb-group-start differs from its column head's"],
+  ["a start missing from a cell of the foot", GSB('<tfoot><tr><th scope="row">Profit</th><td class="is-num" data-amb-group="months" data-amb-group-start>', '<tfoot><tr><th scope="row">Profit</th><td class="is-num" data-amb-group="months">'), "data-amb-group-start differs from its column head's"],
+  ["a cell of another group than its column's, in a line", GSB('<td class="is-num" data-amb-group="months">4.0</td>', '<td class="is-num" data-amb-group="quarters">4.0</td>'), "a cell whose group differs from its column head's"],
+  ["a cell of no group in a column of a group", GSB('<td class="is-num" data-amb-group="months">4.0</td>', '<td class="is-num">4.0</td>'), "a cell whose group differs from its column head's"],
+  ["a cell of another group than its column's, in the foot", GSB('<tfoot><tr><th scope="row">Profit</th><td class="is-num" data-amb-group="months" data-amb-group-start>2.0</td><td class="is-num" data-amb-group="months">', '<tfoot><tr><th scope="row">Profit</th><td class="is-num" data-amb-group="months" data-amb-group-start>2.0</td><td class="is-num" data-amb-group="halves">'), "a cell whose group differs from its column head's"],
+  ["a cell of a group in the column of the line's own heading", GSB('<tr><th scope="row">Tax</th>', '<tr><th scope="row" data-amb-group="months">Tax</th>'), "a group mark on a line's own heading"],
+  ["a group mark on a group row", GSB('<th scope="rowgroup" colspan="14"><span>', '<th scope="rowgroup" colspan="14" data-amb-group="months"><span>'), "a group mark on a cell that is no single column's"],
+  ["a group mark on the heading of the lines' own column", GSB('<th scope="col">Line, MYR \'000</th>', '<th scope="col" data-amb-group="months">Line, MYR \'000</th>'), "carrying a group mark"],
+  ["a column that belongs to no group", GSB('<th scope="col" class="is-num" data-amb-group="quarters">Q2</th>', '<th scope="col" class="is-num">Q2</th>'), "a column of a grouped statement that belongs to no group"],
+  ["a group head row with no corner", GSB(GSROW1, "<tr>"), "does not open with the empty corner"],
+  ["a group head row with no corner and no cell", treed(GSBASE.replace(GSHEAD1, "<tr></tr>\n")), "does not open with the empty corner"],
+  ["a group head row whose corner holds words", GSB(GSROW1, "<tr><td>Line</td>"), "does not open with the empty corner"],
+  ["a group head row whose corner is a heading", GSB(GSROW1, '<tr><th scope="col"></th>'), "does not open with the empty corner"],
+  ["a group head row whose corner carries a group mark", GSB(GSROW1, '<tr><td data-amb-group="months"></td>'), "does not open with the empty corner"],
+  ["a group head row whose corner holds an empty element", GSB(GSROW1, "<tr><td><span></span></td>"), "does not open with the empty corner"],
+  ["a group head row whose corner spans two columns", GSB(GSROW1, '<tr><td colspan="2"></td>'), "does not open with the empty corner"],
+  ["a group head that is a plain heading", GSB('<th scope="colgroup" colspan="6" data-amb-group="months"', '<th scope="col" colspan="6" data-amb-group="months"'), 'a group head that is not <th scope="colgroup">'],
+  ["a group head that is a cell", GSB('<th scope="colgroup" colspan="6" data-amb-group="months" data-amb-group-start>months</th>', '<td colspan="6" data-amb-group="months" data-amb-group-start>months</td>'), 'a group head that is not <th scope="colgroup">'],
+  ["a group head with no name", GSB(GSMON, GSMON.replace(">months<", "><")), "a group head with no name"],
+  ["a group head with no data-amb-group", GSB(GSMON, GSMON.replace(' data-amb-group="months"', "")), "a group head without data-amb-group:"],
+  ["a group head with no data-amb-group-start", GSB(GSMON, GSMON.replace(" data-amb-group-start", "")), "a group head without data-amb-group-start:"],
+  ["a colgroup head whose colspan is under its group", GSB('colspan="6" data-amb-group="months"', 'colspan="5" data-amb-group="months"'), "a colgroup head whose colspan reads 5"],
+  ["a colgroup head whose colspan is over its group", GSB('colspan="2" data-amb-group="halves"', 'colspan="3" data-amb-group="halves"'), "a colgroup head whose colspan reads 3"],
+  ["a colgroup head with no colspan", GSB('colspan="6" data-amb-group="months"', 'data-amb-group="months"'), "a colgroup head whose colspan reads nothing"],
+  ["a group head row whose groups are out of the columns' order", GSB(/<th scope="colgroup" colspan="4"[^\n]*?quarters<\/th>/.exec(GSBASE)[0] + /<th scope="colgroup" colspan="2"[^\n]*?halves<\/th>/.exec(GSBASE)[0], /<th scope="colgroup" colspan="2"[^\n]*?halves<\/th>/.exec(GSBASE)[0] + /<th scope="colgroup" colspan="4"[^\n]*?quarters<\/th>/.exec(GSBASE)[0]), "a group head row whose groups are not in the columns' order"],
+  ["a group head row that leaves a group out", GSB(/<th scope="colgroup" colspan="1"[^\n]*?year<\/th>/.exec(GSBASE)[0], ""), "a group head row whose groups are not in the columns' order"],
+  ["a group head row that names a group twice", GSB(/<th scope="colgroup" colspan="1"[^\n]*?year<\/th>/.exec(GSBASE)[0], '<th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>year</th><th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>year</th>'), "a group head row whose groups are not in the columns' order"],
+  ["a group head outside the group head row", GSB('<tr><th scope="col">Line, MYR \'000</th>', '<tr><th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>year</th><th scope="col">Line, MYR \'000</th>'), "a group head outside the group head row"],
+  ["column groups with no group head row", treed(GSBASE.replace(GSHEAD1, "")), "column groups with no group head row naming them"],
+  ["a head of three rows over column groups", GSB("</thead>", "<tr><th scope=\"col\">Line</th></tr></thead>"), "a head of 3 rows"],
+  ["a group head row over columns that carry no groups", treed(GSBASE.replace(/(<\/tr>\n)([\s\S]*)/, (m, a, rest) => a + rest.replace(MARKS, ""))), "a group head row in a table with no column groups: its columns carry no data-amb-group"],
+  ["a head that explains itself in a table of column groups", GSB('<th scope="col" class="is-num" data-amb-group="months">M2</th>', '<th scope="col" class="is-num" data-amb-group="months"><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-m2" aria-describedby="explain-m2">M2' + EXGLYPH + '</button><span class="amb-explain__line" id="explain-m2" aria-hidden="true" hidden>The second month of the group, as booked.</span></span></th>'), "a head that explains itself or sorts in a table of column groups"],
+  ["a head that sorts in a table of column groups", GSB('<th scope="col" class="is-num" data-amb-group="months">M2</th>', '<th scope="col" class="is-num" data-amb-group="months"><button type="button" class="amb-sort" data-amb-sort="m2">M2' + SMARK + '</button></th>'), "a head that explains itself or sorts in a table of column groups"],
+  ["a wide statement whose group row's name is loose words", SG('<span>After operating profit</span>', "After operating profit"), "a group row's name in a wide table with no <span> of its own"],
+  ["a wide statement whose group row's name has an element in its span", SG('<span>After operating profit</span>', "<span><b>After operating profit</b></span>"), "a group row's name in a wide table with no <span> of its own"],
+  ["a wide statement whose group row's name has words beside its span", SG('<span>After operating profit</span>', "<span>After</span> operating profit"), "a group row's name in a wide table with no <span> of its own"],
+  ["a wide statement whose group row's name is in a b and not a span", SG('<span>After operating profit</span>', "<b>After operating profit</b>"), "a group row's name in a wide table with no <span> of its own"],
+  ["a wide statement whose group row's name has two spans", SG('<span>After operating profit</span>', "<span>After</span><span>operating profit</span>"), "a group row's name in a wide table with no <span> of its own"],
+  /* 0.7.43, G23: the finishing cases (the marks on a table that is no figures table, a subtotal one cell short, the guide's listener in a script after the shell) */
+  ["column groups on a wide table that is not a figures table", treed(GSBASE.replace("amb-table--wide amb-table--figures", "amb-table--wide")), "column groups on a wide table that is not a figures table"],
+  ["a wide statement in column groups with a subtotal one cell short", GSB('<td class="is-num" data-amb-group="year" data-amb-group-start>2.5</td></tr>', "</tr>"), "a subtotal of 13 cells in a table of 14 columns"],
+  ["a wide statement in column groups with the guide's listener in a script after the shell", treed(STMT) + "<script>document.addEventListener(\"amb:change\", function (e) { var seg = e.target.closest(\".amb-segment\"), frame = seg && seg.nextElementSibling; if (!frame || !frame.classList.contains(\"amb-wide\")) return; Array.prototype.forEach.call(frame.querySelectorAll(\"[data-amb-group]\"), function (cell) { var group = cell.getAttribute(\"data-amb-group\"); cell.hidden = e.detail.value !== \"all\" && group !== e.detail.value && group !== \"year\"; }); });</script>", null],
   /* 0.7.47: a table that is a register, in parts. The Parts' register (a group that folds, a brief line, a none row) and the two tables that share their heads, in the work screen */
   ["a register in parts, a brief table with a toggle, a none row and amb-ref", treedRaw(REG47), null],
   ["a register in parts with every part open", RG('aria-expanded="false"', 'aria-expanded="true"'), null],

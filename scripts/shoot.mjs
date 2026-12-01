@@ -1180,7 +1180,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
-  const LONG = "Running costs, MYR a month, before any tax and any levy";
+  const LONG = "Running costs, MYR a month, before any tax, any levy and any rent paid ahead of the month";
   /* the row as it is drawn now: its boxes, its controls, its tracks (the resolved columns and rows) and the gaps */
   const read = (row) => row.evaluate((r) => {
     const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; }, cs = getComputedStyle(r);
@@ -1261,16 +1261,19 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const m1 = await row.evaluate(async (r) => {
       const act = r.querySelector(".amb-fields__act"), up = r.querySelector('.amb-stepper [data-amb-step="1"]'), field = up.closest(".amb-stepper").querySelector("input");
       const wait = () => new Promise((f) => setTimeout(f, 450)), was = field.value;
+      /* 0.7.43 (G20): the stepper's head says its figure too: the output follows the step and the Reset puts it back with the figure */
+      const outEl = field.closest(".amb-field").querySelector("output"), said0 = outEl ? outEl.textContent : null;
       const boxes = () => [r, ...r.children].map((k) => { const b = k.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
       const moved = (a, b) => Math.max(...a.flatMap((x, i) => x.map((v, j) => Math.abs(v - b[i][j]))));
       const ab = act.getBoundingClientRect(), drawn = act.checkVisibility(), state = act.getAttribute("aria-disabled"), dim = parseFloat(getComputedStyle(act).opacity), before = boxes();
       up.click(); await wait();
-      const live = boxes(), lit = parseFloat(getComputedStyle(act).opacity), woke = act.getAttribute("aria-disabled"), stepped = field.value;
+      const live = boxes(), lit = parseFloat(getComputedStyle(act).opacity), woke = act.getAttribute("aria-disabled"), stepped = field.value, said1 = outEl ? outEl.textContent : null, vt1 = field.getAttribute("aria-valuetext");
       act.click(); await wait();
-      return { drawn, state, dim, lit, woke, was, stepped, after: field.value, slept: act.getAttribute("aria-disabled"), w: ab.width, h: ab.height, live: moved(before, live), back: moved(before, boxes()) };
+      return { drawn, state, dim, lit, woke, was, stepped, said0, said1, vt1, said2: outEl ? outEl.textContent : null, vt2: field.getAttribute("aria-valuetext"), after: field.value, slept: act.getAttribute("aria-disabled"), w: ab.width, h: ab.height, live: moved(before, live), back: moved(before, boxes()) };
     });
     need(K + ': the Reset is drawn from the first draw, aria-disabled="true", 44px each way (' + m1.state + ", " + Math.round(m1.w) + " by " + Math.round(m1.h) + ")", m1.drawn && m1.state === "true" && m1.w >= 43.5 && m1.h >= 43.5);
     need(K + ": a stepper pressed wakes the Reset (" + m1.was + " to " + m1.stepped + ", " + m1.woke + "), and the live Reset puts the figure back and dims again (" + m1.after + ", " + m1.slept + ")", m1.stepped !== m1.was && m1.woke === "false" && m1.after === m1.was && m1.slept === "true");
+    need(K + ": the stepper's output says the figure with its unit through the step and the Reset (" + m1.said0 + ", " + m1.said1 + ", " + m1.said2 + "), and so does its aria-valuetext (" + m1.vt1 + ", " + m1.vt2 + ")", m1.said0 === "+10%" && m1.said1 === "+20%" && m1.said2 === "+10%" && m1.vt1 === "+20%" && m1.vt2 === "+10%");
     need(K + ": the Reset is dimmed while nothing differs (" + m1.dim + ") and whole once live (" + m1.lit + ")", m1.dim < 0.6 && m1.lit > 0.85);
     need(K + ": the Reset going live and back moves no field and not the row (" + m1.live.toFixed(2) + ", " + m1.back.toFixed(2) + "px)", m1.live <= 0.5 && m1.back <= 0.5);
     got[K + " M1"] = m1;
@@ -1283,6 +1286,201 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   for (const b of bad.slice(0, 400)) console.log("        " + b);
   if (!ok) failed++;
   audits.push({ what: "a row of fields with one action (G21)", ...got, pass: ok });
+}
+
+/* 0.7.43: a stepper that says its figure with its unit (G20), the Parts' Demand stepper and the Row of fields' two (Demand in tens, Buying cost
+   in fives, minus 50 to 50), at 390 by touch in Edge and WebKit and at 1180 by mouse in Edge. Each: the page opens with the output reading "+10%"
+   and aria-valuetext the same (and, in a copy of the page served with the word taken out of the markup, the script writes it on load); a tap on
+   plus reads "+20%"; two taps on minus read "0%" with no sign and then the true minus (U+2212) before 10; a typed figure updates it ("+35%",
+   the minus before 25, nothing and no aria-valuetext when the field is empty, "0%"); a change with no input before it updates it; a tap on a
+   circle updates it where the field's input and change are stopped (the step says it itself); the live region says "+20%" after a tap; the
+   field's value is the figure and no word; a word for a unit (bags) stands a space after the figure, and a figure in the thousands takes its
+   comma, with the true minus (the review's M2: a currency code is never a unit);
+   a stepper with no data-amb-unit (the bags) gains neither a word nor an aria-valuetext, and the slider still says "+55%" and "+55kg" (no
+   space). Layout: the head's label and output share one line where they fit, the output wraps close under the label where not, and never
+   leaves the field (held to 164, 192 and 320px, with a long label and a long figure); the head is the stepper row's width and the output ends where
+   the row's right-hand circle ends; every circle is 44px each way or more; in the row, where the fields share a line, the stepper rows' and
+   the figure field's bottoms are within 1px. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  const MINUS = 0x2212;
+  const read = (page, id) => page.evaluate((i) => {
+    const f = document.getElementById(i), fl = f.closest(".amb-field"), o = fl.querySelector("output"), p = fl.querySelector('[data-amb-step="1"]'), m = fl.querySelector('[data-amb-step="-1"]');
+    return { value: f.value, out: o ? o.textContent : null, vt: f.getAttribute("aria-valuetext"), c0: o && o.textContent ? o.textContent.charCodeAt(0) : 0, plusOff: p.getAttribute("aria-disabled"), minusOff: m.getAttribute("aria-disabled"), outs: fl.querySelectorAll("output").length };
+  }, id);
+  const lay = (page, id) => page.evaluate((i) => {
+    const f = document.getElementById(i), fl = f.closest(".amb-field"), R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+    const head = fl.querySelector(".amb-stepper__head"), row = fl.querySelector(".amb-stepper");
+    return { field: R(fl), head: R(head), lab: R(head.querySelector("label")), out: R(head.querySelector("output")), row: R(row), input: R(f), circles: [...row.querySelectorAll(".amb-circle")].map(R), gap: parseFloat(getComputedStyle(head).columnGap), first: head.firstElementChild.tagName, last: head.lastElementChild.tagName, kids: head.children.length };
+  }, id);
+  const said = (page) => page.evaluate(() => (document.querySelector("[data-amb-live]") || {}).textContent || "");
+  const field = (page, id) => page.locator(".amb-field:has(#" + id + ")");
+  for (const [kit, w, touch] of [["edge", 390, true], ["edge", 1180, false], ["webkit", 390, true]]) {
+    const K = `${w} ${kit}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const hit = async (id, dir) => { const c = field(page, id).locator(`[data-amb-step="${dir}"]`); await c.scrollIntoViewIfNeeded(); if (touch) await c.tap(); else await c.click(); await page.waitForTimeout(80); };
+    const fix = (id) => page.evaluate((i) => { for (let n = document.getElementById(i); n; n = n.parentElement) n.style.scrollBehavior = "auto"; document.getElementById(i).scrollIntoView({ block: "center" }); }, id);
+    await fix("demand-part");
+    /* the page as it opens, the Parts' field */
+    let r = await read(page, "demand-part");
+    need(K + ": the field opens with the figure 10, the output reading +10% and aria-valuetext the same", r.value === "10" && r.out === "+10%" && r.vt === "+10%");
+    need(K + ": one output in the field", r.outs === 1);
+    await hit("demand-part", 1);
+    r = await read(page, "demand-part");
+    need(K + ": a tap on plus reads +20% (" + r.out + ")", r.value === "20" && r.out === "+20%" && r.vt === "+20%");
+    await page.waitForTimeout(150);
+    const sd = await said(page);
+    need(K + ": the live region says the figure with its unit (" + sd + ")", sd === "+20%");
+    await hit("demand-part", -1); await hit("demand-part", -1);
+    r = await read(page, "demand-part");
+    need(K + ": two taps on minus read 0% with no sign (" + r.out + ")", r.value === "0" && r.out === "0%" && r.vt === "0%");
+    await hit("demand-part", -1);
+    r = await read(page, "demand-part");
+    need(K + ": below nought the sign is the true minus, U+2212 (" + r.out + ", " + r.c0.toString(16) + ")", r.value === "-10" && r.out.length === 4 && r.c0 === MINUS && r.out.slice(1) === "10%" && r.vt === r.out);
+    /* a typed figure */
+    const inp = page.locator("#demand-part");
+    await inp.fill("35"); await page.waitForTimeout(40); r = await read(page, "demand-part");
+    need(K + ": a typed 35 reads +35% (" + r.out + ")", r.out === "+35%" && r.vt === "+35%");
+    await inp.fill("-25"); await page.waitForTimeout(40); r = await read(page, "demand-part");
+    need(K + ": a typed -25 reads the true minus, 25% (" + r.out + ")", r.c0 === MINUS && r.out.slice(1) === "25%" && r.vt === r.out);
+    const headH = () => page.evaluate(() => document.getElementById("demand-part").closest(".amb-field").querySelector(".amb-stepper__head").getBoundingClientRect().height);
+    const h1 = await headH();
+    await inp.fill(""); await page.waitForTimeout(40); r = await read(page, "demand-part");
+    need(K + ": an empty field says nothing: no output text and no aria-valuetext (" + JSON.stringify(r.out) + ", " + r.vt + ")", r.out === "" && r.vt === null);
+    const h2 = await headH();
+    need(K + ": an empty word keeps the head's height (" + h1.toFixed(1) + " and " + h2.toFixed(1) + "px, the review's L2)", Math.abs(h1 - h2) < 0.5);
+    await inp.fill("0"); await page.waitForTimeout(40); r = await read(page, "demand-part");
+    need(K + ": a typed 0 reads 0% (" + r.out + ")", r.out === "0%" && r.vt === "0%");
+    await page.evaluate(() => { const f = document.getElementById("demand-part"); f.value = "45"; f.dispatchEvent(new Event("change", { bubbles: true })); });
+    r = await read(page, "demand-part");
+    need(K + ": a change with no input before it reads +45% (" + r.out + ")", r.out === "+45%" && r.vt === "+45%");
+    await hit("demand-part", 1);
+    r = await read(page, "demand-part");
+    need(K + ": a step up from 45 holds at the field's max, +50%, and plus is then aria-disabled (" + r.out + ")", r.value === "50" && r.out === "+50%" && r.plusOff === "true");
+    /* the row's field, its input and change stopped on the way up: the step says the figure itself */
+    await fix("plan-cost");
+    r = await read(page, "plan-cost");
+    need(K + ": the row's Buying cost opens at -5 reading the true minus, 5% (" + r.out + ")", r.value === "-5" && r.c0 === MINUS && r.out.slice(1) === "5%" && r.vt === r.out);
+    await page.evaluate(() => { const f = document.getElementById("plan-cost"); for (const t of ["input", "change"]) f.addEventListener(t, (e) => e.stopPropagation()); });
+    await hit("plan-cost", 1);
+    r = await read(page, "plan-cost");
+    need(K + ": a step of 5 from -5 reads 0% with the field's input and change stopped (" + r.out + ")", r.value === "0" && r.out === "0%" && r.vt === "0%");
+    await hit("plan-cost", 1);
+    r = await read(page, "plan-cost");
+    need(K + ": and +5% after the next (" + r.out + ")", r.value === "5" && r.out === "+5%" && r.vt === "+5%");
+    /* a stepper with no unit is left as it was */
+    await fix("bags-part");
+    await hit("bags-part", 1);
+    const bags = await page.evaluate(() => { const f = document.getElementById("bags-part"); return { value: f.value, vt: f.getAttribute("aria-valuetext"), outs: f.closest(".amb-field").querySelectorAll("output").length, unit: f.hasAttribute("data-amb-unit") }; });
+    need(K + ": the bags stepper (no unit) steps to 130 and gains no aria-valuetext and no output", bags.value === "130" && bags.vt === null && bags.outs === 0 && !bags.unit);
+    /* the review's L1 and L3: a stepper with no unit and a word of the page's own says its figure after a step, never the stale word; a
+       decimal step lands on its own decimals (0.2 and 0.1 make 0.3, not 0.30000000000000004) */
+    const was = await page.evaluate(() => { const f = document.getElementById("bags-part"), w = { step: f.step, min: f.min, value: f.value }; f.setAttribute("aria-valuetext", "a word of the page's own"); f.step = "0.1"; f.min = "0"; f.value = "0.2"; return w; });
+    await hit("bags-part", 1);
+    await page.waitForTimeout(150);
+    const sd3 = await said(page);
+    const dec = await page.evaluate((w) => { const f = document.getElementById("bags-part"), v = f.value; f.removeAttribute("aria-valuetext"); f.step = w.step; f.min = w.min; f.value = w.value; f.dispatchEvent(new Event("input", { bubbles: true })); return v; }, was);
+    need(K + ": a decimal step lands on its decimals, 0.3 (" + dec + ")", dec === "0.3");
+    /* the re-check's N1: an end with more decimals than the step holds the step (max 2.5, step 1, from 2: 2.5, never 3) */
+    const was2 = await page.evaluate(() => { const f = document.getElementById("bags-part"), w = { step: f.step, min: f.min, max: f.max, value: f.value }; f.step = "1"; f.min = "0"; f.max = "2.5"; f.value = "2"; return w; });
+    await hit("bags-part", 1);
+    const top = await page.evaluate((w) => { const f = document.getElementById("bags-part"), v = f.value; f.step = w.step; f.min = w.min; f.max = w.max; f.value = w.value; f.dispatchEvent(new Event("input", { bubbles: true })); return v; }, was2);
+    need(K + ": a step stops at an end with more decimals than the step, 2.5 (" + top + ")", top === "2.5");
+    need(K + ": a stepper with no unit says its figure after a step, never a word of its own (" + sd3 + ")", sd3 === "0.3");
+    /* the slider is as it was */
+    await fix("slide-part");
+    await page.evaluate(() => { const f = document.getElementById("slide-part"); f.value = "55"; f.dispatchEvent(new Event("input", { bubbles: true })); });
+    const sl = await page.evaluate(() => { const f = document.getElementById("slide-part"); return { out: f.closest(".amb-slider").querySelector(".amb-slider__value").textContent, vt: f.getAttribute("aria-valuetext") }; });
+    need(K + ": the slider still reads +55% (" + sl.out + ")", sl.out === "+55%" && sl.vt === "+55%");
+    const kg = await page.evaluate(() => { const f = document.getElementById("slide-part"); f.setAttribute("data-amb-unit", "kg"); f.value = "55"; f.dispatchEvent(new Event("input", { bubbles: true })); const o = f.closest(".amb-slider").querySelector(".amb-slider__value").textContent; f.setAttribute("data-amb-unit", "%"); f.dispatchEvent(new Event("input", { bubbles: true })); return o; });
+    need(K + ": the slider's word for a unit is as it was, no space after the figure (" + kg + ")", kg === "+55kg");
+    await fix("demand-part");
+    const words = await page.evaluate(() => {
+      const f = document.getElementById("demand-part"), o = f.closest(".amb-field").querySelector("output"), set = (u, v) => { f.setAttribute("data-amb-unit", u); f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); return [o.textContent, f.getAttribute("aria-valuetext")]; };
+      const a = set("bags", "20"), b = set("bags", "-1250"), c = set("%", "10");
+      return { a, b, c };
+    });
+    need(K + ": a word for a unit stands a space after the figure (" + words.a[0] + ")", words.a[0] === "+20 bags" && words.a[1] === "+20 bags");
+    need(K + ": a figure in the thousands takes its comma, with the true minus (" + words.b[0] + ")", words.b[0].charCodeAt(0) === MINUS && words.b[0].slice(1) === "1,250 bags" && words.b[1] === words.b[0]);
+    need(K + ": put back to %, +10% (" + words.c[0] + ")", words.c[0] === "+10%" && words.c[1] === "+10%");
+    /* layout, the three fields as they stand */
+    const L = {};
+    for (const id of ["demand-part", "plan-demand", "plan-cost"]) {
+      await fix(id);
+      const x = L[id] = await lay(page, id);
+      const sameLine = x.lab.b > x.out.t && x.out.b > x.lab.t;
+      need(K + " " + id + ": the head holds the label then the output", x.kids === 2 && x.first === "LABEL" && x.last === "OUTPUT");
+      need(K + " " + id + ": the label and the output share a line (" + x.lab.t.toFixed(1) + "-" + x.lab.b.toFixed(1) + ", " + x.out.t.toFixed(1) + "-" + x.out.b.toFixed(1) + ")", sameLine);
+      need(K + " " + id + ": the head is the stepper row's width (" + x.head.w.toFixed(1) + ", " + x.row.w.toFixed(1) + ") and the output ends where its right-hand circle ends (" + x.out.r.toFixed(1) + ", " + x.row.r.toFixed(1) + ")", Math.abs(x.head.w - x.row.w) <= 0.6 && Math.abs(x.out.r - x.row.r) <= 1 && Math.abs(x.head.l - x.row.l) <= 0.6);
+      need(K + " " + id + ": the head is over the row and in the field", x.head.b <= x.row.t + 0.6 && x.head.l >= x.field.l - 0.5 && x.head.r <= x.field.r + 0.5);
+      need(K + " " + id + ": two circles, each 44px each way or more", x.circles.length === 2 && x.circles.every((c) => c.w >= 43.99 && c.h >= 43.99));
+    }
+    if (w === 1180) {
+      const b = ["plan-demand", "plan-cost"].map((i) => L[i].row.b);
+      const run = await page.evaluate(() => document.getElementById("plan-run").getBoundingClientRect().bottom);
+      need(K + ": in the Row of fields the controls' bottoms are within 1px of each other (" + [...b, run].map((n) => n.toFixed(1)).join(", ") + ")", Math.max(...b, run) - Math.min(...b, run) <= 1);
+    }
+    need(K + " no page error", !errs.length);
+    got[K] = L;
+    await context.close();
+  }
+  /* a head held to widths of its own, with a long label, in Edge at 1440 by mouse */
+  {
+    const { context, page } = await open(1440, 900, 1, {}, URL + "index.html");
+    const errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.evaluate(() => { for (let n = document.getElementById("demand-part"); n; n = n.parentElement) n.style.scrollBehavior = "auto"; document.getElementById("demand-part").scrollIntoView({ block: "center" }); });
+    const LONG = "Demand over the next quarter, all the stores";
+    const WIDE = "+12,500 stock units";
+    for (const [width, label, word] of [[320, "Demand", "+10%"], [192, "Demand", "+10%"], [164, "Demand", "+10%"], [192, LONG, "+10%"], [320, LONG, "+10%"], [192, "Demand", WIDE]]) {
+      await page.evaluate(([wd, lb, wo]) => { const f = document.getElementById("demand-part"), fl = f.closest(".amb-field"); fl.style.width = wd + "px"; fl.querySelector("label").textContent = lb; fl.querySelector("output").textContent = wo; }, [width, label, word]);
+      await page.waitForTimeout(60);
+      const x = await lay(page, "demand-part"), at = `held to ${width}px${label === LONG ? " with a long label" : ""}${word === WIDE ? " with a long figure" : ""}`;
+      const sameLine = x.lab.b > x.out.t && x.out.b > x.lab.t, below = x.out.t >= x.lab.b - 1;
+      const fits = x.lab.w + x.out.w + x.gap <= x.head.w + 0.5 && x.lab.h < 24 && x.out.h < 40;
+      need(at + ": the output is beside the label or under it", sameLine || below);
+      need(at + ": the output stands " + (fits ? "beside" : "under") + " the label where " + (fits ? "both fit one line" : "they do not fit one line") + " (label " + x.lab.w.toFixed(0) + ", output " + x.out.w.toFixed(0) + ", head " + x.head.w.toFixed(0) + ")", fits ? sameLine : below);
+      need(at + ": the label and the output stay inside the field", x.lab.l >= x.field.l - 0.5 && x.lab.r <= x.field.r + 0.5 && x.out.l >= x.field.l - 0.5 && x.out.r <= x.field.r + 0.5);
+      need(at + ": the output ends at the head's end", Math.abs(x.out.r - x.head.r) <= 1);
+      if (!sameLine) need(at + ": the output stands close under the label (" + (x.out.t - x.lab.b).toFixed(1) + "px)", x.out.t - x.lab.b <= 2);
+      got[at] = x;
+    }
+    need("held no page error", !errs.length);
+    await context.close();
+  }
+  /* the page served with the figure's word taken out of the markup: the script writes it on load */
+  {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 820 }, colorScheme: "light" });
+    await context.route("**/specimen/index.html", async (route) => {
+      const res = await route.fetch();
+      let body = await res.text();
+      const was = body;
+      body = body.replace(/(for="(?:demand-part|plan-demand|plan-cost)">)[^<]*(<\/output>)/g, "$1$2").replace(/ data-amb-unit="%" aria-valuetext="[^"]*"/g, ' data-amb-unit="%"');
+      got.served = { changed: body !== was };
+      await route.fulfill({ response: res, body });
+    });
+    const page = await context.newPage(), errs = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.goto(URL + "index.html", { waitUntil: "load" });
+    await page.waitForTimeout(500);
+    need("served with no word: the markup was changed", got.served.changed);
+    for (const [id, want] of [["demand-part", "+10%"], ["plan-demand", "+10%"], ["plan-cost", String.fromCharCode(MINUS) + "5%"]]) {
+      const r = await read(page, id);
+      need("served with no word: " + id + " opens reading " + want + " on load (" + JSON.stringify(r.out) + ", " + r.vt + ")", r.out === want && r.vt === want);
+    }
+    need("served no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a stepper that says its figure with its unit (G20): +10% on load (and written on load into a page that holds no word), +20% after a tap, 0% with no sign and the true minus below nought, a typed figure, a change alone and a step with the field's events stopped each update it, the live region says it, a stepper with no unit and the slider as they were, the head's label and output on one line or the output under the label inside the field at 164 to 320px, circles 44px, the row's controls within 1px, at 390 in Edge and WebKit and 1180 in Edge`);
+  for (const b of bad.slice(0, 400)) console.log("        " + b);
+  if (!ok) failed++;
+  audits.push({ what: "a stepper that says its figure with its unit (G20)", ...got, pass: ok });
 }
 
 /* 0.7.37: filters that combine, at 390 by touch and at 1440 by mouse, light and dark: the set filter's pill edged and
@@ -2178,7 +2376,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       return { up: l.hasAttribute("data-amb-up"), vis: l.checkVisibility ? l.checkVisibility() : !l.hidden, top: r.top - S.top, bottom: S.bottom - r.bottom, padFoot: parseFloat(cs.scrollPaddingBottom) || 0, scrolled: sc.scrollTop, left: sc.scrollLeft };
     });
     got[K].headAt = set.headAt; got[K].before = set.scrolled;
-    need(K + " the head stood 110px down and the line opened downward, with no room above it", set.headAt === 110 && g.vis && !g.up);
+    /* about 110px: WebKit's scrollTop is whole pixels, so where the page's own offset is a fraction the head stands at 109 or 111 (0.7.43 moved the Parts by 1,175px) */
+    need(K + " the head stood about 110px down (" + set.headAt + ") and the line opened downward, with no room above it", Math.abs(set.headAt - 110) <= 1 && g.vis && !g.up);
     need(K + " the screen scrolled up to bring the line in (" + Math.round(set.scrolled) + " to " + Math.round(g.scrolled) + ")", g.scrolled > set.scrolled + 5);
     need(K + " the whole line stands clear of the screen's scroll padding at its foot (" + Math.round(g.bottom) + "px of room against " + g.padFoot + "px)", g.bottom >= g.padFoot - 1.5 && g.top >= 0);
     need(K + " the screen's scrollLeft is 0", g.left === 0);
@@ -3748,6 +3947,261 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a meter row with no thumb", ...got, pass: ok });
 }
 
+/* 0.7.43: column groups in a wide statement (G23), the Parts' shop statement (Months six, Quarters four, Halves two and the year, with two subtotals, a group row and a
+   foot) and the Segment above it that chooses which group shows, at 390 by touch in Edge and in WebKit and at 1180 and 1440 in Edge, light and dark, in a window 700px
+   tall so the frame scrolls both ways where the table is larger than it. Where each group starts (head, group head, a line, a subtotal and the foot, scrolled to bring
+   each in view beside the pinned column): the cell draws a 1px solid border at its left in --amb-line-field, as pixels (one pixel of the rule's colour at the cell's
+   left edge, none beside it), and 12px of padding after it, except the first group shown, whose rule is the pinned column's own end edge (the start draws none of its
+   own, so no rule is drawn twice); the column before a start keeps 12px of padding at its right and no other figure takes any, and a column that does not start a group
+   keeps the wide table's 16px before it (the G22 gap is not added to the group's). Each group head is 12px or more, weight 600, 4.5:1 on the ground drawn under it, its
+   text at its start, no border under it, one set height (34px) and the column heads' row stands directly under it. After the frame is scrolled to its ends and to its
+   middle both ways: both head rows stay at the frame's top (the first at it, the second a whole first row under it), the corner and the line heads stay at the frame's
+   left, each is drawn on the ground the table stands on and over the cells scrolled under it (hit tests), and a line scrolled under the heads is the cell under the
+   point just below them. A group row's name stays at the pinned column's edge as the frame scrolls to either end (the row itself spans every column and scrolls away),
+   whole in the frame. A subtotal's rule is two pixel rows of the rule's colour across every pixel of the frame between the vertical rules, at the start and at the end
+   of the scroll, and the group stood down by each choice (Months, Quarters, Halves, then All) leaves no cell of it drawn, a zero-width box, no gap in any row (the
+   visible cells meet and fill the table), the year always shown, the table as wide as its columns or the frame, no scroll beyond it, and the first group shown without
+   a rule of its own whichever it is. Nothing outside the frame scrolls sideways. No page error. A failing case is named. G23_ENVS (a list of "390 edge", "1180 edge",
+   "1440 edge", "390 webkit") narrows a mutation run to the environments it needs */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  /* a PNG as Playwright writes it, as the G19 audit reads one */
+  const decode = (buf) => {
+    let p = 8, w = 0, h = 0, ct = 0;
+    const idat = [];
+    while (p < buf.length) {
+      const n = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8);
+      if (t === "IHDR") { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ct = buf[p + 17]; } else if (t === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + n));
+      p += 12 + n;
+    }
+    const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * h);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (stride + 1)];
+      for (let x = 0; x < stride; x++) {
+        const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        out[y * stride + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+    }
+    return { w, h, at: (x, y) => [out[y * stride + x * bpp], out[y * stride + x * bpp + 1], out[y * stride + x * bpp + 2]] };
+  };
+  const rgba = (c) => { const m = /rgba?\(([^)]*)\)/.exec(c) || [0, "0,0,0,0"], p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const blend = (top, under) => { const t = rgba(top), u = rgba(under); return [0, 1, 2].map((i) => t[i] * t[3] + u[i] * (1 - t[3])); };
+  const lum = (c) => { const [r, g, b] = rgba(c).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const near = (a, b, t = 10) => a.every((v, i) => Math.abs(v - b[i]) <= t);
+  /* page-side: the cell that starts a group in the row of a kind, brought in view beside the pinned column (the row clear of the heads), with what it and the cell before it compute to */
+  const PUT = (f, [g, kind]) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), px = (s) => parseFloat(s) || 0;
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollIntoView({ block: "center" });
+    const rows = { group: t.tHead.rows[0], head: t.tHead.rows[1], line: t.tBodies[0].rows[0], sub: t.tBodies[0].rows[2], foot: t.tFoot.rows[0] }, row = rows[kind], start = row.querySelector(`[data-amb-group="${g}"][data-amb-group-start]`);
+    const fr = R(f), pinW = R(t.tHead.rows[1].cells[0]).width, heads = R(t.tHead.rows[0]).height + R(t.tHead.rows[1]).height;
+    f.scrollLeft = Math.max(0, f.scrollLeft + (R(start).left - fr.left) - pinW - 24);
+    f.scrollTop = kind === "foot" ? 99999 : kind === "line" || kind === "sub" ? Math.max(0, f.scrollTop + R(row).top - fr.top - heads - 6) : 0;
+    const r = R(start), prev = start.previousElementSibling, s = cs(start), p = cs(prev), tx = document.createRange(); tx.selectNodeContents(start);
+    const words = [...tx.getClientRects()].filter((x) => x.width), probe = document.createElement("span"); probe.style.color = "var(--amb-line-field)"; f.parentElement.append(probe); const rule = cs(probe).color; probe.remove();
+    const opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
+    let ground = ""; for (let n = start; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    return {
+      l: r.left, t: r.top, w: r.width, h: r.height, rule, ground, bl: s.borderLeftWidth, bs: s.borderLeftStyle, bc: s.borderLeftColor, bb: s.borderBottomWidth, pl: s.paddingLeft, prevPr: p.paddingRight, prevBb: p.borderBottomWidth, prevBr: p.borderRightWidth, prevBs: p.borderRightStyle, prevBc: p.borderRightColor,
+      text: words.length ? Math.min(...words.map((x) => x.left)) : null, size: s.fontSize, weight: s.fontWeight, color: s.color, bg: s.backgroundColor, inFrame: r.left >= fr.left + pinW - 1 && r.left < fr.right, tag: start.tagName,
+    };
+  };
+  /* page-side: the padding of every cell of a line, by what it is: a start, the cell before a start, or neither */
+  const PADS = (f) => {
+    const t = f.querySelector("table"), cs = (e) => getComputedStyle(e), out = { start: [], before: [], plain: [], plainRight: [] };
+    for (const tr of [t.tBodies[0].rows[0], t.tBodies[0].rows[2], t.tFoot.rows[0]]) {
+      const cells = [...tr.cells].slice(1);
+      cells.forEach((c, i) => {
+        const next = cells[i + 1], start = c.hasAttribute("data-amb-group-start"), before = !!next && next.hasAttribute("data-amb-group-start");
+        if (start) out.start.push(cs(c).paddingLeft); else out.plain.push(cs(c).paddingLeft);
+        if (before) out.before.push(cs(c).paddingRight); else if (next) out.plainRight.push(cs(c).paddingRight);
+      });
+    }
+    return out;
+  };
+  /* page-side: both head rows, the corner and the pinned column with the frame scrolled to its ends ("max") or its middle, and what stands on top at each */
+  const PINS = (f, mode) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), h1 = t.tHead.rows[0], h2 = t.tHead.rows[1], corner = h1.cells[0], line = h2.cells[0];
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollIntoView({ block: "center" });
+    const canX = f.scrollWidth > f.clientWidth + 1, canY = f.scrollHeight > f.clientHeight + 1;
+    if (mode === "max") { f.scrollLeft = 99999; f.scrollTop = 99999; } else { f.scrollLeft = (f.scrollWidth - f.clientWidth) / 2; f.scrollTop = (f.scrollHeight - f.clientHeight) / 2; }
+    const fr = R(f), at = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest("th, td"); };
+    const hh1 = R(corner).height, hh2 = R(line).height, pinW = R(line).width, c2 = [...h2.cells].find((c, i) => i && R(c).left >= fr.left + pinW + 2 && R(c).right <= fr.right - 2), x2 = c2 ? (R(c2).left + R(c2).right) / 2 : null;
+    const opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
+    let ground = ""; for (let n = f.parentElement; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    const gh = x2 === null ? undefined : at(x2, fr.top + hh1 / 2), ch = x2 === null ? null : at(x2, fr.top + hh1 + hh2 / 2), below = x2 === null ? null : at(x2, fr.top + hh1 + hh2 + 4), pinBelow = at(fr.left + 10, fr.top + hh1 + hh2 + 8);
+    return {
+      canX, canY, scroll: [Math.round(f.scrollLeft), Math.round(f.scrollTop)], h1: hh1, h2: hh2, pinW, fr: { l: fr.left, t: fr.top },
+      top1: [...h1.cells].filter((c) => c.getClientRects().length).map((c) => R(c).top - fr.top), top2: [...h2.cells].filter((c) => c.getClientRects().length).map((c) => R(c).top - fr.top), left: [R(corner).left - fr.left, R(line).left - fr.left],
+      pins: [...t.querySelectorAll("tbody > tr > th, tfoot > tr > th")].filter((c) => c.getAttribute("scope") === "row").map((c) => R(c).left - fr.left),
+      over: { corner: at(fr.left + 10, fr.top + 5) === corner, line: at(fr.left + 10, fr.top + hh1 + 5) === line, group: gh === undefined ? null : !!gh && gh.getAttribute("scope") === "colgroup", col: x2 === null ? null : ch === c2,
+        below: below === null ? null : !!below && !!below.closest("tbody, tfoot"), pinBelow: !!pinBelow && !!pinBelow.closest("tbody, tfoot") },
+      grounded: [corner, line, ...h1.cells, ...h2.cells].filter((c) => c.getClientRects().length).every((c) => cs(c).backgroundColor === ground), z: [cs(corner).zIndex, cs(line).zIndex, cs(h1.cells[1]).zIndex, cs(h2.cells[1]).zIndex], pos: [cs(corner).position, cs(line).position, cs(h1.cells[1]).position, cs(h2.cells[1]).position],
+    };
+  };
+  /* page-side: the group row, with the frame scrolled to its start or its end: the row's cell spans the table and scrolls away, its name stays at the pinned column's edge */
+  const GROUPROW = (f, end) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), tr = t.querySelector("tr.amb-table__group"), th = tr.cells[0], span = th.firstElementChild;
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollIntoView({ block: "center" });
+    const fr = R(f), heads = R(t.tHead.rows[0]).height + R(t.tHead.rows[1]).height;
+    f.scrollTop = Math.max(0, f.scrollTop + R(tr).top - fr.top - heads - 10); f.scrollLeft = end ? 99999 : 0;
+    const rs = R(span), rt = R(th), rg = document.createRange(); rg.selectNodeContents(span); const w = rg.getBoundingClientRect(), hit = document.elementFromPoint((w.left + w.right) / 2, (w.top + w.bottom) / 2);
+    const was = span.textContent; span.textContent = "A group of lines named at such length that no frame of a phone or a laptop could hold the name in one line of its own, so it wraps inside the frame " + was; const lg = R(span), lw = document.createRange(); lw.selectNodeContents(span); const lr = lw.getBoundingClientRect(); span.textContent = was;
+    return { long: { l: lg.left - fr.left, r: fr.right - lg.right, words: lr.right - lr.left }, thBr: cs(th).borderRightWidth, canX: f.scrollWidth > f.clientWidth + 1, th: { l: rt.left - fr.left, w: rt.width, cols: th.colSpan }, table: R(t).width, span: { l: rs.left - fr.left, r: fr.right - rs.right, pos: cs(span).position }, words: { l: w.left - fr.left, r: fr.right - w.right }, hit: !!hit && (hit === span || span.contains(hit)), row: { t: R(tr).top - fr.top - heads } };
+  };
+  /* page-side: what a choice left: every cell of each group (hidden, drawn, zero wide), each row's visible cells against the table's edges, the table against the frame, the starts shown */
+  const STATE = (f) => {
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollLeft = 0; f.scrollTop = 0; /* the pinned cells stand where the table does only at the start of its scroll */
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), tr = R(t), by = {}, drawn = (c) => (c.checkVisibility ? c.checkVisibility() : c.getClientRects().length > 0);
+    for (const c of t.querySelectorAll("[data-amb-group]")) (by[c.getAttribute("data-amb-group")] ||= []).push(c);
+    const groups = Object.fromEntries(Object.entries(by).map(([g, a]) => [g, { n: a.length, hidden: a.filter((c) => c.hidden).length, drawn: a.filter(drawn).length, zero: a.filter((c) => R(c).width === 0).length }]));
+    const rows = [...t.rows].filter((r) => !r.classList.contains("amb-table__group")).map((r) => { const v = [...r.cells].filter(drawn); return { first: R(v[0]).left - tr.left, last: tr.right - R(v[v.length - 1]).right, gap: Math.max(0, ...v.slice(1).map((c, i) => Math.abs(R(c).left - R(v[i]).right))), n: v.length }; });
+    const heads = [...t.tHead.rows[1].cells], starts = heads.filter((c) => drawn(c) && c.hasAttribute("data-amb-group-start")).map((c) => ({ g: c.getAttribute("data-amb-group"), bl: cs(c).borderLeftWidth, bs: cs(c).borderLeftStyle }));
+    const gr = t.querySelector("tr.amb-table__group > th"), pin = cs(heads[0]);
+    return { groups, rows, tw: tr.width, fw: f.clientWidth, sw: f.scrollWidth, starts, pin: pin.borderRightWidth + " " + pin.borderRightStyle, grow: gr ? Math.abs(R(gr).width - tr.width) : -1, cols: heads.filter(drawn).length };
+  };
+  /* page-side: the subtotal row, scrolled clear of the heads, with the frame at the start or at the end of its scroll: its edges, the vertical rules that cross it, its cells' borders */
+  const SUB = (f, end) => {
+    const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e), t = f.querySelector("table"), tr = t.tBodies[0].rows[2];
+    for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+    f.scrollIntoView({ block: "center" });
+    const fr = R(f), heads = R(t.tHead.rows[0]).height + R(t.tHead.rows[1]).height;
+    f.scrollTop = Math.max(0, f.scrollTop + R(tr).top - fr.top - heads - 14); f.scrollLeft = end ? 99999 : 0;
+    const v = [...tr.cells].filter((c) => c.getClientRects().length), probe = document.createElement("span"); probe.style.color = "var(--amb-line-field)"; f.parentElement.append(probe); const rule = cs(probe).color; probe.remove();
+    const opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
+    let ground = ""; for (let n = tr.cells[1]; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    return { l: fr.left, w: f.clientWidth, t: R(tr).top, rule, ground, borders: v.map((c) => cs(c).borderTopWidth + " " + cs(c).borderTopStyle + " " + (cs(c).borderTopColor === rule)), vertical: [...tr.querySelectorAll("[data-amb-group-start]")].map((c) => R(c).left - fr.left).concat([R(tr.cells[0]).right - 1 - fr.left]), covers: v.reduce((a, c) => a + R(c).width, 0) };
+  };
+  /* page-side: everything above the frame that could scroll sideways, and the frame's own scrollbars */
+  const SIDE = (f) => { const out = []; for (let n = f.parentElement; n; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible") out.push(n.tagName.toLowerCase() + "." + [...n.classList].join(".") + " " + n.scrollWidth + " in " + n.clientWidth); const fs = getComputedStyle(f); return { out, doc: document.documentElement.scrollWidth <= innerWidth + 1, bar: f.offsetWidth - f.clientWidth - parseFloat(fs.borderLeftWidth) - parseFloat(fs.borderRightWidth) }; };
+  const ENVS = [[390, true, "edge"], [1180, false, "edge"], [1440, false, "edge"], [390, true, "webkit"]].filter(([w, , k]) => !process.env.G23_ENVS || process.env.G23_ENVS.split(",").includes(w + " " + k));
+  const KINDS = ["group", "head", "line", "sub", "foot"];
+  for (const [w, touch, kit] of ENVS) for (const scheme of kit === "webkit" ? ["light"] : ["light", "dark"]) {
+    const K = `${w} ${kit} ${scheme}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 700 }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 700, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const frame = page.locator(".amb-wide", { has: page.locator("#stmt-cap") }), seg = frame.locator("xpath=preceding-sibling::div[contains(@class,'amb-segment')][1]");
+    await frame.evaluate((f) => { for (let n = f; n; n = n.parentElement) n.style.scrollBehavior = "auto"; f.scrollIntoView({ block: "center" }); });
+    got[K] = { starts: {} };
+    /* a tap or a click at the centre of the choice, which the page has scrolled to the middle of the window */
+    const choose = async (word) => {
+      const o = seg.locator(".amb-segment__opt", { hasText: word }), at = await o.evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      if (touch) await page.touchscreen.tap(at[0], at[1]); else await page.mouse.click(at[0], at[1]);
+      await page.waitForTimeout(120);
+      need(`${K} ${word} is pressed after the tap`, (await o.getAttribute("aria-pressed")) === "true");
+    };
+    /* each group's start in each kind of row */
+    const GROUPS = ["months", "quarters", "halves", "year"];
+    for (const g of GROUPS) for (const kind of KINDS) {
+      const L = `${K} ${g} start in the ${kind} row`;
+      const m = await frame.evaluate(PUT, [g, kind]);
+      if (!m.inFrame) { need(L + ": brought in view beside the pinned column", false); continue; }
+      const ground = m.ground, want = blend(m.rule, ground), x0 = Math.floor(m.l) - 3, y = Math.round(m.t + m.h / 2);
+      const sh = decode(await page.screenshot({ type: "png", clip: { x: x0, y, width: 9, height: 2 } }));
+      const hits = [...Array(9).keys()].filter((k) => near(sh.at(k, 0), want, 12));
+      got[K].starts[g + " " + kind] = { hits, bl: m.bl, pl: m.pl, prevBr: m.prevBr, prevPr: m.prevPr };
+      need(L + ": the start cell is a " + (kind === "group" || kind === "head" ? "th" : "td") + " (" + m.tag + ")", m.tag === (kind === "group" || kind === "head" ? "TH" : "TD"));
+      need(L + ": 12px of padding after the rule (" + m.pl + ")", m.pl === "12px");
+      need(L + ": exactly one pixel of the rule's colour at the start's edge, none beside it (as pixels " + hits.join("+") + " of " + x0 + " to " + (x0 + 8) + ")", hits.length === 1 && Math.abs(hits[0] - (g === "months" ? 2 : 3)) <= 1);
+      if (g === "months") {
+        need(L + ": the first group shown draws no rule of its own (" + m.bl + "), the pinned column's end edge is the rule (" + m.prevBr + " " + m.prevBs + ")", m.bl === "0px" && m.prevBr === "1px" && m.prevBs === "solid" && m.prevBc === m.rule);
+      } else {
+        need(L + ": a 1px solid border at its left in --amb-line-field (" + m.bl + " " + m.bs + " " + m.bc + ")", m.bl === "1px" && m.bs === "solid" && m.bc === m.rule);
+        need(L + ": the column before it keeps 12px of padding at its right (" + m.prevPr + ")", m.prevPr === "12px");
+      }
+      if (kind === "group") {
+        need(L + ": the group head is 12px or more (" + m.size + "), weight 600 (" + m.weight + ")", parseFloat(m.size) >= 12 && m.weight === "600");
+        need(L + ": the group head's words are 4.5:1 on the ground (" + ratio(m.color, m.bg).toFixed(2) + ")", ratio(m.color, m.bg) >= 4.5);
+        need(L + ": the group head's words start " + (m.text - m.l).toFixed(1) + "px from its edge, 12px after the rule's", Math.abs(m.text - m.l - (g === "months" ? 12 : 13)) <= 1.5);
+        need(L + ": the group head draws no rule under it (" + m.bb + ")" + (g === "months" ? ", nor does the corner (" + m.prevBb + ")" : ""), m.bb === "0px" && (g !== "months" || m.prevBb === "0px"));
+        need(L + ": the group head is 34px high, one set height (" + m.h.toFixed(1) + ")", Math.abs(m.h - 34) <= 0.5);
+      }
+    }
+    /* the padding of every cell of a line: the starts 12px, the column before a start 12px at its right, no other figure any, the rest 16px before them */
+    const pads = await frame.evaluate(PADS);
+    got[K].pads = pads;
+    need(K + ": every start has 12px of padding before it, none doubled with the wide table's 16px (" + [...new Set(pads.start)].join(",") + ")", pads.start.length > 0 && pads.start.every((p) => p === "12px"));
+    need(K + ": every cell that is no start keeps the wide table's 16px before it (" + [...new Set(pads.plain)].join(",") + ")", pads.plain.length > 0 && pads.plain.every((p) => p === "16px"));
+    need(K + ": the column before a start has 12px at its right and every other figure none (" + [...new Set(pads.before)].join(",") + " and " + [...new Set(pads.plainRight)].join(",") + ")", pads.before.length > 0 && pads.before.every((p) => p === "12px") && pads.plainRight.every((p) => p === "0px"));
+    /* the heads and the corner, pinned, with the frame at its ends and at its middle */
+    for (const mode of ["max", "mid"]) {
+      const p = await frame.evaluate(PINS, mode), L = `${K} scrolled to its ${mode === "max" ? "ends" : "middle"} (${p.scroll.join(",")})`;
+      got[K]["pins " + mode] = p;
+      need(L + ": the frame scrolls both ways here (x " + p.canX + ", y " + p.canY + ")", p.canY && (p.canX || w >= 1440));
+      need(L + ": the first head row stays at the frame's top (" + p.top1.map((v) => v.toFixed(1)).join(",") + ")", p.top1.every((v) => Math.abs(v) <= 1));
+      need(L + ": the second head row stands directly under the first, " + p.h1.toFixed(1) + "px under it (" + p.top2.map((v) => v.toFixed(1)).join(",") + ")", p.top2.every((v) => Math.abs(v - p.h1) <= 1));
+      need(L + ": the corner and the line heads stay at the frame's left (" + p.left.map((v) => v.toFixed(1)).join(",") + ") and so does every pinned line (" + [...new Set(p.pins.map((v) => Math.round(v)))].join(",") + ")", p.left.every((v) => Math.abs(v) <= 1) && p.pins.every((v) => Math.abs(v) <= 1));
+      need(L + ": every head cell is drawn on the ground the table stands on", p.grounded);
+      need(L + ": the corner is over what is scrolled under it, and the line heads over it (hit tests " + JSON.stringify(p.over) + ")", p.over.corner && p.over.line);
+      need(L + ": the group heads and the column heads are over the lines scrolled under them (hit tests " + JSON.stringify(p.over) + ")", p.over.group !== false && p.over.col !== false);
+      need(L + ": a line scrolled under the heads is what stands just under them, in the columns and in the pinned column (hit tests " + JSON.stringify(p.over) + ")", p.over.below !== false && p.over.pinBelow);
+      need(L + ": the cells are sticky (" + p.pos.join(",") + ") and the corner over the heads (" + p.z.join(",") + ")", p.pos.every((v) => v === "sticky") && +p.z[0] > +p.z[2] && +p.z[1] >= +p.z[2]);
+    }
+    /* the group row's name, at the frame's start and at its end */
+    for (const end of [false, true]) {
+      const g = await frame.evaluate(GROUPROW, end), L = `${K} the group row at the ${end ? "end" : "start"} of the scroll`;
+      got[K]["group row " + (end ? "end" : "start")] = g;
+      need(L + ": the row is one cell across every column (" + g.th.cols + " columns, " + Math.round(g.th.w) + "px of " + Math.round(g.table) + "px)", g.th.cols === 14 && Math.abs(g.th.w - g.table) <= 1);
+      need(L + ": the name stays at the pinned column's edge, sticky (" + g.span.pos + ", " + g.span.l.toFixed(1) + "px from the frame's left)", g.span.pos === "sticky" && Math.abs(g.span.l) <= 1);
+      need(L + ": the name is whole in the frame (" + g.words.l.toFixed(1) + " from the left, " + g.words.r.toFixed(1) + " from the right) and drawn (a hit test)", g.words.l >= -0.5 && g.words.r >= -0.5 && g.hit);
+      need(L + ": the row's cell draws no rule at its end (" + g.thBr + ")", g.thBr === "0px");
+      need(L + ": a name of 140 letters wraps inside the frame, at the pinned column's edge (" + g.long.l.toFixed(1) + " from the left, " + g.long.r.toFixed(1) + " from the right)", Math.abs(g.long.l) <= 1 && g.long.r >= -0.5);
+      if (end && g.canX) need(L + ": the row's cell itself has scrolled away (" + g.th.l.toFixed(0) + "px), so the name is the span's doing", g.th.l < -10);
+    }
+    /* the rule above a subtotal runs the table's width, at the start and at the end of the scroll */
+    for (const end of [false, true]) {
+      const s = await frame.evaluate(SUB, end), L = `${K} the subtotal's rule at the ${end ? "end" : "start"} of the scroll`;
+      const sh = decode(await page.screenshot({ type: "png", clip: { x: Math.round(s.l) + 1, y: Math.round(s.t) - 8, width: Math.max(8, Math.round(s.w) - 2), height: 16 } })), want = blend(s.rule, s.ground);
+      const skip = new Set(s.vertical.flatMap((x) => [-2, -1, 0, 1, 2].map((d) => Math.round(x) - 1 + d))), runs = [];
+      for (let x = 0; x < sh.w; x++) { if (skip.has(x)) continue; runs.push([...Array(16).keys()].filter((k) => near(sh.at(x, k), want, 10))); }
+      const whole = runs.filter((r) => r.length === 2 && r[1] - r[0] === 1 && r[0] >= 4 && r[1] <= 11).length;
+      got[K]["subtotal " + (end ? "end" : "start")] = { checked: runs.length, whole, borders: [...new Set(s.borders)] };
+      need(L + ": every cell draws 2px solid in --amb-line-field (" + [...new Set(s.borders)].join(" | ") + ")", s.borders.every((b) => b === "2px solid true"));
+      need(L + ": two pixel rows of the rule's colour at every one of " + runs.length + " places across the frame (" + whole + " do)", runs.length > 100 && whole === runs.length);
+    }
+    /* each choice stands the others down; the year stays; no gap; the first group shown has no rule of its own */
+    for (const [word, shown] of [["Months", ["months", "year"]], ["Quarters", ["quarters", "year"]], ["Halves", ["halves", "year"]], ["All", GROUPS]]) {
+      await choose(word);
+      const s = await frame.evaluate(STATE), L = `${K} ${word} chosen`;
+      got[K]["choose " + word] = { cols: s.cols, tw: Math.round(s.tw), fw: s.fw, sw: s.sw, starts: s.starts };
+      need(L + ": the groups not chosen have every cell hidden, none drawn and none with a box (" + GROUPS.filter((g) => !shown.includes(g)).map((g) => g + " " + s.groups[g].hidden + "/" + s.groups[g].n + " hidden, " + s.groups[g].drawn + " drawn, " + s.groups[g].zero + " empty").join("; ") + ")",
+        GROUPS.filter((g) => !shown.includes(g)).every((g) => s.groups[g].hidden === s.groups[g].n && s.groups[g].drawn === 0 && s.groups[g].zero === s.groups[g].n));
+      need(L + ": the groups chosen, and the year, keep every cell drawn (" + shown.map((g) => g + " " + s.groups[g].drawn + "/" + s.groups[g].n).join("; ") + ")", shown.every((g) => s.groups[g].hidden === 0 && s.groups[g].drawn === s.groups[g].n));
+      need(L + ": every row's drawn cells meet, and fill the table from edge to edge (worst gap " + Math.max(...s.rows.map((r) => r.gap)).toFixed(2) + ", first " + Math.max(...s.rows.map((r) => Math.abs(r.first))).toFixed(2) + ", last " + Math.max(...s.rows.map((r) => Math.abs(r.last))).toFixed(2) + ")", s.rows.every((r) => r.gap <= 0.5 && Math.abs(r.first) <= 0.5 && Math.abs(r.last) <= 0.5));
+      need(L + ": every row under the group heads draws a cell for each of the " + s.cols + " columns shown (" + [...new Set(s.rows.slice(1).map((r) => r.n))].join(",") + ")", s.rows.slice(1).every((r) => r.n === s.cols));
+      need(L + ": the group row still spans the table (" + s.grow.toFixed(1) + "px short)", s.grow >= 0 && s.grow <= 1);
+      need(L + ": the table is as wide as its columns or the frame, and the frame scrolls no further (" + Math.round(s.tw) + " table, " + s.fw + " frame, " + s.sw + " scroll)", s.tw >= s.fw - 0.5 && Math.abs(s.sw - Math.max(s.tw, s.fw)) <= 1);
+      need(L + ": the first group shown draws no rule of its own and the others one (" + s.starts.map((x) => x.g + " " + x.bl).join(", ") + "), the pinned column's end edge being the first (" + s.pin + ")", s.starts.length === shown.length && s.starts.every((x, i) => (i ? x.bl === "1px" && x.bs === "solid" : x.bl === "0px")) && s.pin === "1px solid");
+      if (word === "Quarters") {
+        /* the subtotal's rule with only Quarters and the year shown: the whole table's width at once */
+        const sub = await frame.evaluate(SUB, false), shot = decode(await page.screenshot({ type: "png", clip: { x: Math.round(sub.l) + 1, y: Math.round(sub.t) - 8, width: Math.max(8, Math.round(sub.w) - 2), height: 16 } })), w2 = blend(sub.rule, sub.ground);
+        const skip = new Set(sub.vertical.flatMap((x) => [-2, -1, 0, 1, 2].map((d) => Math.round(x) - 1 + d))), cols = [];
+        for (let x = 0; x < shot.w; x++) { if (skip.has(x)) continue; cols.push([...Array(16).keys()].filter((k) => near(shot.at(x, k), w2, 10))); }
+        need(L + ": the subtotal's rule runs the table's width, two pixel rows at every one of " + cols.length + " places", cols.length > 100 && cols.every((r) => r.length === 2 && r[1] - r[0] === 1 && r[0] >= 4 && r[1] <= 11));
+        const p = await frame.evaluate(PINS, "max");
+        need(L + ": both head rows stay pinned, the second under the first, the corner over both (" + p.top1.map((v) => v.toFixed(1)).join(",") + " / " + p.top2.map((v) => v.toFixed(1)).join(",") + ")", p.top1.every((v) => Math.abs(v) <= 1) && p.top2.every((v) => Math.abs(v - p.h1) <= 1) && p.over.corner && p.over.line && p.grounded);
+      }
+    }
+    const side = await frame.evaluate(SIDE);
+    got[K].side = side;
+    need(K + ": nothing outside the frame scrolls sideways (" + side.out.join("; ") + "), the page does not, no scrollbar takes room (" + side.bar + ")", side.out.length === 0 && side.doc && side.bar === 0);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  column groups in a wide statement (G23): each group's start a 1px rule in --amb-line-field with 12px after it (the first shown, the pinned column's edge) in the head, the group head, a line, a subtotal and the foot, as pixels; the group heads 12px, 4.5:1, 34px; both head rows and the corner pinned both ways, the second under the first; a group row's name kept at the pinned column's edge; the subtotal's rule the table's width; each choice stands the others down with no gap, the year kept; nothing outside the frame scrolls sideways${ok ? "" : "\n        " + bad.join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "column groups in a wide statement (G23)", ...got, pass: ok });
+}
 /* 0.7.47: tables that share their heads share their columns (the owner's word of 01 Dec 2026: "tables with the same column headers should not have different widths").
    The Parts' two tables, set apart by a line and each amb-table--even, at 390 by touch, 1180 and 1440 in Edge, light and dark: every column's left edge, and its
    width, the same in both to the pixel (1px at most), every cell's left edge its head's, a figure's column 7rem (112px) and a day's 6.5rem (104px), and the

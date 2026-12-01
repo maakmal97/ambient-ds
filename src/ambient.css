@@ -660,8 +660,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-switch:checked::after { transform: translateX(20px); }
 /* ---- Slider: a figure set by sliding, a native range in even steps, 44px tall; the figure is said in words beside its label ---- */
 .amb-slider { display: grid; gap: 6px; max-width: 28rem; text-align: left; }
-.amb-slider__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--amb-space-3); }
-.amb-slider__value { font-size: var(--amb-text-title2); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--amb-ink); }
+.amb-slider__head, .amb-stepper__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--amb-space-3); }
+.amb-slider__value, .amb-stepper__value { font-size: var(--amb-text-title2); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--amb-ink); }
 .amb-slider__input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--amb-tap); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: pan-y; }
 .amb-slider__input::-webkit-slider-runnable-track { height: 6px; border-radius: var(--amb-radius-pill); background: var(--amb-line-field); }
 .amb-slider__input::-moz-range-track { height: 6px; border-radius: var(--amb-radius-pill); background: var(--amb-line-field); }
@@ -1004,6 +1004,24 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 /* the line a head opens inside the frame is no wider than what stands beside the pinned column and the head's own padding, so a head at the
    column's edge always holds it (0.7.38, the review's M2: ambient.js scrolls the frame there where neither side of the head does) */
 .amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
+/* ---- 0.7.43: column groups in a wide statement (G23; his answer of 24 Nov 2026, "Yes, extend A3", for Salt Desk's Financials). A wide table of
+   figures may keep its columns in groups (months, quarters, halves, then the year). A first head row names them over their columns: an
+   empty corner, then one <th scope="colgroup" colspan="N"> for each group. Every cell that starts a group, in both head rows, the lines
+   and the foot, carries data-amb-group-start, and every cell of a group data-amb-group="its name". A group starts under a 1px rule in
+   --amb-line-field at its left, with 12px of room after it, and its name stands at its start in the head's own type. The app chooses which
+   group shows (it sets hidden on every cell of a group it stands down and on its head), so the rule is drawn at each start after the first
+   one shown, whose rule is the pinned column's own edge, and the column before a start keeps 12px of air from the rule whichever groups
+   stand down. Both head rows are pinned, the second under the first (the first has one set height), and the corner stands over both. A
+   statement's group row (G19) keeps its name at the pinned column's edge as the frame scrolls sideways ---- */
+.amb-table--wide { --amb-group-h: calc(1.5 * var(--amb-text-caption) + 2 * var(--amb-space-2)); }
+.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > :is(th, td) { height: var(--amb-group-h); box-sizing: border-box; border-bottom: 0; }
+.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > td { top: 0; }
+.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) + tr > th { top: var(--amb-group-h); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start] { padding-left: var(--amb-space-3); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > :has(+ [data-amb-group-start]) { padding-right: var(--amb-space-3); }
+.amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start]:not([hidden]) ~ [data-amb-group-start]:not([hidden]) { border-left: 1px solid var(--amb-line-field); }
+.amb-table--wide > tbody > tr.amb-table__group > th { max-width: none; border-right: 0; }
+.amb-table--wide > tbody > tr.amb-table__group > th > span { position: sticky; left: 0; display: inline-block; max-width: calc(100cqi - var(--amb-space-3)); }
 /* ---- 0.7.40: a long table's head kept in view (G4). A table of ten lines or more (the Desk's Clients list and its Ledger) keeps its
    column heads in sight as the rows scroll under them: amb-table--long, on a table that is not wide (a wide table pins its own head,
    in its own frame). Each head cell is sticky at the room above it: nothing in a pane that scrolls apart under its place head, the
@@ -1594,6 +1612,13 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-stepper > .amb-input { flex: 1 1 auto; min-width: 0; font-size: var(--amb-text-title2); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 .amb-stepper > .amb-input::-webkit-inner-spin-button, .amb-stepper > .amb-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .amb-stepper > .amb-circle[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+/* 0.7.43 (G20): a stepper that says its figure with its unit, signed ("+10%"): the slider's head (label, then the figure in words) above the
+   row, as wide as the row and no wider, so the word ends where the right-hand circle ends; where the label and the word do not fit on one
+   line the word wraps under the label and stays in the field */
+.amb-stepper__head { flex-wrap: wrap; row-gap: 0; max-width: 22rem; min-width: 0; }
+.amb-stepper__value { margin-inline-start: auto; }
+/* an empty word keeps its line, so the row does not jump while a figure is cleared or typed (the review's L2) */
+.amb-stepper__value:empty::before { content: "\200b"; }
 /* a select: the native control and its native list, with the system's own chevron over its end */
 .amb-select { position: relative; display: block; max-width: 36rem; }
 .amb-select > .amb-input { -webkit-appearance: none; appearance: none; padding-right: 46px; text-overflow: ellipsis; }
