@@ -1486,6 +1486,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 @media print {
   /* paper is light, whatever the device or the page is held to */
   :root:not([data-theme="light"]), [data-theme] { --amb-on-light: initial; --amb-on-dark: ; }
+  /* but a deck held dark on its shell prints dark: each slide fills its page with its own ground, so no white sheet shows (the owner's word of 02 Dec 2026) */
+  .amb-shell[data-theme="dark"]:has(.amb-deck), .amb-shell[data-theme="dark"]:has(.amb-deck) [data-theme="dark"] { --amb-on-light: ; --amb-on-dark: initial; }
   /* a fill is printed as it was measured: white words on a pill stay on their pill */
   .amb { background: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* the shell stops being a window: the page is as long as what it holds */

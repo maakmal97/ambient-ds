@@ -36,7 +36,9 @@ here first and pulled, never typed into an app.
 13. A slide's scale is worked out by the stylesheet from its frame's own width (`zoom` over a face
     of 960 by 540), and print is set by `@media print` and `@page` in `src/ambient.css`: never a
     script that sets a size, never a style. A face is never scaled down, a sheet is never cut,
-    and print is light on a surface, which is white in every light mood.
+    and print is light on a surface, which is white in every light mood. One exception: a deck whose
+    shell is held dark (`data-theme="dark"`) prints dark, each slide on its own dark ground (the
+    owner's word of 02 Dec 2026).
 
 ## 2. The loop
 

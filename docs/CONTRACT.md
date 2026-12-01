@@ -152,7 +152,8 @@ parts gives way first, by up to 52px, and only then does its foot go to a second
 under 12px. A paper is one shell holding `.amb-paper`, a sheet as wide as A4 that grows on a
 screen. Print is set in `ambient.css` alone, by `@media print` and three named `@page` rules, all
 of which the content policy allows a stylesheet of the app's own origin: the mode is held to
-light and fills print as measured; the shell stops being a window; the sheet becomes a table so
+light, save a deck whose shell is held dark (`data-theme="dark"`, from 0.7.50), which prints on its
+own dark ground, and fills print as measured; the shell stops being a window; the sheet becomes a table so
 that its running head, written once, repeats as a header group on every page; the page marks are
 the page's own margin box (Edge and Chrome draw it, other browsers print none); a slide takes a
 page of its own shape. A sheet is a surface, white in every light mood, so paper is no new

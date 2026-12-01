@@ -1138,7 +1138,7 @@ export const COMPONENTS = [
       "One mood for the whole deck, on the shell, chosen as for any page (the guide, section 3). Never a `data-mood` on one slide.",
       "Never write a size, a width, a zoom or a slide number. From a frame 960px wide the face is drawn at 960 by 540 and scaled up as one; under 960px it is as wide as its frame, keeps its type and grows taller. The deck counts its slides and draws each number in the foot.",
       "A slide that holds too much grows taller than 16:9 and is never cut. That is the sign to split it: check every slide at a laptop's width and see that each is the same shape.",
-      "The right and left arrow keys go to the next slide and the one before. Printed, each slide takes a page of its own, 13.333in by 7.5in, in light.",
+      "The right and left arrow keys go to the next slide and the one before. Printed, each slide takes a page of its own, 13.333in by 7.5in, in light, or in dark when its shell holds `data-theme=\"dark\"`.",
       "Start from the finished deck, `DocDeck`, never from nothing.",
     ],
     gives: "The mood, the finding for the cover, and each slide's one point.",
