@@ -95,10 +95,12 @@ const INBOXH = '<h2 class="amb-section">Waiting for an answer</h2>', treedRaw = 
    amb-table--even where something else stands between them. The older cases are about other rules, so their tables are made even here; the 0.7.47 cases
    (the register's and the tables that share their heads) use treedRaw, which leaves the page as it is */
 const headsKey = (t) => { const h = /<thead>([\s\S]*?)<\/thead>/.exec(t); return h ? [...h[1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<span class="amb-explain__line"[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().toLowerCase()).join("|") : ""; };
+/* a wide table is no part of the rule (it keeps its columns in its own frame), so it is left as it is */
+const isWide = (m) => /^<table class="[^"]*\bamb-table--wide\b/.test(m);
 const evened = (page) => {
   const seen = new Map();
-  for (const m of page.matchAll(/<table class="amb-table[ "][\s\S]*?<\/table>/g)) { const k = headsKey(m[0]); if (k.includes("|")) seen.set(k, (seen.get(k) || 0) + 1); }
-  return page.replace(/<table class="amb-table([ "][\s\S]*?)<\/table>/g, (m, rest) => (seen.get(headsKey(m)) > 1 && !m.includes("amb-table--even") ? '<table class="amb-table amb-table--even' + rest + "</table>" : m));
+  for (const m of page.matchAll(/<table class="amb-table[ "][\s\S]*?<\/table>/g)) { const k = headsKey(m[0]); if (k.includes("|") && !isWide(m[0])) seen.set(k, (seen.get(k) || 0) + 1); }
+  return page.replace(/<table class="amb-table([ "][\s\S]*?)<\/table>/g, (m, rest) => (!isWide(m) && seen.get(headsKey(m)) > 1 && !m.includes("amb-table--even") ? '<table class="amb-table amb-table--even' + rest + "</table>" : m));
 };
 const treed = (t) => evened(treedRaw(t));
 /* 0.7.36: an agenda of one week from Monday 9 Nov 2026, today the Wednesday, its chips opening the work screen's one sheet */
@@ -1460,6 +1462,11 @@ const CASES = [
   ["a reference with a tag in it", RG(REFB, REFB.replace(">AX1-ZED<", "><b>AX1-ZED</b><")), "a reference that is not words alone"],
   ["a reference with no words", RG(REFB, REFB.replace(">AX1-ZED<", "><")), "a reference that is not words alone"],
   ["a reference outside a table", treedRaw('<button type="button" class="amb-ref">DO-1042</button>'), null],
+  /* 0.7.47, Fable's review, finding 2: a wide table is no part of the same-heads rule (it keeps its columns in its own frame, sized by what they hold, and a statement in column groups has two head rows) */
+  ["a wide board beside another with the same heads, set apart", treedRaw(WIDEBOARD), null],
+  ["two wide statements in column groups for the same periods, one after the other", treedRaw(GSBASE + "\n" + GSBASE.replaceAll("gs-cap", "gs-cap2")), null],
+  ["an even class on a wide table", treedRaw(WIDEBOARD.replace('<table class="amb-table amb-table--wide">', '<table class="amb-table amb-table--wide amb-table--even">')), "amb-table--even on a wide table"],
+  ["an even class on a wide statement in column groups", treedRaw(GSBASE.replace('<table class="amb-table amb-table--wide amb-table--figures">', '<table class="amb-table amb-table--wide amb-table--figures amb-table--even">')), "amb-table--even on a wide table"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;

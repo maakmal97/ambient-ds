@@ -354,8 +354,12 @@ for (const n of find(top, is("amb-table__none"))) {
 {
   const EVEN_IS = '<table class="amb-table amb-table--stack amb-table--even">';
   const headsOf = (t) => find(t, (x) => x.tag === "th" && x.parent.parent.tag === "thead"), groups = new Map();
-  for (const n of find(top, is("amb-table--even"))) if (n.tag !== "table" || !n.cls.includes("amb-table")) bad(n, `amb-table--even on what is no amb-table: it is a modifier of the table itself, ${EVEN_IS}`);
-  for (const t of find(top, (x) => x.tag === "table" && x.cls.includes("amb-table"))) {
+  for (const n of find(top, is("amb-table--even"))) {
+    if (n.tag !== "table" || !n.cls.includes("amb-table")) bad(n, `amb-table--even on what is no amb-table: it is a modifier of the table itself, ${EVEN_IS}`);
+    else if (n.cls.includes("amb-table--wide")) bad(n, "amb-table--even on a wide table: a wide table sizes its columns by what they hold, in its own frame; amb-table--even is for a table that is not wide (a fixed layout reads one head row, and a statement in column groups has two)");
+  }
+  /* a wide table keeps its columns at every width, in its own frame, and sizes them by what they hold: it is no part of this rule */
+  for (const t of find(top, (x) => x.tag === "table" && x.cls.includes("amb-table") && !x.cls.includes("amb-table--wide"))) {
     const heads = headsOf(t).map((h) => said(h, "amb-explain__line"));
     if (heads.length < 2) continue;
     const key = heads.join("|").toLowerCase();
