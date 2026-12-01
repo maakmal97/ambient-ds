@@ -4333,6 +4333,53 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a figure after a figure keeps its 7rem", ...got, pass: ok });
 }
 
+/* 0.7.49 (b): a line holding a reference is the reference's 44px. Every bare line on the Parts holding an amb-ref (no second line in the reference's
+   cell), in Edge at 320 and 390 by touch and 1180 and 1440 by mouse, and in WebKit at 390 by touch and 1180, light: the line is 44px tall or more; a hit
+   test 1px inside the top and the foot of the reference's box, at its middle, returns the reference, and the box stands inside its line; and where the
+   table stands in columns the reference's words sit on the line's baseline, every other cell's first words within 1px of it. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  for (const [kit, w] of [["edge", 320], ["edge", 390], ["edge", 1180], ["edge", 1440], ["webkit", 390], ["webkit", 1180]]) {
+    const K = `${w} ${kit}`, touch = w < 500, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: touch, isMobile: touch }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const count = await page.evaluate(() => { const rows = [...document.querySelectorAll(".amb-table tr")].filter((tr) => { const ref = tr.querySelector(".amb-ref"), cell = ref && ref.closest("th, td"); return ref && !cell.querySelector(".amb-table__sub") && tr.checkVisibility(); }); rows.forEach((tr, i) => tr.setAttribute("data-audit-bare", i)); return rows.length; });
+    const lines = [];
+    for (let i = 0; i < count; i++) {
+      lines.push(await page.evaluate((i) => {
+        const tr = document.querySelector(`[data-audit-bare="${i}"]`), ref = tr.querySelector(".amb-ref"), cell = ref.closest("th, td");
+        for (let n = tr; n; n = n.parentElement) n.style.scrollBehavior = "auto";
+        tr.scrollIntoView({ block: "center" });
+        const R = (e) => { const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right, h: r.height }; };
+        const foot = (node) => { const g = document.createRange(); g.selectNodeContents(node); const rs = [...g.getClientRects()].filter((r) => r.width > 0); return rs.length ? rs[0].bottom : null; };
+        const first = (c) => { const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() && !n.parentElement.closest(".amb-table__sub") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT }), n = w.nextNode(); return n ? foot(n) : null; };
+        const row = R(tr), box = R(ref), x = (box.l + box.r) / 2, hit = (y) => { const e = document.elementFromPoint(x, y); return !!e && ref.contains(e); };
+        const stacked = getComputedStyle(tr).display === "grid" || getComputedStyle(tr).display === "flex";
+        return { code: ref.textContent.trim(), table: tr.closest("table").caption ? tr.closest("table").caption.textContent : "", stacked, row, box, top: hit(box.t + 1), foot: hit(box.b - 1), refFoot: first(ref), cells: [...tr.cells].filter((c) => c !== cell && c.checkVisibility()).map(first).filter((v) => v !== null) };
+      }, i));
+    }
+    got[K] = lines;
+    need(K + ": four bare lines or more hold a reference (" + count + ")", count >= 4);
+    for (const r of lines) {
+      const at = `${K} ${r.code} (${r.table}, ${r.stacked ? "stacked" : "columns"})`;
+      need(`${at}: the line is 44px or more (${r.row.h.toFixed(1)})`, r.row.h >= 43.5);
+      need(`${at}: a hit 1px inside the box's top (${r.top}) and foot (${r.foot}) returns the reference`, r.top && r.foot);
+      need(`${at}: the box (${r.box.t.toFixed(1)} to ${r.box.b.toFixed(1)}) stands inside its line (${r.row.t.toFixed(1)} to ${r.row.b.toFixed(1)})`, r.box.t >= r.row.t - 0.5 && r.box.b <= r.row.b + 0.5);
+      if (!r.stacked) need(`${at}: the reference's words sit on the line's baseline, each cell's within 1px (${r.refFoot === null ? "none" : r.refFoot.toFixed(1)} and ${r.cells.map((v) => v.toFixed(1)).join(", ")})`, r.refFoot !== null && r.cells.length > 0 && r.cells.every((v) => Math.abs(v - r.refFoot) <= 1));
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a line holding a reference is its 44px: every bare line holding an amb-ref at 320, 390, 1180 and 1440 in Edge and 390 and 1180 in WebKit, the line 44px or more, a hit inside the box's top and foot returning the reference, the box inside its line, and in columns its words level with the line's to 1px${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a line holding a reference is its 44px", ...got, pass: ok });
+}
+
 /* 0.7.47: a group that folds, in the Parts' register at 390 and 320 by touch and 1180 and 1440 by mouse in Edge, light and dark. The folded part (Gas): its rows are not drawn (display
    none, no height), at the brief widths and at the table's own; the open part's rows are drawn; each toggle is 44px tall or more, takes its cell's whole width, and
    its group row is no taller than the button needs (44px and a hairline); the chevron stands at 45 degrees folded and -135 open; a click on the folded one opens it
