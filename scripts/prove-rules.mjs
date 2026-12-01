@@ -1502,7 +1502,7 @@ for (const [name, html, expect, absent] of RUN) {
   try { out = execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, resolve(WORK, "case.html"), "Case"], { encoding: "utf8" }); } catch (e) { ok = false; out = e.stdout; }
   const fails = out.split("\n").filter((l) => l.includes("FAIL") && !l.includes("to put right"));
   const warns = out.split("\n").filter((l) => l.includes("WARN") && !l.includes("that a later version"));
-  const good = expect === null ? ok : expect.startsWith("WARN ") ? ok && warns.some((l) => l.includes(expect.slice(5))) && (!absent || !warns.some((l) => l.includes(absent))) : !ok && fails.some((l) => l.includes(expect)) && (!absent || !fails.some((l) => l.includes(absent))) && ![report, plan, dash, deck, paper, work, stay, sys].includes(html);
+  const good = expect === null ? ok && !warns.length : expect.startsWith("WARN ") ? ok && warns.some((l) => l.includes(expect.slice(5))) && (!absent || !warns.some((l) => l.includes(absent))) : !ok && fails.some((l) => l.includes(expect)) && (!absent || !fails.some((l) => l.includes(absent))) && ![report, plan, dash, deck, paper, work, stay, sys].includes(html);
   if (!good) wrong++;
   if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" + (warns.length ? ", " + warns.length + " warning(s): " + warns.map((l) => l.replace("  WARN  ", "").slice(0, 150)).join(" || ") : "") : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
 }
