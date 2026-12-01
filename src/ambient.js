@@ -759,6 +759,8 @@
     var lo = parseFloat(field.min), hi = parseFloat(field.max);
     return { lo: isNaN(lo) ? -Infinity : lo, hi: isNaN(hi) ? Infinity : hi, step: parseFloat(field.step) || 1 };
   }
+  /* the decimals a figure is written with ("0.1" has one), so a step lands on them and never on a float's error (the review's L3) */
+  function places(s) { var p = String(s).split(".")[1]; return p ? p.length : 0; }
   /* one step down (-1) or up (1): along the list to the nearest value past the figure, or by the step */
   function stepBy(field, by) {
     var b = ends(field), v = parseFloat(field.value), next;
@@ -767,14 +769,14 @@
       else if (by > 0) next = b.list.filter(function (n) { return n > v + 1e-9; })[0];
       else next = b.list.filter(function (n) { return n < v - 1e-9; }).pop();
       if (next === undefined) next = by > 0 ? b.hi : b.lo;
-    } else next = Math.min(b.hi, Math.max(b.lo, (isNaN(v) ? 0 : v) + by * b.step));
+    } else next = parseFloat(Math.min(b.hi, Math.max(b.lo, (isNaN(v) ? 0 : v) + by * b.step)).toFixed(Math.min(20, Math.max(places(field.step), places(field.value)))));
     if (String(next) === field.value) return;
     field.value = String(next);
     slid(field);
     field.dispatchEvent(new Event("input", { bubbles: true }));
     field.dispatchEvent(new Event("change", { bubbles: true }));
     field.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: field.value } }));
-    say(field.getAttribute("aria-valuetext") || field.value);
+    say(field.hasAttribute("data-amb-unit") && field.getAttribute("aria-valuetext") || field.value);
   }
   /* the arrow keys on a field that walks a list: the list's next or last value, never the browser's step */
   document.addEventListener("keydown", function (e) {
@@ -820,7 +822,7 @@
     var own = step ? step.parentNode : f.closest(".amb-slider"), out = own && own.querySelector(".amb-slider__value, .amb-stepper__value");
     var text = isNaN(v) ? "" : (v > 0 && signed ? "+" : v < 0 ? "\u2212" : "") + commaed(Math.abs(v)) + (step && /^[A-Za-z]/.test(unit) ? " " : "") + unit;
     if (text) f.setAttribute("aria-valuetext", text); else f.removeAttribute("aria-valuetext");
-    if (out) out.textContent = text;
+    if (out && out.textContent !== text) out.textContent = text;
   }
 
   function zoneOf(e) { return e.target && e.target.closest ? e.target.closest(".amb-drop") : null; }

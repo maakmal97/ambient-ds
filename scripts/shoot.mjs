@@ -1373,6 +1373,15 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     await hit("bags-part", 1);
     const bags = await page.evaluate(() => { const f = document.getElementById("bags-part"); return { value: f.value, vt: f.getAttribute("aria-valuetext"), outs: f.closest(".amb-field").querySelectorAll("output").length, unit: f.hasAttribute("data-amb-unit") }; });
     need(K + ": the bags stepper (no unit) steps to 130 and gains no aria-valuetext and no output", bags.value === "130" && bags.vt === null && bags.outs === 0 && !bags.unit);
+    /* the review's L1 and L3: a stepper with no unit and a word of the page's own says its figure after a step, never the stale word; a
+       decimal step lands on its own decimals (0.2 and 0.1 make 0.3, not 0.30000000000000004) */
+    const was = await page.evaluate(() => { const f = document.getElementById("bags-part"), w = { step: f.step, min: f.min, value: f.value }; f.setAttribute("aria-valuetext", "a word of the page's own"); f.step = "0.1"; f.min = "0"; f.value = "0.2"; return w; });
+    await hit("bags-part", 1);
+    await page.waitForTimeout(150);
+    const sd3 = await said(page);
+    const dec = await page.evaluate((w) => { const f = document.getElementById("bags-part"), v = f.value; f.removeAttribute("aria-valuetext"); f.step = w.step; f.min = w.min; f.value = w.value; f.dispatchEvent(new Event("input", { bubbles: true })); return v; }, was);
+    need(K + ": a decimal step lands on its decimals, 0.3 (" + dec + ")", dec === "0.3");
+    need(K + ": a stepper with no unit says its figure after a step, never a word of its own (" + sd3 + ")", sd3 === "0.3");
     /* the slider is as it was */
     await fix("slide-part");
     await page.evaluate(() => { const f = document.getElementById("slide-part"); f.value = "55"; f.dispatchEvent(new Event("input", { bubbles: true })); });
