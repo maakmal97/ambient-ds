@@ -820,6 +820,11 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table--even th.is-num { width: 7rem; }
 .amb-table--even th.is-day { width: 7.5rem; }
 .amb-table--even td.is-day { white-space: nowrap; }
+/* 0.7.49: a figure or a day after a figure keeps its own 7rem or 7.5rem, and its column adds the 16px that stands it off the figure before (G22):
+   7rem was its whole column, so the 16px left 96px, and "RM 123,456.00" (98px) broke in two (Salt Admin's associates, Introduced after Sold). Now
+   every figure has 7rem, which holds "RM 999,999.00" on one line. Where the table stacks its heads take no width, as before */
+.amb-table--even :where(th.is-num) + th.is-num { width: calc(7rem + var(--amb-space-4)); }
+.amb-table--even :where(th.is-num) + th.is-day { width: calc(7.5rem + var(--amb-space-4)); }
 /* what a fixed column cannot widen to hold, it breaks (a reference or a code of a hundred characters would run over into the next column or past a pane's edge); a figure and a day keep to one line */
 .amb-table--even :is(th, td):not(.is-num, .is-day) { overflow-wrap: anywhere; }
 /* a reference that opens its record (an order's number, an account's code) in a line of a table: the accent's words, never a pill, since a

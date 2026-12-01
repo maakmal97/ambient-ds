@@ -4213,7 +4213,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"], ["edge", 1440, "dark"], ["webkit", 1180, "light"]];
-  const read = (page) => page.evaluate(() => [...document.querySelectorAll("table.amb-table--even, table[data-spec-was-even]")].map((t) => {
+  /* 0.7.49: the Parts hold other even tables since (figures after figures): this audit reads its own pair, Oil and Gas, by caption */
+  const read = (page) => page.evaluate(() => [...document.querySelectorAll("table.amb-table--even, table[data-spec-was-even]")].filter((t) => /^(Oil|Gas), November 2026$/.test(t.caption ? t.caption.textContent : "")).map((t) => {
     const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width }; }, rows = [...t.tBodies[0].rows], first = rows[0], head = [...t.tHead.rows[0].cells];
     const lines = (c) => { const g = document.createRange(); g.selectNodeContents(c); return new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size; };
     return {
@@ -4272,6 +4273,64 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   console.log(`  ${ok ? "ok  " : "FAIL"}  tables that share their heads: the Parts' two even tables, set apart, stacked at 320 and 390 and in columns at 1180 and 1440 (Edge, light and dark; WebKit at 1180), every column's left edge and width the same in both, a figure 7rem and a day 7.5rem on one line, a hundred unbroken characters moving nothing and ending inside their own cell, and with amb-table--even off the columns differ${ok ? "" : " " + JSON.stringify(bad)}`);
   if (!ok) failed++;
   audits.push({ what: "tables that share their heads", ...got, pass: ok });
+}
+
+/* 0.7.49 (a): a figure after a figure keeps its 7rem. Every even table on the Parts, in Edge at 1180 and 1440 and in WebKit at 1180, light, where each
+   stands in columns: every figure column's content (its width less its padding) is 112px, a figure's 7rem, whether words, a day or a figure stands
+   before it, and a day column's 108px, its 7.5rem less its own 12px; tables with the same heads have each head's left edge and width the same within
+   1px and every cell starts at its head's left edge; and "RM 999,999.00", written in a figure after a figure, is one line inside its cell's content
+   box and 16px or more clear of the figure before it, as text. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  for (const [kit, w] of [["edge", 1180], ["edge", 1440], ["webkit", 1180]]) {
+    const K = `${w} ${kit}`, errs = [], d = (x, y) => Math.abs(x - y);
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 } }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, {}, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const t = await page.evaluate(() => {
+      const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width }; }, px = (e, p) => parseFloat(getComputedStyle(e)[p]);
+      const ink = (c) => { const g = document.createRange(); g.selectNodeContents(c); const rs = [...g.getClientRects()].filter((r) => r.width > 0); return { lines: new Set(rs.map((r) => Math.round(r.top))).size, l: Math.min(...rs.map((r) => r.left)), r: Math.max(...rs.map((r) => r.right)) }; };
+      return [...document.querySelectorAll("table.amb-table--even")].map((tb) => {
+        const head = [...tb.tHead.rows[0].cells], rows = [...tb.tBodies[0].rows];
+        return {
+          cap: tb.caption ? tb.caption.textContent : "", key: head.map((c) => c.textContent.trim()).join(" | "), stacked: getComputedStyle(rows[0].cells[1]).display === "grid",
+          cols: head.map((th, i) => ({ word: th.textContent.trim(), num: th.classList.contains("is-num"), day: th.classList.contains("is-day"), l: R(th).l, w: R(th).w, content: R(th).w - px(th, "paddingLeft") - px(th, "paddingRight"), body: rows.map((tr) => R(tr.cells[i]).l) })),
+          big: [...tb.querySelectorAll("td.is-num")].filter((c) => c.textContent.trim() === "RM 999,999.00").map((c) => ({ afterFigure: !!c.previousElementSibling && c.previousElementSibling.classList.contains("is-num"), box: { l: R(c).l + px(c, "paddingLeft"), r: R(c).r - px(c, "paddingRight") }, text: ink(c), before: c.previousElementSibling ? ink(c.previousElementSibling) : null })),
+        };
+      });
+    });
+    got[K] = t;
+    const groups = new Map();
+    for (const x of t) groups.set(x.key, [...(groups.get(x.key) || []), x]);
+    need(K + ": two pairs of tables that share their heads (" + [...groups.values()].map((g) => g.length).join(", ") + ")", [...groups.values()].filter((g) => g.length >= 2).length >= 2);
+    need(K + ": a figure after a figure and a day after a figure stand on the Parts", t.some((x) => x.cols.some((c, i) => i && c.num && x.cols[i - 1].num)) && t.some((x) => x.cols.some((c, i) => i && c.day && x.cols[i - 1].num)));
+    for (const x of t) {
+      const at = `${K} ${x.cap}`;
+      need(at + ": in columns", !x.stacked);
+      x.cols.forEach((c, i) => {
+        if (c.num) need(`${at} ${c.word}: a figure's content is 112px after ${i && x.cols[i - 1].num ? "a figure" : "words or a day"} (${c.content.toFixed(1)})`, d(c.content, 112) <= 1);
+        if (c.day) need(`${at} ${c.word}: a day's content is 108px after ${i && x.cols[i - 1].num ? "a figure" : "words"} (${c.content.toFixed(1)})`, d(c.content, 108) <= 1);
+        need(`${at} ${c.word}: every cell starts at its head's left edge`, c.body.every((l) => d(l, c.l) <= 1));
+      });
+    }
+    for (const g of groups.values()) if (g.length >= 2) g.slice(1).forEach((o) => g[0].cols.forEach((c, i) => need(`${K} ${g[0].cap} and ${o.cap}, ${c.word}: the same left edge and width (${c.l.toFixed(1)}, ${c.w.toFixed(1)} and ${o.cols[i].l.toFixed(1)}, ${o.cols[i].w.toFixed(1)})`, d(c.l, o.cols[i].l) <= 1 && d(c.w, o.cols[i].w) <= 1)));
+    const big = t.flatMap((x) => x.big);
+    need(K + ": RM 999,999.00 stands in a figure after a figure", big.length >= 1 && big.every((b) => b.afterFigure));
+    for (const b of big) {
+      need(`${K}: RM 999,999.00 is one line (${b.text.lines})`, b.text.lines === 1);
+      need(`${K}: RM 999,999.00 is inside its cell's content box (${b.text.l.toFixed(1)} to ${b.text.r.toFixed(1)} in ${b.box.l.toFixed(1)} to ${b.box.r.toFixed(1)})`, b.text.l >= b.box.l - 0.5 && b.text.r <= b.box.r + 0.5);
+      need(`${K}: RM 999,999.00 stands 16px or more clear of the figure before (${b.before ? (b.text.l - b.before.r).toFixed(1) : "none"}px)`, !!b.before && b.text.l - b.before.r >= 15.5);
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a figure after a figure keeps its 7rem: every even table at 1180 and 1440 in Edge and 1180 in WebKit, each figure's content 112px and a day's 108px whatever stands before it, tables with the same heads level to 1px, and RM 999,999.00 on one line inside its cell, 16px or more clear of the figure before${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a figure after a figure keeps its 7rem", ...got, pass: ok });
 }
 
 /* 0.7.47: a group that folds, in the Parts' register at 390 and 320 by touch and 1180 and 1440 by mouse in Edge, light and dark. The folded part (Gas): its rows are not drawn (display
