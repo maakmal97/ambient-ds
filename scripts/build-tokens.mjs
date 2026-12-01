@@ -268,9 +268,10 @@ function measure(m, sh) {
      a pointer over an unsorted pair takes the second ink, both measured as text on those grounds already */
   for (const [n, gr] of [named[0], named[1], named[2], named[3], named[6]]) add("line-field (a sortable head's quiet mark)", m.edge, n, gr, E);
   /* a chart's series: a bar, a line, a piece of a share bar and a legend's key on the grounds a
-     chart stands on, and each series against the next, which is how they read apart without hue */
+     chart stands on, and each series against the next, which is how they read apart without hue.
+     0.7.48: a sheet's solid colour is one of those grounds (Salt Admin's price history opens in a sheet) */
   m.series.forEach((c, i) => {
-    for (const [n, gr] of [named[0], named[1], named[3]]) add("series-" + (i + 1), c, n, gr, E);
+    for (const [n, gr] of [named[0], named[1], named[3], named[6]]) add("series-" + (i + 1), c, n, gr, E);
     if (m.series[i + 1]) add("series-" + (i + 1), c, "series-" + (i + 2) + " (the next series)", m.series[i + 1], TARGET.floorApart);
   });
   /* 0.7.39: a bar out of focus is the fourth series beside bars in the first, so the two read apart as neighbours
