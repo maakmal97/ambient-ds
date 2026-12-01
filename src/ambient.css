@@ -875,7 +875,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 }
 /* ---- 0.7.47: a group that folds (the owner's word of 01 Dec 2026: a book with no reward starts folded, its data kept and not shown). A part of a
    table whose rows need not stand open: the group row's own words are one button, <button class="amb-table__toggle" type="button" aria-controls="the
-   <tbody>'s id" aria-expanded="false">, and the page's own script flips aria-expanded, as it does for a head that explains itself. The stylesheet reads
+   <tbody>'s id" aria-expanded="false">, and ambient.js turns aria-expanded on a tap, a click, Enter or Space (an app that carries no ambient.js turns its own). The stylesheet reads
    the button's state: folded, every row of its <tbody> but the group row is not drawn, at any width of the table (the rule outranks the stack's and the
    brief line's own display). The button keeps the group row's type and takes its whole cell, the words at the start and a chevron at the end drawn as an
    open figures table's is (8px, turning with the state); the cell gives up its padding, so the row is the button's 44px and no taller; a folded part is

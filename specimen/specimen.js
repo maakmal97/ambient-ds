@@ -54,12 +54,6 @@
     if (el && el.getAttribute("aria-disabled") !== "true") Ambient.toast(el.getAttribute("data-spec-toast"));
   });
 
-  /* ---- a group that folds: the page flips the button's aria-expanded, as an app does, and Ambient's stylesheet hides or draws the part's rows ---- */
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest ? e.target.closest(".amb-table__toggle") : null;
-    if (b) b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true");
-  });
-
   /* ---- a row of fields: its Reset stands from the first draw, dimmed while every figure is where the row began; it wakes once one
      differs and puts them back, as an app does (the 0.7.42 review's L2). Registered after the toast, so a live Reset still says so ---- */
   function firstChoice(s) { var d = Array.prototype.findIndex.call(s.options, function (o) { return o.defaultSelected; }); return d < 0 ? 0 : d; }

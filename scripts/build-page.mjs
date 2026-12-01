@@ -302,7 +302,7 @@ for (const t of find(top, (x) => x.tag === "table" && isGrouped(x))) {
 /* ---- 0.7.47: the parts of a register. A group that folds, a brief line, a part with nothing in it, tables that share their heads, a reference.
    (The owner's words of 01 Dec 2026: a book with no reward starts folded; tables with the same column headers do not take different widths.) ---- */
 const colsOf = (t) => { const first = find(t, (x) => x.tag === "tr" && x.parent.tag === "thead")[0]; return first ? els(first).reduce((s, c) => s + (Number(attr(c, "colspan")) || 1), 0) : 0; };
-/* a group that folds: the group row's own words are one button, the page's script flips its aria-expanded, the stylesheet hides or draws the part */
+/* a group that folds: the group row's own words are one button, ambient.js turns its aria-expanded (an app with no ambient.js turns its own), the stylesheet hides or draws the part */
 const TOGGLE_IS = '<tbody id="assoc-oil"><tr class="amb-table__group"><th scope="rowgroup" colspan="6"><button class="amb-table__toggle" type="button" aria-controls="assoc-oil" aria-expanded="false">Oil, 1 associate, no reward on this book</button></th></tr><tr>...the part\'s rows...</tr></tbody>';
 for (const g of find(top, is("amb-table__group"))) {
   const tg = find(g, is("amb-table__toggle"));
@@ -312,7 +312,7 @@ for (const b of find(top, is("amb-table__toggle"))) {
   const th = b.parent, tr = th && th.parent, part = tr && tr.parent, id = part && part.tag === "tbody" ? attr(part, "id") : undefined, ex = attr(b, "aria-expanded");
   if (b.tag !== "button") { bad(b, `amb-table__toggle on a <${b.tag}>: it is the group row's <button type="button">, ${TOGGLE_IS}`); continue; }
   if (attr(b, "type") !== "button") bad(b, `a toggle with ${attr(b, "type") ? `type="${attr(b, "type")}"` : "no type"}: it is <button type="button">, so it never sends a form`);
-  if (ex !== "true" && ex !== "false") bad(b, `a toggle whose aria-expanded reads ${ex === undefined ? "nothing" : `"${ex}"`}: it is "false" while its part is folded and "true" while it is open, and the page's own script flips it`);
+  if (ex !== "true" && ex !== "false") bad(b, `a toggle whose aria-expanded reads ${ex === undefined ? "nothing" : `"${ex}"`}: it is "false" while its part is folded and "true" while it is open, and ambient.js turns it on a tap (an app that carries no ambient.js turns its own)`);
   if (!th || th.tag !== "th" || attr(th, "scope") !== "rowgroup" || !tr || tr.tag !== "tr" || !tr.cls.includes("amb-table__group") || els(th).length !== 1 || loose(th)) { bad(b, `a toggle that is not the only thing in its group row's heading: it stands alone in <th scope="rowgroup" colspan="N"> of <tr class="amb-table__group">, ${TOGGLE_IS}`); continue; }
   if (!id || attr(b, "aria-controls") !== id) bad(b, `a toggle whose aria-controls reads ${attr(b, "aria-controls") ? `"${attr(b, "aria-controls")}"` : "nothing"}: it names its own <tbody>'s id, which is ${id ? `"${id}"` : "missing, so give the <tbody> an id"} (aria-controls="${id || "assoc-oil"}")`);
   if (!els(part).some((r) => r.tag === "tr" && r !== tr)) bad(b, 'a toggle on a part with no rows: there is nothing to fold. Drop the toggle, and say an empty part in a none row (<tr class="amb-table__none"><td colspan="N">None on this book.</td></tr>)');

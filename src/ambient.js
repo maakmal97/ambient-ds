@@ -8,6 +8,7 @@
  *   .amb-segment__opt       presses itself and releases its neighbours, then fires amb:change
  *     data-amb-mood="name"  ...and takes the shell to that mood
  *   .amb-more               opens and closes the drawer named by aria-controls
+ *   .amb-table__toggle      a group row's button: a tap, a click, Enter or Space turns its aria-expanded, and the stylesheet hides or draws the part's rows
  *   .amb-filter             its pill (.amb-filter__btn) opens and closes its menu; a choice (.amb-filter__opt) presses
  *                           itself and releases the others, fires amb:change, closes the menu and puts its word
  *                           (.amb-filter__word) in the pill (.amb-filter__value). Escape and a tap elsewhere close it
@@ -260,6 +261,7 @@
       el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: el.value || el.getAttribute("data-value") || "" } }));
       return;
     }
+    if ((el = t.closest(".amb-table__toggle"))) { el.setAttribute("aria-expanded", el.getAttribute("aria-expanded") === "true" ? "false" : "true"); return; }
     if ((el = t.closest(".amb-more[aria-controls]"))) {
       var box = document.getElementById(el.getAttribute("aria-controls")), open = el.getAttribute("aria-expanded") !== "true";
       el.setAttribute("aria-expanded", open ? "true" : "false");
