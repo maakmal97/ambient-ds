@@ -885,7 +885,9 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
    the button's state: folded, every row of its <tbody> but the group row is not drawn, at any width of the table (the rule outranks the stack's and the
    brief line's own display). The button keeps the group row's type and takes its whole cell, the words at the start and a chevron at the end drawn as an
    open figures table's is (8px, turning with the state); the cell gives up its padding, so the row is the button's 44px and no taller; a folded part is
-   one line under a hairline of its own, an open one runs straight into its rows. On paper a folded part prints whole, its chevron left off ---- */
+   one line under a hairline of its own, an open one runs straight into its rows. On paper a folded part prints whole, its chevron left off. Where the table stands in columns an automatic layout fits them
+   to the cells it draws, so folding the part that holds the widest cells moves them: a register whose folded part may hold wider cells than the open ones takes
+   amb-table--even, whose columns do not move ---- */
 .amb-table__toggle { -webkit-appearance: none; appearance: none; display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-3); inline-size: 100%; min-height: var(--amb-tap); margin: 0; padding: 0; border: 0; border-radius: var(--amb-radius-sm); background: none; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 .amb-table__toggle::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px 4px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
 .amb-table__toggle[aria-expanded="true"]::after { margin-bottom: -4px; transform: rotate(-135deg); }
