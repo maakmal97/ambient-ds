@@ -822,7 +822,7 @@ ${rows.map(regRow).join("\n")}
 const register47 = `<div class="amb-room"><table class="amb-table amb-table--stack amb-table--brief"><caption>Orders by book, November 2026</caption>
 <thead><tr>${REG_HEADS.map(([w, n]) => `<th scope="col"${n ? ' class="is-num"' : ""}>${w}</th>`).join("")}</tr></thead>
 ${regPart("orders-oil", "true", "Oil · 2 orders · RM 18,450.50 sold", [["AX1-ZED", "3 lots to the Port store", "04 Nov 2026", "Delivered", "pos", "12,450.50", "12,450.50", 100], ["BK7-QOP", "1 lot to the North store", "11 Nov 2026", "Part paid", "warn", "6,000.00", "2,400.00", 40]])}
-${regPart("orders-gas", "false", "Gas · 1 order · nothing paid yet", [["CM2-LUX", "2 lots to the East store", "18 Nov 2026", "Placed", "", "4,980.00", "0.00", 0]])}
+${regPart("orders-gas", "false", "Gas · 1 order · nothing paid yet", [["CM2-LUX", "2 lots, East store", "18 Nov 2026", "Placed", "", "4,980.00", "0.00", 0]])}
 <tbody><tr class="amb-table__group"><th scope="rowgroup" colspan="6">Coal · no orders this month</th></tr>
 <tr class="amb-table__none"><td colspan="6">No orders on this book in November.</td></tr></tbody>
 </table></div>`;

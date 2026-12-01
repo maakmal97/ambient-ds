@@ -4277,10 +4277,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    none, no height), at the brief widths and at the table's own; the open part's rows are drawn; each toggle is 44px tall or more, takes its cell's whole width, and
    its group row is no taller than the button needs (44px and a hairline); the chevron stands at 45 degrees folded and -135 open; a click on the folded one opens it
    (aria-expanded true, its rows drawn, its chevron turned) and a click on it folds it again; Enter from the keyboard opens it too, and a key's focus shows a 2px ring;
-   on paper a folded part prints whole, its rows drawn and its chevron left off. A failing case is named */
+   on paper a folded part prints whole, its rows drawn and its chevron left off; and, where the table stands in columns (an automatic layout, which fits them to the cells it draws), folding
+   and opening a part moves no column: every head's left edge is where it was, to the pixel (the review's finding 12). A failing case is named */
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"]];
+  const heads = (page) => page.evaluate(() => [...document.querySelectorAll(".amb-table--brief > thead th")].map((th) => th.getBoundingClientRect().left));
   const read = (page) => page.evaluate(() => ["orders-oil", "orders-gas"].map((id) => {
     const body = document.getElementById(id), btn = body.querySelector(".amb-table__toggle"), grp = btn.closest("tr"), th = btn.closest("th"), rows = [...body.children].filter((r) => r !== grp);
     const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }, cs = (e, p) => getComputedStyle(e, p);
@@ -4293,7 +4295,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     page.on("pageerror", (e) => errs.push(String(e)));
     await page.locator("#orders-gas").evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
     const [oil, gas] = await read(page);
-    got[K] = { oil, gas };
+    const h0 = w >= 720 ? await heads(page) : [];
+    got[K] = { oil, gas, h0 };
     need(K + ": the open part is open and its rows are drawn", oil.expanded === "true" && oil.rows.length === 2 && oil.rows.every((r) => r.display !== "none" && r.h > 20));
     need(K + ": the folded part is folded and none of its rows is drawn", gas.expanded === "false" && gas.rows.length === 1 && gas.rows.every((r) => r.display === "none" && r.h === 0));
     for (const p of [oil, gas]) {
@@ -4305,12 +4308,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     /* a click opens the folded part and a second one folds it */
     await page.locator("#orders-gas .amb-table__toggle").click();
     await page.waitForTimeout(350);
-    const opened = (await read(page))[1];
+    const opened = (await read(page))[1], h1 = w >= 720 ? await heads(page) : [];
     need(K + ": a click opens the folded part: aria-expanded true, its row drawn, its chevron turned", opened.expanded === "true" && opened.rows.every((r) => r.display !== "none" && r.h > 20) && opened.angle === -135);
     need(K + ": the opened part's toggle is still 44px tall", opened.btn.h >= 43.5);
     await page.locator("#orders-gas .amb-table__toggle").click();
     await page.waitForTimeout(350);
-    const shut = (await read(page))[1];
+    const shut = (await read(page))[1], h2 = w >= 720 ? await heads(page) : [];
+    if (w >= 720) need(K + ": folding and opening a part moves no column (heads at " + h0.map((x) => x.toFixed(1)).join(" ") + ", opened " + h1.map((x) => x.toFixed(1)).join(" ") + ", folded " + h2.map((x) => x.toFixed(1)).join(" ") + ")", h0.length === 6 && h1.length === 6 && h2.length === 6 && h0.every((x, i) => Math.abs(x - h1[i]) <= 1 && Math.abs(x - h2[i]) <= 1));
     need(K + ": a second click folds it again: its row not drawn and its chevron back at 45", shut.expanded === "false" && shut.rows.every((r) => r.display === "none") && shut.angle === 45);
     if (w === 390 || w === 1180) {
       /* the keyboard: a key's focus draws the ring, and Enter opens the part */
