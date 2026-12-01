@@ -84,7 +84,17 @@ const TBOX = (n, w) => `<div class="amb-tree__box"><span class="amb-tree__name">
 const TREEP = `<ul class="amb-tree" role="list" aria-label="Who brought whom"><li>${TBOX("Harbour Mart", "Member")}<ul class="amb-tree__sub" role="list" aria-label="Brought by Harbour Mart"><li>${TBOX("Kite Grocers", "New this month")}</li></ul></li></ul>`;
 const deep = (n) => { let s = ""; for (let i = n; i >= 1; i--) s = `<li>${TBOX("Person " + i, "Member")}${s ? `<ul class="amb-tree__sub" role="list" aria-label="Brought by Person ${i}">${s}</ul>` : ""}</li>`; return `<ul class="amb-tree" role="list" aria-label="Who brought whom">${s}</ul>`; };
 const OPENS = (t) => t.replace(/<div class="amb-tree__box">([\s\S]*?)<\/div>/g, '<button type="button" class="amb-tree__box">$1</button>');
-const INBOXH = '<h2 class="amb-section">Waiting for an answer</h2>', treed = (t) => work.replace(INBOXH, t + "\n" + INBOXH);
+const INBOXH = '<h2 class="amb-section">Waiting for an answer</h2>', treedRaw = (t) => work.replace(INBOXH, t + "\n" + INBOXH);
+/* 0.7.47: a table of the Parts put into the work screen stands beside the work screen's own copy of it, the same heads, which the builder asks to be
+   amb-table--even where something else stands between them. The older cases are about other rules, so their tables are made even here; the 0.7.47 cases
+   (the register's and the tables that share their heads) use treedRaw, which leaves the page as it is */
+const headsKey = (t) => { const h = /<thead>([\s\S]*?)<\/thead>/.exec(t); return h ? [...h[1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<span class="amb-explain__line"[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().toLowerCase()).join("|") : ""; };
+const evened = (page) => {
+  const seen = new Map();
+  for (const m of page.matchAll(/<table class="amb-table[ "][\s\S]*?<\/table>/g)) { const k = headsKey(m[0]); if (k.includes("|")) seen.set(k, (seen.get(k) || 0) + 1); }
+  return page.replace(/<table class="amb-table([ "][\s\S]*?)<\/table>/g, (m, rest) => (seen.get(headsKey(m)) > 1 && !m.includes("amb-table--even") ? '<table class="amb-table amb-table--even' + rest + "</table>" : m));
+};
+const treed = (t) => evened(treedRaw(t));
 /* 0.7.36: an agenda of one week from Monday 9 Nov 2026, today the Wednesday, its chips opening the work screen's one sheet */
 const AGC = (n, f = "MYR 410.00") => `<li><button type="button" class="amb-agenda__chip" data-amb-open="sheet-otp"><span class="amb-agenda__name">${n}</span><span class="amb-agenda__figure">${f}</span></button></li>`;
 const AGDAYS = (on = {}) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((w, i) => `<li class="amb-agenda__day${i < 2 ? " is-past" : i === 2 ? " is-today" : ""}"><time class="amb-agenda__date" datetime="2026-11-${String(9 + i).padStart(2, "0")}">${i === 2 ? "Today, " : ""}<span class="amb-agenda__dow">${w}</span> ${String(9 + i).padStart(2, "0")} Nov</time>${on[i] ? `<ul class="amb-agenda__chips" role="list">${on[i]}</ul>` : ""}</li>`).join("\n");
@@ -193,6 +203,19 @@ const PN = (fn) => plan.replace(MROW, (r) => fn(r));
 const PM = (c) => plan.replace(PLANM, () => PLANM.replace('class="amb-meter"', `class="${c}"`)), PLAN = plan;
 const PACE0 = `<span class="amb-pace" aria-hidden="true">${GL(5, 2.5)}${PL(450, 225)}</span>`;
 const PA = (g = GL(5, 2.5), p = PL(450, 225)) => work.replace(ROWSUB, () => ROWSUB + `<span class="amb-pace" aria-hidden="true">${g}${p}</span>`);
+/* 0.7.47: the Parts' register in parts (a brief table, a part open behind its toggle, a part folded, a part with nothing in it) and its two tables that share
+   their heads, each put into the work screen before the inbox heading and changed one way at a time. RG swaps one exact string in the register, EV in the two tables;
+   TOGO is the open part's toggle whole, GASP the folded part whole, NONER the none row, REFB a reference's button */
+const REG47 = cut(/<div class="amb-room"><table class="amb-table amb-table--stack amb-table--brief">[\s\S]*?<\/table><\/div>/);
+const RG = (a, b) => { if (!REG47.includes(a)) throw new Error("not in the register: " + a); return treedRaw(REG47.replace(a, () => b)); };
+const TOGO = '<button class="amb-table__toggle" type="button" aria-controls="orders-oil" aria-expanded="true">Oil · 2 orders · RM 18,450.50 sold</button>';
+const GASP = /<tbody id="orders-gas">[\s\S]*?<\/tbody>/.exec(REG47)[0], NONER = '<tr class="amb-table__none"><td colspan="6">No orders on this book in November.</td></tr>';
+const REFB = '<button type="button" class="amb-ref" data-spec-toast="Opened AX1-ZED">AX1-ZED</button>', AXROW = /<tr><th scope="row"><button type="button" class="amb-ref" data-spec-toast="Opened AX1-ZED">[\s\S]*?<\/tr>/.exec(REG47)[0];
+const EVEN47 = cut(/<table class="amb-table amb-table--even"><caption>Oil, November 2026[\s\S]*?<\/table>\n<p class="amb-basis">Another book[^\n]*<\/p>\n<table class="amb-table amb-table--even"><caption>Gas, November 2026[\s\S]*?<\/table>/);
+const EVBETWEEN = /<\/table>\n(<p class="amb-basis">Another book[^\n]*<\/p>)\n<table/.exec(EVEN47)[1];
+const EV = (a, b) => { if (!EVEN47.includes(a)) throw new Error("not in the tables: " + a); return treedRaw(EVEN47.replace(a, () => b)); };
+const EVALL = (a, b) => treedRaw(EVEN47.split(a).join(b));
+for (const [t, s] of [[TOGO, REG47], [GASP, REG47], [NONER, REG47], [REFB, REG47], [AXROW, REG47], [EVBETWEEN, EVEN47]]) if (!s.includes(t)) throw new Error("the register cases do not read the specimen: " + t.slice(0, 60));
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -333,7 +356,7 @@ const CASES = [
   ["a cell labelled apart from its explained head", EX('<td data-label="Out" class="is-num">18</td>', '<td data-label="Units out" class="is-num">18</td>'), 'labelled "Units out"'],
   /* 0.7.38: a wide table (G1) */
   ["a wide table as it stands, on the page", treed(WIDEBOARD), null],
-  ["a wide table in a sheet as it stands", work.replace("</dialog>", WIDEBOARD + "</dialog>"), null],
+  ["a wide table in a sheet as it stands", evened(work.replace("</dialog>", WIDEBOARD + "</dialog>")), null],
   ["a wide table outside its frame", treed(WIDEBOARD.replace(WBFRAME, "").replace(/<\/div>$/, "")), "an amb-table--wide outside an amb-wide frame"],
   ["a wide table's frame with a second thing in it", WB("</table></div>", '</table><p class="amb-basis">What the board shows.</p></div>'), "holds the one amb-table--wide table and nothing else"],
   ["a wide table's frame with words loose in it", WB(WBFRAME, WBFRAME + "Lots: "), "holds the one amb-table--wide table and nothing else"],
@@ -356,7 +379,7 @@ const CASES = [
   /* 0.7.40: a long table (G4) */
   ["a long table as it stands, on the page", treed(LONGTABLE), null],
   ["a long table in a pane as it stands", treed('<div class="amb-pane">' + LONGTABLE + "</div>"), null],
-  ["a long table in a sheet as it stands", work.replace("</dialog>", LONGTABLE + "</dialog>"), null],
+  ["a long table in a sheet as it stands", evened(work.replace("</dialog>", LONGTABLE + "</dialog>")), null],
   ["a stacking long table as it stands", treed(LONGSTACK), null],
   ["a stacking long table with a cell that has no label", treed(LONGSTACK.replace(' data-label="Date"', "")), "a cell of an amb-table--stack with no data-label"],
   ["a long table of nine lines", LT(LONGTABLE, LTROWS(["EN-1050", "EN-1051", "EN-1052"])), "a long table of 9 lines"],
@@ -383,7 +406,7 @@ const CASES = [
   /* 0.7.40: a head that sorts (G2) */
   ["a head that sorts as it stands", treed(SORTT), null],
   ["sortable heads in a wide table as they stand", treed(WIDESORT), null],
-  ["sortable heads in a wide table in a sheet as they stand", work.replace("</dialog>", WIDESORT + "</dialog>"), null],
+  ["sortable heads in a wide table in a sheet as they stand", evened(work.replace("</dialog>", WIDESORT + "</dialog>")), null],
   ["a table sorted by no head", SO(' aria-sort="ascending"', ""), null],
   ["a table sorted descending by a figures head", SO(SLOT + SHELD, SLOT.replace(' aria-sort="ascending"', "") + SHELD.replace('class="is-num">', 'class="is-num" aria-sort="descending">')), null],
   ["a sortable head that also explains", SO(SHELD, SHELD.replace("</button></th>", '</button><span class="amb-explain"><button type="button" class="amb-explain__btn" aria-expanded="false" aria-controls="explain-held" aria-describedby="explain-held">What' + EXGLYPH + '</button><span class="amb-explain__line" id="explain-held" aria-hidden="true" hidden>What is on the shelf today.</span></span></th>')), "one head does one job", "is the whole of a column's head"],
@@ -1153,9 +1176,7 @@ const CASES = [
   ["a subtotal cell with no data-label", T19('<td data-label="October, MYR \'000" class="is-num">160.7</td>', '<td class="is-num">160.7</td>'), "no data-label"],
   ["a subtotal in the foot", T19("</tbody></table>", '</tbody><tfoot><tr class="amb-table__subtotal"><th scope="row">Total</th><td data-label="October, MYR \'000" class="is-num">8.0</td><td data-label="Year to date, MYR \'000" class="is-num">111.9</td></tr></tfoot></table>'), "a subtotal in a <tfoot>"],
   ["a group row in the head", T19("</tr></thead>", "</tr>" + G19 + "</thead>"), "a group row in a <thead>"],
-  ["a subtotal in a table that is not a figures table", report.replace(/(<table class="amb-table amb-table--stack"><caption>What each figure rests on<\/caption>[\s\S]*?<tbody>\n?<tr>[\s\S]*?<\/tr>\n?)<tr>/, '$1<tr class="amb-table__subtotal">'), "a subtotal outside a figures table"],
-  ["a group row in a table that is not a figures table", report.replace(/(<table class="amb-table amb-table--stack"><caption>What each figure rests on<\/caption>[\s\S]*?<tbody>\n?)<tr>/, '$1<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Notes</th></tr><tr>'), "a group row outside a figures table"],
-  ["a subtotal in a table that is not an amb-table", T19('<table class="amb-table amb-table--stack amb-table--figures">', "<table>"), "a subtotal outside a figures table"],
+  ["a subtotal in a table that is not an amb-table", T19('<table class="amb-table amb-table--stack amb-table--figures">', "<table>"), "a subtotal outside an amb-table"],
   ["a subtotal class on a div", report.replace(FIG19, '<div class="amb-stack"><div class="amb-table__subtotal">Gross margin</div>' + FIG19.replace('<div class="amb-stack">', "")), "on a <div>"],
   /* 0.7.45: a pace, two lanes under a row's second line, put into the work screen's first inbox row; PA swaps one exact string in it */
   ["a pace under a row's second line", PA(), null],
@@ -1205,6 +1226,88 @@ const CASES = [
   ["a pace beside a meter that stands outside its button, in the same row", PA().replace('<li><button type="button" class="amb-row"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold', '<li class="amb-row"><button type="button" class="amb-row__main"><span class="amb-thumb" aria-hidden="true">TP</span><span class="amb-row__text"><span class="amb-row__title">Can you hold').replace('<span class="amb-row__act">Answer</span></span></button></li>', '<span class="amb-row__act">Answer</span></span></button><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress></li>'), "a second measure"],
   ["a pace beside a meter", PA().replace('<span class="amb-row__age">12 min</span>', '<span class="amb-row__age">12 min</span><progress class="amb-meter" max="100" value="40" aria-label="40 per cent"></progress>'), "a second measure"],
   ["two paces on one row", PA().replace(PACE0, PACE0 + PACE0), "straight after the row's second line"],
+  /* 0.7.47: a table that is a register, in parts. The Parts' register (a group that folds, a brief line, a none row) and the two tables that share their heads, in the work screen */
+  ["a register in parts, a brief table with a toggle, a none row and amb-ref", treedRaw(REG47), null],
+  ["a register in parts with every part open", RG('aria-expanded="false"', 'aria-expanded="true"'), null],
+  ["a register in parts with every part folded", RG('aria-expanded="true"', 'aria-expanded="false"'), null],
+  ["a brief line with a spare cell", RG('<td data-label="Day" class="amb-table__bare">04 Nov 2026</td>', '<td data-label="Day" class="amb-table__bare amb-table__spare">04 Nov 2026</td>'), null],
+  ["a brief line with a link for its reference", RG(REFB, '<a class="amb-ref" href="#order-ax1-zed">AX1-ZED</a>'), null],
+  ["a toggle's part with a subtotal ending it", RG(AXROW, AXROW + AXROW.replace("<tr>", '<tr class="amb-table__subtotal">')), null],
+  ["a group row in a table that is not a figures table, any amb-table takes one", report.replace(/(<table class="amb-table amb-table--stack"><caption>What each figure rests on<\/caption>[\s\S]*?<tbody>\n?)<tr>/, '$1<tr class="amb-table__group"><th scope="rowgroup" colspan="3">Notes</th></tr><tr>'), null],
+  ["a subtotal in a table that is not a figures table, any amb-table takes one", report.replace(/(<table class="amb-table amb-table--stack"><caption>What each figure rests on<\/caption>[\s\S]*?<tbody>\n?<tr>[\s\S]*?<\/tr>\n?)<tr>/, '$1<tr class="amb-table__subtotal">'), null],
+  ["a group row of the register whose colspan is under its columns", RG('<th scope="rowgroup" colspan="6">Coal', '<th scope="rowgroup" colspan="5">Coal'), "a group row's colspan reads 5"],
+  /* the toggle: the group row's own button */
+  ["a toggle that is a div", RG(TOGO, TOGO.replace("<button", "<div").replace("</button>", "</div>")), "amb-table__toggle on a <div>"],
+  ["a toggle with no type", RG(TOGO, TOGO.replace(' type="button"', "")), "a toggle with no type"],
+  ["a toggle that submits", RG(TOGO, TOGO.replace('type="button"', 'type="submit"')), 'a toggle with type="submit"'],
+  ["a toggle with no aria-expanded", RG(TOGO, TOGO.replace(' aria-expanded="true"', "")), "a toggle whose aria-expanded reads nothing"],
+  ["a toggle whose aria-expanded is a word", RG(TOGO, TOGO.replace('aria-expanded="true"', 'aria-expanded="open"')), 'aria-expanded reads "open"'],
+  ["a toggle whose aria-expanded is capitalised", RG(TOGO, TOGO.replace('aria-expanded="true"', 'aria-expanded="True"')), 'aria-expanded reads "True"'],
+  ["a toggle that controls another part", RG(TOGO, TOGO.replace('aria-controls="orders-oil"', 'aria-controls="orders-gas"')), 'aria-controls reads "orders-gas"'],
+  ["a toggle that controls nothing", RG(TOGO, TOGO.replace(' aria-controls="orders-oil"', "")), "a toggle whose aria-controls reads nothing"],
+  ["a toggle whose part has no id", RG('<tbody id="orders-oil">', "<tbody>"), "missing, so give the <tbody> an id"],
+  ["a toggle that shares its heading with a count", RG(TOGO, TOGO + '<span class="amb-chip">2</span>'), "not the only thing in its group row's heading"],
+  ["a toggle that shares its heading with loose words", RG(TOGO, "Oil " + TOGO), "not the only thing in its group row's heading"],
+  ["a toggle in a heading that is scope row", RG('<th scope="rowgroup" colspan="6">' + TOGO, '<th scope="row" colspan="6">' + TOGO), "not the only thing in its group row's heading"],
+  ["a toggle in a cell of a line", RG(AXROW, AXROW.replace("</tr>", '<td data-label="Day">' + TOGO + "</td></tr>")), "not the only thing in its group row's heading"],
+  ["a toggle outside a table", treedRaw('<div class="amb-stack">' + TOGO + "</div>"), "not the only thing in its group row's heading"],
+  ["two toggles in one group row", RG(TOGO, TOGO + TOGO), "2 toggles in one group row"],
+  ["a toggle on a part with no rows", RG(GASP, GASP.replace(/<\/tr>\n<tr>[\s\S]*<\/tr>\n<\/tbody>/, "</tr>\n</tbody>")), "a toggle on a part with no rows"],
+  ["a toggle with no words", RG(TOGO, TOGO.replace(/>Oil[^<]*</, "><")), "a toggle with no words"],
+  ["a toggle that holds an icon", RG(TOGO, TOGO.replace("Oil", '<svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg>Oil')), "a toggle that holds more than words"],
+  ["a toggle that holds a tag", RG(TOGO, TOGO.replace("Oil", "<b>Oil</b>")), "a toggle that holds more than words"],
+  /* the brief line: a stack that has no room draws each line as a Row */
+  ["a brief table with no stack", RG("amb-table--stack amb-table--brief", "amb-table--brief"), "amb-table--brief with no amb-table--stack"],
+  ["a brief class on a div", RG('<div class="amb-room"><table class="amb-table amb-table--stack amb-table--brief">', '<div class="amb-room"><div class="amb-table--brief"></div><table class="amb-table amb-table--stack amb-table--brief">'), "amb-table--brief on what is no amb-table"],
+  ["a brief line with no lead figure", RG(AXROW, AXROW.replace(" amb-table__lead", "")), "a line of a brief table with 0 lead figures"],
+  ["a brief line with two lead figures", RG(AXROW, AXROW.replace('<td data-label="Paid, RM" class="is-num">', '<td data-label="Paid, RM" class="is-num amb-table__lead">')), "a line of a brief table with 2 lead figures"],
+  ["a brief line with no title", RG(AXROW, AXROW.replace("<th scope=\"row\">", '<td data-label="Order">').replace("</th>", "</td>")), "a line of a brief table with no title"],
+  ["a brief line whose title is a column heading", RG(AXROW, AXROW.replace('scope="row"', 'scope="col"')), "a line of a brief table with no title"],
+  ["a brief line with two titles", RG(AXROW, AXROW.replace("</tr>", '<th scope="row">Second</th></tr>')), "a line of a brief table with no title"],
+  ["a lead figure in a table that is not a brief table", EV('<td class="is-num">12,450.50</td>', '<td class="is-num amb-table__lead">12,450.50</td>'), "amb-table__lead on a cell of a table that is not amb-table--brief"],
+  ["a bare cell in a table that is not a brief table", EV('<td class="is-day">04 Nov 2026</td>', '<td class="is-day amb-table__bare">04 Nov 2026</td>'), "amb-table__bare on a cell of a table that is not amb-table--brief"],
+  ["a spare cell in a table that is not a brief table", EV('<td class="is-num">6,000.00</td>', '<td class="is-num amb-table__spare">6,000.00</td>'), "amb-table__spare on a cell of a table that is not amb-table--brief"],
+  ["a bare class on a heading", RG('<th scope="rowgroup" colspan="6">Coal', '<th scope="rowgroup" class="amb-table__bare" colspan="6">Coal'), "amb-table__bare on a <th>"],
+  ["a spare class on a div", treedRaw('<div class="amb-table__spare">Oil</div>'), "amb-table__spare on a <div>"],
+  ["a lead figure that is also spare", RG(AXROW, AXROW.replace("is-num amb-table__lead", "is-num amb-table__lead amb-table__spare")), "a lead figure that is also bare or spare"],
+  ["a lead figure that is also bare", RG(AXROW, AXROW.replace("is-num amb-table__lead", "is-num amb-table__lead amb-table__bare")), "a lead figure that is also bare or spare"],
+  /* the none row: a part with nothing in it, one line */
+  ["a none row on a div", RG(NONER, '<div class="amb-table__none">No orders on this book in November.</div>'), "amb-table__none on a <div>"],
+  ["a none row of two cells", RG(NONER, NONER.replace("</td>", '</td><td colspan="1">None</td>')), "a none row of 2 cells"],
+  ["a none row that is a heading cell", RG(NONER, NONER.replace("<td", "<th").replace("</td>", "</th>")), "a none row of 1 cell that is no <td>"],
+  ["a none row whose colspan is under the columns", RG(NONER, NONER.replace('colspan="6"', 'colspan="5"')), "a none row's colspan reads 5"],
+  ["a none row whose colspan is over the columns", RG(NONER, NONER.replace('colspan="6"', 'colspan="7"')), "a none row's colspan reads 7"],
+  ["a none row with no colspan", RG(NONER, NONER.replace(' colspan="6"', "")), "a none row's colspan reads nothing"],
+  ["a none row with a tag in its words", RG(NONER, NONER.replace("No orders", "<b>No</b> orders")), "a none row that is not one line of words"],
+  ["a none row with no words", RG(NONER, NONER.replace(/>No orders[^<]*</, "><")), "a none row that is not one line of words"],
+  ["a none row in the head", RG("</tr></thead>", "</tr>" + NONER + "</thead>"), "a none row in a <thead>"],
+  ["a none row outside a table", treedRaw("<div class=\"amb-stack\">" + NONER + "</div>"), "a none row outside an amb-table"],
+  /* tables that share their heads: one table where they follow each other, amb-table--even where something else stands between */
+  ["two tables with the same heads, set apart and each even", treedRaw(EVEN47), null],
+  ["two tables with different heads next to each other", EV(EVBETWEEN + "\n", "").replace(/(<caption>Gas, November 2026<\/caption>[\s\S]*?<th scope="col" class="is-num">)Sold, RM/, "$1Paid, RM"), null],
+  ["two tables with one head each, next to each other", treedRaw('<table class="amb-table"><thead><tr><th scope="col">Item</th></tr></thead><tbody><tr><td>One</td></tr></tbody></table>\n<table class="amb-table"><thead><tr><th scope="col">Item</th></tr></thead><tbody><tr><td>Two</td></tr></tbody></table>'), null],
+  ["two tables with the same heads, one standing in a card of its own", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").replace("<table class=\"amb-table amb-table--even\"><caption>Gas", '<div class="amb-pane"><table class="amb-table amb-table--even"><caption>Gas').replace(/<\/table>$/, "</table></div>")), null],
+  ["two tables with the same heads that follow each other, neither even", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").split(" amb-table--even").join("")), "stand next to each other", "set apart from it"],
+  ["two tables with the same heads and a heading between them", EV(EVBETWEEN, '<h3 class="amb-section">Gas</h3>'), "stand next to each other"],
+  ["two tables with the same heads, each in a room of its own, that follow each other", treedRaw('<div class="amb-room">' + EVEN47.replace(EVBETWEEN + "\n", "").replace("</table>\n<table", '</table></div>\n<div class="amb-room"><table') + "</div>"), "stand next to each other"],
+  ["two tables with the same heads that follow each other, both even", EV(EVBETWEEN + "\n", ""), "make them one table, a <tbody> to each part", "set apart from it"],
+  ["two tables with the same heads in other letters that follow each other", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").replace(/(<caption>Gas[\s\S]*?<thead><tr>)(.*?)(<\/tr><\/thead>)/, (m, a, b, c) => a + b.replace(/>([^<]+)</g, (x, t) => ">" + t.toUpperCase() + "<") + c)), "stand next to each other"],
+  ["two tables with the same heads, set apart, neither even", EVALL(" amb-table--even", ""), "set apart from it, with no amb-table--even"],
+  ["two tables with the same heads, set apart, the second not even", EV('<table class="amb-table amb-table--even"><caption>Gas', '<table class="amb-table"><caption>Gas'), "with no amb-table--even"],
+  ["two tables with the same heads, set apart, the first not even", EV('<table class="amb-table amb-table--even"><caption>Oil', '<table class="amb-table"><caption>Oil'), "with no amb-table--even"],
+  ["two tables with the same heads, set apart by a table of other heads, neither even", treedRaw(EVALL(" amb-table--even", "").replace(EVBETWEEN, '<table class="amb-table"><thead><tr><th scope="col">Book</th><th scope="col">Parts</th></tr></thead><tbody><tr><th scope="row">Oil</th><td>2</td></tr></tbody></table>')), "set apart from it, with no amb-table--even"],
+  ["an even class on a div", treedRaw('<div class="amb-table--even"></div>'), "amb-table--even on what is no amb-table"],
+  ["a day column in a table that is not even", treedRaw('<table class="amb-table"><thead><tr><th scope="col">Order</th><th scope="col" class="is-day">Day</th></tr></thead><tbody><tr><th scope="row">AX1-ZED</th><td class="is-day">04 Nov 2026</td></tr></tbody></table>'), "is-day on a cell of a table that is not amb-table--even"],
+  ["a day class on a paragraph", treedRaw('<p class="is-day">04 Nov 2026</p>'), "is-day on a <p>"],
+  /* amb-ref: a reference that opens its record, words in a button or a link */
+  ["a reference that is a span", RG(REFB, '<span class="amb-ref">AX1-ZED</span>'), "amb-ref on a <span>"],
+  ["a reference button with no type", RG(REFB, REFB.replace(' type="button"', "")), "a reference with no type"],
+  ["a reference button that submits", RG(REFB, REFB.replace('type="button"', 'type="submit"')), 'a reference with type="submit"'],
+  ["a reference link with no href", RG(REFB, '<a class="amb-ref">AX1-ZED</a>'), "a reference that is a link with no href"],
+  ["a reference with an icon in it", RG(REFB, REFB.replace(">AX1-ZED", '><svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg>AX1-ZED')), "a reference that is not words alone"],
+  ["a reference with a tag in it", RG(REFB, REFB.replace(">AX1-ZED<", "><b>AX1-ZED</b><")), "a reference that is not words alone"],
+  ["a reference with no words", RG(REFB, REFB.replace(">AX1-ZED<", "><")), "a reference that is not words alone"],
+  ["a reference outside a table", treedRaw('<button type="button" class="amb-ref">DO-1042</button>'), null],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
