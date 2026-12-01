@@ -3748,6 +3748,178 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "a meter row with no thumb", ...got, pass: ok });
 }
 
+/* 0.7.47: tables that share their heads share their columns (the owner's word of 01 Dec 2026: "tables with the same column headers should not have different widths").
+   The Parts' two tables, set apart by a line and each amb-table--even, at 390 by touch, 1180 and 1440 in Edge, light and dark: every column's left edge, and its
+   width, the same in both to the pixel (1px at most), every cell's left edge its head's, a figure's column 7rem (112px) and a day's 6.5rem (104px), and the
+   two tables as wide as each other. With amb-table--even taken off both, the columns do NOT line up (the second holds longer words), so the audit can see
+   what it asks for. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const kits = [["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"], ["edge", 1440, "dark"]];
+  const read = (page) => page.evaluate(() => [...document.querySelectorAll("table.amb-table--even, table[data-spec-was-even]")].map((t) => {
+    const R = (e) => e.getBoundingClientRect(), head = [...t.tHead.rows[0].cells], rows = [...t.tBodies[0].rows];
+    return { w: R(t).width, left: R(t).left, cols: head.map((th, i) => ({ cls: th.className, l: R(th).left, w: R(th).width, body: rows.map((tr) => R(tr.cells[i]).left) })) };
+  }));
+  for (const [, w, scheme] of kits) {
+    const K = `${w} edge ${scheme}`, touch = w < 500, errs = [];
+    const { context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html");
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const t = await read(page);
+    got[K] = t;
+    need(K + ": two even tables", t.length === 2);
+    if (t.length === 2) {
+      const [a, b] = t, d = (x, y) => Math.abs(x - y);
+      need(K + ": the two tables are as wide as each other (" + a.w.toFixed(1) + " and " + b.w.toFixed(1) + ")", d(a.w, b.w) <= 1 && d(a.left, b.left) <= 1);
+      need(K + ": three columns each", a.cols.length === 3 && b.cols.length === 3);
+      a.cols.forEach((c, i) => {
+        const o = b.cols[i], at = `${K} column ${i + 1}`;
+        need(at + ": the left edge is the same in both (" + c.l.toFixed(1) + " and " + o.l.toFixed(1) + ")", d(c.l, o.l) <= 1);
+        need(at + ": the width is the same in both (" + c.w.toFixed(1) + " and " + o.w.toFixed(1) + ")", d(c.w, o.w) <= 1);
+        need(at + ": every cell starts at its head's left edge", c.body.every((l) => d(l, c.l) <= 1) && o.body.every((l) => d(l, o.l) <= 1));
+        if (/is-num/.test(c.cls)) need(at + ": a figure's column is 7rem (112px)", d(c.w, 112) <= 1 && d(o.w, 112) <= 1);
+        if (/is-day/.test(c.cls)) need(at + ": a day's column is 6.5rem (104px)", d(c.w, 104) <= 1 && d(o.w, 104) <= 1);
+      });
+    }
+    /* whatever each table holds: a reference of a hundred characters with no break in it, put into the second table's first column, moves nothing (the fixed layout keeps
+       each column to its width and lets the words run over, where an automatic one would widen their column and move the rest) */
+    await page.evaluate(() => { document.querySelectorAll("table.amb-table--even")[1].querySelector("tbody .amb-ref").textContent = "REF-" + "0123456789".repeat(10); });
+    const s = await read(page);
+    got[K + " long word"] = s;
+    need(K + ": with a hundred unbroken characters in the second table the columns still match and the tables are as wide as each other", s.length === 2 && Math.abs(s[0].w - s[1].w) <= 1 && s[0].cols.every((c, i) => Math.abs(c.l - s[1].cols[i].l) <= 1 && Math.abs(c.w - s[1].cols[i].w) <= 1) && s[1].w <= w);
+    /* the audit can see it: with the even class off both tables the second table's longer words move the columns */
+    await page.evaluate(() => document.querySelectorAll("table.amb-table--even").forEach((x) => { x.setAttribute("data-spec-was-even", ""); x.classList.remove("amb-table--even"); }));
+    const u = await read(page), odd = u.length === 2 ? Math.max(...u[0].cols.map((c, i) => Math.max(Math.abs(c.l - u[1].cols[i].l), Math.abs(c.w - u[1].cols[i].w)))) : 0;
+    got[K + " without even"] = u;
+    need(K + ": without amb-table--even the columns differ by more than 1px (" + odd.toFixed(1) + "px), so the audit sees what it asks for", odd > 1);
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  tables that share their heads: the Parts' two even tables, set apart, every column's left edge and width the same in both at 390 (touch), 1180 and 1440, light and dark, a figure 7rem and a day 6.5rem, and with amb-table--even off the same two tables differ${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "tables that share their heads", ...got, pass: ok });
+}
+
+/* 0.7.47: a group that folds, in the Parts' register at 390 and 320 by touch and 1180 and 1440 by mouse in Edge, light and dark. The folded part (Gas): its rows are not drawn (display
+   none, no height), at the brief widths and at the table's own; the open part's rows are drawn; each toggle is 44px tall or more, takes its cell's whole width, and
+   its group row is no taller than the button needs (44px and a hairline); the chevron stands at 45 degrees folded and -135 open; a click on the folded one opens it
+   (aria-expanded true, its rows drawn, its chevron turned) and a click on it folds it again; Enter from the keyboard opens it too, and a key's focus shows a 2px ring;
+   on paper a folded part prints whole, its rows drawn and its chevron left off. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"]];
+  const read = (page) => page.evaluate(() => ["orders-oil", "orders-gas"].map((id) => {
+    const body = document.getElementById(id), btn = body.querySelector(".amb-table__toggle"), grp = btn.closest("tr"), th = btn.closest("th"), rows = [...body.children].filter((r) => r !== grp);
+    const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }, cs = (e, p) => getComputedStyle(e, p);
+    const ang = (t) => { const m = /matrix\(([^)]+)\)/.exec(t); if (!m) return null; const [a, b] = m[1].split(",").map(Number); return Math.round(Math.atan2(b, a) * 180 / Math.PI); };
+    return { id, expanded: btn.getAttribute("aria-expanded"), btn: R(btn), th: R(th), row: R(grp), padTop: cs(th).paddingTop, padBottom: cs(th).paddingBottom, rows: rows.map((r) => ({ display: cs(r).display, h: R(r).h })), angle: ang(cs(btn, "::after").transform), after: cs(btn, "::after").display, minH: cs(btn).minHeight, tap: cs(btn).touchAction, cursor: cs(btn).cursor };
+  }));
+  for (const [, w, scheme] of kits) {
+    const K = `${w} edge ${scheme}`, touch = w < 500, errs = [];
+    const { context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html");
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.locator("#orders-gas").evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    const [oil, gas] = await read(page);
+    got[K] = { oil, gas };
+    need(K + ": the open part is open and its rows are drawn", oil.expanded === "true" && oil.rows.length === 2 && oil.rows.every((r) => r.display !== "none" && r.h > 20));
+    need(K + ": the folded part is folded and none of its rows is drawn", gas.expanded === "false" && gas.rows.length === 1 && gas.rows.every((r) => r.display === "none" && r.h === 0));
+    for (const p of [oil, gas]) {
+      need(`${K} ${p.id}: the toggle is 44px tall or more (${p.btn.h.toFixed(1)}) and takes its cell's whole width (${p.btn.w.toFixed(1)} of ${p.th.w.toFixed(1)})`, p.btn.h >= 43.5 && Math.abs(p.btn.w - p.th.w) <= 1);
+      need(`${K} ${p.id}: its group row is no taller than the button needs (${p.row.h.toFixed(1)}px for a ${p.btn.h.toFixed(1)}px button)`, p.row.h <= p.btn.h + 1.5 && p.padTop === "0px" && p.padBottom === "0px");
+      need(`${K} ${p.id}: a pointer and a touch that does not zoom`, p.cursor === "pointer" && p.tap === "manipulation");
+    }
+    need(K + ": the chevron is at 45 degrees folded and at -135 open", gas.angle === 45 && oil.angle === -135);
+    /* a click opens the folded part and a second one folds it */
+    await page.locator("#orders-gas .amb-table__toggle").click();
+    await page.waitForTimeout(350);
+    const opened = (await read(page))[1];
+    need(K + ": a click opens the folded part: aria-expanded true, its row drawn, its chevron turned", opened.expanded === "true" && opened.rows.every((r) => r.display !== "none" && r.h > 20) && opened.angle === -135);
+    need(K + ": the opened part's toggle is still 44px tall", opened.btn.h >= 43.5);
+    await page.locator("#orders-gas .amb-table__toggle").click();
+    await page.waitForTimeout(350);
+    const shut = (await read(page))[1];
+    need(K + ": a second click folds it again: its row not drawn and its chevron back at 45", shut.expanded === "false" && shut.rows.every((r) => r.display === "none") && shut.angle === 45);
+    if (w === 390 || w === 1180) {
+      /* the keyboard: a key's focus draws the ring, and Enter opens the part */
+      await page.locator("#orders-gas .amb-table__toggle").evaluate((e) => e.focus());
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      const ring = await page.locator("#orders-gas .amb-table__toggle").evaluate((e) => { const c = getComputedStyle(e); return { on: document.activeElement === e, style: c.outlineStyle, width: c.outlineWidth }; });
+      need(K + ": a key's focus draws a 2px ring on the toggle (" + ring.style + " " + ring.width + ")", ring.on && ring.style === "solid" && ring.width === "2px");
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(350);
+      const key = (await read(page))[1];
+      need(K + ": Enter opens the folded part", key.expanded === "true" && key.rows.every((r) => r.display !== "none"));
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(350);
+      need(K + ": Space folds it again", (await read(page))[1].expanded === "false");
+    }
+    if (w === 1180 && scheme === "light") {
+      await page.emulateMedia({ media: "print" });
+      const [po, pg] = await read(page);
+      got[K + " print"] = { po, pg };
+      need(K + " print: the folded part prints whole, its row drawn", pg.expanded === "false" && pg.rows.every((r) => r.display !== "none" && r.h > 20));
+      need(K + " print: no chevron on paper", po.after === "none" && pg.after === "none");
+      await page.emulateMedia({ media: "screen" });
+    }
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a group that folds: the folded part's rows not drawn, the toggle 44px and its cell's whole width, a click, Enter and Space open and fold it, the chevron at 45 and -135 degrees, a key's ring, and on paper the part whole with no chevron, at 320, 390, 1180 and 1440, light and dark${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a group that folds", ...got, pass: ok });
+}
+
+/* 0.7.47: a brief line, in the Parts' register at 320 and 390 by touch in Edge and 390 in WebKit, light and dark. In every line (the folded part opened for the measure): the title
+   and the one lead figure on the first line, the lead at the row's right edge and clear of the title, the title's second line under it, the words that say what they are
+   (a day, a stage) in a line of their own under the title, the labelled figure under those, the bar last and the width of the row, no two cells overlapping, the whole
+   inside the row, and a chip drawn as its dot and its word, no pill. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["webkit", 390, "light"]];
+  for (const [kit, w, scheme] of kits) {
+    const K = `${w} ${kit} ${scheme}`, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: true, isMobile: true, colorScheme: scheme }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.locator("#orders-gas .amb-table__toggle").evaluate((e) => { for (let n = e; n; n = n.parentElement) n.style.scrollBehavior = "auto"; e.scrollIntoView({ block: "center" }); });
+    await page.locator("#orders-gas .amb-table__toggle").click();
+    await page.waitForTimeout(350);
+    const rows = await page.evaluate(() => [...document.querySelectorAll(".amb-table--brief > tbody > tr:not(.amb-table__group):not(.amb-table__none)")].map((tr) => {
+      const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }, cs = (e) => getComputedStyle(e);
+      const cells = [...tr.children].filter((c) => cs(c).display !== "none"), th = tr.querySelector("th"), ref = th.querySelector(".amb-ref"), sub = th.querySelector(".amb-table__sub"), lead = tr.querySelector("td.amb-table__lead");
+      const bare = [...tr.querySelectorAll("td.amb-table__bare")], meter = tr.querySelector("td:has(> .amb-meter)"), figure = [...tr.querySelectorAll("td")].find((c) => !c.classList.contains("amb-table__lead") && !c.classList.contains("amb-table__bare") && !c.querySelector(".amb-meter")), chip = tr.querySelector(".amb-chip"), dot = tr.querySelector(".amb-chip__dot");
+      return { code: ref.textContent, others: cells.filter((c) => c !== meter).map((c) => R(c).b), display: cs(tr).display, view: document.documentElement.clientWidth, row: R(tr), cells: cells.map((c) => ({ tag: c.tagName.toLowerCase(), cls: c.className, ...R(c) })), th: R(th), ref: R(ref), sub: R(sub), lead: R(lead), bare: bare.map(R), figure: R(figure), meter: R(meter), chip: { border: cs(chip).borderTopWidth, ground: cs(chip).backgroundColor, dot: R(dot).w } };
+    }));
+    got[K] = rows;
+    need(K + ": three lines in the register", rows.length === 3);
+    rows.forEach((r) => {
+      const at = `${K} ${r.code}`, mid = (x) => (x.t + x.b) / 2, over = [];
+      need(at + ": a flex line (the brief form)", r.display === "flex");
+      need(at + ": the title and the lead figure share the first line", Math.abs(mid(r.lead) - mid(r.ref)) <= 8 && r.lead.t < r.ref.b);
+      need(at + ": the lead stands at the row's right edge (" + r.lead.r.toFixed(1) + " of " + r.row.r.toFixed(1) + ") and clear of the title", Math.abs(r.lead.r - r.row.r) <= 1 && r.th.r <= r.lead.l + 0.5);
+      need(at + ": the title's second line is under the title", r.sub.t >= r.ref.t + 18 && r.sub.l >= r.th.l - 0.5);
+      need(at + ": the words that say what they are (a day, a stage) share a line under the title and the lead", r.bare.length === 2 && Math.abs(r.bare[0].t - r.bare[1].t) <= 3 && r.bare.every((b) => b.t >= r.th.b - 0.5 && b.t >= r.lead.b - 0.5));
+      need(at + ": the labelled figure is under the words", r.figure.t >= Math.max(...r.bare.map((b) => b.b)) - 0.5);
+      need(at + ": the bar is last, under every other cell, the width of the row", r.meter.t >= Math.max(...r.others) - 0.5 && Math.abs(r.meter.w - r.row.w) <= 1);
+      for (let i = 0; i < r.cells.length; i++) for (let j = i + 1; j < r.cells.length; j++) { const a = r.cells[i], b = r.cells[j], x = Math.min(a.r, b.r) - Math.max(a.l, b.l), y = Math.min(a.b, b.b) - Math.max(a.t, b.t); if (x > 0.5 && y > 0.5) over.push(a.tag + "." + a.cls + " and " + b.tag + "." + b.cls); }
+      need(at + ": no two cells overlap" + (over.length ? " (" + over.join("; ") + ")" : ""), !over.length);
+      need(at + ": every cell is inside the row and the window", r.cells.every((c) => c.l >= r.row.l - 0.5 && c.r <= r.row.r + 0.5) && r.row.r <= r.view + 0.5 && r.row.l >= -0.5);
+      need(at + ": a chip is its dot and its word, no pill (border " + r.chip.border + ", ground " + r.chip.ground + ", dot " + r.chip.dot + "px)", r.chip.border === "0px" && /^rgba\(0, 0, 0, 0\)|transparent/.test(r.chip.ground) && r.chip.dot >= 5);
+    });
+    need(K + " no page error", !errs.length);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a brief line: at 320 and 390 in Edge and 390 in WebKit, light and dark, the title and the one lead figure on the first line, the words under them, the labelled figure under those, the bar last and the width of the row, no two cells overlapping and a chip with no pill${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "a brief line", ...got, pass: ok });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");
