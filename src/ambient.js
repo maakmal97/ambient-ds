@@ -811,12 +811,14 @@
   /* a slider's range, or a stepper's field */
   function unitful(f) { return !!f && !!f.classList && (f.classList.contains("amb-slider__input") || (f.tagName === "INPUT" && !!f.closest(".amb-stepper"))); }
   /* a slider or a stepper that carries its unit: its figure in words, in the output of its head and to a screen reader. A stepper's field
-     that holds no figure (it is being typed, or cleared) says nothing; a unit that is a word or a code stands a space after the figure */
+     that holds no figure (it is being typed, or cleared) says nothing; a figure in the thousands takes its comma (+1,250 bags), and in a
+     stepper a unit that is a word stands a space after the figure. Money is never a unit: its code stands in the label (Buying cost, MYR) */
+  function commaed(n) { var p = String(n).split("."); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (p.length > 1 ? "." + p[1] : ""); }
   function slid(f) {
     if (!f.hasAttribute("data-amb-unit")) return;
     var step = f.closest(".amb-stepper"), v = parseFloat(f.value), signed = parseFloat(f.min) < 0, unit = f.getAttribute("data-amb-unit");
     var own = step ? step.parentNode : f.closest(".amb-slider"), out = own && own.querySelector(".amb-slider__value, .amb-stepper__value");
-    var text = isNaN(v) ? "" : (v > 0 && signed ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v) + (step && /^[A-Za-z]/.test(unit) ? " " : "") + unit;
+    var text = isNaN(v) ? "" : (v > 0 && signed ? "+" : v < 0 ? "\u2212" : "") + commaed(Math.abs(v)) + (step && /^[A-Za-z]/.test(unit) ? " " : "") + unit;
     if (text) f.setAttribute("aria-valuetext", text); else f.removeAttribute("aria-valuetext");
     if (out) out.textContent = text;
   }

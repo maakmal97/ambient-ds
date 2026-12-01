@@ -795,7 +795,9 @@ const CASES = [
   /* 0.7.43: a stepper that says its figure with its unit (G20), taken apart one way at a time */
   ["a stepper that says its figure with its unit, alone, as it stands", r21(F21), null],
   ["a stepper that says its figure in a word, a space after the figure, as it stands", W20("bags", "+10 bags"), null],
-  ["a stepper that says its figure in a currency code, a space after the figure, as it stands", W20("MYR", "+10 MYR"), null],
+  ["a stepper whose unit is a currency code", W20("MYR", "+10 MYR"), "a currency code: money keeps its code in the label"],
+  ["a stepper that says a figure in the thousands with its comma, as it stands", u20('data-amb-unit="%"', 'data-amb-unit="bags"', 'max="50"', 'max="5000"', 'value="10"', 'value="1250"', ">+10%<", ">+1,250 bags<", 'aria-valuetext="+10%"', 'aria-valuetext="+1,250 bags"'), null],
+  ["a stepper whose figure in the thousands is written without its comma", u20('data-amb-unit="%"', 'data-amb-unit="bags"', 'max="50"', 'max="5000"', 'value="10"', 'value="1250"', ">+10%<", ">+1250 bags<", 'aria-valuetext="+10%"', 'aria-valuetext="+1250 bags"'), 'is written "+1,250 bags"'],
   ["a stepper that says nought with no sign as it stands", u20(">+10%<", ">0%<", 'value="10"', 'value="0"', 'aria-valuetext="+10%"', 'aria-valuetext="0%"'), null],
   ["a stepper whose least is nought says its figure with no sign as it stands", u20('min="-50"', 'min="0"', ">+10%<", ">10%<", 'aria-valuetext="+10%"', 'aria-valuetext="10%"'), null],
   ["a stepper with a unit and no output in its head", u20(OUT20, ""), "no output in its head"],

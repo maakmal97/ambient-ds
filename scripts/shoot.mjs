@@ -1294,7 +1294,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    plus reads "+20%"; two taps on minus read "0%" with no sign and then the true minus (U+2212) before 10; a typed figure updates it ("+35%",
    the minus before 25, nothing and no aria-valuetext when the field is empty, "0%"); a change with no input before it updates it; a tap on a
    circle updates it where the field's input and change are stopped (the step says it itself); the live region says "+20%" after a tap; the
-   field's value is the figure and no word; a word for a unit (bags) stands a space after the figure and a code (MYR) too, with the true minus;
+   field's value is the figure and no word; a word for a unit (bags) stands a space after the figure, and a figure in the thousands takes its
+   comma, with the true minus (the review's M2: a currency code is never a unit);
    a stepper with no data-amb-unit (the bags) gains neither a word nor an aria-valuetext, and the slider still says "+55%" and "+55kg" (no
    space). Layout: the head's label and output share one line where they fit, the output wraps close under the label where not, and never
    leaves the field (held to 164, 192 and 320px, with a long label and a long figure); the head is the stepper row's width and the output ends where
@@ -1382,11 +1383,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     await fix("demand-part");
     const words = await page.evaluate(() => {
       const f = document.getElementById("demand-part"), o = f.closest(".amb-field").querySelector("output"), set = (u, v) => { f.setAttribute("data-amb-unit", u); f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); return [o.textContent, f.getAttribute("aria-valuetext")]; };
-      const a = set("bags", "20"), b = set("MYR", "-30"), c = set("%", "10");
+      const a = set("bags", "20"), b = set("bags", "-1250"), c = set("%", "10");
       return { a, b, c };
     });
     need(K + ": a word for a unit stands a space after the figure (" + words.a[0] + ")", words.a[0] === "+20 bags" && words.a[1] === "+20 bags");
-    need(K + ": and a currency code, with the true minus (" + words.b[0] + ")", words.b[0].charCodeAt(0) === MINUS && words.b[0].slice(1) === "30 MYR" && words.b[1] === words.b[0]);
+    need(K + ": a figure in the thousands takes its comma, with the true minus (" + words.b[0] + ")", words.b[0].charCodeAt(0) === MINUS && words.b[0].slice(1) === "1,250 bags" && words.b[1] === words.b[0]);
     need(K + ": put back to %, +10% (" + words.c[0] + ")", words.c[0] === "+10%" && words.c[1] === "+10%");
     /* layout, the three fields as they stand */
     const L = {};
