@@ -1,5 +1,5 @@
 {
- "version": "0.7.43",
+ "version": "0.7.47",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -543,6 +543,12 @@
       "fg": "warn",
       "bg": "sheet glass on the pill",
       "ratio": 6.01,
+      "min": 4.5
+     },
+     {
+      "fg": "pos",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.98,
       "min": 4.5
      },
      {
@@ -3035,6 +3041,12 @@
       "fg": "warn",
       "bg": "sheet glass on a code's white field",
       "ratio": 5.39,
+      "min": 4.5
+     },
+     {
+      "fg": "pos",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.78,
       "min": 4.5
      },
      {
@@ -5538,6 +5550,12 @@
       "min": 4.5
      },
      {
+      "fg": "pos",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.93,
+      "min": 4.5
+     },
+     {
       "fg": "ink",
       "bg": "circle glass on the pill",
       "ratio": 6.74,
@@ -8027,6 +8045,12 @@
       "fg": "warn",
       "bg": "sheet glass on a code's white field",
       "ratio": 5.53,
+      "min": 4.5
+     },
+     {
+      "fg": "pos",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.91,
       "min": 4.5
      },
      {
@@ -10530,6 +10554,12 @@
       "min": 4.5
      },
      {
+      "fg": "pos",
+      "bg": "sheet glass on the pill",
+      "ratio": 5.91,
+      "min": 4.5
+     },
+     {
       "fg": "ink",
       "bg": "circle glass on the pill",
       "ratio": 7.06,
@@ -13019,6 +13049,12 @@
       "fg": "warn",
       "bg": "sheet glass on a code's white field",
       "ratio": 5.45,
+      "min": 4.5
+     },
+     {
+      "fg": "pos",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.84,
       "min": 4.5
      },
      {
@@ -15522,6 +15558,12 @@
       "min": 4.5
      },
      {
+      "fg": "pos",
+      "bg": "sheet glass on the pill",
+      "ratio": 6,
+      "min": 4.5
+     },
+     {
       "fg": "ink",
       "bg": "circle glass on the pill",
       "ratio": 6.11,
@@ -18011,6 +18053,12 @@
       "fg": "warn",
       "bg": "sheet glass on a code's white field",
       "ratio": 5.36,
+      "min": 4.5
+     },
+     {
+      "fg": "pos",
+      "bg": "sheet glass on a code's white field",
+      "ratio": 4.76,
       "min": 4.5
      },
      {
