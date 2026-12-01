@@ -41,7 +41,8 @@
  *     data-amb-unit="%"     on the field, with an .amb-stepper__value in the head above (0.7.43): says its figure with its
  *                           unit as it moves, a step, a typed figure or the page opening, in that output and in the field's
  *                           aria-valuetext, as a slider's is, signed when min is below nought (+10%, \u22125%, 0%); a unit
- *                           that is a word or a code stands a space after the figure (12 bags)
+ *                           that is a word stands a space after the figure (12 bags), a figure in the thousands takes
+ *                           its comma (+1,250 bags), and money is never a unit (its code stands in the label)
  *   .amb-input--code        a one-time code: spaces and hyphens in what is typed or pasted are taken out
  *   .amb-slider__input      with data-amb-unit="%" (or any unit, empty for none), says its figure as it moves: the
  *                           field's .amb-slider__value and the input's aria-valuetext, signed when the range runs
@@ -769,7 +770,7 @@
       else if (by > 0) next = b.list.filter(function (n) { return n > v + 1e-9; })[0];
       else next = b.list.filter(function (n) { return n < v - 1e-9; }).pop();
       if (next === undefined) next = by > 0 ? b.hi : b.lo;
-    } else next = parseFloat(Math.min(b.hi, Math.max(b.lo, (isNaN(v) ? 0 : v) + by * b.step)).toFixed(Math.min(20, Math.max(places(field.step), places(field.value)))));
+    } else next = parseFloat(Math.min(b.hi, Math.max(b.lo, (isNaN(v) ? 0 : v) + by * b.step)).toFixed(Math.min(20, Math.max(places(field.step), places(field.value), places(field.min), places(field.max)))));
     if (String(next) === field.value) return;
     field.value = String(next);
     slid(field);

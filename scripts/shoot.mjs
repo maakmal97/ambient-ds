@@ -1385,6 +1385,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const sd3 = await said(page);
     const dec = await page.evaluate((w) => { const f = document.getElementById("bags-part"), v = f.value; f.removeAttribute("aria-valuetext"); f.step = w.step; f.min = w.min; f.value = w.value; f.dispatchEvent(new Event("input", { bubbles: true })); return v; }, was);
     need(K + ": a decimal step lands on its decimals, 0.3 (" + dec + ")", dec === "0.3");
+    /* the re-check's N1: an end with more decimals than the step holds the step (max 2.5, step 1, from 2: 2.5, never 3) */
+    const was2 = await page.evaluate(() => { const f = document.getElementById("bags-part"), w = { step: f.step, min: f.min, max: f.max, value: f.value }; f.step = "1"; f.min = "0"; f.max = "2.5"; f.value = "2"; return w; });
+    await hit("bags-part", 1);
+    const top = await page.evaluate((w) => { const f = document.getElementById("bags-part"), v = f.value; f.step = w.step; f.min = w.min; f.max = w.max; f.value = w.value; f.dispatchEvent(new Event("input", { bubbles: true })); return v; }, was2);
+    need(K + ": a step stops at an end with more decimals than the step, 2.5 (" + top + ")", top === "2.5");
     need(K + ": a stepper with no unit says its figure after a step, never a word of its own (" + sd3 + ")", sd3 === "0.3");
     /* the slider is as it was */
     await fix("slide-part");
