@@ -3786,7 +3786,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     }
     need(K + ": the plain table's words start 16px to 17px from the figure's edge (" + fig(plain).map((x) => x.gap.toFixed(1)).join(", ") + ")", fig(plain).every((x) => x.gap >= 15.5 && x.gap <= 17 && x.pad === "16px"));
     const second = plain.cells.filter((x) => x.after === "figure" && x.cell === "figure"), after = plain.cells.filter((x) => x.after === "words");
-    need(K + ": a figure after a figure takes none (" + second.map((x) => x.pad).join(", ") + ")", second.length === 3 && second.every((x) => x.pad === "0px"));
+    need(K + ": a figure after a figure takes 16px too, since 0.7.47, so two figures never meet (" + second.map((x) => x.pad).join(", ") + ")", second.length === 3 && second.every((x) => x.pad === "16px"));
     need(K + ": a cell after a cell of words takes none (" + after.map((x) => x.pad).join(", ") + ")", after.length === 6 && after.every((x) => x.pad === "0px"));
     /* the compare table's and the wide table's cells keep the padding they had: 12px after the first column of the compare table, 16px after the first of the wide table */
     const keep = await page.evaluate(() => {
@@ -3804,7 +3804,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a gap between a figure and the words after it (G22): 16px between the figure's edge and the words, measured between the text ranges, in the cash lines and in a plain table, none after a figure or after words, none where the table stacks, the compare and wide tables as they were, at 1180 and 1440 in Edge and 390 in Edge and WebKit${ok ? "" : " " + bad.join("; ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a gap between a figure and the words after it (G22): 16px between the figure's edge and the words, measured between the text ranges, in the cash lines and in a plain table, 16px after a figure too (0.7.47), none after words, none where the table stacks, the compare and wide tables as they were, at 1180 and 1440 in Edge and 390 in Edge and WebKit${ok ? "" : " " + bad.join("; ")}`);
   if (!ok) failed++;
   audits.push({ what: "a gap between a figure and the words after it (G22)", ...got, pass: ok });
 }
