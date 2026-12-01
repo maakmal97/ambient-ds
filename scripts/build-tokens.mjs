@@ -133,7 +133,7 @@ function water(m, sh) {
 
 /* What is written on each glass, and so must hold over whatever passes under it. */
 const written = (m, sh) => ({ capsule: [["ink", m.ink], ["ink-2", m.ink2], ["accent", sh.accent]], mini: [["ink", m.ink], ["ink-2", m.ink2]],
-  sheet: [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["neg", sh.neg], ["warn", sh.warn]] });
+  sheet: [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["neg", sh.neg], ["warn", sh.warn], ["pos", sh.pos]] });
 
 /* ---- one mode, settled: each glass made more solid until its text holds over what can pass under ---- */
 function settle(mode) {
