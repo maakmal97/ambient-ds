@@ -362,10 +362,10 @@ for (const n of find(top, is("amb-table__none"))) {
 /* tables that share their heads share their columns: where they follow each other they are one table, a part to a <tbody>; where something else stands between
    them, each is amb-table--even, a fixed layout in which a figure is 7rem and a day (is-day) 7.5rem, so the columns meet down the page at any width */
 {
-  const EVEN_IS = '<table class="amb-table amb-table--stack amb-table--even">';
+  const EVEN_IS = 'add amb-table--even to the class of the table, beside the others it has (<table class="amb-table amb-table--even">, and amb-table--stack too where it has three columns or more)';
   const headsOf = (t) => find(t, (x) => x.tag === "th" && x.parent.parent.tag === "thead"), groups = new Map();
   for (const n of find(top, is("amb-table--even"))) {
-    if (n.tag !== "table" || !n.cls.includes("amb-table")) bad(n, `amb-table--even on what is no amb-table: it is a modifier of the table itself, ${EVEN_IS}`);
+    if (n.tag !== "table" || !n.cls.includes("amb-table")) bad(n, `amb-table--even on what is no amb-table: it is a modifier of the table itself: ${EVEN_IS}`);
     else if (n.cls.includes("amb-table--wide")) bad(n, "amb-table--even on a wide table: a wide table sizes its columns by what they hold, in its own frame; amb-table--even is for a table that is not wide (a fixed layout reads one head row, and a statement in column groups has two)");
     else {
       const hs = headsOf(n);
@@ -390,7 +390,7 @@ for (const n of find(top, is("amb-table__none"))) {
     const names = headsOf(ts[0]).map((h) => said(h, "amb-explain__line")).join(", ");
     const joined = ts.filter((t, i) => i > 0 && nextTo(ts[i - 1], t));
     for (const t of joined) bad(t, `two tables with the same heads (${names}) stand next to each other: make them one table, a <tbody> to each part, each part opened by a group row (<tr class="amb-table__group"><th scope="rowgroup" colspan="${colsOf(t) || "N"}">Oil</th></tr>), so their columns share one set of widths`);
-    if (!joined.length) for (const t of ts) if (!t.cls.includes("amb-table--even")) bad(t, `a table whose heads (${names}) another table of the page shares, set apart from it, with no amb-table--even: each of them is ${EVEN_IS}, so their columns are as wide as each other's and meet down the page at any width`);
+    if (!joined.length) for (const t of ts) if (!t.cls.includes("amb-table--even")) bad(t, `a table whose heads (${names}) another table of the page shares, set apart from it, with no amb-table--even: ${EVEN_IS}; do it on each of them, so their columns are as wide as each other's and meet down the page at any width`);
   }
   for (const n of find(top, is("is-day"))) {
     const t = tableOf(n);
