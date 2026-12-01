@@ -29,7 +29,10 @@
  * box to write in, is not its stack's last, or holds what ends a record; and, in a system explained, a key given rather
  * than named, a flow's stop with no place or hand-off, a time that is not one of its forms or goes back, a slow stop where
  * the time does not go, and a diagram off its frame, with a road on a slant, crossing another, through a box or over a
- * name, a number on an arrow, or a key and a table out of step with the drawing.
+ * name, a number on an arrow, or a key and a table out of step with the drawing; and, in a register (0.7.47), a group
+ * row's toggle that is not its one button, a brief line with no title or not one lead figure, a part with nothing in it
+ * that is not one line of words across every column, tables with the same heads that follow each other or stand apart
+ * without amb-table--even, a day column outside an even table, and a reference that is not words in a button or a link.
  *
  * --artifact writes the page as Claude's Artifact tool takes it: no doctype, html, head or body.
  * An app never uses this: an app carries the system by tools/designsync.mjs (docs/CONTRACT.md). */
@@ -46,7 +49,7 @@ const CSS = read(ROOT, "src", "tokens.css").trimEnd() + "\n" + read(ROOT, "src",
 const body = read(bodyPath);
 
 /* ---- the rules a page can be read for ---- */
-const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow", "is-past", "is-today"]));
+const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-day", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow", "is-past", "is-today"]));
 const icons = new Set([...SPRITE.matchAll(/id="amb-([a-z-]+)"/g)].map((m) => m[1]));
 const wrong = [];
 const line = (i) => body.slice(0, i).split("\n").length;
@@ -89,6 +92,8 @@ const top = { tag: "#top", attrs: "", cls: [], kids: [] };
 const find = (n, test, out = []) => { for (const k of n.kids) if (k.tag) { if (test(k)) out.push(k); find(k, test, out); } return out; };
 const is = (c) => (n) => n.cls.includes(c);
 const els = (n) => n.kids.filter((k) => k.tag);
+/* words standing loose in an element, outside any child of its own */
+const loose = (n) => n.kids.some((x) => x.text !== undefined && x.text.trim());
 /* the words inside an element, leaving out any child of the class named */
 const said = (n, skip) => (n.text !== undefined ? n.text : n.kids.filter((k) => !(skip && k.tag && k.cls.includes(skip))).map((k) => said(k, skip)).join("")).replace(/\s+/g, " ").trim();
 const attr = (n, a) => (new RegExp("\\b" + a + '="([^"]*)"').exec(n.attrs) || [])[1];
@@ -130,7 +135,7 @@ for (const n of find(top, is("amb-claim--verified"))) {
 for (const t of find(top, is("amb-table"))) {
   const heads = find(t, (n) => n.tag === "th" && n.parent.parent.tag === "thead"), rows = find(t, (n) => n.tag === "tr" && n.parent.tag !== "thead");
   const stack = t.cls.includes("amb-table--stack"), figures = t.cls.includes("amb-table--figures"), compare = t.cls.includes("amb-table--compare"), register = t.cls.includes("amb-table--register");
-  if (stack) for (const td of find(t, (n) => n.tag === "td")) if (!attr(td, "data-label")) { bad(td, `a cell of an amb-table--stack with no data-label: every <td> carries data-label="its column's heading", word for word, or it has no label on a phone`); break; }
+  if (stack) for (const td of find(t, (n) => n.tag === "td" && !n.parent.cls.includes("amb-table__none"))) if (!attr(td, "data-label")) { bad(td, `a cell of an amb-table--stack with no data-label: every <td> carries data-label="its column's heading", word for word, or it has no label on a phone`); break; }
   const src = heads.findIndex((h) => said(h, "amb-explain__line") === "Source");
   if (src >= 0) for (const tr of rows) {
     const c = els(tr)[src];
@@ -170,16 +175,16 @@ for (const t of find(top, is("amb-table"))) {
   }
 }
 
-/* ---- 0.7.42 (G19): subtotal and group rows. A figures table may carry its blocks as one <tbody> each; a block may open with a group row
+/* ---- 0.7.42 (G19): subtotal and group rows. A table may carry its blocks as one <tbody> each (0.7.47: any amb-table, not only a figures table); a block may open with a group row
    (the name of what the lines under it are) and end with a subtotal (a total of the lines above it, in the lines' own column). The one total
    stays the one <tr> in <tfoot>. A group row is one <th scope="rowgroup"> across every column; a subtotal is a line, opening with its name ---- */
 const GROUP_IS = '<tbody><tr class="amb-table__group"><th scope="rowgroup" colspan="3">Cash against it</th></tr><tr><th scope="row">Collected in cash</th><td data-label="October, MYR \'000" class="is-num">398.2</td><td data-label="Year to date, MYR \'000" class="is-num">3,741.0</td></tr>...<tr class="amb-table__subtotal"><th scope="row">Still uncollected</th><td data-label="October, MYR \'000" class="is-num">8.0</td><td data-label="Year to date, MYR \'000" class="is-num">111.9</td></tr></tbody>';
 for (const n of find(top, (x) => x.cls.includes("amb-table__group") || x.cls.includes("amb-table__subtotal"))) {
   const group = n.cls.includes("amb-table__group"), subtotal = n.cls.includes("amb-table__subtotal"), what = group ? "a group row" : "a subtotal";
   if (group && subtotal) { bad(n, "a row that is a group row and a subtotal both: a group row names the lines under it and a subtotal totals the lines above it. Each is a row of its own"); continue; }
-  if (n.tag !== "tr") { bad(n, `${n.cls.find((c) => c.startsWith("amb-table__"))} on a <${n.tag}>: ${what} is a <tr> of a figures table, in a <tbody>: ${GROUP_IS}`); continue; }
+  if (n.tag !== "tr") { bad(n, `${n.cls.find((c) => c.startsWith("amb-table__"))} on a <${n.tag}>: ${what} is a <tr> of a table, in a <tbody>: ${GROUP_IS}`); continue; }
   let table = n.parent; while (table && table !== top && table.tag !== "table") table = table.parent;
-  if (!table || table === top || !table.cls.includes("amb-table--figures")) { bad(n, `${what} outside a figures table: it stands in <table class="amb-table amb-table--stack amb-table--figures">, in a <tbody> of its own block: ${GROUP_IS}`); continue; }
+  if (!table || table === top || !table.cls.includes("amb-table")) { bad(n, `${what} outside an amb-table: it stands in <table class="amb-table amb-table--stack amb-table--figures"> (or any amb-table), in a <tbody> of its own block: ${GROUP_IS}`); continue; }
   if (n.parent.tag !== "tbody") { bad(n, `${what} in a <${n.parent.tag}>: it stands in a <tbody>, one for each block of the table. The one total of the table stays the one <tr> in <tfoot>: ${GROUP_IS}`); continue; }
   const lines = els(n.parent).filter((x) => x.tag === "tr"), at = lines.indexOf(n), cells = els(n), first = find(table, (x) => x.tag === "tr" && x.parent.tag === "thead")[0];
   if (group) {
@@ -204,6 +209,97 @@ for (const n of find(top, (x) => x.cls.includes("amb-table__group") || x.cls.inc
       if (cols && has !== cols) bad(n, `a subtotal of ${has} cell${has === 1 ? "" : "s"} in a table of ${cols} columns: its name, then a cell for each column as the lines above have, so its rule runs the width of the table and each figure stands under its own head`);
     }
   }
+}
+
+/* ---- 0.7.47: the parts of a register. A group that folds, a brief line, a part with nothing in it, tables that share their heads, a reference.
+   (The owner's words of 01 Dec 2026: a book with no reward starts folded; tables with the same column headers do not take different widths.) ---- */
+const tableOf = (n) => { let t = n.parent; while (t && t !== top && t.tag !== "table") t = t.parent; return t && t !== top ? t : null; };
+const colsOf = (t) => { const first = find(t, (x) => x.tag === "tr" && x.parent.tag === "thead")[0]; return first ? els(first).reduce((s, c) => s + (Number(attr(c, "colspan")) || 1), 0) : 0; };
+/* a group that folds: the group row's own words are one button, the page's script flips its aria-expanded, the stylesheet hides or draws the part */
+const TOGGLE_IS = '<tbody id="assoc-oil"><tr class="amb-table__group"><th scope="rowgroup" colspan="6"><button class="amb-table__toggle" type="button" aria-controls="assoc-oil" aria-expanded="false">Oil, 1 associate, no reward on this book</button></th></tr><tr>...the part\'s rows...</tr></tbody>';
+for (const g of find(top, is("amb-table__group"))) {
+  const tg = find(g, is("amb-table__toggle"));
+  if (tg.length > 1) bad(tg[1], `${tg.length} toggles in one group row: a group row folds the one part it opens, so it holds one button. ${TOGGLE_IS}`);
+}
+for (const b of find(top, is("amb-table__toggle"))) {
+  const th = b.parent, tr = th && th.parent, part = tr && tr.parent, id = part && part.tag === "tbody" ? attr(part, "id") : undefined, ex = attr(b, "aria-expanded");
+  if (b.tag !== "button") { bad(b, `amb-table__toggle on a <${b.tag}>: it is the group row's <button type="button">, ${TOGGLE_IS}`); continue; }
+  if (attr(b, "type") !== "button") bad(b, `a toggle with ${attr(b, "type") ? `type="${attr(b, "type")}"` : "no type"}: it is <button type="button">, so it never sends a form`);
+  if (ex !== "true" && ex !== "false") bad(b, `a toggle whose aria-expanded reads ${ex === undefined ? "nothing" : `"${ex}"`}: it is "false" while its part is folded and "true" while it is open, and the page's own script flips it`);
+  if (!th || th.tag !== "th" || attr(th, "scope") !== "rowgroup" || !tr || tr.tag !== "tr" || !tr.cls.includes("amb-table__group") || els(th).length !== 1 || loose(th)) { bad(b, `a toggle that is not the only thing in its group row's heading: it stands alone in <th scope="rowgroup" colspan="N"> of <tr class="amb-table__group">, ${TOGGLE_IS}`); continue; }
+  if (!id || attr(b, "aria-controls") !== id) bad(b, `a toggle whose aria-controls reads ${attr(b, "aria-controls") ? `"${attr(b, "aria-controls")}"` : "nothing"}: it names its own <tbody>'s id, which is ${id ? `"${id}"` : "missing, so give the <tbody> an id"} (aria-controls="${id || "assoc-oil"}")`);
+  if (!els(part).some((r) => r.tag === "tr" && r !== tr)) bad(b, 'a toggle on a part with no rows: there is nothing to fold. Drop the toggle, and say an empty part in a none row (<tr class="amb-table__none"><td colspan="N">None on this book.</td></tr>)');
+  if (!said(b)) bad(b, "a toggle with no words: its words are the group row's name and what the part holds (Oil, 1 associate, no reward on this book)");
+  else if (els(b).length) bad(b, "a toggle that holds more than words: the chevron is drawn by the part, so the button holds the group row's words alone, no icon and no tag");
+}
+/* a brief line: a stack that has no room for its columns draws each line as a Row, a title, one lead figure and what is left in a line or two */
+const BRIEF_IS = '<table class="amb-table amb-table--stack amb-table--brief"><caption>...</caption><thead>...</thead><tbody><tr><th scope="row">AX1-ZED</th><td data-label="Sold, RM" class="is-num amb-table__lead">12,450.50</td><td data-label="Day" class="amb-table__bare">04 Nov 2026</td><td data-label="Paid, RM" class="is-num">6,000.00</td></tr>...</tbody></table>';
+for (const t of find(top, is("amb-table--brief"))) {
+  if (t.tag !== "table" || !t.cls.includes("amb-table")) { bad(t, `amb-table--brief on what is no amb-table: it is a modifier of the table itself, ${BRIEF_IS}`); continue; }
+  if (!t.cls.includes("amb-table--stack")) bad(t, `amb-table--brief with no amb-table--stack: a brief line is what a stack becomes where it has no room for its columns, so a brief table is also amb-table--stack: ${BRIEF_IS}`);
+  for (const tr of find(t, (r) => r.tag === "tr" && r.parent.tag === "tbody" && !r.cls.includes("amb-table__group") && !r.cls.includes("amb-table__none"))) {
+    const heads = els(tr).filter((c) => c.tag === "th"), leads = els(tr).filter((c) => c.tag === "td" && c.cls.includes("amb-table__lead"));
+    if (heads.length !== 1 || attr(heads[0], "scope") !== "row" || !said(heads[0])) bad(tr, `a line of a brief table with no title: it opens with its one <th scope="row">, the words that say what the line is (AX1-ZED), ${BRIEF_IS}`);
+    if (leads.length !== 1) bad(tr, `a line of a brief table with ${leads.length} lead figures: exactly one cell is <td class="amb-table__lead">, the line's one figure, which trails at the right of its title: ${BRIEF_IS}`);
+  }
+}
+for (const n of find(top, (x) => ["amb-table__lead", "amb-table__bare", "amb-table__spare"].some((c) => x.cls.includes(c)))) {
+  const c = ["amb-table__lead", "amb-table__bare", "amb-table__spare"].find((k) => n.cls.includes(k)), t = tableOf(n);
+  if (n.tag !== "td" || !t || !t.cls.includes("amb-table--brief")) { bad(n, `${c} on ${n.tag !== "td" ? `a <${n.tag}>` : "a cell of a table that is not amb-table--brief"}: it marks a <td> of a brief table (<table class="amb-table amb-table--stack amb-table--brief">), which is the only table that reads it`); continue; }
+  if (c === "amb-table__lead" && (n.cls.includes("amb-table__bare") || n.cls.includes("amb-table__spare"))) bad(n, "a lead figure that is also bare or spare: it is the line's one figure, which trails beside the title and is never left out, so drop amb-table__bare or amb-table__spare");
+}
+/* a part with nothing in it says so in one line, in a row of its own */
+const NONE_IS = '<tbody id="assoc-gas"><tr class="amb-table__group"><th scope="rowgroup" colspan="6">Gas, no associates</th></tr><tr class="amb-table__none"><td colspan="6">No associates on this book.</td></tr></tbody>';
+for (const n of find(top, is("amb-table__none"))) {
+  if (n.tag !== "tr") { bad(n, `amb-table__none on a <${n.tag}>: it is a <tr> of a table, ${NONE_IS}`); continue; }
+  const t = tableOf(n);
+  if (!t || !t.cls.includes("amb-table")) { bad(n, `a none row outside an amb-table: ${NONE_IS}`); continue; }
+  if (n.parent.tag !== "tbody") { bad(n, `a none row in a <${n.parent.tag}>: it stands in a <tbody>, the part that has nothing in it: ${NONE_IS}`); continue; }
+  const cells = els(n), td = cells[0], cols = colsOf(t);
+  if (cells.length !== 1 || td.tag !== "td") bad(n, `a none row of ${cells.length} cell${cells.length === 1 ? "" : "s"}${cells.length === 1 ? " that is no <td>" : ""}: it is one <td colspan="${cols || "N"}"> across the table and nothing else: ${NONE_IS}`);
+  else {
+    if (cols && (Number(attr(td, "colspan")) || 1) !== cols) bad(td, `a none row's colspan reads ${attr(td, "colspan") || "nothing"}: it spans every column of the table, colspan="${cols}"`);
+    if (els(td).length || !said(td)) bad(td, "a none row that is not one line of words: it says what is not there (No associates on this book.), with no tag in it and no figure");
+  }
+}
+/* tables that share their heads share their columns: where they follow each other they are one table, a part to a <tbody>; where something else stands between
+   them, each is amb-table--even, a fixed layout in which a figure is 7rem and a day (is-day) 6.5rem, so the columns meet down the page at any width */
+{
+  const EVEN_IS = '<table class="amb-table amb-table--stack amb-table--even">';
+  const headsOf = (t) => find(t, (x) => x.tag === "th" && x.parent.parent.tag === "thead"), groups = new Map();
+  for (const n of find(top, is("amb-table--even"))) if (n.tag !== "table" || !n.cls.includes("amb-table")) bad(n, `amb-table--even on what is no amb-table: it is a modifier of the table itself, ${EVEN_IS}`);
+  for (const t of find(top, (x) => x.tag === "table" && x.cls.includes("amb-table"))) {
+    const heads = headsOf(t).map((h) => said(h, "amb-explain__line"));
+    if (heads.length < 2) continue;
+    const key = heads.join("|").toLowerCase();
+    groups.set(key, [...(groups.get(key) || []), t]);
+  }
+  /* a table in a room or in a wide board's frame stands as its wrapper does */
+  const unit = (t) => { let u = t; while (u.parent && u.parent !== top && (u.parent.cls.includes("amb-room") || u.parent.cls.includes("amb-wide")) && els(u.parent).length === 1) u = u.parent; return u; };
+  const nextTo = (a, b) => {
+    const ua = unit(a), ub = unit(b);
+    if (ua.parent !== ub.parent) return false;
+    const ks = ua.parent.kids;
+    return ks.slice(ks.indexOf(ua) + 1, ks.indexOf(ub)).every((k) => (k.tag === undefined ? !k.text.trim() : /^h[1-6]$/.test(k.tag)));
+  };
+  for (const ts of groups.values()) {
+    if (ts.length < 2) continue;
+    const names = headsOf(ts[0]).map((h) => said(h, "amb-explain__line")).join(", ");
+    const joined = ts.filter((t, i) => i > 0 && nextTo(ts[i - 1], t));
+    for (const t of joined) bad(t, `two tables with the same heads (${names}) stand next to each other: make them one table, a <tbody> to each part, each part opened by a group row (<tr class="amb-table__group"><th scope="rowgroup" colspan="${colsOf(t) || "N"}">Oil</th></tr>), so their columns share one set of widths`);
+    if (!joined.length) for (const t of ts) if (!t.cls.includes("amb-table--even")) bad(t, `a table whose heads (${names}) another table of the page shares, set apart from it, with no amb-table--even: each of them is ${EVEN_IS}, so their columns are as wide as each other's and meet down the page at any width`);
+  }
+  for (const n of find(top, is("is-day"))) {
+    const t = tableOf(n);
+    if (!["th", "td"].includes(n.tag) || !t || !t.cls.includes("amb-table--even")) bad(n, `is-day on ${["th", "td"].includes(n.tag) ? "a cell of a table that is not amb-table--even" : `a <${n.tag}>`}: it marks the <th> and every <td> of a day's column in a table that is amb-table--even, which gives it 6.5rem`);
+  }
+}
+/* a reference that opens its record: an order's number, an account's code, its words and nothing else, a button or a link */
+for (const n of find(top, is("amb-ref"))) {
+  if (!["button", "a"].includes(n.tag)) { bad(n, `amb-ref on a <${n.tag}>: it is a <button type="button" class="amb-ref">DO-1042</button>, or an <a class="amb-ref" href="#order-1042">DO-1042</a> where it goes somewhere`); continue; }
+  if (n.tag === "button" && attr(n, "type") !== "button") bad(n, `a reference with ${attr(n, "type") ? `type="${attr(n, "type")}"` : "no type"}: it is <button type="button" class="amb-ref">, so it never sends a form`);
+  if (n.tag === "a" && !attr(n, "href")) bad(n, 'a reference that is a link with no href: <a class="amb-ref" href="#order-1042">, or a <button type="button" class="amb-ref"> where it acts and goes nowhere');
+  if (!said(n) || els(n).length) bad(n, "a reference that is not words alone: the number or the code it names (DO-1042), with no icon and no tag, since the whole of it is the 44px tap");
 }
 
 /* ---- verdict, findings, steps, change marks, links ---- */
@@ -864,7 +960,6 @@ for (const r of find(top, is("amb-row--meter"))) {
    WebKit drops the role from a list drawn with no marker): each person a box (the name, then one to three words under
    it), the people they brought in a list named for them, six generations at most, each person once, one box current */
 const TREE_BOX = '<div class="amb-tree__box"><span class="amb-tree__name">Kite Grocers</span><span class="amb-tree__word">Member</span></div>';
-const loose = (n) => n.kids.some((x) => x.text !== undefined && x.text.trim());
 const pageIds = new Set(find(top, (n) => attr(n, "id")).map((n) => attr(n, "id")));
 for (const t of find(top, is("amb-tree"))) {
   if (t.tag !== "ul" || attr(t, "role") !== "list" || !(attr(t, "aria-label") || attr(t, "aria-labelledby"))) { bad(t, 'a tree is <ul class="amb-tree" role="list" aria-label="Who brought whom">, or aria-labelledby its heading: each first person an <li> holding their box and, if they brought anyone, <ul class="amb-tree__sub" role="list" aria-label="Brought by Kite Grocers">'); continue; }
