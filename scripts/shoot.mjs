@@ -2376,7 +2376,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       return { up: l.hasAttribute("data-amb-up"), vis: l.checkVisibility ? l.checkVisibility() : !l.hidden, top: r.top - S.top, bottom: S.bottom - r.bottom, padFoot: parseFloat(cs.scrollPaddingBottom) || 0, scrolled: sc.scrollTop, left: sc.scrollLeft };
     });
     got[K].headAt = set.headAt; got[K].before = set.scrolled;
-    need(K + " the head stood 110px down and the line opened downward, with no room above it", set.headAt === 110 && g.vis && !g.up);
+    /* about 110px: WebKit's scrollTop is whole pixels, so where the page's own offset is a fraction the head stands at 109 or 111 (0.7.43 moved the Parts by 1,175px) */
+    need(K + " the head stood about 110px down (" + set.headAt + ") and the line opened downward, with no room above it", Math.abs(set.headAt - 110) <= 1 && g.vis && !g.up);
     need(K + " the screen scrolled up to bring the line in (" + Math.round(set.scrolled) + " to " + Math.round(g.scrolled) + ")", g.scrolled > set.scrolled + 5);
     need(K + " the whole line stands clear of the screen's scroll padding at its foot (" + Math.round(g.bottom) + "px of room against " + g.padFoot + "px)", g.bottom >= g.padFoot - 1.5 && g.top >= 0);
     need(K + " the screen's scrollLeft is 0", g.left === 0);
