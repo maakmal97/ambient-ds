@@ -100,6 +100,8 @@ const unit = (t) => { let u = t; while (u.parent && u.parent !== top && (u.paren
 const said = (n, skip) => (n.text !== undefined ? n.text : n.kids.filter((k) => !(skip && k.tag && k.cls.includes(skip))).map((k) => said(k, skip)).join("")).replace(/\s+/g, " ").trim();
 const attr = (n, a) => (new RegExp("\\b" + a + '="([^"]*)"').exec(n.attrs) || [])[1];
 const bad = (n, what) => wrong.push(`line ${line(n.at)}: ${what}`);
+/* a rule that reads markup pages already carry warns for a version before it refuses, so a page built on the last version still builds */
+const soon = [], warn = (n, what) => soon.push(`line ${line(n.at)}: ${what}`);
 const open = (n) => `<${n.tag}${n.cls.length ? ' class="' + n.cls.join(" ") + '"' : ""}>`;
 const DAY = "\\d{2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{4}", DATE = new RegExp("\\b" + DAY + "\\b");
 
@@ -389,8 +391,8 @@ for (const n of find(top, is("amb-table__none"))) {
     if (ts.length < 2) continue;
     const names = headsOf(ts[0]).map((h) => said(h, "amb-explain__line")).join(", ");
     const joined = ts.filter((t, i) => i > 0 && nextTo(ts[i - 1], t));
-    for (const t of joined) bad(t, `two tables with the same heads (${names}) stand next to each other: make them one table, a <tbody> to each part, each part opened by a group row (<tr class="amb-table__group"><th scope="rowgroup" colspan="${colsOf(t) || "N"}">Oil</th></tr>), so their columns share one set of widths`);
-    if (!joined.length) for (const t of ts) if (!t.cls.includes("amb-table--even")) bad(t, `a table whose heads (${names}) another table of the page shares, set apart from it, with no amb-table--even: ${EVEN_IS}; do it on each of them, so their columns are as wide as each other's and meet down the page at any width`);
+    for (const t of joined) warn(t, `two tables with the same heads (${names}) stand next to each other: make them one table, a <tbody> to each part, each part opened by a group row (<tr class="amb-table__group"><th scope="rowgroup" colspan="${colsOf(t) || "N"}">Oil</th></tr>), so their columns share one set of widths`);
+    if (!joined.length) for (const t of ts) if (!t.cls.includes("amb-table--even")) warn(t, `a table whose heads (${names}) another table of the page shares, set apart from it, with no amb-table--even: ${EVEN_IS}; do it on each of them, so their columns are as wide as each other's and meet down the page at any width`);
   }
   for (const n of find(top, is("is-day"))) {
     const t = tableOf(n);
@@ -2026,6 +2028,7 @@ function weekOf(f, kids, week, leg) {
   if (rows.some((r) => r.carry.length) && !(leg && find(leg, is("amb-week__key--carry")).length && find(leg, is("amb-week__key")).some((k) => !k.cls.includes("amb-week__key--carry")))) bad(leg || week, 'a week that carries hours past midnight says what the strip means: under the hours, <ul class="amb-legend"> with <li><span class="amb-week__key"></span><span class="amb-legend__name">Open</span></li> and <li><span class="amb-week__key amb-week__key--carry"></span><span class="amb-legend__name">Open past midnight, from the day before</span></li>');
 }
 
+if (soon.length) { for (const w of soon.slice(0, 40)) console.log("  WARN  " + w); console.log(`  WARN  ${soon.length} thing${soon.length > 1 ? "s" : ""} in ${bodyPath} that a later version of Ambient refuses (tables that share their heads, 0.7.47): put ${soon.length > 1 ? "them" : "it"} right before then`); }
 if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " + w); console.log(`  FAIL  ${wrong.length} thing${wrong.length > 1 ? "s" : ""} to put right in ${bodyPath}; nothing was written`); process.exit(1); }
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

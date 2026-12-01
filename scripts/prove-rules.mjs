@@ -254,6 +254,10 @@ const EVEN47 = cut(/<table class="amb-table amb-table--stack amb-table--even"><c
 const EVBETWEEN = /<\/table>\n(<p class="amb-basis">Another book[^\n]*<\/p>)\n<table/.exec(EVEN47)[1];
 const EV = (a, b) => { if (!EVEN47.includes(a)) throw new Error("not in the tables: " + a); return treedRaw(EVEN47.replace(a, () => b)); };
 const EVALL = (a, b) => treedRaw(EVEN47.split(a).join(b));
+/* a table that is not even carries no is-day either, so a case that strips the one strips the other and the page builds, warning by name */
+const EVPLAIN = (x) => x.split(" amb-table--even").join("").split(' class="is-day"').join("");
+const [EVA, EVB] = EVEN47.split(EVBETWEEN);
+if (EVB === undefined || EVEN47.split(EVBETWEEN).length !== 2) throw new Error("the basis between the tables is not there once");
 for (const [t, s] of [[TOGO, REG47], [GASP, REG47], [NONER, REG47], [REFB, REG47], [AXROW, REG47], [EVBETWEEN, EVEN47]]) if (!s.includes(t)) throw new Error("the register cases do not read the specimen: " + t.slice(0, 60));
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
@@ -1441,15 +1445,15 @@ const CASES = [
   ["two tables with different heads next to each other", EV(EVBETWEEN + "\n", "").replace(/(<caption>Gas, November 2026<\/caption>[\s\S]*?<th scope="col" class="is-num">)Sold, RM/, "$1Paid, RM"), null],
   ["two tables with one head each, next to each other", treedRaw('<table class="amb-table"><thead><tr><th scope="col">Item</th></tr></thead><tbody><tr><td>One</td></tr></tbody></table>\n<table class="amb-table"><thead><tr><th scope="col">Item</th></tr></thead><tbody><tr><td>Two</td></tr></tbody></table>'), null],
   ["two tables with the same heads, one standing in a card of its own", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").replace("<table class=\"amb-table amb-table--stack amb-table--even\"><caption>Gas", '<div class="amb-pane"><table class="amb-table amb-table--stack amb-table--even"><caption>Gas').replace(/<\/table>$/, "</table></div>")), null],
-  ["two tables with the same heads that follow each other, neither even", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").split(" amb-table--even").join("")), "stand next to each other", "set apart from it"],
-  ["two tables with the same heads and a heading between them", EV(EVBETWEEN, '<h3 class="amb-section">Gas</h3>'), "stand next to each other"],
-  ["two tables with the same heads, each in a room of its own, that follow each other", treedRaw('<div class="amb-room">' + EVEN47.replace(EVBETWEEN + "\n", "").replace("</table>\n<table", '</table></div>\n<div class="amb-room"><table') + "</div>"), "stand next to each other"],
-  ["two tables with the same heads that follow each other, both even", EV(EVBETWEEN + "\n", ""), "make them one table, a <tbody> to each part", "set apart from it"],
-  ["two tables with the same heads in other letters that follow each other", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").replace(/(<caption>Gas[\s\S]*?<thead><tr>)(.*?)(<\/tr><\/thead>)/, (m, a, b, c) => a + b.replace(/>([^<]+)</g, (x, t) => ">" + t.toUpperCase() + "<") + c)), "stand next to each other"],
-  ["two tables with the same heads, set apart, neither even", EVALL(" amb-table--even", ""), "set apart from it, with no amb-table--even"],
-  ["two tables with the same heads, set apart, the second not even", EV('<table class="amb-table amb-table--stack amb-table--even"><caption>Gas', '<table class="amb-table amb-table--stack"><caption>Gas'), "with no amb-table--even"],
-  ["two tables with the same heads, set apart, the first not even", EV('<table class="amb-table amb-table--stack amb-table--even"><caption>Oil', '<table class="amb-table amb-table--stack"><caption>Oil'), "with no amb-table--even"],
-  ["two tables with the same heads, set apart by a table of other heads, neither even", treedRaw(EVALL(" amb-table--even", "").replace(EVBETWEEN, '<table class="amb-table"><thead><tr><th scope="col">Book</th><th scope="col">Parts</th></tr></thead><tbody><tr><th scope="row">Oil</th><td>2</td></tr></tbody></table>')), "set apart from it, with no amb-table--even"],
+  ["two tables with the same heads that follow each other, neither even", treedRaw(EVPLAIN(EVEN47.replace(EVBETWEEN + "\n", ""))), "WARN stand next to each other", "set apart from it"],
+  ["two tables with the same heads and a heading between them", EV(EVBETWEEN, '<h3 class="amb-section">Gas</h3>'), "WARN stand next to each other"],
+  ["two tables with the same heads, each in a room of its own, that follow each other", treedRaw('<div class="amb-room">' + EVEN47.replace(EVBETWEEN + "\n", "").replace("</table>\n<table", '</table></div>\n<div class="amb-room"><table') + "</div>"), "WARN stand next to each other"],
+  ["two tables with the same heads that follow each other, both even", EV(EVBETWEEN + "\n", ""), "WARN make them one table, a <tbody> to each part", "set apart from it"],
+  ["two tables with the same heads in other letters that follow each other", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").replace(/(<caption>Gas[\s\S]*?<thead><tr>)(.*?)(<\/tr><\/thead>)/, (m, a, b, c) => a + b.replace(/>([^<]+)</g, (x, t) => ">" + t.toUpperCase() + "<") + c)), "WARN stand next to each other"],
+  ["two tables with the same heads, set apart, neither even", treedRaw(EVPLAIN(EVEN47)), "WARN set apart from it, with no amb-table--even"],
+  ["two tables with the same heads, set apart, the second not even", treedRaw(EVA + EVBETWEEN + EVPLAIN(EVB)), "WARN with no amb-table--even"],
+  ["two tables with the same heads, set apart, the first not even", treedRaw(EVPLAIN(EVA) + EVBETWEEN + EVB), "WARN with no amb-table--even"],
+  ["two tables with the same heads, set apart by a table of other heads, neither even", treedRaw(EVPLAIN(EVEN47).replace(EVBETWEEN, '<table class="amb-table"><thead><tr><th scope="col">Book</th><th scope="col">Parts</th></tr></thead><tbody><tr><th scope="row">Oil</th><td>2</td></tr></tbody></table>')), "WARN set apart from it, with no amb-table--even"],
   ["an even class on a div", treedRaw('<div class="amb-table--even"></div>'), "amb-table--even on what is no amb-table"],
   ["a day column in a table that is not even", treedRaw('<table class="amb-table"><thead><tr><th scope="col">Order</th><th scope="col" class="is-day">Day</th></tr></thead><tbody><tr><th scope="row">AX1-ZED</th><td class="is-day">04 Nov 2026</td></tr></tbody></table>'), "is-day on a cell of a table that is not amb-table--even"],
   ["a day class on a paragraph", treedRaw('<p class="is-day">04 Nov 2026</p>'), "is-day on a <p>"],
@@ -1484,17 +1488,18 @@ const CASES = [
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
-const STANDING = RUN.filter((c) => c[2] === null).length;
+const STANDING = RUN.filter((c) => c[2] === null).length, WARNED = RUN.filter((c) => c[2] && c[2].startsWith("WARN ")).length;
 for (const [name, html, expect, absent] of RUN) {
   const f = resolve(WORK, "case.body.html");
   writeFileSync(f, html, "utf8");
   let out = "", ok = true;
   try { out = execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, resolve(WORK, "case.html"), "Case"], { encoding: "utf8" }); } catch (e) { ok = false; out = e.stdout; }
   const fails = out.split("\n").filter((l) => l.includes("FAIL") && !l.includes("to put right"));
-  const good = expect === null ? ok : !ok && fails.some((l) => l.includes(expect)) && (!absent || !fails.some((l) => l.includes(absent))) && ![report, plan, dash, deck, paper, work, stay, sys].includes(html);
+  const warns = out.split("\n").filter((l) => l.includes("WARN") && !l.includes("that a later version"));
+  const good = expect === null ? ok : expect.startsWith("WARN ") ? ok && warns.some((l) => l.includes(expect.slice(5))) && (!absent || !warns.some((l) => l.includes(absent))) : !ok && fails.some((l) => l.includes(expect)) && (!absent || !fails.some((l) => l.includes(absent))) && ![report, plan, dash, deck, paper, work, stay, sys].includes(html);
   if (!good) wrong++;
-  if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
+  if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" + (warns.length ? ", " + warns.length + " warning(s): " + warns.map((l) => l.replace("  WARN  ", "").slice(0, 150)).join(" || ") : "") : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
 }
 rmSync(WORK, { recursive: true });
-console.log(wrong ? `  FAIL  ${wrong} of ${RUN.length} cases did not go as expected` : `  ok    ${RUN.length} cases: the ${STANDING} pages that stand build, and each of ${RUN.length - STANDING} faults is refused by name`);
+console.log(wrong ? `  FAIL  ${wrong} of ${RUN.length} cases did not go as expected` : `  ok    ${RUN.length} cases: the ${STANDING} pages that stand build, ${WARNED ? WARNED + " build and warn by name, " : ""}and each of ${RUN.length - STANDING - WARNED} faults is refused by name`);
 process.exit(wrong ? 1 : 0);
