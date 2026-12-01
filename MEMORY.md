@@ -225,7 +225,8 @@
   and without a long third label) is proved red by 11 mutations. Measured (Edge, WebKit alike): the row of 4 items makes 1 column at 150 to 395px, 2 at 396, 3 at 600, 4 at 804; tracks equal, gaps 12px
   both ways; a field is its track's width; the Reset 70.7px wide at its cell's start (the row's start alone on a line, or the end of the last line); controls of a shared line end within 1px (0.00)
   with a label that wraps onto a second line (36.4px against 18.2px), that field lifting 18.2px; every control 44px or more (pill 44, input 48, circles 48 = `--amb-pill-h`, kept at every width). Below 164px a stepper's
-  figure is squeezed under 44px wide (the audit only counts controls there). Not verified: Firefox, a real iPhone, G20's `amb-stepper__head` inside the row, a Haiku run of the guide page.
+  figure is squeezed under 44px wide (the audit only counts controls there). Not verified: Firefox, a real iPhone. G20's `amb-stepper__head` inside the row is held since 0.7.43 (G21's audit
+  reads its output after a Reset, green on 01 Dec 2026), and Haiku built such a row from the guide first time (0.7.42's M2 and 0.7.43's test).
 - 0.7.42, how it landed and its review's fixes (30 Nov 2026): `parts/v0741` (G19, G22, G21, the FiguresTable wording) was built and reviewed as "0.7.41"
   on the stack that became 0.7.41, then picked onto main's 0.7.41 (`70bd36c`; one conflict, `prove-rules.mjs`, both sides added lines and both were kept) and
   its own 18 lines renumbered 0.7.42. Its review (a fresh Opus at max standing in for Fable, 25 Nov 2026, on the frozen `692c3f6`): "Ship after M1". (M1) G21's
@@ -285,28 +286,28 @@
   ends the head beside the label and under it, close, where the two do not fit). ambient.js: `slid(f)` now runs for a stepper's field (`unitful()`): on `input`, on `change` (a new document listener), in
   `stepBy` before its events fire (so a step says it where an app stops the field's events, and an app's own `change` handler sees the new word) and once on load for each stepper. A field with no
   `data-amb-unit` is left as it was; an empty field says nothing (no output text, no `aria-valuetext`); `say()` after a step now says the `aria-valuetext` ("+20%"), not the bare "20". My decisions the brief
-  did not make: in a stepper a unit that is a word or a code stands a space after the figure ("+10 bags", "−30 MYR"; `%` closes up), the slider's figure-then-unit with no space left as it was (the audit
+  did not make: in a stepper a unit that is a word stands a space after the figure ("+10 bags"; `%` closes up; a currency code is no unit since the review's M2, below), the slider's figure-then-unit with no space left as it was (the audit
   holds "+55kg"); the builder also needs `aria-valuetext` equal to the output (the slider's rule), a head only with `data-amb-unit` on the field and the field only with a head, the head first in its field
   holding its label and its output and nothing else, the label and the output tied to the field's id. Builder refuses: `data-amb-unit` with no output in the head, an output whose `for` is not the field's
-  id, an output that disagrees with the figure as the script writes it (sign only where `min` is below nought, the true minus, no sign at nought), a unit that is not `%`, three capitals or one word, an
+  id, an output that disagrees with the figure as the script writes it (sign only where `min` is below nought, the true minus, no sign at nought, the comma in the thousands), a unit that is not `%` or one word (three capitals by name: money keeps its code in the label), an
   output (or head) outside a stepper's head (field), an output that is not an `<output>`, an `aria-valuetext` that is not the output's word, a head that is not first or holds anything else or a label
-  that is a span, has lost its class, is empty or names another field. The stepper's three-children rule stands (the head is outside the row). Prove 886 cases from 847 (39 new: 5 stand, 34 refused by name;
-  inside G21's `amb-fields` row a head-bearing stepper builds: the row's own case is now the standing one), each refusal red with its check taken out (24 mutations; one condition that proved redundant,
-  `inHead[1] !== out`, dropped first). Shoot's audit "a stepper that says its figure with its unit (G20)" (390 by touch in Edge and WebKit, 1180 by mouse in Edge; the Parts' Demand and the row's two;
-  then the head held to 164, 192 and 320px in Edge at 1440, with a long label and a long figure; then a copy of the page served with the word taken out of the markup) is proved red by 20 mutations (14
-  of ambient.js, each red in all three kits; 6 of ambient.css). G21's audit: its long third label is longer (a stepper's head makes those fields about 12px taller, so the old label's lift fell
+  that is a span, has lost its class, is empty or names another field. The stepper's three-children rule stands (the head is outside the row). Prove: 41 cases of its own after the review (5 stand, 36 refused by name;
+  inside G21's `amb-fields` row a head-bearing stepper builds: the row's own case is now the standing one), each refusal red with its check taken out (23 mutations of `build-page.mjs`, run 01 Dec 2026, all
+  red; one condition that proved redundant, `inHead[1] !== out`, dropped first). Shoot's audit "a stepper that says its figure with its unit (G20)" (390 by touch in Edge and WebKit, 1180 by mouse in Edge; the Parts' Demand and the row's two;
+  then the head held to 164, 192 and 320px in Edge at 1440, with a long label and a long figure; then a copy of the page served with the word taken out of the markup) is proved red by 25 mutations, run 01 Dec
+  2026 (19 of ambient.js and 6 of ambient.css, each red; the head's `min-width: 0` moves nothing in the audit, a guard kept and not proved, as G21's row's). G21's audit: its long third label is longer (a stepper's head makes those fields about 12px taller, so the old label's lift fell
   under the audit's 8px; red again by `align-items: start`). Measured: the head is the row's width (324 at 390, 352 for the Parts' field at 1180, 199.5 in the row's track), the output ends 0px from
   the right-hand circle, label and output on one line at 164 to 320px for "Demand" and "+10%" (50 and 60px wide), the output within 2px under the label when it wraps (192px with a 44-letter label or a
   19-letter figure), circles 48 by 48, the row's three controls' bottoms equal at 1180. Edge draws a negative `type="number"` figure as "(5)" on this PC (its regional negative format): the field's own text
   is not what a reader is told, the output and `aria-valuetext` are ("−5%"). WebKit logs one CSP refusal of a stylesheet at the first number input, at HEAD too. The specimen's own audit passes at 390, 1180
-  and 1440 light and dark. Not verified: Firefox, a real iPhone, a Haiku run of the guide page, a unit on a stepper that walks a list (`data-amb-values`; nothing in the specimen).
+  and 1440 light and dark. Not verified: Firefox, a real iPhone, a unit on a stepper that walks a list (`data-amb-values`; nothing in the specimen).
 - 0.7.43, G23 column groups on a wide statement (Salt Desk's Financials; his answer of 24 Nov 2026, "Yes, extend A3", which reaches his A3 from the price board and the lot tables to a statement of
   figures; the Desk's `money.css` 17 to 32 and `fg-pm` become a Segment whose handler sets `hidden`). A wide table of figures (`amb-table amb-table--wide amb-table--figures` in G1's frame, its
   basis straight after the frame's `</div>`) may keep its columns in groups: up to three groups of up to six columns, then the year as a group of one, last. The head is two rows: the first
   `<tr><td></td><th scope="colgroup" colspan="N" data-amb-group="months" data-amb-group-start>Months</th>...</tr>` (an empty corner, then a head for each group in the columns' order), the second the column
   heads, each carrying `data-amb-group="its group"` and, on a group's first column, `data-amb-group-start`; every cell below (lines, subtotals, the foot) carries its column's two marks, the line
   headings none, and a G19 group row spans the whole count with its name in one `<span>`. The unit is said once, in the corner head (`Line, MYR '000`), and a figures table in a wide frame with groups
-  has no six-column cap (a wide one with none keeps it). Ambient marks the groups and hides nothing: the app's Segment (`All`, `Months`, `Quarters`, `Halves`, each `value` the group's word) fires
+  has no six-column cap (a figures table in a wide frame with no groups is refused since the review's L4: his A3 lets figures scroll only as a statement in groups). Ambient marks the groups and hides nothing: the app's Segment (`All`, `Months`, `Quarters`, `Halves`, each `value` the group's word) fires
   `amb:change` and its handler sets `hidden` on every `[data-amb-group]` cell outside the choice, the year always shown (`specimen/specimen.js`; the guide's listener, which the builder keeps in a
   `<script>` after the shell). CSS (`src/ambient.css`, tokens only, no colour, no new pairing: `--amb-line-field` and the head's ink-2 are G1's and G19's): a start has 12px of padding at its left and
   the column before a start 12px at its right; the rule is a `border-left` of 1px drawn only on a start after the first one shown (`[start]:not([hidden]) ~ [start]:not([hidden])`), the first
@@ -319,17 +320,38 @@
   from its column head's; a group head row that does not open with the empty corner (five variants), whose groups are out of the columns' order, left out or named twice, whose `colspan` is not its
   group's column count (under, over, missing), or that stands outside the first row; a group head that is not `<th scope="colgroup">` with a name, `data-amb-group` and `data-amb-group-start`; groups
   with no group head row and a group head row over columns with none; a head that explains itself or sorts; and a group row's name that is not alone in one span. Specimen: a `Wide table` stage
-  (`statementGroups`: Jul to Dec, Q1 to Q4, H1, H2 and CY 2026, two subtotals, a group row and a foot, figures worked out in tenths so they add across and down) under a Segment. Prove: COUNTS TO COME.
+  (`statementGroups`: Jul to Dec, Q1 to Q4, H1, H2 and CY 2026, two subtotals, a group row and a foot, figures worked out in tenths so they add across and down) under a Segment. Prove: 70 cases of its own
+  after the review (8 stand, 62 refused by name), each refusal red with its check taken out (51 mutations of `build-page.mjs`, run 01 Dec 2026, all red; the
+  corner's `said(corner)` clause proved redundant, a word in the corner being a child already, and was taken out; its null guard is held by a case of a group head row with no cell).
   Shoot's audit "column groups in a wide statement (G23)" (390 by touch in Edge and WebKit, 1180 and 1440 in Edge, light and dark; `G23_ENVS` narrows a run) reads each group's start in the head, the
   group head, a line, a subtotal and the foot as pixels, the paddings by kind, both head rows and the corner pinned with hit tests at the ends and the middle of the scroll, a group row's name at either
   end (a 140-letter name too), a subtotal's rule across the table, and what each Segment choice leaves (no cell of the group drawn, no gap, the year kept, the first group shown with no rule of its own,
-  the table's width): COUNTS TO COME for its mutations. Not verified: Firefox, a real iPhone, print (the group head's set height and the sticky span are not unpinned), forced colours, 200% text (the
-  second head row's `top` is token arithmetic, not a measure), a wide statement in a sheet, a group head wider than the view with its words under the pinned column. To check on the first run: the group
-  row's `colspan` stays the whole count while a stood-down group's cells are `display: none`, so the table keeps columns nothing draws (the audit's "group row still spans the table" and "cells meet and
-  fill the table" read it); if they fail, the fix is the handler (`specimen/specimen.js` and the guide's listener) also setting each group row's `colspan` to the shown columns plus one.
+  the table's width): proved red by 19 mutations, run 01 Dec 2026 (14 of ambient.css and 5 of specimen.js, each red; the group row's `max-width: none` moves nothing in Edge or WebKit, where a cell
+  that spans is not held by G1's pin width, a guard kept and not proved). Not verified: Firefox, a real iPhone, print (the group head's set height and the sticky span are not unpinned), forced colours, 200% text (the
+  second head row's `top` is token arithmetic, not a measure), a wide statement in a sheet, a group head wider than the view with its words under the pinned column. The phantom columns, read on the first run (01 Dec 2026):
+  the group row's `colspan` stays the whole count while a stood-down group's cells are `display: none`, and the audit's "group row still spans the table", "cells meet and fill the table" and the table's
+  width hold at 390, 1180 and 1440 in Edge and at 390 in WebKit, so the handler sets no colspan; a screen reader is still told the whole count of columns (the review's note, not a fault).
+- 0.7.43, the review and the proofs (01 Dec 2026): a fresh Fable (high, git objects only) on `456004d..12e49f6`: "Ship after M1, M2 and M3", no High. (M1) a figure an app sets by script with no event
+  (`field.value = "0"`, `form.reset()`) left the head and `aria-valuetext` stale: the Stepper and FieldsRow pages say to fire `input` after it. (M2) `data-amb-unit="MYR"` wrote "+10 MYR", against the
+  code-first money rule, and `Math.abs` dropped the thousands comma: the builder refuses three capitals as a unit (money keeps its code in the label, `Buying cost, MYR`, with no head), and the script
+  (`commaed`) and the builder (`spell`, through `comma`) write "+1,250 bags"; a slider's word over 999 takes its comma too (the builder spells no slider's word, so nothing refuses; a consumer's check
+  pinned to one would move). (M3) this line and the counts above. Lows applied: L1 `say()` speaks `aria-valuetext` only where the field has `data-amb-unit` (a page's own word is never said stale) and the
+  output is written only when it changes; L2 an empty word keeps its line (`.amb-stepper__value:empty::before { content: "\200b" }`), and the Stepper page keeps the label short enough for `−50%`; L3 a step
+  rounds to the most decimals of `step`, `value`, `min` and `max` (0.2 and 0.1 make 0.3; the re-check's N1: max 2.5 with a step of 1 stops at 2.5, not 3); L4 a figures table in a wide frame with no groups
+  is refused; L6 a last group of one is named `year`, and `year` is one column, last (the listener keeps it by that name). Recorded, not fixed: L1's rest, a step on a stepper with a unit is said by two
+  status regions (the `<output>` and `say()`; unverified in a screen reader); L5 a group head's name scrolls away under the pinned column (no sticky span, as a group row's has); **L7, owed for 0.7.44,
+  before any app adopts the grouped statement (the moderator's yes, 01 Dec 2026): `<th scope="colgroup">` with no `<colgroup>` is not valid HTML (`scope="col"` with its colspan, or `<colgroup>` elements,
+  in 28 places of 7 files)**; L8 print is not measured (14 columns are likely cut on A4 upright; a group stood down stays hidden in print); L10 a phone held wide leaves about one and a half lines under the
+  two pinned head rows, and at 1440 with Halves chosen four columns share the frame (both estimates). L9 settled: his answer is his own (the G1 line). The same reviewer re-checked the fixes and N1: "Ship".
+  Haiku, given only the built guide at `12e49f6`, built a G20 row of fields (two steppers with heads, a figure field, the Reset) and a G23 grouped statement (Months, Quarters and the year, a subtotal,
+  a total, the basis after the frame, the listener in a script after the shell, kept by the builder) first time each, no refusal; unclear to it: a document's table lists no FieldsRow, and whether a
+  group's name ("Year") must match its column head ("CY 2026"). Proofs on a scratch copy of `629e333` (10:28 to 10:58 MYT): prove 1082 cases (139 stand, 943 faults), the G20, G21 and G23 audits green,
+  121 mutations of which 115 red at once; of the six green, two were red on another named check (their expected words put right), two CSS guards move nothing (kept, not proved, above), one builder
+  clause was redundant (taken out) and one null guard gained its case (red): 118 mutations, all red, and prove 1083 cases.
 - 0.7.38 (Salt Desk's move): G1 a wide table, `<div class="amb-wide" role="region" aria-labelledby tabindex="0"><table class="amb-table amb-table--wide">`,
   five columns or more kept as columns at every width, the owner's A3 for the price board and the lot tables ("Stack, two scroll"; **extended
-  by his answer of 24 Nov 2026, "Yes, extend A3", to Salt Desk's Financials: a statement in column groups, 0.7.43, G23**), made
+  by his answer of 24 Nov 2026, "Yes, extend A3", to Salt Desk's Financials: a statement in column groups, 0.7.43, G23**; his own choice on the question
+  card of the session that asked, `local_f3499933` "Moderating Salt Apps Move to Ambient", 24 Nov 2026 at 08:20:55 MYT, beside G22's "Every table"), made
   to scroll both ways inside a bounded frame by the moderator's yes of 24 Nov 2026. The frame is `max-height` (never a height): the window
   under the app bar (52px) and over the dock (98px) less 88px of page in view, from 960px the window less the bar and three head rows
   (the pane's room) less the same 88px (beside a foot, 88px of page the thumb can reach: the pill's height too, and in a pane the room under the pill, the review's M1; measured by hit tests with the frame's top at the view's top, 100px at 390 and 107px at 1180 and 1440, from 52 and 35); a shorter table takes its own height; `overscroll-behavior` stays auto, so at either end the
