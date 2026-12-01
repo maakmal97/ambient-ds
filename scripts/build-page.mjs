@@ -350,13 +350,17 @@ for (const n of find(top, is("amb-table__none"))) {
   }
 }
 /* tables that share their heads share their columns: where they follow each other they are one table, a part to a <tbody>; where something else stands between
-   them, each is amb-table--even, a fixed layout in which a figure is 7rem and a day (is-day) 6.5rem, so the columns meet down the page at any width */
+   them, each is amb-table--even, a fixed layout in which a figure is 7rem and a day (is-day) 7.5rem, so the columns meet down the page at any width */
 {
   const EVEN_IS = '<table class="amb-table amb-table--stack amb-table--even">';
   const headsOf = (t) => find(t, (x) => x.tag === "th" && x.parent.parent.tag === "thead"), groups = new Map();
   for (const n of find(top, is("amb-table--even"))) {
     if (n.tag !== "table" || !n.cls.includes("amb-table")) bad(n, `amb-table--even on what is no amb-table: it is a modifier of the table itself, ${EVEN_IS}`);
     else if (n.cls.includes("amb-table--wide")) bad(n, "amb-table--even on a wide table: a wide table sizes its columns by what they hold, in its own frame; amb-table--even is for a table that is not wide (a fixed layout reads one head row, and a statement in column groups has two)");
+    else {
+      const hs = headsOf(n);
+      if (hs.length >= 3 && hs.some((h) => h.cls.includes("is-num") || h.cls.includes("is-day")) && !n.cls.includes("amb-table--stack")) bad(n, `an even table of ${hs.length} columns with a figure or a day in it and no amb-table--stack: below 720px a figure keeps its 7rem and a day its width, and the words are left a sliver, so it also takes amb-table--stack, which draws each line as labelled lines where there is no room: <table class="amb-table amb-table--stack amb-table--even">`);
+    }
   }
   /* a wide table keeps its columns at every width, in its own frame, and sizes them by what they hold: it is no part of this rule */
   for (const t of find(top, (x) => x.tag === "table" && x.cls.includes("amb-table") && !x.cls.includes("amb-table--wide"))) {
@@ -382,7 +386,7 @@ for (const n of find(top, is("amb-table__none"))) {
   }
   for (const n of find(top, is("is-day"))) {
     const t = tableOf(n);
-    if (!["th", "td"].includes(n.tag) || !t || !t.cls.includes("amb-table--even")) bad(n, `is-day on ${["th", "td"].includes(n.tag) ? "a cell of a table that is not amb-table--even" : `a <${n.tag}>`}: it marks the <th> and every <td> of a day's column in a table that is amb-table--even, which gives it 6.5rem`);
+    if (!["th", "td"].includes(n.tag) || !t || !t.cls.includes("amb-table--even")) bad(n, `is-day on ${["th", "td"].includes(n.tag) ? "a cell of a table that is not amb-table--even" : `a <${n.tag}>`}: it marks the <th> and every <td> of a day's column in a table that is amb-table--even, which gives it 7.5rem`);
   }
 }
 /* a reference that opens its record: an order's number, an account's code, its words and nothing else, a button or a link */

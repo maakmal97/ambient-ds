@@ -4203,53 +4203,72 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "column groups in a wide statement (G23)", ...got, pass: ok });
 }
 /* 0.7.47: tables that share their heads share their columns (the owner's word of 01 Dec 2026: "tables with the same column headers should not have different widths").
-   The Parts' two tables, set apart by a line and each amb-table--even, at 390 by touch, 1180 and 1440 in Edge, light and dark: every column's left edge, and its
-   width, the same in both to the pixel (1px at most), every cell's left edge its head's, a figure's column 7rem (112px) and a day's 6.5rem (104px), and the
-   two tables as wide as each other. With amb-table--even taken off both, the columns do NOT line up (the second holds longer words), so the audit can see
-   what it asks for. A failing case is named */
+   The Parts' two tables, set apart by a line, each amb-table--stack amb-table--even, in Edge at 320 and 390 by touch (stacked: no columns, so each line's cells, label
+   and value, start and measure the same in both tables) and at 1180 and 1440 by mouse (columns), light and dark, and in WebKit at 1180. In columns: every column's left
+   edge and width the same in both to the pixel (1px at most), every cell's left edge its head's, a figure's column 7rem (112px) and a day's 7.5rem (120px), the two tables as
+   wide as each other. At every width: a day is one line in its cell (the review's finding 4, WebKit's wider date), and a reference of a hundred characters with no break in it,
+   put into the second table's first cell, moves nothing, is broken inside its own cell and runs the page over nowhere (finding 3: a fixed column breaks what it cannot hold).
+   With amb-table--even taken off both, the columns do NOT line up where there are columns, so the audit can see what it asks for. A failing case is named */
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
-  const kits = [["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"], ["edge", 1440, "dark"]];
+  const wk = await webkit.launch();
+  const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"], ["edge", 1440, "dark"], ["webkit", 1180, "light"]];
   const read = (page) => page.evaluate(() => [...document.querySelectorAll("table.amb-table--even, table[data-spec-was-even]")].map((t) => {
-    const R = (e) => e.getBoundingClientRect(), head = [...t.tHead.rows[0].cells], rows = [...t.tBodies[0].rows];
-    return { w: R(t).width, left: R(t).left, cols: head.map((th, i) => ({ cls: th.className, l: R(th).left, w: R(th).width, body: rows.map((tr) => R(tr.cells[i]).left) })) };
+    const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width }; }, rows = [...t.tBodies[0].rows], first = rows[0], head = [...t.tHead.rows[0].cells];
+    const lines = (c) => { const g = document.createRange(); g.selectNodeContents(c); return new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size; };
+    return {
+      w: R(t).w, left: R(t).l, view: document.documentElement.clientWidth, page: document.documentElement.scrollWidth, stacked: getComputedStyle(first.cells[1]).display === "grid",
+      cols: head.map((th, i) => ({ cls: th.className, l: R(th).l, w: R(th).w, body: rows.map((tr) => R(tr.cells[i]).l) })), row: [...first.cells].map(R),
+      ref: R(first.querySelector(".amb-ref")), refCell: R(first.cells[0]), days: [...t.querySelectorAll("tbody td.is-day")].map((c) => ({ lines: lines(c), scroll: c.scrollWidth, client: c.clientWidth })),
+    };
   }));
-  for (const [, w, scheme] of kits) {
-    const K = `${w} edge ${scheme}`, touch = w < 500, errs = [];
-    const { context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html");
+  for (const [kit, w, scheme] of kits) {
+    const K = `${w} ${kit} ${scheme}`, touch = w < 500, errs = [], d = (x, y) => Math.abs(x - y);
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html"));
     page.on("pageerror", (e) => errs.push(String(e)));
     const t = await read(page);
     got[K] = t;
     need(K + ": two even tables", t.length === 2);
+    const same = (x) => x.length === 2 && d(x[0].w, x[1].w) <= 1 && d(x[0].left, x[1].left) <= 1 && (x[0].stacked ? x[0].row.every((c, i) => d(c.l, x[1].row[i].l) <= 1 && d(c.w, x[1].row[i].w) <= 1) : x[0].cols.every((c, i) => d(c.l, x[1].cols[i].l) <= 1 && d(c.w, x[1].cols[i].w) <= 1 && c.body.every((l) => d(l, c.l) <= 1) && x[1].cols[i].body.every((l) => d(l, x[1].cols[i].l) <= 1)));
     if (t.length === 2) {
-      const [a, b] = t, d = (x, y) => Math.abs(x - y);
+      const [a, b] = t;
+      need(K + ": the tables stack below 720px and stand in columns above it (" + (a.stacked ? "stacked" : "columns") + ")", a.stacked === (w < 720) && b.stacked === a.stacked);
       need(K + ": the two tables are as wide as each other (" + a.w.toFixed(1) + " and " + b.w.toFixed(1) + ")", d(a.w, b.w) <= 1 && d(a.left, b.left) <= 1);
-      need(K + ": three columns each", a.cols.length === 3 && b.cols.length === 3);
-      a.cols.forEach((c, i) => {
-        const o = b.cols[i], at = `${K} column ${i + 1}`;
-        need(at + ": the left edge is the same in both (" + c.l.toFixed(1) + " and " + o.l.toFixed(1) + ")", d(c.l, o.l) <= 1);
-        need(at + ": the width is the same in both (" + c.w.toFixed(1) + " and " + o.w.toFixed(1) + ")", d(c.w, o.w) <= 1);
-        need(at + ": every cell starts at its head's left edge", c.body.every((l) => d(l, c.l) <= 1) && o.body.every((l) => d(l, o.l) <= 1));
-        if (/is-num/.test(c.cls)) need(at + ": a figure's column is 7rem (112px)", d(c.w, 112) <= 1 && d(o.w, 112) <= 1);
-        if (/is-day/.test(c.cls)) need(at + ": a day's column is 6.5rem (104px)", d(c.w, 104) <= 1 && d(o.w, 104) <= 1);
-      });
+      if (a.stacked) need(K + ": each line's label and value start and measure the same in both tables", a.row.length === 3 && b.row.length === 3 && a.row.every((c, i) => d(c.l, b.row[i].l) <= 1 && d(c.w, b.row[i].w) <= 1));
+      else {
+        need(K + ": three columns each", a.cols.length === 3 && b.cols.length === 3);
+        a.cols.forEach((c, i) => {
+          const o = b.cols[i], at = `${K} column ${i + 1}`;
+          need(at + ": the left edge is the same in both (" + c.l.toFixed(1) + " and " + o.l.toFixed(1) + ")", d(c.l, o.l) <= 1);
+          need(at + ": the width is the same in both (" + c.w.toFixed(1) + " and " + o.w.toFixed(1) + ")", d(c.w, o.w) <= 1);
+          need(at + ": every cell starts at its head's left edge", c.body.every((l) => d(l, c.l) <= 1) && o.body.every((l) => d(l, o.l) <= 1));
+          if (/is-num/.test(c.cls)) need(at + ": a figure's column is 7rem (112px)", d(c.w, 112) <= 1 && d(o.w, 112) <= 1);
+          if (/is-day/.test(c.cls)) need(at + ": a day's column is 7.5rem (120px)", d(c.w, 120) <= 1 && d(o.w, 120) <= 1);
+        });
+      }
+      need(K + ": a day is one line in its cell, which holds it (" + [...a.days, ...b.days].map((x) => x.lines).join(",") + ")", a.days.length === 2 && b.days.length === 2 && [...a.days, ...b.days].every((x) => x.lines === 1 && x.scroll <= x.client + 1));
     }
-    /* whatever each table holds: a reference of a hundred characters with no break in it, put into the second table's first column, moves nothing (the fixed layout keeps
-       each column to its width and lets the words run over, where an automatic one would widen their column and move the rest) */
+    /* whatever each table holds: a reference of a hundred characters with no break in it, put into the second table's first cell */
     await page.evaluate(() => { document.querySelectorAll("table.amb-table--even")[1].querySelector("tbody .amb-ref").textContent = "REF-" + "0123456789".repeat(10); });
     const s = await read(page);
     got[K + " long word"] = s;
-    need(K + ": with a hundred unbroken characters in the second table the columns still match and the tables are as wide as each other", s.length === 2 && Math.abs(s[0].w - s[1].w) <= 1 && s[0].cols.every((c, i) => Math.abs(c.l - s[1].cols[i].l) <= 1 && Math.abs(c.w - s[1].cols[i].w) <= 1) && s[1].w <= w);
-    /* the audit can see it: with the even class off both tables the second table's longer words move the columns */
-    await page.evaluate(() => document.querySelectorAll("table.amb-table--even").forEach((x) => { x.setAttribute("data-spec-was-even", ""); x.classList.remove("amb-table--even"); }));
-    const u = await read(page), odd = u.length === 2 ? Math.max(...u[0].cols.map((c, i) => Math.max(Math.abs(c.l - u[1].cols[i].l), Math.abs(c.w - u[1].cols[i].w)))) : 0;
-    got[K + " without even"] = u;
-    need(K + ": without amb-table--even the columns differ by more than 1px (" + odd.toFixed(1) + "px), so the audit sees what it asks for", odd > 1);
+    need(K + ": with a hundred unbroken characters in the second table the columns (or lines) still match and the tables are as wide as each other", same(s) && s.length === 2 && s[1].w <= w);
+    need(K + ": the long reference ends inside its own cell (" + (s[1] ? s[1].ref.l.toFixed(1) + " to " + s[1].ref.r.toFixed(1) + " in " + s[1].refCell.l.toFixed(1) + " to " + s[1].refCell.r.toFixed(1) : "") + ") and the page has no sideways scroll", s.length === 2 && s[1].ref.r <= s[1].refCell.r + 0.5 && s[1].ref.l >= s[1].refCell.l - 0.5 && s[1].page <= s[1].view);
+    /* the audit can see it, where there are columns: with the even class off both tables the second table's longer words move them */
+    if (!t[0] || !t[0].stacked) {
+      await page.evaluate(() => document.querySelectorAll("table.amb-table--even").forEach((x) => { x.setAttribute("data-spec-was-even", ""); x.classList.remove("amb-table--even"); }));
+      const u = await read(page), odd = u.length === 2 ? Math.max(...u[0].cols.map((c, i) => Math.max(d(c.l, u[1].cols[i].l), d(c.w, u[1].cols[i].w)))) : 0;
+      got[K + " without even"] = u;
+      need(K + ": without amb-table--even the columns differ by more than 1px (" + odd.toFixed(1) + "px), so the audit sees what it asks for", odd > 1);
+    }
     need(K + " no page error", !errs.length);
     await context.close();
   }
+  await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  tables that share their heads: the Parts' two even tables, set apart, every column's left edge and width the same in both at 390 (touch), 1180 and 1440, light and dark, a figure 7rem and a day 6.5rem, and with amb-table--even off the same two tables differ${ok ? "" : " " + JSON.stringify(bad)}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  tables that share their heads: the Parts' two even tables, set apart, stacked at 320 and 390 and in columns at 1180 and 1440 (Edge, light and dark; WebKit at 1180), every column's left edge and width the same in both, a figure 7rem and a day 7.5rem on one line, a hundred unbroken characters moving nothing and ending inside their own cell, and with amb-table--even off the columns differ${ok ? "" : " " + JSON.stringify(bad)}`);
   if (!ok) failed++;
   audits.push({ what: "tables that share their heads", ...got, pass: ok });
 }

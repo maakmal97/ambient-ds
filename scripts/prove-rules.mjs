@@ -250,7 +250,7 @@ const RG = (a, b) => { if (!REG47.includes(a)) throw new Error("not in the regis
 const TOGO = '<button class="amb-table__toggle" type="button" aria-controls="orders-oil" aria-expanded="true">Oil · 2 orders · RM 18,450.50 sold</button>';
 const GASP = /<tbody id="orders-gas">[\s\S]*?<\/tbody>/.exec(REG47)[0], NONER = '<tr class="amb-table__none"><td colspan="6">No orders on this book in November.</td></tr>';
 const REFB = '<button type="button" class="amb-ref" data-spec-toast="Opened AX1-ZED">AX1-ZED</button>', AXROW = /<tr><th scope="row"><button type="button" class="amb-ref" data-spec-toast="Opened AX1-ZED">[\s\S]*?<\/tr>/.exec(REG47)[0];
-const EVEN47 = cut(/<table class="amb-table amb-table--even"><caption>Oil, November 2026[\s\S]*?<\/table>\n<p class="amb-basis">Another book[^\n]*<\/p>\n<table class="amb-table amb-table--even"><caption>Gas, November 2026[\s\S]*?<\/table>/);
+const EVEN47 = cut(/<table class="amb-table amb-table--stack amb-table--even"><caption>Oil, November 2026[\s\S]*?<\/table>\n<p class="amb-basis">Another book[^\n]*<\/p>\n<table class="amb-table amb-table--stack amb-table--even"><caption>Gas, November 2026[\s\S]*?<\/table>/);
 const EVBETWEEN = /<\/table>\n(<p class="amb-basis">Another book[^\n]*<\/p>)\n<table/.exec(EVEN47)[1];
 const EV = (a, b) => { if (!EVEN47.includes(a)) throw new Error("not in the tables: " + a); return treedRaw(EVEN47.replace(a, () => b)); };
 const EVALL = (a, b) => treedRaw(EVEN47.split(a).join(b));
@@ -1418,9 +1418,9 @@ const CASES = [
   ["a brief line with no title", RG(AXROW, AXROW.replace("<th scope=\"row\">", '<td data-label="Order">').replace("</th>", "</td>")), "a line of a brief table with no title"],
   ["a brief line whose title is a column heading", RG(AXROW, AXROW.replace('scope="row"', 'scope="col"')), "a line of a brief table with no title"],
   ["a brief line with two titles", RG(AXROW, AXROW.replace("</tr>", '<th scope="row">Second</th></tr>')), "a line of a brief table with no title"],
-  ["a lead figure in a table that is not a brief table", EV('<td class="is-num">12,450.50</td>', '<td class="is-num amb-table__lead">12,450.50</td>'), "amb-table__lead on a cell of a table that is not amb-table--brief"],
-  ["a bare cell in a table that is not a brief table", EV('<td class="is-day">04 Nov 2026</td>', '<td class="is-day amb-table__bare">04 Nov 2026</td>'), "amb-table__bare on a cell of a table that is not amb-table--brief"],
-  ["a spare cell in a table that is not a brief table", EV('<td class="is-num">6,000.00</td>', '<td class="is-num amb-table__spare">6,000.00</td>'), "amb-table__spare on a cell of a table that is not amb-table--brief"],
+  ["a lead figure in a table that is not a brief table", EV('<td data-label="Sold, RM" class="is-num">12,450.50</td>', '<td class="is-num amb-table__lead">12,450.50</td>'), "amb-table__lead on a cell of a table that is not amb-table--brief"],
+  ["a bare cell in a table that is not a brief table", EV('<td data-label="Day" class="is-day">04 Nov 2026</td>', '<td class="is-day amb-table__bare">04 Nov 2026</td>'), "amb-table__bare on a cell of a table that is not amb-table--brief"],
+  ["a spare cell in a table that is not a brief table", EV('<td data-label="Sold, RM" class="is-num">6,000.00</td>', '<td class="is-num amb-table__spare">6,000.00</td>'), "amb-table__spare on a cell of a table that is not amb-table--brief"],
   ["a bare class on a heading", RG('<th scope="rowgroup" colspan="6">Coal', '<th scope="rowgroup" class="amb-table__bare" colspan="6">Coal'), "amb-table__bare on a <th>"],
   ["a spare class on a div", treedRaw('<div class="amb-table__spare">Oil</div>'), "amb-table__spare on a <div>"],
   ["a lead figure that is also spare", RG(AXROW, AXROW.replace("is-num amb-table__lead", "is-num amb-table__lead amb-table__spare")), "a lead figure that is also bare or spare"],
@@ -1440,15 +1440,15 @@ const CASES = [
   ["two tables with the same heads, set apart and each even", treedRaw(EVEN47), null],
   ["two tables with different heads next to each other", EV(EVBETWEEN + "\n", "").replace(/(<caption>Gas, November 2026<\/caption>[\s\S]*?<th scope="col" class="is-num">)Sold, RM/, "$1Paid, RM"), null],
   ["two tables with one head each, next to each other", treedRaw('<table class="amb-table"><thead><tr><th scope="col">Item</th></tr></thead><tbody><tr><td>One</td></tr></tbody></table>\n<table class="amb-table"><thead><tr><th scope="col">Item</th></tr></thead><tbody><tr><td>Two</td></tr></tbody></table>'), null],
-  ["two tables with the same heads, one standing in a card of its own", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").replace("<table class=\"amb-table amb-table--even\"><caption>Gas", '<div class="amb-pane"><table class="amb-table amb-table--even"><caption>Gas').replace(/<\/table>$/, "</table></div>")), null],
+  ["two tables with the same heads, one standing in a card of its own", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").replace("<table class=\"amb-table amb-table--stack amb-table--even\"><caption>Gas", '<div class="amb-pane"><table class="amb-table amb-table--stack amb-table--even"><caption>Gas').replace(/<\/table>$/, "</table></div>")), null],
   ["two tables with the same heads that follow each other, neither even", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").split(" amb-table--even").join("")), "stand next to each other", "set apart from it"],
   ["two tables with the same heads and a heading between them", EV(EVBETWEEN, '<h3 class="amb-section">Gas</h3>'), "stand next to each other"],
   ["two tables with the same heads, each in a room of its own, that follow each other", treedRaw('<div class="amb-room">' + EVEN47.replace(EVBETWEEN + "\n", "").replace("</table>\n<table", '</table></div>\n<div class="amb-room"><table') + "</div>"), "stand next to each other"],
   ["two tables with the same heads that follow each other, both even", EV(EVBETWEEN + "\n", ""), "make them one table, a <tbody> to each part", "set apart from it"],
   ["two tables with the same heads in other letters that follow each other", treedRaw(EVEN47.replace(EVBETWEEN + "\n", "").replace(/(<caption>Gas[\s\S]*?<thead><tr>)(.*?)(<\/tr><\/thead>)/, (m, a, b, c) => a + b.replace(/>([^<]+)</g, (x, t) => ">" + t.toUpperCase() + "<") + c)), "stand next to each other"],
   ["two tables with the same heads, set apart, neither even", EVALL(" amb-table--even", ""), "set apart from it, with no amb-table--even"],
-  ["two tables with the same heads, set apart, the second not even", EV('<table class="amb-table amb-table--even"><caption>Gas', '<table class="amb-table"><caption>Gas'), "with no amb-table--even"],
-  ["two tables with the same heads, set apart, the first not even", EV('<table class="amb-table amb-table--even"><caption>Oil', '<table class="amb-table"><caption>Oil'), "with no amb-table--even"],
+  ["two tables with the same heads, set apart, the second not even", EV('<table class="amb-table amb-table--stack amb-table--even"><caption>Gas', '<table class="amb-table amb-table--stack"><caption>Gas'), "with no amb-table--even"],
+  ["two tables with the same heads, set apart, the first not even", EV('<table class="amb-table amb-table--stack amb-table--even"><caption>Oil', '<table class="amb-table amb-table--stack"><caption>Oil'), "with no amb-table--even"],
   ["two tables with the same heads, set apart by a table of other heads, neither even", treedRaw(EVALL(" amb-table--even", "").replace(EVBETWEEN, '<table class="amb-table"><thead><tr><th scope="col">Book</th><th scope="col">Parts</th></tr></thead><tbody><tr><th scope="row">Oil</th><td>2</td></tr></tbody></table>')), "set apart from it, with no amb-table--even"],
   ["an even class on a div", treedRaw('<div class="amb-table--even"></div>'), "amb-table--even on what is no amb-table"],
   ["a day column in a table that is not even", treedRaw('<table class="amb-table"><thead><tr><th scope="col">Order</th><th scope="col" class="is-day">Day</th></tr></thead><tbody><tr><th scope="row">AX1-ZED</th><td class="is-day">04 Nov 2026</td></tr></tbody></table>'), "is-day on a cell of a table that is not amb-table--even"],
@@ -1467,6 +1467,10 @@ const CASES = [
   ["two wide statements in column groups for the same periods, one after the other", treedRaw(GSBASE + "\n" + GSBASE.replaceAll("gs-cap", "gs-cap2")), null],
   ["an even class on a wide table", treedRaw(WIDEBOARD.replace('<table class="amb-table amb-table--wide">', '<table class="amb-table amb-table--wide amb-table--even">')), "amb-table--even on a wide table"],
   ["an even class on a wide statement in column groups", treedRaw(GSBASE.replace('<table class="amb-table amb-table--wide amb-table--figures">', '<table class="amb-table amb-table--wide amb-table--figures amb-table--even">')), "amb-table--even on a wide table"],
+  /* the review's finding 3: below 720px an even table of three columns or more with a figure or a day in it stacks, or the words are left a sliver */
+  ["an even table of three columns with a figure and a day and no stack", EV('<table class="amb-table amb-table--stack amb-table--even"><caption>Oil', '<table class="amb-table amb-table--even"><caption>Oil'), "an even table of 3 columns with a figure or a day in it and no amb-table--stack"],
+  ["an even table of two columns with a figure and no stack", treedRaw('<table class="amb-table amb-table--even"><thead><tr><th scope="col">Order</th><th scope="col" class="is-num">Sold, RM</th></tr></thead><tbody><tr><th scope="row">AX1-ZED</th><td class="is-num">1.00</td></tr></tbody></table>'), null],
+  ["an even table of three columns of words and no stack", treedRaw('<table class="amb-table amb-table--even"><thead><tr><th scope="col">Order</th><th scope="col">Book</th><th scope="col">Stage</th></tr></thead><tbody><tr><th scope="row">AX1-ZED</th><td>Oil</td><td>Placed</td></tr></tbody></table>'), null],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
