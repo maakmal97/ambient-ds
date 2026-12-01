@@ -838,12 +838,12 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 @container amb (max-width: 719px) {
   /* a stacked even table has no columns to keep equal: its heads (clipped, or a key) take no fixed width, and its lines are labelled lines */
   .amb-table--stack.amb-table--even th:is(.is-num, .is-day), .amb-table--stack.amb-table--even th { width: auto; }
-  .amb-table--brief tr:not(.amb-table__group, .amb-table__none) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; padding: var(--amb-space-3) 0; }
+  .amb-table--brief :is(tbody, tfoot) > tr:not(.amb-table__group, .amb-table__none) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; padding: var(--amb-space-3) 0; }
   .amb-table--brief tr > th[scope="row"] { order: 0; flex: 1 1 0; min-width: 0; padding: 0 var(--amb-space-3) 0 0; font-size: var(--amb-text-callout); font-weight: 500; }
   .amb-table--brief tr > td.amb-table__lead { order: 1; display: block; text-align: right; font-size: var(--amb-text-subhead); font-weight: 600; white-space: nowrap; }
   .amb-table--brief tr > td.amb-table__lead::before { margin-right: .35em; font-size: var(--amb-text-footnote); }
   .amb-table--brief tr > td.amb-table__lead .amb-table__sub { display: block; font-size: var(--amb-text-footnote); font-weight: 500; color: var(--amb-ink-2); }
-  .amb-table--brief tr:not(.amb-table__group, .amb-table__none)::after { content: ""; order: 2; flex-basis: 100%; height: var(--amb-space-1); }
+  .amb-table--brief :is(tbody, tfoot) > tr:not(.amb-table__group, .amb-table__none)::after { content: ""; order: 2; flex-basis: 100%; height: var(--amb-space-1); }
   .amb-table--brief tr > td:not(.amb-table__lead) { order: 5; display: block; font-size: var(--amb-text-footnote); font-weight: 500; }
   .amb-table--brief tr > td.amb-table__bare:not(.amb-table__lead) { order: 3; font-weight: 400; }
   .amb-table--brief tr:has(> td.amb-table__bare:not(.amb-table__lead, :empty)):has(> td:not(.amb-table__bare, .amb-table__lead, .amb-table__spare, :empty))::before { content: ""; order: 4; flex-basis: 100%; height: 0; }
