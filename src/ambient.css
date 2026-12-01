@@ -792,6 +792,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   .amb-table--stack tfoot th { font-weight: 700; }
   /* the last part of a section leaves the closing rule to the section after it */
   .amb-sec > .amb-stack:last-child > .amb-table--stack:last-child > tbody:last-child > tr:last-child { border-bottom: 0; }
+  .amb-sec > .amb-stack:last-child > .amb-room:last-child > .amb-table--stack:last-child > tbody:last-child > tr:last-child { border-bottom: 0; }
   .amb-table--stack tfoot tr { border-top: 2px solid var(--amb-line-field); border-bottom: 0; }
   .amb-table--stack tfoot th, .amb-table--stack tfoot td { border-top: 0; }
   .amb-table--stack td:empty { display: none; }
@@ -1114,6 +1115,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-sec > .amb-section + .amb-stack > .amb-findings:first-child { border-top: 0; }
 .amb-sec > .amb-stack:last-child > .amb-findings:last-child > .amb-finding:last-child { border-bottom: 0; padding-bottom: 0; }
 .amb-sec > .amb-stack:last-child > .amb-table:last-child > tbody:last-child > tr:last-child > * { border-bottom: 0; }
+.amb-sec > .amb-stack:last-child > .amb-room:last-child > .amb-table:last-child > tbody:last-child > tr:last-child > * { border-bottom: 0; }
 /* prose: running text at a measure of about 60 of this face's characters, some 75 letters a line */
 .amb-prose { max-width: calc(60ch + 2 * var(--amb-space-4)); padding-inline: var(--amb-space-4); font-size: var(--amb-text-body); line-height: 1.55; }
 .amb-stack > .amb-prose { padding-inline: 0; }
@@ -1139,7 +1141,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-basis > .amb-claim { margin-right: 6px; }
 .amb-tile > .amb-basis { margin-top: var(--amb-space-1); padding-top: var(--amb-space-2); border-top: 1px solid var(--amb-line); font-size: var(--amb-text-caption); }
 .amb-tile > .amb-basis > .amb-claim { display: flex; margin: 0 0 2px; }
-.amb-stack > .amb-table + .amb-basis { margin-top: calc(-1 * var(--amb-space-2)); }
+.amb-stack > :is(.amb-table, .amb-room) + .amb-basis { margin-top: calc(-1 * var(--amb-space-2)); }
 /* a second standing has a basis of its own, close under the first */
 .amb-stack > .amb-basis + .amb-basis { margin-top: calc(-1 * var(--amb-space-3)); }
 /* verdict: the judgement as a word on a line of its own, over one line that reads it */
@@ -1492,7 +1494,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
   /* on a sheet, what a table rests on stays under the table */
   .amb-paper .amb-stack { display: block; }
   .amb-paper .amb-stack > * + * { margin-top: var(--amb-space-4); }
-  .amb-paper .amb-stack > .amb-table + .amb-basis { margin-top: var(--amb-space-2); break-before: avoid; }
+  .amb-paper .amb-stack > :is(.amb-table, .amb-room) + .amb-basis { margin-top: var(--amb-space-2); break-before: avoid; }
   .amb-paper .amb-stack > .amb-basis + .amb-basis { margin-top: var(--amb-space-1); break-before: avoid; }
   .amb-chart__figures > summary { break-after: avoid; }
   .amb-slide .amb-chart__figures:not([open]) { display: none; }
