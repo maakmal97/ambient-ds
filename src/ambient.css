@@ -1534,6 +1534,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    line the word wraps under the label and stays in the field */
 .amb-stepper__head { flex-wrap: wrap; row-gap: 0; max-width: 22rem; min-width: 0; }
 .amb-stepper__value { margin-inline-start: auto; }
+/* an empty word keeps its line, so the row does not jump while a figure is cleared or typed (the review's L2) */
+.amb-stepper__value:empty::before { content: "\200b"; }
 /* a select: the native control and its native list, with the system's own chevron over its end */
 .amb-select { position: relative; display: block; max-width: 36rem; }
 .amb-select > .amb-input { -webkit-appearance: none; appearance: none; padding-right: 46px; text-overflow: ellipsis; }
