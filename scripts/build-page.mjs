@@ -94,6 +94,8 @@ const is = (c) => (n) => n.cls.includes(c);
 const els = (n) => n.kids.filter((k) => k.tag);
 /* words standing loose in an element, outside any child of its own */
 const loose = (n) => n.kids.some((x) => x.text !== undefined && x.text.trim());
+/* a table in a room or in a wide board's frame stands as its wrapper does, where the wrapper holds it alone */
+const unit = (t) => { let u = t; while (u.parent && u.parent !== top && (u.parent.cls.includes("amb-room") || u.parent.cls.includes("amb-wide")) && els(u.parent).length === 1) u = u.parent; return u; };
 /* the words inside an element, leaving out any child of the class named */
 const said = (n, skip) => (n.text !== undefined ? n.text : n.kids.filter((k) => !(skip && k.tag && k.cls.includes(skip))).map((k) => said(k, skip)).join("")).replace(/\s+/g, " ").trim();
 const attr = (n, a) => (new RegExp("\\b" + a + '="([^"]*)"').exec(n.attrs) || [])[1];
@@ -170,8 +172,8 @@ for (const t of find(top, is("amb-table"))) {
       const lettered = nums.find((td) => !/^([\d.,()+\- ]*|n\/a)$/.test(said(td, "amb-table__sub")));
       if (lettered) { bad(lettered, `a cell of figures reads "${said(lettered, "amb-table__sub")}": the unit goes in the heading, never in the cell, so the cell is the number alone (1,250.0). A cell of words drops is-num`); break; }
     }
-    const frame = wide && t.parent && t.parent.cls.includes("amb-wide") ? t.parent : t, kids = els(frame.parent), next = kids[kids.indexOf(frame) + 1];
-    if (!next || !next.cls.includes("amb-basis")) bad(t, `a financial table with no basis: straight after ${frame === t ? "</table>" : "the frame's </div>"} comes <p class="amb-basis">what the figures rest on, in one line</p>`);
+    const frame = unit(t), kids = els(frame.parent), next = kids[kids.indexOf(frame) + 1];
+    if (!next || !next.cls.includes("amb-basis")) bad(t, `a financial table with no basis: straight after ${frame === t ? "</table>" : frame.cls.includes("amb-room") ? "the room's </div>" : "the frame's </div>"} comes <p class="amb-basis">what the figures rest on, in one line</p>`);
   }
   if (register) {
     if (heads.map((h) => said(h, "amb-explain__line")).join("|") !== "Action|Owner|Due|State") bad(t, "an action register's four headings are Action, Owner, Due, State, in that order");
@@ -210,7 +212,7 @@ for (const n of find(top, (x) => x.cls.includes("amb-table__group") || x.cls.inc
       if (th.cls.includes("is-num") || n.cls.includes("is-num")) bad(th, "a group row with is-num: its name is words, set at the start of the line. Drop is-num");
       if (cols && (Number(attr(th, "colspan")) || 1) !== cols) bad(th, `a group row's colspan reads ${attr(th, "colspan") || "nothing"}: it spans every column of the table, colspan="${cols}"`);
       /* 0.7.43 (G23): in a wide frame the row spans the whole table, so its name stands in one <span> that stays at the pinned column's edge as the frame scrolls sideways */
-      if (table.cls.includes("amb-table--wide") && (els(th).length !== 1 || els(th)[0].tag !== "span" || th.kids.some((x) => x.text !== undefined && x.text.trim()) || els(els(th)[0]).length)) bad(th, `a group row's name in a wide table with no <span> of its own: the row spans the whole table, and only a name inside one span stays in sight at the pinned column as the frame scrolls sideways, <th scope="rowgroup" colspan="${cols || "N"}"><span>Cash against it</span></th>`);
+      if (table.cls.includes("amb-table--wide") && !find(th, is("amb-table__toggle")).length && (els(th).length !== 1 || els(th)[0].tag !== "span" || th.kids.some((x) => x.text !== undefined && x.text.trim()) || els(els(th)[0]).length)) bad(th, `a group row's name in a wide table with no <span> of its own: the row spans the whole table, and only a name inside one span stays in sight at the pinned column as the frame scrolls sideways, <th scope="rowgroup" colspan="${cols || "N"}"><span>Cash against it</span></th>`);
     }
   } else {
     const th = cells[0];
@@ -308,13 +310,19 @@ for (const g of find(top, is("amb-table__group"))) {
   const tg = find(g, is("amb-table__toggle"));
   if (tg.length > 1) bad(tg[1], `${tg.length} toggles in one group row: a group row folds the one part it opens, so it holds one button. ${TOGGLE_IS}`);
 }
+/* every id on the page, counted: a toggle's part is named by an id that one element carries */
+const idCounts = new Map();
+for (const n of find(top, (x) => attr(x, "id"))) idCounts.set(attr(n, "id"), (idCounts.get(attr(n, "id")) || 0) + 1);
 for (const b of find(top, is("amb-table__toggle"))) {
   const th = b.parent, tr = th && th.parent, part = tr && tr.parent, id = part && part.tag === "tbody" ? attr(part, "id") : undefined, ex = attr(b, "aria-expanded");
   if (b.tag !== "button") { bad(b, `amb-table__toggle on a <${b.tag}>: it is the group row's <button type="button">, ${TOGGLE_IS}`); continue; }
+  const inTable = tableOf(b);
+  if (inTable && inTable.cls.includes("amb-table--wide")) { bad(b, `a toggle in a wide table: a wide table keeps its columns and its lines in one frame and its parts do not fold, so the group row keeps its name in a <span>: <th scope="rowgroup" colspan="N"><span>Cash against it</span></th>`); continue; }
   if (attr(b, "type") !== "button") bad(b, `a toggle with ${attr(b, "type") ? `type="${attr(b, "type")}"` : "no type"}: it is <button type="button">, so it never sends a form`);
   if (ex !== "true" && ex !== "false") bad(b, `a toggle whose aria-expanded reads ${ex === undefined ? "nothing" : `"${ex}"`}: it is "false" while its part is folded and "true" while it is open, and ambient.js turns it on a tap (an app that carries no ambient.js turns its own)`);
   if (!th || th.tag !== "th" || attr(th, "scope") !== "rowgroup" || !tr || tr.tag !== "tr" || !tr.cls.includes("amb-table__group") || els(th).length !== 1 || loose(th)) { bad(b, `a toggle that is not the only thing in its group row's heading: it stands alone in <th scope="rowgroup" colspan="N"> of <tr class="amb-table__group">, ${TOGGLE_IS}`); continue; }
   if (!id || attr(b, "aria-controls") !== id) bad(b, `a toggle whose aria-controls reads ${attr(b, "aria-controls") ? `"${attr(b, "aria-controls")}"` : "nothing"}: it names its own <tbody>'s id, which is ${id ? `"${id}"` : "missing, so give the <tbody> an id"} (aria-controls="${id || "assoc-oil"}")`);
+  if (id && idCounts.get(id) > 1) bad(b, `a toggle whose part's id "${id}" another element carries too: aria-controls names one <tbody>, and an id belongs to one element, so give each part an id of its own (assoc-oil, assoc-gas)`);
   if (!els(part).some((r) => r.tag === "tr" && r !== tr)) bad(b, 'a toggle on a part with no rows: there is nothing to fold. Drop the toggle, and say an empty part in a none row (<tr class="amb-table__none"><td colspan="N">None on this book.</td></tr>)');
   if (!said(b)) bad(b, "a toggle with no words: its words are the group row's name and what the part holds (Oil, 1 associate, no reward on this book)");
   else if (els(b).length) bad(b, "a toggle that holds more than words: the chevron is drawn by the part, so the button holds the group row's words alone, no icon and no tag");
@@ -342,6 +350,8 @@ for (const n of find(top, is("amb-table__none"))) {
   const t = tableOf(n);
   if (!t || !t.cls.includes("amb-table")) { bad(n, `a none row outside an amb-table: ${NONE_IS}`); continue; }
   if (n.parent.tag !== "tbody") { bad(n, `a none row in a <${n.parent.tag}>: it stands in a <tbody>, the part that has nothing in it: ${NONE_IS}`); continue; }
+  const lines = els(n.parent).filter((r) => r.tag === "tr" && r !== n && !r.cls.includes("amb-table__group"));
+  if (lines.length) bad(n, `a none row beside ${lines.length} line${lines.length === 1 ? "" : "s"}: it says its part has nothing in it, so it stands with its group row alone in its <tbody>, and a part that holds lines has no none row: ${NONE_IS}`);
   const cells = els(n), td = cells[0], cols = colsOf(t);
   if (cells.length !== 1 || td.tag !== "td") bad(n, `a none row of ${cells.length} cell${cells.length === 1 ? "" : "s"}${cells.length === 1 ? " that is no <td>" : ""}: it is one <td colspan="${cols || "N"}"> across the table and nothing else: ${NONE_IS}`);
   else {
@@ -369,8 +379,6 @@ for (const n of find(top, is("amb-table__none"))) {
     const key = heads.join("|").toLowerCase();
     groups.set(key, [...(groups.get(key) || []), t]);
   }
-  /* a table in a room or in a wide board's frame stands as its wrapper does */
-  const unit = (t) => { let u = t; while (u.parent && u.parent !== top && (u.parent.cls.includes("amb-room") || u.parent.cls.includes("amb-wide")) && els(u.parent).length === 1) u = u.parent; return u; };
   const nextTo = (a, b) => {
     const ua = unit(a), ub = unit(b);
     if (ua.parent !== ub.parent) return false;
@@ -1055,7 +1063,7 @@ for (const r of find(top, is("amb-row--meter"))) {
    WebKit drops the role from a list drawn with no marker): each person a box (the name, then one to three words under
    it), the people they brought in a list named for them, six generations at most, each person once, one box current */
 const TREE_BOX = '<div class="amb-tree__box"><span class="amb-tree__name">Kite Grocers</span><span class="amb-tree__word">Member</span></div>';
-const pageIds = new Set(find(top, (n) => attr(n, "id")).map((n) => attr(n, "id")));
+const pageIds = new Set(idCounts.keys());
 for (const t of find(top, is("amb-tree"))) {
   if (t.tag !== "ul" || attr(t, "role") !== "list" || !(attr(t, "aria-label") || attr(t, "aria-labelledby"))) { bad(t, 'a tree is <ul class="amb-tree" role="list" aria-label="Who brought whom">, or aria-labelledby its heading: each first person an <li> holding their box and, if they brought anyone, <ul class="amb-tree__sub" role="list" aria-label="Brought by Kite Grocers">'); continue; }
   if (attr(t, "aria-labelledby") && !pageIds.has(attr(t, "aria-labelledby"))) bad(t, `a tree named by "${attr(t, "aria-labelledby")}", which no element on the page carries as its id: give the heading over it that id, or name the tree with aria-label`);

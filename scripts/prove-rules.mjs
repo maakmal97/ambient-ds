@@ -1471,6 +1471,16 @@ const CASES = [
   ["an even table of three columns with a figure and a day and no stack", EV('<table class="amb-table amb-table--stack amb-table--even"><caption>Oil', '<table class="amb-table amb-table--even"><caption>Oil'), "an even table of 3 columns with a figure or a day in it and no amb-table--stack"],
   ["an even table of two columns with a figure and no stack", treedRaw('<table class="amb-table amb-table--even"><thead><tr><th scope="col">Order</th><th scope="col" class="is-num">Sold, RM</th></tr></thead><tbody><tr><th scope="row">AX1-ZED</th><td class="is-num">1.00</td></tr></tbody></table>'), null],
   ["an even table of three columns of words and no stack", treedRaw('<table class="amb-table amb-table--even"><thead><tr><th scope="col">Order</th><th scope="col">Book</th><th scope="col">Stage</th></tr></thead><tbody><tr><th scope="row">AX1-ZED</th><td>Oil</td><td>Placed</td></tr></tbody></table>'), null],
+  /* the review's finding 5: a wide table's group row keeps its name in a span, so a toggle cannot stand in one, and the refusal says so, once */
+  ["a toggle in a wide table", treedRaw(GSBASE.replace("<span>After margin</span>", '<button class="amb-table__toggle" type="button" aria-controls="gs-after" aria-expanded="true">After margin</button>').replace('<tbody>\n<tr class="amb-table__group">', '<tbody id="gs-after">\n<tr class="amb-table__group">')), "a toggle in a wide table", "no <span> of its own"],
+  /* the review's finding 6: a figures table in a room asks for its basis straight after the room */
+  ["a financial table in a room, its basis straight after the room", T19(ST19, '<div class="amb-room">' + ST19.replace("</table>\n", "</table></div>\n")), null],
+  ["a financial table in a room with no basis after the room", T19(ST19, '<div class="amb-room">' + ST19.replace("</table>\n", "</table></div>\n").replace('<p class="amb-basis">', '<p class="amb-prose">')), "straight after the room's </div>"],
+  /* the review's finding 7: an id belongs to one element, so two parts cannot share one */
+  ["a toggle whose part's id another part carries", RG(GASP, GASP.replace('id="orders-gas"', 'id="orders-oil"').replace('aria-controls="orders-gas"', 'aria-controls="orders-oil"')), "another element carries too"],
+  /* the review's finding 8: a none row says its part has nothing in it, so no line stands beside it */
+  ["a none row beside a line", RG(NONER, NONER + AXROW), "a none row beside 1 line"],
+  ["a none row between two lines", RG(NONER, AXROW + NONER + AXROW), "a none row beside 2 lines"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
