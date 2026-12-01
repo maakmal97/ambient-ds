@@ -133,7 +133,13 @@ const WBFRAME = '<div class="amb-wide" role="region" aria-labelledby="lots-cap" 
 const MINI = '<div class="amb-wide" role="region" aria-labelledby="mini-cap" tabindex="0"><table class="amb-table amb-table--wide"><caption id="mini-cap">Four columns</caption><thead><tr><th scope="col">Lot</th><th scope="col">Grade</th><th scope="col" class="is-num">Held, units</th><th scope="col" class="is-num">Out, units</th></tr></thead><tbody><tr><th scope="row">A12</th><td>A</td><td class="is-num">1</td><td class="is-num">2</td></tr></tbody></table></div>';
 /* 0.7.40: the specimen's long ledger of twelve lines (G4), two heads explaining themselves, in the work screen's inbox place. LT swaps one exact string in it;
    LTROWS is the ledger less the lines named; LTHEAD its opening tag */
-const LONGTABLE = cut(/<table class="amb-table amb-table--long"><caption>Entries on the book, in whole units<\/caption>[\s\S]*?<\/table>/), LT = (a, b) => { if (!LONGTABLE.includes(a)) throw new Error("not in the ledger: " + a); return treed(LONGTABLE.replace(a, () => b)); };
+/* 0.7.47 (the re-check's break): the work screen carries a ledger of its own with the Parts' heads, so a Parts ledger put beside it formed a same-heads pair and evened()
+   made it amb-table--even, which a table of four columns and a figure refuses without amb-table--stack. The long-table cases stand on the work screen with its own
+   ledger cut out (WORKLEDGER), so no pair forms and nothing is evened: treedL puts the table in that page, treedLRaw leaves it as it is */
+const WORKLEDGER = /<table class="amb-table amb-table--long amb-table--stack"><caption>Entries on the book, in whole units<\/caption>[\s\S]*?<\/table>/;
+if (!WORKLEDGER.test(work)) throw new Error("the work screen's own ledger is not where the long-table cases cut it");
+const workNoLedger = work.replace(WORKLEDGER, ""), treedL = (t) => evened(workNoLedger.replace(INBOXH, t + "\n" + INBOXH));
+const LONGTABLE = cut(/<table class="amb-table amb-table--long"><caption>Entries on the book, in whole units<\/caption>[\s\S]*?<\/table>/), LT = (a, b) => { if (!LONGTABLE.includes(a)) throw new Error("not in the ledger: " + a); return treedL(LONGTABLE.replace(a, () => b)); };
 const LONGSTACK = cut(/<table class="amb-table amb-table--long amb-table--stack"><caption>The same entries, stacked on a phone<\/caption>[\s\S]*?<\/table>/), LTHEAD = '<table class="amb-table amb-table--long">', LTROWS = (codes) => LONGTABLE.replace(new RegExp('<tr><th scope="row">(' + codes.join("|") + ')[^\n]*\n?', "g"), "");
 /* 0.7.40: the specimen's heads that sort (G2), a stacking table of four sortable heads (sorted by lot) and a wide board of eight (sorted by
    price). SO swaps one exact string in the first and puts it before the work screen's inbox heading; SW does the same in the wide board.
@@ -420,9 +426,9 @@ const CASES = [
   ["a wide table whose head hints in title", WB('<th scope="col" class="is-num">Held, units</th>', '<th scope="col" class="is-num" title="On the shelf">Held, units</th>'), "make it a head that explains itself"],
   ["a wide table's explained head with another line's id", WB('aria-controls="explain-lots-free"', 'aria-controls="explain-lots-days"'), "opens and describes its own line"],
   /* 0.7.40: a long table (G4) */
-  ["a long table as it stands, on the page", treed(LONGTABLE), null],
-  ["a long table in a pane as it stands", treed('<div class="amb-pane">' + LONGTABLE + "</div>"), null],
-  ["a long table in a sheet as it stands", evened(work.replace("</dialog>", LONGTABLE + "</dialog>")), null],
+  ["a long table as it stands, on the page", treedL(LONGTABLE), null],
+  ["a long table in a pane as it stands", treedL('<div class="amb-pane">' + LONGTABLE + "</div>"), null],
+  ["a long table in a sheet as it stands", evened(workNoLedger.replace("</dialog>", LONGTABLE + "</dialog>")), null],
   ["a stacking long table as it stands", treed(LONGSTACK), null],
   ["a stacking long table with a cell that has no label", treed(LONGSTACK.replace(' data-label="Date"', "")), "a cell of an amb-table--stack with no data-label"],
   ["a long table of nine lines", LT(LONGTABLE, LTROWS(["EN-1050", "EN-1051", "EN-1052"])), "a long table of 9 lines"],
@@ -431,18 +437,18 @@ const CASES = [
   ["a long table with no head", LT(/<thead>[\s\S]*?<\/thead>\n/.exec(LONGTABLE)[0], ""), "a long table with no head to keep in view"],
   ["a long table on a paper", paper.replace('<div class="amb-stack">', '<div class="amb-stack">' + LONGTABLE), "a long table on a slide or a paper"],
   ["a long table on a slide", deck.replace('<div class="amb-slide__body">', '<div class="amb-slide__body">' + LONGTABLE), "a long table on a slide or a paper"],
-  ["a long table on a tile", treed('<div class="amb-tile">' + LONGTABLE + "</div>"), "a long table standing on amb-tile"],
+  ["a long table on a tile", treedL('<div class="amb-tile">' + LONGTABLE + "</div>"), "a long table standing on amb-tile"],
   ["a long table whose head hints in title", LT('<th scope="col">Date</th>', '<th scope="col" title="The day">Date</th>'), "make it a head that explains itself"],
   /* 0.7.40: the two parts together, a head that sorts (G2) in a long table (G4), as a plain one and as one that stacks */
-  ["a long table with a head that sorts, as it stands", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE)), null],
+  ["a long table with a head that sorts, as it stands", treedL(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE)), null],
   ["a stacking long table with a head that sorts, as it stands", treed(LONGSTACK.split('<th scope="col">Date</th>').length === 2 ? DATED(LONGSTACK).replace('<th scope="col">Date</th>', () => SORTDATE) : "no Date head"), null],
   ["a stacking long table whose sortable head's cells are labelled apart", treed(DATED(LONGSTACK).replace('<th scope="col">Date</th>', '<th scope="col"><button type="button" class="amb-sort" data-amb-sort="date">Date' + SMARK + "</button></th>").replace('data-label="Date"', 'data-label="Day"')), 'labelled "Day"'],
   /* 0.7.40 (the review's L2): a column of dates that sorts is put in order by the day, so each date is a <time datetime> */
   ["a long table with a head that sorts over plain dates", LT('<th scope="col">Date</th>', SORTDATE), "holds dates as words"],
   ["a stacking long table with a head that sorts over plain dates", treed(LONGSTACK.replace('<th scope="col">Date</th>', () => SORTDATE)), "holds dates as words"],
-  ["a head that sorts over dates, the last of them plain", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace('<td><time datetime="2026-11-12">12 Nov 2026</time></td>', "<td>12 Nov 2026</td>")), 'holds dates as words ("12 Nov 2026")'],
-  ["a head that sorts over dates in time elements with no datetime", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace(/<time datetime="[^"]*">/g, "<time>")), "holds dates as words"],
-  ["a head that sorts over dates and times as words", treed(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace('<td><time datetime="2026-11-02">02 Nov 2026</time></td>', "<td>02 Nov 2026, 14:12</td>")), 'holds dates as words ("02 Nov 2026, 14:12")'],
+  ["a head that sorts over dates, the last of them plain", treedL(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace('<td><time datetime="2026-11-12">12 Nov 2026</time></td>', "<td>12 Nov 2026</td>")), 'holds dates as words ("12 Nov 2026")'],
+  ["a head that sorts over dates in time elements with no datetime", treedL(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace(/<time datetime="[^"]*">/g, "<time>")), "holds dates as words"],
+  ["a head that sorts over dates and times as words", treedL(DATED(LONGTABLE).replace('<th scope="col">Date</th>', () => SORTDATE).replace('<td><time datetime="2026-11-02">02 Nov 2026</time></td>', "<td>02 Nov 2026, 14:12</td>")), 'holds dates as words ("02 Nov 2026, 14:12")'],
   ["a head that sorts over a column whose row heads are dates, as it stands", SO('<th scope="row">E04 Table salt</th>', '<th scope="row"><time datetime="2026-11-12">12 Nov 2026</time></th>'), null],
   ["a head that sorts over a column whose row heads are dates, one of them plain", SO('<th scope="row">E04 Table salt</th>', '<th scope="row">12 Nov 2026</th>'), 'holds dates as words ("12 Nov 2026")'],
   ["a long table's explained head with another line's id", LT('aria-controls="explain-ledger-code"', 'aria-controls="explain-ledger-units"'), "opens and describes its own line"],
