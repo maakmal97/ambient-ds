@@ -151,8 +151,10 @@ for (const t of find(top, is("amb-table"))) {
   }
   if (figures) {
     const wide = t.cls.includes("amb-table--wide"), bands = wide && isGrouped(t);
-    /* 0.7.43 (G23): in a wide frame with column groups the cap is the groups' (read below); outside one it stays at six */
-    if (!bands && heads.length > 6) bad(t, wide ? `a financial table of ${heads.length} columns in a wide frame with no column groups: six at most. Name its groups over their columns (a first head row of <th scope="colgroup">, data-amb-group on each cell), up to three groups of six columns and a year, or split it in two, each with its own caption` : `a financial table of ${heads.length} columns: six at most, so it never runs off the page. Split it in two, each with its own caption`);
+    /* 0.7.43 (G23): in a wide frame with column groups the cap is the groups' (read below); outside one it stays at six. A figures table in a
+       wide frame with no groups is refused (the review's L4): his A3 lets a table of figures scroll sideways only as a statement in groups */
+    if (wide && !bands) bad(t, `a financial table in a wide frame with no column groups: a table of figures scrolls sideways only as a statement in column groups (the owner's A3 for Salt Desk's Financials, 24 Nov 2026). Stack it (amb-table--stack, six columns at most), or name its groups over their columns (a first head row of <th scope="colgroup">, data-amb-group on each cell), up to three groups of six columns and a year`);
+    else if (!bands && heads.length > 6) bad(t, `a financial table of ${heads.length} columns: six at most, so it never runs off the page. Split it in two, each with its own caption`);
     if (compare ? stack || heads.length !== 3 : heads.length > 3 && !stack && !wide) bad(t, compare ? "before and after is three columns (the measure, before, after) and never amb-table--stack" : "a financial table of more than three columns also takes amb-table--stack, so it reads on a phone");
     const numHeads = heads.filter(is("is-num"));
     if (!numHeads.length) bad(t, 'a financial table with no column of figures: class="is-num" goes on the <th> and every <td> of a column of numbers');
@@ -254,6 +256,10 @@ for (const t of find(top, (x) => x.tag === "table" && isGrouped(x))) {
   });
   for (const g of groups) if (g.cols.length > 6) say("six" + g.key, g.cols[6].el, `a group of ${g.cols.length} columns ("${g.key}"): six at most. Split it in two groups, or leave out what a reader does not need`);
   groups.forEach((g, i) => { if (g.cols.length === 1 && i < groups.length - 1) say("lone", g.cols[0].el, `a group of one column that is not last ("${g.key}"): only the year, last, stands alone; a group beside others holds two columns or more`); });
+  /* the review's L6: the app's listener keeps the year shown by its name, so a last group of one is named "year", and "year" is one column, last */
+  const lastG = groups[groups.length - 1];
+  if (lastG.cols.length === 1 && lastG.key !== "year") say("yearname", lastG.cols[0].el, `a last group of one column named "${lastG.key}": the year, alone and last, is data-amb-group="year", the name the listener keeps shown whatever the reader chooses`);
+  groups.forEach((g, i) => { if (g.key === "year" && (g.cols.length !== 1 || i !== groups.length - 1)) say("yearat", g.cols[0].el, `a "year" group of ${g.cols.length} column(s) that is ${i === groups.length - 1 ? "last" : "not last"}: the year is one column, last, since the listener keeps it shown whatever the reader chooses`); });
   const big = groups.filter((g) => g.cols.length > 1);
   if (big.length > 3) say("fourth", big[3].cols[0].el, `a fourth group of columns ("${big[3].key}"): up to three groups of six, then the year as a group of one, last. Leave a group out, or split the statement in two`);
   /* the group head row stands over the column heads: an empty corner, then each group's head in the columns' order */
