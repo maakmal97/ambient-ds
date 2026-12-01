@@ -4206,7 +4206,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    The Parts' two tables, set apart by a line, each amb-table--stack amb-table--even, in Edge at 320 and 390 by touch (stacked: no columns, so each line's cells, label
    and value, start and measure the same in both tables) and at 1180 and 1440 by mouse (columns), light and dark, and in WebKit at 1180. In columns: every column's left
    edge and width the same in both to the pixel (1px at most), every cell's left edge its head's, a figure's column 7rem (112px) and a day's 7.5rem (120px), the two tables as
-   wide as each other. At every width: a day is one line in its cell (the review's finding 4, WebKit's wider date), and a reference of a hundred characters with no break in it,
+   wide as each other. At every width: a day is one line in its cell (the review's finding 4: a date wraps in a narrower column; WebKit runs here on this laptop's faces, not Apple's, so it shows the engine holds a day on one line and says nothing of an iPhone's own faces), and a reference of a hundred characters with no break in it,
    put into the second table's first cell, moves nothing, is broken inside its own cell and runs the page over nowhere (finding 3: a fixed column breaks what it cannot hold).
    With amb-table--even taken off both, the columns do NOT line up where there are columns, so the audit can see what it asks for. A failing case is named */
 {
@@ -4217,7 +4217,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width }; }, rows = [...t.tBodies[0].rows], first = rows[0], head = [...t.tHead.rows[0].cells];
     const lines = (c) => { const g = document.createRange(); g.selectNodeContents(c); return new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size; };
     return {
-      w: R(t).w, left: R(t).l, view: document.documentElement.clientWidth, page: document.documentElement.scrollWidth, stacked: getComputedStyle(first.cells[1]).display === "grid",
+      w: R(t).w, left: R(t).l, r: R(t).r, stage: (() => { const p = t.parentElement, c = getComputedStyle(p); return p.getBoundingClientRect().right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth); })(), view: document.documentElement.clientWidth, page: document.documentElement.scrollWidth, stacked: getComputedStyle(first.cells[1]).display === "grid",
       cols: head.map((th, i) => ({ cls: th.className, l: R(th).l, w: R(th).w, body: rows.map((tr) => R(tr.cells[i]).l) })), row: [...first.cells].map(R),
       ref: R(first.querySelector(".amb-ref")), refCell: R(first.cells[0]), days: [...t.querySelectorAll("tbody td.is-day")].map((c) => ({ lines: lines(c), scroll: c.scrollWidth, client: c.clientWidth })),
     };
@@ -4251,12 +4251,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       need(K + ": a day is one line in its cell, which holds it (" + [...a.days, ...b.days].map((x) => x.lines).join(",") + ")", a.days.length === 2 && b.days.length === 2 && [...a.days, ...b.days].every((x) => x.lines === 1 && x.scroll <= x.client + 1));
     }
     /* whatever each table holds: a reference of a hundred characters with no break in it, put into the second table's first cell */
-    await page.evaluate(() => { document.querySelectorAll("table.amb-table--even")[1].querySelector("tbody .amb-ref").textContent = "REF-" + "0123456789".repeat(10); });
+    const was = await page.evaluate(() => { const b = document.querySelectorAll("table.amb-table--even")[1].querySelector("tbody .amb-ref"), text = b.textContent; b.textContent = "REF-" + "0123456789".repeat(10); return text; });
     const s = await read(page);
     got[K + " long word"] = s;
-    need(K + ": with a hundred unbroken characters in the second table the columns (or lines) still match and the tables are as wide as each other", same(s) && s.length === 2 && s[1].w <= w);
-    need(K + ": the long reference ends inside its own cell (" + (s[1] ? s[1].ref.l.toFixed(1) + " to " + s[1].ref.r.toFixed(1) + " in " + s[1].refCell.l.toFixed(1) + " to " + s[1].refCell.r.toFixed(1) : "") + ") and the page has no sideways scroll", s.length === 2 && s[1].ref.r <= s[1].refCell.r + 0.5 && s[1].ref.l >= s[1].refCell.l - 0.5 && s[1].page <= s[1].view);
-    /* the audit can see it, where there are columns: with the even class off both tables the second table's longer words move them */
+    need(K + ": with a hundred unbroken characters in the second table the columns (or lines) still match, the tables are as wide as each other and neither runs past its stage", same(s) && s.length === 2 && s.every((x) => x.r <= x.stage + 0.5));
+    need(K + ": the long reference ends inside its own cell (" + (s[1] ? s[1].ref.l.toFixed(1) + " to " + s[1].ref.r.toFixed(1) + " in " + s[1].refCell.l.toFixed(1) + " to " + s[1].refCell.r.toFixed(1) : "") + ") and the table's right edge stays inside its stage (" + (s[1] ? s[1].r.toFixed(1) + " of " + s[1].stage.toFixed(1) : "") + ")", s.length === 2 && s[1].ref.r <= s[1].refCell.r + 0.5 && s[1].ref.l >= s[1].refCell.l - 0.5 && s[1].r <= s[1].stage + 0.5);
+    /* the audit can see it, where there are columns: with the even class off both tables the second table's longer words move them. The long reference goes back first, or its hundred characters would be what moves them */
+    await page.evaluate((text) => { document.querySelectorAll("table.amb-table--even")[1].querySelector("tbody .amb-ref").textContent = text; }, was);
     if (!t[0] || !t[0].stacked) {
       await page.evaluate(() => document.querySelectorAll("table.amb-table--even").forEach((x) => { x.setAttribute("data-spec-was-even", ""); x.classList.remove("amb-table--even"); }));
       const u = await read(page), odd = u.length === 2 ? Math.max(...u[0].cols.map((c, i) => Math.max(d(c.l, u[1].cols[i].l), d(c.w, u[1].cols[i].w)))) : 0;
