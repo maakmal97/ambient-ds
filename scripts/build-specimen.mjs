@@ -63,6 +63,20 @@ ${lows.map((p) => `<tr><td>${p.fg}</td><td>${p.bg}</td><td class="is-num">${p.ra
 </tbody></table>
 </article>`;
 }
+/* 0.7.53, an accent a mood: what wears it (a link, the accent pill, a switch that is on, a meter's fill, a sparkline),
+   with its colour, its lowest as text and the nearest it comes to a state, for any eye */
+function accentPanel(key, mode) {
+  const d = CONTRAST.moods[key][mode], name = CONTRAST.moods[key].name;
+  const low = d.pairs.filter((p) => /^accent\b/.test(p.fg) && p.min === CONTRAST.floors.text).sort((a, b) => a.ratio - b.ratio)[0];
+  const seen = d.eyes.filter((p) => p.fg === "accent"), lit = seen.filter((p) => p.ratio >= p.min), hued = seen.filter((p) => p.ratio < p.min);
+  const state = [lit.length ? `${Math.min(...lit.map((p) => p.ratio)).toFixed(2)}:1 or more by lightness` : "", hued.length ? `${Math.min(...hued.map((p) => p.de))} or more in CIEDE2000 where they share a lightness` : ""].filter(Boolean).join(", or ");
+  return `<article class="amb-pane spec-mood" data-theme="${mode}" data-mood="${key}"><h4 class="amb-pane__title">${name}, ${mode}</h4>
+<p class="spec-note">Read the <a class="amb-ref" href="#moods">${name} accent</a>, <code>${d.tokens.accent}</code>.</p>
+<div class="spec-row"><button type="button" class="amb-pill amb-pill--accent">Save</button><input type="checkbox" role="switch" class="amb-switch" checked aria-label="${name} in ${mode}: on"></div>
+<progress class="amb-meter" max="10" value="6" aria-label="6 of 10, ${name} in ${mode}"></progress>
+<div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">In, October</span><span class="amb-tile__figure"><span class="amb-unit">MYR</span> 18,420.00</span><svg class="amb-tile__spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,28 20,24 40,26 60,14 80,18 100,8 120,10"/></svg></div></div>
+<p class="spec-note">As text ${low.ratio.toFixed(2)}:1 or better. From pos, neg and warn, for every eye: ${state}.</p></article>`;
+}
 const pairs = Object.values(CONTRAST.moods).reduce((n, m) => n + m.light.pairs.length + m.dark.pairs.length, 0);
 const tally = (d) => MAP.filter((x) => x.decision === d).length;
 
@@ -80,6 +94,8 @@ ${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => moo
 ${part("The hour", "A page stands on its mood: a document, a dashboard, a place and the ground round a paper on the mood's wash, its headline on the mood's flood fading into it, its tiles glass; an app's screen asks for the same with amb-screen--wash. A shell that carries data-amb-hour beside its data-mood follows the hour, as Salt QR does: Dusk turns to Lagoon at 05:00, Lagoon to Flare at 16:00 and Flare to Dusk at 19:00, each blended over an hour. src/hour.js reads the clock and sets data-amb-now (the mood at rest, or the two in a blend) and data-amb-turn (the minute into the blend) on the page's root; the stylesheet does the rest, so print and a page with no script keep the mood written, and Slate never turns. The three washes of the day, side by side, each with a tile of glass on it:",
   `<div class="spec-grid">${[["lagoon", "Lagoon", "05:00 to 16:00", "From Dusk over the hour from 05:00"], ["flare", "Flare", "16:00 to 19:00", "From Lagoon over the hour from 16:00"], ["dusk", "Dusk", "19:00 to 05:00", "From Flare over the hour from 19:00"]]
     .map(([k, name, when, turn]) => `<div class="spec-stage spec-stage--mesh amb-screen--wash" data-mood="${k}"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">${name}</span><span class="amb-tile__figure">${when}</span><span class="amb-tile__delta amb-muted">${turn}</span></div></div></div>`).join("\n")}</div>`, "spec-stage--col")}
+${part("The accent", "Each mood has its own accent: Lagoon a teal at its own hue, Flare a rose, Dusk a violet, and Slate the blue that was every mood's before 0.7.53. Each keeps its seed's hue and moves in lightness only as far as it reads as text on its mood's grounds, so it turns with the hour like the rest, and it is held apart from pos, neg and warn by lightness or, where they share one, by hue, for normal vision, a deuteranope and a protanope. The ink on an accent is one a mode. What wears it, in each mood and mode:",
+  `<div class="spec-grid">\n${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => accentPanel(k, mode))).join("\n")}\n</div>`, "spec-stage--col")}
 </div>
 </section>`;
 

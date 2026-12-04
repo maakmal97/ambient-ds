@@ -963,6 +963,10 @@ const CASES = [
   ["a lead before the head", headed(PLEAD + PHEAD), "a lead before the head"],
   ["a lead inside the head", headed(PHEAD.replace(/<\/div>$/, PLEAD + "</div>")), "a lead inside the head"],
   ["a lead inside the hero", work.replace(HERO18, HERO18.replace("</header>", PLEAD + "</header>")), "a lead inside the hero"],
+  /* 0.7.53: a link on the mesh is refused, an amb-ref or a bare link; a pill that is a link stands */
+  ["a reference on the mesh", work.replace(HERO18, HERO18.replace("</header>", '<button type="button" class="amb-ref">PO-1042</button></header>')), "a link on the mesh"],
+  ["a link on the mesh", work.replace(HERO18, HERO18.replace('</p><p class="amb-hero__time">', ' <a href="#terms">Read the terms</a></p><p class="amb-hero__time">')), "a link on the mesh"],
+  ["a pill that is a link, on the mesh", work.replace(HERO18, HERO18.replace("</header>", '<a class="amb-pill" href="#terms">Read the terms</a></header>')), null],
   ["two heads over the panes", headed(PHEAD + PHEAD + PLEAD), "two place heads"],
   ["two leads over the panes", headed(PHEAD + PLEAD + PLEAD), "two leads"],
   ["a head after the filters", headed(FILTERS18 + PHEAD + PLEAD), "a head after filters"],

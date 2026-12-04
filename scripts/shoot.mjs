@@ -982,7 +982,7 @@ for (const device of ["light", "dark"]) {
       html.removeAttribute("data-theme");
       return out;
     }, [rootTheme, chain]);
-    const t = solved[mood][mode].tokens, ok = got.base === rgb(t.base) && got.ink === rgb(t.ink) && got.accent === t.accent && got.scheme === mode;
+    const t = solved[mood][mode].tokens, ok = got.base === rgb(t.base) && got.ink === rgb(t.ink) && got.accent === rgb(t.accent) && got.scheme === mode;
     if (!ok) { nestBad++; console.log(`  FAIL  nesting: device ${device}, html ${rootTheme || "unset"}, ${JSON.stringify(chain)} should be ${mode} ${mood}, got ${JSON.stringify(got)}`); }
   }
   await context.close();
@@ -4730,14 +4730,16 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   const C = await import(pathToFileURL(resolve(ROOT, "scripts", "colour.mjs")).href);
   const SOLVED = JSON.parse(readFileSync(resolve(ROOT, "docs", "contrast.json"), "utf8"));
   const tok = (mood, mode, k) => C.parse(SOLVED.moods[mood][mode].tokens[k]);
-  const KEYS = ["base", "surface", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3", "ink", "ink-2", "ink-3"], MESH = new Set(["mesh-1", "mesh-2", "mesh-3"]);
+  const KEYS = ["base", "surface", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3", "ink", "ink-2", "ink-3"], MESH = new Set(["mesh-1", "mesh-2", "mesh-3", "accent"]);
   const lerp = (a, b, p) => a.map((x, i) => x + (b[i] - x) * p);
   const labOf = (c) => { const o = C.oklch(c); return [o.l, o.c * Math.cos(o.h), o.c * Math.sin(o.h)]; };
   const labMix = (a, b, p) => { const [l, x, y] = lerp(labOf(a), labOf(b), p); return C.srgb({ l, c: Math.hypot(x, y), h: Math.atan2(y, x) }); };
   const legs = (n) => [Number(Math.min((n * 200) / 60, 100).toFixed(4)), Number(Math.max((n * 200) / 60 - 100, 0).toFixed(4))];
   const fromLab = ([l, x, y]) => C.srgb({ l, c: Math.hypot(x, y), h: Math.atan2(y, x) });
   const labVia = (a, via, b, n) => { const [p, q] = legs(n).map((x) => x / 100); return fromLab(lerp(lerp(labOf(a), labOf(via), p), labOf(b), q)); };
-  const mixAt = (from, to, mode, k, n) => { const via = SOLVED.hour?.[from + " " + to]?.[mode]?.via?.[k]; if (via) return labVia(tok(from, mode, k), C.parse(via), tok(to, mode, k), n); const half = (SOLVED.hour?.[from + " " + to]?.[mode]?.half || []).includes(k), p = half ? (n < 30 ? 0 : 1) : Number(((n * 100) / 60).toFixed(4)) / 100; return (MESH.has(k) ? labMix : lerp)(tok(from, mode, k), tok(to, mode, k), p); };
+  const mixAt = (from, to, mode, k, n) => { const via = SOLVED.hour?.[from + " " + to]?.[mode]?.via?.[k]; if (via) return labVia(tok(from, mode, k), C.parse(via), tok(to, mode, k), n); const half = (SOLVED.hour?.[from + " " + to]?.[mode]?.half || []).includes(k), p = half ? (n < 30 ? 0 : 1) : Number(((n * 100) / 60).toFixed(4)) / 100;
+    /* as build-tokens.mjs OKLAB: the mesh's stops in OKLab in both modes, the accent in OKLab in dark and in sRGB in light */
+    return (MESH.has(k) && !(k === "accent" && mode === "light") ? labMix : lerp)(tok(from, mode, k), tok(to, mode, k), p); };
   const far = (a, b) => Math.max(...a.map((x, i) => Math.abs(x - b[i])));
   const SEAM = 8;
   /* page-side: tokens as the shell computes them, each turned into 0 to 255 by a canvas (a mix computes to color() or oklab()) */
@@ -4750,7 +4752,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const sc = document.querySelector(".amb-screen");
     return { now: document.documentElement.getAttribute("data-amb-now"), turn: document.documentElement.getAttribute("data-amb-turn"), tokens: out, wash: sc ? getComputedStyle(sc).backgroundImage : null };
   };
-  const got = { wash: {}, hour: {}, mix: {}, still: {}, print: {}, alone: {}, cost: {}, app: {}, panes: {} }, bad = { wash: [], hour: [], mix: [], still: [], print: [], alone: [], cost: [], app: [], panes: [] };
+  const got = { wash: {}, hour: {}, mix: {}, still: {}, print: {}, alone: {}, cost: {}, app: {}, panes: {}, accent: {} }, bad = { wash: [], hour: [], mix: [], still: [], print: [], alone: [], cost: [], app: [], panes: [], accent: [] };
   const needOf = (which) => (name, cond) => { if (!cond) bad[which].push(name); };
 
   /* (a) the wash */
@@ -4861,7 +4863,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   /* (e) a shell with no data-amb-hour, and a slate shell with it, at 16:30: no attribute, the written colours, also with the turn forced */
   {
-    const need = needOf("alone"), keys = ["base", "mesh-1", "wash-1", "ink"];
+    const need = needOf("alone"), keys = ["base", "mesh-1", "wash-1", "ink", "accent"];
     for (const [variant, mood] of [["none", "lagoon"], ["slate", "slate"]]) for (const mode of ["light", "dark"]) {
       const K = `${variant} ${mode}`, { context, page, errs, served } = await hourAt("16:30", { variant, scheme: mode });
       const r = await page.evaluate(READ, keys);
@@ -4990,7 +4992,62 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       await context.close();
     }
   }
+  /* (l) 0.7.53, each mood's own accent, following the hour. On the hour page, light and dark: at rest in Lagoon (10:00),
+     Flare (17:30) and Dusk (22:00), a slate shell at 10:00, and minutes 0, 29, 30 and 59 of each turn (05:00, 16:00, 19:00),
+     the shell's computed --amb-accent, a reference link's colour (amb-ref) and an accent pill's ground are each within 2 a
+     channel of the build's value: the mood's accent from docs/contrast.json at rest, and between two moods the build's
+     mix at the minute (build-tokens.mjs OKLAB: OKLab in dark, sRGB in light; share(n)). And on every load the focus ring on the mesh (a pill in the
+     hero, focused as a keyboard focuses it) is the ink there, not the accent, while one off the mesh is the accent. A slate
+     shell's accent never turning is held by (e), whose tokens now include the accent */
+  {
+    const need = needOf("accent");
+    const ACC = () => {
+      const cs = getComputedStyle, sh = document.querySelector(".amb-shell"), sc = sh.querySelector(".amb-screen"), hero = sc.querySelector(".amb-hero.amb-mesh"), cv = document.createElement("canvas");
+      cv.width = cv.height = 1; const x = cv.getContext("2d", { willReadFrequently: true });
+      const rgb = (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const a = document.createElement("a"), pill = document.createElement("button"), mesh = document.createElement("button"), p = document.createElement("i"), ink = document.createElement("i");
+      a.className = "amb-ref"; a.href = "#accent"; a.textContent = "A reference"; pill.type = mesh.type = "button"; pill.className = "amb-pill amb-pill--accent"; pill.textContent = "Go";
+      mesh.className = "amb-pill"; mesh.textContent = "On the mesh"; sc.append(a, pill); hero.append(mesh, ink); sh.append(p);
+      p.style.color = "var(--amb-accent)"; ink.style.color = "var(--amb-ink)";
+      const out = { now: document.documentElement.getAttribute("data-amb-now"), turn: document.documentElement.getAttribute("data-amb-turn"), accent: rgb(cs(p).color), link: rgb(cs(a).color), pill: rgb(cs(pill).backgroundColor), ink: rgb(cs(ink).color) };
+      mesh.focus({ focusVisible: true }); out.mesh = { visible: mesh.matches(":focus-visible"), ring: rgb(cs(mesh).outlineColor), style: cs(mesh).outlineStyle };
+      pill.focus({ focusVisible: true }); out.off = { visible: pill.matches(":focus-visible"), ring: rgb(cs(pill).outlineColor), style: cs(pill).outlineStyle };
+      return out;
+    };
+    const hh = (h, m) => String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    const CASES = [["10:00", "on", "lagoon"], ["17:30", "on", "flare"], ["22:00", "on", "dusk"], ["10:00", "slate", "slate"],
+      ...[[5, "dusk", "lagoon"], [16, "lagoon", "flare"], [19, "flare", "dusk"]].flatMap(([h, from, to]) => [0, 29, 30, 59].map((n) => [hh(h, n), "on", null, from, to, n]))];
+    for (const mode of ["light", "dark"]) for (const [at, variant, mood, from, to, n] of CASES) {
+      const K = `${at} ${mode}${variant === "slate" ? " slate" : ""}`, { context, page, errs } = await hourAt(at, { variant, scheme: mode });
+      const g = got.accent[K] = await page.evaluate(ACC);
+      const want = (mood ? tok(mood, mode, "accent") : mixAt(from, to, mode, "accent", n)).map(Math.round);
+      g.want = want;
+      need(K + `: --amb-accent ${g.accent}, a link ${g.link} and an accent pill ${g.pill} are the build's ${want}${mood ? " (" + mood + " at rest)" : " (" + from + " to " + to + ", minute " + n + ")"}`, far(g.accent, want) <= 2 && far(g.link, want) <= 2 && far(g.pill, want) <= 2);
+      if (!mood) need(K + `: the clock read as ${from} ${to}, minute ${n} (${g.now}, ${g.turn})`, g.now === from + " " + to && g.turn === String(n));
+      need(K + `: the focus ring on the mesh is the ink there (${g.mesh.ring} against ${g.ink}), not the accent`, g.mesh.visible && g.mesh.style === "solid" && far(g.mesh.ring, g.ink) <= 1 && far(g.mesh.ring, g.accent) > 2);
+      need(K + `: the focus ring off the mesh is the accent (${g.off.ring})`, g.off.visible && g.off.style === "solid" && far(g.off.ring, g.accent) <= 1);
+      need(K + ": no page error", !errs.length);
+      await context.close();
+    }
+    /* the catalogue's part "The accent", shot whole at 390 and 1180, light and dark (docs/shots/<width>-accent[-dark].jpg) */
+    for (const [width, scale] of [[390, 2], [1180, 1]]) for (const scheme of ["light", "dark"]) {
+      const context = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: scale, colorScheme: scheme }), page = await context.newPage();
+      await page.goto(URL, { waitUntil: "load" });
+      await page.waitForTimeout(300);
+      const stage = page.locator("h3.spec-h3", { hasText: /^The accent$/ }).locator("xpath=following-sibling::div[contains(@class, 'spec-stage')][1]");
+      const found = await stage.count();
+      need(`the accent's part is in the catalogue at ${width} ${scheme}`, found === 1);
+      if (found) {
+        await stage.evaluate((e) => { const t = document.getElementById("top"); t.style.scrollBehavior = "auto"; t.scrollTop += e.getBoundingClientRect().top - 64; });
+        await page.setViewportSize({ width, height: Math.ceil(await stage.evaluate((e) => e.getBoundingClientRect().height)) + 200 });
+        await page.waitForTimeout(200);
+        await stage.screenshot({ path: resolve(SHOTS, `${width}-accent${scheme === "dark" ? "-dark" : ""}.jpg`), type: "jpeg", quality: 80 });
+      }
+      await context.close();
+    }
+  }
   const SAY = {
+    accent: "the accent: each mood's own at rest (a slate shell's too), and between two moods the build's mix (OKLab in dark, sRGB in light) at minutes 0, 29, 30 and 59 of each turn, in the shell's --amb-accent, a link and an accent pill, light and dark; the focus ring the ink on the mesh and the accent off it",
     app: "an app on its wash: in specimen/wash.html's two frames at 390 and 1180, light and dark, the working bar's flood none from 960px (in a place too) and there under it; the foot no ground, its ::before the capsule's glass masked in from the top, on under the dock where the record ends the screen and not beside the rail, its ::after no ground, and in forced colours Canvas with no ::before; the report shot as a window shows it, at its top and scrolled",
     panes: "an app's panes on the wash: from 960px the split's ::before is a 24px band at its top, z-index 1, no ground, a 32px blur alone, masked from the ink down to clear; no pane stack is masked; a foot in a pane masked from its top and its start, intersected; a pinned ledger head stands at its pane's top on the surface, z-index 1, with no row above it",
     wash: `a page on its wash: the report, the plan, the dashboard, the stay and the paper at 390 and 1180, light and dark, stand on the base with the mood's three wash radials over it, drawn under the hero and mid-screen, and the hero's flood fades into it with no step over ${SEAM} a pixel`,

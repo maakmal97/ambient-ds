@@ -1902,6 +1902,12 @@ const heroAbove = (x) => { for (let n = x; n.parent; n = n.parent) { const sb = 
 const HEAD_FIX = 'a place opens hero, head, lead, then its first block (PlaceHead): <header class="amb-hero ...">, <div class="amb-head">, <p class="amb-lead">, each at most once and in that order, straight after the hero and before any filters or notice';
 /* a lead inside a hero (0.7.41, from Haiku's work screen): the lead is the place's one sentence after its hero and head, never in the hero */
 for (const n of find(top, is("amb-lead"))) for (let p = n.parent; p && p !== top; p = p.parent) if (p.cls.includes("amb-hero")) { bad(n, 'a lead inside the hero: a place\'s lead is its one sentence after the hero and its head, <p class="amb-lead">Three things wait on you today.</p> straight after the </header> (and after the <div class="amb-head"> where there is one). The hero holds its title, its line and its time'); break; }
+/* a link on the mesh (0.7.53, the accent review): a hero, a cover, a section break and a slide's head stand on the mood's
+   mesh or its flood, where only the ink is measured, and a link is written in the accent, which is not. A pill and a circle
+   draw their own face there, so they may be links */
+const MESHED = ["amb-hero", "amb-mesh", "amb-slide--cover", "amb-slide--break", "amb-slide__head"];
+for (const n of find(top, (x) => x.cls.includes("amb-ref") || (x.tag === "a" && !x.cls.includes("amb-pill") && !x.cls.includes("amb-circle"))))
+  for (let p = n.parent; p && p !== top; p = p.parent) if (MESHED.some((c) => p.cls.includes(c))) { bad(n, 'a link on the mesh: a hero, a cover, a section break and a slide\'s head stand on the mood\'s mesh, where only the ink is measured and a link\'s accent is not. Put the link in the page below the hero, or make it a pill, <a class="amb-pill" href="#terms">Read the terms</a>'); break; }
 /* a lead inside a head (0.7.41, the review's L3): the head holds the place's parts and its status; the lead is its own sentence after it */
 for (const n of find(top, is("amb-lead"))) for (let p = n.parent; p && p !== top; p = p.parent) if (p.cls.includes("amb-head")) { bad(n, 'a lead inside the head: the head holds the place\'s parts and its status, and the lead is its own sentence after it, <div class="amb-head">...</div> then <p class="amb-lead">Three things wait on you today.</p>'); break; }
 /* a place's head (0.7.41, G18): between the hero and the split, in this order, each at most once: the head, then the lead, then what overPanes allows.

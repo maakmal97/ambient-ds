@@ -7,7 +7,8 @@
  *   glow  the small core of light
  * The build keeps each seed's hue and chroma and moves only its lightness, as far as WCAG AA
  * needs and no further: in light the seeds are lifted until the deep ink reads on them, in dark
- * they are lowered until white does. To add a mood, add four seeds here and run npm run build. */
+ * they are lowered until white does. To add a mood, add four seeds here and its accent's seed in
+ * ACCENTS below, then run npm run build. */
 
 export const MOODS = {
   lagoon: {
@@ -43,9 +44,21 @@ export const MOODS = {
   },
 };
 
-/* One accent in every mood: System Blue, the reference's active state. Solved per mode, so it is
-   darker than this on a light page and brighter on a dark one. */
-export const ACCENT = "#0a84ff";
+/* An accent a mood (0.7.53, the owner's word of 05 Dec 2026): the colour of a link, the current tab, a
+   focus ring, the accent pill, a switch that is on, a meter's fill and a sparkline. Each seed keeps its hue
+   and chroma, and the build moves its lightness in each mode only as far as it reads as text on that mood's
+   own grounds (darker on a light page, brighter on a dark one), so the hour mixes it with the rest. Lagoon's
+   is a teal at its mid's hue (226 in OKLCH), Flare's a rose (344), Dusk's a violet (300); Slate keeps System
+   Blue, the reference's active state and the one accent before 0.7.53. An accent must not read as a state:
+   it stands TARGET.floorApart from pos, neg and warn by lightness, or KINDS.mark (18) apart from one in
+   CIEDE2000 where they share a lightness, for normal vision, a deuteranope and a protanope, at rest and at
+   every minute of the hour (measure() in scripts/build-tokens.mjs). An accent is text and a fill, and a mark
+   too (a toast's dot, a live bar, a link's underline, the route's dots), so it is held as far apart as a
+   kind is. Its distance from the series, the kinds and the other moods' accents is printed, never held. On
+   the mesh it is not measured: a filled pill there takes the ink's rim, and no link stands there. */
+export const ACCENTS = {
+  seeds: { lagoon: "#00a1cd", flare: "#e849b3", dusk: "#a96aff", slate: "#0a84ff" },
+};
 
 /* Money in, money out, watch this. Solved per mode like the accent. */
 export const STATUS = { pos: "#30d158", neg: "#ff453a", warn: "#ffb300" };

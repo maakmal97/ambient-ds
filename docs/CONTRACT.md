@@ -134,6 +134,9 @@ exists and names `ambient-ds`, Salt Command is skipped like any app that has not
   offers Move up and Move down in the row's sheet for someone who cannot drag.
 - `.amb-sort` is a column's head that sorts. It sets `aria-sort` on its `th`, takes it off the other heads of the table and fires
   `amb:sort` on the table (`detail.key`, `detail.order`: `ascending` or `descending`); the app sorts its rows and Ambient never moves one.
+- The accent is each mood's own (`--amb-l-accent` and `--amb-d-accent` per mood, solved and measured in
+  `scripts/build-tokens.mjs`), mixed per minute as the mood follows the hour (in sRGB in light, in OKLab in dark), and kept apart from
+  pos, neg and warn by 1.3:1 in lightness or 18 in CIEDE2000. A component never names a hue for it.
 - A hover fill is `--amb-hover`, the one the text is measured through. No other fill goes under
   the accent or a status colour.
 - From 960px a shell that should use the width takes `.amb-shell--rail` and lays its screen out

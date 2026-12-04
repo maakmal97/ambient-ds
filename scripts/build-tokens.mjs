@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP, KINDS, TURN_VIA } from "../src/palette.mjs";
+import { MOODS, ACCENTS, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP, KINDS, TURN_VIA } from "../src/palette.mjs";
 import { parse, hex, rgba, ratio, over, oklch, srgb, atL, solveL, lum, de2000, seen, DICHROMATS } from "./colour.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -67,6 +67,11 @@ function ground(key, mode, A) {
   const ink2 = solveL(tint(s.mid, 0.5, 0.03), (c) => worst(c, [...text, ...hovered.map((h) => h[1])]) >= TARGET.strong, dark ? 1 : -1);
   const ink3 = solveL(tint(s.mid, 0.5, 0.03), (c) => worst(c, text) >= TARGET.text, dark ? 1 : -1);
   const edge = solveL(tint(s.mid, 0.6, 0.03), (c) => worst(c, [g.base, g.surface, g.raised, g.well]) >= TARGET.edge, dark ? 1 : -1);
+  /* 0.7.53, the mood's accent (ACCENTS): text on any of this mood's grounds, the current tab on capsule glass over its
+     mesh, and over a hover fill; its seed's hue and chroma, its lightness moved only as far as that needs. wash(),
+     tile(), water() and the glass then settle to it, and measure() holds it apart from the states. */
+  if (!ACCENTS.seeds[key]) throw new Error(`${key}: no accent seed. A mood needs one in ACCENTS.seeds in src/palette.mjs, beside its four seeds in MOODS`);
+  const accent = solveL(parse(ACCENTS.seeds[key]), (c) => worst(c, [...text, ...stops.map((st) => over(glass.capsule, st)), ...hovered.map((h) => h[1])]) >= TARGET.text, dark ? 1 : -1);
   /* A chart's series. Each keeps its seed's hue and chroma and is set at the lightness where its
      worst ratio against the grounds a chart stands on (the base, a surface, a well) meets its rung
      of the ladder: the last at the floor, each one before it a step further. */
@@ -94,21 +99,21 @@ function ground(key, mode, A) {
   });
   /* the furthest thing from a glass that can pass under it */
   const under = dark ? ["a code's white field", WHITE] : ["the pill", pill];
-  return { key, mode, dark, s, g, glass, solid, ink, ink2, ink3, edge, stops, text, hovered, under, pill, onPill: dark ? g.base : WHITE, series, kinds };
+  return { key, mode, dark, s, g, glass, solid, ink, ink2, ink3, edge, accent, stops, text, hovered, under, pill, onPill: dark ? g.base : WHITE, series, kinds };
 }
 
 /* ---- one mode: what every mood in it shares ---- */
 function shared(mode, moods, circleA) {
   const dark = mode === "dark";
   const circle = dark ? [12, 14, 24, circleA] : [...WHITE, circleA];
-  /* the accent and the status colours are text on any ground of any mood; the accent is also the
-     current tab, on capsule glass over the mesh; and each can sit over a hover fill */
+  /* the status colours are text on any ground of any mood, on capsule glass over the mesh, and over a hover fill. Each
+     mood's accent is its own (ground() above); the ink on an accent is one a mode, the better of white and a deep dusk
+     on every mood's accent, so it reads the same in every mood */
   const text = moods.flatMap((m) => [...m.text, ...m.stops.map((st) => over(m.glass.capsule, st)), ...m.hovered.map((h) => h[1])]);
   const solve = (seed) => solveL(parse(seed), (c) => worst(c, text) >= TARGET.text, dark ? 1 : -1);
-  const accent = solve(ACCENT);
-  const dusk = [11, 16, 32];
-  const onAccent = ratio(WHITE, accent) >= ratio(dusk, accent) ? WHITE : dusk;
-  return { mode, dark, circle, accent, onAccent, pos: solve(STATUS.pos), neg: solve(STATUS.neg), warn: solve(STATUS.warn),
+  const dusk = [11, 16, 32], accents = moods.map((m) => m.accent);
+  const onAccent = worst(WHITE, accents) >= worst(dusk, accents) ? WHITE : dusk;
+  return { mode, dark, circle, onAccent, pos: solve(STATUS.pos), neg: solve(STATUS.neg), warn: solve(STATUS.warn),
     css: dark
       ? { line: "rgba(255, 255, 255, 0.14)", rim: "rgba(255, 255, 255, 0.14)", sheen: "rgba(255, 255, 255, 0.08)",
           scrim: "rgba(10, 11, 18, 0.55)", float: "0 12px 32px -6px rgba(0, 0, 0, 0.5)", card: "0 8px 22px -12px rgba(0, 0, 0, 0.5)" }
@@ -121,7 +126,7 @@ function shared(mode, moods, circleA) {
    APART and only as far as everything drawn over it still holds 3:1 there ---- */
 function water(m, sh) {
   const o = oklch(parse(MAP.water)), c = MAP.chroma[m.mode];
-  const at = (l) => srgb({ l, c, h: o.h }), over = [m.edge, sh.accent, m.ink, m.pill];
+  const at = (l) => srgb({ l, c, h: o.h }), over = [m.edge, m.accent, m.ink, m.pill];
   const pass = (l) => ratio(at(l), m.g.surface) <= MAP.apart && worst(at(l), over) >= TARGET.edge && lum(at(l)) <= lum(m.g.surface);
   let lo = 0, hi = oklch(m.g.surface).l;
   for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (pass(mid)) hi = mid; else lo = mid; }
@@ -139,9 +144,9 @@ function water(m, sh) {
    0.7.52, a page's wash: every page stands on the same three stops drawn over the base, so each blend with the base
    holds the same (and the glass over it), a pointer's hover fill over the wash and over a tile on it holds the text
    a hover carries, and the flood's ink holds where the mesh fades into the wash over the base. ---- */
-const HOVERED = (m, sh) => [m.ink, m.ink2, sh.accent, sh.neg, sh.warn];
+const HOVERED = (m, sh) => [m.ink, m.ink2, m.accent, sh.neg, sh.warn];
 function wash(m, sh) {
-  const text = [m.ink, m.ink2, m.ink3, sh.accent, sh.pos, sh.neg, sh.warn], marks = [m.edge, ...m.series, ...m.kinds], hov = HOVERED(m, sh);
+  const text = [m.ink, m.ink2, m.ink3, m.accent, sh.pos, sh.neg, sh.warn], marks = [m.edge, ...m.series, ...m.kinds], hov = HOVERED(m, sh);
   const glass = (c) => over(sh.circle, c), shade = (c) => over(HOVER[m.mode], c), T = TARGET.floorText + 0.02, E = TARGET.floorEdge + 0.02;
   const holds = (stops, ground) => {
     const bl = blends([ground, ...stops]), lit = bl.map(glass), hovered = [...bl, ...lit].map(shade);
@@ -161,7 +166,7 @@ function wash(m, sh) {
    solid a hundredth at a time until every ink and state, and the text a hover carries through a pointer's fill, holds on
    it over any blend of the wash with the base ---- */
 function tile(m, sh) {
-  const paged = blends([m.g.base, ...m.wash]), text = [m.ink, m.ink2, m.ink3, sh.accent, sh.pos, sh.neg, sh.warn], need = TARGET.floorText + 0.02;
+  const paged = blends([m.g.base, ...m.wash]), text = [m.ink, m.ink2, m.ink3, m.accent, sh.pos, sh.neg, sh.warn], need = TARGET.floorText + 0.02;
   for (let a = m.glass.tile[3]; ; a = Math.min(1, Math.round((a + 0.01) * 100) / 100)) {
     const gl = [...m.glass.tile.slice(0, 3), a], lit = paged.map((c) => over(gl, c)), shaded = lit.map((c) => over(HOVER[m.mode], c));
     if (text.every((i) => worst(i, lit) >= need) && HOVERED(m, sh).every((i) => worst(i, shaded) >= need)) return gl;
@@ -171,8 +176,8 @@ function tile(m, sh) {
 const WASH = ["wash-1", "wash-2", "wash-3"];
 
 /* What is written on each glass, and so must hold over whatever passes under it. */
-const written = (m, sh) => ({ capsule: [["ink", m.ink], ["ink-2", m.ink2], ["accent", sh.accent]], mini: [["ink", m.ink], ["ink-2", m.ink2]],
-  sheet: [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["neg", sh.neg], ["warn", sh.warn], ["pos", sh.pos]] });
+const written = (m, sh) => ({ capsule: [["ink", m.ink], ["ink-2", m.ink2], ["accent", m.accent]], mini: [["ink", m.ink], ["ink-2", m.ink2]],
+  sheet: [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", m.accent], ["neg", sh.neg], ["warn", sh.warn], ["pos", sh.pos]] });
 
 /* ---- one mode, settled: each glass made more solid until its text holds over what can pass under ---- */
 function settle(mode) {
@@ -198,7 +203,7 @@ function measure(m, sh) {
   const T = TARGET.floorText, E = TARGET.floorEdge;
   const named = [["base", m.g.base], ["surface", m.g.surface], ["raised", m.g.raised], ["well", m.g.well],
     ["capsule glass on base", m.solid.capsule], ["mini glass on base", m.solid.mini], ["sheet glass on base", m.solid.sheet]];
-  for (const [n, c] of named) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("ink-3", m.ink3, n, c, T); add("accent", sh.accent, n, c, T); }
+  for (const [n, c] of named) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("ink-3", m.ink3, n, c, T); add("accent", m.accent, n, c, T); }
   for (const [n, c] of named.slice(0, 4)) {
     add("pos", sh.pos, n, c, T); add("neg", sh.neg, n, c, T); add("warn", sh.warn, n, c, T); add("line-field", m.edge, n, c, E);
   }
@@ -209,7 +214,7 @@ function measure(m, sh) {
     add("ink", m.ink, "mini glass on " + STOPS[i], over(m.glass.mini, st), T);
     add("ink", m.ink, "capsule glass on " + STOPS[i], over(m.glass.capsule, st), T);
     add("ink-2", m.ink2, "capsule glass on " + STOPS[i], over(m.glass.capsule, st), T);
-    add("accent", sh.accent, "capsule glass on " + STOPS[i], over(m.glass.capsule, st), T);
+    add("accent", m.accent, "capsule glass on " + STOPS[i], over(m.glass.capsule, st), T);
   });
   /* the mesh over the base: a screen's hero, a deck's cover and, from 0.7.51, its section breaks */
   const mesh = blends([m.g.base, ...m.stops]);
@@ -223,7 +228,7 @@ function measure(m, sh) {
   /* 0.7.51, a slide's wash (wash() above): what a slide's body writes on each stop, on the circle glass a tile lays over
      it, and on every blend of the stops with the surface (and the glass over those); the flood's ink where the mesh fades
      into each stop */
-  const inks = [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["pos", sh.pos], ["neg", sh.neg], ["warn", sh.warn]];
+  const inks = [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", m.accent], ["pos", sh.pos], ["neg", sh.neg], ["warn", sh.warn]];
   const marked = [["line-field", m.edge], ...m.series.map((c, i) => ["series-" + (i + 1), c]), ...m.kinds.map((c, i) => ["kind-" + (i + 1), c])];
   const washed = blends([m.g.surface, ...m.wash]), glazed = washed.map((c) => over(sh.circle, c));
   m.wash.forEach((w, i) => {
@@ -250,13 +255,18 @@ function measure(m, sh) {
   const tiled = paged.map((c) => over(m.glass.tile, c));
   for (const [n, c] of inks) pairs.push({ fg: n, bg: "tile glass on any blend of a page's wash (165 sampled)", ratio: Math.floor(worst(c, tiled) * 100) / 100, min: T });
   pairs.push({ fg: "ink", bg: "any blend of the flood over a page's wash (3003 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.base, ...m.wash, ...m.stops])) * 100) / 100, min: T });
+  /* 0.7.53, a filled pill on the mesh (a hero's cluster, a cover, a section break, a slide's head on its flood): the accent
+     does not hold there, so the pill's rim is the ink, an edge on every blend of the mesh over the base and the surface,
+     and of the flood over either wash */
+  pairs.push({ fg: "ink (the accent pill's rim on the mesh)", bg: "any blend of the mesh, or of the flood over a wash (6336 sampled)", min: E,
+    ratio: Math.floor(Math.min(...[[m.g.base], [m.g.surface], [m.g.surface, ...m.wash], [m.g.base, ...m.wash]].map((gr) => worst(m.ink, blends([...gr, ...m.stops])))) * 100) / 100 });
   /* a record's foot on a page's wash lays the capsule's glass, not the base: its pill (the accent a filled pill is, and the
      pill) and a field's line meet that glass over any blend of the wash, and the capsule's solid where glass is not drawn */
   const footed = [...paged.map((c) => over(m.glass.capsule, c)), m.solid.capsule];
-  for (const [n, c] of [["accent (a foot's pill)", sh.accent], ["pill (a foot's pill)", m.pill], ["line-field (a foot's field)", m.edge]])
+  for (const [n, c] of [["accent (a foot's pill)", m.accent], ["pill (a foot's pill)", m.pill], ["line-field (a foot's field)", m.edge]])
     pairs.push({ fg: n, bg: "capsule glass on any blend of a page's wash, or its solid (166 sampled)", ratio: Math.floor(worst(c, footed) * 100) / 100, min: E });
   const shaded = [...washed, ...glazed, ...paged, ...paned, ...tiled].map((c) => over(HOVER[m.mode], c));
-  for (const [n, c] of [["ink", m.ink], ["ink-2", m.ink2], ["accent", sh.accent], ["neg", sh.neg], ["warn", sh.warn]])
+  for (const [n, c] of [["ink", m.ink], ["ink-2", m.ink2], ["accent", m.accent], ["neg", sh.neg], ["warn", sh.warn]])
     pairs.push({ fg: n, bg: "hover on any blend of a wash, or on the glass or a tile over it (825 sampled)", ratio: Math.floor(worst(c, shaded) * 100) / 100, min: T });
   /* each glass over the furthest thing that can pass under it */
   for (const [name, inks] of Object.entries(written(m, sh))) for (const [n, c] of inks) add(n, c, `${name} glass on ${m.under[0]}`, over(m.glass[name], m.under[1]), T);
@@ -264,19 +274,23 @@ function measure(m, sh) {
   /* a pointer's hover fill under a tab or an action. Not measured: hover and the furthest backdrop at
      once (a pointer on the current tab while the pill passes under a light capsule), about 4.1:1 for
      as long as both last. */
-  for (const [n, c] of m.hovered) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("accent", sh.accent, n, c, T); add("neg", sh.neg, n, c, T); add("warn", sh.warn, n, c, T); }
+  for (const [n, c] of m.hovered) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("accent", m.accent, n, c, T); add("neg", sh.neg, n, c, T); add("warn", sh.warn, n, c, T); }
   add("on-pill", m.onPill, "pill", m.pill, T);
-  add("on-accent", sh.onAccent, "accent", sh.accent, T);
+  add("on-accent", sh.onAccent, "accent", m.accent, T);
+  add("on-accent (the danger pill)", sh.onAccent, "neg (the danger pill)", sh.neg, T);
   add("on-accent (switch knob)", sh.onAccent, "line-field (switch off)", m.edge, E);
-  add("accent (meter)", sh.accent, "well", m.g.well, E);
+  add("accent (meter)", m.accent, "well", m.g.well, E);
+  /* 0.7.53: the accent draws on the mini glass too (a toast's dot, a live bar, a focus ring inside it), an edge over the
+     furthest thing that can pass under that glass */
+  add("accent (a mark on mini glass: a toast's dot, a live bar, a focus ring)", m.accent, "mini glass on " + m.under[0], over(m.glass.mini, m.under[1]), E);
   /* 0.7.45, a pace's two lanes, and the goods and paid fills of a labelled meter: each fill stands on the track, the well, and is read against it at 3:1 */
   add("ink-2 (a pace's goods lane, a goods meter)", m.ink2, "well (a pace's or a meter's track)", m.g.well, E);
   add("pos (a pace's paid lane, a paid meter)", sh.pos, "well (a pace's or a meter's track)", m.g.well, E);
   /* 0.5, work: a task's rule, a chosen option's edge and mark, my line in a thread, a pressed filter */
   for (const [n, c] of [["neg", sh.neg], ["warn", sh.warn], ["pos", sh.pos]]) add(n + " (a task's rule)", c, "surface", m.g.surface, E);
-  add("accent (a chosen option's edge and mark)", sh.accent, "surface", m.g.surface, E);
+  add("accent (a chosen option's edge and mark)", m.accent, "surface", m.g.surface, E);
   add("line-field (an option, a filter, a stepper's field)", m.edge, "surface", m.g.surface, E);
-  add("on-accent (my line in a thread)", sh.onAccent, "accent", sh.accent, T);
+  add("on-accent (my line in a thread)", sh.onAccent, "accent", m.accent, T);
   add("ink (their line in a thread)", m.ink, "well", m.g.well, T);
   add("neg (a line not sent, its edge)", sh.neg, "well", m.g.well, E);
   add("ink-2 (a filter's count)", m.ink2, "base", m.g.base, T);
@@ -286,7 +300,7 @@ function measure(m, sh) {
   add("water (a map's water)", m.water, "surface (a map's land)", m.g.surface, MAP.floor);
   for (const [n, gr] of [["surface (a map's land)", m.g.surface], ["water (a map's water)", m.water]]) {
     add("line-field (a road, a street)", m.edge, n, gr, E);
-    add("accent (the route)", sh.accent, n, gr, E);
+    add("accent (the route)", m.accent, n, gr, E);
     add("ink (a place's ring)", m.ink, n, gr, E);
     add("pill (the stay's disc)", m.pill, n, gr, E);
   }
@@ -319,17 +333,17 @@ function measure(m, sh) {
     add("line-field (a name chip's edge, a plain rail)", m.edge, n, gr, E);
     add("neg (a rail of names that owe)", sh.neg, n, gr, E);
     add("warn (a rail of names past their day)", sh.warn, n, gr, E);
-    add("accent (today's edge)", sh.accent, n, gr, E);
+    add("accent (today's edge)", m.accent, n, gr, E);
   }
   /* 0.7.2, the Salt apps' move: a tab's count (the accent's own ink on the accent, the accent on the tab
      bar's glass, and on the rail the figure alone); a week's open hours and its bar's edge, on the bar's
      well and on the grounds a week stands on, the current day's well among them; a rating's stars, the
      chosen in the accent, the rest in the field's line, and before a choice the stars a pointer would choose
      in the second ink */
-  add("on-accent (a tab's count)", sh.onAccent, "accent (a tab's count)", sh.accent, T);
-  add("accent (a tab's count)", sh.accent, "capsule glass on base (the tab bar)", m.solid.capsule, E);
+  add("on-accent (a tab's count)", sh.onAccent, "accent (a tab's count)", m.accent, T);
+  add("accent (a tab's count)", m.accent, "capsule glass on base (the tab bar)", m.solid.capsule, E);
   add("ink-2 (a tab's count on the rail)", m.ink2, "capsule glass on base (the rail)", m.solid.capsule, T);
-  add("accent (the count of the tab one is on, on the rail)", sh.accent, "capsule glass on base (the rail)", m.solid.capsule, T);
+  add("accent (the count of the tab one is on, on the rail)", m.accent, "capsule glass on base (the rail)", m.solid.capsule, T);
   add("series-1 (a week's open hours)", m.series[0], "well (a week's bar)", m.g.well, E);
   add("series-1 (a week's open hours)", m.series[0], "surface (the bar of the day open in the record)", m.g.surface, E);
   add("line-field (that bar's edge)", m.edge, "surface (the bar of the day open in the record)", m.g.surface, E);
@@ -337,10 +351,10 @@ function measure(m, sh) {
   add("ink-2 (a rating's stars under a pointer)", m.ink2, "surface", m.g.surface, E);
   for (const [n, gr] of [["base", m.g.base], ["surface", m.g.surface], ["well (the day open in the record)", m.g.well]]) {
     add("line-field (a week's bar, its edge)", m.edge, n, gr, E);
-    add("accent (a rating's star, chosen)", sh.accent, n, gr, E);
+    add("accent (a rating's star, chosen)", m.accent, n, gr, E);
     add("line-field (a rating's star, not chosen)", m.edge, n, gr, E);
   }
-  add("accent (the name of the day open in the record)", sh.accent, "well (the day open in the record)", m.g.well, T);
+  add("accent (the name of the day open in the record)", m.accent, "well (the day open in the record)", m.g.well, T);
   /* 0.7.40, a head that sorts (G2): an unsorted head's pair of chevrons is a mark in the field's line, on every ground a table
      stands on (the page, a pane, a raised card, a well, a sheet's solid colour); a sorted head's mark and word are the ink, and
      a pointer over an unsorted pair takes the second ink, both measured as text on those grounds already */
@@ -395,6 +409,10 @@ function measure(m, sh) {
     for (const eye of DICHROMATS) for (const [n, s] of [["pos", sh.pos], ["neg", sh.neg], ["warn", sh.warn]]) look(eye, "kind-" + (i + 1), c, n + " (a state)", s, KINDS.hue);
     m.kinds.forEach((d, j) => { if (j > i) for (const eye of ["normal", ...DICHROMATS]) look(eye, "kind-" + (i + 1), c, "kind-" + (j + 1) + " (another kind)", d, KINDS.mark); });
   });
+  /* 0.7.53, the mood's accent must not read as a state either, for any of the three eyes: FLOORAPART from pos, neg and
+     warn by lightness, or KINDS.mark apart in CIEDE2000 where that eye sees them share a lightness: the accent draws marks
+     too (a toast's dot, a live bar, a link's underline, the route's dots), so it is held as far apart as a kind */
+  for (const eye of ["normal", ...DICHROMATS]) for (const [n, s] of [["pos", sh.pos], ["neg", sh.neg], ["warn", sh.warn]]) look(eye, "accent", m.accent, n + " (a state, beside the accent)", s, KINDS.mark);
   /* one kind at most stands KINDS.ink from the grounds or further: past it a mark reads as the ink, near-black
      in light and near-white in dark, and two there read as one mark whatever their hues */
   const inky = m.kinds.map((c, i) => [i, worst(c, [m.g.base, m.g.surface, m.g.raised, m.g.well])]).filter(([, r]) => r >= KINDS.ink).map(([i]) => "kind-" + (i + 1));
@@ -407,12 +425,16 @@ function measure(m, sh) {
 /* ---- 0.7.52, the mood follows the hour, as Salt QR's does. src/hour.js sets on <html> data-amb-now (a mood at rest, or
    "from to" in a blend) and data-amb-turn (the minute into the blend, 0 to 59). An element that carries data-amb-hour
    beside its data-mood (never slate) takes the hour's sources; with no script, and in print, it shows the mood written.
-   Each source mixes at the minute as color-mix() does: the mesh's stops in OKLab, everything else in sRGB, and a glass
+   Each source mixes at the minute as color-mix() does: the mesh's stops in OKLab, and the accent in dark, everything else in sRGB, and a glass
    at the more solid of the two moods; a series and a kind turn at the middle; and where TURN_VIA names a way-point the
    mesh and the wash go by it, in OKLab, in two legs. Every minute of every turn is measured here, in both modes, by
    measure() itself. ---- */
 const TURNS = [["dusk", "lagoon"], ["lagoon", "flare"], ["flare", "dusk"]];
-const OKLAB = new Set(STOPS);
+/* the mesh's stops mix in OKLab, and from 0.7.53 the accent does in dark: there, in sRGB, a teal into a rose loses
+   lightness at the middle (Lagoon to Flare fell to 4.31:1 at minute 32), where OKLab holds it. In light the accent mixes
+   in sRGB, which darkens a little at the middle where OKLab lightened it to 4.50:1 on a hover over the wash (Dusk to
+   Lagoon, minute 33) */
+const OKLAB = { light: new Set(STOPS), dark: new Set([...STOPS, "accent"]) };
 const GROUNDS = new Set(["base", "surface", "raised", "well", ...STOPS, ...["wash-1", "wash-2", "wash-3"],
   "glass-capsule", "glass-mini", "glass-sheet", "glass-tile", "solid-capsule", "solid-mini", "solid-sheet", "solid-circle"]);
 /* the turn's share at a minute, as the CSS writes it (to four places of a per cent), and the two legs of a turn that goes
@@ -439,7 +461,7 @@ function vias(a, b, sh) {
      marks need on the wash */
   const T = TARGET.text, dir = a.dark ? -1 : 1;
   const onMesh = (c) => ratio(a.ink, c) >= T && ratio(b.ink, c) >= T;
-  const text = [a.ink, a.ink2, a.ink3, b.ink, b.ink2, b.ink3, sh.accent, sh.pos, sh.neg, sh.warn], marks = [a.edge, b.edge, ...a.series, ...b.series, ...a.kinds, ...b.kinds];
+  const text = [a.ink, a.ink2, a.ink3, b.ink, b.ink2, b.ink3, a.accent, b.accent, sh.pos, sh.neg, sh.warn], marks = [a.edge, b.edge, ...a.series, ...b.series, ...a.kinds, ...b.kinds];
   const onWash = (c) => text.every((i) => ratio(i, c) >= T && ratio(i, over(sh.circle, c)) >= T) && marks.every((k) => ratio(k, c) >= TARGET.edge);
   return Object.fromEntries([...STOPS.map((k, i) => [k, solveL(via(a.stops[i], b.stops[i]), onMesh, dir)]),
     ...WASH.map((k, i) => [k, solveL(via(a.wash[i], b.wash[i]), onWash, dir)])]);
@@ -449,7 +471,7 @@ function vias(a, b, sh) {
    by its way-point */
 function between(a, b, n, half, via = {}) {
   const at = (k) => (half.has(k) ? (n < 30 ? 0 : 1) : share(n) / 100);
-  const mix = (k, x, y) => (via[k] ? labVia(x, via[k], y, n) : (OKLAB.has(k) ? labMix : lerp)(x, y, at(k)));
+  const mix = (k, x, y) => (via[k] ? labVia(x, via[k], y, n) : (OKLAB[a.mode].has(k) ? labMix : lerp)(x, y, at(k)));
   const g = Object.fromEntries(["base", "surface", "raised", "well"].map((k) => [k, mix(k, a.g[k], b.g[k])]));
   const glass = Object.fromEntries(["capsule", "mini", "sheet", "tile"].map((k) => [k, [...mix("glass-" + k, a.glass[k], b.glass[k]), Math.max(a.glass[k][3], b.glass[k][3])]]));
   const solid = Object.fromEntries(["capsule", "mini", "sheet"].map((k) => [k, mix("solid-" + k, a.solid[k], b.solid[k])]));
@@ -457,7 +479,7 @@ function between(a, b, n, half, via = {}) {
   const pill = mix("pill", a.pill, b.pill);
   return { key: a.key + " " + b.key, mode: a.mode, dark: a.dark, g, glass, solid, stops, pill,
     ink: mix("ink", a.ink, b.ink), ink2: mix("ink-2", a.ink2, b.ink2), ink3: mix("ink-3", a.ink3, b.ink3), edge: mix("line-field", a.edge, b.edge),
-    onPill: mix("on-pill", a.onPill, b.onPill), water: mix("water", a.water, b.water),
+    accent: mix("accent", a.accent, b.accent), onPill: mix("on-pill", a.onPill, b.onPill), water: mix("water", a.water, b.water),
     wash: a.wash.map((c, i) => mix(WASH[i], c, b.wash[i])),
     series: a.series.map((c, i) => mix("series-" + (i + 1), c, b.series[i])), kinds: a.kinds.map((c, i) => mix("kind-" + (i + 1), c, b.kinds[i])),
     hovered: hovers(a.mode, g, solid, glass, stops), under: a.dark ? a.under : ["the pill", pill] };
@@ -466,7 +488,7 @@ function between(a, b, n, half, via = {}) {
 /* every minute of one turn in one mode: the worst of each pair, with the minute it falls at. A written token whose pair
    fails changes its way once and the turn is measured again: an ink turns at the middle instead of mixing, a series or a
    kind mixes instead of turning there. A ground never changes, and a pair that still fails, or whose failing colour is
-   the mode's own (the accent, a state), fails the build. */
+   the mode's own (a state, the ink on the accent), fails the build. */
 const blind = (p) => p.ratio < p.min && p.de < p.hue;
 function hour(from, to, sh) {
   const half = new Set(MARKS(from)), changed = new Set(), via = vias(from, to, sh);
@@ -499,7 +521,7 @@ const moodVals = (m) => ({
   base: hex(m.g.base), surface: hex(m.g.surface), raised: hex(m.g.raised), well: hex(m.g.well),
   "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]),
   "wash-1": hex(m.wash[0]), "wash-2": hex(m.wash[1]), "wash-3": hex(m.wash[2]),
-  ink: hex(m.ink), "ink-2": hex(m.ink2), "ink-3": hex(m.ink3), "line-field": hex(m.edge),
+  ink: hex(m.ink), "ink-2": hex(m.ink2), "ink-3": hex(m.ink3), "line-field": hex(m.edge), accent: hex(m.accent),
   pill: hex(m.pill), "on-pill": hex(m.onPill),
   "glass-capsule": rgba(m.glass.capsule, m.glass.capsule[3]), "glass-mini": rgba(m.glass.mini, m.glass.mini[3]),
   "glass-sheet": rgba(m.glass.sheet, m.glass.sheet[3]), "glass-tile": rgba(m.glass.tile, m.glass.tile[3]),
@@ -510,7 +532,7 @@ const moodVals = (m) => ({
   ...Object.fromEntries(m.kinds.map((c, i) => ["kind-" + (i + 1), hex(c)])),
 });
 const modeVals = (sh) => ({
-  accent: hex(sh.accent), "on-accent": hex(sh.onAccent), pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn),
+  "on-accent": hex(sh.onAccent), pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn),
   line: sh.css.line, rim: sh.css.rim, sheen: sh.css.sheen, scrim: sh.css.scrim, hover: rgba(HOVER[sh.mode], HOVER[sh.mode][3]),
   "shadow-float": sh.css.float, "shadow-card": sh.css.card, "glass-circle": rgba(sh.circle, sh.circle[3]),
 });
@@ -536,7 +558,7 @@ function hourCss(out, report) {
           const ga = a.glass[k.slice(6)], gb = b.glass[k.slice(6)], alpha = Math.max(ga[3], gb[3]);
           v = hex(ga) === hex(gb) ? rgba(ga, alpha) : `color-mix(in srgb, color-mix(in srgb, ${hex(ga)}, ${hex(gb)} ${by}) ${Math.round(alpha * 100)}%, transparent)`;
         } else if (via[k]) v = `color-mix(in oklab, color-mix(in oklab, ${va[k]}, ${via[k]} var(--amb-turn-a, 0%)), ${vb[k]} var(--amb-turn-b, 0%))`;
-        else v = va[k] === vb[k] ? va[k] : `color-mix(in ${OKLAB.has(k) ? "oklab" : "srgb"}, ${va[k]}, ${vb[k]} ${by})`;
+        else v = va[k] === vb[k] ? va[k] : `color-mix(in ${OKLAB[mode].has(k) ? "oklab" : "srgb"}, ${va[k]}, ${vb[k]} ${by})`;
         return `    --amb-${mode[0]}-${k}: ${v};`;
       });
     });
@@ -561,7 +583,7 @@ function build() {
         tokens: { base: hex(m.g.base), surface: hex(m.g.surface), raised: hex(m.g.raised), well: hex(m.g.well),
           "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]),
           "wash-1": hex(m.wash[0]), "wash-2": hex(m.wash[1]), "wash-3": hex(m.wash[2]), ink: hex(m.ink), "ink-2": hex(m.ink2),
-          "ink-3": hex(m.ink3), "line-field": hex(m.edge), accent: hex(sh.accent), "on-accent": hex(sh.onAccent),
+          "ink-3": hex(m.ink3), "line-field": hex(m.edge), accent: hex(m.accent), "on-accent": hex(sh.onAccent),
           pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn), pill: hex(m.pill), "on-pill": hex(m.onPill),
           ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])), water: hex(m.water),
           ...Object.fromEntries(m.kinds.map((c, i) => ["kind-" + (i + 1), hex(c)])) },
@@ -614,7 +636,7 @@ function build() {
       ...Object.keys(lm).map((n) => `  --amb-${n}: var(--amb-on-light, ${lm[n]}) var(--amb-on-dark, ${dm[n]});`),
       "  color-scheme: var(--amb-on-light, light) var(--amb-on-dark, dark);"]),
     "/* ==== The colours a change of mood or mode glides between (ambient.js sets the transition) ==== */",
-    ...["base", "surface", "raised", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3"].map((k) =>
+    ...["base", "surface", "raised", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3", "accent"].map((k) =>
       `@property --amb-${k} { syntax: "<color>"; inherits: true; initial-value: ${moodVals(L.moods[0])[k]}; }`),
     hourCss(out, report),
   ].join("\n") + "\n";
@@ -670,4 +692,25 @@ for (const [k, v] of Object.entries(report.hour)) for (const mode of MODES) {
   const low = (min) => v[mode].pairs.filter((p) => p.min === min).reduce((a, p) => (p.ratio < a.ratio ? p : a));
   const say = (p) => `${p.ratio} (${p.fg} on ${p.bg}, minute ${p.minute})`;
   console.log(`        ${(k.replace(" ", " to ") + " " + mode).padEnd(22)} text ${say(low(TARGET.floorText))}, edge ${say(low(TARGET.floorEdge))}, apart ${say(low(TARGET.floorApart))}, at the middle ${v[mode].half.join(" ") || "none"}`);
+}
+/* 0.7.53, each mood's accent: its lowest as text and as an edge, and the nearest state (held above, at rest and over the
+   hour); and, printed only and never held, the nearest series or kind and the nearest other mood's accent, for any eye */
+const apart = (p) => p.ratio >= TARGET.floorApart;
+const nearest = (rows) => rows.reduce((w, p) => (!w || (apart(w) && !apart(p)) || (apart(w) === apart(p) && (apart(p) ? p.ratio < w.ratio : p.de < w.de)) ? p : w), null);
+const sayNear = (p) => `${p.bg.split(" ")[0]} ${p.ratio.toFixed(2)}:1${apart(p) ? "" : ", " + p.de.toFixed(1) + " in CIEDE2000"} (${WHO[p.eye]}${p.minute === undefined ? "" : ", minute " + p.minute})`;
+const lowOf = (pairs, min) => pairs.filter((p) => /^accent\b/.test(p.fg) && p.min === min).reduce((a, p) => (!a || p.ratio < a.ratio ? p : a), null);
+const eyed = (a, list) => list.flatMap(([n, c]) => ["normal", ...DICHROMATS].map((eye) => {
+  const [x, y] = eye === "normal" ? [a, c] : [seen(eye, a), seen(eye, c)];
+  return { eye, bg: n, ratio: Math.floor(ratio(x, y) * 100) / 100, de: Math.floor(de2000(x, y) * 10) / 10 };
+}));
+console.log(`  ok    the accent of each mood: text ${TARGET.floorText}:1 and an edge ${TARGET.floorEdge}:1 on every ground it is drawn on (on the mesh a filled pill takes the ink's rim, and no link stands there), and ${TARGET.floorApart}:1 or ${KINDS.mark} in CIEDE2000 from pos, neg and warn for every eye; the series, the kinds and the other accents are printed, not held`);
+for (const mode of MODES) for (const [k, v] of Object.entries(report.moods)) {
+  const t = v[mode].tokens, a = parse(t.accent), lt = lowOf(v[mode].pairs, TARGET.floorText), le = lowOf(v[mode].pairs, TARGET.floorEdge);
+  const marks = eyed(a, [...[1, 2, 3, 4].map((i) => ["series-" + i, parse(t["series-" + i])]), ...KINDS.seeds.map((_, i) => ["kind-" + (i + 1), parse(t["kind-" + (i + 1)])])]);
+  const others = eyed(a, Object.entries(report.moods).filter(([o]) => o !== k).map(([o, w]) => [w.name + "'s", parse(w[mode].tokens.accent)]));
+  console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} accent ${t.accent} on ${t["on-accent"]}, text ${lt.ratio} (${lt.bg}), edge ${le.ratio} (${le.bg}), nearest state ${sayNear(nearest(v[mode].eyes.filter((p) => p.fg === "accent")))}; series or kind ${sayNear(nearest(marks))}; another accent ${sayNear(nearest(others))}`);
+}
+for (const [k, v] of Object.entries(report.hour)) for (const mode of MODES) {
+  const lt = lowOf(v[mode].pairs, TARGET.floorText);
+  console.log(`        ${(k.replace(" ", " to ") + " " + mode).padEnd(22)} accent text ${lt.ratio} (${lt.bg}, minute ${lt.minute}), nearest state ${sayNear(nearest(v[mode].eyes.filter((p) => p.fg === "accent")))}${v[mode].half.includes("accent") ? ", turns at the middle" : ""}`);
 }
