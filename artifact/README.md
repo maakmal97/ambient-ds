@@ -99,7 +99,7 @@ A page of two or more screens is one board. The board's title is the page's one 
 - A page of figures that is watched (a dashboard) is one `.amb-shell` with no frame too. Follow "A page of data" below.
 - A deck and a paper are each one `.amb-shell` with no frame as well. Follow "A deck" and "A paper" below.
 - In an app there is no frame and no builder: `class="amb"` goes on `<body>`, the shell is the whole screen, and the app carries the system by `tools/designsync.mjs`.
-- Where the repository `Code\ambient-ds` is not on the machine: read `project/components/bundle.css`, `project/components/icons.svg` and `project/components/bundle.js` from this artifact with the Artifact tool (each read saves the file to disk), and join them with a short script in this order: `<style>`, bundle.css, `</style>`, `<div class="amb">`, icons.svg, your body, `</div>`, `<script>`, bundle.js, `</script>`. Never retype a file of the system.
+- Where the repository `Code\ambient-ds` is not on the machine: read `project/components/bundle.css`, `project/components/icons.svg` and `project/components/bundle.js` from this artifact with the Artifact tool (each read saves the file to disk), and join them with a short script in this order: `<style>`, bundle.css, `</style>`, `<div class="amb">`, icons.svg, your body, `</div>`, `<script>`, bundle.js, `</script>`. When the body carries `data-amb-hour`, also read `project/components/hour.js` and put it inline, in the head, as the first script: for a page that is only the fragment above, as `<script>`, hour.js, `</script>` before the `<style>`; for a whole page, as the same three parts straight after the `</style>` that closes the head's style, before `</head>`. A body without `data-amb-hour` gets no `hour.js`. Never retype a file of the system.
 
 ### A document: a report, a plan, a memo, a review
 
@@ -445,7 +445,15 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 | Dusk | `data-mood="dusk"` | Loans and commitments. | DuitNow Transfer |
 | Slate | `data-mood="slate"` | The system at rest: locked, frozen, suspended, sign-in, admin, stored statements, and a page that explains how a system works. | none |
 
-- Set `data-mood` on the `.amb-shell`. Two screens that hold the same kind of thing have the same mood. A mood is never decoration.
+- Set `data-mood` on the `.amb-shell`. Two screens that hold the same kind of thing have the same mood. A mood is never decoration: the hour is a mood that tells the time of day, and a mood that means something is held as written.
+- Decide whether the mood follows the hour (0.7.52). Ask the one question in the table, and write what it says.
+
+| Does the page's colour mean something (a card, an account kind, market heat, slate, a deck's chosen mood per part)? | Write |
+|---|---|
+| No | `data-amb-hour` beside `data-mood` on the shell: `<div class="amb-shell" data-mood="lagoon" data-amb-hour>`. The page is Lagoon by day, Flare from 16:00, Dusk from 19:00 and Lagoon again from 05:00; the mood you wrote shows in print and with no script. |
+| Yes | Leave `data-amb-hour` out. The mood stays as written. |
+
+- Documents, dashboards, places and papers now stand on the mood's wash with no class to add. An app screen opts in with `amb-screen--wash`.
 - Give one part its own mood by setting `data-mood` on it: a `.amb-thumb` in a mixed list takes the mood of its own account kind; a `.amb-card` takes the mood of its kind.
 - Leave light and dark to the device. Some finished screens carry `data-theme="dark"` to show the system in that mode: take it off when you copy one, unless your screen must stay dark. `data-theme="dark"` or `data-theme="light"` on any element holds that element to one mode. The nearest `data-theme` and the nearest `data-mood` win, however they are nested.
 - Dark is a twilight ground, never black.

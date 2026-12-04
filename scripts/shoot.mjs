@@ -483,7 +483,8 @@ const floodCheck = (K, slides, png, row, need) => {
   audits.push({ what: "places three deep", ...got, pass: ok });
 }
 /* the work screen's look (0.7.9, 0.7.10), the owner's answers of 16 Nov 2026: no card casts a drop shadow (a task, a
-   tile, a plate and anything in a pane; a document keeps its tile shadow), panes 14px apart; the cap (a moved screen marks its
+   tile, a plate and anything in a pane; from 0.7.52 a document's tile stands on its wash as its own glass (--amb-glass-tile, read on the tile) with no
+   shadow, and a tile in a pane there keeps the card's), panes 14px apart; the cap (a moved screen marks its
    shell and is drawn from the bar's middle down, at rest the mark goes; panes under a hero mark nothing; with no hero
    the panes open a bar and 20px down and a moved pane marks it); the rail 24px above the foot and 20px from its column */
 {
@@ -524,7 +525,13 @@ const floodCheck = (K, slides, png, row, need) => {
   {
     const context = await browser.newContext({ viewport: { width: 1180, height: 820 } }), page = await context.newPage();
     await page.goto(URL + "report.html", { waitUntil: "load" });
-    got.doc = await page.evaluate(() => { const st = document.querySelector(".amb-stack"), t = document.querySelector(".amb-tile"); return { gap: st ? getComputedStyle(st).rowGap : null, tile: t ? getComputedStyle(t).boxShadow !== "none" : null }; });
+    /* 0.7.52: a document stands on its wash, where a tile is its own glass (--amb-glass-tile as resolved on it) with no shadow; a tile in a pane there is still the card */
+    got.doc = await page.evaluate(() => { const cs = getComputedStyle, st = document.querySelector(".amb-stack"), t = document.querySelector(".amb-tile"), probe = document.createElement("i"), pane = document.createElement("div");
+      if (!st || !t) return { gap: null, tile: null };
+      const gap = cs(st).rowGap, own = document.createElement("i"); probe.style.boxShadow = "var(--amb-shadow-card)"; t.parentElement.append(probe);
+      own.style.backgroundColor = "var(--amb-glass-tile)"; t.append(own); const glass = cs(own).backgroundColor; own.remove();
+      pane.className = "amb-pane"; pane.innerHTML = '<div class="amb-tile"><span class="amb-tile__label">Owed</span><span class="amb-tile__figure">3</span></div>'; st.append(pane);
+      return { gap, tile: { shadow: cs(t).boxShadow, ground: cs(t).backgroundColor }, glass, card: cs(probe).boxShadow, inPane: cs(pane.firstElementChild).boxShadow }; });
     await context.close();
   }
   {
@@ -547,10 +554,11 @@ const floodCheck = (K, slides, png, row, need) => {
       const rec = document.querySelectorAll(".amb-split--panes > .amb-stack")[1], shell = document.querySelector(".amb-shell"); rec.scrollTop = 300; rec.dispatchEvent(new Event("scroll")); await new Promise((f) => setTimeout(f, 100));
       const before = shell.hasAttribute("data-amb-moved"); document.querySelector(".amb-split--panes").hidden = true; await new Promise((f) => setTimeout(f, 150));
       return { before, after: shell.hasAttribute("data-amb-moved") }; });
-    /* the catalogue keeps the document look */
+    /* the catalogue keeps the document look: its page is no wash, so its tiles keep the card; from 0.7.52 the hour's stages
+       (amb-screen--wash) show a tile on a wash, glass with none */
     await page.goto(URL + "index.html", { waitUntil: "load" });
-    got.catalogue = await page.evaluate(() => { const t = [...document.querySelectorAll("#top .amb-tile")].find((x) => !x.closest(".amb-tiles--strip") && !x.closest(".amb-frame")), st = [...document.querySelectorAll("#top .amb-stack")].find((x) => !x.closest(".amb-frame"));
-      return { tile: t ? getComputedStyle(t).boxShadow !== "none" : null, gap: st ? getComputedStyle(st).rowGap : null }; });
+    got.catalogue = await page.evaluate(() => { const tiles = [...document.querySelectorAll("#top .amb-tile")].filter((x) => !x.closest(".amb-tiles--strip") && !x.closest(".amb-frame")), t = tiles.find((x) => !x.closest(".amb-screen--wash")), w = tiles.find((x) => x.closest(".amb-screen--wash")), st = [...document.querySelectorAll("#top .amb-stack")].find((x) => !x.closest(".amb-frame"));
+      return { tile: t ? getComputedStyle(t).boxShadow !== "none" : null, washTile: w ? getComputedStyle(w).boxShadow !== "none" : null, gap: st ? getComputedStyle(st).rowGap : null }; });
     await context.close();
   }
   {
@@ -570,10 +578,10 @@ const floodCheck = (K, slides, png, row, need) => {
     && got.rail.foot === 24 && got.rail.gap === 20 && got.heroPanes === false
     && B.below >= 19 && B.moved && B.clip !== "none" && B.room === "-20px"
     && !P.rest && P.moved && P.clip !== "none" && !P.back
-    && got.doc.gap === "16px" && got.doc.tile !== false
+    && got.doc.gap === "16px" && !!got.doc.tile && got.doc.tile.shadow === "none" && got.doc.tile.ground === got.doc.glass && /rgba\(.*, 0?\.\d+\)$/.test(got.doc.glass) && got.doc.card !== "none" && got.doc.inPane === got.doc.card
     && got.hiddenSplit >= 19 && got.filtersFirst.below >= 19 && got.filtersFirst.queuePad === "28px" && got.stale.before && !got.stale.after
-    && got.print === "0px" && got.catalogue.tile === true && got.catalogue.gap === "16px" && got.small === false;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  the work screen's look: panes ${L.gap} apart, no shadow on a task, a pane, a tile, a plate or an inner pane; the rail ${got.rail.foot}px above the foot and ${got.rail.gap}px from its column; the cap on a moved screen and gone at rest, none from panes under a hero; with no hero the panes open ${B.below}px under the bar; a hidden place with the split, filters first, a stale mark, a 40px scroll, print and the catalogue each right; a document keeps its look${ok ? "" : " " + JSON.stringify(got)}`);
+    && got.print === "0px" && got.catalogue.tile === true && got.catalogue.washTile === false && got.catalogue.gap === "16px" && got.small === false;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  the work screen's look: panes ${L.gap} apart, no shadow on a task, a pane, a tile, a plate or an inner pane; the rail ${got.rail.foot}px above the foot and ${got.rail.gap}px from its column; the cap on a moved screen and gone at rest, none from panes under a hero; with no hero the panes open ${B.below}px under the bar; a hidden place with the split, filters first, a stale mark, a 40px scroll, print and the catalogue (its tiles the card, a tile on the hour's wash glass) each right; a document keeps its gap, its tiles glass with no shadow on its wash and the card's in a pane${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "work screen look", ...got, pass: ok });
 }
@@ -625,7 +633,8 @@ const floodCheck = (K, slides, png, row, need) => {
 }
 /* no drop shadow (0.7.10, R25): on a work screen no task, settings group, pane or tile casts one, nor the app bar's
    circles; the tab bar and the save bar keep theirs on a phone, where they float over the page, and from 960px keep
-   only their top highlight; a document and the catalogue keep their shadows */
+   only their top highlight; the catalogue keeps its shadows, and from 0.7.52 a document's tiles, strips and verdicts on its
+   wash are their own glass (--amb-glass-tile, read on each) with none, while a pane there and a tile in that pane keep the card's */
 {
   const got = {}, outer = (s) => s !== "none" && s.split(/,(?![^(]*\))/).some((x) => { if (/inset/.test(x)) return false; const n = (x.replace(/(rgba?|hsla?|oklch|color)\([^)]*\)/g, "").match(/-?[\d.]+px/g) || []).map(parseFloat); return n.slice(0, 3).some((v) => v !== 0); });
   for (const width of [390, 1180, 1440]) {
@@ -645,15 +654,23 @@ const floodCheck = (K, slides, png, row, need) => {
   {
     const context = await browser.newContext({ viewport: { width: 1180, height: 860 } }), page = await context.newPage();
     await page.goto(URL + "report.html", { waitUntil: "load" });
-    got.doc = await page.evaluate(() => [...document.querySelectorAll(".amb-tile, .amb-pane, .amb-verdict")].slice(0, 4).map((e) => getComputedStyle(e).boxShadow));
+    /* 0.7.52: on a document's wash every tile, strip and verdict is its own glass (--amb-glass-tile, read on each) and casts none; a pane there, and a tile in it, cast the card's */
+    got.doc = await page.evaluate(() => {
+      const cs = getComputedStyle, sc = document.querySelector(".amb-screen"), st = sc.querySelector(".amb-stack"), add = document.createElement("div"), probe = document.createElement("i");
+      add.innerHTML = '<div class="amb-pane"><div class="amb-tile"><span class="amb-tile__label">In a pane</span></div></div><div class="amb-tiles amb-tiles--strip"><div class="amb-tile"><span class="amb-tile__label">A</span></div><div class="amb-tile"><span class="amb-tile__label">B</span></div></div>';
+      const [pane] = add.children; [...add.children].forEach((x) => st.append(x));
+
+      const wash = [...sc.querySelectorAll(".amb-tile:not(.amb-tiles--strip > .amb-tile), .amb-tiles--strip, .amb-verdict")].filter((e) => !e.closest(".amb-pane")).map((e) => { const own = document.createElement("i"); own.style.backgroundColor = "var(--amb-glass-tile)"; e.append(own); const glass = cs(own).backgroundColor; own.remove(); return { shadow: cs(e).boxShadow, ground: cs(e).backgroundColor, glass }; });
+      return { wash, pane: cs(pane).boxShadow, inPane: cs(pane.firstElementChild).boxShadow };
+    });
     await page.goto(URL + "index.html", { waitUntil: "load" });
     got.catalogue = await page.evaluate(() => { const t = [...document.querySelectorAll("#top .amb-task")].find((x) => !x.closest(".amb-frame")); return { task: t ? getComputedStyle(t).boxShadow : null, rail: getComputedStyle(document.querySelector("#page > .amb-dock > .amb-tabbar")).boxShadow }; });
     await context.close();
   }
   const ok = [390, 1180, 1440].every((w) => got[w].cards.length > 0 && got[w].cards.every((s) => s === "none") && !outer(got[w].field) && got[w].field !== "none" && got[w].bar.every((s) => !outer(s)))
     && outer(got[390].tabbar) && outer(got[390].savebar) && !outer(got[1180].tabbar) && !outer(got[1440].tabbar) && !outer(got[1180].savebar) && !outer(got[1440].savebar) && !outer(got[1180].mini) && outer(got[390].mini) && got[1180].tabbar !== "none"
-    && got.doc.length > 0 && got.doc.every(outer) && outer(got.catalogue.task) && outer(got.catalogue.rail);
-  console.log(`  ${ok ? "ok  " : "FAIL"}  no drop shadow: no card or app bar casts one at 390, 1180 and 1440; the dock and the save bar float on a phone and keep only their highlight beside the rail; a document and the catalogue keep their shadows${ok ? "" : " " + JSON.stringify(got)}`);
+    && got.doc.wash.length >= 6 && got.doc.wash.every((e) => e.shadow === "none" && e.ground === e.glass && /rgba\(.*, 0?\.\d+\)$/.test(e.glass)) && outer(got.doc.pane) && outer(got.doc.inPane) && outer(got.catalogue.task) && outer(got.catalogue.rail);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  no drop shadow: no card or app bar casts one at 390, 1180 and 1440; the dock and the save bar float on a phone and keep only their highlight beside the rail; on a document's wash its ${got.doc.wash.length} tiles, strips and verdicts are glass with none, while a pane there and a tile in it keep the card's; the catalogue keeps its shadows${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "no drop shadow", ...got, pass: ok });
 }
@@ -2556,7 +2573,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    head) and in the report (a document's page, nothing floating); the work screen's and the report's ledgers stack on a phone (the review's M2
    and N1 of 0.7.40), so at 390 each is read with amb-table--stack taken off, as a long table that fits a phone would stand (N2), at 390 by touch in Edge and in WebKit, at 1180 in Edge and WebKit and at 1440 in Edge, light and dark. Scrolled to 40 per cent of the table, every head cell stands where it was sent and nowhere else:
    its top is the room above it (the bar's foot where the bar floats over the scroller, 0 in a pane and a page), within 1px; each is
-   sticky; its ground is the nearest ground drawn under the table; its rule is a 1px solid bottom border, the table's borders
+   sticky; its ground is the nearest ground drawn under the table, or the surface where that ground is a mood's wash (a
+   document's page from 0.7.52, which must be one); its rule is a 1px solid bottom border, the table's borders
    are separate, and as drawn (the screenshot's pixels, decoded here) the row at the head's foot is that rule's colour; nothing
    of a row shows through it (a hit at the start, the middle and the end of each cell lands on that cell), also when every cell of
    the body is positioned as a chip or a glyph may make it (the head is over the rows); the caption is not pinned. In light: a head's
@@ -2607,13 +2625,15 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     if (positioned) for (const c of body) c.style.position = "relative";
     sc.scrollTop += T0.top - (S.top + room) + 0.4 * T0.height;
     const T = R(tb), opaque = (c) => { const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c); return !(a && +a[1] === 0) && c !== "transparent"; };
-    let ground = ""; for (let n = tb.parentElement; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) ground = cs(n).backgroundColor;
+    let ground = "", washed = false; for (let n = tb.parentElement; n && !ground; n = n.parentElement) if (opaque(cs(n).backgroundColor)) { ground = cs(n).backgroundColor; washed = /radial-gradient/.test(cs(n).backgroundImage); }
+    /* 0.7.52: where that ground is a mood's wash, the head stands on a surface (nothing it hides shows through; glass seamed) */
+    const probe = document.createElement("i"); probe.style.backgroundColor = "var(--amb-surface)"; tb.parentElement.append(probe); const surface = cs(probe).backgroundColor; probe.remove();
     const at = (x, y) => { const e = document.elementFromPoint(x, y); return e && e.closest("th"); };
     const hits = ths.map((t) => { const r = R(t), y = r.top + r.height / 2; return [r.left + 6, r.left + r.width / 2, r.right - 6].map((x) => at(x, y) === t); });
     const r0 = R(ths[0]), line = cs(ths[0]);
     return {
       kind: /amb-stack/.test(sc.className) ? "pane" : /amb-sheet/.test(sc.className) ? "sheet" : "screen", room, scrolled: Math.round(sc.scrollTop), tops: ths.map((t) => Math.round((R(t).top - S.top) * 10) / 10),
-      sticky: ths.every((t) => cs(t).position === "sticky"), z: ths.map((t) => num(cs(t).zIndex)), ground, bgs: ths.map((t) => cs(t).backgroundColor), collapse: cs(tb).borderCollapse,
+      sticky: ths.every((t) => cs(t).position === "sticky"), z: ths.map((t) => num(cs(t).zIndex)), ground, washed, surface, bgs: ths.map((t) => cs(t).backgroundColor), collapse: cs(tb).borderCollapse,
       rule: [line.borderBottomStyle, num(line.borderBottomWidth), line.borderBottomColor], caption: cs(tb.querySelector("caption")).position, hits, inTable: T.bottom - r0.bottom,
       head: { left: r0.left, top: r0.top, bottom: r0.bottom, width: r0.width }, rows: body.length, doc: document.documentElement.scrollWidth <= innerWidth + 1, scr: sc.scrollWidth <= sc.clientWidth + 1,
     };
@@ -2649,13 +2669,16 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     need(K + " the room above is " + (which === "doc" || (which === "work" && w >= 960) ? "0" : "the app bar's foot, 52px"), which === "doc" || (which === "work" && w >= 960) ? room === 0 : room >= 40);
     need(K + " every head cell is sticky", g.sticky);
     need(K + " every head cell stands at the room above, within 1px " + g.tops.join(","), g.tops.every((t) => Math.abs(t - room) <= 1));
-    need(K + " the head cell's ground is the nearest ground drawn under the table", !!g.ground && g.bgs.every((b) => b === g.ground));
+    /* 0.7.52: a document's page is its mood's wash, so there the head stands on a surface; elsewhere on the nearest ground drawn */
+    const headGround = g.washed ? g.surface : g.ground;
+    if (which === "doc") need(K + " a document's page is its mood's wash (" + g.ground + ")", g.washed);
+    need(K + (g.washed ? " on the wash the head cell's ground is the surface " + g.surface : " the head cell's ground is the nearest ground drawn under the table") + " (" + g.bgs.join(", ") + ")", !!g.ground && rgba(headGround)[3] === 1 && g.bgs.every((b) => b === headGround));
     need(K + " the head's rule is a 1px solid bottom border, in a table of separate borders", g.rule[0] === "solid" && g.rule[1] === 1 && g.collapse === "separate" && rgba(g.rule[2])[3] > 0);
     need(K + " the caption is not pinned", g.caption === "static");
     need(K + " no row shows through the head (a hit at each cell's start, middle and end lands on that cell)", g.hits.every((x) => x.every(Boolean)));
     need(K + " nothing scrolls sideways", g.doc && g.scr);
     /* the rule as drawn: the row at the head's foot is the rule's colour over the head's ground */
-    const y0 = Math.round(g.head.bottom) - 4, want = blend(g.rule[2], g.ground);
+    const y0 = Math.round(g.head.bottom) - 4, want = blend(g.rule[2], headGround);
     let shot = null;
     try { shot = decode(await page.screenshot({ type: "png", clip: { x: Math.round(g.head.left) + 2, y: y0, width: 4, height: 6 } })); } catch (x) { shot = null; }
     g.drawn = shot ? [2, 3, 4].map((r) => shot.at(1, r).join(",")) : ["the head is off the screen"];
@@ -2856,7 +2879,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a long table's head kept in view: scrolled to 40 per cent of a ledger of twelve lines, every head cell is sticky at the room above it (the bar's foot where the bar floats over the screen, 0 in a pane that scrolls apart and on a document's page, the safe area as part of it), on the ground the table stands on, its rule drawn at its foot, no row through it, over the rows; a head's line below it, never spanning, over the cells; the dock, a pane's foot and the bar over the head; a stacked one unchanged; forced colours and print; at 390 in Edge and WebKit, 1180 in Edge and WebKit and 1440 in Edge, light and dark${ok ? "" : " " + bad.join(" | ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a long table's head kept in view: scrolled to 40 per cent of a ledger of twelve lines, every head cell is sticky at the room above it (the bar's foot where the bar floats over the screen, 0 in a pane that scrolls apart and on a document's page, the safe area as part of it), on the ground the table stands on (a surface on a document's wash), its rule drawn at its foot, no row through it, over the rows; a head's line below it, never spanning, over the cells; the dock, a pane's foot and the bar over the head; a stacked one unchanged; forced colours and print; at 390 in Edge and WebKit, 1180 in Edge and WebKit and 1440 in Edge, light and dark${ok ? "" : " " + bad.join(" | ")}`);
   if (!ok) failed++;
   audits.push({ what: "a long table's head kept in view", ...got, pass: ok });
 }
@@ -4675,6 +4698,315 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   console.log(`  ${ok ? "ok  " : "FAIL"}  a brief line: at 320 and 390 in Edge and 390 in WebKit, light and dark, the title and the one lead figure on the first line, the words under them, the labelled figure under those, the bar last and the width of the row, no two cells overlapping and a chip with no pill${ok ? "" : " " + JSON.stringify(bad)}`);
   if (!ok) failed++;
   audits.push({ what: "a brief line", ...got, pass: ok });
+}
+
+/* 0.7.52: every page on its mood, and the mood that follows the hour (rule 14, CONTRACT section 4).
+   (a) The wash: the report, the plan, the dashboard, the stay and the paper, at 390 and 1180, light and dark, in Edge. The
+   screen's computed ground is the base with three radials over it, in the computed --amb-wash-1, -2 and -3; with what the
+   screen holds hidden (the hero's flood kept), its pixels just under the hero and across the screen's middle are not the
+   flat base (some pixel of each row 4 or more from it, the dark moods' washes being near their base); and a column of
+   pixels across the flood's end (from 80 per cent of the hero's height to 30px past its foot, the mask ending at 96), at
+   10, 50 and 90 per cent of its width, steps no more than SEAM
+   from one pixel to the next: the flood fades into the wash with no seam where it ends.
+   The hour, on the plan (Lagoon) served as hour-on.html with data-amb-hour beside its mood and src/hour.js in its head
+   (a route here, so no specimen page turns with the clock the shots are taken at), the clock held (page.clock) in Kuala
+   Lumpur's time:
+   (b) at 10:00, 16:00, 16:30, 19:30 and 05:30, light and dark, data-amb-now and data-amb-turn are lagoon and none, lagoon
+   flare and 0, lagoon flare and 30, flare dusk and 30, dusk lagoon and 30; at rest and at minute 0 the shell's --amb-base,
+   mesh and ink are the written mood's (docs/contrast.json, within 1); at minute 30 each lies between the two moods' (each
+   channel of an sRGB token within them, and every token more than 2 from both ends where they differ);
+   (f) at minute 30 of each turn, light and dark, twelve tokens (the grounds, the mesh, the wash and the inks) within 2 a
+   channel of the build's own mix (scripts/build-tokens.mjs between(): the mesh in OKLab, the rest in sRGB, a token the
+   build turns at the middle whole from minute 30), recomputed here with scripts/colour.mjs;
+   (c) under reduced motion, 16:20 is lagoon and 16:40 flare, with no data-amb-turn, each in its mood's colours;
+   (d) in print at 16:30 the attributes are set but the shell's colours are the written mood's (as with data-amb-hour taken
+   off), and no wash is drawn; (e) at 16:30 a shell with no data-amb-hour, and a slate shell with it, set no attribute and
+   keep their written colours, also with lagoon flare 30 forced onto <html>;
+   (g) the restyle one step costs on the longest specimen page (the catalogue, its shell given data-amb-hour): data-amb-turn
+   30 to 31 and back, timed to a forced style and layout and to the frame that draws it, the median printed. No page
+   error. Each red by a mutation of a served copy (scripts kept out of the tree): the wash's radials, the flood's mask,
+   the hour block in tokens.css, hour.js's turn, its reduced-motion rule, the block's screen query, and slate's exclusion */
+{
+  const C = await import(pathToFileURL(resolve(ROOT, "scripts", "colour.mjs")).href);
+  const SOLVED = JSON.parse(readFileSync(resolve(ROOT, "docs", "contrast.json"), "utf8"));
+  const tok = (mood, mode, k) => C.parse(SOLVED.moods[mood][mode].tokens[k]);
+  const KEYS = ["base", "surface", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3", "ink", "ink-2", "ink-3"], MESH = new Set(["mesh-1", "mesh-2", "mesh-3"]);
+  const lerp = (a, b, p) => a.map((x, i) => x + (b[i] - x) * p);
+  const labOf = (c) => { const o = C.oklch(c); return [o.l, o.c * Math.cos(o.h), o.c * Math.sin(o.h)]; };
+  const labMix = (a, b, p) => { const [l, x, y] = lerp(labOf(a), labOf(b), p); return C.srgb({ l, c: Math.hypot(x, y), h: Math.atan2(y, x) }); };
+  const legs = (n) => [Number(Math.min((n * 200) / 60, 100).toFixed(4)), Number(Math.max((n * 200) / 60 - 100, 0).toFixed(4))];
+  const fromLab = ([l, x, y]) => C.srgb({ l, c: Math.hypot(x, y), h: Math.atan2(y, x) });
+  const labVia = (a, via, b, n) => { const [p, q] = legs(n).map((x) => x / 100); return fromLab(lerp(lerp(labOf(a), labOf(via), p), labOf(b), q)); };
+  const mixAt = (from, to, mode, k, n) => { const via = SOLVED.hour?.[from + " " + to]?.[mode]?.via?.[k]; if (via) return labVia(tok(from, mode, k), C.parse(via), tok(to, mode, k), n); const half = (SOLVED.hour?.[from + " " + to]?.[mode]?.half || []).includes(k), p = half ? (n < 30 ? 0 : 1) : Number(((n * 100) / 60).toFixed(4)) / 100; return (MESH.has(k) ? labMix : lerp)(tok(from, mode, k), tok(to, mode, k), p); };
+  const far = (a, b) => Math.max(...a.map((x, i) => Math.abs(x - b[i])));
+  const SEAM = 8;
+  /* page-side: tokens as the shell computes them, each turned into 0 to 255 by a canvas (a mix computes to color() or oklab()) */
+  const READ = (keys) => {
+    const el = document.querySelector("[data-amb-hour]") || document.querySelector(".amb-shell"), p = document.createElement("i"), cv = document.createElement("canvas");
+    cv.width = cv.height = 1; const x = cv.getContext("2d", { willReadFrequently: true }), out = {};
+    el.append(p);
+    for (const k of keys) { p.style.color = "var(--amb-" + k + ")"; const c = getComputedStyle(p).color; x.clearRect(0, 0, 1, 1); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); out[k] = [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); }
+    p.remove();
+    const sc = document.querySelector(".amb-screen");
+    return { now: document.documentElement.getAttribute("data-amb-now"), turn: document.documentElement.getAttribute("data-amb-turn"), tokens: out, wash: sc ? getComputedStyle(sc).backgroundImage : null };
+  };
+  const got = { wash: {}, hour: {}, mix: {}, still: {}, print: {}, alone: {}, cost: {}, app: {}, panes: {} }, bad = { wash: [], hour: [], mix: [], still: [], print: [], alone: [], cost: [], app: [], panes: [] };
+  const needOf = (which) => (name, cond) => { if (!cond) bad[which].push(name); };
+
+  /* (a) the wash */
+  {
+    const need = needOf("wash");
+    for (const name of ["report", "plan", "dashboard", "stay", "paper"]) for (const width of [390, 1180]) for (const scheme of ["light", "dark"]) {
+      const K = `${name} ${width} ${scheme}`, context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: scheme }), page = await context.newPage(), errs = [];
+      page.on("pageerror", (e) => errs.push(String(e)));
+      await page.goto(URL + name + ".html", { waitUntil: "load" });
+      await page.waitForTimeout(300);
+      const g = got.wash[K] = await page.evaluate(() => {
+        const sc = document.querySelector(".amb-screen"), cs = getComputedStyle(sc), hero = sc.querySelector(":scope > .amb-hero.amb-mesh:not(.amb-hero--cover)"), p = document.createElement("i");
+        const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+        sc.append(p); const col = (k) => { p.style.color = "var(--amb-" + k + ")"; return getComputedStyle(p).color; };
+        const base = col("base"), washes = ["wash-1", "wash-2", "wash-3"].map(col); p.remove();
+        for (const e of sc.children) if (e !== hero) e.style.visibility = "hidden";
+        if (hero) for (const e of hero.children) e.style.visibility = "hidden";
+        for (const e of document.querySelectorAll(".amb-shell > :not(.amb-screen)")) e.style.visibility = "hidden";
+        const after = hero && getComputedStyle(hero, "::after");
+        return { image: cs.backgroundImage, ground: cs.backgroundColor, base, washes, screen: R(sc), hero: hero && R(hero), flood: after && { content: after.content, mask: after.maskImage || after.webkitMaskImage || "none", stops: (after.backgroundImage.match(/radial-gradient/g) || []).length } };
+      });
+      await page.waitForTimeout(100);
+      const png = floodPng(await page.screenshot({ type: "png" })), base = (/\d+, \d+, \d+/.exec(g.base) || ["0, 0, 0"])[0].split(", ").map(Number);
+      const S = g.screen, xs = Array.from({ length: 12 }, (_, i) => S.l + ((i + 0.5) / 12) * (S.r - S.l));
+      const row = (y) => Math.max(...xs.map((x) => far(png.at(x, y), base)));
+      g.under = row(Math.min((g.hero ? g.hero.b : S.t + 28) + 12, S.b - 2));
+      g.middle = row((S.t + S.b) / 2);
+      need(K + ": the screen's ground is the base (" + g.ground + " against " + g.base + ")", g.ground === g.base);
+      need(K + ": three radials in the computed wash over it", (g.image.match(/radial-gradient/g) || []).length === 3 && g.washes.every((w) => g.image.includes(w)));
+      need(K + ": drawn under the hero, not the flat base (" + g.under + " from it at most)", g.under >= 4);
+      need(K + ": drawn mid-screen, not the flat base (" + g.middle + " from it at most)", g.middle >= 4);
+      if (name !== "paper") {
+        need(K + ": the hero's flood is its own layer, three stops masked away down it", !!g.flood && g.flood.content !== "none" && g.flood.stops === 3 && /gradient/.test(g.flood.mask));
+        if (g.hero) {
+          const H = g.hero, steps = [0.1, 0.5, 0.9].map((f) => { const x = H.l + f * (H.r - H.l); let worst = 0; for (let y = Math.round(H.t + 0.8 * (H.b - H.t)); y < Math.min(H.b + 30, S.b - 1); y++) worst = Math.max(worst, far(png.at(x, y), png.at(x, y + 1))); return worst; });
+          g.seam = steps;
+          need(K + ": no seam where the flood ends (the largest step a pixel across the flood's end, at 10, 50 and 90 per cent: " + steps.join(", ") + ")", steps.every((s) => s <= SEAM));
+        }
+      }
+      need(K + ": no page error", !errs.length);
+      await context.close();
+    }
+  }
+
+  /* the hour's page: the plan (Lagoon), served with data-amb-hour beside its mood (or not, or slate) and hour.js in its head */
+  const SHELL = '<div class="amb-shell" data-mood="lagoon">', VARIANT = { on: '<div class="amb-shell" data-mood="lagoon" data-amb-hour>', none: SHELL, slate: '<div class="amb-shell" data-mood="slate" data-amb-hour>' };
+  const hourAt = async (hhmm, { variant = "on", scheme = "light", motion = "no-preference", media = "screen", width = 1180 } = {}) => {
+    const context = await browser.newContext({ viewport: { width, height: 820 }, colorScheme: scheme, reducedMotion: motion, timezoneId: "Asia/Kuala_Lumpur" }), errs = [];
+    let served = false;
+    await context.route(URL + "hour-*.html", async (route) => {
+      const res = await route.fetch({ url: URL + "plan.html" }), text = await res.text(), body = text.replace(SHELL, VARIANT[route.request().url().replace(/^.*hour-|\.html$/g, "")]).replace("</head>", '<script src="../src/hour.js"></script>\n</head>');
+      served = body.includes("../src/hour.js") && (variant === "none" || body.includes("data-amb-hour>")); await route.fulfill({ response: res, body });
+    });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.clock.setFixedTime(new Date(`2026-12-04T${hhmm}:00+08:00`));
+    await page.goto(URL + "hour-" + variant + ".html", { waitUntil: "load" });
+    await page.waitForTimeout(300);
+    if (media !== "screen") { await page.emulateMedia({ media }); await page.waitForTimeout(100); }
+    return { context, page, errs, served: () => served };
+  };
+  const TIMES = [["10:00", "lagoon", null, "lagoon", "lagoon", 60], ["16:00", "lagoon flare", "0", "lagoon", "flare", 0], ["16:30", "lagoon flare", "30", "lagoon", "flare", 30], ["19:30", "flare dusk", "30", "flare", "dusk", 30], ["05:30", "dusk lagoon", "30", "dusk", "lagoon", 30]];
+  /* (b) and (f): the hour at five times, light and dark */
+  {
+    const need = needOf("hour"), needMix = needOf("mix");
+    for (const [hhmm, now, turn, from, to, n] of TIMES) for (const mode of ["light", "dark"]) {
+      const K = `${hhmm} ${mode}`, { context, page, errs, served } = await hourAt(hhmm, { scheme: mode });
+      const r = got.hour[K] = await page.evaluate(READ, KEYS);
+      need(K + ": served with data-amb-hour and hour.js", served());
+      need(K + `: data-amb-now "${r.now}" (want "${now}"), data-amb-turn ${r.turn} (want ${turn})`, r.now === now && r.turn === turn);
+      for (const k of ["base", "mesh-1", "mesh-2", "mesh-3", "ink"]) {
+        const v = r.tokens[k], a = tok(from, mode, k), b = tok(to, mode, k), at = n === 60 ? b : n === 0 ? a : null;
+        if (at) need(K + `: --amb-${k} ${v} is ${n === 60 ? "the written mood's" : from + "'s at minute 0"} ${at}`, far(v, at) <= 1);
+        else need(K + `: --amb-${k} ${v} lies between ${from}'s ${a} and ${to}'s ${b}`, (MESH.has(k) || v.every((x, i) => x >= Math.min(a[i], b[i]) - 1 && x <= Math.max(a[i], b[i]) + 1)) && (far(a, b) <= 4 || (far(v, a) > 2 && far(v, b) > 2)));
+      }
+      if (n === 30) for (const k of KEYS) {
+        const want = mixAt(from, to, mode, k, 30).map(Math.round), mid = SOLVED.hour?.[from + " " + to]?.[mode]?.middle?.[k];
+        needMix(K + `: --amb-${k} ${r.tokens[k]} against the build's ${want}`, far(r.tokens[k], want) <= 2);
+        if (mid) needMix(K + `: the recomputed ${k} ${want} is the build's own middle ${mid}`, far(want, C.parse(mid)) <= 1);
+      }
+      need(K + ": no page error", !errs.length);
+      await context.close();
+    }
+  }
+  /* (c) reduced motion: the mood turns at the blend's middle, with no minute */
+  {
+    const need = needOf("still");
+    for (const [hhmm, mood] of [["16:20", "lagoon"], ["16:40", "flare"]]) {
+      const { context, page, errs } = await hourAt(hhmm, { motion: "reduce" }), r = got.still[hhmm] = await page.evaluate(READ, ["base", "mesh-1", "ink"]);
+      need(hhmm + `: data-amb-now "${r.now}" (want "${mood}") and no data-amb-turn (${r.turn})`, r.now === mood && r.turn === null);
+      for (const k of ["base", "mesh-1", "ink"]) need(hhmm + `: --amb-${k} ${r.tokens[k]} is ${mood}'s ${tok(mood, "light", k)}`, far(r.tokens[k], tok(mood, "light", k)) <= 1);
+      need(hhmm + ": no page error", !errs.length);
+      await context.close();
+    }
+  }
+  /* (d) print at 16:30: the attributes set, the colours the written mood's, no wash */
+  {
+    const need = needOf("print"), keys = ["base", "surface", "mesh-1", "wash-1", "ink", "ink-2"];
+    const { context, page, errs } = await hourAt("16:30", { media: "print" });
+    const turned = got.print.turned = await page.evaluate(READ, keys);
+    await page.evaluate(() => document.querySelector("[data-amb-hour]").removeAttribute("data-amb-hour"));
+    const written = got.print.written = await page.evaluate(READ, keys);
+    need(`the attributes are set (${turned.now}, ${turned.turn})`, turned.now === "lagoon flare" && turned.turn === "30");
+    for (const k of keys) need(`--amb-${k} in print ${turned.tokens[k]} is the written mood's ${written.tokens[k]}`, far(turned.tokens[k], written.tokens[k]) === 0);
+    need("no wash in print (" + turned.wash + ")", turned.wash === "none");
+    need("no page error", !errs.length);
+    await context.close();
+  }
+  /* (e) a shell with no data-amb-hour, and a slate shell with it, at 16:30: no attribute, the written colours, also with the turn forced */
+  {
+    const need = needOf("alone"), keys = ["base", "mesh-1", "wash-1", "ink"];
+    for (const [variant, mood] of [["none", "lagoon"], ["slate", "slate"]]) for (const mode of ["light", "dark"]) {
+      const K = `${variant} ${mode}`, { context, page, errs, served } = await hourAt("16:30", { variant, scheme: mode });
+      const r = await page.evaluate(READ, keys);
+      await page.evaluate(() => { document.documentElement.setAttribute("data-amb-now", "lagoon flare"); document.documentElement.setAttribute("data-amb-turn", "30"); });
+      const forced = await page.evaluate(READ, keys);
+      got.alone[K] = { r, forced };
+      need(K + ": served with hour.js", served());
+      need(K + `: no attribute set (${r.now}, ${r.turn})`, r.now === null && r.turn === null);
+      for (const k of keys) for (const [how, x] of [["", r], [" with lagoon flare 30 forced", forced]]) need(K + `: --amb-${k}${how} ${x.tokens[k]} is ${mood}'s ${tok(mood, mode, k)}`, far(x.tokens[k], tok(mood, mode, k)) <= 1);
+      need(K + ": no page error", !errs.length);
+      await context.close();
+    }
+  }
+  /* (g) one step's restyle on the longest specimen page */
+  {
+    const need = needOf("cost");
+    for (const width of [390, 1180]) {
+      const context = await browser.newContext({ viewport: { width, height: 844 } }), page = await context.newPage(), errs = [];
+      page.on("pageerror", (e) => errs.push(String(e)));
+      await page.goto(URL, { waitUntil: "load" });
+      await page.waitForTimeout(500);
+      const g = got.cost[width] = await page.evaluate(async () => {
+        const sh = document.querySelector(".amb-shell"), root = document.documentElement, frame = () => new Promise((f) => requestAnimationFrame(() => f()));
+        const base = () => getComputedStyle(sh).getPropertyValue("--amb-base").trim(), med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+        sh.setAttribute("data-amb-hour", ""); root.setAttribute("data-amb-now", "lagoon flare"); root.setAttribute("data-amb-turn", "30"); await frame(); await frame();
+        const at30 = base(), forced = [], drawn = [];
+        root.setAttribute("data-amb-turn", "31"); const at31 = base(); root.setAttribute("data-amb-turn", "30"); await frame(); await frame();
+        for (let i = 0; i < 11; i++) { const t0 = performance.now(); root.setAttribute("data-amb-turn", i % 2 ? "30" : "31"); void document.body.offsetHeight; base(); forced.push(performance.now() - t0); await frame(); }
+        for (let i = 0; i < 11; i++) drawn.push(await new Promise((f) => requestAnimationFrame(() => { const t0 = performance.now(); root.setAttribute("data-amb-turn", i % 2 ? "30" : "31"); setTimeout(() => f(performance.now() - t0), 0); })));
+        return { elements: document.querySelectorAll("*").length, at30, at31, forced: Math.round(med(forced) * 10) / 10, drawn: Math.round(med(drawn) * 10) / 10, worst: Math.round(Math.max(...forced) * 10) / 10 };
+      });
+      console.log(`  note  the hour's restyle at ${width}px on the catalogue (${g.elements} elements): data-amb-turn 30 to 31, a forced style and layout ${g.forced} ms (median of 11, worst ${g.worst} ms), to the frame drawn ${g.drawn} ms`);
+      need(width + ": the step changes the base (" + g.at30 + " to " + g.at31 + ")", g.at30 !== g.at31 && !!g.at30);
+      need(width + ": timed", Number.isFinite(g.forced) && Number.isFinite(g.drawn));
+      need(width + ": no page error", !errs.length);
+      await context.close();
+    }
+  }
+  /* (h) to (k), the review's finding 4: an app's screen on its wash, read in the two wash frames of specimen/wash.html (spec-frame--wash:
+     a working shell with split panes, a long ledger and a foot; a phone whose record ends the screen over its dock), at 390
+     (each frame under 960px) and 1180 (the working shell 960px or more), light and
+     dark, in Edge. (h) The bar: the working shell's compact hero's ::after (its flood) is none from 960px, in the screen and
+     with the hero and panes moved into a place, and "" under 960px. (i) The foot: no ground of its own (no image, a clear
+     colour); its ::before is the capsule's glass (the computed --amb-glass-capsule, a blur where backdrop-filter is
+     supported), masked in from its top; where the record ends the screen over the dock (the phone, and the working shell
+     under 960px) the ::before runs on under the dock (its bottom 40px or more below the foot), beside the rail (1180) it
+     stops at the foot, and in a pane its mask is two gradients, in from its top over 48px and from its start over 16px,
+     intersected; its ::after lays no ground; in forced colours the foot is Canvas and its ::before is none. (j) The
+     panes from 960px (the frame 960px or more, the window 640px or more tall): the split's ::before is drawn ("") where
+     backdrop-filter is supported (else none), absolute, z-index 1, top 0, 24px tall, with no ground (rgba(0, 0, 0, 0)) and
+     no image, a blur of 32px alone (no saturate), masked from the ink down to clear; no pane stack is masked; with the
+     record pane scrolled past the ledger's head, the head stands at the pane's top within 1px, z-index 1, on the surface,
+     with no row above it. Fable's design review of 04 Dec 2026 set these, and a tile's glass as --amb-glass-tile. (k) The report as a window shows it, not page-tall, at its top and scrolled
+     (docs/shots/<width>-doc-report-view*.jpg), each shot taken */
+  {
+    const need = needOf("app"), needPanes = needOf("panes");
+    for (const width of [390, 1180]) for (const scheme of ["light", "dark"]) for (const forced of ["none", "active"]) {
+      if (forced === "active" && scheme === "dark") continue;
+      const K = `${width} ${scheme}${forced === "active" ? " forced" : ""}`, context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme }), page = await context.newPage(), errs = [];
+      page.on("pageerror", (e) => errs.push(String(e)));
+      await page.emulateMedia({ forcedColors: forced });
+      await page.goto(URL + "wash.html", { waitUntil: "load" });
+      await page.waitForTimeout(400);
+      const g = got.app[K] = await page.evaluate(async () => {
+        const cs = (e, x) => getComputedStyle(e, x), out = {}, wait = () => new Promise((f) => setTimeout(f, 150));
+        for (const f of document.querySelectorAll(".spec-frame--wash")) {
+          const sh = f.querySelector(".amb-shell"), sc = sh.querySelector(".amb-screen"), foot = sc.querySelector(".amb-foot"), hero = sc.querySelector(":scope > .amb-hero"), probe = document.createElement("i");
+          probe.style.backgroundColor = "Canvas"; probe.style.color = "var(--amb-glass-capsule)"; foot.append(probe); const canvas = cs(probe).backgroundColor, glass = cs(probe).color; probe.remove();
+          const b = cs(foot, "::before"), a = cs(foot, "::after"), inPane = !!foot.closest(".amb-split--panes");
+          const o = out[f.classList.contains("spec-frame--wide") ? "work" : "phone"] = { width: Math.round(sh.getBoundingClientRect().width), flood: cs(hero, "::after").content, canvas, glass, blurs: CSS.supports("backdrop-filter", "blur(1px)") || CSS.supports("-webkit-backdrop-filter", "blur(1px)"),
+            foot: { image: cs(foot).backgroundImage, ground: cs(foot).backgroundColor, before: { content: b.content, ground: b.backgroundColor, blur: b.backdropFilter || b.webkitBackdropFilter || "none", mask: b.maskImage || b.webkitMaskImage || "none", composite: b.maskComposite || b.webkitMaskComposite || "", inPane, below: Math.round(parseFloat(b.bottom)) }, after: { content: a.content, ground: a.backgroundColor } } };
+          const sp = sc.querySelector(":scope > .amb-split--panes");
+          if (sp) {
+            const sb = cs(sp, "::before"), surf = document.createElement("i"); surf.style.backgroundColor = "var(--amb-surface)"; sp.append(surf);
+            o.split = { content: sb.content, position: sb.position, z: sb.zIndex, top: sb.top, height: sb.height, image: sb.backgroundImage, ground: sb.backgroundColor, blur: sb.backdropFilter || sb.webkitBackdropFilter || "none", mask: sb.maskImage || sb.webkitMaskImage || "none" };
+            /* the record pane scrolled past the ledger's head: the head flush at the pane's top, on the surface, no row above it */
+            const rec = sp.querySelectorAll(":scope > .amb-stack")[1], tb = rec.querySelector("table.amb-table--long"), th = tb.querySelector("thead th"), R = (e) => e.getBoundingClientRect(), surface = cs(surf).backgroundColor; surf.remove();
+            rec.style.scrollBehavior = "auto"; rec.scrollTop += R(tb).top - R(rec).top + 0.4 * R(tb).height; await wait();
+            const S = R(rec), H = R(th), above = [...tb.querySelectorAll("tbody > tr")].map((r) => R(r)).map((r) => Math.min(r.bottom, H.top) - Math.max(r.top, S.top)).filter((v) => v > 0.5);
+            o.stacks = [...sp.querySelectorAll(":scope > .amb-stack")].map((st) => ({ mask: cs(st).maskImage || cs(st).webkitMaskImage || "none", headTop: cs(st).getPropertyValue("--amb-head-top").trim() }));
+            o.head = { scrolled: rec.scrollTop > 0, sticky: cs(th).position === "sticky", gap: Math.round((H.top - S.top) * 10) / 10, z: cs(th).zIndex, ground: cs(th).backgroundColor, surface, above: above.length };
+            /* the bar's flood in a place: the hero and the panes moved into one */
+            const place = document.createElement("div"); place.className = "amb-place"; sc.insertBefore(place, hero); place.append(hero, sp); await wait();
+            o.placeFlood = cs(hero, "::after").content;
+          }
+        }
+        return out;
+      });
+      need(K + ": both wash frames found (" + Object.keys(g).join(", ") + ")", !!g.work && !!g.phone && !!g.work.split);
+      if (!g.work || !g.phone || !g.work.split) { await context.close(); continue; }
+      const wide = g.work.width >= 960, none =(c) => /^rgba\(.*,\s*0\)$/.test(c) || c === "transparent";
+      for (const [which, o] of Object.entries(g)) {
+        const at = `${K} ${which} (${o.width}px)`, f = o.foot, under = which === "phone" || !wide;
+        if (which === "work") need(at + `: the bar's flood ${wide ? "none from 960px" : '"" under 960px'} (${o.flood}, in a place ${o.placeFlood})`, forced === "active" ? o.flood === "none" : wide ? o.flood === "none" && o.placeFlood === "none" : o.flood === '""' && o.placeFlood === '""');
+        if (forced === "active") { need(at + `: in forced colours the foot is Canvas (${f.ground} against ${o.canvas}) and its ::before none (${f.before.content})`, f.ground === o.canvas && f.before.content === "none"); continue; }
+        need(at + `: the foot lays no ground (${f.image}, ${f.ground})`, f.image === "none" && none(f.ground));
+        need(at + `: its ::before is the capsule's glass (${f.before.ground} against ${o.glass}, ${f.before.blur})`, f.before.content === '""' && f.before.ground === o.glass && (!o.blurs || /blur\(/.test(f.before.blur)));
+        need(at + `: masked in from its top (${f.before.mask.slice(0, 60)})`, /^linear-gradient\(rgba\(0, 0, 0, 0\)/.test(f.before.mask));
+        if (f.before.inPane && wide) need(at + `: in a pane, masked in from its top over 48px and from its start over 16px, the two intersected (${f.before.mask}, ${f.before.composite})`, /^linear-gradient\(rgba\(0, 0, 0, 0\), rgb\([^)]*\) 48px\), linear-gradient\(to right, rgba\(0, 0, 0, 0\), rgb\([^)]*\) 16px\)$/.test(f.before.mask) && /^intersect(, intersect)?$/.test(f.before.composite));
+        need(at + `: ${under ? "running on under the dock" : "stopping at the foot beside the rail"} (its bottom ${f.before.below}px)`, under ? f.before.below <= -40 : f.before.below === 0);
+        need(at + `: its ::after lays no ground (${f.after.ground})`, none(f.after.ground));
+        if (which === "work" && wide) {
+          const s = o.split, h = o.head, alpha = (c) => { const m = /rgba\(.*,\s*([\d.]+)\)$/.exec(c); return m ? +m[1] : 1; };
+          needPanes(at + `: the split's ::before is ${o.blurs ? "drawn" : "none"}, absolute, z-index 1, at the top, 24px tall (${s.content}, ${s.position}, ${s.z}, ${s.top}, ${s.height})`, s.content === (o.blurs ? '""' : "none") && (!o.blurs || (s.position === "absolute" && s.z === "1" && s.top === "0px" && s.height === "24px")));
+          needPanes(at + `: a blur of 32px alone, no ground and no image (${s.blur}, ${s.ground}, ${s.image})`, s.ground === "rgba(0, 0, 0, 0)" && s.image === "none" && (!o.blurs || s.blur === "blur(32px)"));
+          needPanes(at + `: masked from the ink down to clear (${s.mask})`, /^linear-gradient\(rgb\([^)]*\), rgba\(0, 0, 0, 0\)\)$/.test(s.mask));
+          needPanes(at + `: no mask on a pane stack (${o.stacks.map((x) => x.mask).join("; ")})`, o.stacks.every((x) => x.mask === "none"));
+          needPanes(at + `: the ledger's head pinned at the pane's top (${h.gap}px off), z-index ${h.z}, on the surface (${h.ground} against ${h.surface}), no row above it (${h.above})`, h.scrolled && h.sticky && Math.abs(h.gap) <= 1 && h.z === "1" && h.ground === h.surface && h.above === 0);
+        }
+      }
+      if (forced === "none") await page.locator(".spec-frame--wash").nth(width >= 960 ? 0 : 1).screenshot({ path: resolve(SHOTS, `${width}-wash-${width >= 960 ? "work" : "phone"}${scheme === "dark" ? "-dark" : ""}.jpg`), type: "jpeg", quality: 80 });
+      need(K + ": no page error", !errs.length);
+      await context.close();
+    }
+    for (const [width, height] of [[390, 844], [1180, 820]]) {
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: width === 390 ? 2 : 1 }), page = await context.newPage();
+      await page.goto(URL + "report.html", { waitUntil: "load" });
+      await page.waitForTimeout(300);
+      const views = got.app["view " + width] = [];
+      for (const [what, by] of [["view", 0], ["view-scrolled", 1.5]]) {
+        views.push(await page.evaluate((by) => { const sc = document.querySelector(".amb-screen"); sc.style.scrollBehavior = "auto"; sc.scrollTop = by * innerHeight; return Math.round(sc.scrollTop); }, by));
+        await page.waitForTimeout(250);
+        await page.screenshot({ path: resolve(SHOTS, `${width}-doc-report-${what}.jpg`), type: "jpeg", quality: 80 });
+      }
+      need(`the report at ${width} as a window shows it, at its top and scrolled (${views.join(", ")})`, views[0] === 0 && views[1] > 0);
+      await context.close();
+    }
+  }
+  const SAY = {
+    app: "an app on its wash: in specimen/wash.html's two frames at 390 and 1180, light and dark, the working bar's flood none from 960px (in a place too) and there under it; the foot no ground, its ::before the capsule's glass masked in from the top, on under the dock where the record ends the screen and not beside the rail, its ::after no ground, and in forced colours Canvas with no ::before; the report shot as a window shows it, at its top and scrolled",
+    panes: "an app's panes on the wash: from 960px the split's ::before is a 24px band at its top, z-index 1, no ground, a 32px blur alone, masked from the ink down to clear; no pane stack is masked; a foot in a pane masked from its top and its start, intersected; a pinned ledger head stands at its pane's top on the surface, z-index 1, with no row above it",
+    wash: `a page on its wash: the report, the plan, the dashboard, the stay and the paper at 390 and 1180, light and dark, stand on the base with the mood's three wash radials over it, drawn under the hero and mid-screen, and the hero's flood fades into it with no step over ${SEAM} a pixel`,
+    hour: "the hour: with the clock held at 10:00, 16:00, 16:30, 19:30 and 05:30, light and dark, data-amb-now and data-amb-turn are right and the shell's base, mesh and ink are the written mood's at rest and between the two moods in a blend",
+    mix: "the hour's mix: at minute 30 of each turn, light and dark, twelve tokens within 2 a channel of the build's own mix",
+    still: "the hour under reduced motion: 16:20 is lagoon and 16:40 flare, with no minute, each in its mood's colours",
+    print: "the hour in print: at 16:30 the attributes are set but the colours are the written mood's, and no wash is drawn",
+    alone: "the hour leaves a page alone: at 16:30 a shell with no data-amb-hour and a slate shell set no attribute and keep their colours, light and dark, also with a turn forced",
+    cost: "the hour's restyle: one step timed on the catalogue at 390 and 1180",
+  };
+  for (const which of Object.keys(SAY)) {
+    const ok = !bad[which].length;
+    console.log(`  ${ok ? "ok  " : "FAIL"}  ${SAY[which]}${ok ? "" : " " + bad[which].join(" | ")}`);
+    if (!ok) failed++;
+    audits.push({ what: SAY[which].split(":")[0], ...got[which], pass: ok });
+  }
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */

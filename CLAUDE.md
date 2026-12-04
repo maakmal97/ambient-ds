@@ -45,6 +45,12 @@ here first and pulled, never typed into an app.
     so print stays light). The stylesheet draws the flood, the wash and a break's mesh, never a
     class on the slide. What stands on the flood and the mesh is in `--amb-ink` alone (rule 4); the
     wash carries every ink measured on it, and its tiles are glass.
+14. The mood may follow the hour, as Salt QR's does (the owner's word of 04 Dec 2026), only by
+    `data-amb-hour` beside `data-mood`, on a shell or an app's `<html>`. `src/hour.js` sets two
+    attributes on `<html>` (`data-amb-now`, `data-amb-turn`) and the `content` of a `theme-color` meta, and
+    nothing else; the colours of every minute are generated and measured in `scripts/build-tokens.mjs`,
+    never set by a script. Print, a page with no script and a browser with no `color-mix()` show the
+    written mood. Slate never turns.
 
 ## 2. The loop
 

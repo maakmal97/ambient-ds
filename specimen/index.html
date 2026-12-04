@@ -59,7 +59,7 @@
 <div class="amb-appbar"><span></span><button type="button" class="amb-circle" id="theme" aria-label="Switch between light and dark"><svg class="amb-icon" aria-hidden="true"><use href="#amb-moon"/></svg></button></div>
 <main class="amb-screen amb-screen--docked spec-page" id="top">
 <header class="amb-hero amb-mesh">
-<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.51</span>
+<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.52</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
 <p class="amb-hero__time">0.7 Salt, 14 Nov 2026</p>
@@ -68,7 +68,7 @@
 <div class="amb-wrap amb-wrap--wide">
 <p class="amb-blurb">Ambient takes the playlist screen of a music player and makes it a wallet. A mood floods the top of the screen, a solid ground carries the rows below, and glass floats over both. Every colour is solved from four seeds a mood, and every pair is measured before it ships.</p>
 <button type="button" class="amb-more" aria-expanded="false" aria-controls="lead-drawer" data-amb-less="Less">More</button>
-<div class="amb-drawer" id="lead-drawer" hidden><div class="amb-stat"><span class="amb-stat__label">Moods</span><span class="amb-stat__value">4, in 2 modes</span></div><div class="amb-stat"><span class="amb-stat__label">Pairs measured</span><span class="amb-stat__value">3088</span></div><div class="amb-stat"><span class="amb-stat__label">Of 100 in the reference</span><span class="amb-stat__value">42 kept, 43 merged</span></div><div class="amb-stat"><span class="amb-stat__label">Fonts shipped</span><span class="amb-stat__value">None</span></div></div>
+<div class="amb-drawer" id="lead-drawer" hidden><div class="amb-stat"><span class="amb-stat__label">Moods</span><span class="amb-stat__value">4, in 2 modes</span></div><div class="amb-stat"><span class="amb-stat__label">Pairs measured</span><span class="amb-stat__value">3416</span></div><div class="amb-stat"><span class="amb-stat__label">Of 100 in the reference</span><span class="amb-stat__value">42 kept, 43 merged</span></div><div class="amb-stat"><span class="amb-stat__label">Fonts shipped</span><span class="amb-stat__value">None</span></div></div>
 <div class="amb-stack"><div class="amb-segment" role="group" aria-label="Mood of this page">
 <button type="button" class="amb-segment__opt" aria-pressed="true" data-amb-mood="lagoon">Lagoon</button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="flare">Flare</button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="dusk">Dusk</button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="slate">Slate</button>
 </div></div>
@@ -82,7 +82,7 @@
 <tr><td data-label="Mood"><strong>Dusk</strong></td><td data-label="In the reference">Essentials</td><td data-label="In Salt QR">DuitNow Transfer</td><td data-label="In the vault">Loans and commitments</td></tr>
 <tr><td data-label="Mood"><strong>Slate</strong></td><td data-label="In the reference">Frozen state</td><td data-label="In Salt QR">Sign-in and admin</td><td data-label="In the vault">Locked, frozen and admin</td></tr>
 </tbody></table>
-<p class="spec-note">3088 pairs of colour are measured on every build, and a pair under its floor stops the build. Each panel below shows a mood's colours and, for every ink, the lowest ratio it reaches on any ground it may sit on.</p>
+<p class="spec-note">3416 pairs of colour are measured on every build, and a pair under its floor stops the build. Each panel below shows a mood's colours and, for every ink, the lowest ratio it reaches on any ground it may sit on.</p>
 <div class="spec-grid">
 <article class="amb-pane spec-mood" data-theme="light" data-mood="lagoon">
 <div class="amb-mesh spec-mood__mesh"><span>Lagoon, light</span><span class="amb-chip amb-chip--glass">text 4.57:1 or better</span></div>
@@ -219,7 +219,7 @@
 <tr><td>series-1</td><td>series-2 (the next series)</td><td class="is-num">1.68</td></tr>
 <tr><td>series-2</td><td>series-3 (the next series)</td><td class="is-num">1.40</td></tr>
 <tr><td>series-3</td><td>series-4 (the next series)</td><td class="is-num">1.40</td></tr>
-<tr><td>series-4</td><td>wash-2 (a slide's ground)</td><td class="is-num">3.10</td></tr>
+<tr><td>series-4</td><td>wash-1 (a slide's ground)</td><td class="is-num">3.10</td></tr>
 <tr><td>kind-1</td><td>kind-5 (on another rung)</td><td class="is-num">1.43</td></tr>
 <tr><td>kind-2</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.51</td></tr>
 <tr><td>kind-3</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.52</td></tr>
@@ -277,6 +277,9 @@
 </tbody></table>
 </article>
 </div>
+<h3 class="spec-h3">The hour</h3><p class="spec-note">A page stands on its mood: a document, a dashboard, a place and the ground round a paper on the mood's wash, its headline on the mood's flood fading into it, its tiles glass; an app's screen asks for the same with amb-screen--wash. A shell that carries data-amb-hour beside its data-mood follows the hour, as Salt QR does: Dusk turns to Lagoon at 05:00, Lagoon to Flare at 16:00 and Flare to Dusk at 19:00, each blended over an hour. src/hour.js reads the clock and sets data-amb-now (the mood at rest, or the two in a blend) and data-amb-turn (the minute into the blend) on the page's root; the stylesheet does the rest, so print and a page with no script keep the mood written, and Slate never turns. The three washes of the day, side by side, each with a tile of glass on it:</p><div class="spec-stage spec-stage--col"><div class="spec-grid"><div class="spec-stage spec-stage--mesh amb-screen--wash" data-mood="lagoon"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Lagoon</span><span class="amb-tile__figure">05:00 to 16:00</span><span class="amb-tile__delta amb-muted">From Dusk over the hour from 05:00</span></div></div></div>
+<div class="spec-stage spec-stage--mesh amb-screen--wash" data-mood="flare"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Flare</span><span class="amb-tile__figure">16:00 to 19:00</span><span class="amb-tile__delta amb-muted">From Lagoon over the hour from 16:00</span></div></div></div>
+<div class="spec-stage spec-stage--mesh amb-screen--wash" data-mood="dusk"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Dusk</span><span class="amb-tile__figure">19:00 to 05:00</span><span class="amb-tile__delta amb-muted">From Flare over the hour from 19:00</span></div></div></div></div></div>
 </div>
 </section>
 <section id="scale" class="spec-anchor">

@@ -75,7 +75,7 @@ ok("dark is a twilight, never black: all 16 dark grounds are lighter than #1c1c1
   && darkGrounds.every((m) => [0, 2, 4].reduce((s, i) => s + parseInt(m[1].slice(i, i + 2), 16), 0) > 84));
 ok("a mode is two inherited switches, so the nearest data-theme wins however they nest",
   tokens.includes(':root, [data-theme="light"] { --amb-on-light: initial; --amb-on-dark: ; }') && tokens.includes('[data-theme="dark"] { --amb-on-light: ; --amb-on-dark: initial; }')
-  && tokens.includes(":root,\n[data-theme],\n[data-mood] {\n  --amb-base: var(--amb-on-light, var(--amb-l-base)) var(--amb-on-dark, var(--amb-d-base));")
+  && tokens.includes(":root,\n[data-theme],\n[data-mood],\n[data-amb-hour] {\n  --amb-base: var(--amb-on-light, var(--amb-l-base)) var(--amb-on-dark, var(--amb-d-base));")
   && !tokens.includes('] [data-mood'));
 
 /* ---- 2. the page: nothing the policy would refuse ---- */
@@ -88,12 +88,18 @@ ok("the specimen's code canvases carry no radius and nothing is laid over the co
   && /\.amb-codeframe__field > canvas[^{]*\{[^}]*border-radius: 0/.test(ambient));
 ok("every dialog, field and switch on the specimen has a name", [...html.matchAll(/<(dialog|input)\b[^>]*>/g)].every((m) =>
   /aria-label(ledby)?=/.test(m[0]) || /class="amb-(input|vh|rating__input|slider__input)/.test(m[0])), "a dialog or switch without aria-label");
-for (const js of ["src/ambient.js", "specimen/specimen.js", "specimen/audit.js"]) {
+for (const js of ["src/ambient.js", "src/hour.js", "specimen/specimen.js", "specimen/audit.js"]) {
   const s = read(...js.split("/"));
   ok(js + " writes no markup, no style attribute and runs no string as code", !/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setAttribute\(\s*["']style|\.style\./.test(s));
   ok(js + " waits on no animation or transition ending", !/animationend|transitionend/.test(s));
 }
 
+{
+  /* rule 14: the hour sets two attributes on <html> (and a theme-color meta's content) and nothing else */
+  const h = read("src", "hour.js"), sets = [...h.matchAll(/(\w+)\.(setAttribute|removeAttribute)\(\s*"([^"]+)"/g)].map((m) => m[1] + " " + m[3]);
+  ok("src/hour.js sets data-amb-now and data-amb-turn on <html>, a theme-color's content, and nothing else", sets.length > 0
+    && sets.every((x) => ["root data-amb-now", "root data-amb-turn", "meta content"].includes(x)) && !/\b(style|classList|className|innerText|textContent)\b/.test(h), sets.join(", "));
+}
 /* ---- 3. the words ---- */
 const DASH = /[\u2013\u2014]/, US = /\b(colors?|centers?|centered|behaviors?|gr[a]y|favorites?|organi[z]e[ds]?|customi[z]e[ds]?|recogni[z]e[ds]?|cancel[e]d|label[e]d|analy[z]e[ds]?|catalog|equali[z]ers?|license[ds]?\b(?= the))\b/i;
 for (const f of files) {

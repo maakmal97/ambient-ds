@@ -2107,6 +2107,120 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-foot { position: static; margin: 0; padding: 0; background: none; }
   .amb-foot::after { content: none; }
 }
+/* ---- Every page on its mood (the owner's word of 04 Dec 2026: artifacts, decks, apps and the rest all vibrant, as Salt QR
+   is, with the changing colour). A screen that opens with a document's headline (a report, a plan, a dashboard, a place, a
+   system explained) or holds a paper stands on its mood's wash: the mesh's three stops again, in the wash's own colours
+   (--amb-wash-*, solved so that every ink, state, line, series and kind measured on the base holds on them, on every blend
+   of them with the base and on the circle glass over those), over the base. No class is asked of a page. An app opts in
+   with amb-screen--wash on its screen, so a routine pull repaints no app. The wash is the screen's own background: the
+   screen is the scroller, and a background that is not local is drawn on the scroller's box, so it stays put while what
+   the screen holds scrolls over it: a scroll paints what it painted on the base, though the browser rasters more for it. The headline's mesh becomes a
+   flood on a layer of its own under the headline, masked away down it, so it fades into the wash with no band of the base
+   (the slide's flood, 0.7.51). On the wash a tile, a strip and a verdict are the circle's glass, as on a slide; a pane, a
+   plate, a map and the Wi-Fi card keep their solid surface, and so does whatever stands in them (a chart, a table). A
+   table that pins its head stands on a surface of its own, a card, so its rows and its head share one ground. A paper's
+   sheet and its cover keep theirs, so a paper has the wash round its sheet only. A deck is drawn on its own (above).
+   Every screen is named in :where(), so these weigh what their parts weigh and a working shell's bar can take its flood
+   away. They stand after the foot, which they redraw, and before forced colours, which take them back. A screen's alone:
+   print is light on a surface (rule 13). ---- */
+@media screen {
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) {
+    --amb-table-ground: var(--amb-surface);
+    background-color: var(--amb-base);
+    background-repeat: no-repeat;
+    background-image:
+      radial-gradient(ellipse 74% 80% at 100% 0%, var(--amb-wash-2) 14%, transparent 78%),
+      radial-gradient(ellipse 50% 50% at 64% 48%, var(--amb-wash-3) 0%, transparent 74%),
+      radial-gradient(ellipse 98% 86% at 0% 58%, var(--amb-wash-1) 16%, transparent 80%);
+  }
+  /* the flood: the headline's own mesh, on a layer under what it holds, faded as the mesh was (whole to half its height,
+     nothing at 96%) but into the wash. An ::after, since a working shell's bar draws its strip on the ::before */
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) > .amb-hero.amb-mesh:not(.amb-hero--cover),
+  :where(.amb-screen--wash) .amb-place > .amb-hero.amb-mesh { position: relative; isolation: isolate; background: none; }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) > .amb-hero.amb-mesh:not(.amb-hero--cover)::after,
+  :where(.amb-screen--wash) .amb-place > .amb-hero.amb-mesh::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-image:
+      radial-gradient(ellipse 74% 80% at 100% 0%, var(--amb-mesh-2) 14%, transparent 78%),
+      radial-gradient(ellipse 50% 50% at 64% 48%, var(--amb-mesh-3) 0%, transparent 74%),
+      radial-gradient(ellipse 98% 86% at 0% 58%, var(--amb-mesh-1) 16%, transparent 80%);
+    -webkit-mask-image: linear-gradient(to bottom, currentColor 50%, transparent 96%);
+    mask-image: linear-gradient(to bottom, currentColor 50%, transparent 96%);
+  }
+  /* a working shell's bar from 960px stands on the page's ground with no mesh behind it (its second ink is not measured
+     on the mesh): here, on the wash, in a place or straight in the screen */
+  @container amb (min-width: 960px) {
+    .amb-shell--work :is(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) > .amb-hero--compact.amb-mesh::after,
+    .amb-shell--work .amb-screen--wash .amb-place > .amb-hero--compact.amb-mesh::after { content: none; }
+  }
+  /* on the wash, a tile, a strip of tiles and a verdict are glass, the tile's (lighter than the circle's in dark, so a tile
+     stands up from the wash and never sinks under the base), measured over each blend of the wash */
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) :is(.amb-tile:not(.amb-tiles--strip > .amb-tile), .amb-tiles--strip, .amb-verdict):not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) { background: var(--amb-glass-tile); box-shadow: none; }
+  /* a table that pins its head (long, or wide in its frame) stands on a card: the surface, the line and the corner a pane
+     has, with the text a step in from its sides, so the pinned head and column share the rows' ground. A stacking table
+     pins nothing on a phone and stays on the wash there */
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) :is(.amb-table--long:not(.amb-table--stack), .amb-wide):not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) { border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) :is(.amb-table--long:not(.amb-table--stack), .amb-wide > .amb-table--wide):not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > :is(thead, tbody, tfoot) > tr > :first-child { padding-left: var(--amb-space-4); }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) :is(.amb-table--long:not(.amb-table--stack), .amb-wide > .amb-table--wide):not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > :is(thead, tbody, tfoot) > tr > :last-child { padding-right: var(--amb-space-4); }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) :is(.amb-table--long:not(.amb-table--stack), .amb-wide > .amb-table--wide):not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > :is(tbody, tfoot):last-child > tr:last-child > * { border-bottom: 0; }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-wide:not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > .amb-table--wide > caption { padding: var(--amb-space-3) var(--amb-space-4) var(--amb-space-2); }
+  /* the long table's head keeps the card's corners as it rides over the rows */
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-table--long:not(.amb-table--stack, .amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > thead > tr:first-child > :first-child { border-top-left-radius: var(--amb-radius-lg); }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-table--long:not(.amb-table--stack, .amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > thead > tr:first-child > :last-child { border-top-right-radius: var(--amb-radius-lg); }
+  @container amb (min-width: 720px) {
+    :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-table--long.amb-table--stack:not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) { border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); }
+    :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-table--long.amb-table--stack:not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > :is(thead, tbody, tfoot) > tr > :first-child { padding-left: var(--amb-space-4); }
+    :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-table--long.amb-table--stack:not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > :is(thead, tbody, tfoot) > tr > :last-child { padding-right: var(--amb-space-4); }
+    :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-table--long.amb-table--stack:not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > :is(tbody, tfoot):last-child > tr:last-child > * { border-bottom: 0; }
+    :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-table--long.amb-table--stack:not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > thead > tr:first-child > :first-child { border-top-left-radius: var(--amb-radius-lg); }
+    :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-table--long.amb-table--stack:not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) > thead > tr:first-child > :last-child { border-top-right-radius: var(--amb-radius-lg); }
+  }
+  /* a foot on the wash lays no ground of its own: what scrolls under it passes behind the capsule's glass, as under the
+     dock, faded in over the pill's height above the pill so no edge stands behind the main action. Where the foot's record
+     ends the screen over a dock, the same glass runs on under the dock and its ::after keeps only the taps */
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-foot { background: none; }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-foot::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: var(--amb-solid-capsule);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, currentColor var(--amb-pill-h));
+    mask-image: linear-gradient(to bottom, transparent, currentColor var(--amb-pill-h));
+  }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-foot::after { background: none; }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) :where(.amb-screen--docked > .amb-stack:last-child, .amb-screen--docked .amb-place > .amb-stack:not(:has(~ :not([hidden]))), .amb-screen--docked .amb-place > .amb-split:not(:has(~ :not([hidden]))) > .amb-stack:last-child, .amb-screen--docked > .amb-split:last-child > .amb-stack:last-child) > .amb-foot::before { bottom: calc(-1 * (var(--amb-tabbar-h) + var(--amb-dock-inset) + var(--amb-safe-bottom) + var(--amb-foot-mini, 0px))); }
+  @container amb (min-width: 960px) {
+    .amb-shell--rail > :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-foot::before { bottom: 0; }
+    @media (min-height: 640px) {
+      /* a foot in a pane fades in at the pane's side too, so its glass shows no edge there */
+      :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-split--panes > .amb-stack > .amb-foot::before { bottom: 0; -webkit-mask-image: linear-gradient(to bottom, transparent, currentColor var(--amb-pill-h)), linear-gradient(to right, transparent, currentColor var(--amb-space-4)); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, currentColor var(--amb-pill-h)), linear-gradient(to right, transparent, currentColor var(--amb-space-4)); mask-composite: intersect; }
+      /* panes on the wash blur what scrolls up under the place head, and lay nothing of their own: the fade is a blur alone,
+         masked away downward, so nothing shows at rest until rows pass under it. Where a browser cannot blur, and for anyone
+         who asks for less transparency, there is no fade. A head pinned in a pane, later in the page, is drawn over it at the
+         pane's top */
+      :is(.amb-screen--wash, .amb-screen--wash .amb-place) > .amb-split--panes::before { content: none; }
+    }
+  }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-foot::before { background: var(--amb-glass-capsule); -webkit-backdrop-filter: blur(var(--amb-blur-capsule)) saturate(180%); backdrop-filter: blur(var(--amb-blur-capsule)) saturate(180%); }
+    @container amb (min-width: 960px) {
+      @media (min-height: 640px) { :is(.amb-screen--wash, .amb-screen--wash .amb-place) > .amb-split--panes::before { content: ""; background: none; -webkit-backdrop-filter: blur(var(--amb-blur-capsule)); backdrop-filter: blur(var(--amb-blur-capsule)); -webkit-mask-image: linear-gradient(to bottom, currentColor, transparent); mask-image: linear-gradient(to bottom, currentColor, transparent); } }
+    }
+  }
+  /* for anyone who asks for less transparency, a tile is its solid surface again, the foot the capsule's solid, and the panes lay no fade */
+  @media (prefers-reduced-transparency: reduce) {
+    :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) :is(.amb-tile:not(.amb-tiles--strip > .amb-tile), .amb-tiles--strip, .amb-verdict):not(.amb-pane *, .amb-plate *, .amb-card *, .amb-paper *, .amb-sheet *, .amb-slide *) { background: var(--amb-surface); box-shadow: var(--amb-shadow-card); }
+    :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-foot::before { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    :is(.amb-screen--wash, .amb-screen--wash .amb-place) > .amb-split--panes::before { content: none; }
+  }
+}
 @media (forced-colors: active) {
   .amb-chip:not(.amb-chip--glass):is(.amb-kind-1, .amb-kind-2, .amb-kind-3, .amb-kind-4, .amb-kind-5, .amb-kind-6) > .amb-chip__dot { background: CanvasText; }
   .amb-foot, .amb-foot::after { background: Canvas; }
@@ -2377,6 +2491,10 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 @media (forced-colors: active) {
   .amb-mesh, .amb-card, .amb-thumb, .amb-slide--break > .amb-slide__face { background-image: none; }
   .amb-slide__face:has(> .amb-slide__body), .amb-slide__face:has(> .amb-slide__body)::before { background-image: none; }
+  /* a page's wash and its headline's flood, as a slide's */
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) { background-image: none; }
+  :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) > .amb-hero.amb-mesh:not(.amb-hero--cover)::after,
+  :where(.amb-screen--wash) .amb-place > .amb-hero.amb-mesh::after, :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-foot::before { content: none; }
   .amb-pill, .amb-circle, .amb-tabbar, .amb-mini, .amb-savebar, .amb-toast, .amb-sheet, .amb-pane, .amb-plate, .amb-tile, .amb-card, .amb-input, .amb-segment, .amb-thumb { border: 1px solid CanvasText; }
   .amb-segment__opt[aria-pressed="true"], .amb-tab[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
   /* a payment code keeps its own two colours, or it cannot be scanned */

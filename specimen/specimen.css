@@ -90,8 +90,9 @@ html, body { height: 100%; }
 .spec-stage > .amb-appbar { position: static; flex: 1 1 100%; padding: 0; }
 
 /* the catalogue is itself a docked shell with an app bar, so Ambient reads it as a work screen; it shows each part as
-   a document does: the 16px gap and every part's own shadow. A framed shell inside it keeps its own look */
-@scope (#top) to (.amb-shell) {
+   a document does: the 16px gap and every part's own shadow. A framed shell inside it keeps its own look, and a stage
+   on the wash keeps its glass */
+@scope (#top) to (.amb-shell, .amb-screen--wash) {
   :scope .amb-stack { gap: var(--amb-space-4); }
   :scope > :where(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split) + :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-split) { margin-top: var(--amb-space-4); }
   :scope .amb-tile:not(.amb-tiles--strip > .amb-tile), :scope .amb-plate { box-shadow: var(--amb-shadow-card); }

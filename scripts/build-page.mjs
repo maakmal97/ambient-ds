@@ -32,7 +32,10 @@
  * name, a number on an arrow, or a key and a table out of step with the drawing; and, in a register (0.7.47), a group
  * row's toggle that is not its one button, a brief line with no title or not one lead figure, a part with nothing in it
  * that is not one line of words across every column, tables with the same heads that follow each other or stand apart
- * without amb-table--even, a day column outside an even table, and a reference that is not words in a button or a link.
+ * without amb-table--even, a day column outside an even table, and a reference that is not words in a button or a link; and, for the
+ * hour (rule 14), data-amb-hour on anything but a shell, with no data-mood beside it, or beside slate. A body that carries
+ * data-amb-hour gets src/hour.js inline in its head, so the first frame is in the hour's mood; any other body gets neither
+ * the script nor the hour's block of tokens.css.
  *
  * --artifact writes the page as Claude's Artifact tool takes it: no doctype, html, head or body.
  * An app never uses this: an app carries the system by tools/designsync.mjs (docs/CONTRACT.md). */
@@ -45,7 +48,7 @@ const args = process.argv.slice(2), ARTIFACT = args.includes("--artifact");
 const [bodyPath, outPath, title] = args.filter((a) => !a.startsWith("--"));
 if (!bodyPath || !outPath || !title) { console.log('usage: node scripts/build-page.mjs <body.html> <out.html> "<Title>" [--artifact]'); process.exit(2); }
 const read = (...p) => readFileSync(resolve(...p), "utf8").replace(/\r\n/g, "\n");
-const CSS = read(ROOT, "src", "tokens.css").trimEnd() + "\n" + read(ROOT, "src", "ambient.css"), JS = read(ROOT, "src", "ambient.js"), SPRITE = read(ROOT, "src", "icons.svg").trim();
+const CSS = read(ROOT, "src", "tokens.css").trimEnd() + "\n" + read(ROOT, "src", "ambient.css"), JS = read(ROOT, "src", "ambient.js"), HOUR = read(ROOT, "src", "hour.js"), SPRITE = read(ROOT, "src", "icons.svg").trim();
 const body = read(bodyPath);
 
 /* ---- the rules a page can be read for ---- */
@@ -104,6 +107,16 @@ const bad = (n, what) => wrong.push(`line ${line(n.at)}: ${what}`);
 const soon = [], warn = (n, what) => soon.push(`line ${line(n.at)}: ${what}`);
 const open = (n) => `<${n.tag}${n.cls.length ? ' class="' + n.cls.join(" ") + '"' : ""}>`;
 const DAY = "\\d{2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{4}", DATE = new RegExp("\\b" + DAY + "\\b");
+
+/* ---- the hour (rule 14): data-amb-hour stands beside a data-mood, on the shell, and turns any mood but slate ---- */
+const hourly = (n) => /(?:^|\s)data-amb-hour(?=[\s=/]|$)/.test(n.attrs), HOURLY = find(top, hourly);
+for (const n of HOURLY) {
+  const mood = attr(n, "data-mood"), part = ["amb-thumb", "amb-card", "amb-chip"].find((c) => n.cls.includes(c));
+  if (part) bad(n, `data-amb-hour on ${open(n)}: a ${part.slice(4)} keeps the mood it is given, whatever the hour. The hour turns the page, so it stands on the shell, beside its mood: <div class="amb-shell" data-mood="lagoon" data-amb-hour>`);
+  else if (!n.cls.includes("amb-shell")) bad(n, `data-amb-hour on ${open(n)}: only a shell turns with the hour (an app's <html> in its own markup), so the whole page turns as one. Take it off here and put it on the shell, beside its mood: <div class="amb-shell" data-mood="lagoon" data-amb-hour>`);
+  else if (!mood) bad(n, `data-amb-hour on ${open(n)}, which has no data-mood: the hour turns a mood, so it stands beside the one shown with no script and in print, on the shell: <div class="amb-shell" data-mood="lagoon" data-amb-hour>`);
+  else if (mood === "slate") bad(n, `data-amb-hour on ${open(n)} written data-mood="slate": slate is the system at rest and never turns. Take data-amb-hour off, or write the mood the page shows with no script (lagoon, flare or dusk) and let the hour turn it`);
+}
 
 /* ---- evidence: one of four words, and a source in one format ---- */
 const CLAIMS = { verified: "Verified", estimate: "Estimate", assumption: "Assumption", unverified: "Unverified" };
@@ -2034,8 +2047,17 @@ if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " +
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const inner = `${SPRITE}\n${body.trim()}`;
+/* the hour runs in the head, before the body is read, so the first frame is already in the hour's mood: only where a page asks for it */
+const hour = HOURLY.length ? `<script>\n${HOUR}</script>\n` : "";
+/* and the hour's colours (tokens.css's last block, from its own comment to its closing brace) go only where the hour runs: about 20 KB a page */
+const HOUR_CSS = /\/\* ==== The mood follows the hour \(src\/hour\.js\)[\s\S]*?\*\/\n@media screen \{\n[\s\S]*?\n\}\n/g;
+const css = HOURLY.length ? CSS : CSS.replace(HOUR_CSS, "");
+if ((CSS.match(HOUR_CSS) || []).length !== 1 || /data-amb-(now|turn)/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")) !== !!HOURLY.length) {
+  console.log('  FAIL  the hour\'s block in src/tokens.css is not one block, opened by its comment "/* ==== The mood follows the hour (src/hour.js)" and closed by a brace at the start of a line, so it cannot be cut from a page that does not turn: put that comment back in scripts/build-tokens.mjs');
+  process.exit(1);
+}
 const page = ARTIFACT
-  ? `<title>${esc(title)}</title>\n<meta name="color-scheme" content="light dark">\n<style>\n${CSS}</style>\n<div class="amb">\n${inner}\n</div>\n<script>\n${JS}</script>\n`
-  : `<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="color-scheme" content="light dark">\n<title>${esc(title)}</title>\n<style>\n${CSS}</style>\n</head>\n<body class="amb">\n${inner}\n<script>\n${JS}</script>\n</body>\n</html>\n`;
+  ? `${hour}<title>${esc(title)}</title>\n<meta name="color-scheme" content="light dark">\n<style>\n${css}</style>\n<div class="amb">\n${inner}\n</div>\n<script>\n${JS}</script>\n`
+  : `<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="color-scheme" content="light dark">\n<title>${esc(title)}</title>\n<style>\n${css}</style>\n${hour}</head>\n<body class="amb">\n${inner}\n<script>\n${JS}</script>\n</body>\n</html>\n`;
 writeFileSync(resolve(outPath), page, "utf8");
-console.log(`  ok    ${outPath}: ${Math.round(page.length / 1024)} KB, ${(body.match(/class="[^"]*\bamb-shell\b/g) || []).length} shell(s), every class, icon and colour checked`);
+console.log(`  ok    ${outPath}: ${Math.round(page.length / 1024)} KB, ${(body.match(/class="[^"]*\bamb-shell\b/g) || []).length} shell(s), every class, icon and colour checked${hour ? ", the hour in the head" : ""}`);

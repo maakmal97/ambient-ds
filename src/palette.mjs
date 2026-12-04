@@ -123,7 +123,14 @@ export const QR = { field: "#ffffff", ink: "#0b1215" };
 export const TARGET = { text: 4.6, strong: 7, edge: 3.1, floorText: 4.5, floorEdge: 3, floorApart: 1.3 };
 
 /* The dark ground is a twilight, never black: OKLCH lightness 0.30, with panes above it. */
-export const DARK = { base: 0.3, surface: 0.345, raised: 0.39, well: 0.262, chroma: 0.062 };
+export const DARK = { base: 0.3, surface: 0.345, raised: 0.39, well: 0.262, chroma: 0.062, washChroma: 0.15 };
+/* DARK.washChroma (0.7.52): a dark wash stop keeps its seed's hue at no more than this OKLCH chroma, so no mood's
+   wash is louder than another's (Dusk's seeds ran to 0.224 where Lagoon's stop at 0.107). The mesh is not held. */
+
+/* 0.7.52, the hour: a turn whose two moods would pass through mud at their middle (Lagoon's teal into Flare's coral
+   greys; Dusk's violet into Lagoon's teal goes khaki) goes by a way-point instead: for each mesh and wash stop, a colour
+   at this OKLCH hue (in degrees), at the two moods' mean lightness and chroma. Flare to Dusk needs none. */
+export const TURN_VIA = { "lagoon flare": 75, "dusk lagoon": 250 };
 export const LIGHT = { base: 0.972, well: 0.94, chroma: 0.014 };
 
 /* What a pointer's hover lays under a tab or an action: a shade in both modes. On a dark page a
@@ -135,6 +142,9 @@ export const HOVER = { light: [18, 22, 38, 0.06], dark: [10, 11, 18, 0.24] };
    its text holds over the furthest thing that can pass under it: the pill on a light page, the
    white field of a payment code on a dark one. */
 export const GLASS = {
-  light: { capsule: 0.78, mini: 0.88, sheet: 0.94, circle: 0.6 },
-  dark: { capsule: 0.8, mini: 0.86, sheet: 0.94, circle: 0.4 },
+  light: { capsule: 0.78, mini: 0.88, sheet: 0.94, circle: 0.6, tile: 0.6 },
+  dark: { capsule: 0.8, mini: 0.86, sheet: 0.94, circle: 0.4, tile: 0.5 },
 };
+/* GLASS.tile (0.7.52): a tile, a strip or a verdict on a page's wash is glass of its own, white in light and the mood's
+   raised pane in dark (the circle's scrim, made for a small button over the mesh, drew large tiles darker than the base).
+   The build makes it more solid until everything written on it holds over any blend of the wash. */

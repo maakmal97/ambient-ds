@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP, KINDS } from "../src/palette.mjs";
+import { MOODS, ACCENT, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP, KINDS, TURN_VIA } from "../src/palette.mjs";
 import { parse, hex, rgba, ratio, over, oklch, srgb, atL, solveL, lum, de2000, seen, DICHROMATS } from "./colour.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -34,6 +34,10 @@ function blends(colours, n = 8, w = [], out = []) {
   return out;
 }
 
+/* where a pointer's hover fill goes under text: an action on a ground or in a sheet, a tab on the capsule */
+const hovers = (mode, g, solid, glass, stops) => [["base", g.base], ["surface", g.surface], ["raised", g.raised], ["sheet glass", solid.sheet], ["capsule glass", solid.capsule],
+  ...stops.map((st, i) => ["capsule glass on " + STOPS[i], over(glass.capsule, st)])].map(([n, c]) => ["hover on " + n, over(HOVER[mode], c)]);
+
 /* ---- one mood in one mode: its grounds, glass, inks and mesh. A is how solid each glass is. ---- */
 function ground(key, mode, A) {
   const s = Object.fromEntries(Object.entries(MOODS[key].seeds).map(([k, v]) => [k, parse(v)]));
@@ -43,8 +47,8 @@ function ground(key, mode, A) {
         raised: atL(s.deep, DARK.raised, DARK.chroma), well: atL(s.deep, DARK.well, DARK.chroma) }
     : { base: tint(s.mid, LIGHT.base, LIGHT.chroma), surface: WHITE, raised: WHITE, well: tint(s.mid, LIGHT.well, LIGHT.chroma) };
   const glass = dark
-    ? { capsule: [...g.well, A.capsule], mini: [...g.raised, A.mini], sheet: [...g.surface, A.sheet] }
-    : { capsule: [...WHITE, A.capsule], mini: [...WHITE, A.mini], sheet: [...WHITE, A.sheet] };
+    ? { capsule: [...g.well, A.capsule], mini: [...g.raised, A.mini], sheet: [...g.surface, A.sheet], tile: [...g.raised, A.tile] }
+    : { capsule: [...WHITE, A.capsule], mini: [...WHITE, A.mini], sheet: [...WHITE, A.sheet], tile: [...WHITE, A.tile] };
   const ink = dark ? WHITE : atL(s.deep, Math.min(oklch(s.deep).l, 0.3));
   const pill = dark ? WHITE : ink;
 
@@ -59,9 +63,7 @@ function ground(key, mode, A) {
   const solid = { capsule: over(glass.capsule, g.base), mini: over(glass.mini, g.base), sheet: over(glass.sheet, g.base) };
   /* where text sits: the four grounds, and each glass over the base */
   const text = [g.base, g.surface, g.raised, g.well, solid.capsule, solid.mini, solid.sheet];
-  /* where a pointer's hover fill goes under text: an action on a ground or in a sheet, a tab on the capsule */
-  const hovered = [["base", g.base], ["surface", g.surface], ["raised", g.raised], ["sheet glass", solid.sheet], ["capsule glass", solid.capsule],
-    ...stops.map((st, i) => ["capsule glass on " + STOPS[i], over(glass.capsule, st)])].map(([n, c]) => ["hover on " + n, over(HOVER[mode], c)]);
+  const hovered = hovers(mode, g, solid, glass, stops);
   const ink2 = solveL(tint(s.mid, 0.5, 0.03), (c) => worst(c, [...text, ...hovered.map((h) => h[1])]) >= TARGET.strong, dark ? 1 : -1);
   const ink3 = solveL(tint(s.mid, 0.5, 0.03), (c) => worst(c, text) >= TARGET.text, dark ? 1 : -1);
   const edge = solveL(tint(s.mid, 0.6, 0.03), (c) => worst(c, [g.base, g.surface, g.raised, g.well]) >= TARGET.edge, dark ? 1 : -1);
@@ -133,18 +135,38 @@ function water(m, sh) {
    measured on the surface still holds there (the inks and the states as text, the field's line, a chart's series and
    the kinds as edges), on each stop, on the circle glass a tile lays over it, and on every blend of the stops with the
    surface, the glass over those, and the flood's mesh fading into each stop. Where a blend falls short, the targets
-   climb a step, as the mesh's do. ---- */
+   climb a step, as the mesh's do.
+   0.7.52, a page's wash: every page stands on the same three stops drawn over the base, so each blend with the base
+   holds the same (and the glass over it), a pointer's hover fill over the wash and over a tile on it holds the text
+   a hover carries, and the flood's ink holds where the mesh fades into the wash over the base. ---- */
+const HOVERED = (m, sh) => [m.ink, m.ink2, sh.accent, sh.neg, sh.warn];
 function wash(m, sh) {
-  const text = [m.ink, m.ink2, m.ink3, sh.accent, sh.pos, sh.neg, sh.warn], marks = [m.edge, ...m.series, ...m.kinds];
-  const glass = (c) => over(sh.circle, c), T = TARGET.floorText + 0.02, E = TARGET.floorEdge + 0.02;
+  const text = [m.ink, m.ink2, m.ink3, sh.accent, sh.pos, sh.neg, sh.warn], marks = [m.edge, ...m.series, ...m.kinds], hov = HOVERED(m, sh);
+  const glass = (c) => over(sh.circle, c), shade = (c) => over(HOVER[m.mode], c), T = TARGET.floorText + 0.02, E = TARGET.floorEdge + 0.02;
+  const holds = (stops, ground) => {
+    const bl = blends([ground, ...stops]), lit = bl.map(glass), hovered = [...bl, ...lit].map(shade);
+    return text.every((i) => worst(i, bl) >= T && worst(i, lit) >= T) && marks.every((k) => worst(k, bl) >= E)
+      && hov.every((i) => worst(i, hovered) >= T) && worst(m.ink, blends([ground, ...stops, ...m.stops])) >= T;
+  };
   for (let up = 0; up < 80; up++) {
     const t = TARGET.text + up * 0.05, e = TARGET.edge + up * 0.05;
     const pass = (c) => text.every((i) => ratio(i, c) >= t && ratio(i, glass(c)) >= t) && marks.every((k) => ratio(k, c) >= e);
-    const stops = ["mid", "high", "glow"].map((k) => solveL(m.s[k], pass, m.dark ? -1 : 1));
-    const bl = blends([m.g.surface, ...stops]), lit = bl.map(glass);
-    if (text.every((i) => worst(i, bl) >= T && worst(i, lit) >= T) && marks.every((k) => worst(k, bl) >= E) && worst(m.ink, blends([m.g.surface, ...stops, ...m.stops])) >= T) return stops;
+    const stops = ["mid", "high", "glow"].map((k) => solveL(m.s[k], pass, m.dark ? -1 : 1, m.dark ? DARK.washChroma : Infinity));
+    if (holds(stops, m.g.surface) && holds(stops, m.g.base)) return stops;
   }
-  throw new Error(`${m.key} ${m.mode}: no wash holds what a slide's body writes on it`);
+  throw new Error(`${m.key} ${m.mode}: no wash holds what a slide's body or a page writes on it`);
+}
+
+/* ---- 0.7.52, a tile's glass on a page's wash (GLASS.tile): white in light, the mood's raised pane in dark, made more
+   solid a hundredth at a time until every ink and state, and the text a hover carries through a pointer's fill, holds on
+   it over any blend of the wash with the base ---- */
+function tile(m, sh) {
+  const paged = blends([m.g.base, ...m.wash]), text = [m.ink, m.ink2, m.ink3, sh.accent, sh.pos, sh.neg, sh.warn], need = TARGET.floorText + 0.02;
+  for (let a = m.glass.tile[3]; ; a = Math.min(1, Math.round((a + 0.01) * 100) / 100)) {
+    const gl = [...m.glass.tile.slice(0, 3), a], lit = paged.map((c) => over(gl, c)), shaded = lit.map((c) => over(HOVER[m.mode], c));
+    if (text.every((i) => worst(i, lit) >= need) && HOVERED(m, sh).every((i) => worst(i, shaded) >= need)) return gl;
+    if (a >= 1) throw new Error(`${m.key} ${m.mode}: no tile glass holds what is written on it over a page's wash`);
+  }
 }
 const WASH = ["wash-1", "wash-2", "wash-3"];
 
@@ -215,6 +237,27 @@ function measure(m, sh) {
     pairs.push({ fg: n, bg: "circle glass on any blend of a slide's wash (165 sampled)", ratio: Math.floor(worst(c, glazed) * 100) / 100, min: T });
   }
   for (const [n, c] of marked) pairs.push({ fg: n, bg: "any blend of a slide's wash (165 sampled)", ratio: Math.floor(worst(c, washed) * 100) / 100, min: E });
+  /* 0.7.52, a page's wash: the same stops drawn over the base. Every ink and state on each blend with the base and on the
+     circle glass a tile, a strip or a verdict lays over it; every mark on it; the flood's ink where the mesh fades into the
+     wash over the base; and a pointer's hover fill over any blend of either wash, and over the glass on it */
+  const paged = blends([m.g.base, ...m.wash]), paned = paged.map((c) => over(sh.circle, c));
+  for (const [n, c] of inks) {
+    pairs.push({ fg: n, bg: "any blend of a page's wash over the base (165 sampled)", ratio: Math.floor(worst(c, paged) * 100) / 100, min: T });
+    pairs.push({ fg: n, bg: "circle glass on any blend of a page's wash (165 sampled)", ratio: Math.floor(worst(c, paned) * 100) / 100, min: T });
+  }
+  for (const [n, c] of marked) pairs.push({ fg: n, bg: "any blend of a page's wash over the base (165 sampled)", ratio: Math.floor(worst(c, paged) * 100) / 100, min: E });
+  /* a tile, a strip or a verdict on a page's wash is the tile's own glass (tile() above) */
+  const tiled = paged.map((c) => over(m.glass.tile, c));
+  for (const [n, c] of inks) pairs.push({ fg: n, bg: "tile glass on any blend of a page's wash (165 sampled)", ratio: Math.floor(worst(c, tiled) * 100) / 100, min: T });
+  pairs.push({ fg: "ink", bg: "any blend of the flood over a page's wash (3003 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.base, ...m.wash, ...m.stops])) * 100) / 100, min: T });
+  /* a record's foot on a page's wash lays the capsule's glass, not the base: its pill (the accent a filled pill is, and the
+     pill) and a field's line meet that glass over any blend of the wash, and the capsule's solid where glass is not drawn */
+  const footed = [...paged.map((c) => over(m.glass.capsule, c)), m.solid.capsule];
+  for (const [n, c] of [["accent (a foot's pill)", sh.accent], ["pill (a foot's pill)", m.pill], ["line-field (a foot's field)", m.edge]])
+    pairs.push({ fg: n, bg: "capsule glass on any blend of a page's wash, or its solid (166 sampled)", ratio: Math.floor(worst(c, footed) * 100) / 100, min: E });
+  const shaded = [...washed, ...glazed, ...paged, ...paned, ...tiled].map((c) => over(HOVER[m.mode], c));
+  for (const [n, c] of [["ink", m.ink], ["ink-2", m.ink2], ["accent", sh.accent], ["neg", sh.neg], ["warn", sh.warn]])
+    pairs.push({ fg: n, bg: "hover on any blend of a wash, or on the glass or a tile over it (825 sampled)", ratio: Math.floor(worst(c, shaded) * 100) / 100, min: T });
   /* each glass over the furthest thing that can pass under it */
   for (const [name, inks] of Object.entries(written(m, sh))) for (const [n, c] of inks) add(n, c, `${name} glass on ${m.under[0]}`, over(m.glass[name], m.under[1]), T);
   add("ink", m.ink, "circle glass on " + m.under[0], over(sh.circle, m.under[1]), T);
@@ -361,6 +404,96 @@ function measure(m, sh) {
   return { pairs, hues, eyes, inky };
 }
 
+/* ---- 0.7.52, the mood follows the hour, as Salt QR's does. src/hour.js sets on <html> data-amb-now (a mood at rest, or
+   "from to" in a blend) and data-amb-turn (the minute into the blend, 0 to 59). An element that carries data-amb-hour
+   beside its data-mood (never slate) takes the hour's sources; with no script, and in print, it shows the mood written.
+   Each source mixes at the minute as color-mix() does: the mesh's stops in OKLab, everything else in sRGB, and a glass
+   at the more solid of the two moods; a series and a kind turn at the middle; and where TURN_VIA names a way-point the
+   mesh and the wash go by it, in OKLab, in two legs. Every minute of every turn is measured here, in both modes, by
+   measure() itself. ---- */
+const TURNS = [["dusk", "lagoon"], ["lagoon", "flare"], ["flare", "dusk"]];
+const OKLAB = new Set(STOPS);
+const GROUNDS = new Set(["base", "surface", "raised", "well", ...STOPS, ...["wash-1", "wash-2", "wash-3"],
+  "glass-capsule", "glass-mini", "glass-sheet", "glass-tile", "solid-capsule", "solid-mini", "solid-sheet", "solid-circle"]);
+/* the turn's share at a minute, as the CSS writes it (to four places of a per cent), and the two legs of a turn that goes
+   by a way-point: the first leg (--amb-turn-a) is min(2t, 100%), the second (--amb-turn-b) max(2t - 100%, 0%) */
+const share = (n) => Number(((n * 100) / 60).toFixed(4));
+const legs = (n) => [Number(Math.min((n * 200) / 60, 100).toFixed(4)), Number(Math.max((n * 200) / 60 - 100, 0).toFixed(4))];
+const lerp = (a, b, p) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * p);
+const lab = (c) => { const o = oklch(c); return [o.l, o.c * Math.cos(o.h), o.c * Math.sin(o.h)]; };
+const fromLab = ([l, x, y]) => srgb({ l, c: Math.hypot(x, y), h: Math.atan2(y, x) });
+const labMix = (a, b, p) => fromLab(lerp(lab(a), lab(b), p));
+/* color-mix(in oklab, color-mix(in oklab, FROM, VIA a), TO b): the inner mix stays in OKLab, as the browser keeps it */
+const labVia = (a, via, b, n) => { const [p, q] = legs(n).map((x) => x / 100); return fromLab(lerp(lerp(lab(a), lab(via), p), lab(b), q)); };
+/* a series and a kind turn at the middle unless the build shows the step fails there (hour() below) */
+const MARKS = (m) => [...m.series.map((_, i) => "series-" + (i + 1)), ...m.kinds.map((_, i) => "kind-" + (i + 1))];
+
+/* a turn's way-points: for each mesh and wash stop, TURN_VIA's hue at the two moods' mean OKLCH lightness and chroma, in
+   gamut (srgb() gives up chroma, never lightness or hue), as plain hex */
+function vias(a, b, sh) {
+  const h = TURN_VIA[a.key + " " + b.key];
+  if (h === undefined) return {};
+  const via = (x, y) => { const o = oklch(x), p = oklch(y); return srgb({ l: (o.l + p.l) / 2, c: (o.c + p.c) / 2, h: (h * Math.PI) / 180 }); };
+  /* a hue keeps its lightness in OKLab but not its luminance, so a way-point then moves in lightness (as a mesh stop and a
+     wash stop do) only as far as both moods' ink needs on the mesh, and as far as both moods' inks, the states and the
+     marks need on the wash */
+  const T = TARGET.text, dir = a.dark ? -1 : 1;
+  const onMesh = (c) => ratio(a.ink, c) >= T && ratio(b.ink, c) >= T;
+  const text = [a.ink, a.ink2, a.ink3, b.ink, b.ink2, b.ink3, sh.accent, sh.pos, sh.neg, sh.warn], marks = [a.edge, b.edge, ...a.series, ...b.series, ...a.kinds, ...b.kinds];
+  const onWash = (c) => text.every((i) => ratio(i, c) >= T && ratio(i, over(sh.circle, c)) >= T) && marks.every((k) => ratio(k, c) >= TARGET.edge);
+  return Object.fromEntries([...STOPS.map((k, i) => [k, solveL(via(a.stops[i], b.stops[i]), onMesh, dir)]),
+    ...WASH.map((k, i) => [k, solveL(via(a.wash[i], b.wash[i]), onWash, dir)])]);
+}
+
+/* one mood part-way into the next: a token in `half` turns at the blend's middle instead of mixing; one in `via` goes
+   by its way-point */
+function between(a, b, n, half, via = {}) {
+  const at = (k) => (half.has(k) ? (n < 30 ? 0 : 1) : share(n) / 100);
+  const mix = (k, x, y) => (via[k] ? labVia(x, via[k], y, n) : (OKLAB.has(k) ? labMix : lerp)(x, y, at(k)));
+  const g = Object.fromEntries(["base", "surface", "raised", "well"].map((k) => [k, mix(k, a.g[k], b.g[k])]));
+  const glass = Object.fromEntries(["capsule", "mini", "sheet", "tile"].map((k) => [k, [...mix("glass-" + k, a.glass[k], b.glass[k]), Math.max(a.glass[k][3], b.glass[k][3])]]));
+  const solid = Object.fromEntries(["capsule", "mini", "sheet"].map((k) => [k, mix("solid-" + k, a.solid[k], b.solid[k])]));
+  const stops = a.stops.map((c, i) => mix(STOPS[i], c, b.stops[i]));
+  const pill = mix("pill", a.pill, b.pill);
+  return { key: a.key + " " + b.key, mode: a.mode, dark: a.dark, g, glass, solid, stops, pill,
+    ink: mix("ink", a.ink, b.ink), ink2: mix("ink-2", a.ink2, b.ink2), ink3: mix("ink-3", a.ink3, b.ink3), edge: mix("line-field", a.edge, b.edge),
+    onPill: mix("on-pill", a.onPill, b.onPill), water: mix("water", a.water, b.water),
+    wash: a.wash.map((c, i) => mix(WASH[i], c, b.wash[i])),
+    series: a.series.map((c, i) => mix("series-" + (i + 1), c, b.series[i])), kinds: a.kinds.map((c, i) => mix("kind-" + (i + 1), c, b.kinds[i])),
+    hovered: hovers(a.mode, g, solid, glass, stops), under: a.dark ? a.under : ["the pill", pill] };
+}
+
+/* every minute of one turn in one mode: the worst of each pair, with the minute it falls at. A written token whose pair
+   fails changes its way once and the turn is measured again: an ink turns at the middle instead of mixing, a series or a
+   kind mixes instead of turning there. A ground never changes, and a pair that still fails, or whose failing colour is
+   the mode's own (the accent, a state), fails the build. */
+const blind = (p) => p.ratio < p.min && p.de < p.hue;
+function hour(from, to, sh) {
+  const half = new Set(MARKS(from)), changed = new Set(), via = vias(from, to, sh);
+  for (;;) {
+    const worstOf = {}, apart = {}, eyes = {}, inky = [];
+    for (let n = 0; n <= 60; n++) {   // 60 is the rest that ends the turn, its glass still the more solid
+      const r = measure(between(from, to, n, half, via), sh);
+      for (const p of r.pairs) { const id = p.fg + " | " + p.bg; if (!worstOf[id] || p.ratio < worstOf[id].ratio) worstOf[id] = { ...p, minute: n }; }
+      for (const p of r.hues) { const id = p.fg + " | " + p.bg; if (!apart[id] || p.de < apart[id].de) apart[id] = { ...p, minute: n }; }
+      for (const p of r.eyes) { const id = p.eye + p.fg + " | " + p.bg, q = eyes[id]; if (!q || (blind(p) && !blind(q)) || (blind(p) === blind(q) && p.ratio < q.ratio)) eyes[id] = { ...p, minute: n }; }
+      if (r.inky.length > 1) inky.push({ minute: n, kinds: r.inky });
+    }
+    const v = { pairs: Object.values(worstOf), hues: Object.values(apart), eyes: Object.values(eyes), nearInk: inky.length ? inky[0].kinds : [] };
+    const failing = [...v.pairs.filter((p) => p.ratio < p.min).map((p) => [p.fg, p.bg]), ...v.hues.filter((p) => p.de < p.min).map((p) => [p.fg, p.bg]),
+      ...v.eyes.filter(blind).map((p) => [p.fg, p.bg]), ...inky.map((x) => x.kinds)];
+    const names = new Set(Object.keys(moodVals(from)));
+    /* each written token may change its way once: a mixing one turns at the middle, a series or a kind that turns there mixes */
+    const turnable = [...new Set(failing.flat().map((s) => s.split(" ")[0]))].filter((k) => names.has(k) && !GROUNDS.has(k) && !changed.has(k));
+    if (!failing.length || !turnable.length) {
+      const middle = between(from, to, 30, half, via);
+      return { half, via, middle: { "mesh-1": hex(middle.stops[0]), "mesh-2": hex(middle.stops[1]), "mesh-3": hex(middle.stops[2]),
+        "wash-1": hex(middle.wash[0]), "wash-2": hex(middle.wash[1]), "wash-3": hex(middle.wash[2]) }, ...v };
+    }
+    for (const k of turnable) { if (half.has(k)) half.delete(k); else half.add(k); changed.add(k); }
+  }
+}
+
 /* ---- write the CSS ---- */
 const moodVals = (m) => ({
   base: hex(m.g.base), surface: hex(m.g.surface), raised: hex(m.g.raised), well: hex(m.g.well),
@@ -369,7 +502,7 @@ const moodVals = (m) => ({
   ink: hex(m.ink), "ink-2": hex(m.ink2), "ink-3": hex(m.ink3), "line-field": hex(m.edge),
   pill: hex(m.pill), "on-pill": hex(m.onPill),
   "glass-capsule": rgba(m.glass.capsule, m.glass.capsule[3]), "glass-mini": rgba(m.glass.mini, m.glass.mini[3]),
-  "glass-sheet": rgba(m.glass.sheet, m.glass.sheet[3]),
+  "glass-sheet": rgba(m.glass.sheet, m.glass.sheet[3]), "glass-tile": rgba(m.glass.tile, m.glass.tile[3]),
   "solid-capsule": hex(m.solid.capsule), "solid-mini": hex(m.solid.mini), "solid-sheet": hex(m.solid.sheet),
   "solid-circle": hex(m.dark ? m.g.well : WHITE),
   ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])),
@@ -383,6 +516,37 @@ const modeVals = (sh) => ({
 });
 const rule = (sels, lines) => `${sels.join(",\n")} {\n${lines.join("\n")}\n}`;
 
+/* The hour's CSS, on screen only: each minute's rule sets the turn's share (--amb-turn) and, from minute 30, the share of a
+   token that turns at the middle (--amb-turn-half), and the way-point's two legs (--amb-turn-a, --amb-turn-b); at rest all
+   are whole. One block a turn sets the opted-in element's
+   sources to the two moods' mix by that share, so its tokens are worked out again from them as on any [data-mood]. The
+   block's selectors outweigh [data-mood="x"] (four attributes or pseudo-classes to one), and none matches slate. */
+function hourCss(out, report) {
+  const on = (now) => [`:root[data-amb-now="${now}"] [data-amb-hour]:not([data-mood="slate"])`, `:root[data-amb-now="${now}"][data-amb-hour]:not([data-mood="slate"])`];
+  const minutes = Array.from({ length: 60 }, (_, n) => `  :root[data-amb-turn="${n}"] { --amb-turn: ${share(n)}%; --amb-turn-a: ${legs(n)[0]}%; --amb-turn-b: ${legs(n)[1]}%;${n >= 30 ? " --amb-turn-half: 100%;" : ""} }`);
+  const rest = `  ${TURNS.map(([, to]) => `:root[data-amb-now="${to}"]`).join(", ")} { --amb-turn: 100%; --amb-turn-a: 100%; --amb-turn-b: 100%; --amb-turn-half: 100%; }`;
+  const blocks = TURNS.map(([from, to]) => {
+    const lines = MODES.flatMap((mode) => {
+      const ms = out[mode].moods, a = ms.find((m) => m.key === from), b = ms.find((m) => m.key === to), va = moodVals(a), vb = moodVals(b);
+      const half = new Set(report.hour[from + " " + to][mode].half), via = report.hour[from + " " + to][mode].via;
+      return Object.keys(va).map((k) => {
+        const by = half.has(k) ? "var(--amb-turn-half, 0%)" : "var(--amb-turn, 0%)";
+        let v;
+        if (k.startsWith("glass-")) {
+          const ga = a.glass[k.slice(6)], gb = b.glass[k.slice(6)], alpha = Math.max(ga[3], gb[3]);
+          v = hex(ga) === hex(gb) ? rgba(ga, alpha) : `color-mix(in srgb, color-mix(in srgb, ${hex(ga)}, ${hex(gb)} ${by}) ${Math.round(alpha * 100)}%, transparent)`;
+        } else if (via[k]) v = `color-mix(in oklab, color-mix(in oklab, ${va[k]}, ${via[k]} var(--amb-turn-a, 0%)), ${vb[k]} var(--amb-turn-b, 0%))`;
+        else v = va[k] === vb[k] ? va[k] : `color-mix(in ${OKLAB.has(k) ? "oklab" : "srgb"}, ${va[k]}, ${vb[k]} ${by})`;
+        return `    --amb-${mode[0]}-${k}: ${v};`;
+      });
+    });
+    return `  /* ---- ${MOODS[from].name} to ${MOODS[to].name}, and ${MOODS[to].name} at rest ---- */\n  ${[...on(from + " " + to), ...on(to)].join(",\n  ")} {\n${lines.join("\n")}\n  }`;
+  });
+  return ["/* ==== The mood follows the hour (src/hour.js): 05:00 Dusk to Lagoon, 16:00 Lagoon to Flare, 19:00 Flare to Dusk,",
+    "   each blended over an hour, on an element that carries data-amb-hour. Screen only: print shows the mood written. ==== */",
+    "@media screen {", ...minutes, rest, ...blocks, "}"].join("\n");
+}
+
 function build() {
   const out = {}, report = { version: VERSION, floors: { text: TARGET.floorText, edge: TARGET.floorEdge, apart: TARGET.floorApart, water: MAP.floor }, moods: {} };
   for (const mode of MODES) {
@@ -390,6 +554,7 @@ function build() {
     const { moods, sh } = out[mode];
     for (const m of moods) m.water = water(m, sh);
     for (const m of moods) m.wash = wash(m, sh);
+    for (const m of moods) m.glass.tile = tile(m, sh);
     for (const m of moods) {
       const { pairs, hues, eyes, inky } = measure(m, sh);
       (report.moods[m.key] ||= { name: MOODS[m.key].name, was: MOODS[m.key].was, saltqr: MOODS[m.key].saltqr, vault: MOODS[m.key].vault, seeds: MOODS[m.key].seeds })[mode] = {
@@ -400,13 +565,24 @@ function build() {
           pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn), pill: hex(m.pill), "on-pill": hex(m.onPill),
           ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])), water: hex(m.water),
           ...Object.fromEntries(m.kinds.map((c, i) => ["kind-" + (i + 1), hex(c)])) },
-        glass: { capsule: m.glass.capsule[3], mini: m.glass.mini[3], sheet: m.glass.sheet[3], circle: sh.circle[3] },
+        glass: { capsule: m.glass.capsule[3], mini: m.glass.mini[3], sheet: m.glass.sheet[3], circle: sh.circle[3], tile: m.glass.tile[3] },
         lowestText: Math.min(...pairs.filter((p) => p.min === TARGET.floorText).map((p) => p.ratio)),
         lowestEdge: Math.min(...pairs.filter((p) => p.min === TARGET.floorEdge).map((p) => p.ratio)),
         pairs,
         hues,
         eyes,
         nearInk: inky,
+      };
+    }
+    /* the hour: every minute of each turn, measured as the CSS below draws it */
+    const at = Object.fromEntries(moods.map((m) => [m.key, m]));
+    for (const [from, to] of TURNS) {
+      const h = hour(at[from], at[to], sh);
+      ((report.hour ||= {})[from + " " + to] ||= {})[mode] = {
+        half: [...h.half].sort(), via: Object.fromEntries(Object.entries(h.via).map(([k, c]) => [k, hex(c)])), middle: h.middle,
+        lowestText: Math.min(...h.pairs.filter((p) => p.min === TARGET.floorText).map((p) => p.ratio)),
+        lowestEdge: Math.min(...h.pairs.filter((p) => p.min === TARGET.floorEdge).map((p) => p.ratio)),
+        pairs: h.pairs, hues: h.hues, eyes: h.eyes, nearInk: h.nearInk,
       };
     }
   }
@@ -433,24 +609,28 @@ function build() {
         ...Object.entries(moodVals(D.moods[i])).map(([n, v]) => `  --amb-d-${n}: ${v};`)]),
     ]),
     "/* ==== The tokens a component reads. Worked out again on every element that sets a mood or a\n   mode, from the switches and the mood it inherits. ==== */",
-    rule([":root", "[data-theme]", "[data-mood]"], [
+    rule([":root", "[data-theme]", "[data-mood]", "[data-amb-hour]"], [
       ...moodKeys.map((n) => `  --amb-${n}: var(--amb-on-light, var(--amb-l-${n})) var(--amb-on-dark, var(--amb-d-${n}));`),
       ...Object.keys(lm).map((n) => `  --amb-${n}: var(--amb-on-light, ${lm[n]}) var(--amb-on-dark, ${dm[n]});`),
       "  color-scheme: var(--amb-on-light, light) var(--amb-on-dark, dark);"]),
     "/* ==== The colours a change of mood or mode glides between (ambient.js sets the transition) ==== */",
     ...["base", "surface", "raised", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3"].map((k) =>
       `@property --amb-${k} { syntax: "<color>"; inherits: true; initial-value: ${moodVals(L.moods[0])[k]}; }`),
+    hourCss(out, report),
   ].join("\n") + "\n";
   return { css, report };
 }
 
 const { css, report } = build();
 const WHO = { normal: "normal vision", deuteranopia: "a deuteranope", protanopia: "a protanope" };
-const fails = Object.entries(report.moods).flatMap(([k, v]) => MODES.flatMap((mode) => [
-  ...v[mode].pairs.filter((p) => p.ratio < p.min).map((p) => `${k} ${mode}: ${p.fg} on ${p.bg} is ${p.ratio}:1, under ${p.min}:1`),
-  ...v[mode].hues.filter((p) => p.de < p.min).map((p) => `${k} ${mode}: ${p.fg} and ${p.bg} are ${p.ratio}:1 and ${p.de} apart in CIEDE2000, under ${p.min}: a kind would read as a state`),
-  ...v[mode].eyes.filter((p) => p.ratio < p.min && p.de < p.hue).map((p) => `${k} ${mode}, as ${WHO[p.eye]} sees them: ${p.fg} and ${p.bg} are ${p.ratio}:1 and ${p.de} apart in CIEDE2000, under ${p.min}:1 and under ${p.hue}: that eye cannot tell them apart`),
-  ...(v[mode].nearInk.length > 1 ? [`${k} ${mode}: ${v[mode].nearInk.join(" and ")} each stand ${KINDS.ink}:1 or more from the grounds, where a mark reads as the ink, so they read as one mark: one kind at most stands there`] : [])]));
+/* a pair measured over the hour carries the minute it is worst at */
+const failsOf = (k, mode, v) => { const w = (p) => `${k} ${mode}${p.minute === undefined ? "" : " at minute " + p.minute}`; return [
+  ...v.pairs.filter((p) => p.ratio < p.min).map((p) => `${w(p)}: ${p.fg} on ${p.bg} is ${p.ratio}:1, under ${p.min}:1`),
+  ...v.hues.filter((p) => p.de < p.min).map((p) => `${w(p)}: ${p.fg} and ${p.bg} are ${p.ratio}:1 and ${p.de} apart in CIEDE2000, under ${p.min}: a kind would read as a state`),
+  ...v.eyes.filter(blind).map((p) => `${w(p)}, as ${WHO[p.eye]} sees them: ${p.fg} and ${p.bg} are ${p.ratio}:1 and ${p.de} apart in CIEDE2000, under ${p.min}:1 and under ${p.hue}: that eye cannot tell them apart`),
+  ...(v.nearInk.length > 1 ? [`${k} ${mode}: ${v.nearInk.join(" and ")} each stand ${KINDS.ink}:1 or more from the grounds, where a mark reads as the ink, so they read as one mark: one kind at most stands there`] : [])]; };
+const fails = [...Object.entries(report.moods).flatMap(([k, v]) => MODES.flatMap((mode) => failsOf(k, mode, v[mode]))),
+  ...Object.entries(report.hour).flatMap(([k, v]) => MODES.flatMap((mode) => failsOf(k.replace(" ", " to "), mode, v[mode])))];
 const count = Object.values(report.moods).reduce((n, v) => n + v.light.pairs.length + v.dark.pairs.length, 0);
 const hueCount = Object.values(report.moods).reduce((n, v) => n + v.light.hues.length + v.dark.hues.length, 0);
 const eyeCount = Object.values(report.moods).reduce((n, v) => n + v.light.eyes.length + v.dark.eyes.length, 0);
@@ -482,4 +662,12 @@ for (const [k, v] of Object.entries(report.moods)) for (const mode of MODES) {
   const dichromat = [lit.length ? Math.min(...lit.map((p) => p.ratio)).toFixed(2) + ":1" : "", hued.length ? Math.min(...hued.map((p) => p.de)) + " by hue" : ""].filter(Boolean).join(" or ");
   const mates = v[mode].eyes.filter((p) => / \(another kind\)$/.test(p.bg) && p.ratio < p.min).map((p) => p.de);
   console.log(`        ${(MOODS[k].name + " " + mode).padEnd(14)} text ${String(v[mode].lowestText).padEnd(5)} edge ${String(v[mode].lowestEdge).padEnd(5)} kinds by rung ${byRung}, apart ${kindLow(ps, (p) => p.min === TARGET.floorApart && /^kind-/.test(p.bg))}, nearest state ${state}, to a dichromat ${dichromat}, two kinds within ${TARGET.floorApart}:1 ${mates.length ? Math.min(...mates) : "none"}, near the ink ${v[mode].nearInk.join(" ") || "none"}  glass ${g.capsule} ${g.mini} ${g.sheet} ${g.circle}`);
+}
+/* the hour: each turn's worst minute for text, an edge and two marks apart, and what turns at the middle instead */
+const hourPairs = Object.values(report.hour).reduce((n, v) => n + v.light.pairs.length + v.dark.pairs.length, 0);
+console.log(`  ok    the hour: ${TURNS.length} turns, every minute of each and the rest that ends it, in both modes, ${hourPairs} pairs at their worst minute, none under its floor`);
+for (const [k, v] of Object.entries(report.hour)) for (const mode of MODES) {
+  const low = (min) => v[mode].pairs.filter((p) => p.min === min).reduce((a, p) => (p.ratio < a.ratio ? p : a));
+  const say = (p) => `${p.ratio} (${p.fg} on ${p.bg}, minute ${p.minute})`;
+  console.log(`        ${(k.replace(" ", " to ") + " " + mode).padEnd(22)} text ${say(low(TARGET.floorText))}, edge ${say(low(TARGET.floorEdge))}, apart ${say(low(TARGET.floorApart))}, at the middle ${v[mode].half.join(" ") || "none"}`);
 }

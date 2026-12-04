@@ -150,8 +150,12 @@
     if (el.getAttribute("data-mood") === name) return;
     el.classList.add("amb-glide");
     el.setAttribute("data-mood", name);
+    if (self.ambientHour) self.ambientHour();   // a shell taken off slate turns with the hour again; one put on slate stops
     clearTimeout(el.ambGlide);
-    el.ambGlide = setTimeout(function () { el.classList.remove("amb-glide"); }, ms("--amb-dur") * 2 + 60);
+    el.ambGlide = setTimeout(function () {
+      el.classList.remove("amb-glide");
+      if (self.ambientHour) self.ambientHour();   // again once the glide ends, so theme-color reads the new mood's base
+    }, ms("--amb-dur") * 2 + 60);
   }
   /** "light", "dark", or nothing to follow the device. */
   function theme(name, el) {

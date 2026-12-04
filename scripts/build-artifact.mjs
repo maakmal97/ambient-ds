@@ -5,7 +5,7 @@
  *   node scripts/build-artifact.mjs --check
  *
  * Writes <out-dir>/project/...: the README, tokens.json, the bundle (tokens.css and ambient.css as
- * bundle.css, ambient.js as bundle.js, icons.svg), and for every part and screen a README and a
+ * bundle.css, ambient.js as bundle.js, icons.svg, hour.js), and for every part and screen a README and a
  * live preview. Nothing is retyped: the markup is the specimen's (PARTS and FRAMES in
  * build-specimen.mjs), the values are tokens.css's, the words are artifact/. Publishing is done
  * with the Artifact tool, from a session (CLAUDE.md, "The artifact on Claude"): this only builds.
@@ -35,7 +35,7 @@ const fail = (m) => { tidy(); console.log("  FAIL  artifact: " + m); process.exi
 const files = {};
 const put = (path, text) => { files[path] = text.endsWith("\n") ? text : text + "\n"; };
 
-const TOKENS = read("src", "tokens.css"), CSS = read("src", "ambient.css"), JS = read("src", "ambient.js");
+const TOKENS = read("src", "tokens.css"), CSS = read("src", "ambient.css"), JS = read("src", "ambient.js"), HOUR = read("src", "hour.js");
 const MOODS = Object.keys(CONTRAST.moods);
 const USE = { lagoon: "Savings, deposits and current accounts. Salt QR: DuitNow QR.", flare: "Cards and spending. Salt QR: JomPAY.", dusk: "Loans and commitments. Salt QR: DuitNow Transfer.", slate: "The system at rest: locked, frozen, suspended, sign-in, admin." };
 
@@ -195,8 +195,11 @@ put("project/components/Cover/preview.html", read("artifact", "cover.html"));
 const bundleCss = TOKENS.trimEnd() + "\n" + CSS;
 if (/<\/style/i.test(bundleCss)) fail("bundle.css holds a closing style tag");
 if (/<\/script|<!--/i.test(JS)) fail("bundle.js holds a closing script tag or a comment opener");
+if (/<\/script|<!--/i.test(HOUR)) fail("hour.js holds a closing script tag or a comment opener");
 put("project/components/bundle.css", bundleCss);
 put("project/components/bundle.js", JS);
+/* the mood follows the hour (rule 14): a page whose shell carries data-amb-hour runs it in its head, before the body */
+put("project/components/hour.js", HOUR);
 put("project/components/icons.svg", SPRITE);
 put("project/components/index.d.ts", read("artifact", "index.d.ts"));
 

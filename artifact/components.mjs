@@ -27,7 +27,7 @@ const docOf = (docs, name) => {
 };
 /* the page a document starts from. The guide prints it and the builder is run on it, so it is
    written once, here. */
-export const DOC_SKELETON = `<div class="amb-shell" data-mood="dusk">
+export const DOC_SKELETON = `<div class="amb-shell" data-mood="dusk" data-amb-hour>
   <main class="amb-screen">
     <header class="amb-hero amb-hero--doc amb-mesh">
       <span class="amb-chip amb-chip--glass">Report, 12 Nov 2026</span>
@@ -65,7 +65,7 @@ export const DOC_SKELETON = `<div class="amb-shell" data-mood="dusk">
 </div>`;
 
 /* the page a dashboard starts from: the smallest one there can be, with its figures agreeing */
-export const DASH_SKELETON = `<div class="amb-shell" data-mood="lagoon">
+export const DASH_SKELETON = `<div class="amb-shell" data-mood="lagoon" data-amb-hour>
   <main class="amb-screen">
     <header class="amb-hero amb-hero--doc amb-mesh">
       <span class="amb-chip amb-chip--glass">Dashboard, October 2026</span>
@@ -200,7 +200,7 @@ export const DECK_SKELETON = `<div class="amb-shell" data-mood="dusk">
     </div>
   </main>
 </div>`;
-export const WORK_SKELETON = `<div class="amb-shell amb-shell--rail" data-mood="lagoon">
+export const WORK_SKELETON = `<div class="amb-shell amb-shell--rail" data-mood="lagoon" data-amb-hour>
   <div class="amb-appbar"><span></span><button type="button" class="amb-circle" aria-label="Search the queue"><svg class="amb-icon" aria-hidden="true"><use href="#amb-search"/></svg></button></div>
   <main class="amb-screen amb-screen--docked">
     <header class="amb-hero amb-hero--compact amb-mesh">
@@ -239,7 +239,7 @@ export const FOOT_SKELETON = `<!-- straight in the screen, after the hero and la
     <div class="amb-foot"><button type="button" class="amb-pill amb-pill--block">Save the order</button></div>
   </div>
 </div>`;
-export const PAPER_SKELETON = `<div class="amb-shell" data-mood="dusk">
+export const PAPER_SKELETON = `<div class="amb-shell" data-mood="dusk" data-amb-hour>
   <main class="amb-screen">
     <!-- the cover: the headline on a sheet of its own. For a short memo leave amb-hero--cover off and move this header into the paper, after the running head -->
     <header class="amb-hero amb-hero--doc amb-hero--cover amb-mesh">
@@ -274,7 +274,7 @@ export const PAPER_SKELETON = `<div class="amb-shell" data-mood="dusk">
 </div>`;
 
 /* a place: a document whose sections hold a path of stops, a Wi-Fi card and a map read against its key */
-export const PLACE_SKELETON = `<div class="amb-shell" data-mood="lagoon">
+export const PLACE_SKELETON = `<div class="amb-shell" data-mood="lagoon" data-amb-hour>
   <main class="amb-screen">
     <header class="amb-hero amb-hero--doc amb-mesh">
       <span class="amb-chip amb-chip--glass">Stay brief, 14 Nov 2026</span>

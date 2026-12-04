@@ -265,6 +265,9 @@ const EVPLAIN = (x) => x.split(" amb-table--even").join("").split(' class="is-da
 const [EVA, EVB] = EVEN47.split(EVBETWEEN);
 if (EVB === undefined || EVEN47.split(EVBETWEEN).length !== 2) throw new Error("the basis between the tables is not there once");
 for (const [t, s] of [[TOGO, REG47], [GASP, REG47], [NONER, REG47], [REFB, REG47], [AXROW, REG47], [EVBETWEEN, EVEN47]]) if (!s.includes(t)) throw new Error("the register cases do not read the specimen: " + t.slice(0, 60));
+/* rule 14: a page with one change, which must find its mark, so a fault never passes by missing it; the report's shell as written */
+const HR = (s, a, b) => { const t = s.replace(a, b); if (t === s) throw new Error("the hour's case does not find its mark: " + a.slice(0, 60)); return t; };
+const SHELL = /<div class="amb-shell" data-mood="[a-z]+">/.exec(report)[0];
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -1492,6 +1495,15 @@ const CASES = [
   /* the review's finding 8: a none row says its part has nothing in it, so no line stands beside it */
   ["a none row beside a line", RG(NONER, NONER + AXROW), "a none row beside 1 line"],
   ["a none row between two lines", RG(NONER, AXROW + NONER + AXROW), "a none row beside 2 lines"],
+  /* rule 14: the mood follows the hour only by data-amb-hour beside a shell's mood, never beside slate, never on a part that keeps its own */
+  ["the hour beside the shell's mood", HR(report, SHELL, SHELL.replace(">", " data-amb-hour>")), null],
+  ["the hour on a shell with no mood", HR(report, SHELL, '<div class="amb-shell" data-amb-hour>'), "which has no data-mood"],
+  ["the hour on a screen, not its shell", HR(report, '<main class="amb-screen">', '<main class="amb-screen" data-amb-hour>'), "only a shell turns with the hour"],
+  ["the hour on a slide's own mood, not the deck's shell", HR(deck, '<section class="amb-slide" data-mood="lagoon">', '<section class="amb-slide" data-mood="lagoon" data-amb-hour>'), "only a shell turns with the hour"],
+  ["the hour beside slate", HR(report, SHELL, '<div class="amb-shell" data-mood="slate" data-amb-hour>'), "slate is the system at rest and never turns"],
+  ["the hour on a chip", HR(report, '<span class="amb-chip amb-chip--pos">Proceed', '<span class="amb-chip amb-chip--pos" data-mood="flare" data-amb-hour>Proceed'), "a chip keeps the mood it is given"],
+  ["the hour on a thumb", HR(work, TP, '<span class="amb-thumb" data-mood="flare" data-amb-hour aria-hidden="true">TP</span>'), "a thumb keeps the mood it is given"],
+  ["the hour on a card", HR(report, '<main class="amb-screen">', '<main class="amb-screen"><div class="amb-card" data-mood="flare" data-amb-hour></div>'), "a card keeps the mood it is given"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;

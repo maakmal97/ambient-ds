@@ -77,6 +77,9 @@ ${Object.values(CONTRAST.moods).map((m) => `<tr><td data-label="Mood"><strong>${
 <div class="spec-grid">
 ${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => moodPanel(k, mode))).join("\n")}
 </div>
+${part("The hour", "A page stands on its mood: a document, a dashboard, a place and the ground round a paper on the mood's wash, its headline on the mood's flood fading into it, its tiles glass; an app's screen asks for the same with amb-screen--wash. A shell that carries data-amb-hour beside its data-mood follows the hour, as Salt QR does: Dusk turns to Lagoon at 05:00, Lagoon to Flare at 16:00 and Flare to Dusk at 19:00, each blended over an hour. src/hour.js reads the clock and sets data-amb-now (the mood at rest, or the two in a blend) and data-amb-turn (the minute into the blend) on the page's root; the stylesheet does the rest, so print and a page with no script keep the mood written, and Slate never turns. The three washes of the day, side by side, each with a tile of glass on it:",
+  `<div class="spec-grid">${[["lagoon", "Lagoon", "05:00 to 16:00", "From Dusk over the hour from 05:00"], ["flare", "Flare", "16:00 to 19:00", "From Lagoon over the hour from 16:00"], ["dusk", "Dusk", "19:00 to 05:00", "From Flare over the hour from 19:00"]]
+    .map(([k, name, when, turn]) => `<div class="spec-stage spec-stage--mesh amb-screen--wash" data-mood="${k}"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">${name}</span><span class="amb-tile__figure">${when}</span><span class="amb-tile__delta amb-muted">${turn}</span></div></div></div>`).join("\n")}</div>`, "spec-stage--col")}
 </div>
 </section>`;
 
@@ -1396,6 +1399,33 @@ const homeHero = (id) => `<header class="amb-hero amb-mesh"><span class="amb-chi
 <div class="amb-drawer" id="${id}" hidden><div class="amb-stat"><span class="amb-stat__label">Statements stored</span><span class="amb-stat__value">41</span></div><div class="amb-stat"><span class="amb-stat__label">Last sealed</span><span class="amb-stat__value">12 Nov 2026</span></div><div class="amb-stat"><span class="amb-stat__label">Sign-in lasts</span><span class="amb-stat__value">24 hours</span></div><div class="amb-stat"><span class="amb-stat__label">In the cloud</span><span class="amb-stat__value">Ciphertext only</span></div></div>`;
 const homeBar = `<div class="amb-appbar">${circle("search", "Search")}<div class="amb-appbar__group">${circle("share", "Export")}${circle("lock", "Lock the vault")}</div></div>`;
 
+/* 0.7.52, an app's screen on its mood's wash (amb-screen--wash), drawn for the shoot to measure on a page of their own
+   (specimen/wash.html: a foot inside the catalogue's own docked screen would set that screen's scroll padding), not kept
+   as a screen of the artifact. A working shell at 1180: its compact hero a bar with no flood from 960px, the panes masked over their top
+   24px with no fade laid over them, a long ledger on its own card and the order's foot. A phone whose record ends the
+   screen over the dock: its foot lays no ground and its capsule glass runs on under the dock */
+const washPane = (t) => `<div class="amb-pane"><p>${t}</p></div>`;
+const washFrames = `<div class="spec-wide"><figure class="spec-frame spec-frame--wide spec-frame--wash"><div class="amb-shell amb-shell--rail amb-shell--work" data-mood="lagoon">
+<main class="amb-screen amb-screen--docked amb-screen--wash">
+<header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Orders on the wash</h3><p class="amb-hero__sub">Two wait on you.</p></header>
+<div class="amb-split amb-split--panes">
+<div class="amb-stack"><h4 class="amb-section">To do</h4>${["Ten bags of rice, to collect.", "Four tins of oil, to deliver.", "Six bags of sugar, to count.", "Two sacks of flour, to collect.", "Eight packs of salt, to deliver.", "Three bags of lentils, to count."].map(washPane).join("")}</div>
+<div class="amb-stack"><h4 class="amb-section">Entries on the book</h4>${longTable("wash-ledger", "Entries on the book, in whole units")}
+<div class="amb-foot"><button type="button" class="amb-pill amb-pill--block" data-spec-toast="Nothing was saved: this is a specimen">Save the order</button></div></div>
+</div>
+</main>
+<div class="amb-dock">${workTabs.replace('aria-label="Places"', 'aria-label="Places on the wash"')}</div>
+</div><figcaption>An app's working shell on its mood's wash, from 960px</figcaption></figure></div>
+<div class="spec-frames spec-pad"><figure class="spec-frame spec-frame--wash"><div class="amb-shell" data-mood="flare">
+<div class="amb-appbar">${circle("back", "Orders")}<span></span></div>
+<main class="amb-screen amb-screen--docked amb-screen--wash">
+<header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Order 0418</h3><p class="amb-hero__sub">Harbour Mart, to collect on Friday</p></header>
+<div class="amb-stack"><h4 class="amb-section">What it holds</h4>${["Ten bags of rice, 25 units each.", "Four tins of palm oil, 5 units each.", "Six bags of sugar, 10 units each.", "Two sacks of plain flour, 10 units each.", "Eight packs of table salt.", "Three bags of dried lentils.", "One crate of tinned tomatoes."].map(washPane).join("")}
+<div class="amb-foot"><button type="button" class="amb-pill amb-pill--block" data-spec-toast="Nothing was saved: this is a specimen">Save the order</button></div></div>
+</main>
+<div class="amb-dock">${workTabs.replace('aria-label="Places"', 'aria-label="Places of the order"')}</div>
+</div><figcaption>A phone's record on its mood's wash, its foot over the dock</figcaption></figure></div>`;
+
 const screens = `<section id="screens" class="spec-anchor">
 <h2 class="amb-section">Screens <span class="amb-section__note">each a shell 390px wide</span></h2>
 <div class="spec-block"><p class="spec-note">Every frame is a real shell, so it scrolls and its parts work. Frames marked dark are held dark; the rest follow the button at the top right. All names and figures are invented.</p></div>
@@ -1603,6 +1633,35 @@ ${d.whole ? d.body : `<div class="amb-shell" ${d.attrs}>
 ${d.body}
 </main>
 </div>`}
+<script src="./audit.js"></script>
+<script src="../src/ambient.js"></script>
+</body>
+</html>
+`, "utf8");
+/* the wash frames' own page (0.7.52), under the same head and policy as a document's */
+writeFileSync(resolve(ROOT, "specimen", "wash.html"), `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Ambient specimen: an app on its wash</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/ambient.css">
+<link rel="stylesheet" href="./specimen.css">
+</head>
+<body class="amb">
+<!-- GENERATED by scripts/build-specimen.mjs. Change that and run npm run build; never this file. -->
+${SPRITE}
+<div class="amb-shell" data-mood="slate">
+<main class="amb-screen">
+<h1 class="spec-h3">An app on its wash</h1>
+${washFrames}
+</main>
+</div>
 <script src="./audit.js"></script>
 <script src="../src/ambient.js"></script>
 </body>
