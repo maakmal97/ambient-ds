@@ -105,8 +105,9 @@
 /* ---- The mesh: a mood's three stops over its base, fading into the base at the foot ---- */
 /* Painted as gradients, never as blurred discs: a blur filter on a layer this size is drawn
    again whenever anything over it moves. The stops are solved so --amb-ink reads on each of
-   them and on every blend between them, so the mesh carries --amb-ink and no other ink. */
-.amb-mesh {
+   them and on every blend between them, so the mesh carries --amb-ink and no other ink. A deck's
+   section break is drawn on the whole mesh, as its cover is, with no class asked of the page. */
+.amb-mesh, .amb-slide--break > .amb-slide__face {
   background-color: var(--amb-base);
   background-image:
     linear-gradient(to bottom, transparent 50%, var(--amb-base) 96%),
@@ -121,7 +122,8 @@
   transition: --amb-base calc(var(--amb-dur) * 2) var(--amb-ease), --amb-surface calc(var(--amb-dur) * 2) var(--amb-ease),
     --amb-raised calc(var(--amb-dur) * 2) var(--amb-ease), --amb-well calc(var(--amb-dur) * 2) var(--amb-ease),
     --amb-mesh-1 calc(var(--amb-dur) * 2) var(--amb-ease), --amb-mesh-2 calc(var(--amb-dur) * 2) var(--amb-ease),
-    --amb-mesh-3 calc(var(--amb-dur) * 2) var(--amb-ease);
+    --amb-mesh-3 calc(var(--amb-dur) * 2) var(--amb-ease), --amb-wash-1 calc(var(--amb-dur) * 2) var(--amb-ease),
+    --amb-wash-2 calc(var(--amb-dur) * 2) var(--amb-ease), --amb-wash-3 calc(var(--amb-dur) * 2) var(--amb-ease);
 }
 
 /* ---- App bar: glass circles floating over whatever scrolls under them ---- */
@@ -1411,8 +1413,47 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-slide__face { container: amb / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--amb-space-4); min-height: 56.25cqi; padding: var(--amb-space-5) var(--amb-space-4) var(--amb-space-4); color: var(--amb-ink); }
 :where(.amb-slide__face > *), :where(.amb-slide__body > *) { min-width: 0; }
 .amb-slide__head { display: grid; gap: var(--amb-space-1); }
-/* which part of the deck the slide belongs to, over a title that says what the slide shows */
-.amb-slide__kicker { margin: 0; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--amb-ink-2); }
+/* 0.7.51, every slide on its mood. A slide's face is the mood's wash: the mesh's three stops again,
+   in the wash's own colours (--amb-wash-*, solved so that every ink, state, line, series and kind
+   measured on the surface holds on them and on every blend of them with the surface), over the
+   surface. Its head stands on the mood's flood, the mesh itself, bled to the slide's top and sides
+   and masked away by the head's foot, so it fades into the wash under it and leaves no seam; the
+   mesh is drawn three times the flood's height, so the flood is the top of a whole slide's mesh.
+   The flood is the face's first grid item and shares the head's row, so the head, drawn after it,
+   stands over it. The three parts keep their rows and the one column by name (a part with a row
+   and no column would be set beside the flood, in a column of its own), so the flood takes none
+   of them. */
+.amb-slide__face:has(> .amb-slide__body) {
+  background-color: var(--amb-surface);
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(ellipse 74% 80% at 100% 0%, var(--amb-wash-2) 14%, transparent 78%),
+    radial-gradient(ellipse 50% 50% at 64% 48%, var(--amb-wash-3) 0%, transparent 74%),
+    radial-gradient(ellipse 98% 86% at 0% 58%, var(--amb-wash-1) 16%, transparent 80%);
+}
+.amb-slide__face:has(> .amb-slide__body)::before {
+  content: "";
+  grid-row: 1;
+  grid-column: 1;
+  margin: calc(-1 * var(--amb-space-5)) calc(-1 * var(--amb-space-4)) 0;
+  background-repeat: no-repeat;
+  background-size: 100% 300%;
+  background-image:
+    radial-gradient(ellipse 74% 80% at 100% 0%, var(--amb-mesh-2) 14%, transparent 78%),
+    radial-gradient(ellipse 50% 50% at 64% 48%, var(--amb-mesh-3) 0%, transparent 74%),
+    radial-gradient(ellipse 98% 86% at 0% 58%, var(--amb-mesh-1) 16%, transparent 80%);
+  -webkit-mask-image: linear-gradient(to bottom, currentColor 40%, transparent 96%);
+  mask-image: linear-gradient(to bottom, currentColor 40%, transparent 96%);
+}
+/* on the wash, a tile, a strip of tiles and a verdict are glass, the circle's, measured over each of the wash's stops */
+.amb-slide__body :is(.amb-tile:not(.amb-tiles--strip > .amb-tile), .amb-tiles--strip, .amb-verdict) { background: var(--amb-glass-circle); box-shadow: none; }
+/* the head is positioned, so it is drawn after the flood, which its mask makes a layer of its own
+   (a masked box is painted with the positioned ones, over every part that is not) */
+.amb-slide__head { grid-area: 1 / 1; position: relative; }
+.amb-slide__body { grid-area: 2 / 1; }
+.amb-slide__foot { grid-area: 3 / 1; }
+/* which part of the deck the slide belongs to, over a title that says what the slide shows; on the flood, so the ink */
+.amb-slide__kicker { margin: 0; font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: .05em; line-height: 1.3; text-transform: uppercase; color: var(--amb-ink); }
 .amb-slide__title { max-width: 36ch; margin: 0; font-size: var(--amb-text-title2); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 /* the body holds one part, or two: in the middle of the room the face leaves it */
 .amb-slide__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--amb-space-4); }
@@ -1437,9 +1478,10 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-slide--cover .amb-hero__title { max-width: 22ch; margin-top: var(--amb-space-3); }
 .amb-slide--cover .amb-hero__sub, .amb-slide--break .amb-hero__sub { max-width: 54ch; margin-top: var(--amb-space-3); line-height: 1.45; }
 .amb-slide--cover .amb-hero__time { margin-top: var(--amb-space-4); }
-/* the section break: a short bar, which part this is, and its name, on the well */
-.amb-slide--break > .amb-slide__face { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--amb-space-2); background: var(--amb-well); }
-.amb-slide--break > .amb-slide__face::before { content: ""; width: 48px; height: 4px; margin-bottom: var(--amb-space-3); border-radius: 2px; background: var(--amb-accent); }
+/* the section break: a short bar, which part this is, and its name, on the whole of the mood's mesh
+   (drawn with the mesh above), so the bar is the ink */
+.amb-slide--break > .amb-slide__face { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--amb-space-2); }
+.amb-slide--break > .amb-slide__face::before { content: ""; width: 48px; height: 4px; margin-bottom: var(--amb-space-3); border-radius: 2px; background: var(--amb-ink); }
 .amb-slide--break .amb-slide__title { max-width: 22ch; font-size: var(--amb-text-title1); }
 @container amb (min-width: 720px) {
   .amb-slide__body--two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--amb-space-6); }
@@ -1448,6 +1490,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 @supports (zoom: tan(atan2(1px, 1px))) {
   @container amb-slide (min-width: 960px) {
     .amb-slide__face { width: 960px; min-height: 540px; padding: var(--amb-space-7) var(--amb-space-8) var(--amb-space-5); zoom: tan(atan2(100cqi, 960px)); }
+    .amb-slide__face:has(> .amb-slide__body)::before { margin: calc(-1 * var(--amb-space-7)) calc(-1 * var(--amb-space-8)) 0; }
     .amb-slide__title { max-width: none; font-size: var(--amb-text-title1); }
     .amb-slide--cover > .amb-slide__face { padding-bottom: var(--amb-space-8); }
     .amb-slide--cover .amb-hero__title { font-size: var(--amb-text-display); line-height: 1.08; }
@@ -1553,6 +1596,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
     .amb-slide__head { grid-row: 2; }
     .amb-slide__body { grid-row: 4; }
     .amb-slide__foot { grid-row: 6; }
+    /* the flood spans the room above the head and the head, from the page's top edge */
+    .amb-slide__face:has(> .amb-slide__body)::before { grid-row: 1 / 3; margin-top: 0; }
   }
   /* the page is named from its first line, so no change of page can fall before the first slide or the cover and leave a blank one */
   :root:has(.amb-deck) { page: amb-slide; }
@@ -2330,7 +2375,8 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 
 /* ---- Forced colours: the system's own palette, so edges carry what fills cannot ---- */
 @media (forced-colors: active) {
-  .amb-mesh, .amb-card, .amb-thumb { background-image: none; }
+  .amb-mesh, .amb-card, .amb-thumb, .amb-slide--break > .amb-slide__face { background-image: none; }
+  .amb-slide__face:has(> .amb-slide__body), .amb-slide__face:has(> .amb-slide__body)::before { background-image: none; }
   .amb-pill, .amb-circle, .amb-tabbar, .amb-mini, .amb-savebar, .amb-toast, .amb-sheet, .amb-pane, .amb-plate, .amb-tile, .amb-card, .amb-input, .amb-segment, .amb-thumb { border: 1px solid CanvasText; }
   .amb-segment__opt[aria-pressed="true"], .amb-tab[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
   /* a payment code keeps its own two colours, or it cannot be scanned */

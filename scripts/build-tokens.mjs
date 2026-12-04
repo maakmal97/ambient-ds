@@ -28,12 +28,9 @@ const worst = (fg, grounds) => Math.min(...grounds.map((g) => ratio(fg, g)));
 /* Every mix of the base and the three stops, in steps of an eighth: what a gradient can show
    between its stops. CSS blends in gamma space, where a midpoint can be darker than both ends,
    so the stops alone do not prove the ink. */
-function blends(colours) {
-  const out = [], n = 8;
-  for (let a = 0; a <= n; a++) for (let b = 0; a + b <= n; b++) for (let c = 0; a + b + c <= n; c++) {
-    const w = [a, b, c, n - a - b - c].map((x) => x / n);
-    out.push([0, 1, 2].map((i) => colours.reduce((s, col, k) => s + col[i] * w[k], 0)));
-  }
+function blends(colours, n = 8, w = [], out = []) {
+  if (w.length === colours.length - 1) { const v = [...w, n - w.reduce((s, x) => s + x, 0)]; out.push([0, 1, 2].map((i) => colours.reduce((s, col, k) => s + col[i] * v[k] / n, 0))); return out; }
+  for (let a = 0; a <= n - w.reduce((s, x) => s + x, 0); a++) blends(colours, n, [...w, a], out);
   return out;
 }
 
@@ -131,6 +128,26 @@ function water(m, sh) {
   return w;
 }
 
+/* ---- 0.7.51, a slide's wash: the ground a deck's slide body stands on, the mood's mesh again under the flood. Each
+   of the mood's seeds mid, high and glow keeps its hue and chroma and moves in lightness only as far as everything
+   measured on the surface still holds there (the inks and the states as text, the field's line, a chart's series and
+   the kinds as edges), on each stop, on the circle glass a tile lays over it, and on every blend of the stops with the
+   surface, the glass over those, and the flood's mesh fading into each stop. Where a blend falls short, the targets
+   climb a step, as the mesh's do. ---- */
+function wash(m, sh) {
+  const text = [m.ink, m.ink2, m.ink3, sh.accent, sh.pos, sh.neg, sh.warn], marks = [m.edge, ...m.series, ...m.kinds];
+  const glass = (c) => over(sh.circle, c), T = TARGET.floorText + 0.02, E = TARGET.floorEdge + 0.02;
+  for (let up = 0; up < 80; up++) {
+    const t = TARGET.text + up * 0.05, e = TARGET.edge + up * 0.05;
+    const pass = (c) => text.every((i) => ratio(i, c) >= t && ratio(i, glass(c)) >= t) && marks.every((k) => ratio(k, c) >= e);
+    const stops = ["mid", "high", "glow"].map((k) => solveL(m.s[k], pass, m.dark ? -1 : 1));
+    const bl = blends([m.g.surface, ...stops]), lit = bl.map(glass);
+    if (text.every((i) => worst(i, bl) >= T && worst(i, lit) >= T) && marks.every((k) => worst(k, bl) >= E) && worst(m.ink, blends([m.g.surface, ...stops, ...m.stops])) >= T) return stops;
+  }
+  throw new Error(`${m.key} ${m.mode}: no wash holds what a slide's body writes on it`);
+}
+const WASH = ["wash-1", "wash-2", "wash-3"];
+
 /* What is written on each glass, and so must hold over whatever passes under it. */
 const written = (m, sh) => ({ capsule: [["ink", m.ink], ["ink-2", m.ink2], ["accent", sh.accent]], mini: [["ink", m.ink], ["ink-2", m.ink2]],
   sheet: [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["neg", sh.neg], ["warn", sh.warn], ["pos", sh.pos]] });
@@ -172,14 +189,32 @@ function measure(m, sh) {
     add("ink-2", m.ink2, "capsule glass on " + STOPS[i], over(m.glass.capsule, st), T);
     add("accent", sh.accent, "capsule glass on " + STOPS[i], over(m.glass.capsule, st), T);
   });
+  /* the mesh over the base: a screen's hero, a deck's cover and, from 0.7.51, its section breaks */
   const mesh = blends([m.g.base, ...m.stops]);
   pairs.push({ fg: "ink", bg: "any blend of the mesh (165 sampled)", ratio: Math.floor(worst(m.ink, mesh) * 100) / 100, min: T });
   /* a card is the same mesh drawn over the raised ground */
   pairs.push({ fg: "ink", bg: "any blend of a card's face (165 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.raised, ...m.stops])) * 100) / 100, min: T });
   add("ink", m.ink, "circle glass on base", over(sh.circle, m.g.base), T);
-  /* a headline on a sheet of paper: the same mesh, fading into the surface the sheet is, and a glass chip on it */
-  pairs.push({ fg: "ink", bg: "any blend of the mesh on a sheet of paper (165 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.surface, ...m.stops])) * 100) / 100, min: T });
+  /* a headline on a sheet of paper, or a slide's head (0.7.51): the same mesh, fading into the surface the sheet or the slide is, and a glass chip on it */
+  pairs.push({ fg: "ink", bg: "any blend of the mesh on a sheet of paper or a slide's head (165 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.surface, ...m.stops])) * 100) / 100, min: T });
   add("ink", m.ink, "circle glass on surface", over(sh.circle, m.g.surface), T);
+  /* 0.7.51, a slide's wash (wash() above): what a slide's body writes on each stop, on the circle glass a tile lays over
+     it, and on every blend of the stops with the surface (and the glass over those); the flood's ink where the mesh fades
+     into each stop */
+  const inks = [["ink", m.ink], ["ink-2", m.ink2], ["ink-3", m.ink3], ["accent", sh.accent], ["pos", sh.pos], ["neg", sh.neg], ["warn", sh.warn]];
+  const marked = [["line-field", m.edge], ...m.series.map((c, i) => ["series-" + (i + 1), c]), ...m.kinds.map((c, i) => ["kind-" + (i + 1), c])];
+  const washed = blends([m.g.surface, ...m.wash]), glazed = washed.map((c) => over(sh.circle, c));
+  m.wash.forEach((w, i) => {
+    for (const [n, c] of inks) { add(n, c, WASH[i] + " (a slide's ground)", w, T); add(n, c, "circle glass on " + WASH[i] + " (a tile on a slide)", over(sh.circle, w), T); }
+    for (const [n, c] of marked) add(n, c, WASH[i] + " (a slide's ground)", w, E);
+    pairs.push({ fg: "ink", bg: `any blend of the flood over ${WASH[i]} (165 sampled)`, ratio: Math.floor(worst(m.ink, blends([w, ...m.stops])) * 100) / 100, min: T });
+  });
+  pairs.push({ fg: "ink", bg: "any blend of the flood over a slide's wash (3003 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.surface, ...m.wash, ...m.stops])) * 100) / 100, min: T });
+  for (const [n, c] of inks) {
+    pairs.push({ fg: n, bg: "any blend of a slide's wash (165 sampled)", ratio: Math.floor(worst(c, washed) * 100) / 100, min: T });
+    pairs.push({ fg: n, bg: "circle glass on any blend of a slide's wash (165 sampled)", ratio: Math.floor(worst(c, glazed) * 100) / 100, min: T });
+  }
+  for (const [n, c] of marked) pairs.push({ fg: n, bg: "any blend of a slide's wash (165 sampled)", ratio: Math.floor(worst(c, washed) * 100) / 100, min: E });
   /* each glass over the furthest thing that can pass under it */
   for (const [name, inks] of Object.entries(written(m, sh))) for (const [n, c] of inks) add(n, c, `${name} glass on ${m.under[0]}`, over(m.glass[name], m.under[1]), T);
   add("ink", m.ink, "circle glass on " + m.under[0], over(sh.circle, m.under[1]), T);
@@ -330,6 +365,7 @@ function measure(m, sh) {
 const moodVals = (m) => ({
   base: hex(m.g.base), surface: hex(m.g.surface), raised: hex(m.g.raised), well: hex(m.g.well),
   "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]),
+  "wash-1": hex(m.wash[0]), "wash-2": hex(m.wash[1]), "wash-3": hex(m.wash[2]),
   ink: hex(m.ink), "ink-2": hex(m.ink2), "ink-3": hex(m.ink3), "line-field": hex(m.edge),
   pill: hex(m.pill), "on-pill": hex(m.onPill),
   "glass-capsule": rgba(m.glass.capsule, m.glass.capsule[3]), "glass-mini": rgba(m.glass.mini, m.glass.mini[3]),
@@ -353,11 +389,13 @@ function build() {
     out[mode] = settle(mode);
     const { moods, sh } = out[mode];
     for (const m of moods) m.water = water(m, sh);
+    for (const m of moods) m.wash = wash(m, sh);
     for (const m of moods) {
       const { pairs, hues, eyes, inky } = measure(m, sh);
       (report.moods[m.key] ||= { name: MOODS[m.key].name, was: MOODS[m.key].was, saltqr: MOODS[m.key].saltqr, vault: MOODS[m.key].vault, seeds: MOODS[m.key].seeds })[mode] = {
         tokens: { base: hex(m.g.base), surface: hex(m.g.surface), raised: hex(m.g.raised), well: hex(m.g.well),
-          "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]), ink: hex(m.ink), "ink-2": hex(m.ink2),
+          "mesh-1": hex(m.stops[0]), "mesh-2": hex(m.stops[1]), "mesh-3": hex(m.stops[2]),
+          "wash-1": hex(m.wash[0]), "wash-2": hex(m.wash[1]), "wash-3": hex(m.wash[2]), ink: hex(m.ink), "ink-2": hex(m.ink2),
           "ink-3": hex(m.ink3), "line-field": hex(m.edge), accent: hex(sh.accent), "on-accent": hex(sh.onAccent),
           pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn), pill: hex(m.pill), "on-pill": hex(m.onPill),
           ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])), water: hex(m.water),
@@ -400,7 +438,7 @@ function build() {
       ...Object.keys(lm).map((n) => `  --amb-${n}: var(--amb-on-light, ${lm[n]}) var(--amb-on-dark, ${dm[n]});`),
       "  color-scheme: var(--amb-on-light, light) var(--amb-on-dark, dark);"]),
     "/* ==== The colours a change of mood or mode glides between (ambient.js sets the transition) ==== */",
-    ...["base", "surface", "raised", "well", "mesh-1", "mesh-2", "mesh-3"].map((k) =>
+    ...["base", "surface", "raised", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3"].map((k) =>
       `@property --amb-${k} { syntax: "<color>"; inherits: true; initial-value: ${moodVals(L.moods[0])[k]}; }`),
   ].join("\n") + "\n";
   return { css, report };

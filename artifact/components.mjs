@@ -1152,7 +1152,7 @@ export const COMPONENTS = [
       "What fits on a slide: four tiles; a table of six lines, its total counted; five steps, rows or points; three findings; one chart, or two side by side. Beside a verdict or another part, one fewer: three tiles, five lines, four steps. The builder refuses more. Show what makes the point and leave the rest to the paper behind the deck.",
       "A chart on a slide keeps its table of figures shut: `<details class=\"amb-chart__figures\">`, never `open`. It still ends with its basis, and every tile ends with `<span class=\"amb-basis\">`: the builder refuses one without.",
       "The foot is two spans: whose deck it is and its subject, then its standing and date: `<footer class=\"amb-slide__foot\"><span>Sample Trading Sdn Bhd: refinancing the term loan</span><span>Draft, 13 Nov 2026</span></footer>`. The same words on every slide: the builder refuses feet that differ. The deck draws the slide's number after them; never write one.",
-      "A slide never takes `amb-mesh`: only the cover does. The builder refuses it.",
+      "A slide never takes `amb-mesh`: only the cover does, and the builder refuses it. The stylesheet draws every slide on its mood by itself: the mood floods the top of each slide behind its head and fades into the mood's wash, the ground the body stands on, where every ink, state and chart colour is measured and tiles stand as glass. The head carries only the ink (the kicker is the ink too), and holds only the kicker and the title: the builder refuses anything else there.",
       "A slide stands in a deck (see Deck), even when it is the only one.",
     ],
     gives: "The slide's one point as its title, the part or two that show it, and the deck's running foot.",
@@ -1173,7 +1173,7 @@ export const COMPONENTS = [
     name: "SlideBreak", group: "Decks and print", part: "Section break", height: 700, width: 1180, subtitle: "a slide that only says which part begins",
     rules: [
       "A section break is `<section class=\"amb-slide amb-slide--break\"><div class=\"amb-slide__face\">` holding only `<p class=\"amb-slide__kicker\">` (which part: `Part 1 of 2`), `<h2 class=\"amb-slide__title\">` (the part's name: two to four words) and `<p class=\"amb-hero__sub\">` (one line on what the part holds). The kicker and the line may be left out. The builder refuses anything else on it.",
-      "It has no head, no body and no foot. Its ground is the well and a short bar stands over the words; both are drawn by the class.",
+      "It has no head, no body and no foot. Its ground is the whole of the mood's mesh, as the cover's is, and a short bar in the ink stands over the words; both are drawn by the class, so its face takes no `amb-mesh`.",
       "Use a break only in a deck of two or more parts, one before each part. A deck of five slides needs none.",
       "The slides of a part carry the part's name as their kicker: after the break `The figures`, each slide's kicker is `The figures`.",
       "A break's title is a name, so it is not held to four words. Every other slide's title is a sentence.",

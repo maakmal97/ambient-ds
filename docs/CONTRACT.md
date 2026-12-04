@@ -90,11 +90,12 @@ exists and names `ambient-ds`, Salt Command is skipped like any app that has not
   are how the tokens are worked out, and are not for an app's own CSS. A colour token set by an
   app on `:root` is lost inside every element that sets a mood or a mode, since each restates
   them all: a colour is changed in the palette here, never overridden in an app.
-- Only `--amb-ink` is set on a `.amb-mesh`. The second and third inks are for the ground.
+- Only `--amb-ink` is set on a `.amb-mesh`, and on the mesh and the flood the stylesheet draws
+  for a deck's section breaks and slide heads (0.7.51). The second and third inks are for the ground.
 - A payment code stands in `.amb-codeframe__field`. Nothing is drawn over it, and its canvas
   takes no radius: the system frames a code and never draws, rounds or covers one.
 - A new pairing of colours is added to `measure()` in `scripts/build-tokens.mjs` before it is drawn.
-- A chart stands on the base, a surface or a well, the three grounds its series are measured on:
+- A chart stands on the base, a surface, a well or a slide's wash (0.7.51), the grounds its series are measured on:
   never on the mesh, a card's face or glass. A series colour is a mark's and never text's.
 - A screen's title (`.amb-hero__title`) is a heading element, the screen's first.
 - A toast is for the eye: give it `aria-hidden="true"`. `Ambient.toast()` also speaks the same
@@ -149,7 +150,11 @@ from a frame 960px wide, takes a `zoom` that the stylesheet works out from the f
 Zoom lays the face out again where a transform would not, so a slide that holds too much grows
 taller than 16:9 and is never cut (in print, where a page cannot grow, the space round its three
 parts gives way first, by up to 52px, and only then does its foot go to a second page); under 960px nothing is scaled down, because type would fall
-under 12px. A paper is one shell holding `.amb-paper`, a sheet as wide as A4 that grows on a
+under 12px. From 0.7.51 every slide carries its mood: the cover on the whole mesh (its face takes `amb-mesh`) and, with no class asked of the page, each section break on the whole mesh and every other slide's head on the mood's flood
+(the face's `::before`, bled to the slide's top and sides and masked away by the head's foot), its
+body on the mood's wash (`--amb-wash-1` to `-3`: the mesh's stops again, each seed's lightness solved so every
+ink, state, line, series and kind measured on the surface holds on each stop and on every blend with the
+surface, and every ink and state also on the glass a tile lays over it; a tile, a strip and a verdict there are that glass); a slide or a part may take its own `data-mood`. A paper is one shell holding `.amb-paper`, a sheet as wide as A4 that grows on a
 screen. Print is set in `ambient.css` alone, by `@media print` and three named `@page` rules, all
 of which the content policy allows a stylesheet of the app's own origin: the mode is held to
 light, save a deck whose shell is held dark (`data-theme="dark"`, from 0.7.50), which prints on its

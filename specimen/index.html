@@ -59,7 +59,7 @@
 <div class="amb-appbar"><span></span><button type="button" class="amb-circle" id="theme" aria-label="Switch between light and dark"><svg class="amb-icon" aria-hidden="true"><use href="#amb-moon"/></svg></button></div>
 <main class="amb-screen amb-screen--docked spec-page" id="top">
 <header class="amb-hero amb-mesh">
-<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.50</span>
+<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.51</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
 <p class="amb-hero__time">0.7 Salt, 14 Nov 2026</p>
@@ -68,7 +68,7 @@
 <div class="amb-wrap amb-wrap--wide">
 <p class="amb-blurb">Ambient takes the playlist screen of a music player and makes it a wallet. A mood floods the top of the screen, a solid ground carries the rows below, and glass floats over both. Every colour is solved from four seeds a mood, and every pair is measured before it ships.</p>
 <button type="button" class="amb-more" aria-expanded="false" aria-controls="lead-drawer" data-amb-less="Less">More</button>
-<div class="amb-drawer" id="lead-drawer" hidden><div class="amb-stat"><span class="amb-stat__label">Moods</span><span class="amb-stat__value">4, in 2 modes</span></div><div class="amb-stat"><span class="amb-stat__label">Pairs measured</span><span class="amb-stat__value">2256</span></div><div class="amb-stat"><span class="amb-stat__label">Of 100 in the reference</span><span class="amb-stat__value">42 kept, 43 merged</span></div><div class="amb-stat"><span class="amb-stat__label">Fonts shipped</span><span class="amb-stat__value">None</span></div></div>
+<div class="amb-drawer" id="lead-drawer" hidden><div class="amb-stat"><span class="amb-stat__label">Moods</span><span class="amb-stat__value">4, in 2 modes</span></div><div class="amb-stat"><span class="amb-stat__label">Pairs measured</span><span class="amb-stat__value">3088</span></div><div class="amb-stat"><span class="amb-stat__label">Of 100 in the reference</span><span class="amb-stat__value">42 kept, 43 merged</span></div><div class="amb-stat"><span class="amb-stat__label">Fonts shipped</span><span class="amb-stat__value">None</span></div></div>
 <div class="amb-stack"><div class="amb-segment" role="group" aria-label="Mood of this page">
 <button type="button" class="amb-segment__opt" aria-pressed="true" data-amb-mood="lagoon">Lagoon</button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="flare">Flare</button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="dusk">Dusk</button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="slate">Slate</button>
 </div></div>
@@ -82,7 +82,7 @@
 <tr><td data-label="Mood"><strong>Dusk</strong></td><td data-label="In the reference">Essentials</td><td data-label="In Salt QR">DuitNow Transfer</td><td data-label="In the vault">Loans and commitments</td></tr>
 <tr><td data-label="Mood"><strong>Slate</strong></td><td data-label="In the reference">Frozen state</td><td data-label="In Salt QR">Sign-in and admin</td><td data-label="In the vault">Locked, frozen and admin</td></tr>
 </tbody></table>
-<p class="spec-note">2256 pairs of colour are measured on every build, and a pair under its floor stops the build. Each panel below shows a mood's colours and, for every ink, the lowest ratio it reaches on any ground it may sit on.</p>
+<p class="spec-note">3088 pairs of colour are measured on every build, and a pair under its floor stops the build. Each panel below shows a mood's colours and, for every ink, the lowest ratio it reaches on any ground it may sit on.</p>
 <div class="spec-grid">
 <article class="amb-pane spec-mood" data-theme="light" data-mood="lagoon">
 <div class="amb-mesh spec-mood__mesh"><span>Lagoon, light</span><span class="amb-chip amb-chip--glass">text 4.57:1 or better</span></div>
@@ -90,22 +90,22 @@
 <table class="amb-table"><thead><tr><th>Ink</th><th>Its lowest, and where</th><th class="is-num">Ratio</th></tr></thead><tbody>
 <tr><td>ink</td><td>mesh-1</td><td class="is-num">4.60</td></tr>
 <tr><td>ink-2</td><td>capsule glass on the pill</td><td class="is-num">6.55</td></tr>
-<tr><td>ink-3</td><td>well</td><td class="is-num">4.99</td></tr>
+<tr><td>ink-3</td><td>any blend of a slide's wash (165 sampled)</td><td class="is-num">4.95</td></tr>
 <tr><td>accent</td><td>capsule glass on the pill</td><td class="is-num">4.57</td></tr>
-<tr><td>pos</td><td>well</td><td class="is-num">5.63</td></tr>
+<tr><td>pos</td><td>any blend of a slide's wash (165 sampled)</td><td class="is-num">5.58</td></tr>
 <tr><td>neg</td><td>hover on capsule glass on mesh-1</td><td class="is-num">4.91</td></tr>
 <tr><td>warn</td><td>hover on capsule glass on mesh-1</td><td class="is-num">4.92</td></tr>
-<tr><td>line-field</td><td>well</td><td class="is-num">3.29</td></tr>
+<tr><td>line-field</td><td>any blend of a slide's wash (165 sampled)</td><td class="is-num">3.26</td></tr>
 <tr><td>series-1</td><td>series-2 (the next series)</td><td class="is-num">1.67</td></tr>
 <tr><td>series-2</td><td>series-3 (the next series)</td><td class="is-num">1.40</td></tr>
 <tr><td>series-3</td><td>series-4 (the next series)</td><td class="is-num">1.40</td></tr>
-<tr><td>series-4</td><td>well</td><td class="is-num">3.11</td></tr>
+<tr><td>series-4</td><td>any blend of a slide's wash (165 sampled)</td><td class="is-num">3.09</td></tr>
 <tr><td>kind-1</td><td>line-field (the line that carries meaning)</td><td class="is-num">1.37</td></tr>
 <tr><td>kind-2</td><td>pos (a state, apart by lightness)</td><td class="is-num">1.80</td></tr>
 <tr><td>kind-3</td><td>pos (a state, apart by lightness)</td><td class="is-num">1.81</td></tr>
 <tr><td>kind-4</td><td>kind-5 (on another rung)</td><td class="is-num">1.45</td></tr>
 <tr><td>kind-5</td><td>kind-6 (on another rung)</td><td class="is-num">1.44</td></tr>
-<tr><td>kind-6</td><td>well</td><td class="is-num">6.60</td></tr>
+<tr><td>kind-6</td><td>any blend of a slide's wash (165 sampled)</td><td class="is-num">6.54</td></tr>
 </tbody></table>
 </article>
 <article class="amb-pane spec-mood" data-theme="dark" data-mood="lagoon">
@@ -123,7 +123,7 @@
 <tr><td>series-1</td><td>series-2 (the next series)</td><td class="is-num">1.67</td></tr>
 <tr><td>series-2</td><td>series-3 (the next series)</td><td class="is-num">1.40</td></tr>
 <tr><td>series-3</td><td>series-4 (the next series)</td><td class="is-num">1.40</td></tr>
-<tr><td>series-4</td><td>surface</td><td class="is-num">3.10</td></tr>
+<tr><td>series-4</td><td>any blend of a slide's wash (165 sampled)</td><td class="is-num">3.10</td></tr>
 <tr><td>kind-1</td><td>kind-2 (on another rung)</td><td class="is-num">1.44</td></tr>
 <tr><td>kind-2</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.49</td></tr>
 <tr><td>kind-3</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.49</td></tr>
@@ -147,13 +147,13 @@
 <tr><td>series-1</td><td>series-2 (the next series)</td><td class="is-num">1.67</td></tr>
 <tr><td>series-2</td><td>series-3 (the next series)</td><td class="is-num">1.40</td></tr>
 <tr><td>series-3</td><td>series-4 (the next series)</td><td class="is-num">1.39</td></tr>
-<tr><td>series-4</td><td>well</td><td class="is-num">3.11</td></tr>
+<tr><td>series-4</td><td>wash-1 (a slide's ground)</td><td class="is-num">3.11</td></tr>
 <tr><td>kind-1</td><td>line-field (the line that carries meaning)</td><td class="is-num">1.34</td></tr>
 <tr><td>kind-2</td><td>pos (a state, apart by lightness)</td><td class="is-num">1.80</td></tr>
 <tr><td>kind-3</td><td>pos (a state, apart by lightness)</td><td class="is-num">1.79</td></tr>
 <tr><td>kind-4</td><td>kind-5 (on another rung)</td><td class="is-num">1.44</td></tr>
 <tr><td>kind-5</td><td>kind-6 (on another rung)</td><td class="is-num">1.44</td></tr>
-<tr><td>kind-6</td><td>well</td><td class="is-num">6.56</td></tr>
+<tr><td>kind-6</td><td>wash-1 (a slide's ground)</td><td class="is-num">6.56</td></tr>
 </tbody></table>
 </article>
 <article class="amb-pane spec-mood" data-theme="dark" data-mood="flare">
@@ -171,7 +171,7 @@
 <tr><td>series-1</td><td>series-2 (the next series)</td><td class="is-num">1.67</td></tr>
 <tr><td>series-2</td><td>series-3 (the next series)</td><td class="is-num">1.40</td></tr>
 <tr><td>series-3</td><td>series-4 (the next series)</td><td class="is-num">1.39</td></tr>
-<tr><td>series-4</td><td>surface</td><td class="is-num">3.12</td></tr>
+<tr><td>series-4</td><td>wash-1 (a slide's ground)</td><td class="is-num">3.10</td></tr>
 <tr><td>kind-1</td><td>kind-3 (on another rung)</td><td class="is-num">1.44</td></tr>
 <tr><td>kind-2</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.53</td></tr>
 <tr><td>kind-3</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.52</td></tr>
@@ -188,20 +188,20 @@
 <tr><td>ink-2</td><td>capsule glass on the pill</td><td class="is-num">6.72</td></tr>
 <tr><td>ink-3</td><td>well</td><td class="is-num">5.02</td></tr>
 <tr><td>accent</td><td>capsule glass on the pill</td><td class="is-num">4.61</td></tr>
-<tr><td>pos</td><td>well</td><td class="is-num">5.61</td></tr>
+<tr><td>pos</td><td>wash-3 (a slide's ground)</td><td class="is-num">5.60</td></tr>
 <tr><td>neg</td><td>hover on capsule glass on mesh-3</td><td class="is-num">4.83</td></tr>
 <tr><td>warn</td><td>hover on capsule glass on mesh-3</td><td class="is-num">4.84</td></tr>
 <tr><td>line-field</td><td>well</td><td class="is-num">3.30</td></tr>
 <tr><td>series-1</td><td>series-2 (the next series)</td><td class="is-num">1.67</td></tr>
 <tr><td>series-2</td><td>series-3 (the next series)</td><td class="is-num">1.40</td></tr>
 <tr><td>series-3</td><td>series-4 (the next series)</td><td class="is-num">1.39</td></tr>
-<tr><td>series-4</td><td>well</td><td class="is-num">3.11</td></tr>
+<tr><td>series-4</td><td>wash-3 (a slide's ground)</td><td class="is-num">3.11</td></tr>
 <tr><td>kind-1</td><td>line-field (the line that carries meaning)</td><td class="is-num">1.36</td></tr>
 <tr><td>kind-2</td><td>pos (a state, apart by lightness)</td><td class="is-num">1.80</td></tr>
 <tr><td>kind-3</td><td>pos (a state, apart by lightness)</td><td class="is-num">1.79</td></tr>
 <tr><td>kind-4</td><td>kind-5 (on another rung)</td><td class="is-num">1.44</td></tr>
 <tr><td>kind-5</td><td>kind-6 (on another rung)</td><td class="is-num">1.44</td></tr>
-<tr><td>kind-6</td><td>well</td><td class="is-num">6.57</td></tr>
+<tr><td>kind-6</td><td>any blend of a slide's wash (165 sampled)</td><td class="is-num">6.56</td></tr>
 </tbody></table>
 </article>
 <article class="amb-pane spec-mood" data-theme="dark" data-mood="dusk">
@@ -219,7 +219,7 @@
 <tr><td>series-1</td><td>series-2 (the next series)</td><td class="is-num">1.68</td></tr>
 <tr><td>series-2</td><td>series-3 (the next series)</td><td class="is-num">1.40</td></tr>
 <tr><td>series-3</td><td>series-4 (the next series)</td><td class="is-num">1.40</td></tr>
-<tr><td>series-4</td><td>surface</td><td class="is-num">3.10</td></tr>
+<tr><td>series-4</td><td>wash-2 (a slide's ground)</td><td class="is-num">3.10</td></tr>
 <tr><td>kind-1</td><td>kind-5 (on another rung)</td><td class="is-num">1.43</td></tr>
 <tr><td>kind-2</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.51</td></tr>
 <tr><td>kind-3</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.52</td></tr>
@@ -243,13 +243,13 @@
 <tr><td>series-1</td><td>series-2 (the next series)</td><td class="is-num">1.68</td></tr>
 <tr><td>series-2</td><td>series-3 (the next series)</td><td class="is-num">1.39</td></tr>
 <tr><td>series-3</td><td>series-4 (the next series)</td><td class="is-num">1.40</td></tr>
-<tr><td>series-4</td><td>well</td><td class="is-num">3.10</td></tr>
+<tr><td>series-4</td><td>wash-1 (a slide's ground)</td><td class="is-num">3.10</td></tr>
 <tr><td>kind-1</td><td>line-field (the line that carries meaning)</td><td class="is-num">1.35</td></tr>
 <tr><td>kind-2</td><td>pos (a state, apart by lightness)</td><td class="is-num">1.80</td></tr>
 <tr><td>kind-3</td><td>pos (a state, apart by lightness)</td><td class="is-num">1.81</td></tr>
 <tr><td>kind-4</td><td>kind-5 (on another rung)</td><td class="is-num">1.45</td></tr>
 <tr><td>kind-5</td><td>kind-6 (on another rung)</td><td class="is-num">1.44</td></tr>
-<tr><td>kind-6</td><td>well</td><td class="is-num">6.59</td></tr>
+<tr><td>kind-6</td><td>wash-1 (a slide's ground)</td><td class="is-num">6.58</td></tr>
 </tbody></table>
 </article>
 <article class="amb-pane spec-mood" data-theme="dark" data-mood="slate">
@@ -267,7 +267,7 @@
 <tr><td>series-1</td><td>series-2 (the next series)</td><td class="is-num">1.67</td></tr>
 <tr><td>series-2</td><td>series-3 (the next series)</td><td class="is-num">1.40</td></tr>
 <tr><td>series-3</td><td>series-4 (the next series)</td><td class="is-num">1.39</td></tr>
-<tr><td>series-4</td><td>surface</td><td class="is-num">3.11</td></tr>
+<tr><td>series-4</td><td>wash-1 (a slide's ground)</td><td class="is-num">3.10</td></tr>
 <tr><td>kind-1</td><td>kind-2 (on another rung)</td><td class="is-num">1.44</td></tr>
 <tr><td>kind-2</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.48</td></tr>
 <tr><td>kind-3</td><td>neg (a state, apart by lightness)</td><td class="is-num">1.48</td></tr>
@@ -702,7 +702,7 @@
 </div></div>
 <h3 class="spec-h3">Parts for decks and print</h3>
 <p class="spec-note">A slide is a face drawn at 960 by 540 that takes its scale from the width of its frame, with no script: from 960px everything on it grows as one, and under that it keeps its type and grows taller. A paper is one sheet as wide as A4 on a screen and A4 pages in print. Both hold the parts above. The finished deck and paper under Screens show them whole.</p>
-<h3 class="spec-h3">Slide</h3><p class="spec-note">The 16:9 face: which part of the deck it belongs to, a title that says what the slide shows, one part or two in the body, and a running foot that counts the slides. It scales with its frame and grows before it cuts.</p><div class="spec-stage spec-stage--col"><div class="amb-deck">
+<h3 class="spec-h3">Slide</h3><p class="spec-note">The 16:9 face: which part of the deck it belongs to, a title that says what the slide shows, one part or two in the body, and a running foot that counts the slides. The head stands on the mood's flood, which fades into the mood's wash the body stands on, its tiles and verdict on glass. It scales with its frame and grows before it cuts.</p><div class="spec-stage spec-stage--col"><div class="amb-deck">
 <section class="amb-slide"><div class="amb-slide__face">
 <header class="amb-slide__head"><p class="amb-slide__kicker">The proposal</p><h2 class="amb-slide__title">The move saves MYR 270,000.00 after its costs are paid</h2></header>
 <div class="amb-slide__body">
@@ -738,7 +738,7 @@
 <p class="amb-hero__time">Sample Trading Sdn Bhd. For the board, 20 Nov 2026.</p>
 </div></section>
 </div></div>
-<h3 class="spec-h3">Section break</h3><p class="spec-note">A slide that only says which part begins: a short bar, the part, its name, and a line on what it holds.</p><div class="spec-stage spec-stage--col"><div class="amb-deck">
+<h3 class="spec-h3">Section break</h3><p class="spec-note">A slide that only says which part begins: a short bar, the part, its name, and a line on what it holds, on the whole of the mood's mesh.</p><div class="spec-stage spec-stage--col"><div class="amb-deck">
 <section class="amb-slide amb-slide--break"><div class="amb-slide__face">
 <p class="amb-slide__kicker">Part 1 of 2</p>
 <h2 class="amb-slide__title">The figures</h2>
@@ -1053,7 +1053,7 @@
 <article class="amb-pane spec-mood" data-theme="light" data-mood="lagoon"><h4 class="amb-pane__title">Lagoon, light</h4>
 <div class="spec-row"><span class="amb-chip amb-kind-1"><span class="amb-chip__dot"></span>Rice</span><span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span><span class="amb-chip amb-kind-3"><span class="amb-chip__dot"></span>Sugar</span><span class="amb-chip amb-kind-4"><span class="amb-chip__dot"></span>Flour</span><span class="amb-chip amb-kind-5"><span class="amb-chip__dot"></span>Tea</span><span class="amb-chip amb-kind-6"><span class="amb-chip__dot"></span>Spices</span></div>
 <div class="spec-row"><span class="amb-thumb amb-thumb--ring amb-kind-1" aria-hidden="true">RI</span><span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">OI</span><span class="amb-thumb amb-thumb--ring amb-kind-3" aria-hidden="true">SU</span><span class="amb-thumb amb-thumb--ring amb-kind-4" aria-hidden="true">FL</span><span class="amb-thumb amb-thumb--ring amb-kind-5" aria-hidden="true">TE</span><span class="amb-thumb amb-thumb--ring amb-kind-6" aria-hidden="true">SP</span></div>
-<p class="spec-note">On the base, a surface, a raised face and a well: kinds 2 and 3 3.10:1, kind 1 4.51:1, kinds 4 and 6 6.53:1 and kind 5 9.51:1 or better. Two kinds on different rungs 1.44:1 or more apart. From pos, neg and warn 1.67:1 or more by lightness, or 14.7 or more in CIEDE2000 where a kind shares a state's lightness. As a deuteranope or a protanope sees them, 1.30:1 or more from a state by lightness, or 16.2 or more in CIEDE2000 where they share a lightness; two kinds that any eye sees within 1.3:1 stand 19.9 or more apart; near the ink, kind 5 alone.</p></article>
+<p class="spec-note">On the base, a surface, a raised face and a well: kinds 2 and 3 3.08:1, kind 1 4.47:1, kinds 4 and 6 6.47:1 and kind 5 9.43:1 or better. Two kinds on different rungs 1.44:1 or more apart. From pos, neg and warn 1.67:1 or more by lightness, or 14.7 or more in CIEDE2000 where a kind shares a state's lightness. As a deuteranope or a protanope sees them, 1.30:1 or more from a state by lightness, or 16.2 or more in CIEDE2000 where they share a lightness; two kinds that any eye sees within 1.3:1 stand 19.9 or more apart; near the ink, kind 5 alone.</p></article>
 <article class="amb-pane spec-mood" data-theme="dark" data-mood="lagoon"><h4 class="amb-pane__title">Lagoon, dark</h4>
 <div class="spec-row"><span class="amb-chip amb-kind-1"><span class="amb-chip__dot"></span>Rice</span><span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span><span class="amb-chip amb-kind-3"><span class="amb-chip__dot"></span>Sugar</span><span class="amb-chip amb-kind-4"><span class="amb-chip__dot"></span>Flour</span><span class="amb-chip amb-kind-5"><span class="amb-chip__dot"></span>Tea</span><span class="amb-chip amb-kind-6"><span class="amb-chip__dot"></span>Spices</span></div>
 <div class="spec-row"><span class="amb-thumb amb-thumb--ring amb-kind-1" aria-hidden="true">RI</span><span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">OI</span><span class="amb-thumb amb-thumb--ring amb-kind-3" aria-hidden="true">SU</span><span class="amb-thumb amb-thumb--ring amb-kind-4" aria-hidden="true">FL</span><span class="amb-thumb amb-thumb--ring amb-kind-5" aria-hidden="true">TE</span><span class="amb-thumb amb-thumb--ring amb-kind-6" aria-hidden="true">SP</span></div>
@@ -1069,7 +1069,7 @@
 <article class="amb-pane spec-mood" data-theme="light" data-mood="dusk"><h4 class="amb-pane__title">Dusk, light</h4>
 <div class="spec-row"><span class="amb-chip amb-kind-1"><span class="amb-chip__dot"></span>Rice</span><span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span><span class="amb-chip amb-kind-3"><span class="amb-chip__dot"></span>Sugar</span><span class="amb-chip amb-kind-4"><span class="amb-chip__dot"></span>Flour</span><span class="amb-chip amb-kind-5"><span class="amb-chip__dot"></span>Tea</span><span class="amb-chip amb-kind-6"><span class="amb-chip__dot"></span>Spices</span></div>
 <div class="spec-row"><span class="amb-thumb amb-thumb--ring amb-kind-1" aria-hidden="true">RI</span><span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">OI</span><span class="amb-thumb amb-thumb--ring amb-kind-3" aria-hidden="true">SU</span><span class="amb-thumb amb-thumb--ring amb-kind-4" aria-hidden="true">FL</span><span class="amb-thumb amb-thumb--ring amb-kind-5" aria-hidden="true">TE</span><span class="amb-thumb amb-thumb--ring amb-kind-6" aria-hidden="true">SP</span></div>
-<p class="spec-note">On the base, a surface, a raised face and a well: kinds 2 and 3 3.10:1, kind 1 4.49:1, kinds 4 and 6 6.57:1 and kind 5 9.47:1 or better. Two kinds on different rungs 1.44:1 or more apart. From pos, neg and warn 1.67:1 or more by lightness, or 14.7 or more in CIEDE2000 where a kind shares a state's lightness. As a deuteranope or a protanope sees them, 1.30:1 or more from a state by lightness, or 16.2 or more in CIEDE2000 where they share a lightness; two kinds that any eye sees within 1.3:1 stand 19.9 or more apart; near the ink, kind 5 alone.</p></article>
+<p class="spec-note">On the base, a surface, a raised face and a well: kinds 2 and 3 3.10:1, kind 1 4.49:1, kinds 4 and 6 6.56:1 and kind 5 9.46:1 or better. Two kinds on different rungs 1.44:1 or more apart. From pos, neg and warn 1.67:1 or more by lightness, or 14.7 or more in CIEDE2000 where a kind shares a state's lightness. As a deuteranope or a protanope sees them, 1.30:1 or more from a state by lightness, or 16.2 or more in CIEDE2000 where they share a lightness; two kinds that any eye sees within 1.3:1 stand 19.9 or more apart; near the ink, kind 5 alone.</p></article>
 <article class="amb-pane spec-mood" data-theme="dark" data-mood="dusk"><h4 class="amb-pane__title">Dusk, dark</h4>
 <div class="spec-row"><span class="amb-chip amb-kind-1"><span class="amb-chip__dot"></span>Rice</span><span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span><span class="amb-chip amb-kind-3"><span class="amb-chip__dot"></span>Sugar</span><span class="amb-chip amb-kind-4"><span class="amb-chip__dot"></span>Flour</span><span class="amb-chip amb-kind-5"><span class="amb-chip__dot"></span>Tea</span><span class="amb-chip amb-kind-6"><span class="amb-chip__dot"></span>Spices</span></div>
 <div class="spec-row"><span class="amb-thumb amb-thumb--ring amb-kind-1" aria-hidden="true">RI</span><span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">OI</span><span class="amb-thumb amb-thumb--ring amb-kind-3" aria-hidden="true">SU</span><span class="amb-thumb amb-thumb--ring amb-kind-4" aria-hidden="true">FL</span><span class="amb-thumb amb-thumb--ring amb-kind-5" aria-hidden="true">TE</span><span class="amb-thumb amb-thumb--ring amb-kind-6" aria-hidden="true">SP</span></div>
@@ -1077,7 +1077,7 @@
 <article class="amb-pane spec-mood" data-theme="light" data-mood="slate"><h4 class="amb-pane__title">Slate, light</h4>
 <div class="spec-row"><span class="amb-chip amb-kind-1"><span class="amb-chip__dot"></span>Rice</span><span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span><span class="amb-chip amb-kind-3"><span class="amb-chip__dot"></span>Sugar</span><span class="amb-chip amb-kind-4"><span class="amb-chip__dot"></span>Flour</span><span class="amb-chip amb-kind-5"><span class="amb-chip__dot"></span>Tea</span><span class="amb-chip amb-kind-6"><span class="amb-chip__dot"></span>Spices</span></div>
 <div class="spec-row"><span class="amb-thumb amb-thumb--ring amb-kind-1" aria-hidden="true">RI</span><span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">OI</span><span class="amb-thumb amb-thumb--ring amb-kind-3" aria-hidden="true">SU</span><span class="amb-thumb amb-thumb--ring amb-kind-4" aria-hidden="true">FL</span><span class="amb-thumb amb-thumb--ring amb-kind-5" aria-hidden="true">TE</span><span class="amb-thumb amb-thumb--ring amb-kind-6" aria-hidden="true">SP</span></div>
-<p class="spec-note">On the base, a surface, a raised face and a well: kinds 2 and 3 3.10:1, kind 1 4.50:1, kinds 4 and 6 6.52:1 and kind 5 9.49:1 or better. Two kinds on different rungs 1.44:1 or more apart. From pos, neg and warn 1.67:1 or more by lightness, or 14.7 or more in CIEDE2000 where a kind shares a state's lightness. As a deuteranope or a protanope sees them, 1.30:1 or more from a state by lightness, or 16.2 or more in CIEDE2000 where they share a lightness; two kinds that any eye sees within 1.3:1 stand 19.9 or more apart; near the ink, kind 5 alone.</p></article>
+<p class="spec-note">On the base, a surface, a raised face and a well: kinds 2 and 3 3.10:1, kind 1 4.50:1, kinds 4 and 6 6.51:1 and kind 5 9.49:1 or better. Two kinds on different rungs 1.44:1 or more apart. From pos, neg and warn 1.67:1 or more by lightness, or 14.7 or more in CIEDE2000 where a kind shares a state's lightness. As a deuteranope or a protanope sees them, 1.30:1 or more from a state by lightness, or 16.2 or more in CIEDE2000 where they share a lightness; two kinds that any eye sees within 1.3:1 stand 19.9 or more apart; near the ink, kind 5 alone.</p></article>
 <article class="amb-pane spec-mood" data-theme="dark" data-mood="slate"><h4 class="amb-pane__title">Slate, dark</h4>
 <div class="spec-row"><span class="amb-chip amb-kind-1"><span class="amb-chip__dot"></span>Rice</span><span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span><span class="amb-chip amb-kind-3"><span class="amb-chip__dot"></span>Sugar</span><span class="amb-chip amb-kind-4"><span class="amb-chip__dot"></span>Flour</span><span class="amb-chip amb-kind-5"><span class="amb-chip__dot"></span>Tea</span><span class="amb-chip amb-kind-6"><span class="amb-chip__dot"></span>Spices</span></div>
 <div class="spec-row"><span class="amb-thumb amb-thumb--ring amb-kind-1" aria-hidden="true">RI</span><span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">OI</span><span class="amb-thumb amb-thumb--ring amb-kind-3" aria-hidden="true">SU</span><span class="amb-thumb amb-thumb--ring amb-kind-4" aria-hidden="true">FL</span><span class="amb-thumb amb-thumb--ring amb-kind-5" aria-hidden="true">TE</span><span class="amb-thumb amb-thumb--ring amb-kind-6" aria-hidden="true">SP</span></div>
@@ -1221,7 +1221,7 @@
 <div class="spec-block spec-pad">
 <h3 class="spec-h3">Documents, a dashboard, a deck, a paper, a work screen and a stay brief</h3>
 <p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. A deck is the same shell holding slides, and a paper the same shell holding a sheet for print. A stay brief is a document whose sections hold a place: a path of stops, a Wi-Fi card, and a map read against its key. Each opens as a page of its own.</p>
-<ul class="amb-list amb-list--ruled"><li><a class="amb-row" href="./report.html"><span class="amb-thumb" data-mood="dusk" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A report</span><span class="amb-row__sub">The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, a long ledger whose head stays in view, findings by severity, and the evidence.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./plan.html"><span class="amb-thumb" data-mood="lagoon" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A plan</span><span class="amb-row__sub">A contents rail, where the plan stands in four figures, a decision taken, the steps with one in hand, a dated timeline, the action register, and what changed since the last draft.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./dashboard.html"><span class="amb-thumb" data-mood="lagoon" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-chart"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A dashboard</span><span class="amb-row__sub">The month in one headline, the large figure with three beside it, bars against last year, bars against a target with the two short of it in focus, a share bar, a line, a calendar strip, a rates strip, and what is owed by age.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./deck.html"><span class="amb-thumb" data-mood="dusk" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-grid"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A deck</span><span class="amb-row__sub">Seven slides: a cover on the mood's mesh, a verdict over three figures, two section breaks, a chart, a table beside a notice, and the steps that follow. Each slide scales with its frame, and prints on a page of its own shape.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./paper.html"><span class="amb-thumb" data-mood="dusk" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A printed paper</span><span class="amb-row__sub">A cover, then one sheet as wide as A4 that grows with what it holds: a running head, contents, four figures, and five sections, one of which asks for a page of its own. In print it flows over A4 pages, the head repeats and each page is numbered.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./work.html"><span class="amb-thumb" data-mood="flare" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A work screen</span><span class="amb-row__sub">A desk's queue as an app draws it: counted filters, an approval, two to-dos and three items waiting; beside them the open order, with a stepper, a select, a choice with its figure, its messages, its journal and its settings. From 960px the queue and the order are panes that scroll apart, and the order's one main action stays in view at its foot. Flare, because supply is tight, and a chip that says so.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./stay.html"><span class="amb-thumb" data-mood="lagoon" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-home"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A stay brief</span><span class="amb-row__sub">A guest's way from the airport to check-out: four figures, the path from the airport stop by stop, the door, a Wi-Fi card with a code for each band, a map read against its key with the walk to the venue drawn on it, that walk as a path, check-out, and the host.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./system.html"><span class="amb-thumb" data-mood="slate" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-laptop"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A system explained</span><span class="amb-row__sub">How an invented shop's parts talk: an architecture map of three places, six boxes and six roads read against its key, a change followed through those places step by step with the slow stop marked, and the keys named, never given.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li></ul>
+<ul class="amb-list amb-list--ruled"><li><a class="amb-row" href="./report.html"><span class="amb-thumb" data-mood="dusk" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A report</span><span class="amb-row__sub">The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, a long ledger whose head stays in view, findings by severity, and the evidence.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./plan.html"><span class="amb-thumb" data-mood="lagoon" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A plan</span><span class="amb-row__sub">A contents rail, where the plan stands in four figures, a decision taken, the steps with one in hand, a dated timeline, the action register, and what changed since the last draft.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./dashboard.html"><span class="amb-thumb" data-mood="lagoon" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-chart"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A dashboard</span><span class="amb-row__sub">The month in one headline, the large figure with three beside it, bars against last year, bars against a target with the two short of it in focus, a share bar, a line, a calendar strip, a rates strip, and what is owed by age.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./deck.html"><span class="amb-thumb" data-mood="dusk" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-grid"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A deck</span><span class="amb-row__sub">Seven slides: a cover on the mood's mesh, a verdict over three figures, two section breaks, a chart, a table beside a notice, and the steps that follow. Every slide is on its mood: each head stands on the mood's flood over its wash, each break on the whole mesh, and each part takes a mood of its own. Each slide scales with its frame, and prints on a page of its own shape.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./paper.html"><span class="amb-thumb" data-mood="dusk" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A printed paper</span><span class="amb-row__sub">A cover, then one sheet as wide as A4 that grows with what it holds: a running head, contents, four figures, and five sections, one of which asks for a page of its own. In print it flows over A4 pages, the head repeats and each page is numbered.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./work.html"><span class="amb-thumb" data-mood="flare" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A work screen</span><span class="amb-row__sub">A desk's queue as an app draws it: counted filters, an approval, two to-dos and three items waiting; beside them the open order, with a stepper, a select, a choice with its figure, its messages, its journal and its settings. From 960px the queue and the order are panes that scroll apart, and the order's one main action stays in view at its foot. Flare, because supply is tight, and a chip that says so.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./stay.html"><span class="amb-thumb" data-mood="lagoon" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-home"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A stay brief</span><span class="amb-row__sub">A guest's way from the airport to check-out: four figures, the path from the airport stop by stop, the door, a Wi-Fi card with a code for each band, a map read against its key with the walk to the venue drawn on it, that walk as a path, check-out, and the host.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li><li><a class="amb-row" href="./system.html"><span class="amb-thumb" data-mood="slate" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-laptop"/></svg></span><span class="amb-row__text"><span class="amb-row__title">A system explained</span><span class="amb-row__sub">How an invented shop's parts talk: an architecture map of three places, six boxes and six roads read against its key, a change followed through those places step by step with the slow stop marked, and the keys named, never given.</span></span><span class="amb-row__trail"><svg class="amb-icon" aria-hidden="true"><use href="#amb-next"/></svg></span></a></li></ul>
 </div>
 </section>
 <section id="map" class="spec-anchor">

@@ -712,6 +712,7 @@ const CASES = [
   ["first slide not the cover", deck.replace("amb-slide amb-slide--cover", "amb-slide"), "the first slide is not the cover"],
   ["a second cover", deck.replace("amb-slide amb-slide--break", "amb-slide amb-slide--cover"), "a second cover"],
   ["mesh on a slide that is not the cover", deck.replace('<section class="amb-slide"><div class="amb-slide__face">', '<section class="amb-slide"><div class="amb-slide__face amb-mesh">'), "only the cover's face does"],
+  ["a chip in a slide's head", deck.replace('<header class="amb-slide__head">', '<header class="amb-slide__head"><span class="amb-chip">Draft</span>'), "head holds only"],
   ["slide with no face", deck.replace('<section class="amb-slide"><div class="amb-slide__face">', '<section class="amb-slide"><div class="amb-stack">'), "holds one thing, its face"],
   ["cover's title is a label", deck.replace(/<h1 class="amb-hero__title">[^<]*<\/h1>/, '<h1 class="amb-hero__title">Refinancing review</h1>'), "states the finding"],
   ["something else on the cover", deck.replace('<p class="amb-hero__time">', '<p class="amb-blurb">A word more.</p><p class="amb-hero__time">'), "on the cover stand only"],

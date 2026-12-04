@@ -31,14 +31,20 @@ here first and pulled, never typed into an app.
 11. British English. No em or en dash in any file.
 12. A chart's lengths are attributes of an inline SVG drawn in the data's own units, or a native
     `progress`; never a style, never a library. Its colours are the series classes, measured on
-    the base, a surface and a well; its figures stand beside it as text.
+    the base, a surface, a well and a slide's wash; its figures stand beside it as text.
 
 13. A slide's scale is worked out by the stylesheet from its frame's own width (`zoom` over a face
     of 960 by 540), and print is set by `@media print` and `@page` in `src/ambient.css`: never a
     script that sets a size, never a style. A face is never scaled down, a sheet is never cut,
     and print is light on a surface, which is white in every light mood. One exception: a deck whose
     shell is held dark (`data-theme="dark"`) prints dark, each slide on its own dark ground (the
-    owner's word of 02 Dec 2026).
+    owner's word of 02 Dec 2026). Every slide carries its mood (0.7.51), on screen and in print: the
+    cover and each section break on the whole mesh, every other slide's head on the mood's flood,
+    faded into the mood's wash its body stands on (the mesh again, in `--amb-wash-*`, solved so every
+    ink, state, line, series and kind measured on the surface holds there; a wash is light in light,
+    so print stays light). The stylesheet draws the flood, the wash and a break's mesh, never a
+    class on the slide. What stands on the flood and the mesh is in `--amb-ink` alone (rule 4); the
+    wash carries every ink measured on it, and its tiles are glass.
 
 ## 2. The loop
 

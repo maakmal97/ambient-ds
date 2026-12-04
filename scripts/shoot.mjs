@@ -129,6 +129,107 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
   if (!ok) failed++;
   audits.push({ what: "deck", slides: got[390].length, zoom1180: wide[0].zoom, zoom1440: wide[wide.length - 1].zoom, keys: got.keys, pass: ok });
 }
+/* 0.7.51, every slide on its mood. Read from the page (FLOOD) and as drawn (the screenshot's pixels,
+   decoded here by floodPng): every face but the cover's carries its mood. A slide's head has the
+   flood computed on its face's ::before (three stops, masked away down its height, in the face's
+   first row, not positioned while the head is, so the head is drawn over it, its margins the face's padding turned
+   back, within 0.5px as WebKit's zoom rounds them, so it reaches the slide's top and sides), drawn
+   at the slide's top edge (some pixel across it 24 or more from the surface) and faded into the
+   wash by the head's foot (2px above it and 3px under it, at both edges, within 4 of each other: no
+   seam); the face is the wash (three stops computed on it, and drawn: the body's middle at its left
+   edge 8 or more from the surface); on the wash a tile, a strip and a verdict are glass (a ground
+   that lets the wash through, no shadow) and a strip's own tiles lay none of their own. A break has
+   the whole mesh on its face (drawn: its top right 24 or more from its base) and its bar in the
+   ink; every kicker is the ink; and the head is drawn over the flood (some pixel of the title within
+   10 of the ink: under the flood's layer it is tinted). The print audit reads the same in print. Each red with its
+   declaration taken out or put back, one at a time: the flood's content, its mask, its zoomed
+   margins, the head's position, the wash, the tiles' glass, the break's mesh (the well put back), the break's ink bar,
+   the kicker's ink; in print, the flood's rows 1 and 2 and the held-dark switch. */
+const floodPng = (buf) => {
+  let p = 8, w = 0, h = 0, ct = 0;
+  const idat = [];
+  while (p < buf.length) {
+    const n = buf.readUInt32BE(p), t = buf.toString("latin1", p + 4, p + 8);
+    if (t === "IHDR") { w = buf.readUInt32BE(p + 8); h = buf.readUInt32BE(p + 12); ct = buf[p + 17]; } else if (t === "IDAT") idat.push(buf.subarray(p + 8, p + 8 + n));
+    p += 12 + n;
+  }
+  const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * h);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const v = raw[y * (stride + 1) + 1 + x], a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+      const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+      out[y * stride + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+    }
+  }
+  return { w, h, at: (x, y) => { x = Math.min(w - 1, Math.max(0, Math.round(x))); y = Math.min(h - 1, Math.max(0, Math.round(y))); return [out[y * stride + x * bpp], out[y * stride + x * bpp + 1], out[y * stride + x * bpp + 2]]; } };
+};
+/* page-side: each slide's face, its flood and its inks, and where its parts stand */
+const FLOOD = () => {
+  const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+  return [...document.querySelectorAll(".amb-slide")].map((s) => {
+    const face = s.firstElementChild, q = (c) => face.querySelector(c), before = getComputedStyle(face, "::before"), cs = getComputedStyle(face);
+    const brk = s.classList.contains("amb-slide--break"), head = q(".amb-slide__head"), body = q(".amb-slide__body"), kicker = q(".amb-slide__kicker");
+    const glass = [...face.querySelectorAll(".amb-slide__body :is(.amb-tile, .amb-tiles--strip, .amb-verdict)")].map((e) => ({ inner: !!e.closest(".amb-tiles--strip > .amb-tile"), ground: getComputedStyle(e).backgroundColor, shadow: getComputedStyle(e).boxShadow }));
+    return { cover: s.classList.contains("amb-slide--cover"), brk, mood: s.closest("[data-mood]").getAttribute("data-mood"), image: (brk ? cs : before).backgroundImage,
+      content: before.content, mask: before.maskImage || before.webkitMaskImage || "none", wash: body ? cs.backgroundImage : null, glass, row: before.gridRowStart + " / " + before.gridRowEnd, pos: before.position, bleed: [before.marginTop, before.marginLeft, before.marginRight, cs.paddingTop, cs.paddingLeft, cs.paddingRight].map(parseFloat), bar: brk ? before.backgroundColor : null, ink: cs.color,
+      kicker: kicker ? getComputedStyle(kicker).color : null, surface: getComputedStyle(s).backgroundColor, base: cs.backgroundColor,
+      slide: R(s), head: head ? R(head) : null, body: body ? R(body) : null, title: head && q(".amb-slide__title") ? R(q(".amb-slide__title")) : null };
+  });
+};
+/* node-side: each face read against its pixels; row is the flood's grid rows wanted ("1 / auto" on a screen, "1 / 3" in print) */
+const floodCheck = (K, slides, png, row, need) => {
+  const rgb = (c) => (/rgba?\(([^)]*)\)/.exec(c) || [0, "0,0,0"])[1].split(/[ ,/]+/).filter(Boolean).slice(0, 3).map(Number), far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  const stops = (img) => (img.match(/radial-gradient/g) || []).length;
+  need(K + ": the deck has slides and breaks", slides.some((s) => s.brk) && slides.some((s) => !s.brk && !s.cover));
+  slides.forEach((s, i) => {
+    const at = `${K} slide ${i + 1} (${s.mood})`;
+    if (s.cover) return;
+    need(at + ": the kicker is the ink (" + s.kicker + ", ink " + s.ink + ")", !s.kicker || s.kicker === s.ink);
+    if (s.brk) {
+      const corner = png.at(s.slide.r - 32, s.slide.t + 4), base = rgb(s.base);
+      need(at + ": a break's face is on the whole mesh, three stops", stops(s.image) === 3);
+      need(at + ": a break's bar is the ink (" + s.bar + ")", s.bar === s.ink);
+      need(at + ": the mesh is drawn (its top right " + corner + ", " + far(corner, base) + " from the base " + base + ")", far(corner, base) >= 24);
+      return;
+    }
+    const surface = rgb(s.surface), xs = [...Array(9)].map((_, k) => s.slide.l + 32 + (s.slide.r - s.slide.l - 64) * k / 8);
+    const top = Math.max(...xs.map((x) => far(png.at(x, s.slide.t + 3), surface)));
+    const seam = [s.slide.l + 3, s.slide.r - 3].map((x) => far(png.at(x, s.head.b - 2), png.at(x, s.head.b + 3))), body = far(png.at(s.slide.l + 3, (s.body.t + s.body.b) / 2), surface);
+    const alpha = (c) => { const v = (/rgba?\(([^)]*)\)/.exec(c) || [0, "0,0,0,0"])[1].split(/[ ,/]+/).filter(Boolean).map(Number); return v.length > 3 ? v[3] : 1; };
+    need(at + ": the head's flood is computed, three stops masked away down its height, in rows " + s.row + ", not positioned", s.content !== "none" && stops(s.image) === 3 && /linear-gradient/.test(s.mask) && s.row === row && s.pos === "static");
+    need(at + ": the face is the wash, three stops computed and drawn (the body's middle at its edge " + body + " from the surface)", stops(s.wash || "") === 3 && body >= 8);
+    need(at + ": on the wash a tile, a strip and a verdict are glass with no shadow, and a strip's own tiles lay no ground (" + JSON.stringify(s.glass) + ")", s.glass.every((g) => g.inner ? alpha(g.ground) === 0 : alpha(g.ground) > 0 && alpha(g.ground) < 1 && g.shadow === "none"));
+    need(at + ": the flood is bled over the face's padding to the slide's top and sides (margins " + s.bleed.slice(0, 3) + ", padding " + s.bleed.slice(3) + ")", [0, 1, 2].every((k) => Math.abs(s.bleed[k] + s.bleed[k + 3]) <= 0.5));
+    need(at + ": the flood is drawn at the slide's top edge (" + top + " from the surface)", top >= 24);
+    let near = 255;
+    for (let y = s.title.t + (s.title.b - s.title.t) / 4; y <= s.title.b - (s.title.b - s.title.t) / 4; y++) for (let x = s.title.l; x <= Math.min(s.title.r, s.title.l + 400); x++) near = Math.min(near, far(png.at(x, y), rgb(s.ink)));
+    need(at + ": the head is drawn over the flood, its title in the ink itself (its nearest pixel " + near + " from the ink)", near <= 10);
+    need(at + ": faded into the wash by the head's foot, no seam (2px above it against 3px under it, at each edge: " + seam.join(", ") + ")", seam.every((d) => d <= 4));
+  });
+};
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const wk = await webkit.launch();
+  for (const [kit, width, scheme] of [["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"], ["edge", 1440, "dark"], ["webkit", 390, "light"], ["webkit", 1180, "dark"]]) {
+    const K = `${kit} ${width} ${scheme}`;
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width, height: 844 }, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "deck.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(width, 844, 1, { colorScheme: scheme }, URL + "deck.html"));
+    const tall = await page.evaluate(() => document.querySelector(".amb-screen").scrollHeight);
+    await page.setViewportSize({ width, height: Math.min(tall, 12000) });
+    await page.waitForTimeout(200);
+    const slides = await page.evaluate(FLOOD);
+    floodCheck(K, slides, floodPng(await page.screenshot({ type: "png" })), "1 / auto", need);
+    got[K] = slides.map((s) => s.cover ? "cover" : (s.brk ? "break " : "slide ") + s.mood);
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  every slide on its mood: each head on its mood's flood (computed, drawn at the slide's top edge and faded into the wash by the head's foot with no seam), each body on the mood's wash with its tiles and verdict on glass, each break on the whole mesh with its bar in the ink, every kicker the ink, at 390, 1180 and 1440 in Edge, light and dark, and 390 light and 1180 dark in WebKit${ok ? "" : " " + JSON.stringify(bad)}`);
+  if (!ok) failed++;
+  audits.push({ what: "every slide on its mood", slides: got, pass: ok });
+}
 /* a map: at every width each mark is drawn 24px across and stands where its cx,cy put it on the
    320 by 240 frame, its number is 13px, and the key stands beside the map from the stay brief's
    wide body and under it on a phone. Read in the shooting browser and in WebKit, where the mark's
@@ -771,22 +872,34 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
    the floating parts are gone. A PDF of the paper and of the deck goes to a folder outside the
    repo, to be read page by page; this repo keeps one format of each page. */
 {
-  const dir = mkdtempSync(resolve(tmpdir(), "amb-print-")), got = {};
-  for (const name of ["paper", "deck"]) {
-    const { context, page } = await open(1180, 820, 1, { colorScheme: "dark" }, URL + name + ".html");
-    const pages = ((await page.pdf({ path: resolve(dir, name + ".pdf"), preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+  /* 0.7.51: and the deck again with its shell held dark (0.7.50's exception), which prints dark: every
+     slide on a ground that is not white, one page a slide. In both decks the flood is read in print,
+     as drawn (floodCheck, above): each head's flood spans the room above the head and the head */
+  const dir = mkdtempSync(resolve(tmpdir(), "amb-print-")), got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  for (const name of ["paper", "deck", "deck held dark"]) {
+    const { context, page } = await open(1180, 820, 1, { colorScheme: "dark" }, URL + name.split(" ")[0] + ".html");
+    if (name === "deck held dark") await page.evaluate(() => document.querySelector(".amb-shell").setAttribute("data-theme", "dark"));
+    const pages = ((await page.pdf({ path: resolve(dir, name.replace(/ /g, "-") + ".pdf"), preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
     await page.emulateMedia({ media: "print", colorScheme: "dark" });
     got[name] = await page.evaluate(() => {
       const css = (sel, p) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[p] : "none there"; };
       return { slides: document.querySelectorAll(".amb-slide").length, scheme: css(".amb-shell", "colorScheme"), shell: css(".amb-shell", "overflowY"), screen: css(".amb-screen", "position"), paper: css(".amb-paper", "display"), head: css(".amb-paper__head", "display"),
-        slide: css(".amb-slide", "breakInside"), ground: css(".amb-paper, .amb-slide", "backgroundColor") };
+        slide: css(".amb-slide", "breakInside"), ground: css(".amb-paper, .amb-slide", "backgroundColor"), grounds: [...new Set([...document.querySelectorAll(".amb-slide")].map((s) => getComputedStyle(s).backgroundColor))] };
     });
     got[name].pages = pages;
+    if (name !== "paper") {
+      await page.setViewportSize({ width: 1180, height: Math.min(await page.evaluate(() => document.documentElement.scrollHeight), 12000) });
+      await page.waitForTimeout(200);
+      floodCheck("print, " + name, await page.evaluate(FLOOD), floodPng(await page.screenshot({ type: "png" })), "1 / 3", need);
+    }
     await context.close();
   }
-  const p = got.paper, d = got.deck;
-  const ok = p.scheme === "light" && p.shell === "visible" && p.screen === "static" && p.paper === "table" && p.head === "table-header-group" && p.ground === "rgb(255, 255, 255)" && d.scheme === "light" && d.slide === "avoid" && d.ground === "rgb(255, 255, 255)" && d.pages === d.slides && p.pages > 1;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  print, from a dark device: light, the shell unclipped, the sheet a table with its head a header group, the paper white, ${p.pages} pages of paper and ${d.slides} slides on ${d.pages} pages. PDFs to read: ${dir}${ok ? "" : " " + JSON.stringify(got)}`);
+  const p = got.paper, d = got.deck, h = got["deck held dark"], dim = (c) => { const v = (/rgba?\(([^)]*)\)/.exec(c) || [0, "255,255,255"])[1].split(/[ ,/]+/).map(Number); return v[0] + v[1] + v[2] < 3 * 96; };
+  need("the paper prints light: " + JSON.stringify(p), p.scheme === "light" && p.shell === "visible" && p.screen === "static" && p.paper === "table" && p.head === "table-header-group" && p.ground === "rgb(255, 255, 255)" && p.pages > 1);
+  need("the deck prints light, a slide a page: " + JSON.stringify(d), d.scheme === "light" && d.slide === "avoid" && d.ground === "rgb(255, 255, 255)" && d.grounds.join() === "rgb(255, 255, 255)" && d.pages === d.slides);
+  need("the deck held dark prints dark, every slide on a dark ground, a slide a page: " + JSON.stringify(h), h.scheme === "dark" && h.slide === "avoid" && h.grounds.length > 0 && h.grounds.every(dim) && h.pages === h.slides);
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  print, from a dark device: light, the shell unclipped, the sheet a table with its head a header group, the paper white, ${p.pages} pages of paper and ${d.slides} slides on ${d.pages} pages; held dark, ${h.slides} slides on ${h.pages} pages on ${h.grounds.join(" and ")}; in both decks each head on its flood and each break on its mesh, as printed. PDFs to read: ${dir}${ok ? "" : " " + JSON.stringify(bad)}`);
   if (!ok) failed++;
   audits.push({ what: "print", ...got, pass: ok });
 }

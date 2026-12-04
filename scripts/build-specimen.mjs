@@ -392,7 +392,9 @@ const pane = (size, title, body) => `<section class="amb-pane${size ? " amb-pane
    grows on a screen and flows over A4 pages in print. Both are built from the parts above. */
 const DECK = { name: "Sample Trading Sdn Bhd: refinancing the term loan", mark: "Draft, 13 Nov 2026" };
 const slideFoot = `<footer class="amb-slide__foot"><span>${DECK.name}</span><span>${DECK.mark}</span></footer>`;
-const slide = (kicker, title, body, two = false) => `<section class="amb-slide"><div class="amb-slide__face">
+/* a slide or a break may take a part's own mood (0.7.51: a slide's head stands on the mood's flood, a break on its whole mesh) */
+const moodOf = (mood) => (mood ? ` data-mood="${mood}"` : "");
+const slide = (kicker, title, body, two = false, mood = "") => `<section class="amb-slide"${moodOf(mood)}><div class="amb-slide__face">
 <header class="amb-slide__head"><p class="amb-slide__kicker">${kicker}</p><h2 class="amb-slide__title">${title}</h2></header>
 <div class="amb-slide__body${two ? " amb-slide__body--two" : ""}">
 ${body}
@@ -405,7 +407,7 @@ const slideCover = (h) => `<section class="amb-slide amb-slide--cover"><div clas
 <p class="amb-hero__sub">The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.</p>
 <p class="amb-hero__time">Sample Trading Sdn Bhd. For the board, 20 Nov 2026.</p>
 </div></section>`;
-const slideBreak = (part, title, sub) => `<section class="amb-slide amb-slide--break"><div class="amb-slide__face">
+const slideBreak = (part, title, sub, mood = "") => `<section class="amb-slide amb-slide--break"${moodOf(mood)}><div class="amb-slide__face">
 <p class="amb-slide__kicker">${part}</p>
 <h2 class="amb-slide__title">${title}</h2>
 <p class="amb-hero__sub">${sub}</p>
@@ -432,13 +434,14 @@ ${step("now", "The break fee is confirmed in writing", "Juniper Finance is asked
 ${step("", "The board decides", "20 Nov 2026, on this deck and the paper behind it.", "Next")}
 ${step("", "The loan moves", "Facility signed and the old loan settled on 01 Dec 2026.", "To come")}
 </ol>`;
+/* the cover and the proposal take the deck's mood from the shell (Dusk); each part takes one of its own, on its break and its slides */
 const deckSlides = (h) => [slideCover(h),
   slide("The proposal", `The move saves ${myr(L.net)} after its costs are paid`, `${slideVerdict}\n${slideTiles}`),
-  slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt."),
-  slide("The figures", "Interest falls most while the balance is highest", interestChart(false)),
-  slide("The figures", "Cover for the debt improves, and a covenant arrives", `<div class="amb-stack">${slideCompare}</div>\n${slideNotice}`, true),
-  slideBreak("Part 2 of 2", "What happens next", "One condition before the board decides, and the dates that follow."),
-  slide("What happens next", "The board decides on 20 Nov 2026, once the fee is confirmed", deckSteps)];
+  slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt.", "lagoon"),
+  slide("The figures", "Interest falls most while the balance is highest", interestChart(false), false, "lagoon"),
+  slide("The figures", "Cover for the debt improves, and a covenant arrives", `<div class="amb-stack">${slideCompare}</div>\n${slideNotice}`, true, "lagoon"),
+  slideBreak("Part 2 of 2", "What happens next", "One condition before the board decides, and the dates that follow.", "flare"),
+  slide("What happens next", "The board decides on 20 Nov 2026, once the fee is confirmed", deckSteps, false, "flare")];
 const deck = (slides) => `<div class="amb-deck">\n${slides.join("\n")}\n</div>`;
 /* the paper: the report's own sections on a sheet, with a running head, a cover, and one section
    that asks for a page of its own */
@@ -1223,7 +1226,7 @@ ${pane("half", `East and Port fell short of their MYR ${f0(S.target * 1000)} tar
 ${pane("half", "Customers pay a week sooner than in May", dsoChart(false))}
 ${ratesStrip}
 </div>` },
-  { file: "deck", name: "DocDeck", kind: "deck", title: "A deck", attrs: 'data-mood="dusk"', says: "Seven slides: a cover on the mood's mesh, a verdict over three figures, two section breaks, a chart, a table beside a notice, and the steps that follow. Each slide scales with its frame, and prints on a page of its own shape.",
+  { file: "deck", name: "DocDeck", kind: "deck", title: "A deck", attrs: 'data-mood="dusk"', says: "Seven slides: a cover on the mood's mesh, a verdict over three figures, two section breaks, a chart, a table beside a notice, and the steps that follow. Every slide is on its mood: each head stands on the mood's flood over its wash, each break on the whole mesh, and each part takes a mood of its own. Each slide scales with its frame, and prints on a page of its own shape.",
     body: deck(deckSlides("h1")) },
   { file: "paper", name: "DocPaper", kind: "paper", title: "A printed paper", attrs: 'data-mood="dusk"', says: "A cover, then one sheet as wide as A4 that grows with what it holds: a running head, contents, four figures, and five sections, one of which asks for a page of its own. In print it flows over A4 pages, the head repeats and each page is numbered.",
     body: paper(true) },
@@ -1329,11 +1332,11 @@ ${part("Rates strip", "Several rates and their moves on one surface, with one ba
 ${part("Large and provisional figure", "The one number the page is about leads its tiles, twice the size of the others. A figure that may still move stands in a broken edge and says Provisional in words, with the date it becomes final.", leadTiles)}
 <h3 class="spec-h3">Parts for decks and print</h3>
 <p class="spec-note">A slide is a face drawn at 960 by 540 that takes its scale from the width of its frame, with no script: from 960px everything on it grows as one, and under that it keeps its type and grows taller. A paper is one sheet as wide as A4 on a screen and A4 pages in print. Both hold the parts above. The finished deck and paper under Screens show them whole.</p>
-${part("Slide", "The 16:9 face: which part of the deck it belongs to, a title that says what the slide shows, one part or two in the body, and a running foot that counts the slides. It scales with its frame and grows before it cuts.", deck([slide("The proposal", `The move saves ${myr(L.net)} after its costs are paid`, `${slideVerdict}
+${part("Slide", "The 16:9 face: which part of the deck it belongs to, a title that says what the slide shows, one part or two in the body, and a running foot that counts the slides. The head stands on the mood's flood, which fades into the mood's wash the body stands on, its tiles and verdict on glass. It scales with its frame and grows before it cuts.", deck([slide("The proposal", `The move saves ${myr(L.net)} after its costs are paid`, `${slideVerdict}
 ${slideTiles}`), slide("The figures", "Cover for the debt improves, and a covenant arrives", `<div class="amb-stack">${slideCompare}</div>
 ${slideNotice}`, true)]), "spec-stage--col")}
 ${part("Cover slide", "The deck's title block, low on the mood's mesh: a chip, the finding as the title, what follows from it, and whose deck it is. The same four lines as a document's headline.", deck([slideCover("h3")]), "spec-stage--col")}
-${part("Section break", "A slide that only says which part begins: a short bar, the part, its name, and a line on what it holds.", deck([slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt.")]), "spec-stage--col")}
+${part("Section break", "A slide that only says which part begins: a short bar, the part, its name, and a line on what it holds, on the whole of the mood's mesh.", deck([slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt.")]), "spec-stage--col")}
 ${part("Paper", "One sheet as wide as A4 that grows with what it holds and is never cut. Its running head is written once and repeats on every printed page; the page marks are drawn in print. The headline's mesh fades into the sheet.", paper(false, true, "h3"), "spec-stage--col")}
 <h3 class="spec-h3">Parts for work</h3>
 <p class="spec-note">What an app's working screens are built from: a desk that decides, answers and keeps a record. Each takes the mood chosen above. The finished work screen under Screens shows them together, as an app draws them: from 960px its queue and its open order are panes that scroll apart, and the order's one main action stays at its foot.</p>

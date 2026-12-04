@@ -829,7 +829,7 @@ if (decks.length) {
     if (s.tag !== "section" || !s.cls.includes("amb-slide")) { bad(s, `${open(s)} stands straight in the deck: only <section class="amb-slide"> does`); return; }
     if (kids.length !== 1 || face.tag !== "div" || !face.cls.includes("amb-slide__face")) { bad(s, `slide ${n} holds one thing, its face: <section class="amb-slide"><div class="amb-slide__face">, and everything else goes inside the face`); return; }
     if (cover !== (i === 0) || (cover && brk)) bad(s, i ? `slide ${n} is a second cover: a deck has one cover, its first slide` : 'the first slide is not the cover: a deck opens with <section class="amb-slide amb-slide--cover">, which holds the page\'s <h1 class="amb-hero__title">');
-    if (face.cls.includes("amb-mesh") !== cover) bad(face, cover ? 'the cover\'s face takes the mesh: <div class="amb-slide__face amb-mesh">' : `slide ${n} takes amb-mesh: only the cover's face does. On the mesh nothing but the ink reads, and a slide's labels and states are other inks`);
+    if (face.cls.includes("amb-mesh") !== cover) bad(face, cover ? 'the cover\'s face takes the mesh: <div class="amb-slide__face amb-mesh">' : `slide ${n} takes amb-mesh: only the cover's face does. The stylesheet draws every other slide's flood itself (behind a slide's head, across a section break), so take the class out: on the mesh nothing but the ink reads, and a slide's body holds other inks`);
     const f = els(face), only = (list) => f.every((k) => list.some((c) => k.cls.includes(c)));
     if (cover) {
       const t = f.find(is("amb-hero__title"));
@@ -847,6 +847,7 @@ if (decks.length) {
     const t = els(head).find(is("amb-slide__title")), w = t ? said(t).split(" ").length : 0;
     if (!t || t.tag !== "h2") bad(head, `slide ${n} with no title: its head holds <h2 class="amb-slide__title">, after an optional <p class="amb-slide__kicker">`);
     else if (w < 4 || w > 16) bad(t, `slide ${n}'s title reads "${said(t)}": it says what the slide shows, as one sentence of 4 to 16 words (Interest falls most while the balance is highest), not the name of a subject. The subject goes in <p class="amb-slide__kicker">`);
+    if (els(head).some((k) => !["amb-slide__kicker", "amb-slide__title"].some((c) => k.cls.includes(c)))) bad(head, `slide ${n}'s head holds only an optional <p class="amb-slide__kicker"> and <h2 class="amb-slide__title">: it stands on the mood's flood, where only the ink is measured`);
     const parts = els(main), two = main.cls.includes("amb-slide__body--two");
     if (!parts.length || parts.length > 2 || (two && parts.length !== 2)) bad(main, `slide ${n}'s body holds ${parts.length} part${parts.length === 1 ? "" : "s"}: one or two, and with amb-slide__body--two, which sets two side by side, exactly two. A slide makes one point: the rest is the next slide`);
     const lines = find(main, (x) => x.tag === "tr" && ["tbody", "tfoot"].includes(x.parent.tag) && !within(x, "amb-chart__figures")).length, tiles = find(main, is("amb-tile")).length;

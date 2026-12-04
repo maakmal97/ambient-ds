@@ -6,7 +6,9 @@ plan, memo or board, from 0.3 any dashboard or analysis, its charts drawn in the
 0.4 any deck of slides and any paper made for print, and from 0.7 what the Salt apps draw: a hue
 for each kind of thing, on a mark only, and panes that scroll apart with a main action at their foot.
 A mood floods the top of the screen, a solid ground carries the rows below, and glass floats
-over both. It began as the "Ambient Finance v2.0" reference page kept in `qr-vault`, rebuilt
+over both. A deck keeps the same signature on every slide (0.7.51): the cover and each section
+break stand on the whole mesh, and every other slide's head on the mood's flood, which fades
+into the mood's wash, the ground its body stands on. It began as the "Ambient Finance v2.0" reference page kept in `qr-vault`, rebuilt
 so that it passes Salt QR's rules: no inline script or style, nothing from another origin,
 every colour pair measured.
 
