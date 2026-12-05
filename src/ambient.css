@@ -2043,6 +2043,21 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    ring 2px wide: in its kind's hue, or with no kind in the hairline, which no kind can be taken for. The
    ring is the thumb's border, so it is drawn inside the thumb's edge and nothing the thumb holds covers it */
 .amb-thumb--ring { border: 2px solid var(--amb-kind, var(--amb-line)); background: var(--amb-surface); }
+/* a ring that breathes (0.7.54): is-live on a ringed thumb marks something at work now, an agent or a run, and a second ring in the
+   ring's own hue swells softly out of it and settles back, opacity and transform alone, on the slow tier. It is never the only sign:
+   the word stands beside it (Working, in amb-pos, leading its row's second line), and the builder refuses a live ring without it, but
+   in a sheet's head, whose sheet says it. Reduced motion stills it (both tiers are nothing and no animation runs), and so does a page
+   past its limit of age (data-amb-aged on <html>, from an age's data-amb-stale), so a page left open never looks busy; still, the
+   echo is not drawn at all. The thumb lets the echo past its edge, so a picture it holds keeps the thumb's corners by its own. The echo
+   says nothing the ring and the word do not: the ring's hue, on the grounds the ring is measured on, never stronger than the ring, so
+   it adds no pair to measure. Forced colours draw it in CanvasText; paper never shows it */
+.amb-thumb--ring.is-live { position: relative; overflow: visible; }
+.amb-thumb--ring.is-live > :is(img, canvas) { border-radius: inherit; }
+.amb-thumb--ring.is-live::after { content: ""; position: absolute; inset: -2px; border: 2px solid var(--amb-kind, var(--amb-line)); border-radius: inherit; opacity: 0; pointer-events: none; animation: amb-breathe calc(var(--amb-dur) * 6) ease-in-out infinite alternate; }
+[data-amb-aged] .amb-thumb--ring.is-live::after { animation: none; }
+@keyframes amb-breathe { from { opacity: 0; transform: scale(1); } to { opacity: .55; transform: scale(1.25); } }
+@media (forced-colors: active) { .amb-thumb--ring.is-live::after { border-color: CanvasText; } }
+@media print { .amb-thumb--ring.is-live::after { content: none; } }
 /* Panes, the owner's word for Salt Admin: like Mail or Messages on a Mac. From 960px wide and 640px tall, a
    split of panes holds its screen still: the hero keeps its place at the top, the split fills the rest of
    the screen's height, and each of its two stacks scrolls on its own, from the top, so a long queue never

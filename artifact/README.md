@@ -520,7 +520,7 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 
 ## 9. Checklist before you hand over
 
-1. Every class is in this list, and nothing else is used: {{CLASSES}}. State classes: `is-off`, `is-error`, `is-num`, `is-on`, `is-over`, `is-copied`, `is-done`, `is-now`.
+1. Every class is in this list, and nothing else is used: {{CLASSES}}. State classes: `is-off`, `is-error`, `is-num`, `is-on`, `is-over`, `is-copied`, `is-done`, `is-now`, `is-live` (a ringed thumb of something at work now, its row saying so in `amb-pos`).
 2. There is no `style=` attribute, no colour written anywhere, and no CSS of your own.
 3. The shell's `data-mood` matches what the screen holds (section 3).
 4. Every button that holds only an icon has an `aria-label`; every icon has `aria-hidden="true"`.

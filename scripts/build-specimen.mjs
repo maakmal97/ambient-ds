@@ -1143,6 +1143,14 @@ const kindOrders = `<ul class="amb-list amb-list--ruled">
 ${[["HM", "Order 0418, Harbour Mart", "120 bags, for Tue 17 Nov 2026", 0], ["KG", "Order 0421, Kite Grocers", "30 tins, for Wed 18 Nov 2026", 1], ["TP", "Order 0422, Tide Provisions", "8 cases, for Thu 19 Nov 2026", 4]]
   .map(([t, title, sub, k]) => `<li><button type="button" class="amb-row">${thumb(t, "")}${text(title, sub)}<span class="amb-row__trail">${kindChip(k)}</span></button></li>`).join("\n")}
 </ul>`;
+/* 0.7.54: a ring that breathes. The ringed thumb of something at work now carries is-live, and its row says so in a word; a finished one
+   beside it stands still */
+const liveRing = (t, k, live = "") => `<span class="amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm amb-kind-${k}${live}" aria-hidden="true">${t}</span>`;
+const liveRows = `<!-- something at work now: is-live on its ringed thumb, and its second line leads with the word in amb-pos; a finished one stands still -->
+<ul class="amb-list amb-list--ruled">
+<li><button type="button" class="amb-row amb-row--meter" data-spec-toast="Nothing opens: this is a specimen">${liveRing("SC", 4, " is-live")}${text("Shelf count, aisle 4", '<span class="amb-pos">Working</span>, counting the shelves')}<span class="amb-row__trail"><span class="amb-row__amount">11 min</span></span><progress class="amb-meter" max="6" value="3" aria-label="Stage 3 of 6: counting the shelves"></progress></button></li>
+<li><button type="button" class="amb-row amb-row--meter" data-spec-toast="Nothing opens: this is a specimen">${liveRing("PC", 2)}${text("Price check, aisle 2", "Finished at 14:05, after 7 min")}<span class="amb-row__trail"><span class="amb-row__amount">7 min</span></span><progress class="amb-meter" max="6" value="6" aria-label="Stage 6 of 6: handed back"></progress></button></li>
+</ul>`;
 
 /* ---- 0.7.2, the Salt apps' move: a tab's count, a ringed thumb that holds the app's own mark, a week of
    open hours, a stepper that walks a list of sizes, and a rating. The marks are invented shapes ---- */
@@ -1408,7 +1416,8 @@ ${part("Architecture map", "Places and the roads between them, drawn in the page
 ${part("Wi-Fi card", "One network as a guest meets it: each name and the password to copy whole, and beside them the code that joins each band. The page draws the code; the frame keeps it on the white field that always scans. On a phone the copies are the way in.", wifiCard, "spec-stage--col")}
 <h3 class="spec-h3">Parts for kinds</h3>
 <p class="spec-note">A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. An app numbers its own list in order, its first thing kind 1, and each takes the kind of its number. Six, each solved in every mood and mode on a ladder of contrast against the four grounds a mark stands on, its rungs set for each mode by the same rules for every eye: in light the gold and the rose at 3:1, the first a step further, the indigo and the teal two, and the flame three, a deep brick; in dark the gold and the rose at 3:1, the first a step further, the indigo and the flame two, the flame a pale peach, and the teal three, near-white. So no kind reads as a state or as another kind for normal vision, a deuteranope or a protanope, and one kind at most stands near the ink. The first, the salt coin's grey, stands alone on its step and well apart from the line that carries meaning.</p>
-${part("Kinds", "A kind is a mark's colour and never text's: the dot of a chip, whose words stay in the ink, or the ring of a thumb, round what the thumb holds. Here each book of an invented desk, on hand and on its orders, in the mood chosen above.", `${kindStock}\n${kindOrders}`, "spec-stage--col")}
+${part("Kinds", "A kind is a mark's colour and never text's: the dot of a chip, whose words stay in the ink, or the ring of a thumb, round what the thumb holds. Here each book of an invented desk, on hand and on its orders, in the mood chosen above. Under them, something at work now: its ring breathes, softly, beside the word that says so, and a finished one stands still.", `${kindStock}\n${kindOrders}`, "spec-stage--col")}
+${more("Kinds", liveRows, "spec-stage--col")}
 <div class="spec-stage spec-stage--col spec-kinds">${kindPanels}</div>
 <h3 class="spec-h3">Parts for the Salt apps</h3>
 <p class="spec-note">What the Salt apps draw that the parts above did not: a count of what waits on a tab, a thumb that holds the app's own mark, a week of open hours, a stepper that walks a list of sizes, a slider, a rating, and a call in the app bar. A shell with <code>amb-shell--page</code> also holds its screen to one page width from 1080px, so every app that carries it stands in the same box. Each takes the mood chosen above.</p>

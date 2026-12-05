@@ -35,7 +35,8 @@
  * without amb-table--even, a day column outside an even table, and a reference that is not words in a button or a link; and, for a
  * time that ages and what a page keeps (0.7.54), data-amb-age off a <time>, written other than bare or plain, with a datetime that has
  * no offset or with no words, data-amb-stale with no age or outside 1 to 1440, and data-amb-keep on anything but a <details> or a sheet,
- * with a value, with no id or with an id another element carries; and, for the
+ * with a value, with no id or with an id another element carries, and is-live off a ringed thumb, or on one in a row whose second line
+ * says nothing in amb-pos, or outside a row and a sheet's head; and, for the
  * hour (rule 14), data-amb-hour on anything but a shell, with no data-mood beside it, or beside slate. A body that carries
  * data-amb-hour gets src/hour.js inline in its head, so the first frame is in the hour's mood; any other body gets neither
  * the script nor the hour's block of tokens.css.
@@ -55,7 +56,7 @@ const CSS = read(ROOT, "src", "tokens.css").trimEnd() + "\n" + read(ROOT, "src",
 const body = read(bodyPath);
 
 /* ---- the rules a page can be read for ---- */
-const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-day", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow", "is-past", "is-today"]));
+const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-day", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow", "is-past", "is-today", "is-live"]));
 const icons = new Set([...SPRITE.matchAll(/id="amb-([a-z-]+)"/g)].map((m) => m[1]));
 const wrong = [];
 const line = (i) => body.slice(0, i).split("\n").length;
@@ -2078,6 +2079,20 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
     if (how) bad(n, `data-amb-keep="${how}": it is written bare, data-amb-keep, and the element's id names what is kept`);
     if (!id || !id.trim()) bad(n, `a kept ${what} with no id: after a reload the page finds it again by its id, ${KEPT}`);
     else if (seen.get(id) > 1) bad(n, `the kept ${what}'s id "${id}" is carried by ${seen.get(id)} elements on the page: give it an id no other element carries, or a reload opens the wrong one`);
+  }
+}
+/* ---- 0.7.54: a ring that breathes. is-live marks the ringed thumb of something at work now, and its breath is never the only sign: in a
+   row, the row's second line says it in a word in amb-pos (Working, then a comma); in a sheet's head, the sheet says it. Anywhere else a
+   live ring would stand with no word beside it ---- */
+{
+  const LIVE = '<span class="amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm amb-kind-4 is-live" aria-hidden="true">SO</span>';
+  const SAYS = '<span class="amb-row__sub"><span class="amb-pos">Working</span>, running the tests</span>';
+  for (const n of find(top, is("is-live"))) {
+    if (!n.cls.includes("amb-thumb") || !n.cls.includes("amb-thumb--ring")) { bad(n, `is-live on ${open(n)}: it marks the ringed thumb of something at work now, whose ring breathes, ${LIVE}, its row saying so in words`); continue; }
+    if (within(n, "amb-sheet__head")) continue;
+    const row = within(n, "amb-row");
+    if (!row) { bad(n, `a live ring outside a row and a sheet's head: its breath is never the only sign, so it leads a row whose second line says it is at work, ${SAYS}, or heads the sheet that row opens`); continue; }
+    if (!find(row, is("amb-row__sub")).some((s) => find(s, is("amb-pos")).some((p) => said(p)))) bad(n, `a live ring in a row whose second line says nothing in amb-pos: its breath is never the only sign, so the second line leads with the word, ${SAYS}`);
   }
 }
 

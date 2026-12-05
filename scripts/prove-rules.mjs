@@ -273,6 +273,12 @@ const AG = (t) => HR(report, "Figures as at 31 Oct 2026.</p>", `Figures as at 31
 const OTPD = '<dialog class="amb-sheet" data-mood="flare" id="sheet-otp" aria-labelledby="sheet-otp-title">', FOLDTAG = '<details class="amb-disclose amb-disclose--fold">';
 const KFOLD = FOLD12.replace(FOLDTAG, '<details class="amb-disclose amb-disclose--fold" id="sizes" data-amb-keep>'), KSHEET = OTPD.replace(">", " data-amb-keep>");
 const KP = (fold = KFOLD, sheet = KSHEET) => { if (!FOLD12.includes(FOLDTAG)) throw new Error("the kept fold's case does not find its mark"); return HR(work.replace(foot, fold + foot), OTPD, sheet); };
+/* 0.7.54: a ring that breathes: the plan's meter row with its thumb made a live ring and its second line saying so, each part changed one
+   way at a time; and the work screen's sheet, its head and its body */
+const HSROW = '<span class="amb-thumb" data-mood="lagoon" aria-hidden="true">HS</span><span class="amb-row__text"><span class="amb-row__title">Harbour Savings</span><span class="amb-row__sub">Savings pocket, 38% of the target</span></span>';
+const RING = (c = "amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm amb-kind-4 is-live") => `<span class="${c}" aria-hidden="true">HS</span>`;
+const LV = (thumb = RING(), sub = '<span class="amb-pos">Working</span>, counting the pocket', title = "Harbour Savings") => HR(plan, HSROW, `${thumb}<span class="amb-row__text"><span class="amb-row__title">${title}</span><span class="amb-row__sub">${sub}</span></span>`);
+const OTPH = '<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-otp-title">', OTPB = '<div class="amb-sheet__body">', HEADRING = RING("amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm amb-kind-2 is-live");
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -1545,6 +1551,19 @@ const CASES = [
   ["a kept fold written with a value", KP(KFOLD.replace("data-amb-keep", 'data-amb-keep="open"')), 'data-amb-keep="open": it is written bare'],
   ["a kept foot", HR(work, '<div class="amb-foot">', '<div class="amb-foot" id="the-foot" data-amb-keep>'), "only what opens and shuts is kept"],
   ["a kept screen", HR(report, '<main class="amb-screen">', '<main class="amb-screen" id="the-screen" data-amb-keep>'), "only what opens and shuts is kept"],
+  /* 0.7.54: a ring that breathes: is-live on a ringed thumb, in a row whose second line says it is at work in amb-pos, or in a sheet's head */
+  ["a live ring in a working row", LV(), null],
+  ["a live ring with no kind, in its hairline", LV(RING("amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm is-live")), null],
+  ["a live ring in a sheet's head", HR(work, OTPH, OTPH.replace("<h2", HEADRING + "<h2")), null],
+  ["a live ring with no word in its row", LV(RING(), "Counting the pocket"), "a live ring in a row whose second line says nothing in amb-pos"],
+  ["a live ring whose word is a warning", LV(RING(), '<span class="amb-warn">Quiet</span>, no sign for 14 min'), "a live ring in a row whose second line says nothing in amb-pos"],
+  ["a live ring whose word in amb-pos is empty", LV(RING(), '<span class="amb-pos"></span>Working, counting the pocket'), "a live ring in a row whose second line says nothing in amb-pos"],
+  ["a live ring whose word stands in its title", LV(RING(), "Counting the pocket", '<span class="amb-pos">Working</span> on Harbour Savings'), "a live ring in a row whose second line says nothing in amb-pos"],
+  ["a live ring in a sheet's body", HR(work, OTPB, OTPB + HEADRING), "a live ring outside a row and a sheet's head"],
+  ["is-live on a thumb with no ring", LV(RING("amb-thumb amb-thumb--round amb-thumb--sm is-live")), "is-live on <span class=\"amb-thumb amb-thumb--round amb-thumb--sm is-live\">: it marks the ringed thumb"],
+  ["is-live on a ring that is not a thumb", LV(RING("amb-thumb--ring amb-kind-4 is-live")), "is-live on <span class=\"amb-thumb--ring amb-kind-4 is-live\">: it marks the ringed thumb"],
+  ["is-live on the row", HR(LV(), '<li class="amb-row amb-row--meter">', '<li class="amb-row amb-row--meter is-live">'), "is-live on <li class=\"amb-row amb-row--meter is-live\">: it marks the ringed thumb"],
+  ["is-live on the word", LV(RING("amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm amb-kind-4"), '<span class="amb-pos is-live">Working</span>, counting the pocket'), "is-live on <span class=\"amb-pos is-live\">: it marks the ringed thumb"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
