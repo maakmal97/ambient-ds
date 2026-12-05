@@ -690,6 +690,24 @@ ${sizeRow("50 bags", "MYR 2,150.00")}
 </ul></div></details>
 <details class="amb-disclose amb-disclose--fold"><summary class="amb-disclose__head"><h3 class="amb-disclose__title">History</h3><span class="amb-disclose__line">Who agreed the order, and when</span><span class="amb-chip">2</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body"><p class="amb-disclose__text">Placed on 14 Nov 2026 at 09:40, and agreed at 14:20 the same day.</p><button type="button" class="amb-pill amb-pill--quiet" data-spec-toast="Nothing was opened: this is a specimen">Open the journal</button></div></details>
 </div>`;
+/* 0.7.54: a fold and a sheet the page keeps as they were left, across a reload in the same tab within 15 minutes */
+const keptFold = `<!-- a fold and a sheet that stay as they were left: an id and data-amb-keep on each; a reload within 15 minutes opens the page as it was, scrolled as it was -->
+<div class="amb-stack">
+<details class="amb-disclose amb-disclose--fold" id="kept-fold" data-amb-keep><summary class="amb-disclose__head"><h3 class="amb-disclose__title">Kept as left</h3><span class="amb-disclose__line">Open it and reload the page: it opens again</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body"><p class="amb-disclose__text">This fold, the sheet it opens and how far the page was scrolled come back as they were when the page loads again in this tab within 15 minutes.</p><button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-kept">Open a kept sheet</button></div></details>
+</div>`;
+const keptSheet = `<dialog class="amb-sheet" id="sheet-kept" aria-labelledby="sheet-kept-title" data-amb-keep>
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-kept-title">A kept sheet</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body">
+<p class="amb-field__hint">Reload the page while this is open, and it opens again, over the page scrolled as it was.</p>
+<button type="button" class="amb-pill amb-pill--block" data-amb-close>Done</button>
+</div>
+</dialog>`;
+/* 0.7.54: a time that ages, as the page was drawn on 14 Nov 2026 at 14:20; the script writes each again as soon as the page opens */
+const ageRows = `<ul class="amb-list amb-list--ruled">
+<li><button type="button" class="amb-row" data-spec-toast="Nothing opens: this is a specimen">${thumb("OR", "lagoon")}${text("Order 0418 agreed", 'Agreed <time datetime="2026-11-14T14:20+08:00" data-amb-age>just now</time>')}<span class="amb-row__trail"><span class="amb-row__amount">MYR 435.00</span></span></button></li>
+<li><button type="button" class="amb-row" data-spec-toast="Nothing opens: this is a specimen">${thumb("SR", "dusk")}${text("Statements read", 'Last read <time datetime="2026-11-14T12:05+08:00" data-amb-age>2 hours ago</time>')}<span class="amb-row__trail"><span class="amb-row__amount">41</span></span></button></li>
+<li><button type="button" class="amb-row" data-spec-toast="Nothing opens: this is a specimen">${thumb("DS", "slate")}${text("Desk open", 'Open for <time datetime="2026-11-14T09:05+08:00" data-amb-age="plain">5 hours</time>')}<span class="amb-row__trail"><span class="amb-row__amount">6 waiting</span></span></button></li>
+</ul>`;
 const otpSheet = `<dialog class="amb-sheet" id="sheet-otp" aria-labelledby="sheet-otp-title">
 <div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-otp-title">Approve order 0418</h2>${circle("close", "Close", "", "data-amb-close")}</div>
 <div class="amb-sheet__body">
@@ -1363,6 +1381,7 @@ ${part("Approval", "A decision put to a person with the figures that decide it: 
 ${part("To-do", "Something to do, how pressing it is in a word and on a rule down its left edge, why, what is at stake, and up to three small quiet controls, the way there first. The words are the action register's: Overdue, Due, Open, Watch, Done. Watch is something to keep an eye on, with nothing to do yet, so it keeps only links to look. A to-do's figure may stand against a stated whole, a meter straight under it: here what Juniper Kitchens owes against the largest balance, MYR 5,000.00. What a figure means is said in the section's note, never in a title.",`${mkTodos(owedMeter).join("\n")}${todoWatch}${todoDone}`, "spec-stage--col")}
 ${part("Inbox row", "An item that waits: what it waits on, from whom and of what kind, how long it has waited, and the one thing a tap on the whole row does.", inbox, "spec-stage--col")}
 ${part("Journal", "What was done to a record, newest first: when, its reference and what kind of change on one line, the change in a sentence, and who made it.", `${journal}`, "spec-stage--col")}
+${part("A time that ages", "A time that says how long ago it was, and keeps saying it while the page stays open: the script writes it again every 30 seconds and whenever the page is shown again, on one ladder, just now, 5 min ago, 2 hours ago, 3 days ago, or plainly how long, 5 hours. Its moment carries its offset, so every device counts from the same moment, and its words are written as they stood when the page was drawn. With a limit of minutes beside it, once that long has passed its words end, may be out of date, and anything that pulses stops.", ageRows, "spec-stage--col")}
 ${part("Tree of introductions", "Who brought whom, any number of people: each a box with the name and a word under it, and a line from each up to whoever brought them. It runs down the page at every width and never scrolls sideways, six generations at most, the first people in columns where there is room.", tree, "spec-stage--col")}
 ${part("Agenda", "A calendar of names: who falls due on which day. Rails of names that sit on no day, each under its word and its count, then weeks of Monday to Sunday, each day holding the names that fall due on it. A name is a chip with its figure, and a tap opens its figures in a sheet; nothing opens on hover. Under 820px of its own width the weeks are a list of the days that hold a name.", agenda, "spec-stage--col", agSheets)}
 ${part("Thread", "A conversation about one record. Theirs on the left, mine on the right; under each line who and when, and of mine where it is, Sending, Sent or Not sent, never whether it was read. A line not sent says so and can be sent again.", `${thread}`, "spec-stage--col")}
@@ -1377,6 +1396,7 @@ ${more("Choice with a figure", `<!-- a choice whose options lead with a glyph: o
 ${more("Choice with a figure", `<!-- a decision in a document. This one is a record: nothing on the page saves a change -->${decision("decide-part")}`)}
 ${part("Settings", "A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.", `${settings}`, "spec-stage--col")}
 ${part("A fold", "The same part at a section\x27s size: a head with the turning chevron, the whole head the one control, and a body holding what opens: rows to tap, words, and a pill as wide as its words. A line of words may stand under the title, with a count at the end, and is read shut as well as open. Tap, Enter or Space opens it.", `${folds}`, "spec-stage--col")}
+${more("A fold", keptFold, "spec-stage--col")}
 ${part("Questions that open", "A row that opens in place to its answer, a sentence or two, in a group of settings: the question is the row, the chevron turns as it opens, and with one name on the group one answer stands open at a time. Tap, Enter or Space opens it; the answer stands at once. A figure in the row may carry one word under it, and an answer may hold its words, one list and up to three small pills, in a group that takes the measure.", `${help("shop-help")}`, "spec-stage--col")}
 ${more("Questions that open", watch("shop-watch"), "spec-stage--col")}
 <h3 class="spec-h3">Parts for places</h3>
@@ -1565,6 +1585,7 @@ ${code("A specimen pattern. It pays nobody.")}
 </dialog>
 ${otpSheet}
 ${agSheets}
+${keptSheet}
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
 
 const html = `<!DOCTYPE html>

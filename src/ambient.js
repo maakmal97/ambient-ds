@@ -48,6 +48,11 @@
  *   .amb-slider__input      with data-amb-unit="%" (or any unit, empty for none), says its figure as it moves: the
  *                           field's .amb-slider__value and the input's aria-valuetext, signed when the range runs
  *                           below nought (+30%, \u221230%). Without data-amb-unit the app says the figure itself
+ *   time[data-amb-age]      says how long ago its datetime was (just now, 5 min ago, 2 hours ago, 3 days ago), again every
+ *                           30 s and whenever the page is shown again; data-amb-age="plain" says how long (14 min). With
+ *     data-amb-stale="30"   from that many minutes on its words end ", may be out of date" and <html> carries data-amb-aged
+ *   [data-amb-keep]         a <details id> or a sheet with an id stays as it was left, open or shut, with the page's scroll,
+ *                           when the page loads again in this tab within 15 minutes (a reload, or a page that refreshes itself)
  *
  * Nothing here waits on a transition or an animation ending: reduced motion sets both durations
  * to nothing, and a timer of nothing still fires. */
@@ -163,6 +168,14 @@
     if (name) el.setAttribute("data-theme", name); else el.removeAttribute("data-theme");
   }
 
+  /* ---- a sheet opens: on a tap on what names it, and at start-up for a sheet the page kept open (0.7.54) ---- */
+  function openSheet(sheet) {
+    if (!sheet || !sheet.showModal || sheet.open) return;
+    sheet.showModal();
+    region(sheet);
+    keepSave();
+  }
+
   /* ---- clicks ---- */
   /* where the press began: a selection dragged out of a sheet ends on the scrim, and is no tap on it */
   var down = { on: null, x: 0, y: 0 };
@@ -186,8 +199,7 @@
     if ((el = t.closest(".amb-sort"))) { sortBy(el); return; }
 
     if ((el = t.closest("[data-amb-open]"))) {
-      var sheet = document.getElementById(el.getAttribute("data-amb-open"));
-      if (sheet && sheet.showModal && !sheet.open) { sheet.showModal(); region(sheet); }
+      openSheet(document.getElementById(el.getAttribute("data-amb-open")));
       return;
     }
     if ((el = t.closest("[data-amb-close]"))) {
@@ -900,5 +912,90 @@
   function allContents() { Array.prototype.forEach.call(document.querySelectorAll(".amb-contents"), contents); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", allContents); else allContents();
 
-  self.Ambient = { toast: toast, say: say, copy: copy, mood: mood, theme: theme, ms: ms, contents: contents };
+  /* ---- a time that ages (0.7.54): <time datetime="2026-12-05T11:02+08:00" data-amb-age> says how long ago its moment was, on
+     the ladder a board's own words use (just now; 1 to 89 min ago; 1 hour ago to 47 hours ago; 2 days ago and on), and says it
+     again every 30 s, when the page is shown again and when it comes back from the browser's cache. data-amb-age="plain" says how
+     long instead (under a minute, 14 min, 1 hour, 3 hours, 2 days). With data-amb-stale="30" beside it, from 30 min on its words end
+     ", may be out of date" and <html> carries data-amb-aged, which the stylesheet reads to stop what pulses, so a page left open
+     never looks busy. A moment still to come, or one that cannot be read, keeps the words as written. Words only: no colour, no style ---- */
+  function ageWords(m, plain) {
+    var h = Math.floor(m / 60), w = m < 1 ? (plain ? "under a minute" : "just now") : m < 90 ? m + " min" : m < 2880 ? h + (h === 1 ? " hour" : " hours") : Math.floor(m / 1440) + " days";
+    return plain || m < 1 ? w : w + " ago";
+  }
+  function ages() {
+    var all = document.querySelectorAll("time[data-amb-age]"), now = Date.now(), aged = false;
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i], at = Date.parse(el.getAttribute("datetime") || ""), stale = parseInt(el.getAttribute("data-amb-stale"), 10);
+      if (isNaN(at) || at > now) continue;
+      var m = Math.floor((now - at) / 60000), old = stale > 0 && m >= stale;
+      var words = ageWords(m, el.getAttribute("data-amb-age") === "plain") + (old ? ", may be out of date" : "");
+      if (old) aged = true;
+      if (el.textContent !== words) el.textContent = words;
+    }
+    if (aged && !root.hasAttribute("data-amb-aged")) root.setAttribute("data-amb-aged", "");
+    else if (!aged && root.hasAttribute("data-amb-aged")) root.removeAttribute("data-amb-aged");
+  }
+  setInterval(ages, 30000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) ages(); });
+  window.addEventListener("pageshow", ages);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ages); else ages();
+
+  /* ---- what a page keeps across a reload (0.7.54): a <details id data-amb-keep> keeps whether it is open, a <dialog class="amb-sheet"
+     id data-amb-keep> keeps being open, and the page keeps how far it was scrolled (the window, each screen, each pane), for this tab
+     alone: sessionStorage under "amb-keep:" and the page's path, written as they change and as the page is left. When the page opens
+     again within 15 minutes (a reload, or a page that refreshes itself) the folds open and shut as they were left, the sheet opens
+     through the opener a tap uses, and the scroll comes back in the next frame. A page that keeps nothing writes nothing; storage that
+     is missing, full or refused is passed over without a word ---- */
+  var KEEP = "amb-keep:" + location.pathname, keepOn = false, keepWait = 0;
+  function keeps() { return document.querySelector("details[id][data-amb-keep], dialog.amb-sheet[id][data-amb-keep]"); }
+  function scrollers() { return document.querySelectorAll(".amb-screen, .amb-split--panes > .amb-stack"); }
+  function keepSave() {
+    if (!keepOn || !keeps()) return;
+    var folds = document.querySelectorAll("details[id][data-amb-keep]"), up = document.querySelectorAll("dialog.amb-sheet[id][data-amb-keep][open]"), sc = scrollers();
+    var open = [], shut = [], s = [];
+    for (var i = 0; i < folds.length; i++) (folds[i].open ? open : shut).push(folds[i].id);
+    for (var j = 0; j < sc.length; j++) s.push(sc[j].scrollTop);
+    var state = { t: Date.now(), open: open, shut: shut, sheet: up.length ? up[up.length - 1].id : null, y: window.scrollY || 0, s: s };
+    try { sessionStorage.setItem(KEEP, JSON.stringify(state)); } catch (e) { /* no storage here: nothing is kept */ }
+  }
+  /* a scroll is written a quarter of a second after it starts, and its last place always is */
+  function keepSoon() { if (!keepOn || keepWait) return; keepWait = setTimeout(function () { keepWait = 0; keepSave(); }, 250); }
+  function keepBack() {
+    var st = null, now = Date.now(), done = false;
+    if (keeps()) { try { st = JSON.parse(sessionStorage.getItem(KEEP) || "null"); } catch (e) { st = null; } }
+    if (!st || typeof st !== "object" || typeof st.t !== "number" || now < st.t || now - st.t >= 15 * 60000) { keepOn = true; return; }
+    var list = function (a) { return Object.prototype.toString.call(a) === "[object Array]" ? a : []; };
+    var mark = function (ids, on) {
+      for (var i = 0; i < ids.length; i++) {
+        var d = typeof ids[i] === "string" ? document.getElementById(ids[i]) : null;
+        if (d && d.tagName === "DETAILS" && d.hasAttribute("data-amb-keep") && d.open !== on) d.open = on;
+      }
+    };
+    mark(list(st.open), true);
+    mark(list(st.shut), false);
+    var sheet = typeof st.sheet === "string" ? document.getElementById(st.sheet) : null;
+    if (sheet && sheet.tagName === "DIALOG" && sheet.classList.contains("amb-sheet") && sheet.hasAttribute("data-amb-keep")) {
+      try { openSheet(sheet); } catch (e) { /* it could not open: the page stands as drawn */ }
+    }
+    /* the scroll in the next frame, once the folds have their height; a tab not on show draws no frame, so a timer stands in */
+    var back = function () {
+      if (done) return;
+      done = true;
+      var sc = scrollers(), s = list(st.s);
+      for (var i = 0; i < sc.length && i < s.length; i++) if (typeof s[i] === "number" && sc[i].scrollTop !== s[i]) sc[i].scrollTop = s[i];
+      if (typeof st.y === "number" && st.y > 0) window.scrollTo(0, st.y);
+      keepOn = true;
+      keepSave();
+    };
+    if (window.requestAnimationFrame) requestAnimationFrame(back);
+    setTimeout(back, 250);
+  }
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.hasAttribute && d.hasAttribute("data-amb-keep")) keepSave(); }, true);
+  document.addEventListener("close", function (e) { var d = e.target; if (d && d.hasAttribute && d.hasAttribute("data-amb-keep")) keepSave(); }, true);
+  document.addEventListener("scroll", keepSoon, true);
+  window.addEventListener("pagehide", keepSave);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) keepSave(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", keepBack); else keepBack();
+
+  self.Ambient = { toast: toast, say: say, copy: copy, mood: mood, theme: theme, ms: ms, contents: contents, ages: ages };
 })();

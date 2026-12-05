@@ -268,6 +268,11 @@ for (const [t, s] of [[TOGO, REG47], [GASP, REG47], [NONER, REG47], [REFB, REG47
 /* rule 14: a page with one change, which must find its mark, so a fault never passes by missing it; the report's shell as written */
 const HR = (s, a, b) => { const t = s.replace(a, b); if (t === s) throw new Error("the hour's case does not find its mark: " + a.slice(0, 60)); return t; };
 const SHELL = /<div class="amb-shell" data-mood="[a-z]+">/.exec(report)[0];
+/* 0.7.54: a time that ages, put in the report's hero; a fold kept in the work screen's record beside its kept sheet, each changed one way at a time */
+const AG = (t) => HR(report, "Figures as at 31 Oct 2026.</p>", `Figures as at 31 Oct 2026. Drawn ${t}.</p>`), AT = (a = "data-amb-age", w = "just now") => AG(`<time datetime="2026-12-05T11:02+08:00" ${a}>${w}</time>`);
+const OTPD = '<dialog class="amb-sheet" data-mood="flare" id="sheet-otp" aria-labelledby="sheet-otp-title">', FOLDTAG = '<details class="amb-disclose amb-disclose--fold">';
+const KFOLD = FOLD12.replace(FOLDTAG, '<details class="amb-disclose amb-disclose--fold" id="sizes" data-amb-keep>'), KSHEET = OTPD.replace(">", " data-amb-keep>");
+const KP = (fold = KFOLD, sheet = KSHEET) => { if (!FOLD12.includes(FOLDTAG)) throw new Error("the kept fold's case does not find its mark"); return HR(work.replace(foot, fold + foot), OTPD, sheet); };
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -1508,6 +1513,38 @@ const CASES = [
   ["the hour on a chip", HR(report, '<span class="amb-chip amb-chip--pos">Proceed', '<span class="amb-chip amb-chip--pos" data-mood="flare" data-amb-hour>Proceed'), "a chip keeps the mood it is given"],
   ["the hour on a thumb", HR(work, TP, '<span class="amb-thumb" data-mood="flare" data-amb-hour aria-hidden="true">TP</span>'), "a thumb keeps the mood it is given"],
   ["the hour on a card", HR(report, '<main class="amb-screen">', '<main class="amb-screen"><div class="amb-card" data-mood="flare" data-amb-hour></div>'), "a card keeps the mood it is given"],
+  /* 0.7.54: a time that ages: a <time> with the moment whole and its offset, bare or plain, with words, and a limit of whole minutes beside it */
+  ["an age in the hero", AT(), null],
+  ["an age written ago, its moment in Z with seconds, and a limit", AG('<time datetime="2026-12-05T03:02:09Z" data-amb-age="ago" data-amb-stale="30">just now</time>'), null],
+  ["an age written plain, its moment to the millisecond, and a limit of a day", AG('<time datetime="2026-12-05T11:02:09.250+08:00" data-amb-age="plain" data-amb-stale="1440">under a minute</time>'), null],
+  ["an age on a span", AG("<span data-amb-age>just now</span>"), "an age is a <time>"],
+  ["an age on a paragraph's own words", HR(report, '<p class="amb-hero__time">', '<p class="amb-hero__time" data-amb-age>'), "an age is a <time>"],
+  ["an age with no datetime", AG("<time data-amb-age>just now</time>"), "an age with no datetime"],
+  ["an age with an empty datetime", AG('<time datetime="" data-amb-age>just now</time>'), "an age with no datetime"],
+  ["an age with no offset", AG('<time datetime="2026-12-05T11:02" data-amb-age>just now</time>'), "write the moment whole, with its offset"],
+  ["an age with a day alone", AG('<time datetime="2026-12-05" data-amb-age>just now</time>'), "write the moment whole, with its offset"],
+  ["an age on a month that is not one", AG('<time datetime="2026-13-05T11:02+08:00" data-amb-age>just now</time>'), "write the moment whole, with its offset"],
+  ["an age with words for its moment", AG('<time datetime="today" data-amb-age>just now</time>'), "write the moment whole, with its offset"],
+  ["an age written some other way", AT('data-amb-age="short"'), 'data-amb-age="short": write it bare'],
+  ["an age with no words", AT("data-amb-age", ""), "an age with no words"],
+  ["an age with only spaces for words", AT("data-amb-age", "  "), "an age with no words"],
+  ["an age in an item's short age", HR(work, '<span class="amb-row__age">12 min</span>', '<span class="amb-row__age"><time datetime="2026-12-05T11:02+08:00" data-amb-age="plain">12 min</time></span>'), "data-amb-age in an item's age"],
+  ["a limit with no age", AT('data-amb-stale="30"'), "with no data-amb-age"],
+  ["a limit of nought", AT('data-amb-age data-amb-stale="0"'), 'data-amb-stale reads "0"'],
+  ["a limit over a day", AT('data-amb-age data-amb-stale="1441"'), 'data-amb-stale reads "1441"'],
+  ["a limit in words", AT('data-amb-age data-amb-stale="ten"'), 'data-amb-stale reads "ten"'],
+  ["a limit in parts of a minute", AT('data-amb-age data-amb-stale="2.5"'), 'data-amb-stale reads "2.5"'],
+  ["a limit written bare", AT("data-amb-age data-amb-stale"), 'data-amb-stale reads ""'],
+  /* 0.7.54: what a page keeps across a reload: data-amb-keep, bare, on a <details> or a sheet with an id of its own */
+  ["a kept fold and a kept sheet", KP(), null],
+  ["a kept table of a chart's figures", HR(dash, '<details class="amb-chart__figures">', '<details class="amb-chart__figures" id="figures-1" data-amb-keep>'), null],
+  ["a kept fold with no id", KP(KFOLD.replace(' id="sizes"', "")), "a kept fold with no id"],
+  ["a kept fold with an empty id", KP(KFOLD.replace('id="sizes"', 'id=""')), "a kept fold with no id"],
+  ["a kept fold whose id another element carries", KP(KFOLD.replace('id="sizes"', 'id="sheet-otp"')), `the kept fold's id "sheet-otp" is carried by 2 elements`],
+  ["a kept sheet with no id", KP(KFOLD, KSHEET.replace(' id="sheet-otp"', "")), "a kept sheet with no id"],
+  ["a kept fold written with a value", KP(KFOLD.replace("data-amb-keep", 'data-amb-keep="open"')), 'data-amb-keep="open": it is written bare'],
+  ["a kept foot", HR(work, '<div class="amb-foot">', '<div class="amb-foot" id="the-foot" data-amb-keep>'), "only what opens and shuts is kept"],
+  ["a kept screen", HR(report, '<main class="amb-screen">', '<main class="amb-screen" id="the-screen" data-amb-keep>'), "only what opens and shuts is kept"],
 ];
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;

@@ -32,7 +32,10 @@
  * name, a number on an arrow, or a key and a table out of step with the drawing; and, in a register (0.7.47), a group
  * row's toggle that is not its one button, a brief line with no title or not one lead figure, a part with nothing in it
  * that is not one line of words across every column, tables with the same heads that follow each other or stand apart
- * without amb-table--even, a day column outside an even table, and a reference that is not words in a button or a link; and, for the
+ * without amb-table--even, a day column outside an even table, and a reference that is not words in a button or a link; and, for a
+ * time that ages and what a page keeps (0.7.54), data-amb-age off a <time>, written other than bare or plain, with a datetime that has
+ * no offset or with no words, data-amb-stale with no age or outside 1 to 1440, and data-amb-keep on anything but a <details> or a sheet,
+ * with a value, with no id or with an id another element carries; and, for the
  * hour (rule 14), data-amb-hour on anything but a shell, with no data-mood beside it, or beside slate. A body that carries
  * data-amb-hour gets src/hour.js inline in its head, so the first frame is in the hour's mood; any other body gets neither
  * the script nor the hour's block of tokens.css.
@@ -2046,6 +2049,36 @@ function weekOf(f, kids, week, leg) {
   }
   if (rows.filter((r) => attr(r.day, "aria-current") === "true").length > 1) bad(week, "more than one day is aria-current: one day is open in the record beside the week");
   if (rows.some((r) => r.carry.length) && !(leg && find(leg, is("amb-week__key--carry")).length && find(leg, is("amb-week__key")).some((k) => !k.cls.includes("amb-week__key--carry")))) bad(leg || week, 'a week that carries hours past midnight says what the strip means: under the hours, <ul class="amb-legend"> with <li><span class="amb-week__key"></span><span class="amb-legend__name">Open</span></li> and <li><span class="amb-week__key amb-week__key--carry"></span><span class="amb-legend__name">Open past midnight, from the day before</span></li>');
+}
+
+/* ---- 0.7.54: a time that ages, and what a page keeps across a reload. An age is a <time> whose datetime gives the moment whole, with
+   its offset, so every device counts from the same moment; it is written bare or "plain", says something before the script runs, and a
+   limit of staleness (data-amb-stale, whole minutes, 1 to 1440) stands only beside it. data-amb-keep stands bare on a <details> or a
+   sheet, each with an id no other element on the page carries, since the page finds it again by that id after a reload ---- */
+const AGED = '<time datetime="2026-12-05T11:02+08:00" data-amb-age>2 min ago</time>';
+const AGED_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-amb-stale"))) {
+  const how = attr(n, "data-amb-age"), dt = attr(n, "datetime"), stale = attr(n, "data-amb-stale");
+  if (!flagged(n, "data-amb-age")) { bad(n, `data-amb-stale on ${open(n)} with no data-amb-age: a limit of age stands beside the age it limits, <time datetime="2026-12-05T11:02+08:00" data-amb-age data-amb-stale="30">just now</time>`); continue; }
+  if (n.tag !== "time") { bad(n, `data-amb-age on ${open(n)}: an age is a <time> whose datetime the script counts from, ${AGED}`); continue; }
+  for (let p = n.parent; p && p !== top; p = p.parent) if (p.cls.includes("amb-row__age")) { bad(n, 'data-amb-age in an item\'s age: an item that waits says its age short (12 min, 3 h, 2 d) and the app writes it; an age that counts says 3 hours, so it stands in a line of words, <span class="amb-row__sub">Asked <time datetime="2026-12-05T11:02+08:00" data-amb-age>2 min ago</time></span>'); break; }
+  if (how !== undefined && !["", "ago", "plain"].includes(how)) bad(n, `data-amb-age="${how}": write it bare, data-amb-age, which says how long ago (2 min ago), or data-amb-age="plain", which says how long (2 min)`);
+  if (dt === undefined || !dt.trim()) bad(n, `an age with no datetime: the script counts from it, ${AGED}`);
+  else if (!AGED_AT.test(dt) || isNaN(Date.parse(dt))) bad(n, `an age's datetime reads "${dt}": write the moment whole, with its offset, datetime="2026-12-05T11:02+08:00" (or ending in Z), so every device counts from the same moment`);
+  if (flagged(n, "data-amb-stale") && (!/^\d+$/.test(stale || "") || +stale < 1 || +stale > 1440)) bad(n, `data-amb-stale reads "${stale === undefined ? "" : stale}": it is whole minutes from 1 to 1440, after which the words end ", may be out of date": data-amb-stale="30"`);
+  if (!said(n)) bad(n, `an age with no words: write it as it stands when the page is drawn, ${AGED}, so a page whose script has not run still says it`);
+}
+{
+  const idOf = (x) => (/(?:^|\s)id="([^"]*)"/.exec(x.attrs) || [])[1], seen = new Map();
+  for (const x of find(top, (y) => idOf(y) !== undefined)) seen.set(idOf(x), (seen.get(idOf(x)) || 0) + 1);
+  const KEPT = '<details class="amb-disclose amb-disclose--fold" id="agents" data-amb-keep> or <dialog class="amb-sheet" id="agent-a1" aria-labelledby="agent-a1-title" data-amb-keep>';
+  for (const n of find(top, (x) => flagged(x, "data-amb-keep"))) {
+    const id = idOf(n), what = n.tag === "details" ? "fold" : "sheet", how = attr(n, "data-amb-keep");
+    if (n.tag !== "details" && !(n.tag === "dialog" && n.cls.includes("amb-sheet"))) { bad(n, `data-amb-keep on ${open(n)}: only what opens and shuts is kept, a <details> or a sheet, each with an id: ${KEPT}`); continue; }
+    if (how) bad(n, `data-amb-keep="${how}": it is written bare, data-amb-keep, and the element's id names what is kept`);
+    if (!id || !id.trim()) bad(n, `a kept ${what} with no id: after a reload the page finds it again by its id, ${KEPT}`);
+    else if (seen.get(id) > 1) bad(n, `the kept ${what}'s id "${id}" is carried by ${seen.get(id)} elements on the page: give it an id no other element carries, or a reload opens the wrong one`);
+  }
 }
 
 if (soon.length) { for (const w of soon.slice(0, 40)) console.log("  WARN  " + w); console.log(`  WARN  ${soon.length} thing${soon.length > 1 ? "s" : ""} in ${bodyPath} that a later version of Ambient refuses (tables that share their heads, 0.7.47): put ${soon.length > 1 ? "them" : "it"} right before then`); }

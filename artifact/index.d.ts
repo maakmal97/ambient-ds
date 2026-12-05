@@ -16,6 +16,8 @@ declare namespace Ambient {
   function ms(token: "--amb-dur" | "--amb-dur-fast"): number;
   /** Wire a document's contents drawn after the page loaded: marks the link of the section on screen. */
   function contents(nav: HTMLElement): void;
+  /** Write every `time[data-amb-age]` again now (the bundle does it every 30 s and when the page is shown again). */
+  function ages(): void;
 }
 
 /** Attributes the bundle answers to. */
@@ -40,6 +42,12 @@ interface AmbientAttributes {
   "data-amb-less"?: string;
   /** Marks the page's one toast element. */
   "data-amb-toast"?: "";
+  /** On a `<time datetime="2026-12-05T11:02+08:00">`: says how long ago that was (bare: 5 min ago), or how long (`plain`: 5 min), and again every 30 s. */
+  "data-amb-age"?: "" | "plain";
+  /** Beside `data-amb-age`: from this many minutes (1 to 1440) the words end ", may be out of date" and `<html>` carries `data-amb-aged`. */
+  "data-amb-stale"?: string;
+  /** On a `<details>` or a sheet, each with an id: it stays as it was left, with the page's scroll, across a reload within 15 minutes. */
+  "data-amb-keep"?: "";
 }
 
 /** Events the bundle fires; each bubbles. */
