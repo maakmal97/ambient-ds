@@ -468,6 +468,9 @@
   a box inside a box, more than four lanes, eight boxes or ten roads on one drawing, a flow that branches or runs
   side by side, a key's value. Not checked, only said: that a name or line fits its box (an estimate by letters,
   measured at 320px in Edge and WebKit only), and that the flow's places are the diagram's lanes.
+- Inline code in prose (06 Dec 2026, logged from the Salt progress and Book DO boards): a command or a file name inside a
+  paragraph, a table cell or a fold's text, in the system's mono face at the line's own size. A bare `code` element takes the
+  browser's face today; the two boards hold five between them.
 - In a deck: a speaker's notes, a slide built up point by point, a strip of small slides to choose
   from, a slide that scrolls, a face of another shape than 16:9, a chart's figures open on a
   slide. A check of a slide's height by the builder, which reads text and cannot measure: it caps
