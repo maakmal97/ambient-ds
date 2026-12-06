@@ -51,7 +51,7 @@
  *   time[data-amb-age]      says how long ago its datetime was (just now, 5 min ago, 2 hours ago, 3 days ago), again every
  *                           30 s and whenever the page is shown again; data-amb-age="plain" says how long (14 min). With
  *     data-amb-stale="30"   from that many minutes on its words end ", may be out of date" and <html> carries data-amb-aged
- *   [data-amb-keep]         a <details id> or a sheet with an id stays as it was left, open or shut, with the page's scroll,
+ *   [data-amb-keep]         a <details id> or a sheet with an id stays as it was left, open or shut, with the page's scroll and the sheet's,
  *                           when the page loads again in this tab within 15 minutes (a reload, or a page that refreshes itself)
  *
  * Nothing here waits on a transition or an animation ending: reduced motion sets both durations
@@ -955,7 +955,8 @@
     var open = [], shut = [], s = [];
     for (var i = 0; i < folds.length; i++) (folds[i].open ? open : shut).push(folds[i].id);
     for (var j = 0; j < sc.length; j++) s.push(sc[j].scrollTop);
-    var state = { t: Date.now(), open: open, shut: shut, sheet: up.length ? up[up.length - 1].id : null, y: window.scrollY || 0, s: s };
+    /* the open sheet keeps how far its own list was scrolled too, so a page that refreshes itself never sends its reader to the top of it */
+    var state = { t: Date.now(), open: open, shut: shut, sheet: up.length ? up[up.length - 1].id : null, sy: up.length ? up[up.length - 1].scrollTop : 0, y: window.scrollY || 0, s: s };
     try { sessionStorage.setItem(KEEP, JSON.stringify(state)); } catch (e) { /* no storage here: nothing is kept */ }
   }
   /* a scroll is written a quarter of a second after it starts, and its last place always is */
@@ -984,6 +985,7 @@
       var sc = scrollers(), s = list(st.s);
       for (var i = 0; i < sc.length && i < s.length; i++) if (typeof s[i] === "number" && sc[i].scrollTop !== s[i]) sc[i].scrollTop = s[i];
       if (typeof st.y === "number" && st.y > 0) window.scrollTo(0, st.y);
+      if (sheet && sheet.open && typeof st.sy === "number" && st.sy > 0) sheet.scrollTop = st.sy;
       keepOn = true;
       keepSave();
     };
@@ -992,6 +994,18 @@
   }
   document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.hasAttribute && d.hasAttribute("data-amb-keep")) keepSave(); }, true);
   document.addEventListener("close", function (e) { var d = e.target; if (d && d.hasAttribute && d.hasAttribute("data-amb-keep")) keepSave(); }, true);
+  /* a sheet the page opened again by itself had no opener to give the focus back to, so on shutting the focus fell to the page: it goes
+     to what names the sheet (data-amb-open), where a keyboard or a screen reader left off. A sheet opened by a tap gives it back itself */
+  document.addEventListener("close", function (e) {
+    var d = e.target;
+    if (!d || d.nodeName !== "DIALOG" || !d.id) return;
+    setTimeout(function () {
+      var at = document.activeElement, by = null;
+      if (at && at !== document.body && at !== root) return;
+      try { by = document.querySelector('[data-amb-open="' + (window.CSS && CSS.escape ? CSS.escape(d.id) : d.id) + '"]'); } catch (x) { by = null; }
+      if (by && by.focus) by.focus({ preventScroll: true });
+    }, 0);
+  }, true);
   document.addEventListener("scroll", keepSoon, true);
   window.addEventListener("pagehide", keepSave);
   document.addEventListener("visibilitychange", function () { if (document.hidden) keepSave(); });
