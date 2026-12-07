@@ -1376,7 +1376,8 @@ for (const m of find(top, is("amb-sort__mark"))) if (!m.parent || !m.parent.cls.
 /* ---- filters that narrow by themselves (0.7.57; the review's 3 and 9): data-amb-narrows stands on a row of filters, a Filter alone or a
    Filters, and names tables and lists that are in the page; each line carries its tags; the page is written as a page with no script shows
    it, at All, every line shown and the none line hidden; every choice carries its tag, All's empty; each count is what the tags give with
-   the other filters as they stand; a tag is on some line, unless its choice is written dimmed at 0; and a table it narrows holds no
+   the other filters as they stand; a tag is on some line, unless its choice is written dimmed at 0; each line holds a tag of each filter's
+   choices; and a table it narrows holds no
    subtotal and no foot, whose totals would stand under fewer lines than they add ---- */
 const NARROW_IS = '<div class="amb-filter-row" role="group" aria-label="Filter the steps" data-amb-narrows="steps asks">, each choice with data-amb-tag="lane-desk" (All\'s data-amb-tag=""), each line with data-amb-tags="lane-desk state-waiting"';
 const byId = (id) => find(top, (n) => new RegExp('(^|\\s)id="' + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"').test(n.attrs));
@@ -1384,7 +1385,7 @@ for (const h of find(top, (n) => /(^|\s)data-amb-narrows=/.test(n.attrs))) {
   const row = h.cls.includes("amb-filter-row"), ids = (attr(h, "data-amb-narrows") || "").trim().split(/\s+/).filter(Boolean);
   if (!row && !h.cls.includes("amb-filter") && !(h.cls.includes("amb-segment") && h.cls.includes("amb-segment--wrap"))) { bad(h, `data-amb-narrows on a <${h.tag}${h.cls.length ? ` class="${h.cls.join(" ")}"` : ""}>: it stands on a row of filters (amb-filter-row), a Filter alone (amb-filter) or a Filters (amb-segment amb-segment--wrap): ${NARROW_IS}`); continue; }
   if (!ids.length) { bad(h, `data-amb-narrows names nothing: it holds the id of each table or list the filters narrow, a space between: ${NARROW_IS}`); continue; }
-  const targets = [], lines = [];
+  const targets = [], lines = [], lineAt = [];
   for (const id of ids) {
     const t = byId(id)[0];
     if (!t) { bad(h, `data-amb-narrows names "${id}", which no element in the page carries as its id: it names the id of each table or list the filters narrow`); continue; }
@@ -1401,7 +1402,7 @@ for (const h of find(top, (n) => /(^|\s)data-amb-narrows=/.test(n.attrs))) {
     if (bare.length) bad(bare[0], `${bare.length} line${bare.length === 1 ? "" : "s"} of #${id} with no data-amb-tags: each line carries a tag for each filter (data-amb-tags="lane-desk state-waiting"), or no choice but All can show it`);
     if (shut.length) bad(shut[0], `a line of #${id} written hidden: a page with no script shows every line, so the page is written with every line shown and ambient.js hides what the choices leave out`);
     if (none && own.length && !rowHas(none, "hidden")) bad(none, `the none line of #${id} written shown: it is written hidden (${table ? "<tbody data-amb-none hidden>" : '<li class="amb-empty" data-amb-none hidden>'}), and ambient.js shows it when the filters leave nothing`);
-    own.forEach((l) => lines.push((attr(l, "data-amb-tags") || "").trim().split(/\s+/).filter(Boolean)));
+    own.forEach((l) => { lines.push((attr(l, "data-amb-tags") || "").trim().split(/\s+/).filter(Boolean)); lineAt.push([l, id]); });
   }
   const sets = row ? els(h).filter(is("amb-filter")) : [h], optsOf = (s) => find(s, (o) => o.cls.includes("amb-filter__opt") || o.cls.includes("amb-segment__opt"));
   const label = (o) => said(find(o, is("amb-filter__word"))[0] || o, "amb-segment__count");
@@ -1421,6 +1422,15 @@ for (const h of find(top, (n) => /(^|\s)data-amb-narrows=/.test(n.attrs))) {
     if (c && num(written) !== n) bad(o, `the choice ${label(o)} counts ${written}, and the lines' tags give ${n}: each count is how many lines that choice leaves with the other filters as they stand`);
     if (tag && !lines.some((t) => t.includes(tag)) && !(attr(o, "aria-disabled") === "true" && num(written) === 0)) bad(o, `the choice ${label(o)}'s tag "${tag}" is on no line of #${ids.join(" or #")}: misspelt, or a choice with nothing behind it, which is written dimmed at 0 (aria-disabled="true")`);
   }));
+  /* each line holds a tag of each filter's choices, All aside (the review's second round): a line that holds none shows under All alone,
+     so a choice whose tag is misspelt, even written dimmed at 0 as a choice with nothing behind it, leaves its lines dead */
+  const kindOf = (s) => attr(find(s, is("amb-filter__menu"))[0] || s, "aria-label") || "";
+  sets.forEach((s) => {
+    const tags = optsOf(s).map((o) => (attr(o, "data-amb-tag") || "").trim()).filter(Boolean), stray = lines.findIndex((t) => !t.some((g) => tags.includes(g)));
+    if (!tags.length || stray < 0) return;
+    const [l, id] = lineAt[stray], name = said(find(l, is("amb-row__title"))[0] || els(l)[0] || l).slice(0, 40);
+    bad(l, `the line "${name}" of #${id} holds no tag of the ${kindOf(s)} filter's choices (${tags.join(", ")}): each line holds one tag for each filter, so the choice it belongs to shows it. A tag misspelt on a choice leaves that choice's lines to All alone`);
+  });
 }
 /* ---- a table that sorts itself (0.7.57, the review's 8): its columns are found in one head row (a head in two rows, with column groups or
    a head over two rows, is the app's to sort), and a column of figures says so with is-num on its head, or its figures sort as words ---- */

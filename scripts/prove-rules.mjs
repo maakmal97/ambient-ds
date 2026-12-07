@@ -545,6 +545,9 @@ const CASES = [
   ["a row whose choice carries no tag", NR(' data-amb-tag="lane-desk"', ""), "the choice Desk carries no data-amb-tag"],
   ["a row whose All carries a tag", NR('value="all" data-amb-tag=""', 'value="all" data-amb-tag="lane-all"'), 'the first choice, All, carries data-amb-tag="lane-all"'],
   ["a row whose choice's tag no line carries", NR('data-amb-tag="lane-desk"', 'data-amb-tag="lane-dsk"'), 'tag "lane-dsk" is on no line of #narrow-steps or #narrow-asks'],
+  /* the review's second round: the same tag misspelt and written dimmed at 0, as a choice with nothing behind it, leaves the Desk lines to All
+     alone; each line holds a tag of each filter's choices */
+  ["a row whose choice's tag is misspelt and written dimmed at 0", inDoc(NROW.replace('value="desk" data-amb-tag="lane-desk" aria-pressed="false">', 'value="desk" data-amb-tag="lane-dsk" aria-pressed="false" aria-disabled="true">').replace(NDESK, NDESK.replace(">3<", ">0<"))), "holds no tag of the Lane filter's choices (lane-vendors, lane-dsk, lane-ledger)"],
   ["a row written with a choice pressed", NR('value="ledger" data-amb-tag="lane-ledger" aria-pressed="false"', 'value="ledger" data-amb-tag="lane-ledger" aria-pressed="true"'), "written with Ledger pressed"],
   ["a row over a table with a foot", NR("</tbody></table>\n<ul", '</tbody><tfoot><tr><th scope="row" colspan="4">Seven steps</th></tr></tfoot></table>\n<ul'), "#narrow-steps, a table that filters narrow, holds a foot"],
   ["a row over a table with a subtotal", NR("\n</tbody>\n<tbody><tr class=\"amb-table__group\"><th scope=\"rowgroup\" colspan=\"4\">Phase 2", "\n<tr class=\"amb-table__subtotal\"><th scope=\"row\" colspan=\"4\">Four steps</th></tr>\n</tbody>\n<tbody><tr class=\"amb-table__group\"><th scope=\"rowgroup\" colspan=\"4\">Phase 2"), "#narrow-steps, a table that filters narrow, holds a subtotal"],
