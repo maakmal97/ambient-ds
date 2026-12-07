@@ -1373,6 +1373,68 @@ for (const m of find(top, is("amb-sort__mark"))) if (!m.parent || !m.parent.cls.
     }
   }
 }
+/* ---- filters that narrow by themselves (0.7.57; the review's 3 and 9): data-amb-narrows stands on a row of filters, a Filter alone or a
+   Filters, and names tables and lists that are in the page; each line carries its tags; the page is written as a page with no script shows
+   it, at All, every line shown and the none line hidden; every choice carries its tag, All's empty; each count is what the tags give with
+   the other filters as they stand; a tag is on some line, unless its choice is written dimmed at 0; and a table it narrows holds no
+   subtotal and no foot, whose totals would stand under fewer lines than they add ---- */
+const NARROW_IS = '<div class="amb-filter-row" role="group" aria-label="Filter the steps" data-amb-narrows="steps asks">, each choice with data-amb-tag="lane-desk" (All\'s data-amb-tag=""), each line with data-amb-tags="lane-desk state-waiting"';
+const byId = (id) => find(top, (n) => new RegExp('(^|\\s)id="' + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"').test(n.attrs));
+for (const h of find(top, (n) => /(^|\s)data-amb-narrows=/.test(n.attrs))) {
+  const row = h.cls.includes("amb-filter-row"), ids = (attr(h, "data-amb-narrows") || "").trim().split(/\s+/).filter(Boolean);
+  if (!row && !h.cls.includes("amb-filter") && !(h.cls.includes("amb-segment") && h.cls.includes("amb-segment--wrap"))) { bad(h, `data-amb-narrows on a <${h.tag}${h.cls.length ? ` class="${h.cls.join(" ")}"` : ""}>: it stands on a row of filters (amb-filter-row), a Filter alone (amb-filter) or a Filters (amb-segment amb-segment--wrap): ${NARROW_IS}`); continue; }
+  if (!ids.length) { bad(h, `data-amb-narrows names nothing: it holds the id of each table or list the filters narrow, a space between: ${NARROW_IS}`); continue; }
+  const targets = [], lines = [];
+  for (const id of ids) {
+    const t = byId(id)[0];
+    if (!t) { bad(h, `data-amb-narrows names "${id}", which no element in the page carries as its id: it names the id of each table or list the filters narrow`); continue; }
+    const table = t.tag === "table" && t.cls.includes("amb-table");
+    if (!table && !((t.tag === "ul" || t.tag === "ol") && t.cls.includes("amb-list"))) { bad(t, `data-amb-narrows names "${id}", a <${t.tag}>: filters narrow an amb-table (its <tbody> lines) or an amb-list (its <li> lines)`); continue; }
+    targets.push(t);
+    const sums = find(t, is("amb-table__subtotal")).length, foot = table && els(t).some((x) => x.tag === "tfoot");
+    if (table && (sums || foot)) bad(t, `#${id}, a table that filters narrow, holds ${sums ? "a subtotal" : ""}${sums && foot ? " and " : ""}${foot ? "a foot" : ""}: a part narrowed to fewer lines would still show the total of all of them under the lines left. Leave the subtotals and the foot out of a table that narrows, or let the app narrow it and count again`);
+    const own = table
+      ? find(t, (r) => r.tag === "tr" && r.parent.tag === "tbody" && r.parent.parent === t && !rowHas(r.parent, "data-amb-none") && !["amb-table__group", "amb-table__subtotal", "amb-table__none"].some((c) => r.cls.includes(c)))
+      : els(t).filter((li) => li.tag === "li" && !rowHas(li, "data-amb-none"));
+    const none = table ? els(t).find((b) => b.tag === "tbody" && rowHas(b, "data-amb-none")) : els(t).find((li) => rowHas(li, "data-amb-none"));
+    const bare = own.filter((l) => !(attr(l, "data-amb-tags") || "").trim()), shut = own.filter((l) => rowHas(l, "hidden"));
+    if (bare.length) bad(bare[0], `${bare.length} line${bare.length === 1 ? "" : "s"} of #${id} with no data-amb-tags: each line carries a tag for each filter (data-amb-tags="lane-desk state-waiting"), or no choice but All can show it`);
+    if (shut.length) bad(shut[0], `a line of #${id} written hidden: a page with no script shows every line, so the page is written with every line shown and ambient.js hides what the choices leave out`);
+    if (none && own.length && !rowHas(none, "hidden")) bad(none, `the none line of #${id} written shown: it is written hidden (${table ? "<tbody data-amb-none hidden>" : '<li class="amb-empty" data-amb-none hidden>'}), and ambient.js shows it when the filters leave nothing`);
+    own.forEach((l) => lines.push((attr(l, "data-amb-tags") || "").trim().split(/\s+/).filter(Boolean)));
+  }
+  const sets = row ? els(h).filter(is("amb-filter")) : [h], optsOf = (s) => find(s, (o) => o.cls.includes("amb-filter__opt") || o.cls.includes("amb-segment__opt"));
+  const label = (o) => said(find(o, is("amb-filter__word"))[0] || o, "amb-segment__count");
+  let tagged = true;
+  for (const s of sets) optsOf(s).forEach((o, i) => {
+    const tag = attr(o, "data-amb-tag");
+    if (tag === undefined) { bad(o, i === 0 ? `All carries no data-amb-tag: in filters that narrow by themselves All is data-amb-tag="", which every line holds` : `the choice ${label(o)} carries no data-amb-tag: in filters that narrow by themselves each choice names the tag its lines carry, data-amb-tag="lane-desk"`); tagged = false; }
+    else if (i === 0 && tag.trim()) { bad(o, `the first choice, ${label(o)}, carries data-amb-tag="${tag}": it is All, data-amb-tag="", which every line holds`); tagged = false; }
+    else if (i > 0 && attr(o, "aria-pressed") === "true") bad(o, `filters that narrow by themselves written with ${label(o)} pressed: a page with no script shows every line, so the page is written at All and the counts for All`);
+  });
+  if (!tagged || !targets.length) continue;
+  const on = sets.map((s) => { const p = optsOf(s).find((o) => attr(o, "aria-pressed") === "true"); return p ? (attr(p, "data-amb-tag") || "").trim() : ""; }), holds = (tags, want) => want.every((g) => !g || tags.includes(g));
+  sets.forEach((s, i) => optsOf(s).forEach((o) => {
+    const tag = (attr(o, "data-amb-tag") || "").trim(), want = on.slice(), c = find(o, is("amb-segment__count"))[0], written = c ? said(c) : "";
+    want[i] = tag;
+    const n = lines.filter((t) => holds(t, want)).length;
+    if (c && num(written) !== n) bad(o, `the choice ${label(o)} counts ${written}, and the lines' tags give ${n}: each count is how many lines that choice leaves with the other filters as they stand`);
+    if (tag && !lines.some((t) => t.includes(tag)) && !(attr(o, "aria-disabled") === "true" && num(written) === 0)) bad(o, `the choice ${label(o)}'s tag "${tag}" is on no line of #${ids.join(" or #")}: misspelt, or a choice with nothing behind it, which is written dimmed at 0 (aria-disabled="true")`);
+  }));
+}
+/* ---- a table that sorts itself (0.7.57, the review's 8): its columns are found in one head row (a head in two rows, with column groups or
+   a head over two rows, is the app's to sort), and a column of figures says so with is-num on its head, or its figures sort as words ---- */
+const FIGURE = /^\(?[−-]?(?:[A-Z]{2,3}\s)?[−-]?\d[\d,]*(?:\.\d+)?[km%]?\)?$/;
+for (const t of find(top, (n) => n.tag === "table" && attr(n, "data-amb-sort") === "self")) {
+  const heads = find(t, (r) => r.tag === "tr" && r.parent.tag === "thead");
+  if (heads.length !== 1) { bad(t, `a table that sorts itself with ${heads.length} head rows: it finds each column by its place in one head row, so its head is one row. A head in two rows (column groups, or a head over two rows) is sorted by the app`); continue; }
+  const lines = find(t, (r) => r.tag === "tr" && r.parent.tag === "tbody" && !["amb-table__group", "amb-table__subtotal", "amb-table__none"].some((c) => r.cls.includes(c)));
+  for (const th of els(heads[0])) {
+    if (th.tag !== "th" || th.cls.includes("is-num") || !find(th, is("amb-sort")).length) continue;
+    const col = colAt(th), words = lines.map((r) => cellAtCol(r, col)).filter(Boolean).map((c) => said(c)).filter(Boolean);
+    if (words.length && words.every((w) => FIGURE.test(w))) bad(th, `the ${said(th)} column of a table that sorts itself holds figures ("${words[0]}") under a head with no is-num: the table reads a figure only under <th scope="col" class="is-num">, and sorts other words as words, so RM 1,250.00 would stand before RM 999.00`);
+  }
+}
 /* ---- a status end (0.7.37, G11): the place's indicators and its one action as quiet pills, then up to two plain
    circles (the bell, the key), five controls at most. A pill whose word may go (amb-status__word) leads with its glyph
    and says its word and its count in its aria-label, so it is named wherever its word is not drawn; a link to another

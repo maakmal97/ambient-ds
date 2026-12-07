@@ -150,7 +150,8 @@ exists and names `ambient-ds`, Salt Command is skipped like any app that has not
   presses a choice itself (`aria-pressed`) and when it draws or takes away lines in a table or list the row narrows, writing an attribute
   or a word only where it differs, and with a table or list whose lines change out of the page while they are written (the focus given
   back to a control in it). `amb:change` still fires after. With no script every line shows, so the page is written with
-  every line in it and the counts for All.
+  every line in it and the counts for All. A table it narrows holds no subtotal and no foot, whose totals would stand under fewer lines
+  than they add; the builder refuses it.
 - The accent is each mood's own (`--amb-l-accent` and `--amb-d-accent` per mood, solved and measured in
   `scripts/build-tokens.mjs`), mixed per minute as the mood follows the hour (in sRGB in light, in OKLab in dark), and kept apart from
   pos, neg and warn by 1.3:1 in lightness or 18 in CIEDE2000. A component never names a hue for it.

@@ -160,6 +160,13 @@ const SLINES = (names) => SORTT.replace(new RegExp('<tr><th scope="row">(' + nam
    table given) and puts it before the work screen's inbox heading; SDAY is its first Day cell, KDAY the same day written in words with a key */
 const SELF = cut(/<table class="amb-table amb-table--stack" data-amb-sort="self"><caption>Orders on the book[\s\S]*?<\/table>/), SF = (a, b, t = SELF) => { if (!t.includes(a)) throw new Error("not in the table that sorts itself: " + a); return treed(t.replace(a, () => b)); };
 const SDAY = '<td data-label="Day"><time datetime="2026-11-02">02 Nov 2026</time></td>', KDAY = (key) => `<td data-label="Day" data-amb-key="${key}">02 Nov 2026</td>`;
+/* 0.7.57, the review's 3 and 9: filters that narrow by themselves, the specimen's row (over its steps table and asks list) and its Filters
+   (over the lots), each put in a stack at the end of the report's first section. NR and NS swap one exact string in each (every match with all) */
+const NROW = cut(/<div class="amb-filter-row" role="group" aria-label="Filter the steps" data-amb-narrows="narrow-steps narrow-asks">[\s\S]*?<li class="amb-empty" data-amb-none hidden>Nothing waits under these filters\.<\/li><\/ul>/);
+const NSEG = cut(/<div class="amb-segment amb-segment--wrap" role="group" aria-label="Show the lots" data-amb-narrows="narrow-books">[\s\S]*?<li class="amb-empty" data-amb-none hidden>No lot on this book\.<\/li><\/ul>/);
+const inDoc = (t) => { const at = report.indexOf("</section>"); return report.slice(0, at) + '<div class="amb-stack">' + t + "</div>\n" + report.slice(at); };
+const NSWAP = (src) => (a, b, all) => { if (!src.includes(a)) throw new Error("not in the narrowing part: " + a.slice(0, 60)); return inDoc(all ? src.split(a).join(b) : src.replace(a, () => b)); };
+const NR = NSWAP(NROW), NS = NSWAP(NSEG), NDESK = '<span class="amb-filter__word">Desk</span><span class="amb-segment__count">3</span>';
 /* 0.7.41: a to-do's meter (G17), the Parts' first to-do (Overdue, one figure and a meter straight under it), put into the work screen's queue.
    TM swaps one exact string in it; TMETER is the meter whole, TFIG the figures block, TLABEL its aria-label; TDONE is the same to-do Done and
    with no controls (TDONE0 without the meter), TAFTER the meter put after the to-do's text */
@@ -518,6 +525,29 @@ const CASES = [
   ["a table whose heads sort but that does not sort itself, a day in words with its day as the key", SF(SDAY, KDAY("2026-11-02"), SELF.replace(' data-amb-sort="self"', "")), 'holds dates as words ("02 Nov 2026")'],
   ["a table that sorts itself, its foot's figure labelled apart from its head", SF('<tfoot><tr><th scope="row" colspan="3">Total</th><td data-label="Value"', '<tfoot><tr><th scope="row" colspan="3">Total</th><td data-label="Sum"'), 'a cell under the Value head is labelled "Sum"'],
   ["a table that sorts itself, a subtotal's figure labelled apart from its head", SF('colspan="3">Oil in all</th><td data-label="Value"', 'colspan="3">Oil in all</th><td data-label="Sum"'), 'a cell under the Value head is labelled "Sum"'],
+  /* 0.7.57, the review's 8: a table that sorts itself reads a figure only under an is-num head, and its columns from one head row */
+  ["a table that sorts itself, its figures under a head with no is-num", SF('<th scope="col" class="is-num"><button type="button" class="amb-sort" data-amb-sort="value">', '<th scope="col"><button type="button" class="amb-sort" data-amb-sort="value">'), 'holds figures ("RM 1,250.00") under a head with no is-num'],
+  ["a table that sorts itself, its head in two rows", SF("<thead><tr>", '<thead><tr><th scope="colgroup" colspan="4">Orders</th></tr><tr>'), "a table that sorts itself with 2 head rows"],
+  /* 0.7.57, the review's 3 and 9: filters that narrow by themselves */
+  ["a row that narrows by itself, as the specimen has it", inDoc(NROW), null],
+  ["a Filters that narrows by itself, a book with nothing in it dimmed at 0, as the specimen has it", inDoc(NSEG), null],
+  ["a Filter alone that narrows by itself", NR(NROW.slice(0, NROW.indexOf("<table")), /<div class="amb-filter">[\s\S]*?<\/div><\/div>/.exec(NROW)[0].replace('<div class="amb-filter">', '<div class="amb-filter" data-amb-narrows="narrow-steps narrow-asks">') + "\n"), null],
+  ["a row that narrows an id no element carries", NR('data-amb-narrows="narrow-steps narrow-asks"', 'data-amb-narrows="narrow-stepz narrow-asks"'), 'names "narrow-stepz", which no element in the page carries as its id'],
+  ["a row that narrows nothing", NR('data-amb-narrows="narrow-steps narrow-asks"', 'data-amb-narrows=""'), "data-amb-narrows names nothing"],
+  ["a row that narrows a paragraph", NR('<ul class="amb-list amb-list--ruled" id="narrow-asks"', '<p class="amb-lead" id="narrow-asks">Six things wait.</p>\n<ul class="amb-list amb-list--ruled" id="narrow-asks-list"'), 'names "narrow-asks", a <p>'],
+  ["data-amb-narrows on the list it would narrow", NR('<ul class="amb-list amb-list--ruled" id="narrow-asks"', '<ul class="amb-list amb-list--ruled" id="narrow-asks" data-amb-narrows="narrow-asks"'), "data-amb-narrows on a <ul"],
+  ["a row over lines with no tags", NR(/<tr data-amb-tags="[^"]*">/.exec(NROW)[0], "<tr>"), "line of #narrow-steps with no data-amb-tags"],
+  ["a row whose count the tags do not give", NR(NDESK, NDESK.replace(">3<", ">9<")), "the choice Desk counts 9, and the lines' tags give 3"],
+  ["a row over a line written hidden", NR('<tr data-amb-tags="lane-vendors state-landed">', '<tr data-amb-tags="lane-vendors state-landed" hidden>'), "a line of #narrow-steps written hidden"],
+  ["a row whose table's none line is written shown", NR("<tbody data-amb-none hidden>", "<tbody data-amb-none>"), "the none line of #narrow-steps written shown"],
+  ["a Filters whose list's none line is written shown", NS("<li class=\"amb-empty\" data-amb-none hidden>", "<li class=\"amb-empty\" data-amb-none>"), "the none line of #narrow-books written shown"],
+  ["a row whose All carries no tag", NR(' data-amb-tag=""', "", true), "All carries no data-amb-tag"],
+  ["a row whose choice carries no tag", NR(' data-amb-tag="lane-desk"', ""), "the choice Desk carries no data-amb-tag"],
+  ["a row whose All carries a tag", NR('value="all" data-amb-tag=""', 'value="all" data-amb-tag="lane-all"'), 'the first choice, All, carries data-amb-tag="lane-all"'],
+  ["a row whose choice's tag no line carries", NR('data-amb-tag="lane-desk"', 'data-amb-tag="lane-dsk"'), 'tag "lane-dsk" is on no line of #narrow-steps or #narrow-asks'],
+  ["a row written with a choice pressed", NR('value="ledger" data-amb-tag="lane-ledger" aria-pressed="false"', 'value="ledger" data-amb-tag="lane-ledger" aria-pressed="true"'), "written with Ledger pressed"],
+  ["a row over a table with a foot", NR("</tbody></table>\n<ul", '</tbody><tfoot><tr><th scope="row" colspan="4">Seven steps</th></tr></tfoot></table>\n<ul'), "#narrow-steps, a table that filters narrow, holds a foot"],
+  ["a row over a table with a subtotal", NR("\n</tbody>\n<tbody><tr class=\"amb-table__group\"><th scope=\"rowgroup\" colspan=\"4\">Phase 2", "\n<tr class=\"amb-table__subtotal\"><th scope=\"row\" colspan=\"4\">Four steps</th></tr>\n</tbody>\n<tbody><tr class=\"amb-table__group\"><th scope=\"rowgroup\" colspan=\"4\">Phase 2"), "#narrow-steps, a table that filters narrow, holds a subtotal"],
   /* 0.7.37: a status end of five (G11) */
   ["a status end of five as it stands", treed(STATUS5), null],
   ["a status end of six", ST(WAITP, WAITP + WAITP.replaceAll("Waiting", "Held")), "a status end of 6 controls"],
