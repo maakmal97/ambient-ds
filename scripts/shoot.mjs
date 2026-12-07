@@ -4982,9 +4982,51 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     got[K] = { value: v1.bodies.map((b) => b.rows.map((r) => r.name).join(" ")), order: o1.bodies.map((b) => b.rows.map((r) => r.name).join(" ")), hidden: hid(after) };
     await context.close();
   }
+  /* keys an app writes (the 0.7.57 review), at 1180 by mouse in Edge and WebKit, on a table put into the page: a due day keyed as a
+     number of days (-3, -2, 0, 1, 9, 30, which as words would read -2 before -3 and 30 before 9), figures with a k or an m (MYR 3.2k,
+     MYR 950k, MYR 1.4m), a code or a figure written as a dash for nothing, which goes last whichever way, and a control in a line that
+     keeps its focus while the lines move round it */
+  const DASH = String.fromCharCode(0x2014);
+  for (const kit of ["edge", "webkit"]) {
+    const K = "1180 " + kit, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 1180, height: 900 } }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(1180, 900, 1, {}, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.evaluate(() => {
+      const MARK = '<svg class="amb-icon amb-sort__mark" aria-hidden="true"><use href="#amb-chevron"/></svg>', head = (w, k, o = "") => `<th scope="col"${o}><button type="button" class="amb-sort" data-amb-sort="${k}">${w}${MARK}</button></th>`;
+      const LINES = [["P1", -3, "3 days late", "MYR 1.4m"], ["P2", 30, "In 30 days", "MYR 950k"], [String.fromCharCode(0x2014), 0, "Today", "MYR 2,000,000.00"], ["P3", -2, "2 days late", "MYR 12,500.00"], ["P4", 9, "In 9 days", "MYR 3.2k"], ["P5", 1, "Tomorrow", String.fromCharCode(0x2014)]];
+      const box = document.createElement("div");
+      box.innerHTML = `<table class="amb-table" data-amb-sort="self" id="p-sort"><caption>Keys an app writes</caption><thead><tr>${head("Code", "code", ' aria-sort="ascending"')}${head("Due", "due")}${head("Value", "value", ' class="is-num"')}<th scope="col">Open</th></tr></thead><tbody>${LINES.map(([c, d, w, v]) => `<tr><th scope="row">${c}</th><td data-amb-key="${d}">${w}</td><td class="is-num">${v}</td><td><button type="button" class="amb-ref">Open ${c}</button></td></tr>`).join("")}</tbody></table>`;
+      document.getElementById("narrow-asks").closest(".spec-stage").after(box);
+    });
+    const order = () => page.evaluate(() => [...document.querySelectorAll("#p-sort tbody tr")].map((r) => r.cells[0].textContent).join(" "));
+    const tapKey = async (k) => { await page.locator(`#p-sort .amb-sort[data-amb-sort="${k}"]`).click(); await page.waitForTimeout(150); return order(); };
+    const keys = {};
+    keys.due = await tapKey("due");
+    need(`${K} a due day keyed as a number of days goes by the number (${keys.due})`, keys.due === `P1 P3 ${DASH} P5 P4 P2`);
+    keys.value = await tapKey("value");
+    need(`${K} figures with a k or an m go by what they stand for, a dash last (${keys.value})`, keys.value === `P4 P3 P2 P1 ${DASH} P5`);
+    keys.valueDown = await tapKey("value");
+    need(`${K} turned, a dash still last (${keys.valueDown})`, keys.valueDown === `${DASH} P1 P2 P3 P4 P5`);
+    keys.code = await tapKey("code");
+    keys.codeDown = await tapKey("code");
+    need(`${K} a code written as a dash goes last, ascending and descending (${keys.code}; ${keys.codeDown})`, keys.code === `P1 P2 P3 P4 P5 ${DASH}` && keys.codeDown === `P5 P4 P3 P2 P1 ${DASH}`);
+    keys.focus = await page.evaluate(async () => {
+      const ref = [...document.querySelectorAll("#p-sort .amb-ref")].find((b) => b.textContent === "Open P3");
+      ref.focus();
+      document.querySelector('#p-sort .amb-sort[data-amb-sort="due"]').click();
+      await new Promise((f) => setTimeout(f, 150));
+      return (document.activeElement === ref ? "kept" : "lost to " + document.activeElement.tagName.toLowerCase()) + ", " + [...document.querySelectorAll("#p-sort tbody tr")].map((r) => r.cells[0].textContent).join(" ");
+    });
+    need(`${K} a control in a line keeps its focus as the lines move (${keys.focus})`, keys.focus === `kept, P1 P3 ${DASH} P5 P4 P2`);
+    need(K + " no page error", !errs.length);
+    got[K + ", keys an app writes"] = keys;
+    await context.close();
+  }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  a table that sorts itself: at 390 in Edge and WebKit by touch and 1180 in Edge by mouse, Value puts RM 99,999.00 before RM 999,999.00 and the loss first (and turns), Order puts A3 before A12, Day goes by its datetime and Due by its key, each part keeps its lines, its group row, its none rows and its subtotal where they stood, the foot stays, amb:sort fires once a tap, and a sort under the row's filters keeps the hidden lines hidden${ok ? "" : " " + bad.join(" | ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a table that sorts itself: at 390 in Edge and WebKit by touch and 1180 in Edge by mouse, Value puts RM 99,999.00 before RM 999,999.00 and the loss first (and turns), Order puts A3 before A12, Day goes by its datetime and Due by its key, each part keeps its lines, its group row, its none rows and its subtotal where they stood, the foot stays, amb:sort fires once a tap, and a sort under the row's filters keeps the hidden lines hidden; at 1180 in Edge and WebKit a key written as a number goes by the number, a k or an m by what it stands for, a dash last, and a control in a line keeps its focus${ok ? "" : " " + bad.join(" | ")}`);
   if (!ok) failed++;
   audits.push({ what: "a table that sorts itself", ...got, pass: ok });
 }

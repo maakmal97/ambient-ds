@@ -136,9 +136,11 @@ exists and names `ambient-ds`, Salt Command is skipped like any app that has not
   `amb:sort` on the table (`detail.key`, `detail.order`: `ascending` or `descending`); the app sorts its rows and Ambient never moves one,
   unless the table says `data-amb-sort="self"` (0.7.57): then `ambient.js` puts the lines in order before `amb:sort` fires, each run of lines
   within its `<tbody>` (a group row, a subtotal and a none row stay where they stand, and the `<tfoot>` stays put), stably, by a cell's
-  `data-amb-key` where it has one, else under a `th.is-num` head by the figure its words hold (a code, commas and a minus read), else by a
-  `<time datetime>`, else by its words with their digits as numbers (`A3` before `A12`); a cell with no key goes last. An app that sorts its
-  own rows leaves a self-sorting table out of its listener. Only lines that move are moved, so a control in a line that stays keeps its focus.
+  `data-amb-key` where it has one (a key written as a number compared as one: `-3` before `-2` before `9` before `30`), else under a
+  `th.is-num` head by the figure its words hold (a code, commas, a minus, and a `k` or an `m` straight after it read: `MYR 1.4m`), else by a
+  `<time datetime>`, else by its words with their digits as numbers (`A3` before `A12`); a cell with no key, or with words that hold no
+  letter or digit (a dash for nothing), goes last. An app that sorts its own rows leaves a self-sorting table out of its listener. A part
+  whose order changes is put back in one change to the page, and a control in a line keeps its focus.
 - A row of filters (`.amb-filter-row`), a Filter alone (`.amb-filter`) or a Filters (`.amb-segment--wrap`) with `data-amb-narrows="id id"` narrows the tables and lists
   those ids name by itself (0.7.57): each choice carries `data-amb-tag` (one word, empty for All), each line `data-amb-tags` (a table's
   `<tbody> <tr>`, a list's `<li>`), and a line shows when it holds every pressed tag. `ambient.js` sets `hidden` on the lines left out and on

@@ -42,7 +42,9 @@
  *                           <tbody> within itself (a group row, a subtotal and a none row stay where they stand; the <tfoot> stays
  *                           put), stably. A cell's data-amb-key is its key where present; else under a th.is-num head the figure
  *                           in its words (RM, commas and a minus read: RM 1,250.00, -RM 250.00), else a <time datetime> (a day
- *                           sorts by its ISO date), else its words by locale (A3 before A12). A cell with no key sorts last
+ *                           sorts by its ISO date), else its words by locale (A3 before A12). A key written as a number is
+ *                           compared as one (-3 before -2 before 9 before 30); a figure's k or m multiplies it (MYR 1.4m);
+ *                           a cell with no key, or words with no letter or digit (a dash), sorts last
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
@@ -566,9 +568,13 @@
   function figureOf(s) {
     var m = /\d[\d,]*(?:\.\d+)?/.exec(s);
     if (!m) return NaN;
-    var n = parseFloat(m[0].replace(/,/g, ""));
+    var n = parseFloat(m[0].replace(/,/g, "")), x = /^([km])(?![a-z])/i.exec(s.slice(m.index + m[0].length));
+    if (x) n *= x[1].toLowerCase() === "k" ? 1e3 : 1e6;
     return /[-−(]/.test(s.slice(0, m.index)) ? -n : n;
   }
+  /* a key written as a number (data-amb-key="-3") is compared as one; words with no letter or digit (a dash for nothing) are no key */
+  function keyNum(k) { return /^[-−]?\d+(?:\.\d+)?$/.test(k) ? parseFloat(k.replace("−", "-")) : NaN; }
+  var WORDY = (function () { try { return new RegExp("[\\p{L}\\p{N}]", "u"); } catch (e) { return /[0-9A-Za-z\u00AA-\u02AF\u0370-\u1FFF\u2C00-\uD7FF\uF900-\uFFDC]/; } })();
   function sortKey(cell, num) {
     if (!cell) return null;
     var k = cell.getAttribute("data-amb-key"), t = k === null && !num ? cell.querySelector("time[datetime]") : null, n;
@@ -576,15 +582,16 @@
     if (num) { n = k !== null ? parseFloat(k) : figureOf(cell.textContent); return isNaN(n) ? null : { n: n }; }
     if (k !== null) return { k: k };
     k = cell.textContent.replace(/\s+/g, " ").trim();
-    return k ? { w: k } : null;
+    return WORDY.test(k) ? { w: k } : null;
   }
   function keyCmp(a, b) {
     if (a.n !== undefined && b.n !== undefined) return a.n - b.n;
-    if (a.k !== undefined && b.k !== undefined) return a.k < b.k ? -1 : a.k > b.k ? 1 : 0;
+    if (a.k !== undefined && b.k !== undefined) { var x = keyNum(a.k), y = keyNum(b.k); return !isNaN(x) && !isNaN(y) ? x - y : a.k < b.k ? -1 : a.k > b.k ? 1 : 0; }
     return String(a.k !== undefined ? a.k : a.w).localeCompare(String(b.k !== undefined ? b.k : b.w), undefined, { numeric: true });
   }
   function selfSort(table, th, order) {
-    var col = colOf(th), num = th.classList.contains("is-num"), dir = order === "descending" ? -1 : 1;
+    var col = colOf(th), num = th.classList.contains("is-num"), dir = order === "descending" ? -1 : 1, act = document.activeElement;
+    if (!act || !table.contains(act) || !act.closest("tbody")) act = null;
     [].forEach.call(table.tBodies, function (tb) {
       var out = [], run = [];
       var flush = function () {
@@ -599,9 +606,11 @@
         else run.push(r);
       });
       flush();
-      /* only what moved is moved, so a control in a line that stays keeps its focus */
-      out.forEach(function (r, i) { if (tb.rows[i] !== r) tb.insertBefore(r, tb.rows[i]); });
+      /* the lines go back in one fragment, one change to the page however many move (500 in Edge: 122 ms one by one, 37 at once, the
+         review's measure), and only where the order changed; a control in a line is given its focus back */
+      if (out.some(function (r, i) { return tb.rows[i] !== r; })) { var frag = document.createDocumentFragment(); out.forEach(function (r) { frag.appendChild(r); }); tb.appendChild(frag); }
     });
+    if (act && document.activeElement !== act && act.focus) act.focus({ preventScroll: true });
   }
   /* in a wide table's frame (0.7.38, G1) a head partly under the pinned column, or past the frame's end, is brought clear of
      both before its line opens, the frame scrolled just enough and at once; the pinned head needs nothing */
