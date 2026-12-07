@@ -25,8 +25,9 @@
 /* :where() keeps these as light as a bare element, so a part's one class always outranks them */
 :where(.amb) button, :where(.amb) input, :where(.amb) select, :where(.amb) textarea { font: inherit; color: inherit; }
 /* inline code (0.7.57): a command or a file name in a sentence, a cell or a fold's text, in the system's mono face at the line's own
-   size (the browser's own face is a size smaller), never under 12px, and broken where it must be, so a long path never pushes a page sideways */
-:where(.amb) code { font-family: var(--amb-font-mono); font-size: max(12px, 1em); overflow-wrap: anywhere; }
+   size (the browser's own face is a size smaller), never under 12px, and broken only where a line cannot hold it (break-word: anywhere
+   broke short names in Salt's pages, the review's measure), so a long path never pushes a page sideways */
+:where(.amb) code { font-family: var(--amb-font-mono); font-size: max(12px, 1em); overflow-wrap: break-word; }
 /* and each control states its own face and colour too, so an app's bare `button { ... }`, loaded
    before this file or after it, cannot reach in and change them */
 .amb-pill, .amb-circle, .amb-chip, .amb-more, .amb-segment__opt, .amb-plate__row, .amb-input, .amb-tab, .amb-action, .amb-handle, .amb-row, .amb-row__main { font-family: inherit; }

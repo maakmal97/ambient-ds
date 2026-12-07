@@ -869,7 +869,7 @@ export const COMPONENTS = [
       "Running text is `<div class=\"amb-prose\">` holding `<p>`, `<ul>`, `<ol>` and, to name a run of paragraphs, `<h3>`. It stands directly in a section, or inside an `.amb-stack`.",
       "It keeps its own measure, about 68 characters a line. Never set a width on it and never put a table, a tile or a notice inside it.",
       "`<strong>` marks the few words a reader must not miss: at most once a paragraph. No italics for emphasis, no underline.",
-      "A file name, a command or a code written inside a sentence, a table cell or a fold's text is `<code>` with no class (`<code>loan_schedule_2026.csv</code>`): it takes the mono face at the line's own size, never under 12px, and breaks where it must, so a long path never pushes the page sideways. Never a code block inside prose.",
+      "A file name, a command or a code written inside a sentence, a table cell or a fold's text is `<code>` with no class (`<code>loan_schedule_2026.csv</code>`): it takes the mono face at the line's own size, never under 12px, and breaks only where a line cannot hold it, so a long path never pushes the page sideways. Never a code block inside prose.",
       "No link inside a sentence: a link is a control and would be under 44px. Name a source in a `<cite class=\"amb-cite\">`; a link out is a row (`<a class=\"amb-row\">`) or a quiet pill. The builder refuses a bare `<a>`.",
       "Do not restate the headline or its sub-line. Say each fact once.",
       "`.amb-blurb` is not prose: it is two or three quiet lines that introduce what follows.",
