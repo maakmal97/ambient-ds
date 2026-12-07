@@ -426,7 +426,7 @@
       });
       var none = t.querySelector(t.tagName === "TABLE" ? ":scope > tbody[data-amb-none]" : ":scope > [data-amb-none]");
       if (none && none.hidden !== left > 0) none.hidden = left > 0;
-      if (par) { t.ambBack = true; par.insertBefore(t, nx); kept.forEach(function (k) { if (k[0].scrollLeft !== k[1]) k[0].scrollLeft = k[1]; if (k[0].scrollTop !== k[2]) k[0].scrollTop = k[2]; }); }
+      if (par) { t.ambBack = (t.ambBack || 0) + 1; par.insertBefore(t, nx); kept.forEach(function (k) { if (k[0].scrollLeft !== k[1]) k[0].scrollLeft = k[1]; if (k[0].scrollTop !== k[2]) k[0].scrollTop = k[2]; }); }
     });
     sets.forEach(function (s, i) {
       narrowOpts(s).forEach(function (o) {
@@ -862,9 +862,10 @@
         for (var a = 0; a < r.addedNodes.length; a++) {
           var x = r.addedNodes[a];
           if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]"))) wire(x.parentNode || x);
-          /* a table or list a row narrows, drawn after the row (or drawn again as a new element); one narrow itself put back is passed
-             over, so a pass that could not settle never feeds itself */
-          if (x.ambBack) x.ambBack = false; else narrowersOf(x, again, true);
+          /* a table or list a row narrows, drawn after the row (or drawn again as a new element). Each time narrow itself puts a table or
+             list back it is counted, and as many of its arrivals are passed over, so a pass never feeds itself: with a bare flag, two
+             narrowers putting one target back in one pass cleared it once and narrowed again for ever (the review) */
+          if (x.ambBack > 0) x.ambBack--; else narrowersOf(x, again, true);
         }
         /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
            row (a Clear, a filter) the row; sayFilter writes nothing when the pill already says it, so this cannot loop */

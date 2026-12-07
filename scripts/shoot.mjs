@@ -4856,7 +4856,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const box = document.createElement("div");
       box.className = "amb-stack"; box.id = "p-narrow";
       const wide = `<div class="amb-wide" role="region" aria-labelledby="p-t7-cap" tabindex="0"><table class="amb-table amb-table--wide" id="p-t7"><caption id="p-t7-cap">p-t7</caption><thead><tr><th scope="col">Step</th>${Array.from({ length: 12 }, (_, i) => `<th scope="col" class="is-num">M${i + 1}</th>`).join("")}</tr></thead><tbody>${self.__four.map(([n, t]) => `<tr data-amb-tags="${t}"><th scope="row">${n}</th>${Array.from({ length: 12 }, () => '<td class="is-num">RM 123,456.00</td>').join("")}</tr>`).join("")}</tbody></table></div>`;
-      box.innerHTML = [lone, row(2, "p-t2", [4, 2, 2]), table("p-t2", []), row(3, "p-t3", [4, 2, 2]), table("p-t3", self.__four), row(4, "p-t4", [500, 250, 250]), table("p-t4", many), row(5, "p-t5", [0, 0, 0]), '<div id="p-t5-home"></div>', row(6, "p-t6", [4, 2, 2]), table("p-t6", self.__four), row(7, "p-t7", [4, 2, 2]), wide].join("\n");
+      box.innerHTML = [lone, row(2, "p-t2", [4, 2, 2]), table("p-t2", []), row(3, "p-t3", [4, 2, 2]), table("p-t3", self.__four), row(4, "p-t4", [500, 250, 250]), table("p-t4", many), row(5, "p-t5", [0, 0, 0]), '<div id="p-t5-home"></div>', row(6, "p-t6", [4, 2, 2]), table("p-t6", self.__four), row(7, "p-t7", [4, 2, 2]), wide, filter("p-lane8", "Lane", LANE, [4, 2, 2], "p-t8"), filter("p-state8", "State", STATE, [4, 2, 2], "p-t8"), `<ul class="amb-list" id="p-t8">${self.__four.map(([n, t]) => `<li class="amb-row" data-amb-tags="${t}"><span class="amb-row__text"><span class="amb-row__title">${n}</span></span></li>`).join("")}<li class="amb-empty" data-amb-none hidden>Nothing here.</li></ul>`].join("\n");
       document.getElementById("narrow-asks").closest(".spec-stage").after(box);
     });
     await page.waitForTimeout(250);
@@ -4933,8 +4933,32 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     app.time = await page.evaluate(() => new Promise((f) => { const b = document.querySelector('#p-lane-4 [data-amb-tag="lane-desk"]'), t0 = performance.now(); b.click(); const js = performance.now() - t0; requestAnimationFrame(() => setTimeout(() => f({ js: Math.round(js), paint: Math.round(performance.now() - t0), shown: [...document.querySelectorAll("#p-t4 tr[data-amb-tags]")].filter((l) => !l.hidden).length }), 0)); }));
     need(`${K} 500 lines narrowed to ${app.time.shown} and painted in ${app.time.paint} ms (${app.time.js} ms of script), within ${NARROW_MS}`, app.time.shown === 250 && app.time.paint <= NARROW_MS);
     need(K + " no page error", !errs.length);
+    /* the worst a page may draw, two Filters alone over one list (the builder refuses it; an app's own page may still draw it), Desk on
+       one and Waiting on the other, then a line the app draws: narrow puts the list back once for each Filter and passes over its own
+       put-backs, so the page settles at once and nothing moves after; a page that cannot settle is reported as frozen and closed */
+    const settle = page.evaluate(async () => {
+      const list = document.getElementById("p-t8"), box = list.parentNode;
+      let back = 0;
+      const mo = new MutationObserver((rs) => rs.forEach((r) => [...r.addedNodes].forEach((x) => { if (x === list) back++; })));
+      mo.observe(box, { childList: true });
+      document.querySelector('#p-lane8 [data-amb-tag="lane-desk"]').click();
+      document.querySelector('#p-state8 [data-amb-tag="state-waiting"]').click();
+      await new Promise((f) => setTimeout(f, 150));
+      back = 0;
+      const li = document.createElement("li");
+      li.className = "amb-row"; li.setAttribute("data-amb-tags", "lane-desk state-waiting"); li.innerHTML = '<span class="amb-row__text"><span class="amb-row__title">S5</span></span>';
+      list.insertBefore(li, list.querySelector("[data-amb-none]"));
+      await new Promise((f) => setTimeout(f, 300));
+      const then = back;
+      await new Promise((f) => setTimeout(f, 300));
+      mo.disconnect();
+      return { back: then, after: back - then };
+    });
+    settle.catch(() => {});
+    app.settle = await Promise.race([settle, new Promise((f) => setTimeout(() => f("frozen: no answer in 6 s"), 6000))]);
+    need(`${K} two Filters alone over one list, and a line the app draws: the page settles (${JSON.stringify(app.settle)}: the list put back at most twice, then nothing)`, typeof app.settle === "object" && app.settle.back <= 2 && app.settle.after === 0);
     got[K + ", what an app draws"] = app;
-    await context.close();
+    await Promise.race([context.close(), new Promise((f) => setTimeout(f, 5000))]);
   }
   await wk.close();
   const ok = !bad.length;
