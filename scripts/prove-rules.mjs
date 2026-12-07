@@ -1020,7 +1020,7 @@ const CASES = [
   ["a mark's letter too long", salt(LG, LG.replace(">G<", ">OLIV<")), "one to three letters"],
   ["a word under a mark's shape", salt(LG, LG.replace("</svg>", '</svg><span class="amb-thumb__word">OIL</span>')), "holds its shape and nothing else"],
   ["a mark's letter off the grid", salt(LG, LG.replace('x="12"', 'x="10"')), "stands on the shape's 24 grid"],
-  ["a capsule's letter moved half a unit along its diagonal", salt(LG, LG.replace('x="12"', 'x="12.5"')), null],
+  ["a capsule's letter moved half a unit across it, away from the straight side the letter's top meets", salt(LG, LG.replace('x="12"', 'x="12.5"')), null],
   ["a mark's letter more than 1 off the middle", salt(LG, LG.replace('x="12"', 'x="14"')), "by no more than 1"],
   ["a mark's letter with a fill", salt(LG, LG.replace('<text class', '<text fill="red" class')), "drawn by its class"],
   ["a mark's letters sized by hand", salt(LG, LG.replace(">G<", ">GG<")), "sized by its class"],

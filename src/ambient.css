@@ -2516,8 +2516,6 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) > .amb-hero.amb-mesh:not(.amb-hero--cover)::after,
   :where(.amb-screen--wash) .amb-place > .amb-hero.amb-mesh::after, :where(.amb-screen:has(> .amb-hero--doc), .amb-screen:has(> .amb-paper), .amb-screen--wash) .amb-foot::before { content: none; }
   .amb-pill, .amb-circle, .amb-tabbar, .amb-mini, .amb-savebar, .amb-toast, .amb-sheet, .amb-pane, .amb-plate, .amb-tile, .amb-card, .amb-input, .amb-segment, .amb-thumb { border: 1px solid CanvasText; }
-  /* a mark's letter is cut out in the thumb's ground, which is Canvas here; an svg's fill is not forced (0.7.55) */
-  .amb-thumb__letter { fill: Canvas; }
   .amb-segment__opt[aria-pressed="true"], .amb-tab[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
   /* a payment code keeps its own two colours, or it cannot be scanned */
   .amb-codeframe__field { forced-color-adjust: none; }
@@ -2571,7 +2569,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    three at 7.2 (amb-thumb__letter--3), so none is drawn under 12px: one or two from 44px, three from 56px,
    none at 36px. The sizes are any thumb's, in order: amb-thumb--sm 36px, amb-thumb--md 44px (a row or a
    card), the default 56px, amb-thumb--lg 72px (a start tile). The letter's x is 12, the middle across; a shape that lies on the
-   diagonal may move its letter off the middle along it, by no more than 1 (0.7.55: a capsule's V stood 1.7px from its straight side
+   diagonal may move its letter off the middle across it, away from the straight side the letter's top meets, by no more than 1 (0.7.55: a capsule's V stood 1.7px from its straight side
    at 44px, 2.6px at 12.5). */
 .amb-thumb--md { width: 44px; height: 44px; }
 .amb-thumb--lg { width: 72px; height: 72px; }
@@ -2588,6 +2586,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-thumb--sm > .amb-thumb__shape { width: 24px; height: 24px; }
 .amb-thumb--md > .amb-thumb__shape { width: 32px; height: 32px; }
 .amb-thumb--lg > .amb-thumb__shape { width: 52px; height: 52px; }
+/* forced colours: a mark's letter is cut out in the thumb's ground, which is Canvas there; an svg's fill is not forced. After the base rule, which has the
+   same weight (0.7.56: placed in the forced colours block above it, 0.7.55's line never took effect) */
+@media (forced-colors: active) { .amb-thumb__letter { fill: Canvas; } }
 
 /* A week of open hours: a row a day, Mon to Sun and then any dated days, each its name, a bar of the day's
    24 hours and the day's hours in words under it. The bar is an inline SVG in hours (viewBox 0 0 24 1), so a
