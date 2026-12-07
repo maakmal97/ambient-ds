@@ -426,7 +426,9 @@
       });
       var none = t.querySelector(t.tagName === "TABLE" ? ":scope > tbody[data-amb-none]" : ":scope > [data-amb-none]");
       if (none && none.hidden !== left > 0) none.hidden = left > 0;
-      if (par) { t.ambBack = (t.ambBack || 0) + 1; par.insertBefore(t, nx); kept.forEach(function (k) { if (k[0].scrollLeft !== k[1]) k[0].scrollLeft = k[1]; if (k[0].scrollTop !== k[2]) k[0].scrollTop = k[2]; }); }
+      /* put back before what stood after it, or last where that has gone (a custom element in a line may take it away as it leaves the
+         page); counted only once it is back, so a put-back that fails leaves no count to swallow the app's next one */
+      if (par) { par.insertBefore(t, nx && nx.parentNode === par ? nx : null); t.ambBack = (t.ambBack || 0) + 1; kept.forEach(function (k) { if (k[0].scrollLeft !== k[1]) k[0].scrollLeft = k[1]; if (k[0].scrollTop !== k[2]) k[0].scrollTop = k[2]; }); }
     });
     sets.forEach(function (s, i) {
       narrowOpts(s).forEach(function (o) {

@@ -4933,6 +4933,24 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     app.time = await page.evaluate(() => new Promise((f) => { const b = document.querySelector('#p-lane-4 [data-amb-tag="lane-desk"]'), t0 = performance.now(); b.click(); const js = performance.now() - t0; requestAnimationFrame(() => setTimeout(() => f({ js: Math.round(js), paint: Math.round(performance.now() - t0), shown: [...document.querySelectorAll("#p-t4 tr[data-amb-tags]")].filter((l) => !l.hidden).length }), 0)); }));
     need(`${K} 500 lines narrowed to ${app.time.shown} and painted in ${app.time.paint} ms (${app.time.js} ms of script), within ${NARROW_MS}`, app.time.shown === 250 && app.time.paint <= NARROW_MS);
     need(K + " no page error", !errs.length);
+    /* a custom element in a line that takes away what stands after the list as it leaves the page (the review's last probe): the list
+       still goes back, last in its box, no error is thrown, and no put-back is left counted to swallow the app's next change */
+    app.gone = await page.evaluate(async () => {
+      const errs = [], onErr = (e) => errs.push(String(e.message || e));
+      self.addEventListener("error", onErr);
+      if (!customElements.get("p-takes-next")) customElements.define("p-takes-next", class extends HTMLElement { disconnectedCallback() { const n = document.getElementById("p-t9-next"); if (n) n.remove(); } });
+      const CHECK = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg>', CHEV = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg>';
+      const box = document.createElement("div");
+      box.innerHTML = `<div class="amb-filter" data-amb-narrows="p-t9"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn" aria-expanded="false" aria-controls="p-book9">Book <span class="amb-filter__value">All</span>${CHEV}</button><div class="amb-filter__menu" id="p-book9" role="group" aria-label="Book" hidden>${[["All", ""], ["Oil", "book-oil"], ["Gas", "book-gas"]].map(([w, t], i) => `<button type="button" class="amb-filter__opt" value="${t || "all"}" data-amb-tag="${t}" aria-pressed="${!i}">${CHECK}<span class="amb-filter__word">${w}</span><span class="amb-segment__count">${[3, 2, 1][i]}</span></button>`).join("")}</div></div><div id="p-t9-box"><ul class="amb-list" id="p-t9">${[["G1", "book-gas"], ["O1", "book-oil"], ["O2", "book-oil"]].map(([n, t], i) => `<li class="amb-row" data-amb-tags="${t}"><span class="amb-row__text"><span class="amb-row__title">${n}</span></span>${i ? "" : "<p-takes-next></p-takes-next>"}</li>`).join("")}<li class="amb-empty" data-amb-none hidden>No lot on this book.</li></ul><p id="p-t9-next">After the list.</p></div>`;
+      document.getElementById("p-narrow").appendChild(box);
+      await new Promise((f) => setTimeout(f, 100));
+      document.querySelector('#p-book9 [data-amb-tag="book-oil"]').click();
+      await new Promise((f) => setTimeout(f, 150));
+      const list = document.getElementById("p-t9"), state = { inPage: !!list && document.contains(list), last: !!list && list.parentNode && list.parentNode.lastElementChild === list, count: list ? list.ambBack || 0 : "gone", errors: errs.length };
+      self.removeEventListener("error", onErr);
+      return state;
+    });
+    need(`${K} a line whose element takes away what stands after the list as it leaves: the list goes back, nothing is thrown, no put-back left counted (${JSON.stringify(app.gone)})`, app.gone.inPage && app.gone.last && app.gone.count === 0 && app.gone.errors === 0);
     /* the worst a page may draw, two Filters alone over one list (the builder refuses it; an app's own page may still draw it), Desk on
        one and Waiting on the other, then a line the app draws: narrow puts the list back once for each Filter and passes over its own
        put-backs, so the page settles at once and nothing moves after; a page that cannot settle is reported as frozen and closed */
