@@ -2165,7 +2165,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
     else ({ context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }));
     page.on("pageerror", (e) => errs.push(String(e)));
-    const t1 = page.locator("table.amb-table--stack:has(.amb-sort)").first(), t2 = page.locator(".amb-wide:has(.amb-sort) table").first(), wait = () => page.waitForTimeout(450);
+    const t1 = page.locator("table.amb-table--stack:has(.amb-sort):not([data-amb-sort])").first(), t2 = page.locator(".amb-wide:has(.amb-sort) table").first(), wait = () => page.waitForTimeout(450);
     const tap = async (l, what) => { try { await (touch ? l.tap({ timeout: 4000 }) : l.click({ timeout: 4000 })); } catch (e) { bad.push(K + " " + what + ": the head cannot be " + (touch ? "tapped" : "clicked") + " (hidden, covered or cut)"); } }, head = (t, key) => t.locator(`.amb-sort[data-amb-sort="${key}"]`);
     await page.evaluate(() => { window.__sorts = []; document.addEventListener("amb:sort", (e) => window.__sorts.push({ key: e.detail.key, order: e.detail.order, onTable: e.target.tagName === "TABLE", bubbled: e.bubbles })); });
     const sorts = () => page.evaluate(() => window.__sorts.slice()), said = () => page.evaluate(() => (document.querySelector("[data-amb-live]") || {}).textContent || "");
@@ -2329,7 +2329,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const { context, page } = await open(1180, 820, 4, { colorScheme: scheme, forcedColors: "active" });
     page.on("pageerror", (e) => errs.push(String(e)));
     const boxes = await page.evaluate((held) => {
-      const t = document.querySelector("table.amb-table--stack:has(.amb-sort)");
+      const t = document.querySelector("table.amb-table--stack:has(.amb-sort):not([data-amb-sort])");
       if (held) document.getElementById("page").setAttribute("data-theme", held);
       for (let n = t; n; n = n.parentElement) n.style.scrollBehavior = "auto";
       t.scrollIntoView({ block: "center" });
@@ -4698,6 +4698,231 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   console.log(`  ${ok ? "ok  " : "FAIL"}  a brief line: at 320 and 390 in Edge and 390 in WebKit, light and dark, the title and the one lead figure on the first line, the words under them, the labelled figure under those, the bar last and the width of the row, no two cells overlapping and a chip with no pill${ok ? "" : " " + JSON.stringify(bad)}`);
   if (!ok) failed++;
   audits.push({ what: "a brief line", ...got, pass: ok });
+}
+
+/* 0.7.57: filters that narrow by themselves, on the specimen's own page with no script of its own: the Lane and State row over the steps
+   table and the asks list ("Filters that combine"), and the Filters over the lots ("Filters"), at 390 by touch in Edge and WebKit and at 1440
+   by mouse in Edge (dark). Every reading is checked against what the lines' own data-amb-tags say: a line shows exactly when it holds
+   every pressed tag (one choice alone, then two filters combined), hidden by its hidden attribute and not drawn; each choice's count is
+   how many lines (of both the table and the list) it would leave with the other filters as they stand, and one that would leave none is
+   aria-disabled while one that would leave any is not; a part of the table whose every line is hidden is hidden whole, its group row not
+   drawn, and a table or list left with no line draws its none line, which is hidden while a line shows; Clear puts back the page as it
+   opened, count for count. With no script every line is drawn, no none line, and the counts as written are what All leaves. Then the
+   observer: the row and the lots' Filters, each drawn again with a stale count and a hidden line shown, are read again (the count right,
+   the line hidden), and drawn again once more, nothing in them or in what they narrow is written. A failing case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const kits = [["edge", 390, "light"], ["webkit", 390, "light"], ["edge", 1440, "dark"]];
+  const wk = await webkit.launch();
+  /* the page as it stands: each line with its tags, whether it is hidden and drawn; each part of the steps table; each none line; each
+     choice with its filter, tag, pressed, dimmed and count */
+  const read = (page) => page.evaluate(() => {
+    const drawn = (e) => !!e && e.getClientRects().length > 0;
+    const lines = (id) => [...document.getElementById(id).querySelectorAll("[data-amb-tags]")].map((l) => ({ name: (l.querySelector("th, .amb-row__title") || l).textContent.trim(), tags: l.getAttribute("data-amb-tags").trim().split(/\s+/), hidden: l.hidden, drawn: drawn(l) }));
+    const none = (id) => { const n = document.getElementById(id).querySelector("[data-amb-none]"); return { hidden: n.hidden, drawn: drawn(n.querySelector("td") || n) }; };
+    const choices = (box, sets) => sets.flatMap((s, i) => [...s.querySelectorAll("[data-amb-tag]")].map((o) => ({ set: i, tag: o.getAttribute("data-amb-tag"), pressed: o.getAttribute("aria-pressed"), dimmed: o.getAttribute("aria-disabled"), count: o.querySelector(".amb-segment__count").textContent })));
+    const row = document.querySelector(".amb-filter-row[data-amb-narrows]"), seg = document.querySelector(".amb-segment[data-amb-narrows]");
+    return {
+      steps: lines("narrow-steps"), asks: lines("narrow-asks"), books: lines("narrow-books"),
+      parts: [...document.getElementById("narrow-steps").tBodies].filter((tb) => !tb.hasAttribute("data-amb-none")).map((tb) => ({ hidden: tb.hidden, group: drawn(tb.querySelector(".amb-table__group > th")), lines: [...tb.rows].filter((r) => r.hasAttribute("data-amb-tags")).map((r) => r.hidden) })),
+      none: { steps: none("narrow-steps"), asks: none("narrow-asks"), books: none("narrow-books") },
+      row: choices(row, [...row.querySelectorAll(".amb-filter")]), seg: choices(seg, [seg]),
+      clear: row.querySelector(".amb-filter-row__clear").getAttribute("aria-disabled"),
+    };
+  });
+  /* what a reading should be, worked out here from the tags alone: the pressed tag of each filter, then each line, part, none line and count */
+  const holds = (tags, want) => want.every((g) => !g || tags.includes(g));
+  const judge = (K, s, which) => {
+    for (const [what, lines, choices, nones] of [["the row", [...s.steps, ...s.asks], s.row, [["steps", s.steps], ["asks", s.asks]]], ["the lots' Filters", s.books, s.seg, [["books", s.books]]]]) {
+      const sets = [...new Set(choices.map((c) => c.set))], on = sets.map((i) => (choices.find((c) => c.set === i && c.pressed === "true") || {}).tag || "");
+      need(`${K} ${which}, ${what}: one choice pressed in each filter`, sets.every((i) => choices.filter((c) => c.set === i && c.pressed === "true").length === 1));
+      const wrong = lines.filter((l) => l.hidden === holds(l.tags, on) || l.drawn !== holds(l.tags, on)).map((l) => l.name);
+      need(`${K} ${which}, ${what}: a line shows exactly when it holds every pressed tag (${on.filter(Boolean).join(" and ") || "All"}), hidden and not drawn when not${wrong.length ? "; wrong: " + wrong.join(", ") : ""}`, !wrong.length);
+      for (const c of choices) {
+        const want = on.slice(); want[c.set] = c.tag;
+        const n = lines.filter((l) => holds(l.tags, want)).length;
+        need(`${K} ${which}, ${what}: the choice ${c.tag || "All"} counts ${c.count}, the ${n} line${n === 1 ? "" : "s"} it would leave`, c.count === String(n));
+        need(`${K} ${which}, ${what}: the choice ${c.tag || "All"} is ${c.dimmed === "true" ? "" : "not "}aria-disabled, leaving ${n}`, n === 0 && c.pressed !== "true" ? c.dimmed === "true" : c.dimmed === null);
+      }
+      for (const [id, ls] of nones) need(`${K} ${which}: ${id}'s none line ${s.none[id].drawn ? "drawn" : "not drawn"} with ${ls.filter((l) => !l.hidden).length} line(s) shown`, s.none[id].drawn === !ls.some((l) => !l.hidden) && s.none[id].hidden === ls.some((l) => !l.hidden));
+    }
+    s.parts.forEach((p, i) => need(`${K} ${which}: part ${i + 1} of the steps table is ${p.hidden ? "hidden" : "shown"} and its group row ${p.group ? "drawn" : "not drawn"}, its lines hidden ${p.lines.join(" ")}`, p.hidden === p.lines.every(Boolean) && p.group === !p.hidden));
+  };
+  for (const [kit, w, scheme] of kits) {
+    const K = `${w} ${kit} ${scheme}`, touch = w < 500, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const press = async (sel) => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await (touch ? l.tap() : l.click()); await page.waitForTimeout(150); };
+    const choose = async (pill, tag) => { await press(`.amb-filter-row[data-amb-narrows] .amb-filter:nth-of-type(${pill}) .amb-filter__btn`); await press(`.amb-filter-row[data-amb-narrows] .amb-filter__opt[data-amb-tag="${tag}"]`); };
+    const steps = [];
+    const at = async (which) => { const s = await read(page); steps.push([which, s]); judge(K, s, which); return s; };
+    const opened = await at("as the page opens");
+    need(K + " as the page opens: every line shows", [...opened.steps, ...opened.asks, ...opened.books].every((l) => !l.hidden && l.drawn));
+    await choose(1, "lane-ledger");
+    const one = await at("Lane Ledger");
+    need(K + " Lane Ledger: lines hidden and lines shown, in the table and the list", one.steps.some((l) => l.hidden) && one.steps.some((l) => !l.hidden) && one.asks.some((l) => l.hidden) && one.asks.some((l) => !l.hidden));
+    await choose(2, "state-running");
+    const two = await at("Lane Ledger and State Running");
+    need(K + " Lane Ledger and State Running: the two combine, so the table holds none and both its parts and their group rows go, its none line drawn, while the list keeps one", two.steps.every((l) => l.hidden) && two.parts.every((p) => p.hidden && !p.group) && two.none.steps.drawn && two.asks.filter((l) => !l.hidden).length === 1);
+    await choose(1, "lane-vendors");
+    const three = await at("Lane Vendors and State Running");
+    need(K + " Lane Vendors and State Running: one part shows and the other goes with its group row, the list's none line drawn", three.parts.filter((p) => !p.hidden).length === 1 && three.parts.filter((p) => p.hidden && !p.group).length === 1 && three.none.asks.drawn && !three.none.steps.drawn);
+    await choose(1, "lane-desk");
+    const four = await at("Lane Desk and State Running");
+    need(K + " Lane Desk: State Landed would leave nought and is aria-disabled", four.row.some((c) => c.tag === "state-landed" && c.count === "0" && c.dimmed === "true"));
+    await press(".amb-filter-row[data-amb-narrows] .amb-filter-row__clear");
+    await page.waitForTimeout(150);
+    const cleared = await at("after Clear");
+    need(K + " Clear puts back the page as it opened, line for line and count for count", JSON.stringify(cleared) === JSON.stringify(opened));
+    /* the lots' Filters: one kind, so each count is the lines holding its tag; Sugar holds none and is dimmed */
+    await press('.amb-segment[data-amb-narrows] .amb-segment__opt[data-amb-tag="book-gas"]');
+    const gas = await at("the lots' Gas");
+    need(K + " the lots' Gas: the gas lines alone show", gas.books.filter((l) => !l.hidden).every((l) => l.tags.includes("book-gas")) && gas.books.some((l) => l.hidden) && gas.seg.some((c) => c.tag === "book-sugar" && c.dimmed === "true"));
+    await press('.amb-segment[data-amb-narrows] .amb-segment__opt[data-amb-tag=""]');
+    const all = await at("the lots' All");
+    need(K + " the lots' All: every lot shows again", all.books.every((l) => !l.hidden && l.drawn));
+    /* the observer: the row and the lots' Filters (which holds no amb-filter of its own) each drawn again (moved where it stands, as an
+       app's redraw does) with a stale count and a hidden line shown are read again; drawn again once more, nothing is written in either
+       or in the table and lists they narrow */
+    await choose(1, "lane-ledger");
+    await press('.amb-segment[data-amb-narrows] .amb-segment__opt[data-amb-tag="book-gas"]');
+    const fresh = await page.evaluate(async () => {
+      const row = document.querySelector(".amb-filter-row[data-amb-narrows]"), seg = document.querySelector(".amb-segment[data-amb-narrows]");
+      const s1 = document.querySelector('#narrow-steps tr[data-amb-tags~="lane-vendors"]'), b1 = document.querySelector('#narrow-books li[data-amb-tags~="book-oil"]');
+      const c = row.querySelector('.amb-filter__opt[data-amb-tag="lane-desk"] .amb-segment__count'), d = seg.querySelector('.amb-segment__opt[data-amb-tag="book-oil"] .amb-segment__count');
+      const now = () => ({ row: c.textContent, seg: d.textContent, line: s1.hidden, lot: b1.hidden });
+      const was = now();
+      c.textContent = d.textContent = "99"; s1.hidden = b1.hidden = false;
+      for (const el of [row, seg]) el.parentNode.insertBefore(el, el.nextSibling);
+      await new Promise((f) => setTimeout(f, 300));
+      const first = now();
+      const seen = [], mo = new MutationObserver((r) => seen.push(...r));
+      for (const el of [row, seg, ...["narrow-steps", "narrow-asks", "narrow-books"].map((id) => document.getElementById(id))]) mo.observe(el, { subtree: true, childList: true, attributes: true, characterData: true });
+      for (const el of [row, seg]) el.parentNode.insertBefore(el, el.nextSibling);
+      await new Promise((f) => setTimeout(f, 300));
+      mo.disconnect();
+      return { was, first, second: seen.map((r) => r.type + " " + (r.attributeName || "") + " on " + (r.target.nodeType === 1 ? r.target.tagName.toLowerCase() + "." + r.target.className : "#text")) };
+    });
+    need(K + ` the observer, first pass: the row drawn again is read again (the count ${fresh.first.row}, was ${fresh.was.row}; the line hidden ${fresh.first.line})`, fresh.first.row === fresh.was.row && fresh.first.line === true && fresh.was.line === true);
+    need(K + ` the observer, first pass: the lots' Filters drawn again are read again (the count ${fresh.first.seg}, was ${fresh.was.seg}; the lot hidden ${fresh.first.lot})`, fresh.first.seg === fresh.was.seg && fresh.first.lot === true && fresh.was.lot === true);
+    need(K + ` the observer, second pass: nothing written (${fresh.second.length}${fresh.second.length ? ": " + fresh.second.slice(0, 6).join("; ") : ""})`, !fresh.second.length);
+    await at("after the observer's passes");
+    need(K + " no page error", !errs.length);
+    got[K] = { steps: steps.map(([w, s]) => [w, s.row.map((c) => (c.tag || "all") + " " + c.count + (c.pressed === "true" ? " pressed" : "") + (c.dimmed ? " dimmed" : "")).join(", "), [...s.steps, ...s.asks].filter((l) => !l.hidden).map((l) => l.name).join(", ")]), fresh };
+    await context.close();
+  }
+  /* with no script: every line drawn, no none line, and each count as written is what that choice leaves with the others at All */
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }), page = await context.newPage();
+    await page.goto(URL + "index.html", { waitUntil: "load" });
+    const s = await read(page);
+    got["390 edge, no script"] = s;
+    need("390 edge, no script: every line of the table, the list and the lots drawn", [...s.steps, ...s.asks, ...s.books].every((l) => !l.hidden && l.drawn));
+    need("390 edge, no script: no none line drawn", Object.values(s.none).every((n) => !n.drawn));
+    judge("390 edge", s, "no script");
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that narrow by themselves: at 390 in Edge and WebKit by touch and 1440 in Edge by mouse, a choice hides the lines without its tag, two filters combine, each count is what its choice would leave and a nought is aria-disabled, a part left empty goes with its group row and the none line shows, Clear puts the page back, the lots' Filters narrow their list; with no script every line shows; the observer reads a row drawn again and writes nothing on a second pass${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "filters that narrow by themselves", ...got, pass: ok });
+}
+
+/* 0.7.57: a table that sorts itself (data-amb-sort="self"), the specimen's "Orders on the book, November 2026" (two parts, each ending in its
+   subtotal, a third holding a none row, a foot) and the steps table under the row that narrows it, at 390 by touch in Edge and WebKit and at
+   1180 by mouse in Edge. Each order is checked against one worked out here from the cells (a figure read from its words, the minus too; a day
+   from its datetime; a due day from its key; a code by its letters, then its digits as a number): Value ascending puts RM 99,999.00 before
+   RM 999,999.00 and the loss first, descending turns it, Order ascending puts A3 before A12, Day goes by the day and Due by its key. After
+   every sort each part holds the lines it held, its group row first, its subtotal last, the none row's part as it was, the same <tbody>s in
+   the same order and the foot's own row; a none row an app keeps at a part's head, beside its lines, stays there. amb:sort still fires, once
+   a tap, with the order the head now says. On the steps table, a sort with the row's filters set keeps every hidden line hidden. A failing
+   case is named */
+{
+  const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
+  const kits = [["edge", 390, "light"], ["webkit", 390, "light"], ["edge", 1180, "light"]];
+  const wk = await webkit.launch();
+  const CAP = "Orders on the book, November 2026";
+  const read = (page, cap) => page.evaluate((cap) => {
+    const t = [...document.querySelectorAll("table")].find((x) => x.caption && x.caption.textContent === cap);
+    const kind = (r) => r.classList.contains("amb-table__group") ? "group" : r.classList.contains("amb-table__subtotal") ? "subtotal" : r.classList.contains("amb-table__none") ? "none" : "line";
+    return {
+      bodies: [...t.tBodies].map((tb) => ({ same: tb === (self.__bodies || [])[[...t.tBodies].indexOf(tb)], rows: [...tb.rows].map((r) => ({ kind: kind(r), name: r.cells[0].textContent.trim(), hidden: r.hidden, cells: [...r.cells].map((c) => ({ text: c.textContent.trim(), key: c.getAttribute("data-amb-key"), day: c.querySelector("time[datetime]") ? c.querySelector("time[datetime]").getAttribute("datetime") : null, span: c.colSpan })) })) })),
+      foot: t.tFoot && t.tFoot.rows.length === 1 ? { same: t.tFoot.rows[0] === self.__foot, text: t.tFoot.rows[0].textContent } : null,
+      sort: [...t.tHead.rows[0].cells].map((th) => th.getAttribute("aria-sort")),
+      events: (self.__sorts || []).slice(),
+    };
+  }, cap);
+  const mark = (page, cap) => page.evaluate((cap) => { const t = [...document.querySelectorAll("table")].find((x) => x.caption && x.caption.textContent === cap); self.__bodies = [...t.tBodies]; self.__foot = t.tFoot ? t.tFoot.rows[0] : null; self.__sorts = []; t.addEventListener("amb:sort", (e) => self.__sorts.push(e.detail.key + " " + e.detail.order)); }, cap);
+  /* the keys, worked out here: a figure from its words (RM, commas, the true minus or a hyphen), a code as its letters then its digits */
+  const figure = (s) => { const m = /([−-])?\D*?([\d,]+(?:\.\d+)?)/.exec(s); return m ? (m[1] ? -1 : 1) * Number(m[2].replace(/,/g, "")) : null; };
+  const code = (a, b) => { const [, pa, na] = /^([A-Z]+)(\d+)$/.exec(a), [, pb, nb] = /^([A-Z]+)(\d+)$/.exec(b); return pa < pb ? -1 : pa > pb ? 1 : Number(na) - Number(nb); };
+  const COLS = { order: [0, (a, b) => code(a.text, b.text)], day: [1, (a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)], due: [2, (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)], value: [3, (a, b) => figure(a.text) - figure(b.text)] };
+  const cellAt = (r, col) => { let c = 0; for (const x of r.cells) { if (c === col) return x; c += x.span; if (c > col) return null; } return null; };
+  for (const [kit, w, scheme] of kits) {
+    const K = `${w} ${kit} ${scheme}`, touch = w < 500, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true, colorScheme: scheme }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(w, 844, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme }, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const press = async (sel) => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await (touch ? l.tap() : l.click()); await page.waitForTimeout(200); };
+    /* an app's none row kept at the head of the Oil part, beside its lines (hidden while they show), as an app may draw one */
+    await page.evaluate((cap) => { const t = [...document.querySelectorAll("table")].find((x) => x.caption && x.caption.textContent === cap), g = t.tBodies[0].rows[0], n = document.createElement("tr"); n.className = "amb-table__none"; n.hidden = true; n.innerHTML = '<td colspan="4">No oil order this month.</td>'; g.after(n); }, CAP);
+    await mark(page, CAP);
+    const start = await read(page, CAP), held = start.bodies.map((b) => b.rows.filter((r) => r.kind === "line").map((r) => r.name).sort().join(" "));
+    const shape = (b) => b.rows.map((r) => (r.kind === "line" ? "line" : r.kind + " " + r.name)).join(" | ");
+    const check = (s, which, key, order) => {
+      const [col, cmp] = COLS[key], dir = order === "descending" ? -1 : 1;
+      s.bodies.forEach((b, i) => {
+        const lines = b.rows.filter((r) => r.kind === "line"), names = lines.map((r) => r.name), want = lines.slice().sort((x, y) => dir * cmp(cellAt(x, col), cellAt(y, col))).map((r) => r.name);
+        need(`${K} ${which}: part ${i + 1} in the order of ${key}, ${order} (${names.join(" ")}; worked out ${want.join(" ")})`, names.join(" ") === want.join(" "));
+        need(`${K} ${which}: part ${i + 1} holds the lines it held`, names.slice().sort().join(" ") === held[i]);
+        need(`${K} ${which}: part ${i + 1}'s group row, none row and subtotal stand where they stood (${shape(b)})`, shape(b) === shape(start.bodies[i]));
+        need(`${K} ${which}: part ${i + 1} is the same <tbody>, in its place`, b.same);
+      });
+      need(`${K} ${which}: the foot's own row, alone and as it was`, !!s.foot && s.foot.same && s.foot.text === start.foot.text);
+      need(`${K} ${which}: amb:sort fired once, ${key} ${order} (${s.events.join(", ")})`, s.events.length && s.events[s.events.length - 1] === key + " " + order);
+    };
+    const tapHead = async (key) => { const n = (await read(page, CAP)).events.length; await press(`table[data-amb-sort="self"] .amb-sort[data-amb-sort="${key}"]`); const s = await read(page, CAP); need(`${K} a tap on ${key} fires amb:sort once`, s.events.length === n + 1); return s; };
+    const v1 = await tapHead("value");
+    check(v1, "Value ascending", "value", "ascending");
+    const oil = v1.bodies[0].rows.filter((r) => r.kind === "line").map((r) => r.cells[3].text), gas = v1.bodies[1].rows.filter((r) => r.kind === "line").map((r) => r.cells[3].text);
+    need(`${K} Value ascending: RM 99,999.00 before RM 999,999.00 (${oil.join(", ")})`, oil.indexOf("RM 99,999.00") >= 0 && oil.indexOf("RM 99,999.00") < oil.indexOf("RM 999,999.00"));
+    need(`${K} Value ascending: the loss first (${gas.join(", ")})`, /^[−-]/.test(gas[0]));
+    const v2 = await tapHead("value");
+    check(v2, "Value descending", "value", "descending");
+    need(`${K} Value descending: the loss last`, /^[−-]/.test(v2.bodies[1].rows.filter((r) => r.kind === "line").pop().cells[3].text));
+    const o1 = await tapHead("order");
+    check(o1, "Order ascending", "order", "ascending");
+    const codes = o1.bodies[0].rows.filter((r) => r.kind === "line").map((r) => r.name);
+    need(`${K} Order ascending: A3 before A12 (${codes.join(" ")})`, codes.indexOf("A3") >= 0 && codes.indexOf("A3") < codes.indexOf("A12"));
+    check(await tapHead("day"), "Day ascending", "day", "ascending");
+    check(await tapHead("due"), "Due ascending", "due", "ascending");
+    check(await tapHead("due"), "Due descending", "due", "descending");
+    /* the steps table under the row that narrows it: a sort keeps the hidden lines hidden */
+    await press('.amb-filter-row[data-amb-narrows] .amb-filter:nth-of-type(1) .amb-filter__btn');
+    await press('.amb-filter-row[data-amb-narrows] .amb-filter__opt[data-amb-tag="lane-vendors"]');
+    await mark(page, "Steps by phase");
+    const before = await read(page, "Steps by phase"), hid = (s) => s.bodies.flatMap((b) => b.rows.filter((r) => r.hidden).map((r) => r.kind + " " + r.name)).sort().join(", ");
+    await press('#narrow-steps .amb-sort[data-amb-sort="changed"]');
+    const after = await read(page, "Steps by phase");
+    need(`${K} the steps sorted by Changed with Lane Vendors set: the same lines hidden (${hid(before)}; after, ${hid(after)})`, hid(before) === hid(after) && /line/.test(hid(before)));
+    after.bodies.forEach((b, i) => {
+      const lines = b.rows.filter((r) => r.kind === "line"), names = lines.map((r) => r.name), want = lines.slice().sort((x, y) => COLS.day[1](cellAt(x, 3), cellAt(y, 3))).map((r) => r.name);
+      need(`${K} the steps sorted by Changed: part ${i + 1} by its day, hidden lines too (${names.join(", ")})`, names.join() === want.join());
+      need(`${K} the steps sorted by Changed: part ${i + 1}'s rows other than lines where they stood`, shape(b) === shape(before.bodies[i]));
+    });
+    need(K + " no page error", !errs.length);
+    got[K] = { value: v1.bodies.map((b) => b.rows.map((r) => r.name).join(" ")), order: o1.bodies.map((b) => b.rows.map((r) => r.name).join(" ")), hidden: hid(after) };
+    await context.close();
+  }
+  await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  a table that sorts itself: at 390 in Edge and WebKit by touch and 1180 in Edge by mouse, Value puts RM 99,999.00 before RM 999,999.00 and the loss first (and turns), Order puts A3 before A12, Day goes by its datetime and Due by its key, each part keeps its lines, its group row, its none rows and its subtotal where they stood, the foot stays, amb:sort fires once a tap, and a sort under the row's filters keeps the hidden lines hidden${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "a table that sorts itself", ...got, pass: ok });
 }
 
 /* 0.7.52: every page on its mood, and the mood that follows the hour (rule 14, CONTRACT section 4).

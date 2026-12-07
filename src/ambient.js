@@ -16,6 +16,15 @@
  *                           and the row's Clear (.amb-filter-row__clear) is aria-disabled while none is (both read again
  *                           whenever the app draws or takes away anything inside a filter or the row); Clear presses
  *                           every filter's first choice, fires one amb:change (detail.clear: true) and says so
+ *     data-amb-narrows="id [id]"  on a .amb-filter-row or a Filters (.amb-segment--wrap), 0.7.57: the row narrows by itself the
+ *                           tables (each <tbody>'s tr[data-amb-tags]) and lists (each li[data-amb-tags]) those ids name. A
+ *                           choice's data-amb-tag is one token ("" for All), a line's data-amb-tags its tokens, and the filters
+ *                           of a row combine (a line shows when it holds every pressed tag). A line the choices leave out takes
+ *                           hidden; a <tbody> left with no line takes hidden, its group row with it; a table or list left with
+ *                           nothing shows its [data-amb-none] line. Each choice's .amb-segment__count is how many lines it would
+ *                           leave with the other filters as they stand, and one that would leave none is aria-disabled. Read on
+ *                           load and on every choice and Clear, before amb:change fires; it says "4 of 11 shown". Without the
+ *                           script every line shows
  *   .amb-explain            a head that explains itself: its word (.amb-explain__btn) shows its line (.amb-explain__line)
  *                           on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap
  *                           elsewhere and the focus leaving shut it, and one line is open at a time. In a wide table's
@@ -24,8 +33,14 @@
  *   .amb-sort               a head that sorts: a tap, a click, Enter or Space sets its th's aria-sort (ascending first, descending
  *     data-amb-sort="key"   first with data-amb-sort-first="descending", then each tap turns it), takes aria-sort off every other
  *                           head of that table, fires amb:sort on the table (bubbles; detail.key, detail.order) and says "Sorted by
- *                           Name, ascending". The app sorts its rows; nothing here moves one. A key's focus in a wide table's
- *                           frame brings a head under the pinned column or past the frame's end clear, as it does a head that explains
+ *                           Name, ascending". The app sorts its rows; nothing here moves one, unless the table says so (below).
+ *                           A key's focus in a wide table's frame brings a head under the pinned column or past the frame's end
+ *                           clear, as it does a head that explains
+ *     data-amb-sort="self"  on the <table>, 0.7.57: the table sorts its own lines before amb:sort fires, each run of lines in its
+ *                           <tbody> within itself (a group row, a subtotal and a none row stay where they stand; the <tfoot> stays
+ *                           put), stably. A cell's data-amb-key is its key where present; else under a th.is-num head the figure
+ *                           in its words (RM, commas and a minus read: RM 1,250.00, -RM 250.00), else a <time datetime> (a day
+ *                           sorts by its ISO date), else its words by locale (A3 before A12). A cell with no key sorts last
  *   .amb-segment--slide     keeps its pressed part in view and marks the ends that are cut (data-amb-cut)
  *   .amb-drop               shows a file being dragged over it, and hands the files its input accepts to that input
  *   .amb-handle             fires amb:move (detail.by: -1 or 1) on the up and down arrow keys; so does a
@@ -257,16 +272,19 @@
         for (var p = 0; p < ropts.length; p++) ropts[p].setAttribute("aria-pressed", p === 0 ? "true" : "false");
         sayFilter(rboxes[q]);
       }
+      var cleared = row.hasAttribute("data-amb-narrows") ? narrow(row) : "";
       el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: "", clear: true } }));
-      say("Filters cleared");
+      say(cleared ? "Filters cleared, " + cleared : "Filters cleared");
       return;
     }
     if ((el = t.closest(".amb-filter__opt"))) {
       if (el.getAttribute("aria-disabled") === "true") return;
       var box2 = el.closest(".amb-filter"), fopts = box2 ? box2.querySelectorAll(".amb-filter__opt") : [];
       for (var k = 0; k < fopts.length; k++) fopts[k].setAttribute("aria-pressed", fopts[k] === el ? "true" : "false");
+      var narrowed = el.closest("[data-amb-narrows]"), left = narrowed ? narrow(narrowed) : "";
       el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: el.value || el.getAttribute("data-value") || "" } }));
       if (box2) { sayFilter(box2); shutFilter(box2, true); }
+      if (left) say(left);
       return;
     }
     if ((el = t.closest(".amb-segment__opt"))) {
@@ -274,7 +292,9 @@
       var seg = el.closest(".amb-segment"), opts = seg ? seg.querySelectorAll(".amb-segment__opt") : [];
       for (var i = 0; i < opts.length; i++) opts[i].setAttribute("aria-pressed", opts[i] === el ? "true" : "false");
       if (el.hasAttribute("data-amb-mood")) mood(el.getAttribute("data-amb-mood"), el.closest(".amb-shell") || root);
+      var sleft = seg && seg.hasAttribute("data-amb-narrows") ? narrow(seg) : "";
       el.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: el.value || el.getAttribute("data-value") || "" } }));
+      if (sleft) say(sleft);
       return;
     }
     if ((el = t.closest(".amb-table__toggle"))) { el.setAttribute("aria-expanded", el.getAttribute("aria-expanded") === "true" ? "false" : "true"); return; }
@@ -362,6 +382,50 @@
     if (!clear) return;
     var any = row.querySelector(".amb-filter__btn[data-amb-set]") ? "false" : "true";
     if (clear.getAttribute("aria-disabled") !== any) clear.setAttribute("aria-disabled", any);
+  }
+  /* ---- filters that narrow by themselves (0.7.57): a row of filters (or a Filters) with data-amb-narrows hides the lines of the tables
+     and lists it names that its pressed choices do not hold, and counts each choice with the other filters as they stand. A <tbody>
+     left with no line hides whole, its group row with it; a table or list left with nothing shows its [data-amb-none] line. Only
+     attributes and the counts' words are written, and each only when it differs, so the observer below never loops ---- */
+  function narrowSets(el) { return el.classList.contains("amb-segment") ? [el] : [].slice.call(el.querySelectorAll(".amb-filter")); }
+  function narrowOpts(set) { return [].filter.call(set.querySelectorAll(".amb-filter__opt, .amb-segment__opt"), function (o) { return o.hasAttribute("data-amb-tag"); }); }
+  function tagOf(o) { return (o.getAttribute("data-amb-tag") || "").trim(); }
+  function narrowLines(t) { return [].slice.call(t.querySelectorAll(t.tagName === "TABLE" ? ":scope > tbody > tr[data-amb-tags]" : ":scope > li[data-amb-tags]")); }
+  function narrow(el) {
+    var sets = narrowSets(el), lines = [], shown = 0;
+    var on = sets.map(function (s) { var p = narrowOpts(s).filter(function (o) { return o.getAttribute("aria-pressed") === "true"; })[0]; return p ? tagOf(p) : ""; });
+    var holds = function (tags, want) { return want.every(function (g) { return !g || tags.indexOf(g) >= 0; }); };
+    (el.getAttribute("data-amb-narrows") || "").trim().split(/\s+/).forEach(function (id) {
+      var t = id && document.getElementById(id);
+      if (!t) return;
+      var left = 0;
+      narrowLines(t).forEach(function (ln) {
+        var tags = ln.getAttribute("data-amb-tags").trim().split(/\s+/), ok = holds(tags, on);
+        if (ln.hidden !== !ok) ln.hidden = !ok;
+        if (ok) left++;
+        lines.push(tags);
+      });
+      shown += left;
+      if (t.tagName === "TABLE") [].forEach.call(t.tBodies, function (tb) {
+        var own = [].filter.call(tb.rows, function (r) { return r.hasAttribute("data-amb-tags"); });
+        if (!own.length || tb.hasAttribute("data-amb-none")) return;
+        var gone = !own.some(function (r) { return !r.hidden; });
+        if (tb.hidden !== gone) tb.hidden = gone;
+      });
+      var none = t.querySelector(t.tagName === "TABLE" ? ":scope > tbody[data-amb-none]" : ":scope > [data-amb-none]");
+      if (none && none.hidden !== left > 0) none.hidden = left > 0;
+    });
+    sets.forEach(function (s, i) {
+      narrowOpts(s).forEach(function (o) {
+        var want = on.slice(), n = 0, c = o.querySelector(".amb-segment__count");
+        want[i] = tagOf(o);
+        lines.forEach(function (tags) { if (holds(tags, want)) n++; });
+        if (c && c.textContent !== commaed(n)) c.textContent = commaed(n);
+        if (!n && o.getAttribute("aria-pressed") !== "true") { if (o.getAttribute("aria-disabled") !== "true") o.setAttribute("aria-disabled", "true"); }
+        else if (o.getAttribute("aria-disabled") === "true") o.removeAttribute("aria-disabled");
+      });
+    });
+    return shown + " of " + lines.length + " shown";
   }
   /* the room at the side: a menu opens from its pill's start (from its end with amb-filter--end). One that would leave
      what holds it opens the other way when the room is there; in a row where neither side holds it, it spans the row */
@@ -482,8 +546,55 @@
     var order = now === "ascending" ? "descending" : now === "descending" ? "ascending" : first, heads = table.querySelectorAll("th[aria-sort]");
     for (var i = 0; i < heads.length; i++) if (heads[i] !== th) heads[i].removeAttribute("aria-sort");
     th.setAttribute("aria-sort", order);
+    if (table.getAttribute("data-amb-sort") === "self") selfSort(table, th, order);
     table.dispatchEvent(new CustomEvent("amb:sort", { bubbles: true, detail: { key: key, order: order } }));
     say("Sorted by " + btn.textContent.replace(/\s+/g, " ").trim() + ", " + order);
+  }
+  /* ---- a table that sorts itself (0.7.57): data-amb-sort="self" on the table. Each run of lines between a <tbody>'s group row, subtotal
+     or none row is put in order within itself, so a part keeps its lines and the <tfoot> stays put. The key: a cell's data-amb-key where
+     it has one; else, under a th.is-num head, the figure in its words (RM 1,250.00, -RM 250.00, (250.00)); else a <time datetime>; else
+     its words, by locale with the digits in a word read as a number (A3 before A12). Equal keys keep their order; no key sorts last ---- */
+  function colOf(th) { var c = 0, cells = th.parentNode.cells; for (var i = 0; i < cells.length && cells[i] !== th; i++) c += cells[i].colSpan || 1; return c; }
+  function cellAt(tr, col) { for (var i = 0, c = 0; i < tr.cells.length && c <= col; c += tr.cells[i].colSpan || 1, i++) if (c === col) return tr.cells[i]; return null; }
+  function figureOf(s) {
+    var m = /\d[\d,]*(?:\.\d+)?/.exec(s);
+    if (!m) return NaN;
+    var n = parseFloat(m[0].replace(/,/g, ""));
+    return /[-−(]/.test(s.slice(0, m.index)) ? -n : n;
+  }
+  function sortKey(cell, num) {
+    if (!cell) return null;
+    var k = cell.getAttribute("data-amb-key"), t = k === null && !num ? cell.querySelector("time[datetime]") : null, n;
+    if (t) k = t.getAttribute("datetime");
+    if (num) { n = k !== null ? parseFloat(k) : figureOf(cell.textContent); return isNaN(n) ? null : { n: n }; }
+    if (k !== null) return { k: k };
+    k = cell.textContent.replace(/\s+/g, " ").trim();
+    return k ? { w: k } : null;
+  }
+  function keyCmp(a, b) {
+    if (a.n !== undefined && b.n !== undefined) return a.n - b.n;
+    if (a.k !== undefined && b.k !== undefined) return a.k < b.k ? -1 : a.k > b.k ? 1 : 0;
+    return String(a.k !== undefined ? a.k : a.w).localeCompare(String(b.k !== undefined ? b.k : b.w), undefined, { numeric: true });
+  }
+  function selfSort(table, th, order) {
+    var col = colOf(th), num = th.classList.contains("is-num"), dir = order === "descending" ? -1 : 1;
+    [].forEach.call(table.tBodies, function (tb) {
+      var out = [], run = [];
+      var flush = function () {
+        run.map(function (r, i) { return { r: r, i: i, k: sortKey(cellAt(r, col), num) }; }).sort(function (a, b) {
+          if (!a.k || !b.k) return a.k ? -1 : b.k ? 1 : a.i - b.i;
+          return dir * keyCmp(a.k, b.k) || a.i - b.i;
+        }).forEach(function (x) { out.push(x.r); });
+        run = [];
+      };
+      [].forEach.call(tb.rows, function (r) {
+        if (r.classList.contains("amb-table__group") || r.classList.contains("amb-table__subtotal") || r.classList.contains("amb-table__none")) { flush(); out.push(r); }
+        else run.push(r);
+      });
+      flush();
+      /* only what moved is moved, so a control in a line that stays keeps its focus */
+      out.forEach(function (r, i) { if (tb.rows[i] !== r) tb.insertBefore(r, tb.rows[i]); });
+    });
   }
   /* in a wide table's frame (0.7.38, G1) a head partly under the pinned column, or past the frame's end, is brought clear of
      both before its line opens, the frame scrolled just enough and at once; the pinned head needs nothing */
@@ -707,6 +818,9 @@
     for (var i = 0; i < slides.length; i++) if (!slides[i].ambSlide) { slides[i].ambSlide = true; if (sized) sized.observe(slides[i]); slideShow(slides[i]); }
     var boxes = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-filter") : [];
     for (var j = 0; j < boxes.length; j++) sayFilter(boxes[j]);
+    /* filters that narrow by themselves read what they narrow as the page opens: the counts and what shows follow the choices pressed */
+    var narrows = rootEl.querySelectorAll ? rootEl.querySelectorAll("[data-amb-narrows]") : [];
+    for (var n = 0; n < narrows.length; n++) narrow(narrows[n]);
     var stats = rootEl.querySelectorAll ? rootEl.querySelectorAll(".amb-status") : [];
     for (var k = 0; k < stats.length; k++) fitWire(stats[k]);
     if (stats.length) fitAll();
@@ -718,7 +832,7 @@
       if (r.type === "childList") {
         for (var a = 0; a < r.addedNodes.length; a++) {
           var x = r.addedNodes[a];
-          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status"))) wire(x.parentNode || x);
+          if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]"))) wire(x.parentNode || x);
         }
         /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
            row (a Clear, a filter) the row; sayFilter writes nothing when the pill already says it, so this cannot loop */

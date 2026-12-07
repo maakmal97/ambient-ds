@@ -95,7 +95,9 @@
   /* ---- a head that sorts: Ambient has set aria-sort and fired amb:sort on the table; the rows are sorted here, as an app does it
      (a date by its datetime, figures by their number, a % after one included, words by locale with the digits in a word taken as numbers, so A3 stands before A12), and Ambient never moves one ---- */
   document.addEventListener("amb:sort", function (e) {
-    var th = e.target.querySelector('[data-amb-sort="' + e.detail.key + '"]').closest("th"), at = Array.prototype.indexOf.call(th.parentNode.children, th), body = e.target.tBodies[0];
+    /* a table that sorts itself (data-amb-sort="self", 0.7.57) is already in order when amb:sort fires: an app's listener leaves it be */
+    if (e.target.getAttribute("data-amb-sort") === "self") return;
+    var th =e.target.querySelector('[data-amb-sort="' + e.detail.key + '"]').closest("th"), at = Array.prototype.indexOf.call(th.parentNode.children, th), body = e.target.tBodies[0];
     var key = function (c) { var t = c.querySelector("time[datetime]"); return t ? t.getAttribute("datetime") : c.textContent.trim(); };
     var num = function (s) { return /^[+-]?[\d,]*\.?\d+%?$/.test(s) ? parseFloat(s.replace(/,/g, "")) : NaN; };
     Array.prototype.slice.call(body.rows).sort(function (a, b) {

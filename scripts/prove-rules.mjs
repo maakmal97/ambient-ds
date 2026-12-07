@@ -155,6 +155,11 @@ const SORTDATE = '<th scope="col" aria-sort="ascending"><button type="button" cl
 const SLOT = '<th scope="col" aria-sort="ascending"><button type="button" class="amb-sort" data-amb-sort="lot">Lot' + SMARK + '</button></th>';
 const SHELD = '<th scope="col" class="is-num"><button type="button" class="amb-sort" data-amb-sort="held" data-amb-sort-first="descending">Held' + SMARK + '</button></th>';
 const SLINES = (names) => SORTT.replace(new RegExp('<tr><th scope="row">(' + names.join("|") + ')[^\n]*\n?', "g"), "");
+/* 0.7.57: a table that sorts itself (data-amb-sort="self"), the specimen's orders table: two parts, each ending in a subtotal whose name spans
+   the columns before its figure, a third holding a none row, and a foot whose Total does the same. SF swaps one exact string in it (or in the
+   table given) and puts it before the work screen's inbox heading; SDAY is its first Day cell, KDAY the same day written in words with a key */
+const SELF = cut(/<table class="amb-table amb-table--stack" data-amb-sort="self"><caption>Orders on the book[\s\S]*?<\/table>/), SF = (a, b, t = SELF) => { if (!t.includes(a)) throw new Error("not in the table that sorts itself: " + a); return treed(t.replace(a, () => b)); };
+const SDAY = '<td data-label="Day"><time datetime="2026-11-02">02 Nov 2026</time></td>', KDAY = (key) => `<td data-label="Day" data-amb-key="${key}">02 Nov 2026</td>`;
 /* 0.7.41: a to-do's meter (G17), the Parts' first to-do (Overdue, one figure and a meter straight under it), put into the work screen's queue.
    TM swaps one exact string in it; TMETER is the meter whole, TFIG the figures block, TLABEL its aria-label; TDONE is the same to-do Done and
    with no controls (TDONE0 without the meter), TAFTER the meter put after the to-do's text */
@@ -503,6 +508,16 @@ const CASES = [
   ["a sort button with no type", SO('<button type="button" class="amb-sort" data-amb-sort="lot">', '<button class="amb-sort" data-amb-sort="lot">'), 'is type="button"'],
   ["a sort button that begins ascending by word", SO('data-amb-sort-first="descending">Held', 'data-amb-sort-first="ascending">Held'), 'data-amb-sort-first="ascending"'],
   ["a cell labelled apart from its sortable head", SO('<td data-label="Out" class="is-num">18</td>', '<td data-label="Units out" class="is-num">18</td>'), 'labelled "Units out"'],
+  /* 0.7.57: a table that sorts itself. A cell's column is found by place, each colspan before it counted, so a subtotal's figure and the foot's are
+     checked under their own head, and a group row and a none row, one cell across the table, under none; a day there may be written in words
+     with that day as the cell's data-amb-key, and only that day */
+  ["a table that sorts itself, as it stands", treed(SELF), null],
+  ["a table that sorts itself, a day in words with its day as the key", SF(SDAY, KDAY("2026-11-02")), null],
+  ["a table that sorts itself, a day in words with another day as the key", SF(SDAY, KDAY("2026-11-20")), 'carries data-amb-key="2026-11-20"'],
+  ["a table that sorts itself, a day in words with a key that is no day", SF(SDAY, KDAY("soon")), 'carries data-amb-key="soon"'],
+  ["a table whose heads sort but that does not sort itself, a day in words with its day as the key", SF(SDAY, KDAY("2026-11-02"), SELF.replace(' data-amb-sort="self"', "")), 'holds dates as words ("02 Nov 2026")'],
+  ["a table that sorts itself, its foot's figure labelled apart from its head", SF('<tfoot><tr><th scope="row" colspan="3">Total</th><td data-label="Value"', '<tfoot><tr><th scope="row" colspan="3">Total</th><td data-label="Sum"'), 'a cell under the Value head is labelled "Sum"'],
+  ["a table that sorts itself, a subtotal's figure labelled apart from its head", SF('colspan="3">Oil in all</th><td data-label="Value"', 'colspan="3">Oil in all</th><td data-label="Sum"'), 'a cell under the Value head is labelled "Sum"'],
   /* 0.7.37: a status end of five (G11) */
   ["a status end of five as it stands", treed(STATUS5), null],
   ["a status end of six", ST(WAITP, WAITP + WAITP.replaceAll("Waiting", "Held")), "a status end of 6 controls"],

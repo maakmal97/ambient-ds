@@ -1328,6 +1328,9 @@ for (const t of find(top, (n) => n.tag === "table")) {
   const set = find(t, (n) => n.tag === "th" && /(^|\s)aria-sort(\s|=|$)/.test(n.attrs));
   if (set.length > 1) bad(set[1], `${set.length} heads of one table carry aria-sort: the rows are sorted by one column, so one head does. ambient.js takes it off the others when a head is tapped; written in a page it is on the one head the rows are in the order of`);
 }
+/* a cell's column, by place: each cell before it counts its colspan; the cell that starts at a column, or none where one spans across it */
+const colAt = (cell) => els(cell.parent).filter((k) => k.tag === "td" || k.tag === "th").slice(0, els(cell.parent).filter((k) => k.tag === "td" || k.tag === "th").indexOf(cell)).reduce((s, k) => s + (Number(attr(k, "colspan")) || 1), 0);
+const cellAtCol = (row, col) => { let c = 0; for (const k of els(row)) { if (k.tag !== "td" && k.tag !== "th") continue; if (c === col) return k; c += Number(attr(k, "colspan")) || 1; if (c > col) return null; } return null; };
 for (const m of find(top, is("amb-sort__mark"))) if (!m.parent || !m.parent.cls.includes("amb-sort")) bad(m, `a sort mark standing outside its button: the mark is the last thing in the amb-sort button, ${SORT_IS}`);
 {
   const keyed = new Map(), thin = new Set();
@@ -1350,18 +1353,21 @@ for (const m of find(top, is("amb-sort__mark"))) if (!m.parent || !m.parent.cls.
     if (first !== undefined && first !== "descending") bad(b, `data-amb-sort-first="${first}": a head sorts ascending first, and data-amb-sort-first="descending" (the only value) makes a column of figures that matter most when large begin descending`);
     const lines = find(table, (r) => r.tag === "tr" && r.parent.tag === "tbody");
     if (lines.length < 3 && !thin.has(table)) { thin.add(table); bad(b, `a table of ${lines.length} line${lines.length === 1 ? "" : "s"} whose heads sort: three at least, since two lines are put in order by looking. With fewer, leave the heads plain words`); }
-    const at = els(tr).indexOf(th);
+    /* the column is found by place, a colspan counted (0.7.57: a foot's Total may span the columns before a figure) */
+    const at = colAt(th);
     /* a column of dates is put in order by the day, which the cell's words do not hold (02 Nov 2026 stands before 09 Oct 2026 as words): each
-       date in it is a <time datetime> the app's listener reads (0.7.40, the review's L2) */
+       date in it is a <time datetime> the app's listener reads (0.7.40, the review's L2); in a table that sorts itself (0.7.57) a cell's
+       data-amb-key may carry the day instead, and it is then that day */
     for (const row of lines) {
-      const c = els(row)[at], shown = c && (c.tag === "td" || c.tag === "th") ? said(c) : "", m = new RegExp("^(\\d{2}) (" + MONTHS.join("|") + ") (\\d{4})(?:, (\\d{2}:\\d{2}))?$").exec(shown);
+      const c = cellAtCol(row, at), shown = c && (c.tag === "td" || c.tag === "th") ? said(c) : "", m = new RegExp("^(\\d{2}) (" + MONTHS.join("|") + ") (\\d{4})(?:, (\\d{2}:\\d{2}))?$").exec(shown);
       if (!m || find(c, (n) => n.tag === "time" && attr(n, "datetime")).length) continue;
-      const iso = `${m[3]}-${String(MONTHS.indexOf(m[2]) + 1).padStart(2, "0")}-${m[1]}${m[4] ? "T" + m[4] : ""}`;
+      const iso = `${m[3]}-${String(MONTHS.indexOf(m[2]) + 1).padStart(2, "0")}-${m[1]}${m[4] ? "T" + m[4] : ""}`, key = attr(c, "data-amb-key");
+      if (key !== undefined && attr(table, "data-amb-sort") === "self") { if (key !== iso) { bad(c, `the ${word} column's day "${shown}" carries data-amb-key="${key}": a table that sorts itself puts the line in order by the key, so it is the same day, data-amb-key="${iso}"`); break; } continue; }
       bad(c, `the ${word} column holds dates as words ("${shown}"): a head that sorts puts a date's line in order by its day, and the words put 02 Nov 2026 before 09 Oct 2026. Write each date in this column as <${c.tag}><time datetime="${iso}">${shown}</time></${c.tag}> (the cell keeps its other attributes)`);
       break;
     }
-    if (table.cls.includes("amb-table--stack")) for (const row of find(table, (r) => r.tag === "tr" && r.parent.tag !== "thead")) {
-      const c = els(row)[at];
+    if (table.cls.includes("amb-table--stack")) for (const row of find(table, (r) => r.tag === "tr" && r.parent.tag !== "thead" && !r.cls.includes("amb-table__none") && !r.cls.includes("amb-table__group"))) {
+      const c = cellAtCol(row, at);
       if (c && c.tag === "td" && attr(c, "data-label") !== word) { bad(c, `a cell under the ${word} head is labelled "${attr(c, "data-label") || ""}": data-label="${word}", the head's word, so a phone shows the same word as the key over it`); break; }
     }
   }
