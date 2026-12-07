@@ -4849,13 +4849,14 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const LANE = [["All", ""], ["Desk", "lane-desk"], ["Ledger", "lane-ledger"]], STATE = [["All", ""], ["Running", "state-running"], ["Waiting", "state-waiting"]];
       const row = (n, tid, c) => `<div class="amb-filter-row" role="group" aria-label="Probe ${n}" data-amb-narrows="${tid}">${filter("p-lane-" + n, "Lane", LANE, c)}${filter("p-state-" + n, "State", STATE, c)}<button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="true">Clear</button></div>`;
       self.__lines = (ls) => ls.map(([s, t]) => `<tr data-amb-tags="${t}"><th scope="row">${s}</th><td>${t}</td><td><button type="button" class="amb-ref">${s}</button></td></tr>`).join("");
-      const table = (tid, ls) => `<table class="amb-table" id="${tid}"><caption>${tid}</caption><thead><tr><th scope="col">Step</th><th scope="col">Tags</th><th scope="col">Open</th></tr></thead><tbody>${self.__lines(ls)}</tbody><tbody data-amb-none hidden><tr class="amb-table__none"><td colspan="3">No step holds these filters.</td></tr></tbody></table>`;
+      const table = self.__table = (tid, ls) => `<table class="amb-table" id="${tid}"><caption>${tid}</caption><thead><tr><th scope="col">Step</th><th scope="col">Tags</th><th scope="col">Open</th></tr></thead><tbody>${self.__lines(ls)}</tbody><tbody data-amb-none hidden><tr class="amb-table__none"><td colspan="3">No step holds these filters.</td></tr></tbody></table>`;
       self.__four = [["S1", "lane-desk state-running"], ["S2", "lane-ledger state-waiting"], ["S3", "lane-desk state-waiting"], ["S4", "lane-ledger state-running"]];
       const many = Array.from({ length: 500 }, (_, i) => [`M${i}`, `${["lane-desk", "lane-ledger"][i % 2]} ${["state-running", "state-waiting"][(i >> 1) % 2]}`]);
       const lone = filter("p-book", "Book", [["All", ""], ["Oil", "book-oil"], ["Gas", "book-gas"]], [3, 2, 1], "p-lone") + `<ul class="amb-list" id="p-lone">${[["L1", "book-oil"], ["L2", "book-oil"], ["L3", "book-gas"]].map(([n, t]) => `<li class="amb-row" data-amb-tags="${t}"><span class="amb-row__text"><span class="amb-row__title">${n}</span></span></li>`).join("")}<li class="amb-empty" data-amb-none hidden>No lot on this book.</li></ul>`;
       const box = document.createElement("div");
       box.className = "amb-stack"; box.id = "p-narrow";
-      box.innerHTML = [lone, row(2, "p-t2", [4, 2, 2]), table("p-t2", []), row(3, "p-t3", [4, 2, 2]), table("p-t3", self.__four), row(4, "p-t4", [500, 250, 250]), table("p-t4", many)].join("\n");
+      const wide = `<div class="amb-wide" role="region" aria-labelledby="p-t7-cap" tabindex="0"><table class="amb-table amb-table--wide" id="p-t7"><caption id="p-t7-cap">p-t7</caption><thead><tr><th scope="col">Step</th>${Array.from({ length: 12 }, (_, i) => `<th scope="col" class="is-num">M${i + 1}</th>`).join("")}</tr></thead><tbody>${self.__four.map(([n, t]) => `<tr data-amb-tags="${t}"><th scope="row">${n}</th>${Array.from({ length: 12 }, () => '<td class="is-num">RM 123,456.00</td>').join("")}</tr>`).join("")}</tbody></table></div>`;
+      box.innerHTML = [lone, row(2, "p-t2", [4, 2, 2]), table("p-t2", []), row(3, "p-t3", [4, 2, 2]), table("p-t3", self.__four), row(4, "p-t4", [500, 250, 250]), table("p-t4", many), row(5, "p-t5", [0, 0, 0]), '<div id="p-t5-home"></div>', row(6, "p-t6", [4, 2, 2]), table("p-t6", self.__four), row(7, "p-t7", [4, 2, 2]), wide].join("\n");
       document.getElementById("narrow-asks").closest(".spec-stage").after(box);
     });
     await page.waitForTimeout(250);
@@ -4874,6 +4875,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     await page.waitForTimeout(250);
     app.late = (await lines("p-t2")) + " | " + (await counts('[aria-label="Probe 2"]')) + " | none " + ((await noneShown("p-t2")) ? "shown" : "hidden");
     need(`${K} lines drawn after the page opened: every line shows, the counts follow them and the none line goes (${app.late})`, app.late === "+S1 +S2 +S3 +S4 | all=4, lane-desk=2, lane-ledger=2, all=4, state-running=2, state-waiting=2 | none hidden");
+    /* lines taken away by the app: the counts follow them */
+    await page.evaluate(() => { [...document.querySelectorAll("#p-t2 tr[data-amb-tags]")].filter((r) => /S1|S2/.test(r.cells[0].textContent)).forEach((r) => r.remove()); });
+    await page.waitForTimeout(250);
+    app.gone = (await lines("p-t2")) + " | " + (await counts('[aria-label="Probe 2"]'));
+    need(`${K} lines taken away by the app: the counts follow what is left (${app.gone})`, app.gone === "+S3 +S4 | all=2, lane-desk=1, lane-ledger=1, all=2, state-running=1, state-waiting=1");
     /* the app presses a choice itself */
     await page.evaluate(() => { document.querySelectorAll("#p-lane-3 .amb-filter__opt").forEach((o) => o.setAttribute("aria-pressed", o.getAttribute("data-amb-tag") === "lane-ledger" ? "true" : "false")); });
     await page.waitForTimeout(250);
@@ -4888,6 +4894,41 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       return (document.activeElement === ref ? "kept" : "lost to " + document.activeElement.tagName.toLowerCase() + "." + document.activeElement.className) + ", S4 " + ([...document.querySelectorAll("#p-t3 tr")].find((r) => r.cells[0].textContent === "S4").hidden ? "hidden" : "shown");
     });
     need(`${K} a control in a line keeps the focus while the lines round it are hidden (${app.focus})`, app.focus === "kept, S4 hidden");
+    /* a control in a line hears no blur while the lines round it are hidden (its table stays in the page) */
+    app.blur = await page.evaluate(async () => {
+      const ref = [...document.querySelectorAll("#p-t3 .amb-ref")].find((b) => b.textContent === "S2");
+      let n = 0; ref.addEventListener("blur", () => n++); ref.focus();
+      document.querySelector('#p-state-3 [data-amb-tag=""]').click();
+      await new Promise((f) => setTimeout(f, 150));
+      return n + " blur, " + (document.activeElement === ref ? "kept" : "lost");
+    });
+    need(`${K} a control in a line hears no blur while the lines round it are shown again (${app.blur})`, app.blur === "0 blur, kept");
+    /* a row in the page before its table: the table, drawn later in a box of its own, is read as it arrives */
+    await page.evaluate(() => { const b = document.createElement("div"); b.innerHTML = self.__table("p-t5", self.__four); document.getElementById("p-t5-home").appendChild(b); });
+    await page.waitForTimeout(250);
+    app.later = (await lines("p-t5")) + " | " + (await counts('[aria-label="Probe 5"]'));
+    need(`${K} a row in the page before its table: the table, drawn later inside a box, is read as it arrives (${app.later})`, app.later === "+S1 +S2 +S3 +S4 | all=4, lane-desk=2, lane-ledger=2, all=4, state-running=2, state-waiting=2");
+    /* a table drawn again as a new element under Ledger: its lines are narrowed as it arrives */
+    await page.evaluate(async () => {
+      document.querySelector('#p-lane-6 [data-amb-tag="lane-ledger"]').click();
+      await new Promise((f) => setTimeout(f, 100));
+      const t = document.createElement("div"); t.innerHTML = self.__table("p-t6", self.__four);
+      document.getElementById("p-t6").replaceWith(t.firstElementChild);
+    });
+    await page.waitForTimeout(250);
+    app.redrawn = (await lines("p-t6")) + " | " + (await counts('[aria-label="Probe 6"]'));
+    need(`${K} a table drawn again as a new element under Ledger is narrowed as it arrives (${app.redrawn})`, app.redrawn === "-S1 +S2 -S3 +S4 | all=4, lane-desk=2, lane-ledger=2, all=2, state-running=1, state-waiting=1");
+    /* a wide table's frame scrolled sideways keeps its place when a choice hides lines in it */
+    app.frame = await page.evaluate(async () => {
+      const fr = document.getElementById("p-t7").closest(".amb-wide");
+      fr.scrollIntoView({ block: "center" }); fr.scrollLeft = 300;
+      await new Promise((f) => setTimeout(f, 100));
+      const was = fr.scrollLeft;
+      document.querySelector('#p-lane-7 [data-amb-tag="lane-desk"]').click();
+      await new Promise((f) => requestAnimationFrame(() => setTimeout(f, 50)));
+      return { was: Math.round(was), now: Math.round(fr.scrollLeft), wide: fr.scrollWidth > fr.clientWidth + 300, hid: [...document.querySelectorAll("#p-t7 tr[data-amb-tags]")].filter((r) => r.hidden).length };
+    });
+    need(`${K} a wide table's frame keeps its sideways scroll when a choice hides lines in it (${app.frame.was} before, ${app.frame.now} after, ${app.frame.hid} lines hidden)`, app.frame.wide && app.frame.was === 300 && Math.abs(app.frame.now - 300) <= 1 && app.frame.hid === 2);
     /* 500 lines: a choice narrows them, painted within NARROW_MS */
     app.time = await page.evaluate(() => new Promise((f) => { const b = document.querySelector('#p-lane-4 [data-amb-tag="lane-desk"]'), t0 = performance.now(); b.click(); const js = performance.now() - t0; requestAnimationFrame(() => setTimeout(() => f({ js: Math.round(js), paint: Math.round(performance.now() - t0), shown: [...document.querySelectorAll("#p-t4 tr[data-amb-tags]")].filter((l) => !l.hidden).length }), 0)); }));
     need(`${K} 500 lines narrowed to ${app.time.shown} and painted in ${app.time.paint} ms (${app.time.js} ms of script), within ${NARROW_MS}`, app.time.shown === 250 && app.time.paint <= NARROW_MS);

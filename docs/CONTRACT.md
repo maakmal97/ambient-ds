@@ -147,9 +147,10 @@ exists and names `ambient-ds`, Salt Command is skipped like any app that has not
   a `<tbody>` left with none (its group row goes with it), and takes it off the `[data-amb-none]` line of a table (a `<tbody>`) or list left
   with nothing; it writes each choice's count as what that choice would leave with the other filters as they stand and dims
   (`aria-disabled`) one that would leave none, as the page opens, on every choice and Clear, when the row is drawn again, when the app
-  presses a choice itself (`aria-pressed`) and when it draws or takes away lines in a table or list the row narrows, writing an attribute
-  or a word only where it differs, and with a table or list whose lines change out of the page while they are written (the focus given
-  back to a control in it). `amb:change` still fires after. With no script every line shows, so the page is written with
+  presses a choice itself (`aria-pressed`), when it draws or takes away lines in a table or list the row narrows, and when it draws that
+  table or list itself after the row or again as a new element, writing an attribute or a word only where it differs, and with a table
+  or list whose lines change out of the page while they are written (never one that holds the focus, and each scrolled box round it kept
+  where it was). `amb:change` still fires after. With no script every line shows, so the page is written with
   every line in it and the counts for All. A table it narrows holds no subtotal and no foot, whose totals would stand under fewer lines
   than they add; the builder refuses it.
 - The accent is each mood's own (`--amb-l-accent` and `--amb-d-accent` per mood, solved and measured in

@@ -25,8 +25,9 @@
  *                           leave with the other filters as they stand, and one that would leave none is aria-disabled. Read on
  *                           load and on every choice and Clear, before amb:change fires, and again when the app presses a
  *                           choice itself (aria-pressed) or draws or takes away lines in what it narrows; it says "4 of 11
- *                           shown". A table or list whose lines change is taken out of the page while they are written, the
- *                           focus given back after. Without the script every line shows
+ *                           shown". It reads a table or list the app draws after the row, or draws again, as it arrives. A
+ *                           table or list whose lines change is taken out of the page while they are written (not one that
+ *                           holds the focus), each scrolled box round it kept where it was. Without the script every line shows
  *   .amb-explain            a head that explains itself: its word (.amb-explain__btn) shows its line (.amb-explain__line)
  *                           on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap
  *                           elsewhere and the focus leaving shut it, and one line is open at a time. In a wide table's
@@ -404,9 +405,12 @@
       var t = id && document.getElementById(id);
       if (!t) return;
       var left = 0, mine = narrowLines(t).map(function (ln) { var tags = ln.getAttribute("data-amb-tags").trim().split(/\s+/); return { ln: ln, tags: tags, ok: holds(tags, on) }; });
-      /* where a line changes, the table or list is taken out of the page while it is written and put back where it stood, and the focus
-         given back to a control in it: lines hidden one by one in place cost WebKit 2 s for 500 in a bare page and 19 s in the specimen (0.7.57, the review) */
-      var par = mine.some(function (m) { return m.ln.hidden !== !m.ok; }) ? t.parentNode : null, nx = par ? t.nextSibling : null, act = par && t.contains(document.activeElement) ? document.activeElement : null;
+      /* where a line changes, the table or list is taken out of the page while it is written and put back where it stood: lines hidden one
+         by one in place cost WebKit 2 s for 500 in a bare page and 19 s in the specimen (0.7.57, the review). Every box round it that is
+         scrolled keeps its place (WebKit put a wide frame back at its start), and where the focus is in it, it stays in the page, so a
+         field being written in hears no blur */
+      var par = !t.contains(document.activeElement) && mine.some(function (m) { return m.ln.hidden !== !m.ok; }) ? t.parentNode : null, nx = par ? t.nextSibling : null, kept = [];
+      for (var sc = par; sc && sc.nodeType === 1; sc = sc.parentNode) if (sc.scrollLeft || sc.scrollTop) kept.push([sc, sc.scrollLeft, sc.scrollTop]);
       if (par) par.removeChild(t);
       mine.forEach(function (m) {
         if (m.ln.hidden !== !m.ok) m.ln.hidden = !m.ok;
@@ -422,7 +426,7 @@
       });
       var none = t.querySelector(t.tagName === "TABLE" ? ":scope > tbody[data-amb-none]" : ":scope > [data-amb-none]");
       if (none && none.hidden !== left > 0) none.hidden = left > 0;
-      if (par) { par.insertBefore(t, nx); if (act && act.focus) act.focus({ preventScroll: true }); }
+      if (par) { t.ambBack = true; par.insertBefore(t, nx); kept.forEach(function (k) { if (k[0].scrollLeft !== k[1]) k[0].scrollLeft = k[1]; if (k[0].scrollTop !== k[2]) k[0].scrollTop = k[2]; }); }
     });
     sets.forEach(function (s, i) {
       narrowOpts(s).forEach(function (o) {
@@ -842,11 +846,12 @@
     if (stats.length) fitAll();
   }
   /* what the app presses or draws itself is followed too: a pressed part brought into view, a filter's pill renamed */
-  /* the elements that narrow a table or list holding n: lines drawn or taken away there read them again */
-  function narrowersOf(n, list) {
+  /* the elements that narrow a table or list holding n (n itself included): lines drawn or taken away there read them again, and so does
+     a table or list the app draws new; and, for a node the app has just put in the page, a table or list inside what was drawn */
+  function narrowersOf(n, list, added) {
     if (!n || n.nodeType !== 1) return;
     [].forEach.call(document.querySelectorAll("[data-amb-narrows]"), function (el) {
-      if (list.indexOf(el) < 0 && (el.getAttribute("data-amb-narrows") || "").trim().split(/\s+/).some(function (id) { var t = id && document.getElementById(id); return t && t.contains(n); })) list.push(el);
+      if (list.indexOf(el) < 0 && (el.getAttribute("data-amb-narrows") || "").trim().split(/\s+/).some(function (id) { var t = id && document.getElementById(id); return t && (t.contains(n) || (added && n.contains(t))); })) list.push(el);
     });
   }
   if (typeof MutationObserver === "function") new MutationObserver(function (records) {
@@ -857,6 +862,9 @@
         for (var a = 0; a < r.addedNodes.length; a++) {
           var x = r.addedNodes[a];
           if (x.nodeType === 1 && (x.matches(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]") || x.querySelector(".amb-segment--slide, .amb-filter, .amb-status, [data-amb-narrows]"))) wire(x.parentNode || x);
+          /* a table or list a row narrows, drawn after the row (or drawn again as a new element); one narrow itself put back is passed
+             over, so a pass that could not settle never feeds itself */
+          if (x.ambBack) x.ambBack = false; else narrowersOf(x, again, true);
         }
         /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
            row (a Clear, a filter) the row; sayFilter writes nothing when the pill already says it, so this cannot loop */
