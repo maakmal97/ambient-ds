@@ -551,7 +551,7 @@ const CASES = [
      alone; each line holds a tag of each filter's choices */
   ["a row whose choice's tag is misspelt and written dimmed at 0", inDoc(NROW.replace('value="desk" data-amb-tag="lane-desk" aria-pressed="false">', 'value="desk" data-amb-tag="lane-dsk" aria-pressed="false" aria-disabled="true">').replace(NDESK, NDESK.replace(">3<", ">0<"))), "holds no tag of the Lane filter's choices (lane-vendors, lane-dsk, lane-ledger)"],
   ["a row written with a choice pressed", NR('value="ledger" data-amb-tag="lane-ledger" aria-pressed="false"', 'value="ledger" data-amb-tag="lane-ledger" aria-pressed="true"'), "written with Ledger pressed"],
-  ["a row over a table with a foot", NR("</tbody></table>\n<ul", '</tbody><tfoot><tr><th scope="row" colspan="4">Seven steps</th></tr></tfoot></table>\n<ul'), "#narrow-steps, a table that filters narrow, holds a foot"],
+  ["a row over a table with a foot", NR("</tbody></table>\n<h2", '</tbody><tfoot><tr><th scope="row" colspan="4">Seven steps</th></tr></tfoot></table>\n<h2'), "#narrow-steps, a table that filters narrow, holds a foot"],
   ["a row over a table with a subtotal", NR("\n</tbody>\n<tbody><tr class=\"amb-table__group\"><th scope=\"rowgroup\" colspan=\"4\">Phase 2", "\n<tr class=\"amb-table__subtotal\"><th scope=\"row\" colspan=\"4\">Four steps</th></tr>\n</tbody>\n<tbody><tr class=\"amb-table__group\"><th scope=\"rowgroup\" colspan=\"4\">Phase 2"), "#narrow-steps, a table that filters narrow, holds a subtotal"],
   /* 0.7.37: a status end of five (G11) */
   ["a status end of five as it stands", treed(STATUS5), null],

@@ -801,7 +801,7 @@ const nword = (list, v) => list.find((x) => x[1] === v)[0], nday = (iso) => { co
 const nfilter = (kind, at, list) => { const id = "narrow-" + kind.toLowerCase(), n = (v) => NLINES.filter((x) => !v || x[at] === v).length;
   return `<div class="amb-filter"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn" aria-expanded="false" aria-controls="${id}">${kind} <span class="amb-filter__value">All</span>${ic("chevron")}</button>
 <div class="amb-filter__menu" id="${id}" role="group" aria-label="${kind}" hidden>${[["All", ""], ...list].map(([w, v]) => `<button type="button" class="amb-filter__opt" value="${v || "all"}" data-amb-tag="${v ? kind.toLowerCase() + "-" + v : ""}" aria-pressed="${!v}"${n(v) ? "" : ' aria-disabled="true"'}>${ic("check")}<span class="amb-filter__word">${w}</span><span class="amb-segment__count">${n(v)}</span></button>`).join("")}</div></div>`; };
-const narrowRow = `<div class="amb-filter-row" role="group" aria-label="Filter the steps" data-amb-narrows="narrow-steps narrow-asks">
+const narrowRow = `<div class="amb-stack"><div class="amb-filter-row" role="group" aria-label="Filter the steps" data-amb-narrows="narrow-steps narrow-asks">
 ${nfilter("Lane", 0, NLANES)}
 ${nfilter("State", 1, NSTATES)}
 <button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="true">Clear</button></div>
@@ -811,9 +811,10 @@ ${NSTEPS.map(([phase, rows]) => `<tbody><tr class="amb-table__group"><th scope="
 ${rows.map(([step, l, s, iso]) => `<tr data-amb-tags="lane-${l} state-${s}"><th scope="row">${step}</th><td data-label="Lane">${nword(NLANES, l)}</td><td data-label="State">${nword(NSTATES, s)}</td><td data-label="Changed"><time datetime="${iso}">${nday(iso)}</time></td></tr>`).join("\n")}
 </tbody>`).join("\n")}
 <tbody data-amb-none hidden><tr class="amb-table__none"><td colspan="4">No step holds these filters.</td></tr></tbody></table>
+<h2 class="amb-section">What waits</h2>
 <ul class="amb-list amb-list--ruled" id="narrow-asks" aria-label="What waits">
 ${NASKS.map(([ask, l, s]) => `<li class="amb-row" data-amb-tags="lane-${l} state-${s}">${text(ask, `${nword(NLANES, l)}, ${nword(NSTATES, s).toLowerCase()}`)}</li>`).join("\n")}
-<li class="amb-empty" data-amb-none hidden>Nothing waits under these filters.</li></ul>`;
+<li class="amb-empty" data-amb-none hidden>Nothing waits under these filters.</li></ul></div>`;
 /* Filters that narrow one list: one kind, so each count is the lines holding its tag, and a book with none is dimmed */
 const NBOOKS = [["B03 Palm oil, refined", "oil", 640], ["B07 Sunflower oil", "oil", 410], ["G02 Cooking gas, small", "gas", 220], ["G05 Cooking gas, large", "gas", 95], ["A12 Long grain", "rice", 1240]];
 const narrowBooks = `<div class="amb-segment amb-segment--wrap" role="group" aria-label="Show the lots" data-amb-narrows="narrow-books">
@@ -1406,7 +1407,7 @@ ${part("Blurb, More and the drawer", "Two or three plain lines, and a 44px More 
 ${TABLE.stage}
 <h3 class="spec-h3">Parts for documents</h3>
 <p class="spec-note">What a report, a plan or a memo is built from. Each stands in a section of a document page; the two finished documents under Screens show them together.</p>
-${part("Prose", "Running text at a measure of about 68 characters, in the full ink. Paragraphs, a list, a word made strong, a file name or a command as code in the mono face at the line's size. A link is never set inside a sentence: it would be a control under 44px.", prose.replace("<ul>", "<p>The schedule is read from <code>samples/loans/2026/schedules/loan_schedule_2026_quarterly_revised.csv</code>, one line a month, and checked again with <code>npm run check</code>.</p>\n<ul>"), "spec-stage--col")}
+${part("Prose", "Running text at a measure of about 68 characters, in the full ink. Paragraphs, a list, a word made strong, a file name or a command as code in the mono face at the line's size. A link is never set inside a sentence: it would be a control under 44px.", prose.replace("<ul>", "<p>The schedule is read from <code>samples/<wbr>loans/<wbr>2026/<wbr>schedules/<wbr>loan_<wbr>schedule_<wbr>2026_<wbr>quarterly_<wbr>revised.csv</code>, one line a month, and checked again with <code>npm run check</code>.</p>\n<ul>"), "spec-stage--col")}
 ${part("Evidence", "How far a claim can be trusted, as one of four words, each with a mark of its own shape; a source in one format; and the one line under a figure that says what it rests on.", evidence, "spec-stage--col")}
 ${part("Financial table", "A caption that says what it shows, the unit in each heading and never in a cell, figures to the right on tabular numerals, a totals row under a heavier rule, and its basis beneath. On a phone each year becomes a short ledger. A statement carries its blocks as one body each: a group row names what the lines under it are, and a subtotal ends a block under the same rule as the total. A column of words after a column of figures stands 16px from it.", `<div class="amb-stack">${figTable}</div>`, "spec-stage--col")}
 ${more("Financial table", `<!-- a statement in blocks: a <tbody> each, a group row opening a block, a subtotal ending it under a heavier rule, the one total staying in <tfoot> -->
