@@ -139,13 +139,15 @@ exists and names `ambient-ds`, Salt Command is skipped like any app that has not
   `data-amb-key` where it has one, else under a `th.is-num` head by the figure its words hold (a code, commas and a minus read), else by a
   `<time datetime>`, else by its words with their digits as numbers (`A3` before `A12`); a cell with no key goes last. An app that sorts its
   own rows leaves a self-sorting table out of its listener. Only lines that move are moved, so a control in a line that stays keeps its focus.
-- A row of filters (`.amb-filter-row`) or a Filters (`.amb-segment--wrap`) with `data-amb-narrows="id id"` narrows the tables and lists
+- A row of filters (`.amb-filter-row`), a Filter alone (`.amb-filter`) or a Filters (`.amb-segment--wrap`) with `data-amb-narrows="id id"` narrows the tables and lists
   those ids name by itself (0.7.57): each choice carries `data-amb-tag` (one word, empty for All), each line `data-amb-tags` (a table's
   `<tbody> <tr>`, a list's `<li>`), and a line shows when it holds every pressed tag. `ambient.js` sets `hidden` on the lines left out and on
   a `<tbody>` left with none (its group row goes with it), and takes it off the `[data-amb-none]` line of a table (a `<tbody>`) or list left
   with nothing; it writes each choice's count as what that choice would leave with the other filters as they stand and dims
-  (`aria-disabled`) one that would leave none, as the page opens, on every choice and Clear, and when the row is drawn again, writing an
-  attribute or a word only where it differs. `amb:change` still fires after. With no script every line shows, so the page is written with
+  (`aria-disabled`) one that would leave none, as the page opens, on every choice and Clear, when the row is drawn again, when the app
+  presses a choice itself (`aria-pressed`) and when it draws or takes away lines in a table or list the row narrows, writing an attribute
+  or a word only where it differs, and with a table or list whose lines change out of the page while they are written (the focus given
+  back to a control in it). `amb:change` still fires after. With no script every line shows, so the page is written with
   every line in it and the counts for All.
 - The accent is each mood's own (`--amb-l-accent` and `--amb-d-accent` per mood, solved and measured in
   `scripts/build-tokens.mjs`), mixed per minute as the mood follows the hour (in sRGB in light, in OKLab in dark), and kept apart from

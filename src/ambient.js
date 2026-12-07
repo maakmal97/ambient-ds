@@ -16,15 +16,17 @@
  *                           and the row's Clear (.amb-filter-row__clear) is aria-disabled while none is (both read again
  *                           whenever the app draws or takes away anything inside a filter or the row); Clear presses
  *                           every filter's first choice, fires one amb:change (detail.clear: true) and says so
- *     data-amb-narrows="id [id]"  on a .amb-filter-row or a Filters (.amb-segment--wrap), 0.7.57: the row narrows by itself the
+ *     data-amb-narrows="id [id]"  on a .amb-filter-row, a Filter or a Filters (.amb-segment--wrap), 0.7.57: it narrows by itself the
  *                           tables (each <tbody>'s tr[data-amb-tags]) and lists (each li[data-amb-tags]) those ids name. A
  *                           choice's data-amb-tag is one token ("" for All), a line's data-amb-tags its tokens, and the filters
  *                           of a row combine (a line shows when it holds every pressed tag). A line the choices leave out takes
  *                           hidden; a <tbody> left with no line takes hidden, its group row with it; a table or list left with
  *                           nothing shows its [data-amb-none] line. Each choice's .amb-segment__count is how many lines it would
  *                           leave with the other filters as they stand, and one that would leave none is aria-disabled. Read on
- *                           load and on every choice and Clear, before amb:change fires; it says "4 of 11 shown". Without the
- *                           script every line shows
+ *                           load and on every choice and Clear, before amb:change fires, and again when the app presses a
+ *                           choice itself (aria-pressed) or draws or takes away lines in what it narrows; it says "4 of 11
+ *                           shown". A table or list whose lines change is taken out of the page while they are written, the
+ *                           focus given back after. Without the script every line shows
  *   .amb-explain            a head that explains itself: its word (.amb-explain__btn) shows its line (.amb-explain__line)
  *                           on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap
  *                           elsewhere and the focus leaving shut it, and one line is open at a time. In a wide table's
@@ -387,7 +389,8 @@
      and lists it names that its pressed choices do not hold, and counts each choice with the other filters as they stand. A <tbody>
      left with no line hides whole, its group row with it; a table or list left with nothing shows its [data-amb-none] line. Only
      attributes and the counts' words are written, and each only when it differs, so the observer below never loops ---- */
-  function narrowSets(el) { return el.classList.contains("amb-segment") ? [el] : [].slice.call(el.querySelectorAll(".amb-filter")); }
+  /* the filters a narrowing element holds: a Filter alone (0.7.57, the review) or a Filters is its own one set, a row each of its Filters */
+  function narrowSets(el) { return el.matches(".amb-segment, .amb-filter") ? [el] : [].slice.call(el.querySelectorAll(".amb-filter")); }
   function narrowOpts(set) { return [].filter.call(set.querySelectorAll(".amb-filter__opt, .amb-segment__opt"), function (o) { return o.hasAttribute("data-amb-tag"); }); }
   function tagOf(o) { return (o.getAttribute("data-amb-tag") || "").trim(); }
   function narrowLines(t) { return [].slice.call(t.querySelectorAll(t.tagName === "TABLE" ? ":scope > tbody > tr[data-amb-tags]" : ":scope > li[data-amb-tags]")); }
@@ -398,12 +401,15 @@
     (el.getAttribute("data-amb-narrows") || "").trim().split(/\s+/).forEach(function (id) {
       var t = id && document.getElementById(id);
       if (!t) return;
-      var left = 0;
-      narrowLines(t).forEach(function (ln) {
-        var tags = ln.getAttribute("data-amb-tags").trim().split(/\s+/), ok = holds(tags, on);
-        if (ln.hidden !== !ok) ln.hidden = !ok;
-        if (ok) left++;
-        lines.push(tags);
+      var left = 0, mine = narrowLines(t).map(function (ln) { var tags = ln.getAttribute("data-amb-tags").trim().split(/\s+/); return { ln: ln, tags: tags, ok: holds(tags, on) }; });
+      /* where a line changes, the table or list is taken out of the page while it is written and put back where it stood, and the focus
+         given back to a control in it: lines hidden one by one in place cost WebKit 2 s for 500 in a bare page and 19 s in the specimen (0.7.57, the review) */
+      var par = mine.some(function (m) { return m.ln.hidden !== !m.ok; }) ? t.parentNode : null, nx = par ? t.nextSibling : null, act = par && t.contains(document.activeElement) ? document.activeElement : null;
+      if (par) par.removeChild(t);
+      mine.forEach(function (m) {
+        if (m.ln.hidden !== !m.ok) m.ln.hidden = !m.ok;
+        if (m.ok) left++;
+        lines.push(m.tags);
       });
       shown += left;
       if (t.tagName === "TABLE") [].forEach.call(t.tBodies, function (tb) {
@@ -414,6 +420,7 @@
       });
       var none = t.querySelector(t.tagName === "TABLE" ? ":scope > tbody[data-amb-none]" : ":scope > [data-amb-none]");
       if (none && none.hidden !== left > 0) none.hidden = left > 0;
+      if (par) { par.insertBefore(t, nx); if (act && act.focus) act.focus({ preventScroll: true }); }
     });
     sets.forEach(function (s, i) {
       narrowOpts(s).forEach(function (o) {
@@ -826,7 +833,15 @@
     if (stats.length) fitAll();
   }
   /* what the app presses or draws itself is followed too: a pressed part brought into view, a filter's pill renamed */
+  /* the elements that narrow a table or list holding n: lines drawn or taken away there read them again */
+  function narrowersOf(n, list) {
+    if (!n || n.nodeType !== 1) return;
+    [].forEach.call(document.querySelectorAll("[data-amb-narrows]"), function (el) {
+      if (list.indexOf(el) < 0 && (el.getAttribute("data-amb-narrows") || "").trim().split(/\s+/).some(function (id) { var t = id && document.getElementById(id); return t && t.contains(n); })) list.push(el);
+    });
+  }
   if (typeof MutationObserver === "function") new MutationObserver(function (records) {
+    var again = [];
     for (var i = 0; i < records.length; i++) {
       var r = records[i], n = r.target;
       if (r.type === "childList") {
@@ -842,13 +857,18 @@
         /* anything drawn inside a status (its end drawn again, a pill added) wires its end and reads it in the next frame */
         var sx = n.closest ? n.closest(".amb-status") : null;
         if (sx) { fitWire(sx); fitSoon(); }
+        /* lines drawn or taken away in a table or list that filters narrow (0.7.57, the review): the filters read them again */
+        narrowersOf(n, again);
         continue;
       }
       if (!n.closest) continue;
-      var box = n.closest(".amb-filter"), seg = n.closest(".amb-segment--slide");
+      var box = n.closest(".amb-filter"), seg = n.closest(".amb-segment--slide"), nw = n.closest("[data-amb-narrows]");
       if (box) sayFilter(box);
       if (seg) slideShow(seg);
+      /* a choice the app presses itself narrows as a tap does; a second pass writes nothing, so a tap's own pressing costs one read */
+      if (nw && again.indexOf(nw) < 0) again.push(nw);
     }
+    for (var q = 0; q < again.length; q++) narrow(again[q]);
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed"] });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { wire(document); }); else wire(document);
 

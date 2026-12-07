@@ -4824,9 +4824,73 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     judge("390 edge", s, "no script");
     await context.close();
   }
+  /* what an app draws itself (the 0.7.57 review), at 1180 by mouse in Edge and WebKit, on markup put into the page as an app puts it: a
+     Filter alone that narrows a list; a row over a table whose lines are drawn after the page opened (its counts follow, its none line
+     goes); a row whose choice the app presses itself (setting aria-pressed); a control in a line keeps the focus while the lines round
+     it are hidden; and 500 lines under a row, a choice narrowing them painted within NARROW_MS (measured on this laptop in the specimen,
+     08 Dec 2026: 68 to 72 ms in Edge and 56 in WebKit; 124 in Edge and 19,493 in WebKit when each line is hidden in place) */
+  const NARROW_MS = 600;
+  for (const kit of ["edge", "webkit"]) {
+    const K = "1180 " + kit, errs = [];
+    let context, page;
+    if (kit === "webkit") { context = await wk.newContext({ viewport: { width: 1180, height: 900 } }); page = await context.newPage(); await page.goto(URL + "index.html", { waitUntil: "load" }); await page.waitForTimeout(500); }
+    else ({ context, page } = await open(1180, 900, 1, {}, URL + "index.html"));
+    page.on("pageerror", (e) => errs.push(String(e)));
+    await page.evaluate(() => {
+      const CHECK = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg>', CHEV = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg>';
+      const filter = (id, kind, choices, counts, narrows = "") => `<div class="amb-filter"${narrows ? ` data-amb-narrows="${narrows}"` : ""}><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter__btn" aria-expanded="false" aria-controls="${id}">${kind} <span class="amb-filter__value">All</span>${CHEV}</button><div class="amb-filter__menu" id="${id}" role="group" aria-label="${kind}" hidden>${choices.map(([w, tag], i) => `<button type="button" class="amb-filter__opt" value="${tag || "all"}" data-amb-tag="${tag}" aria-pressed="${i === 0}">${CHECK}<span class="amb-filter__word">${w}</span><span class="amb-segment__count">${counts[i]}</span></button>`).join("")}</div></div>`;
+      const LANE = [["All", ""], ["Desk", "lane-desk"], ["Ledger", "lane-ledger"]], STATE = [["All", ""], ["Running", "state-running"], ["Waiting", "state-waiting"]];
+      const row = (n, tid, c) => `<div class="amb-filter-row" role="group" aria-label="Probe ${n}" data-amb-narrows="${tid}">${filter("p-lane-" + n, "Lane", LANE, c)}${filter("p-state-" + n, "State", STATE, c)}<button type="button" class="amb-pill amb-pill--quiet amb-pill--sm amb-filter-row__clear" aria-disabled="true">Clear</button></div>`;
+      self.__lines = (ls) => ls.map(([s, t]) => `<tr data-amb-tags="${t}"><th scope="row">${s}</th><td>${t}</td><td><button type="button" class="amb-ref">${s}</button></td></tr>`).join("");
+      const table = (tid, ls) => `<table class="amb-table" id="${tid}"><caption>${tid}</caption><thead><tr><th scope="col">Step</th><th scope="col">Tags</th><th scope="col">Open</th></tr></thead><tbody>${self.__lines(ls)}</tbody><tbody data-amb-none hidden><tr class="amb-table__none"><td colspan="3">No step holds these filters.</td></tr></tbody></table>`;
+      self.__four = [["S1", "lane-desk state-running"], ["S2", "lane-ledger state-waiting"], ["S3", "lane-desk state-waiting"], ["S4", "lane-ledger state-running"]];
+      const many = Array.from({ length: 500 }, (_, i) => [`M${i}`, `${["lane-desk", "lane-ledger"][i % 2]} ${["state-running", "state-waiting"][(i >> 1) % 2]}`]);
+      const lone = filter("p-book", "Book", [["All", ""], ["Oil", "book-oil"], ["Gas", "book-gas"]], [3, 2, 1], "p-lone") + `<ul class="amb-list" id="p-lone">${[["L1", "book-oil"], ["L2", "book-oil"], ["L3", "book-gas"]].map(([n, t]) => `<li class="amb-row" data-amb-tags="${t}"><span class="amb-row__text"><span class="amb-row__title">${n}</span></span></li>`).join("")}<li class="amb-empty" data-amb-none hidden>No lot on this book.</li></ul>`;
+      const box = document.createElement("div");
+      box.className = "amb-stack"; box.id = "p-narrow";
+      box.innerHTML = [lone, row(2, "p-t2", [4, 2, 2]), table("p-t2", []), row(3, "p-t3", [4, 2, 2]), table("p-t3", self.__four), row(4, "p-t4", [500, 250, 250]), table("p-t4", many)].join("\n");
+      document.getElementById("narrow-asks").closest(".spec-stage").after(box);
+    });
+    await page.waitForTimeout(250);
+    const lines = (id) => page.evaluate((id) => [...document.getElementById(id).querySelectorAll("[data-amb-tags]")].map((l) => (l.hidden ? "-" : "+") + (l.querySelector("th, .amb-row__title") || l).textContent.trim()).join(" "), id);
+    const counts = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel + " [data-amb-tag]")].map((o) => (o.getAttribute("data-amb-tag") || "all") + "=" + o.querySelector(".amb-segment__count").textContent + (o.getAttribute("aria-disabled") === "true" ? " dimmed" : "")).join(", "), sel);
+    const noneShown = (id) => page.evaluate((id) => !document.getElementById(id).querySelector("[data-amb-none]").hidden, id);
+    const app = { };
+    /* a Filter alone: Gas leaves the one gas lot */
+    await page.locator('.amb-filter[data-amb-narrows="p-lone"] .amb-filter__btn').click();
+    await page.locator('#p-book [data-amb-tag="book-gas"]').click();
+    await page.waitForTimeout(150);
+    app.lone = (await lines("p-lone")) + " | " + (await counts('.amb-filter[data-amb-narrows="p-lone"]'));
+    need(`${K} a Filter alone that narrows: Gas leaves the gas lot alone, each count what its choice leaves (${app.lone})`, app.lone === "-L1 -L2 +L3 | all=3, book-oil=2, book-gas=1");
+    /* lines drawn after the page opened */
+    await page.evaluate(() => { document.querySelector("#p-t2 > tbody").innerHTML = self.__lines(self.__four); });
+    await page.waitForTimeout(250);
+    app.late = (await lines("p-t2")) + " | " + (await counts('[aria-label="Probe 2"]')) + " | none " + ((await noneShown("p-t2")) ? "shown" : "hidden");
+    need(`${K} lines drawn after the page opened: every line shows, the counts follow them and the none line goes (${app.late})`, app.late === "+S1 +S2 +S3 +S4 | all=4, lane-desk=2, lane-ledger=2, all=4, state-running=2, state-waiting=2 | none hidden");
+    /* the app presses a choice itself */
+    await page.evaluate(() => { document.querySelectorAll("#p-lane-3 .amb-filter__opt").forEach((o) => o.setAttribute("aria-pressed", o.getAttribute("data-amb-tag") === "lane-ledger" ? "true" : "false")); });
+    await page.waitForTimeout(250);
+    app.pressed = (await lines("p-t3")) + " | " + (await counts('[aria-label="Probe 3"]'));
+    need(`${K} a choice the app presses itself narrows the lines and the counts (${app.pressed})`, app.pressed === "-S1 +S2 -S3 +S4 | all=4, lane-desk=2, lane-ledger=2, all=2, state-running=1, state-waiting=1");
+    /* a control in a line keeps the focus while the lines round it are hidden */
+    app.focus = await page.evaluate(async () => {
+      const ref = [...document.querySelectorAll("#p-t3 .amb-ref")].find((b) => b.textContent === "S2");
+      ref.focus();
+      document.querySelector('#p-state-3 [data-amb-tag="state-waiting"]').click();
+      await new Promise((f) => setTimeout(f, 150));
+      return (document.activeElement === ref ? "kept" : "lost to " + document.activeElement.tagName.toLowerCase() + "." + document.activeElement.className) + ", S4 " + ([...document.querySelectorAll("#p-t3 tr")].find((r) => r.cells[0].textContent === "S4").hidden ? "hidden" : "shown");
+    });
+    need(`${K} a control in a line keeps the focus while the lines round it are hidden (${app.focus})`, app.focus === "kept, S4 hidden");
+    /* 500 lines: a choice narrows them, painted within NARROW_MS */
+    app.time = await page.evaluate(() => new Promise((f) => { const b = document.querySelector('#p-lane-4 [data-amb-tag="lane-desk"]'), t0 = performance.now(); b.click(); const js = performance.now() - t0; requestAnimationFrame(() => setTimeout(() => f({ js: Math.round(js), paint: Math.round(performance.now() - t0), shown: [...document.querySelectorAll("#p-t4 tr[data-amb-tags]")].filter((l) => !l.hidden).length }), 0)); }));
+    need(`${K} 500 lines narrowed to ${app.time.shown} and painted in ${app.time.paint} ms (${app.time.js} ms of script), within ${NARROW_MS}`, app.time.shown === 250 && app.time.paint <= NARROW_MS);
+    need(K + " no page error", !errs.length);
+    got[K + ", what an app draws"] = app;
+    await context.close();
+  }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that narrow by themselves: at 390 in Edge and WebKit by touch and 1440 in Edge by mouse, a choice hides the lines without its tag, two filters combine, each count is what its choice would leave and a nought is aria-disabled, a part left empty goes with its group row and the none line shows, Clear puts the page back, the lots' Filters narrow their list; with no script every line shows; the observer reads a row drawn again and writes nothing on a second pass${ok ? "" : " " + bad.join(" | ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that narrow by themselves: at 390 in Edge and WebKit by touch and 1440 in Edge by mouse, a choice hides the lines without its tag, two filters combine, each count is what its choice would leave and a nought is aria-disabled, a part left empty goes with its group row and the none line shows, Clear puts the page back, the lots' Filters narrow their list; with no script every line shows; the observer reads a row drawn again and writes nothing on a second pass; at 1180 in Edge and WebKit a Filter alone narrows, lines drawn later and a choice the app presses are followed, a control in a line keeps the focus, and 500 lines narrow within ${NARROW_MS} ms${ok ? "" : " " + bad.join(" | ")}`);
   if (!ok) failed++;
   audits.push({ what: "filters that narrow by themselves", ...got, pass: ok });
 }

@@ -529,6 +529,7 @@ export const COMPONENTS = [
       "The menu is `<div class=\"amb-filter__menu\" id=\"…\" role=\"group\" aria-label=\"Show\" hidden>`. Each choice is `<button type=\"button\" class=\"amb-filter__opt\" value=\"orders\" aria-pressed=\"true|false\">` with the check glyph, `<span class=\"amb-filter__word\">Orders</span>` and `<span class=\"amb-segment__count\">2</span>`. Exactly one is pressed; a choice with nothing behind it is `aria-disabled`.",
       "The script opens and closes the menu, presses a choice and releases the others, fires `amb:change` (its `detail.value` the choice's `value`, its filter `e.target.closest(\".amb-filter\")`), closes the menu and writes the pressed choice's word into the pill. Escape and a tap elsewhere close it. Listen for `amb:change`.",
       "A filter at the end of its row, beside a find field, takes `amb-filter--end`: its menu opens toward the start, so it never leaves the screen.",
+      "A filter alone may narrow its list by itself, as a FilterRow does (0.7.57): `<div class=\"amb-filter\" data-amb-narrows=\"lots\">`, each choice with `data-amb-tag` (`\"\"` on All), each line with `data-amb-tags`, and the list's none line last, as the FilterRow page says.",
     ],
     gives: "The choices, how many each one holds, and which is chosen.",
   },
