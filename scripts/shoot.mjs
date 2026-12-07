@@ -5079,7 +5079,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
      number of days (-3, -2, 0, 1, 9, 30, which as words would read -2 before -3 and 30 before 9), figures with a k or an m (MYR 3.2k,
      MYR 950k, MYR 1.4m), a code or a figure written as a dash for nothing, which goes last whichever way, and a control in a line that
      keeps its focus while the lines move round it */
-  const DASH = String.fromCharCode(0x2014);
+  /* the dash line is recorded as the word, since no file here holds an em dash (check.mjs) */
+  const DASH = "dash";
   for (const kit of ["edge", "webkit"]) {
     const K = "1180 " + kit, errs = [];
     let context, page;
@@ -5093,7 +5094,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       box.innerHTML = `<table class="amb-table" data-amb-sort="self" id="p-sort"><caption>Keys an app writes</caption><thead><tr>${head("Code", "code", ' aria-sort="ascending"')}${head("Due", "due")}${head("Value", "value", ' class="is-num"')}<th scope="col">Open</th></tr></thead><tbody>${LINES.map(([c, d, w, v]) => `<tr><th scope="row">${c}</th><td data-amb-key="${d}">${w}</td><td class="is-num">${v}</td><td><button type="button" class="amb-ref">Open ${c}</button></td></tr>`).join("")}</tbody></table>`;
       document.getElementById("narrow-asks").closest(".spec-stage").after(box);
     });
-    const order = () => page.evaluate(() => [...document.querySelectorAll("#p-sort tbody tr")].map((r) => r.cells[0].textContent).join(" "));
+    const order = () => page.evaluate(() => [...document.querySelectorAll("#p-sort tbody tr")].map((r) => r.cells[0].textContent.replace(/\u2014/g, "dash")).join(" "));
     const tapKey = async (k) => { await page.locator(`#p-sort .amb-sort[data-amb-sort="${k}"]`).click(); await page.waitForTimeout(150); return order(); };
     const keys = {};
     keys.due = await tapKey("due");
@@ -5110,7 +5111,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       ref.focus();
       document.querySelector('#p-sort .amb-sort[data-amb-sort="due"]').click();
       await new Promise((f) => setTimeout(f, 150));
-      return (document.activeElement === ref ? "kept" : "lost to " + document.activeElement.tagName.toLowerCase()) + ", " + [...document.querySelectorAll("#p-sort tbody tr")].map((r) => r.cells[0].textContent).join(" ");
+      return (document.activeElement === ref ? "kept" : "lost to " + document.activeElement.tagName.toLowerCase()) + ", " + [...document.querySelectorAll("#p-sort tbody tr")].map((r) => r.cells[0].textContent.replace(/\u2014/g, "dash")).join(" ");
     });
     need(`${K} a control in a line keeps its focus as the lines move (${keys.focus})`, keys.focus === `kept, P1 P3 ${DASH} P5 P4 P2`);
     need(K + " no page error", !errs.length);
@@ -5488,6 +5489,51 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     if (!ok) failed++;
     audits.push({ what: SAY[which].split(":")[0], ...got[which], pass: ok });
   }
+}
+
+/* 0.7.57: shots of its parts at 390 (by touch) and 1180, light and dark, named as the others are ("-dark" for dark): the filter row with
+   Lane Ledger and State Running chosen, Clear live, the table's parts gone and its none line shown, one line of what waits left
+   ("narrow"); the orders table sorted by Value ("self-sort"); and code in prose ("code"). The audit is that each part was found in the
+   state it is shot in and its shot taken */
+{
+  const got = {}, bad = [];
+  for (const [w, h, scale] of [[390, 844, 2], [1180, 820, 1]]) for (const scheme of ["light", "dark"]) {
+    const K = `${w} ${scheme}`, touch = w < 500, sfx = scheme === "dark" ? "-dark" : "", taken = [];
+    const { context, page, shot } = await open(w, h, scale, { colorScheme: scheme, hasTouch: touch, isMobile: touch }, URL + "index.html");
+    const press = async (sel) => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await (touch ? l.tap() : l.click()); await page.waitForTimeout(150); };
+    /* each part whole: a window as tall as it and 160px more, the part 64px under its top, so nothing floats over it (as the kinds are shot) */
+    const whole = async (what, loc) => {
+      await page.setViewportSize({ width: w, height: Math.ceil(await loc.evaluate((e) => e.getBoundingClientRect().height)) + 160 });
+      await loc.evaluate((e) => { const t = document.getElementById("top"); t.style.scrollBehavior = "auto"; t.scrollTop += e.getBoundingClientRect().top - 64; });
+      await page.waitForTimeout(200);
+      await shot(what, loc);
+      await page.setViewportSize({ width: w, height: h });
+    };
+    try {
+      await press(".amb-filter-row[data-amb-narrows] .amb-filter:nth-of-type(1) .amb-filter__btn");
+      await press('.amb-filter-row[data-amb-narrows] .amb-filter__opt[data-amb-tag="lane-ledger"]');
+      await press(".amb-filter-row[data-amb-narrows] .amb-filter:nth-of-type(2) .amb-filter__btn");
+      await press('.amb-filter-row[data-amb-narrows] .amb-filter__opt[data-amb-tag="state-running"]');
+      const narrowed = await page.evaluate(() => ({ clear: document.querySelector(".amb-filter-row[data-amb-narrows] .amb-filter-row__clear").getAttribute("aria-disabled"), none: !document.querySelector("#narrow-steps > tbody[data-amb-none]").hidden, asks: document.querySelectorAll("#narrow-asks > li[data-amb-tags]:not([hidden])").length }));
+      if (narrowed.clear !== "false" || !narrowed.none || narrowed.asks !== 1) bad.push(`${K}: the row is not in the state it is shot in (${JSON.stringify(narrowed)})`);
+      const stage = page.locator(".spec-stage:has(> .amb-stack > .amb-filter-row[data-amb-narrows])");
+      await whole("narrow" + sfx, stage); taken.push("narrow");
+      await press('table[data-amb-sort="self"] .amb-sort[data-amb-sort="value"]');
+      const sorted = await page.evaluate(() => document.querySelector('table[data-amb-sort="self"] .amb-sort[data-amb-sort="value"]').closest("th").getAttribute("aria-sort"));
+      if (sorted !== "ascending") bad.push(`${K}: the orders table is not sorted by Value (${sorted})`);
+      const orders = page.locator('.spec-stage:has(> table[data-amb-sort="self"])');
+      await whole("self-sort" + sfx, orders); taken.push("self-sort");
+      const prose = page.locator(".spec-stage:has(> .amb-prose code)");
+      await whole("code" + sfx, prose); taken.push("code");
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    got[K] = taken;
+    if (taken.length !== 3) bad.push(`${K}: ${taken.length} of 3 shots taken`);
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.57's parts shot: the filter row narrowed to its none line, the orders table sorted by Value and code in prose, at 390 and 1180, light and dark${ok ? "" : " " + bad.join(" | ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.57's parts shot", ...got, pass: ok });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */

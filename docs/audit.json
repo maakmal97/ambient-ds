@@ -64861,20 +64861,20 @@
         "hidden": "line S2 Lot table stacks, line S3 Book import, line S5 Counter slips, line S6 Statement run"
       },
       "1180 edge, keys an app writes": {
-        "due": "P1 P3 — P5 P4 P2",
-        "value": "P4 P3 P2 P1 — P5",
-        "valueDown": "— P1 P2 P3 P4 P5",
-        "code": "P1 P2 P3 P4 P5 —",
-        "codeDown": "P5 P4 P3 P2 P1 —",
-        "focus": "kept, P1 P3 — P5 P4 P2"
+        "due": "P1 P3 dash P5 P4 P2",
+        "value": "P4 P3 P2 P1 dash P5",
+        "valueDown": "dash P1 P2 P3 P4 P5",
+        "code": "P1 P2 P3 P4 P5 dash",
+        "codeDown": "P5 P4 P3 P2 P1 dash",
+        "focus": "kept, P1 P3 dash P5 P4 P2"
       },
       "1180 webkit, keys an app writes": {
-        "due": "P1 P3 — P5 P4 P2",
-        "value": "P4 P3 P2 P1 — P5",
-        "valueDown": "— P1 P2 P3 P4 P5",
-        "code": "P1 P2 P3 P4 P5 —",
-        "codeDown": "P5 P4 P3 P2 P1 —",
-        "focus": "kept, P1 P3 — P5 P4 P2"
+        "due": "P1 P3 dash P5 P4 P2",
+        "value": "P4 P3 P2 P1 dash P5",
+        "valueDown": "dash P1 P2 P3 P4 P5",
+        "code": "P1 P2 P3 P4 P5 dash",
+        "codeDown": "P5 P4 P3 P2 P1 dash",
+        "focus": "kept, P1 P3 dash P5 P4 P2"
       },
       "pass": true
     },
