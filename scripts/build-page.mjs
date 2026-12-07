@@ -1381,8 +1381,13 @@ for (const m of find(top, is("amb-sort__mark"))) if (!m.parent || !m.parent.cls.
    subtotal and no foot, whose totals would stand under fewer lines than they add ---- */
 const NARROW_IS = '<div class="amb-filter-row" role="group" aria-label="Filter the steps" data-amb-narrows="steps asks">, each choice with data-amb-tag="lane-desk" (All\'s data-amb-tag=""), each line with data-amb-tags="lane-desk state-waiting"';
 const byId = (id) => find(top, (n) => new RegExp('(^|\\s)id="' + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"').test(n.attrs));
-for (const h of find(top, (n) => /(^|\s)data-amb-narrows=/.test(n.attrs))) {
+/* the review's fourth round: one table or list is narrowed by one element. Two apart (two Filters alone, for Lane and State) each show
+   what the other hides, and never combine; several kinds over one list stand in one row, which combines them */
+const NARROWERS = find(top, (n) => /(^|\s)data-amb-narrows=/.test(n.attrs)), namedBy = new Map();
+for (const h of NARROWERS) for (const id of new Set((attr(h, "data-amb-narrows") || "").trim().split(/\s+/).filter(Boolean))) namedBy.set(id, (namedBy.get(id) || []).concat([h]));
+for (const h of NARROWERS) {
   const row = h.cls.includes("amb-filter-row"), ids = (attr(h, "data-amb-narrows") || "").trim().split(/\s+/).filter(Boolean);
+  for (const id of ids) { const by = namedBy.get(id) || []; if (by.length > 1 && by[1] === h) bad(h, `#${id} is narrowed by ${by.length} elements: two filters apart over one table or list would each show what the other hides. Several kinds of filter over one list stand in one row, which combines them: ${NARROW_IS}`); }
   if (!row && !h.cls.includes("amb-filter") && !(h.cls.includes("amb-segment") && h.cls.includes("amb-segment--wrap"))) { bad(h, `data-amb-narrows on a <${h.tag}${h.cls.length ? ` class="${h.cls.join(" ")}"` : ""}>: it stands on a row of filters (amb-filter-row), a Filter alone (amb-filter) or a Filters (amb-segment amb-segment--wrap): ${NARROW_IS}`); continue; }
   if (!ids.length) { bad(h, `data-amb-narrows names nothing: it holds the id of each table or list the filters narrow, a space between: ${NARROW_IS}`); continue; }
   const targets = [], lines = [], lineAt = [];

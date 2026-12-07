@@ -532,6 +532,8 @@ const CASES = [
   ["a row that narrows by itself, as the specimen has it", inDoc(NROW), null],
   ["a Filters that narrows by itself, a book with nothing in it dimmed at 0, as the specimen has it", inDoc(NSEG), null],
   ["a Filter alone that narrows by itself", NR(NROW.slice(0, NROW.indexOf("<table")), /<div class="amb-filter">[\s\S]*?<\/div><\/div>/.exec(NROW)[0].replace('<div class="amb-filter">', '<div class="amb-filter" data-amb-narrows="narrow-steps narrow-asks">') + "\n"), null],
+  /* the review's fourth round: the row's two filters as two Filters alone, each naming the same table and list, which would never combine */
+  ["two Filters alone that narrow one table and list", NR(NROW.slice(0, NROW.indexOf("<table")), [...NROW.matchAll(/<div class="amb-filter">[\s\S]*?<\/div><\/div>/g)].map((m) => m[0].replace('<div class="amb-filter">', '<div class="amb-filter" data-amb-narrows="narrow-steps narrow-asks">')).join("\n") + "\n"), "#narrow-steps is narrowed by 2 elements"],
   ["a row that narrows an id no element carries", NR('data-amb-narrows="narrow-steps narrow-asks"', 'data-amb-narrows="narrow-stepz narrow-asks"'), 'names "narrow-stepz", which no element in the page carries as its id'],
   ["a row that narrows nothing", NR('data-amb-narrows="narrow-steps narrow-asks"', 'data-amb-narrows=""'), "data-amb-narrows names nothing"],
   ["a row that narrows a paragraph", NR('<ul class="amb-list amb-list--ruled" id="narrow-asks"', '<p class="amb-lead" id="narrow-asks">Six things wait.</p>\n<ul class="amb-list amb-list--ruled" id="narrow-asks-list"'), 'names "narrow-asks", a <p>'],

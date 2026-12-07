@@ -151,7 +151,8 @@ exists and names `ambient-ds`, Salt Command is skipped like any app that has not
   table or list itself after the row or again as a new element, writing an attribute or a word only where it differs, and with a table
   or list whose lines change out of the page while they are written (never one that holds the focus, and each scrolled box round it kept
   where it was). `amb:change` still fires after. With no script every line shows, so the page is written with
-  every line in it and the counts for All. A table it narrows holds no subtotal and no foot, whose totals would stand under fewer lines
+  every line in it and the counts for All. One element narrows a table or list. An app that draws lines and chooses in the same task sets
+  `aria-pressed` itself rather than calling `.click()` on a choice still dimmed. A table it narrows holds no subtotal and no foot, whose totals would stand under fewer lines
   than they add; the builder refuses it.
 - The accent is each mood's own (`--amb-l-accent` and `--amb-d-accent` per mood, solved and measured in
   `scripts/build-tokens.mjs`), mixed per minute as the mood follows the hour (in sRGB in light, in OKLab in dark), and kept apart from
