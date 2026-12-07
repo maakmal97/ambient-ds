@@ -450,6 +450,8 @@
 
 ## What the system does not have
 
+- Flare's dark accent kept apart from `neg`: 0.7.53's Flare accent #ff8ad2 sits 0.116 OKLab from `--amb-neg` #ff988a (0.7.49's blue sat 0.226), so on Salt Admin under Supply tight the current tab, its underline, "New vendor" and the dock badges read in the tone of "To pay", "Late" and "Overdue"; words still carry the meaning and text contrast holds (5.54 dark). Fix here: move Flare's accent off the neg hue, or give Flare its own neg. Light Lagoon's teal #006b8a against `pos` #006b24 (0.154) is unverified as a fault. Logged 08 Dec 2026 from Fable's review of Salt v1591.
+- A cheap observer for self-acting filters: `narrowersOf` (`src/ambient.js` near 853 to 881) runs a whole-page `querySelectorAll("[data-amb-narrows]")` for every mutation record and added node, 238 µs a query in WebKit at 33k elements; on Salt Admin with 800 accounts and 800 orders the observer took 167 to 172 ms over a whole walk against 10 to 12 ms on 0.7.49, 8 ms at most a callback. Fix: read the narrowers once a callback and return at once when there are none. Logged 08 Dec 2026 from Opus's review of Salt v1591.
 - A status that drops its words by measure on every status: today `.amb-status__word` is hidden by a fixed 480px rule, so under 480px a flag such as Supply tight is a bare dot after the state, though at 390 to 430px the words would usually fit; 0.7.37's measured steps (`data-amb-fit`) cover only the status end. Logged 07 Dec 2026 from Salt Admin's place head review (L4).
 - In work (0.5): one box a digit for a code; a swipe on a row; a read receipt or a sign that
   someone is typing; a file or a picture in a thread; a list that loads
