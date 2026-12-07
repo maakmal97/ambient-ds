@@ -4707,7 +4707,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    how many lines (of both the table and the list) it would leave with the other filters as they stand, and one that would leave none is
    aria-disabled while one that would leave any is not; a part of the table whose every line is hidden is hidden whole, its group row not
    drawn, and a table or list left with no line draws its none line, which is hidden while a line shows; Clear puts back the page as it
-   opened, count for count. With no script every line is drawn, no none line, and the counts as written are what All leaves. Then the
+   opened, count for count; amb:change, after a choice, Clear and the lots' Gas, fires with the lines already narrowed. With no script
+   every line is drawn, no none line, and the counts as written are what All leaves. Then the
    observer: the row and the lots' Filters, each drawn again with a stale count and a hidden line shown, are read again (the count right,
    the line hidden), and drawn again once more, nothing in them or in what they narrow is written. A failing case is named */
 {
@@ -4758,10 +4759,14 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const choose = async (pill, tag) => { await press(`.amb-filter-row[data-amb-narrows] .amb-filter:nth-of-type(${pill}) .amb-filter__btn`); await press(`.amb-filter-row[data-amb-narrows] .amb-filter__opt[data-amb-tag="${tag}"]`); };
     const steps = [];
     const at = async (which) => { const s = await read(page); steps.push([which, s]); judge(K, s, which); return s; };
+    /* amb:change fires with the lines already narrowed, so an app that listens reads what shows: each fire notes how many lines show then */
+    await page.evaluate(() => { self.__atChange = []; document.addEventListener("amb:change", () => self.__atChange.push(document.querySelectorAll("#narrow-steps tr[data-amb-tags]:not([hidden]), #narrow-asks li[data-amb-tags]:not([hidden]), #narrow-books li[data-amb-tags]:not([hidden])").length)); });
+    const atChange = async (s, which) => { const then = await page.evaluate(() => self.__atChange[self.__atChange.length - 1]), now = [...s.steps, ...s.asks, ...s.books].filter((l) => !l.hidden).length; need(`${K} ${which}: amb:change fires with the lines already narrowed (${then} shown then, ${now} after)`, then === now); };
     const opened = await at("as the page opens");
     need(K + " as the page opens: every line shows", [...opened.steps, ...opened.asks, ...opened.books].every((l) => !l.hidden && l.drawn));
     await choose(1, "lane-ledger");
     const one = await at("Lane Ledger");
+    await atChange(one, "Lane Ledger");
     need(K + " Lane Ledger: lines hidden and lines shown, in the table and the list", one.steps.some((l) => l.hidden) && one.steps.some((l) => !l.hidden) && one.asks.some((l) => l.hidden) && one.asks.some((l) => !l.hidden));
     await choose(2, "state-running");
     const two = await at("Lane Ledger and State Running");
@@ -4775,10 +4780,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     await press(".amb-filter-row[data-amb-narrows] .amb-filter-row__clear");
     await page.waitForTimeout(150);
     const cleared = await at("after Clear");
+    await atChange(cleared, "Clear");
     need(K + " Clear puts back the page as it opened, line for line and count for count", JSON.stringify(cleared) === JSON.stringify(opened));
     /* the lots' Filters: one kind, so each count is the lines holding its tag; Sugar holds none and is dimmed */
     await press('.amb-segment[data-amb-narrows] .amb-segment__opt[data-amb-tag="book-gas"]');
     const gas = await at("the lots' Gas");
+    await atChange(gas, "the lots' Gas");
     need(K + " the lots' Gas: the gas lines alone show", gas.books.filter((l) => !l.hidden).every((l) => l.tags.includes("book-gas")) && gas.books.some((l) => l.hidden) && gas.seg.some((c) => c.tag === "book-sugar" && c.dimmed === "true"));
     await press('.amb-segment[data-amb-narrows] .amb-segment__opt[data-amb-tag=""]');
     const all = await at("the lots' All");
@@ -4902,7 +4909,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    RM 999,999.00 and the loss first, descending turns it, Order ascending puts A3 before A12, Day goes by the day and Due by its key. After
    every sort each part holds the lines it held, its group row first, its subtotal last, the none row's part as it was, the same <tbody>s in
    the same order and the foot's own row; a none row an app keeps at a part's head, beside its lines, stays there. amb:sort still fires, once
-   a tap, with the order the head now says. On the steps table, a sort with the row's filters set keeps every hidden line hidden. A failing
+   a tap, with the order the head now says. On the steps table, a sort with the row's filters set keeps every hidden line hidden, already
+   when amb:sort fires. A failing
    case is named */
 {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
@@ -4919,7 +4927,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       events: (self.__sorts || []).slice(),
     };
   }, cap);
-  const mark = (page, cap) => page.evaluate((cap) => { const t = [...document.querySelectorAll("table")].find((x) => x.caption && x.caption.textContent === cap); self.__bodies = [...t.tBodies]; self.__foot = t.tFoot ? t.tFoot.rows[0] : null; self.__sorts = []; t.addEventListener("amb:sort", (e) => self.__sorts.push(e.detail.key + " " + e.detail.order)); }, cap);
+  const mark = (page, cap) => page.evaluate((cap) => { const t = [...document.querySelectorAll("table")].find((x) => x.caption && x.caption.textContent === cap); self.__bodies = [...t.tBodies]; self.__foot = t.tFoot ? t.tFoot.rows[0] : null; self.__sorts = []; self.__hidAtSort = null; t.addEventListener("amb:sort", (e) => { self.__sorts.push(e.detail.key + " " + e.detail.order); self.__hidAtSort = [...t.querySelectorAll("tbody > tr[hidden]")].map((r) => "line " + r.cells[0].textContent.trim()).sort().join(", "); }); }, cap);
   /* the keys, worked out here: a figure from its words (RM, commas, the true minus or a hyphen), a code as its letters then its digits */
   const figure = (s) => { const m = /([−-])?\D*?([\d,]+(?:\.\d+)?)/.exec(s); return m ? (m[1] ? -1 : 1) * Number(m[2].replace(/,/g, "")) : null; };
   const code = (a, b) => { const [, pa, na] = /^([A-Z]+)(\d+)$/.exec(a), [, pb, nb] = /^([A-Z]+)(\d+)$/.exec(b); return pa < pb ? -1 : pa > pb ? 1 : Number(na) - Number(nb); };
@@ -4973,6 +4981,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     await press('#narrow-steps .amb-sort[data-amb-sort="changed"]');
     const after = await read(page, "Steps by phase");
     need(`${K} the steps sorted by Changed with Lane Vendors set: the same lines hidden (${hid(before)}; after, ${hid(after)})`, hid(before) === hid(after) && /line/.test(hid(before)));
+    const hidThen = await page.evaluate(() => self.__hidAtSort);
+    need(`${K} the steps sorted by Changed: the same lines hidden when amb:sort fires (${hidThen})`, hidThen === hid(before));
     after.bodies.forEach((b, i) => {
       const lines = b.rows.filter((r) => r.kind === "line"), names = lines.map((r) => r.name), want = lines.slice().sort((x, y) => COLS.day[1](cellAt(x, 3), cellAt(y, 3))).map((r) => r.name);
       need(`${K} the steps sorted by Changed: part ${i + 1} by its day, hidden lines too (${names.join(", ")})`, names.join() === want.join());
