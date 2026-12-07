@@ -471,6 +471,10 @@
 - Inline code in prose (06 Dec 2026, logged from the Salt progress and Book DO boards): a command or a file name inside a
   paragraph, a table cell or a fold's text, in the system's mono face at the line's own size. A bare `code` element takes the
   browser's face today; the two boards hold five between them.
+- Four gaps (07 Dec 2026, met on the one Salt board): (1) `--artifact` output has no doctype (`scripts/build-page.mjs`, about line 44), so a publish
+  prefixes one by hand; (2) under Flare the body keeps Lagoon's ground, so overscroll shows blue; (3) a link row has no open or chevron
+  mark (`amb-row__act` "Open" is refused without an age); (4) a list inside a fold restarts its step numbers from 1
+  (`src/ambient.css`, about line 1191: `counter-reset` on `.amb-steps`).
 - In a deck: a speaker's notes, a slide built up point by point, a strip of small slides to choose
   from, a slide that scrolls, a face of another shape than 16:9, a chart's figures open on a
   slide. A check of a slide's height by the builder, which reads text and cannot measure: it caps
