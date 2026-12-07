@@ -1596,6 +1596,15 @@ for (const [name, html, expect, absent] of RUN) {
   if (!good) wrong++;
   if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" + (warns.length ? ", " + warns.length + " warning(s): " + warns.map((l) => l.replace("  WARN  ", "").slice(0, 150)).join(" || ") : "") : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
 }
+/* 0.7.57: a page built for the Artifact tool opens with the doctype the tool knows a page by, and still has no html, head or body */
+if (!ONLY || "artifact".includes(ONLY)) {
+  const f = resolve(WORK, "case.body.html"), out = resolve(WORK, "artifact.html");
+  writeFileSync(f, report, "utf8");
+  execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, out, "Case", "--artifact"], { encoding: "utf8" });
+  const page = readFileSync(out, "utf8"), good = page.startsWith("<!DOCTYPE html>\n") && !/<(html|head|body)\b/i.test(page.replace(/<(style|script)>[\s\S]*?<\/\1>/g, ""));
+  if (!good) wrong++;
+  console.log(`  ${good ? "ok   " : "FAIL "} a page built with --artifact opens with <!DOCTYPE html> and has no html, head or body: it opens "${page.slice(0, 24).replace(/\n/g, " ")}"`);
+}
 rmSync(WORK, { recursive: true });
 console.log(wrong ? `  FAIL  ${wrong} of ${RUN.length} cases did not go as expected` : `  ok    ${RUN.length} cases: the ${STANDING} pages that stand build, ${WARNED ? WARNED + " build and warn by name, " : ""}and each of ${RUN.length - STANDING - WARNED} faults is refused by name`);
 process.exit(wrong ? 1 : 0);

@@ -41,7 +41,8 @@
  * data-amb-hour gets src/hour.js inline in its head, so the first frame is in the hour's mood; any other body gets neither
  * the script nor the hour's block of tokens.css.
  *
- * --artifact writes the page as Claude's Artifact tool takes it: no doctype, html, head or body.
+ * --artifact writes the page as Claude's Artifact tool takes it: the doctype it knows a page by (0.7.57; a publish had to put one
+ * in front by hand), then no html, head or body.
  * An app never uses this: an app carries the system by tools/designsync.mjs (docs/CONTRACT.md). */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -2118,7 +2119,7 @@ if ((CSS.match(HOUR_CSS) || []).length !== 1 || /data-amb-(now|turn)/.test(css.r
   process.exit(1);
 }
 const page = ARTIFACT
-  ? `${hour}<title>${esc(title)}</title>\n<meta name="color-scheme" content="light dark">\n<style>\n${css}</style>\n<div class="amb">\n${inner}\n</div>\n<script>\n${JS}</script>\n`
+  ? `<!DOCTYPE html>\n${hour}<title>${esc(title)}</title>\n<meta name="color-scheme" content="light dark">\n<style>\n${css}</style>\n<div class="amb">\n${inner}\n</div>\n<script>\n${JS}</script>\n`
   : `<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="color-scheme" content="light dark">\n<title>${esc(title)}</title>\n<style>\n${css}</style>\n${hour}</head>\n<body class="amb">\n${inner}\n<script>\n${JS}</script>\n</body>\n</html>\n`;
 writeFileSync(resolve(outPath), page, "utf8");
 console.log(`  ok    ${outPath}: ${Math.round(page.length / 1024)} KB, ${(body.match(/class="[^"]*\bamb-shell\b/g) || []).length} shell(s), every class, icon and colour checked${hour ? ", the hour in the head" : ""}`);
