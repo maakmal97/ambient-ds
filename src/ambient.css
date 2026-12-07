@@ -28,6 +28,9 @@
    size (the browser's own face is a size smaller), never under 12px, and broken only where a line cannot hold it (break-word: anywhere
    broke short names in Salt's pages, the review's measure), so a long path never pushes a page sideways */
 :where(.amb) code { font-family: var(--amb-font-mono); font-size: max(12px, 1em); overflow-wrap: break-word; }
+/* in the second ink, which measures 4.5:1 or more on every ground a sentence stands on (build-tokens.mjs), so the mono face at 400 does
+   not read as heavy as strong beside the text face (Fable's design review); on the mesh and the flood the ink alone is set (rule 4) */
+:where(.amb code:not(.amb-mesh *, .amb-slide__head *, .amb-slide--break *)) { color: var(--amb-ink-2); }
 /* and each control states its own face and colour too, so an app's bare `button { ... }`, loaded
    before this file or after it, cannot reach in and change them */
 .amb-pill, .amb-circle, .amb-chip, .amb-more, .amb-segment__opt, .amb-plate__row, .amb-input, .amb-tab, .amb-action, .amb-handle, .amb-row, .amb-row__main { font-family: inherit; }
@@ -305,6 +308,8 @@
 .amb-row { position: relative; width: 100%; min-height: var(--amb-row-h); padding: var(--amb-space-2) 0; }
 .amb-row::after { content: ""; position: absolute; inset: auto 0 0 var(--amb-hairline-inset); height: 1px; background: var(--amb-line); }
 .amb-list > :last-child.amb-row::after, .amb-list > :last-child > .amb-row::after { display: none; }
+/* and the last row shown, where every line after it is hidden (filters that narrow by themselves, 0.7.57) */
+.amb-list > .amb-row:not(:has(~ :not([hidden])))::after { display: none; }
 /* a row is tappable whole (an a or a button), or carries .amb-row__main beside its own controls */
 .amb-row__main { flex: 1 1 auto; min-width: 0; min-height: var(--amb-thumb); padding: 0; }
 a.amb-row, button.amb-row, .amb-row__main {
@@ -796,7 +801,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 @container amb (max-width: 719px) {
   .amb-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .amb-table--stack tr { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--amb-line); }
-  .amb-table--stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--amb-space-2); padding: 0; border: 0; }
+  /* no gap between a cell's own lines, so a figure's second line stands under it, not nearer the next label (0.7.57, Fable) */
+  .amb-table--stack td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0 var(--amb-space-2); padding: 0; border: 0; }
   .amb-table--stack td::before { content: attr(data-label); font-size: var(--amb-text-caption); font-weight: 600; color: var(--amb-ink-2); }
   /* 0.7.49: a second line in a stacked cell stands under its figure or words, not under the label (it was the grid's next item, so it took the
      label's column) */
@@ -2255,6 +2261,8 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-skeleton--line { display: block; height: 14px; }
 .amb-skeleton--short { width: 45%; }
 .amb-empty { padding: var(--amb-space-8) var(--amb-space-4); font-size: var(--amb-text-subhead); color: var(--amb-ink-2); text-align: center; }
+/* a list's none line under filters that narrow by themselves (0.7.57) says it as a table's none line does: its size, its side, its room */
+.amb-list > .amb-empty[data-amb-none] { padding: var(--amb-space-3) 0; font-size: var(--amb-text-footnote); text-align: start; }
 .amb-eq { flex: none; display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
 .amb-eq > i { width: 3px; height: 100%; border-radius: 2px; background: var(--amb-accent); transform-origin: bottom; animation: amb-eq calc(var(--amb-dur) * 2.4) var(--amb-ease) infinite alternate; }
 .amb-eq > i:nth-child(2) { animation-delay: calc(var(--amb-dur) * -0.8); }
