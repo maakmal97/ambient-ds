@@ -1617,6 +1617,35 @@ const CASES = [
   ["is-live on the row", HR(LV(), '<li class="amb-row amb-row--meter">', '<li class="amb-row amb-row--meter is-live">'), "is-live on <li class=\"amb-row amb-row--meter is-live\">: it marks the ringed thumb"],
   ["is-live on the word", LV(RING("amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm amb-kind-4"), '<span class="amb-pos is-live">Working</span>, counting the pocket'), "is-live on <span class=\"amb-pos is-live\">: it marks the ringed thumb"],
 ];
+/* 0.7.58: G25 a date with a step and Today, G26 a second line under a line's name, G28 a column of controls heard by name */
+const DATE25 = cut(/<div class="amb-field"><label class="amb-field__label" for="part-date">[\s\S]*?<\/span><\/span><\/div>/);
+const d25 = (a, b) => { const t = DATE25.replace(a, b); if (t === DATE25 && a !== b) throw new Error("not in the date: " + a); return r21(t); };
+const TBL26 = cut(/<table class="amb-table amb-table--stack"><caption>Lots to land<\/caption>[\s\S]*?<\/table>/);
+const t26 = (a, b) => { const t = TBL26.replace(a, b); if (t === TBL26 && a !== b) throw new Error("not in the table: " + a); return r21(t); };
+CASES.push(
+  ["a date with a step and Today, as it stands", d25("", ""), null],
+  ["a date with no Today", d25('<button type="button" class="amb-date__today">Today</button>', ""), "a date's controls are a day earlier, a day later and Today"],
+  ["a date's steps the wrong way round", d25('data-amb-day="-1" aria-label="A day earlier"', 'data-amb-day="1" aria-label="A day earlier"'), "a date's controls are a day earlier, a day later and Today"],
+  ["a date's step with no name", d25(' aria-label="A day later"', ""), "a date's controls are a day earlier, a day later and Today"],
+  ["a date's Today in other words", d25(">Today</button>", ">Now</button>"), "a date's controls are a day earlier, a day later and Today"],
+  ["a date's step as a link", d25('<button type="button" class="amb-date__step" data-amb-day="1" aria-label="A day later">', '<a class="amb-date__step" data-amb-day="1" aria-label="A day later" href="#x">').replace(/(<use href="#amb-chevron"\/><\/svg>)<\/button>(<button type="button" class="amb-date__today">)/, "$1</a>$2"), "a date's controls are a day earlier, a day later and Today"],
+  ["a date round a text field", d25('type="date"', 'type="text"'), "a date is the date field, then its controls"],
+  ["a date with a hint inside it", d25('<span class="amb-date__acts">', '<span class="amb-field__hint">Mostly today.</span><span class="amb-date__acts">'), "a date is the date field, then its controls"],
+  ["a date's field with no id", d25(' id="part-date"', ""), "a date's field with no id"],
+  ["a date's Today outside a date", r21('<button type="button" class="amb-date__today">Today</button>'), "amb-date__today outside a date's own controls"],
+  ["a date's controls outside a date", r21('<span class="amb-date__acts"><button type="button" class="amb-date__today">Today</button></span>'), "amb-date__acts outside a date's own controls"],
+  ["a table with a line's second line and a head heard by name, as it stands", t26("", ""), null],
+  ["a line's name with two second lines", t26("RM 38.00 a unit</span>", 'RM 38.00 a unit</span><span class="amb-table__sub">In the Port store</span>'), "a line's name with 2 second lines"],
+  ["a line's second line before its name", t26('12 Nov 2026<span class="amb-table__sub">Harbour Salt Co, RM 38.00 a unit</span>', '<span class="amb-table__sub">Harbour Salt Co, RM 38.00 a unit</span>12 Nov 2026'), "a second line under a line's name that is not the last thing in its heading"],
+  ["a line's second line that is a figure alone", t26("Harbour Salt Co, RM 38.00 a unit", "RM 38.00"), "a second line under a line's name that is a figure alone"],
+  ["an empty column head", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', '<th scope="col"></th>'), "an empty column head"],
+  ["a column head of a space alone", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', '<th scope="col">&nbsp;</th>'), "an empty column head"],
+  ["a date that no label names", d25(' for="part-date"', ' for="part-other"'), "a date's field that no label names"],
+  ["a disabled date with open controls", d25('value="2026-11-10"', 'value="2026-11-10" disabled'), "a date whose controls are not disabled with its field"],
+  ["a disabled date, its controls disabled with it", d25('value="2026-11-10"', 'value="2026-11-10" disabled').replace(/<button type="button" class="amb-date__(step|today)"/g, '<button type="button" disabled class="amb-date__$1"'), null],
+  ["an open date with a control disabled", d25('<button type="button" class="amb-date__today">', '<button type="button" class="amb-date__today" disabled>'), "a date whose controls are not disabled with its field"],
+  ["an empty column head with no scope", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', "<th></th>"), "an empty column head"],
+);
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
 const STANDING = RUN.filter((c) => c[2] === null).length, WARNED = RUN.filter((c) => c[2] && c[2].startsWith("WARN ")).length;

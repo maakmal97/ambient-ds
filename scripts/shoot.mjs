@@ -5536,6 +5536,103 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.57's parts shot", ...got, pass: ok });
 }
 
+/* 0.7.58: G25 a date with a step and Today, G26 a second line under a line's name, G27 a short table's head that explains itself, G28 a
+   column of controls heard by name. On the specimen's parts "Date with a step and Today" and "A short table with a column of controls",
+   at 320 and 390 by touch and 1180 by mouse, light and dark, in the shooting browser and in WebKit where it launches (390 by touch).
+   The date: its three controls stand inside the field's right edge, each the field's height and 44px or more each way, each takes the tap
+   at its middle, and the field's words stop short of them; a day earlier and a day later move the day by one, Today sets the device's own
+   day, an empty field steps from today, min and max hold, each move fires input and change, and a disabled field moves nothing. The
+   table: the second line under a line's name is a block in the second ink at weight 400 (the name in the ink), under the name when the
+   table stacks; the head of the column of controls is 1px by 1px and its words name it; the short table's explained head opens its line
+   whole, inside the window, at the top of what is drawn at its corners; nothing runs sideways. */
+{
+  const bad = [], seen = [], ymd = "(function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})";
+  const kits = [["shoot", browser]];
+  try { kits.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: G25 to G28 are read in the shooting browser alone"); }
+  for (const [kit, br] of kits) for (const [width, touch] of kit === "webkit" ? [[390, true]] : [[320, true], [390, true], [1180, false]]) for (const scheme of ["light", "dark"]) {
+    const K = `${kit} ${width} ${scheme}`;
+    const context = await br.newContext({ viewport: { width, height: 844 }, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const date = page.locator("#part-date"), acts = page.locator("#part-date ~ .amb-date__acts");
+      await date.scrollIntoViewIfNeeded();
+      const g = await page.evaluate(() => {
+        const f = document.getElementById("part-date"), fr = f.getBoundingClientRect(), a = f.parentElement.querySelector(".amb-date__acts").getBoundingClientRect();
+        const b = [...f.parentElement.querySelectorAll(".amb-date__acts > button")].map((x) => { const r = x.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { w: r.width, h: r.height, inside: r.left >= fr.left - 0.5 && r.right <= fr.right + 0.5 && r.top >= fr.top - 0.5 && r.bottom <= fr.bottom + 0.5, hit: !!hit && hit.closest("button") === x }; });
+        return { wide: f.parentElement.getBoundingClientRect().width >= 19 * parseFloat(getComputedStyle(document.documentElement).fontSize), b, words: fr.right - parseFloat(getComputedStyle(f).paddingRight) - parseFloat(getComputedStyle(f).borderRightWidth) <= a.left + 0.5, fh: fr.height };
+      });
+      if (g.b.length !== 3) bad.push(`${K}: ${g.b.length} controls in the date`);
+      if (g.wide) g.b.forEach((x, i) => { if (x.w < 44 || x.h < 44 || !x.inside || !x.hit || x.h < g.fh - 2.5) bad.push(`${K}: the date's control ${i + 1} is ${x.w.toFixed(1)} by ${x.h.toFixed(1)}px in a ${g.fh.toFixed(1)}px field, inside ${x.inside}, takes its tap ${x.hit}`); });
+      if (g.wide && !g.words) bad.push(`${K}: the date's words run under its controls`);
+      if (!g.wide && g.b.some((x) => x.w < 44 || x.h < 44 || !x.hit)) bad.push(`${K}: the date's controls under a narrow field: ${JSON.stringify(g.b)}`);
+      /* the review's M2: a control's ring stands inside the field (outline-offset -3px), never over its neighbour */
+      if (!touch) { await page.keyboard.press("Escape"); await acts.locator('[data-amb-day="-1"]').focus();
+        const ring = await page.evaluate(() => { const a = document.activeElement, cs = getComputedStyle(a); return { cls: a.className, off: cs.outlineOffset, w: cs.outlineWidth, style: cs.outlineStyle }; });
+        if (ring.cls !== "amb-date__step" || ring.off !== "-3px" || ring.style === "none") bad.push(`${K}: a step's focus ring ${JSON.stringify(ring)}`); }
+      /* the review's M3: held to 220px the controls stand under the field, each 44px or more, and the field's words are whole */
+      const narrow = await page.evaluate(() => { const box = document.getElementById("part-date").parentElement, w = box.style.width; box.style.width = "220px";
+        const f = box.querySelector("input").getBoundingClientRect(), bs = [...box.querySelectorAll(".amb-date__acts > button")].map((x) => x.getBoundingClientRect());
+        const out = { under: bs.every((r) => r.top >= f.bottom - 0.5), tap: bs.every((r) => r.width >= 44 && r.height >= 44), inBox: bs.every((r) => r.right <= f.right + 0.5 && r.left >= f.left - 0.5), pad: parseFloat(getComputedStyle(box.querySelector("input")).paddingRight) };
+        box.style.width = w; return out; });
+      if (!narrow.under || !narrow.tap || !narrow.inBox || narrow.pad > 20) bad.push(`${K}: held to 220px the date reads ${JSON.stringify(narrow)}`);
+      await page.evaluate(() => { window.__ev = []; const f = document.getElementById("part-date"); ["input", "change"].forEach((t) => f.addEventListener(t, () => window.__ev.push(t))); });
+      const press = async (sel) => { const l = acts.locator(sel); if (touch) await l.tap(); else await l.click(); };
+      const today = await page.evaluate(`${ymd}(new Date())`), tomorrow = await page.evaluate(`${ymd}(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+1))`);
+      await page.evaluate(() => { const f = document.getElementById("part-date"); f.value = "2026-03-01"; f.min = ""; f.max = ""; });
+      await press('[data-amb-day="-1"]'); const v1 = await date.inputValue();
+      await press('[data-amb-day="1"]'); await press('[data-amb-day="1"]'); const v2 = await date.inputValue();
+      await press(".amb-date__today"); const v3 = await date.inputValue();
+      const ev = await page.evaluate(() => window.__ev.join(","));
+      await page.evaluate(() => { document.getElementById("part-date").value = ""; }); await press('[data-amb-day="1"]'); const v4 = await date.inputValue();
+      await page.evaluate(() => { const f = document.getElementById("part-date"); f.value = "2026-11-10"; f.min = "2026-11-10"; f.max = "2026-11-11"; });
+      await press('[data-amb-day="-1"]'); const v5 = await date.inputValue(); await press('[data-amb-day="1"]'); await press('[data-amb-day="1"]'); const v6 = await date.inputValue();
+      await page.evaluate(() => { const f = document.getElementById("part-date"); f.min = ""; f.max = ""; f.value = "2026-11-10"; f.disabled = true; window.__ev = []; });
+      await acts.locator('[data-amb-day="1"]').dispatchEvent("click"); const v7 = await date.inputValue(), ev7 = await page.evaluate(() => window.__ev.length);
+      await page.evaluate(() => { document.getElementById("part-date").disabled = false; document.getElementById("part-date").value = "2026-11-10"; });
+      if (v1 !== "2026-02-28" || v2 !== "2026-03-02") bad.push(`${K}: a day earlier then two later read ${v1} and ${v2} (want 2026-02-28 and 2026-03-02)`);
+      if (v3 !== today) bad.push(`${K}: Today set ${v3}, the device's day is ${today}`);
+      if (ev !== "input,change,input,change,input,change,input,change") bad.push(`${K}: the moves fired ${ev}`);
+      if (v4 !== tomorrow) bad.push(`${K}: a day later on an empty field set ${v4}, want ${tomorrow}`);
+      if (v5 !== "2026-11-10" || v6 !== "2026-11-11") bad.push(`${K}: min and max held the day at ${v5} and ${v6}`);
+      if (v7 !== "2026-11-10" || ev7) bad.push(`${K}: a disabled field moved to ${v7} and fired ${ev7}`);
+      /* the table */
+      const cap = page.locator("caption", { hasText: "Lots to land" });
+      await cap.scrollIntoViewIfNeeded();
+      const t = await page.evaluate(() => {
+        const tbl = [...document.querySelectorAll("caption")].find((c) => c.textContent === "Lots to land").closest("table");
+        const sub = tbl.querySelector('th[scope="row"] > .amb-table__sub'), th = sub.parentElement, cs = getComputedStyle(sub), probe = document.createElement("span");
+        probe.style.color = "var(--amb-ink-2)"; th.appendChild(probe); const ink2 = getComputedStyle(probe).color; probe.style.color = "var(--amb-ink)"; const ink = getComputedStyle(probe).color; probe.remove();
+        const sr = sub.getBoundingClientRect(), range = document.createRange(); range.setStart(th.firstChild, 0); range.setEnd(th.firstChild, th.firstChild.length); const nr = range.getBoundingClientRect();
+        const hid = tbl.querySelector("thead .amb-vh"), hr = hid.getBoundingClientRect();
+        return { weight: cs.fontWeight, colour: cs.color, ink2, name: getComputedStyle(th).color, ink, display: cs.display, under: sr.top >= nr.bottom - 1 && Math.abs(sr.left - nr.left) < 1, hid: [hr.width, hr.height], words: hid.textContent, sideways: document.scrollingElement.scrollWidth > innerWidth };
+      });
+      if (t.weight !== "400" || t.colour !== t.ink2 || t.display !== "block" || !t.under) bad.push(`${K}: the line's second line is ${t.weight} in ${t.colour} (ink-2 ${t.ink2}), ${t.display}, under its name ${t.under}`);
+      if (t.name !== t.ink) bad.push(`${K}: the line's name is ${t.name}, not the ink ${t.ink}`);
+      /* the review's M4: a tone written on the second line still wins */
+      const tone = await page.evaluate(() => { const sub = [...document.querySelectorAll("caption")].find((c) => c.textContent === "Lots to land").closest("table").querySelector('th[scope="row"] > .amb-table__sub');
+        sub.classList.add("amb-neg"); const c = getComputedStyle(sub).color; sub.classList.remove("amb-neg"); const p = document.createElement("span"); p.className = "amb-neg"; sub.parentElement.appendChild(p); const n = getComputedStyle(p).color; p.remove(); return [c, n]; });
+      if (tone[0] !== tone[1]) bad.push(`${K}: amb-neg on the second line draws ${tone[0]}, the tone is ${tone[1]}`);
+      if (t.hid[0] > 1 || t.hid[1] > 1 || t.words !== "Actions") bad.push(`${K}: the column of controls' head is ${t.hid.join(" by ")}px, saying "${t.words}"`);
+      if (t.sideways) bad.push(`${K}: the page runs sideways`);
+      const ex = page.locator('[aria-controls="part-short-units"]'); if (touch) await ex.tap(); else await ex.click();
+      await page.locator("#part-short-units").scrollIntoViewIfNeeded();
+      const l = await page.evaluate(() => { const n = document.getElementById("part-short-units"), r = n.getBoundingClientRect();
+        return { shown: !n.hidden && n.checkVisibility(), top: [[r.left + 10, r.top + 6], [r.right - 10, r.top + 6], [r.left + 10, r.bottom - 6], [r.right - 10, r.bottom - 6]].every(([x, y]) => document.elementFromPoint(x, y) === n || n.contains(document.elementFromPoint(x, y))), inView: r.left >= 0 && r.right <= innerWidth }; });
+      if (!l.shown || !l.top || !l.inView) bad.push(`${K}: the short table's explained head opens its line shown ${l.shown}, whole ${l.top}, in the window ${l.inView}`);
+      if (said.length) bad.push(`${K}: ${said.join("; ")}`);
+      seen.push(K);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  for (const [kit, br] of kits) if (kit === "webkit") await br.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.58's parts (G25 to G28): a date's step and Today, a line's second line, a short table's explained head and a column of controls heard by name, ${seen.length} views${ok ? "" : "\n        " + bad.slice(0, 12).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.58's parts (G25 to G28)", seen, pass: ok, bad });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");
