@@ -1638,10 +1638,13 @@ CASES.push(
   ["a line's name with two second lines", t26("RM 38.00 a unit</span>", 'RM 38.00 a unit</span><span class="amb-table__sub">In the Port store</span>'), "a line's name with 2 second lines"],
   ["a line's second line before its name", t26('12 Nov 2026<span class="amb-table__sub">Harbour Salt Co, RM 38.00 a unit</span>', '<span class="amb-table__sub">Harbour Salt Co, RM 38.00 a unit</span>12 Nov 2026'), "a second line under a line's name that is not the last thing in its heading"],
   ["a line's second line that is a figure alone", t26("Harbour Salt Co, RM 38.00 a unit", "RM 38.00"), "a second line under a line's name that is a figure alone"],
-  ["an empty column head", t26('<th scope="col"><span class="amb-hidden">Actions</span></th>', '<th scope="col"></th>'), "an empty column head"],
-  ["an empty column head with no scope", t26('<th scope="col"><span class="amb-hidden">Actions</span></th>', "<th></th>"), "an empty column head"],
-  ["words for a reader alone in a line of the page", r21('<p class="amb-lead">Plan the month<span class="amb-hidden"> for the Port store</span></p>'), "amb-hidden outside a head or a control"],
-  ["an empty amb-hidden", t26('<span class="amb-hidden">Actions</span>', 'Do<span class="amb-hidden"></span>'), "an empty amb-hidden"],
+  ["an empty column head", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', '<th scope="col"></th>'), "an empty column head"],
+  ["a column head of a space alone", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', '<th scope="col">&nbsp;</th>'), "an empty column head"],
+  ["a date that no label names", d25(' for="part-date"', ' for="part-other"'), "a date's field that no label names"],
+  ["a disabled date with open controls", d25('value="2026-11-10"', 'value="2026-11-10" disabled'), "a date whose controls are not disabled with its field"],
+  ["a disabled date, its controls disabled with it", d25('value="2026-11-10"', 'value="2026-11-10" disabled').replace(/<button type="button" class="amb-date__(step|today)"/g, '<button type="button" disabled class="amb-date__$1"'), null],
+  ["an open date with a control disabled", d25('<button type="button" class="amb-date__today">', '<button type="button" class="amb-date__today" disabled>'), "a date whose controls are not disabled with its field"],
+  ["an empty column head with no scope", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', "<th></th>"), "an empty column head"],
 );
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;

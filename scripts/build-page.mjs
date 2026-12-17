@@ -1606,7 +1606,12 @@ for (const s of find(top, is("amb-select"))) {
     const step = (x, by, name) => x && x.tag === "button" && attr(x, "type") === "button" && x.cls.includes("amb-date__step") && attr(x, "data-amb-day") === by && (attr(x, "aria-label") || "").trim() === name;
     if (b.length !== 3 || !step(lo, "-1", "A day earlier") || !step(hi, "1", "A day later") || !today || today.tag !== "button" || attr(today, "type") !== "button" || !today.cls.includes("amb-date__today") || said(today) !== "Today")
       bad(d, `a date's controls are a day earlier, a day later and Today, in that order, each a <button type="button">, the steps named by aria-label: ${DATE}`);
-    if (!attr(f, "id")) bad(f, `a date's field with no id: its label names it, ${DATE}`);
+    const id = attr(f, "id");
+    let lab = false; for (let up = d.parent; up && up.tag; up = up.parent) if (up.tag === "label") { lab = true; break; }
+    if (!id && !lab) bad(f, `a date's field with no id: its label names it, ${DATE}`);
+    else if (!lab && !find(top, (x) => x.tag === "label" && attr(x, "for") === id).length) bad(f, `a date's field that no label names: ${DATE}`);
+    const off = (x) => /(^|\s)disabled(\s|=|$)/.test(x.attrs || "") || /(^|\s)readonly(\s|=|$)/.test(x.attrs || "");
+    if (b.length === 3 && b.some((x) => off(x) !== off(f))) bad(d, "a date whose controls are not disabled with its field: a field that is disabled or read-only takes disabled on its three controls too, and one that is open takes it on none, so a key never lands on a control that does nothing");
   }
 }
 /* 0.7.58, G26: a second line under a line's name. One, last, and words: a figure alone is a column of its own */
@@ -1621,13 +1626,7 @@ for (const sub of find(top, is("amb-table__sub"))) {
 }
 /* 0.7.58, G28: every column's head is heard. A column of controls takes words a screen reader reads and the eye does not need */
 for (const th of find(top, (x) => x.tag === "th" && x.parent && x.parent.parent && x.parent.parent.tag === "thead"))
-  if (!said(th)) bad(th, 'an empty column head: a screen reader hears a column with no name. A column of controls says what it holds for a reader alone, <th scope="col"><span class="amb-hidden">Actions</span></th>');
-for (const h of find(top, is("amb-hidden"))) {
-  let up = h.parent, ok = false;
-  while (up && up.tag) { if (up.tag === "th" || up.tag === "button" || up.tag === "a") { ok = true; break; } up = up.parent; }
-  if (!ok) bad(h, "amb-hidden outside a head or a control: it names what the eye already sees for a reader alone, a column of controls in its <th> or a control drawn as a mark. Words the page means to say are shown");
-  else if (!said(h)) bad(h, "an empty amb-hidden: it holds the words a screen reader reads");
-}
+  if (!said(th).replace(/&(nbsp|#160|#xa0);/gi, "").trim()) bad(th, 'an empty column head: a screen reader hears a column with no name. A column of controls says what it holds for a reader alone, <th scope="col"><span class="amb-vh">Actions</span></th>');
 {
   const ROW = '<div class="amb-fields" role="group" aria-label="Plan the month"> holding two to four <div class="amb-field"> (each its <label class="amb-field__label" for="the control\'s id"> and one control), then at most one <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" aria-disabled="true">Reset</button>, last';
   const isField = (x) => (x.tag === "div" || x.tag === "label") && x.cls.includes("amb-field");

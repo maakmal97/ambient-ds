@@ -601,7 +601,7 @@ export const COMPONENTS = [
       "A head that needs a line to be understood explains itself (ExplainHead), never with `title`, which only a hover shows.",
       "A column a reader may want in another order has a head that sorts (SortHead): its word is a button, and the app puts the lines in order when ambient.js says so.",
       "A line's name may carry one second line under it, in words, the last thing in its heading: `<th scope=\"row\">12 Nov 2026<span class=\"amb-table__sub\">Harbour Salt Co, RM 38.00 a unit</span></th>`. It reads quieter than the name by itself; a figure alone is a column of its own.",
-      "Every column's head says what the column holds. A column of controls (a Landed button on each line) takes words for a screen reader alone, never an empty head: `<th scope=\"col\"><span class=\"amb-hidden\">Actions</span></th>`.",
+      "Every column's head says what the column holds. A column of controls (a Landed button on each line) takes words for a screen reader alone, never an empty head: `<th scope=\"col\"><span class=\"amb-vh\">Actions</span></th>`.",
     ],
     gives: "The headings and the lines; amounts already formatted.",
   },

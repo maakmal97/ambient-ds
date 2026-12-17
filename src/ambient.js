@@ -967,16 +967,17 @@
   function dayTo(field, by) {
     var now = new Date(), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(field.value || ""), d;
     if (by === null || !m) d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    else d = new Date(+m[1], +m[2] - 1, +m[3]);
+    else { d = new Date(2000, 0, 1); d.setFullYear(+m[1], +m[2] - 1, +m[3]); }
     if (by !== null) d.setDate(d.getDate() + by);
-    var next = ymd(d);
+    var next = ("000" + d.getFullYear()).slice(-4) + ymd(d).slice(ymd(d).indexOf("-"));
     if (field.min && next < field.min) next = field.min;
     if (field.max && next > field.max) next = field.max;
-    if (next === field.value) return;
+    var said = function () { try { say(new Date(+next.slice(0, 4), +next.slice(5, 7) - 1, +next.slice(8, 10)).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })); } catch (e) { say(next); } };
+    if (next === field.value) { said(); return; }
     field.value = next;
     field.dispatchEvent(new Event("input", { bubbles: true }));
     field.dispatchEvent(new Event("change", { bubbles: true }));
-    try { say(new Date(+next.slice(0, 4), +next.slice(5, 7) - 1, +next.slice(8, 10)).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })); } catch (e) { say(next); }
+    said();
   }
   /* the arrow keys on a field that walks a list: the list's next or last value, never the browser's step */
   document.addEventListener("keydown", function (e) {

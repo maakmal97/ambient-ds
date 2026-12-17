@@ -5561,11 +5561,22 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const f = document.getElementById("part-date"), fr = f.getBoundingClientRect(), a = f.parentElement.querySelector(".amb-date__acts").getBoundingClientRect();
         const b = [...f.parentElement.querySelectorAll(".amb-date__acts > button")].map((x) => { const r = x.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           return { w: r.width, h: r.height, inside: r.left >= fr.left - 0.5 && r.right <= fr.right + 0.5 && r.top >= fr.top - 0.5 && r.bottom <= fr.bottom + 0.5, hit: !!hit && hit.closest("button") === x }; });
-        return { b, words: fr.right - parseFloat(getComputedStyle(f).paddingRight) - parseFloat(getComputedStyle(f).borderRightWidth) <= a.left + 0.5, fh: fr.height };
+        return { wide: f.parentElement.getBoundingClientRect().width >= 19 * parseFloat(getComputedStyle(document.documentElement).fontSize), b, words: fr.right - parseFloat(getComputedStyle(f).paddingRight) - parseFloat(getComputedStyle(f).borderRightWidth) <= a.left + 0.5, fh: fr.height };
       });
       if (g.b.length !== 3) bad.push(`${K}: ${g.b.length} controls in the date`);
-      g.b.forEach((x, i) => { if (x.w < 44 || x.h < 44 || !x.inside || !x.hit || x.h < g.fh - 2.5) bad.push(`${K}: the date's control ${i + 1} is ${x.w.toFixed(1)} by ${x.h.toFixed(1)}px in a ${g.fh.toFixed(1)}px field, inside ${x.inside}, takes its tap ${x.hit}`); });
-      if (!g.words) bad.push(`${K}: the date's words run under its controls`);
+      if (g.wide) g.b.forEach((x, i) => { if (x.w < 44 || x.h < 44 || !x.inside || !x.hit || x.h < g.fh - 2.5) bad.push(`${K}: the date's control ${i + 1} is ${x.w.toFixed(1)} by ${x.h.toFixed(1)}px in a ${g.fh.toFixed(1)}px field, inside ${x.inside}, takes its tap ${x.hit}`); });
+      if (g.wide && !g.words) bad.push(`${K}: the date's words run under its controls`);
+      if (!g.wide && g.b.some((x) => x.w < 44 || x.h < 44 || !x.hit)) bad.push(`${K}: the date's controls under a narrow field: ${JSON.stringify(g.b)}`);
+      /* the review's M2: a control's ring stands inside the field (outline-offset -3px), never over its neighbour */
+      if (!touch) { await page.keyboard.press("Escape"); await acts.locator('[data-amb-day="-1"]').focus();
+        const ring = await page.evaluate(() => { const a = document.activeElement, cs = getComputedStyle(a); return { cls: a.className, off: cs.outlineOffset, w: cs.outlineWidth, style: cs.outlineStyle }; });
+        if (ring.cls !== "amb-date__step" || ring.off !== "-3px" || ring.style === "none") bad.push(`${K}: a step's focus ring ${JSON.stringify(ring)}`); }
+      /* the review's M3: held to 220px the controls stand under the field, each 44px or more, and the field's words are whole */
+      const narrow = await page.evaluate(() => { const box = document.getElementById("part-date").parentElement, w = box.style.width; box.style.width = "220px";
+        const f = box.querySelector("input").getBoundingClientRect(), bs = [...box.querySelectorAll(".amb-date__acts > button")].map((x) => x.getBoundingClientRect());
+        const out = { under: bs.every((r) => r.top >= f.bottom - 0.5), tap: bs.every((r) => r.width >= 44 && r.height >= 44), inBox: bs.every((r) => r.right <= f.right + 0.5 && r.left >= f.left - 0.5), pad: parseFloat(getComputedStyle(box.querySelector("input")).paddingRight) };
+        box.style.width = w; return out; });
+      if (!narrow.under || !narrow.tap || !narrow.inBox || narrow.pad > 20) bad.push(`${K}: held to 220px the date reads ${JSON.stringify(narrow)}`);
       await page.evaluate(() => { window.__ev = []; const f = document.getElementById("part-date"); ["input", "change"].forEach((t) => f.addEventListener(t, () => window.__ev.push(t))); });
       const press = async (sel) => { const l = acts.locator(sel); if (touch) await l.tap(); else await l.click(); };
       const today = await page.evaluate(`${ymd}(new Date())`), tomorrow = await page.evaluate(`${ymd}(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+1))`);
@@ -5594,11 +5605,15 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const sub = tbl.querySelector('th[scope="row"] > .amb-table__sub'), th = sub.parentElement, cs = getComputedStyle(sub), probe = document.createElement("span");
         probe.style.color = "var(--amb-ink-2)"; th.appendChild(probe); const ink2 = getComputedStyle(probe).color; probe.style.color = "var(--amb-ink)"; const ink = getComputedStyle(probe).color; probe.remove();
         const sr = sub.getBoundingClientRect(), range = document.createRange(); range.setStart(th.firstChild, 0); range.setEnd(th.firstChild, th.firstChild.length); const nr = range.getBoundingClientRect();
-        const hid = tbl.querySelector("thead .amb-hidden"), hr = hid.getBoundingClientRect();
+        const hid = tbl.querySelector("thead .amb-vh"), hr = hid.getBoundingClientRect();
         return { weight: cs.fontWeight, colour: cs.color, ink2, name: getComputedStyle(th).color, ink, display: cs.display, under: sr.top >= nr.bottom - 1 && Math.abs(sr.left - nr.left) < 1, hid: [hr.width, hr.height], words: hid.textContent, sideways: document.scrollingElement.scrollWidth > innerWidth };
       });
       if (t.weight !== "400" || t.colour !== t.ink2 || t.display !== "block" || !t.under) bad.push(`${K}: the line's second line is ${t.weight} in ${t.colour} (ink-2 ${t.ink2}), ${t.display}, under its name ${t.under}`);
       if (t.name !== t.ink) bad.push(`${K}: the line's name is ${t.name}, not the ink ${t.ink}`);
+      /* the review's M4: a tone written on the second line still wins */
+      const tone = await page.evaluate(() => { const sub = [...document.querySelectorAll("caption")].find((c) => c.textContent === "Lots to land").closest("table").querySelector('th[scope="row"] > .amb-table__sub');
+        sub.classList.add("amb-neg"); const c = getComputedStyle(sub).color; sub.classList.remove("amb-neg"); const p = document.createElement("span"); p.className = "amb-neg"; sub.parentElement.appendChild(p); const n = getComputedStyle(p).color; p.remove(); return [c, n]; });
+      if (tone[0] !== tone[1]) bad.push(`${K}: amb-neg on the second line draws ${tone[0]}, the tone is ${tone[1]}`);
       if (t.hid[0] > 1 || t.hid[1] > 1 || t.words !== "Actions") bad.push(`${K}: the column of controls' head is ${t.hid.join(" by ")}px, saying "${t.words}"`);
       if (t.sideways) bad.push(`${K}: the page runs sideways`);
       const ex = page.locator('[aria-controls="part-short-units"]'); if (touch) await ex.tap(); else await ex.click();
