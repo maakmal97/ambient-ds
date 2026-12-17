@@ -1591,6 +1591,43 @@ for (const s of find(top, is("amb-select"))) {
    .amb-field with its label tied to its one control: a figure field, a stepper or a select), then at most one small quiet pill, last. A
    field in the row carries no hint and no error (it would lift its control off its neighbours' line), no slider (its ends and hint
    would too), and the row holds no heading and no other part */
+/* 0.7.58, G25: a date with a step and Today. The wrapper holds the date field and the three controls, in that order, and nothing else */
+{
+  const DATE = '<span class="amb-date"><input class="amb-input" type="date" id="got-on" value="2026-11-10"><span class="amb-date__acts"><button type="button" class="amb-date__step" data-amb-day="-1" aria-label="A day earlier"><svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg></button><button type="button" class="amb-date__step" data-amb-day="1" aria-label="A day later"><svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg></button><button type="button" class="amb-date__today">Today</button></span></span>, under its own <label class="amb-field__label" for="got-on">';
+  for (const n of find(top, (x) => ["amb-date__acts", "amb-date__step", "amb-date__today"].some((c) => x.cls.includes(c)))) {
+    const box = n.cls.includes("amb-date__acts") ? n.parent : n.parent && n.parent.parent;
+    const home = n.cls.includes("amb-date__acts") ? n.parent : n.parent;
+    if (!box || !box.cls.includes("amb-date") || (!n.cls.includes("amb-date__acts") && !home.cls.includes("amb-date__acts"))) bad(n, `${n.cls.find((c) => c.startsWith("amb-date__"))} outside a date's own controls: a date is ${DATE}`);
+  }
+  for (const d of find(top, is("amb-date"))) {
+    const k = els(d), f = k[0], acts = k[1], b = acts ? els(acts) : [];
+    if (d.tag !== "span" || k.length !== 2 || !f || f.tag !== "input" || attr(f, "type") !== "date" || !f.cls.includes("amb-input") || !acts || acts.tag !== "span" || !acts.cls.includes("amb-date__acts")) { bad(d, `a date is the date field, then its controls, and nothing else: ${DATE}`); continue; }
+    const [lo, hi, today] = b;
+    const step = (x, by, name) => x && x.tag === "button" && attr(x, "type") === "button" && x.cls.includes("amb-date__step") && attr(x, "data-amb-day") === by && (attr(x, "aria-label") || "").trim() === name;
+    if (b.length !== 3 || !step(lo, "-1", "A day earlier") || !step(hi, "1", "A day later") || !today || today.tag !== "button" || attr(today, "type") !== "button" || !today.cls.includes("amb-date__today") || said(today) !== "Today")
+      bad(d, `a date's controls are a day earlier, a day later and Today, in that order, each a <button type="button">, the steps named by aria-label: ${DATE}`);
+    if (!attr(f, "id")) bad(f, `a date's field with no id: its label names it, ${DATE}`);
+  }
+}
+/* 0.7.58, G26: a second line under a line's name. One, last, and words: a figure alone is a column of its own */
+for (const sub of find(top, is("amb-table__sub"))) {
+  const th = sub.parent;
+  if (!th || th.tag !== "th" || attr(th, "scope") !== "row") continue;
+  const subs = els(th).filter((x) => x.cls.includes("amb-table__sub"));
+  if (subs[0] !== sub) continue;
+  if (subs.length > 1) bad(th, `a line's name with ${subs.length} second lines: one, the last thing in its heading, <th scope="row">12 Nov 2026<span class="amb-table__sub">Harbour Salt Co, RM 38.00 a unit</span></th>`);
+  else if (th.kids.filter((k) => k.tag || (k.text || "").trim()).at(-1) !== sub) bad(sub, `a second line under a line's name that is not the last thing in its heading: it stands under the name, <th scope="row">12 Nov 2026<span class="amb-table__sub">Harbour Salt Co, RM 38.00 a unit</span></th>`);
+  else if (/^[\s\d.,()+\-\u2212%]*$/.test(said(sub)) || /^(RM|MYR|USD|SGD)\s?[\d.,]+$/.test(said(sub))) bad(sub, `a second line under a line's name that is a figure alone ("${said(sub)}"): a figure is a column of its own, under a head that names it; the second line qualifies the name in words`);
+}
+/* 0.7.58, G28: every column's head is heard. A column of controls takes words a screen reader reads and the eye does not need */
+for (const th of find(top, (x) => x.tag === "th" && x.parent && x.parent.parent && x.parent.parent.tag === "thead"))
+  if (!said(th)) bad(th, 'an empty column head: a screen reader hears a column with no name. A column of controls says what it holds for a reader alone, <th scope="col"><span class="amb-hidden">Actions</span></th>');
+for (const h of find(top, is("amb-hidden"))) {
+  let up = h.parent, ok = false;
+  while (up && up.tag) { if (up.tag === "th" || up.tag === "button" || up.tag === "a") { ok = true; break; } up = up.parent; }
+  if (!ok) bad(h, "amb-hidden outside a head or a control: it names what the eye already sees for a reader alone, a column of controls in its <th> or a control drawn as a mark. Words the page means to say are shown");
+  else if (!said(h)) bad(h, "an empty amb-hidden: it holds the words a screen reader reads");
+}
 {
   const ROW = '<div class="amb-fields" role="group" aria-label="Plan the month"> holding two to four <div class="amb-field"> (each its <label class="amb-field__label" for="the control\'s id"> and one control), then at most one <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet amb-fields__act" aria-disabled="true">Reset</button>, last';
   const isField = (x) => (x.tag === "div" || x.tag === "label") && x.cls.includes("amb-field");

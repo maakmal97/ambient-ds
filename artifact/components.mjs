@@ -600,6 +600,8 @@ export const COMPONENTS = [
       "A table of ten lines or more, read down a column against its head while the page scrolls (a ledger, a client list), keeps that head in view: it is a LongTable, `amb-table--long` beside `amb-table`. A wide table pins its own head in its own frame (WideTable), so it never takes `amb-table--long`.",
       "A head that needs a line to be understood explains itself (ExplainHead), never with `title`, which only a hover shows.",
       "A column a reader may want in another order has a head that sorts (SortHead): its word is a button, and the app puts the lines in order when ambient.js says so.",
+      "A line's name may carry one second line under it, in words, the last thing in its heading: `<th scope=\"row\">12 Nov 2026<span class=\"amb-table__sub\">Harbour Salt Co, RM 38.00 a unit</span></th>`. It reads quieter than the name by itself; a figure alone is a column of its own.",
+      "Every column's head says what the column holds. A column of controls (a Landed button on each line) takes words for a screen reader alone, never an empty head: `<th scope=\"col\"><span class=\"amb-hidden\">Actions</span></th>`.",
     ],
     gives: "The headings and the lines; amounts already formatted.",
   },
@@ -730,6 +732,15 @@ export const COMPONENTS = [
       "Every `<input>`, `<select>` and `<textarea>` carries an Ambient class. A bare one is under 44px tall, and the builder refuses it.",
     ],
     gives: "The label, the input's type and `autocomplete`, a hint, and the error sentence.",
+  },
+  {
+    name: "DateField", group: "Forms", part: "Date with a step and Today", height: 160, subtitle: "a day, mostly today or yesterday",
+    rules: [
+      "A date that is mostly today or a day either side is `<div class=\"amb-field\"><label class=\"amb-field__label\" for=\"got-on\">Received on</label><span class=\"amb-date\"><input class=\"amb-input\" type=\"date\" id=\"got-on\" value=\"2026-11-10\"><span class=\"amb-date__acts\"><button type=\"button\" class=\"amb-date__step\" data-amb-day=\"-1\" aria-label=\"A day earlier\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></button><button type=\"button\" class=\"amb-date__step\" data-amb-day=\"1\" aria-label=\"A day later\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></button><button type=\"button\" class=\"amb-date__today\">Today</button></span></span></div>`.",
+      "Write the three controls exactly so, in that order. ambient.js moves the day by one (from today where the field is empty), sets Today by the device's own day, holds the field between its `min` and `max`, and fires `input` and `change`.",
+      "A date far from today (a birthday, a contract's end) is a plain `<input class=\"amb-input\" type=\"date\">`: the browser's picker is its way there.",
+    ],
+    gives: "What the day is for and its value, as YYYY-MM-DD.",
   },
   {
     name: "FieldsRow", group: "Work", part: "Row of fields", height: 260, subtitle: "two to four fields that set one result together, and one Reset",
