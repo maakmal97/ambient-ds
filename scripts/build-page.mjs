@@ -1995,6 +1995,25 @@ for (const t of find(top, is("amb-thumb--mark"))) {
   if (size === 36) bad(letter, "a letter in a 36px mark thumb: it would be drawn under 12px. Take the <text> out, so the shape stands alone, or use the 44px thumb");
   else if (size === 44 && w.length > 2) bad(letter, `three letters in a 44px mark thumb ("${w}"): they would be drawn under 12px. Use one or two, take the <text> out, or use the 56px thumb`);
 }
+/* 0.7.59: an element thumb, a kind of one family drawn as an element of the periodic table (the owner's word of 19 Dec 2026) */
+const ELEMENT = '<span class="amb-thumb amb-thumb--ring amb-thumb--element amb-kind-2" aria-hidden="true"><span class="amb-thumb__corner">Coarse</span><span class="amb-thumb__symbol">G</span><span class="amb-thumb__foot">25</span></span>';
+for (const t of find(top, is("amb-thumb--element"))) {
+  const k = els(t);
+  if (!t.cls.includes("amb-thumb") || !t.cls.includes("amb-thumb--ring") || attr(t, "aria-hidden") !== "true" || t.tag !== "span") { bad(t, "an element thumb is a ringed thumb, hidden from a reader, who is told its name beside it: " + ELEMENT); continue; }
+  if (t.cls.includes("amb-thumb--mark") || t.cls.includes("amb-thumb--round") || t.cls.includes("amb-thumb--bare")) { bad(t, "an element thumb is a square of the periodic table, not a mark, a round or a bare thumb: " + ELEMENT); continue; }
+  if (t.cls.includes("amb-thumb--sm") || t.cls.includes("amb-thumb--md")) { bad(t, "an element thumb under 56px: its three lines would be drawn under 12px. Use the default thumb (56px) or amb-thumb--lg (72px)"); continue; }
+  if (!t.cls.some((c) => /^amb-kind-[1-6]$/.test(c))) bad(t, "an element thumb carries its family's kind on the ring: amb-kind-1 to amb-kind-6");
+  const want = ["amb-thumb__corner", "amb-thumb__symbol", "amb-thumb__foot"], got = k.map((x) => want.find((w) => x.cls.includes(w)) || x.tag);
+  if (!(got.length === 2 || got.length === 3) || got.some((g, i) => g !== want[i]) || k.some((x) => x.tag !== "span" || els(x).length) || loose(t)) { bad(t, `an element thumb holds its word, its letter and its figure, in that order, each a span of words alone (it holds ${got.join(", ") || "nothing"}): ` + ELEMENT + ". A thing with no figure leaves the third out"); continue; }
+  const [w, l, n] = k.map((x) => said(x));
+  if (!/^[A-Za-z0-9]{1,6}$/.test(w)) bad(k[0], `an element's word reads "${w}": one word of six letters or figures at most, so it keeps its line inside the ring`);
+  if (!/^[A-Za-z0-9]{1,2}$/.test(l)) bad(k[1], `an element's letter reads "${l}": one or two letters or figures, the family's own`);
+  if (k[2] && !/^[0-9][0-9.,]{0,3}$/.test(n)) bad(k[2], `an element's figure reads "${n}": a number of four characters at most, so it keeps its line inside the ring`);
+  if (k.some((x) => attr(x, "style") != null || x.cls.length !== 1)) bad(t, "an element's three lines are drawn by their classes alone: no style and no other class on them");
+}
+for (const x of find(top, (n) => ["amb-thumb__corner", "amb-thumb__symbol", "amb-thumb__foot"].some((c) => n.cls.includes(c)))) {
+  if (!x.parent || !x.parent.cls || !x.parent.cls.includes("amb-thumb--element")) bad(x, "an element's word, letter and figure stand only in an element thumb: " + ELEMENT);
+}
 for (const r of find(top, is("amb-rating"))) {
   const shown = r.cls.includes("amb-rating--shown"), k = els(r);
   if (!shown) {

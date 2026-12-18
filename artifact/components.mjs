@@ -1387,6 +1387,18 @@ export const COMPONENTS = [
     gives: "The app's list of things in its order, each one's shape as path data on a 24 by 24 grid and its letter.",
   },
   {
+    name: "ElementThumb", group: "Lists", part: "Element thumb", height: 420, subtitle: "a kind of one family, drawn as an element of the periodic table",
+    rules: [
+      "Use it where one thing comes in kinds of one family (two grades of one grain, Black 200 and Jelly 100 of one rice) and the kind must be told apart at a glance, with no words beside the mark: `<span class=\"amb-thumb amb-thumb--ring amb-thumb--element amb-kind-2\" aria-hidden=\"true\"><span class=\"amb-thumb__corner\">Coarse</span><span class=\"amb-thumb__symbol\">G</span><span class=\"amb-thumb__foot\">25</span></span>`.",
+      "Three spans in this order and nothing else: the kind's word at the top left (`amb-thumb__corner`, one word of six letters or figures at most), the family's letter in the middle (`amb-thumb__symbol`, one or two), the kind's figure at the bottom right (`amb-thumb__foot`, a number of four characters at most). A kind with no figure leaves the third span out.",
+      "56px (the default thumb) or 72px (`amb-thumb--lg`), never `amb-thumb--md` or `amb-thumb--sm`: three lines of 12px need the room. The builder refuses the rest.",
+      "The ring carries the family's kind (`amb-kind-1` to `amb-kind-6`); every kind of the family wears the same one. The words are in the ink.",
+      "It is hidden from a reader (`aria-hidden=\"true\"`), so the row or heading it stands in says the family and the kind in words a reader hears, `<span class=\"amb-vh\">Grain, Coarse 25, </span>`.",
+      "What stands beside it makes room by itself: in a list, a group of settings or a table that holds one, an `amb-thumb--md` is drawn at 56px so every title lines up, and a mini bar that holds one grows to 64px. Write each row's thumb as you would anywhere else.",
+    ],
+    gives: "Each kind's word and figure, and its family's letter and kind.",
+  },
+  {
     name: "Week", group: "Work", part: "Week", height: 760, subtitle: "open hours, a row a day, each drawn in hours",
     rules: [
       "A week is a chart: `<figure class=\"amb-chart\">` opening with `<figcaption class=\"amb-chart__title\">Open hours, local time<span class=\"amb-chart__note\">Closed on Sundays.</span></figcaption>`, then `<ol class=\"amb-week\">`, then `<ol class=\"amb-week__axis\" aria-hidden=\"true\"><li>00</li><li>06</li><li>12</li><li>18</li><li>24</li></ol>`, then the legend.",

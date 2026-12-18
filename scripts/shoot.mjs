@@ -5633,6 +5633,113 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.58's parts (G25 to G28)", seen, pass: ok, bad });
 }
 
+/* ---- 0.7.59's element thumb ---- a kind of one family drawn as an element of the periodic table: its word at the top left, the family's letter
+   in the middle, its figure at the bottom right, each line 12px or more (13px at 72px), inside the ring and its padding, the letter centred in the room
+   the two lines leave and that room at least three quarters of the letter's size, in the ink at 4.5:1 on the ring's surface. Read from the lines' own
+   boxes (line-height 1), in the shooting browser at 320 and 390 by touch and 1180 by mouse and in WebKit at 390, light and dark. */
+{
+  const bad = [], seen = [];
+  const kits = [["shoot", browser]];
+  try { kits.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the element thumb is read in the shooting browser alone"); }
+  for (const [kit, br] of kits) for (const [width, touch] of kit === "webkit" ? [[390, true]] : [[320, true], [390, true], [1180, false]]) for (const scheme of ["light", "dark"]) {
+    const K = `${kit} ${width} ${scheme}`;
+    const context = await br.newContext({ viewport: { width, height: 844 }, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const g = await page.evaluate(() => {
+        const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number), f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+        const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        return [...document.querySelectorAll(".amb-thumb--element")].map((t) => {
+          const cs = getComputedStyle(t), r = t.getBoundingClientRect(), bw = parseFloat(cs.borderLeftWidth);
+          const inner = { l: r.left + bw, t: r.top + bw, r: r.right - bw, b: r.bottom - bw };
+          const part = (c) => { const e = t.querySelector(":scope > .amb-thumb__" + c); if (!e) return null; const q = e.getBoundingClientRect(), s = getComputedStyle(e);
+            return { l: q.left, t: q.top, r: q.right, b: q.bottom, cx: (q.left + q.right) / 2, cy: (q.top + q.bottom) / 2, px: parseFloat(s.fontSize), lh: s.lineHeight, ws: s.whiteSpace, col: s.color, w: e.scrollWidth, cw: e.clientWidth }; };
+          return { size: r.width, h: r.height, cx: (r.left + r.right) / 2, inner, bg: cs.backgroundColor, corner: part("corner"), symbol: part("symbol"), foot: part("foot"), contrast: ["corner", "symbol", "foot"].map((c) => { const e = t.querySelector(":scope > .amb-thumb__" + c); return e ? ratio(getComputedStyle(e).color, cs.backgroundColor) : 99; }) };
+        });
+      });
+      if (g.length < 7) bad.push(`${K}: ${g.length} element thumbs on the page, not 7`);
+      /* what stands beside an element makes room: a 44px thumb in its list takes the 56px room (its title and hairline where the element's row's are),
+         and a mini bar holding one is 64px, the element 3px or more from its top and foot and its corner clear of the bar's rounded end */
+      const room = await page.evaluate(() => {
+        const list = [...document.querySelectorAll(".amb-list")].find((l) => l.querySelector(".amb-thumb--element") && l.querySelector(".amb-thumb--md"));
+        const rows = list ? [...list.querySelectorAll(":scope > .amb-row")].map((r) => { const t = r.querySelector(":scope > .amb-thumb"), x = r.querySelector(".amb-row__title"), q = r.getBoundingClientRect();
+          const sh = t.querySelector(".amb-thumb__shape");
+          return { md: t.classList.contains("amb-thumb--md"), shape: sh ? sh.getBoundingClientRect().width : 0, w: t.getBoundingClientRect().width, h: t.getBoundingClientRect().height, title: x.getBoundingClientRect().left - q.left, line: parseFloat(getComputedStyle(r, "::after").left) }; }) : [];
+        const m = [...document.querySelectorAll(".amb-mini")].find((b) => b.querySelector(":scope > .amb-thumb--element"));
+        if (!m) return { rows, mini: null };
+        const e = m.querySelector(":scope > .amb-thumb--element"), b = m.getBoundingClientRect(), t = e.getBoundingClientRect();
+        const rad = Math.min(parseFloat(getComputedStyle(m).borderTopLeftRadius), b.height / 2), tr = parseFloat(getComputedStyle(e).borderTopLeftRadius);
+        const px = t.left + tr * (1 - Math.SQRT1_2), py = t.top + tr * (1 - Math.SQRT1_2), dy = Math.max(0, rad - (py - b.top)), edge = b.left + rad - Math.sqrt(Math.max(0, rad * rad - dy * dy));
+        return { rows, mini: { h: b.height, top: t.top - b.top, bot: b.bottom - t.bottom, clear: px - edge } };
+      });
+      const R = room.rows, md = R.filter((r) => r.md);
+      if (R.length < 3 || !md.length) bad.push(`${K}: no list holding an element and a 44px thumb (${R.length} rows)`);
+      else {
+        if (R.some((r) => Math.abs(r.w - 56) > 0.5 || Math.abs(r.h - 56) > 0.5)) bad.push(`${K}: a thumb in a list holding an element is not 56px: ${R.map((r) => r.w + "x" + r.h).join(", ")}`);
+        if (md.some((r) => Math.abs(r.shape - 40) > 0.5)) bad.push(`${K}: a 44px thumb's shape in a list holding an element is not the 56px thumb's 40px: ${md.map((r) => r.shape).join(", ")}`);
+        if (Math.max(...R.map((r) => r.title)) - Math.min(...R.map((r) => r.title)) > 0.5) bad.push(`${K}: the titles of a list holding an element start apart: ${R.map((r) => r.title.toFixed(1)).join(", ")}`);
+        if (Math.max(...R.map((r) => r.line)) - Math.min(...R.map((r) => r.line)) > 0.5) bad.push(`${K}: the hairlines of a list holding an element start apart: ${R.map((r) => r.line).join(", ")}`);
+      }
+      /* a shell whose dock's mini bar holds an element keeps 10px more room under its screen: a 44px thumb swapped for an element, read and put back */
+      const foot = await page.evaluate(() => {
+        const m = [...document.querySelectorAll(".amb-shell > .amb-dock > .amb-mini")].find((x) => !x.hidden), el = document.querySelector(".amb-mini > .amb-thumb--element");
+        if (!m || !el) return null;
+        const sh = m.parentElement.parentElement, probe = document.createElement("div"); probe.style.height = "var(--amb-foot-mini)"; sh.appendChild(probe);
+        const t = m.querySelector(":scope > .amb-thumb"), before = probe.getBoundingClientRect().height, e = el.cloneNode(true); t.replaceWith(e);
+        const after = probe.getBoundingClientRect().height, h = m.getBoundingClientRect().height; e.replaceWith(t); probe.remove();
+        return { before, after, h };
+      });
+      /* a group of settings and a table holding an element give a 44px thumb the same room: built in the page from the part's own thumbs, read and taken away */
+      const groups = await page.evaluate(() => {
+        const md = document.querySelector(".amb-list .amb-row > .amb-thumb--md"), el = document.querySelector(".amb-list .amb-row > .amb-thumb--element"), host = document.querySelector(".amb-list").parentElement;
+        if (!md || !el) return null;
+        const set = document.createElement("div"); set.className = "amb-settings";
+        [md, el].forEach((t) => { const r = document.createElement("div"); r.className = "amb-setting"; r.appendChild(t.cloneNode(true)); set.appendChild(r); });
+        const tb = document.createElement("table"), tr = tb.insertRow(); tb.className = "amb-table";
+        [md, el].forEach((t) => tr.insertCell().appendChild(t.cloneNode(true)));
+        host.appendChild(set); host.appendChild(tb);
+        const w = (root) => root.querySelector(".amb-thumb--md").getBoundingClientRect().width, out = { settings: w(set), table: w(tb) };
+        set.remove(); tb.remove(); return out;
+      });
+      if (!groups || Math.abs(groups.settings - 56) > 0.5 || Math.abs(groups.table - 56) > 0.5) bad.push(`${K}: a 44px thumb in a group of settings or a table holding an element is not 56px: ${JSON.stringify(groups)}`);
+      if (!foot) bad.push(`${K}: no shell with a mini bar to read`);
+      else if (Math.abs(foot.after - foot.before - 10) > 0.5 || Math.abs(foot.h - 64) > 0.5) bad.push(`${K}: a shell's room for its mini bar went from ${foot.before} to ${foot.after}px when the bar took an element (the bar ${foot.h}px), not 10px more`);
+      const M = room.mini;
+      if (!M) bad.push(`${K}: no mini bar holding an element`);
+      else if (M.h < 63.5 || M.top < 3 || M.bot < 3 || M.clear < 2) bad.push(`${K}: the mini bar holding an element is ${M.h.toFixed(1)}px, the element ${M.top.toFixed(1)} and ${M.bot.toFixed(1)}px from its top and foot, its corner ${M.clear.toFixed(1)}px inside the bar's end`);
+      g.forEach((x, i) => {
+        const T = `${K} element ${i + 1} (${x.size}px)`, { corner: c, symbol: s, foot: f, inner: n } = x, lg = x.size >= 72;
+        if (Math.abs(x.size - x.h) > 0.5 || (x.size !== 56 && x.size !== 72)) bad.push(`${T}: drawn ${x.size} by ${x.h}px, not 56 or 72 square`);
+        if (!c || !s) { bad.push(`${T}: a line is missing`); return; }
+        const floor = lg ? 13 : 12;
+        [["word", c], ["figure", f]].forEach(([w, p]) => { if (p && p.px < floor) bad.push(`${T}: the ${w} is ${p.px}px, under ${floor}`); });
+        if (s.px < (lg ? 30 : 22)) bad.push(`${T}: the letter is ${s.px}px, under ${lg ? 30 : 22}`);
+        if (c.l - n.l < 3 || c.t - n.t < 2 || c.l - n.l > 8 || c.t - n.t > 6) bad.push(`${T}: the word stands ${(c.l - n.l).toFixed(1)} and ${(c.t - n.t).toFixed(1)}px from the ring's inside corner, not 3 to 8 and 2 to 6 (top left)`);
+        if (c.r > n.r - 2 || c.w > c.cw + 0.5) bad.push(`${T}: the word runs to ${(n.r - c.r).toFixed(1)}px from the ring, or past its own box`);
+        if (f && (n.r - f.r < 3 || n.b - f.b < 2 || n.r - f.r > 8 || n.b - f.b > 6)) bad.push(`${T}: the figure stands ${(n.r - f.r).toFixed(1)} and ${(n.b - f.b).toFixed(1)}px from the ring's inside corner, not 3 to 8 and 2 to 6 (bottom right)`);
+        if (f && f.l < n.l + 2) bad.push(`${T}: the figure runs to the ring's left`);
+        const top = c.b, foot = f ? f.t : n.b - 2, room = foot - top, mid = (top + foot) / 2;
+        if (Math.abs(s.cx - x.cx) > 1.5) bad.push(`${T}: the letter's middle is ${(s.cx - x.cx).toFixed(1)}px across from the thumb's`);
+        if (f && Math.abs(s.cy - mid) > 1.5) bad.push(`${T}: the letter's middle is ${(s.cy - mid).toFixed(1)}px from the middle of the room between the word and the figure`);
+        if (f && room < 0.75 * s.px) bad.push(`${T}: the room between the word and the figure is ${room.toFixed(1)}px, under three quarters of the ${s.px}px letter`);
+        if (f && f.t < c.b) bad.push(`${T}: the figure stands above the word's foot`);
+        [c, s, f].forEach((p) => { if (p && p.lh !== p.px + "px") bad.push(`${T}: a line's height is ${p.lh}, not its size (${p.px}px)`); });
+        x.contrast.forEach((v, j) => { if (v < 4.5) bad.push(`${T}: line ${j + 1} reads ${v.toFixed(2)}:1 on the ring's surface`); });
+      });
+      if (said.length) bad.push(`${K}: ${said.join("; ")}`);
+      seen.push(K);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  for (const [kit, br] of kits) if (kit === "webkit") await br.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.59's element thumb: a word at the top left, a letter in the middle, a figure at the bottom right, each whole inside the ring, ${seen.length} views${ok ? "" : "\n        " + bad.slice(0, 12).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.59's element thumb", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.59's element thumb ---- */
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");
