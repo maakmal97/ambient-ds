@@ -5655,10 +5655,46 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           const inner = { l: r.left + bw, t: r.top + bw, r: r.right - bw, b: r.bottom - bw };
           const part = (c) => { const e = t.querySelector(":scope > .amb-thumb__" + c); if (!e) return null; const q = e.getBoundingClientRect(), s = getComputedStyle(e);
             return { l: q.left, t: q.top, r: q.right, b: q.bottom, cx: (q.left + q.right) / 2, cy: (q.top + q.bottom) / 2, px: parseFloat(s.fontSize), lh: s.lineHeight, ws: s.whiteSpace, col: s.color, w: e.scrollWidth, cw: e.clientWidth }; };
-          return { size: r.width, h: r.height, cx: (r.left + r.right) / 2, inner, bg: cs.backgroundColor, corner: part("corner"), symbol: part("symbol"), foot: part("foot"), ratio: (c) => 0, contrast: ["corner", "symbol", "foot"].map((c) => { const e = t.querySelector(":scope > .amb-thumb__" + c); return e ? ratio(getComputedStyle(e).color, cs.backgroundColor) : 99; }) };
+          return { size: r.width, h: r.height, cx: (r.left + r.right) / 2, inner, bg: cs.backgroundColor, corner: part("corner"), symbol: part("symbol"), foot: part("foot"), contrast: ["corner", "symbol", "foot"].map((c) => { const e = t.querySelector(":scope > .amb-thumb__" + c); return e ? ratio(getComputedStyle(e).color, cs.backgroundColor) : 99; }) };
         });
       });
-      if (g.length < 6) bad.push(`${K}: ${g.length} element thumbs on the page, not 6`);
+      if (g.length < 7) bad.push(`${K}: ${g.length} element thumbs on the page, not 7`);
+      /* what stands beside an element makes room: a 44px thumb in its list takes the 56px room (its title and hairline where the element's row's are),
+         and a mini bar holding one is 64px, the element 3px or more from its top and foot and its corner clear of the bar's rounded end */
+      const room = await page.evaluate(() => {
+        const list = [...document.querySelectorAll(".amb-list")].find((l) => l.querySelector(".amb-thumb--element") && l.querySelector(".amb-thumb--md"));
+        const rows = list ? [...list.querySelectorAll(":scope > .amb-row")].map((r) => { const t = r.querySelector(":scope > .amb-thumb"), x = r.querySelector(".amb-row__title"), q = r.getBoundingClientRect();
+          const sh = t.querySelector(".amb-thumb__shape");
+          return { md: t.classList.contains("amb-thumb--md"), shape: sh ? sh.getBoundingClientRect().width : 0, w: t.getBoundingClientRect().width, h: t.getBoundingClientRect().height, title: x.getBoundingClientRect().left - q.left, line: parseFloat(getComputedStyle(r, "::after").left) }; }) : [];
+        const m = [...document.querySelectorAll(".amb-mini")].find((b) => b.querySelector(":scope > .amb-thumb--element"));
+        if (!m) return { rows, mini: null };
+        const e = m.querySelector(":scope > .amb-thumb--element"), b = m.getBoundingClientRect(), t = e.getBoundingClientRect();
+        const rad = Math.min(parseFloat(getComputedStyle(m).borderTopLeftRadius), b.height / 2), tr = parseFloat(getComputedStyle(e).borderTopLeftRadius);
+        const px = t.left + tr * (1 - Math.SQRT1_2), py = t.top + tr * (1 - Math.SQRT1_2), dy = Math.max(0, rad - (py - b.top)), edge = b.left + rad - Math.sqrt(Math.max(0, rad * rad - dy * dy));
+        return { rows, mini: { h: b.height, top: t.top - b.top, bot: b.bottom - t.bottom, clear: px - edge } };
+      });
+      const R = room.rows, md = R.filter((r) => r.md);
+      if (R.length < 3 || !md.length) bad.push(`${K}: no list holding an element and a 44px thumb (${R.length} rows)`);
+      else {
+        if (R.some((r) => Math.abs(r.w - 56) > 0.5 || Math.abs(r.h - 56) > 0.5)) bad.push(`${K}: a thumb in a list holding an element is not 56px: ${R.map((r) => r.w + "x" + r.h).join(", ")}`);
+        if (md.some((r) => Math.abs(r.shape - 40) > 0.5)) bad.push(`${K}: a 44px thumb's shape in a list holding an element is not the 56px thumb's 40px: ${md.map((r) => r.shape).join(", ")}`);
+        if (Math.max(...R.map((r) => r.title)) - Math.min(...R.map((r) => r.title)) > 0.5) bad.push(`${K}: the titles of a list holding an element start apart: ${R.map((r) => r.title.toFixed(1)).join(", ")}`);
+        if (Math.max(...R.map((r) => r.line)) - Math.min(...R.map((r) => r.line)) > 0.5) bad.push(`${K}: the hairlines of a list holding an element start apart: ${R.map((r) => r.line).join(", ")}`);
+      }
+      /* a shell whose dock's mini bar holds an element keeps 10px more room under its screen: a 44px thumb swapped for an element, read and put back */
+      const foot = await page.evaluate(() => {
+        const m = [...document.querySelectorAll(".amb-shell > .amb-dock > .amb-mini")].find((x) => !x.hidden), el = document.querySelector(".amb-mini > .amb-thumb--element");
+        if (!m || !el) return null;
+        const sh = m.parentElement.parentElement, probe = document.createElement("div"); probe.style.height = "var(--amb-foot-mini)"; sh.appendChild(probe);
+        const t = m.querySelector(":scope > .amb-thumb"), before = probe.getBoundingClientRect().height, e = el.cloneNode(true); t.replaceWith(e);
+        const after = probe.getBoundingClientRect().height, h = m.getBoundingClientRect().height; e.replaceWith(t); probe.remove();
+        return { before, after, h };
+      });
+      if (!foot) bad.push(`${K}: no shell with a mini bar to read`);
+      else if (Math.abs(foot.after - foot.before - 10) > 0.5 || Math.abs(foot.h - 64) > 0.5) bad.push(`${K}: a shell's room for its mini bar went from ${foot.before} to ${foot.after}px when the bar took an element (the bar ${foot.h}px), not 10px more`);
+      const M = room.mini;
+      if (!M) bad.push(`${K}: no mini bar holding an element`);
+      else if (M.h < 63.5 || M.top < 3 || M.bot < 3 || M.clear < 2) bad.push(`${K}: the mini bar holding an element is ${M.h.toFixed(1)}px, the element ${M.top.toFixed(1)} and ${M.bot.toFixed(1)}px from its top and foot, its corner ${M.clear.toFixed(1)}px inside the bar's end`);
       g.forEach((x, i) => {
         const T = `${K} element ${i + 1} (${x.size}px)`, { corner: c, symbol: s, foot: f, inner: n } = x, lg = x.size >= 72;
         if (Math.abs(x.size - x.h) > 0.5 || (x.size !== 56 && x.size !== 72)) bad.push(`${T}: drawn ${x.size} by ${x.h}px, not 56 or 72 square`);
