@@ -42,6 +42,10 @@ const INDEX = readFileSync(resolve(ROOT, "specimen", "index.html"), "utf8"), cut
 const WEEKFIG = cut(/<figure class="amb-chart"><figcaption class="amb-chart__title">Open hours[\s\S]*?<\/figure>/), RATE = cut(/<fieldset class="amb-rating">[\s\S]*?<\/fieldset>/);
 const SHOWN = cut(/<p class="amb-rating amb-rating--shown">[\s\S]*?<\/p>/), LG = cut(/<span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2 amb-thumb--lg"[\s\S]*?<\/svg><\/span>/);
 const MARKROWS = cut(/<ul class="amb-list amb-list--ruled">\n<li class="amb-row"><span class="amb-thumb amb-thumb--ring amb-thumb--mark[\s\S]*?<\/ul>/);
+/* 0.7.59: the element thumbs' rows, a kind of one family drawn as an element of the periodic table; E1 is the first one's thumb */
+const ELROWS = cut(/<ul class="amb-list amb-list--ruled">\n<li class="amb-row"><span class="amb-thumb amb-thumb--ring amb-thumb--element[\s\S]*?<\/ul>/);
+const E1 = /<span class="amb-thumb amb-thumb--ring amb-thumb--element[\s\S]*?<\/span><\/span>/.exec(ELROWS)[0];
+const el59 = (b) => salt(E1, b);
 const SIZE = cut(/<div class="amb-field"><label class="amb-field__label" for="size-part">[\s\S]*?<\/span><\/div>/);
 const BAGS = '<div class="amb-field"><label class="amb-field__label" for="work-bags">';
 /* 0.7.3: the call beside its bell in the work screen's bar, and the shell held to the page */
@@ -49,7 +53,7 @@ const CALLBAR = cut(/<div class="amb-appbar"><button type="button" class="amb-ci
 const SEARCH = /<div class="amb-appbar">[\s\S]*?<\/div>/.exec(work)[0];
 /* 0.7.29: a slider, the owner's word on Salt Admin's customer % */
 const SLIDE = '<div class="amb-field amb-slider"><span class="amb-slider__head"><label class="amb-field__label" for="start">Starting price</label><output class="amb-slider__value" for="start">+30%</output></span>\n<input class="amb-slider__input" id="start" type="range" min="-100" max="100" step="5" value="30" data-amb-unit="%" aria-valuetext="+30%">\n<span class="amb-slider__ends" aria-hidden="true"><span>-100%</span><span>+100%</span></span></div>';
-const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, SIZE, SLIDE].join("\n") + "\n" + BAGS).replace(SEARCH, CALLBAR).replace('class="amb-shell amb-shell--rail"', 'class="amb-shell amb-shell--rail amb-shell--page"');
+const salted = work.replace(BAGS, [WEEKFIG, RATE, SHOWN, LG, MARKROWS, ELROWS, SIZE, SLIDE].join("\n") + "\n" + BAGS).replace(SEARCH, CALLBAR).replace('class="amb-shell amb-shell--rail"', 'class="amb-shell amb-shell--rail amb-shell--page"');
 /* 0.7.4: questions that open, a group of their own under the order's settings */
 const HELP = cut(/<div class="amb-settings">\n<h3 class="amb-settings__head">Help<\/h3>[\s\S]*?<\/ul>\n<p class="amb-settings__foot">[^<]*<\/p>\n<\/div>/);
 const Q1 = /<li><details class="amb-disclose"[\s\S]*?<\/li>/.exec(HELP)[0], SETFOOT = '<p class="amb-settings__foot">A cancelled order stays in the journal, with who cancelled it.</p>\n</div>';
@@ -1073,6 +1077,27 @@ const CASES = [
   ["a capsule's letter moved half a unit across it, away from the straight side the letter's top meets", salt(LG, LG.replace('x="12"', 'x="12.5"')), null],
   ["a mark's letter more than 1 off the middle", salt(LG, LG.replace('x="12"', 'x="14"')), "by no more than 1"],
   ["a mark's letter with a fill", salt(LG, LG.replace('<text class', '<text fill="red" class')), "drawn by its class"],
+  /* 0.7.59: an element thumb */
+  ["an element thumb at 72px", el59(E1.replace('amb-kind-2"', 'amb-kind-2 amb-thumb--lg"')), null],
+  ["an element thumb with no figure", el59(E1.replace(/<span class="amb-thumb__foot">[^<]*<\/span>/, "")), null],
+  ["an element thumb at 44px", el59(E1.replace('amb-kind-2"', 'amb-kind-2 amb-thumb--md"')), "an element thumb under 56px"],
+  ["an element thumb at 36px", el59(E1.replace('amb-kind-2"', 'amb-kind-2 amb-thumb--sm"')), "an element thumb under 56px"],
+  ["an element thumb with no ring", el59(E1.replace("amb-thumb--ring ", "")), "an element thumb is a ringed thumb"],
+  ["an element thumb a reader hears", el59(E1.replace(' aria-hidden="true"', "")), "an element thumb is a ringed thumb"],
+  ["an element thumb that is also a mark", el59(E1.replace("amb-thumb--element", "amb-thumb--element amb-thumb--mark")), "not a mark, a round or a bare thumb"],
+  ["an element thumb with no kind", el59(E1.replace(" amb-kind-2", "")), "carries its family's kind"],
+  ["an element's letter before its word", el59(E1.replace(/(<span class="amb-thumb__corner">[^<]*<\/span>)(<span class="amb-thumb__symbol">[^<]*<\/span>)/, "$2$1")), "holds its word, its letter and its figure"],
+  ["an element with a fourth line", el59(E1.replace("</span></span>", '</span><span class="amb-thumb__foot">9</span></span>')), "holds its word, its letter and its figure"],
+  ["an element with words loose in it", el59(E1.replace('<span class="amb-thumb__symbol">', 'kg<span class="amb-thumb__symbol">')), "holds its word, its letter and its figure"],
+  ["an element's word too long", el59(E1.replace(">Coarse<", ">Coarsest<")), "one word of six letters"],
+  ["an element's word of two words", el59(E1.replace(">Coarse<", ">Very fine<")), "one word of six letters"],
+  ["an element's letter of three", el59(E1.replace('symbol">G<', 'symbol">GRN<')), "one or two letters"],
+  ["an element's figure that is no number", el59(E1.replace('foot">25<', 'foot">XL<')), "a number of four characters"],
+  ["an element's figure too long", el59(E1.replace('foot">25<', 'foot">12500<')), "a number of four characters"],
+  ["an element's word with a style", el59(E1.replace('<span class="amb-thumb__corner">', '<span class="amb-thumb__corner" style="color:red">')), "drawn by their classes alone"],
+  ["an element's word with a tone", el59(E1.replace('<span class="amb-thumb__corner">', '<span class="amb-thumb__corner amb-warn">')), "drawn by their classes alone"],
+  ["an element with its word alone", el59(E1.replace(/<span class="amb-thumb__symbol">[\s\S]*<\/span><\/span>$/, "</span>")), "holds its word, its letter and its figure"],
+  ["an element's word outside an element thumb", salt('<span class="amb-row__sub">In the store</span>', '<span class="amb-row__sub"><span class="amb-thumb__corner">Coarse</span></span>'), "stand only in an element thumb"],
   ["a mark's letters sized by hand", salt(LG, LG.replace(">G<", ">GG<")), "sized by its class"],
   ["a mark thumb with no ring", salt(LG, LG.replace("amb-thumb--ring ", "")), "a mark thumb is a ringed thumb"],
   ["two calls in one bar", salt(CALL, CALL + CALL.replace("Turn on", "Update").replace("Turn on notifications", "Update the app")), "one call in the app bar"],
