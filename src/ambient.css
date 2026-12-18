@@ -2643,12 +2643,12 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-thumb--element > .amb-thumb__foot { justify-self: end; font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: 0; }
 .amb-thumb--element.amb-thumb--lg > .amb-thumb__corner, .amb-thumb--element.amb-thumb--lg > .amb-thumb__foot { font-size: 13px; }
 .amb-thumb--element.amb-thumb--lg > .amb-thumb__symbol { font-size: 32px; }
-/* Where an element stands, what stands beside it makes room (the review of 19 Dec 2026). In a list holding one, a row's 44px thumb takes the
-   default 56px room, its shape too, and its hairline starts where the element's row's text does, so every title lines up with the element's.
-   A mini bar holding one grows to 64px, 4px above and below the 56px element, and starts it 12px in, so its square corner stays inside the bar's
-   rounded end; its shell, which reads the same token, keeps the room under it. */
-.amb-list:has(.amb-thumb--element) :is(.amb-row, .amb-row__main) > .amb-thumb--md { width: var(--amb-thumb); height: var(--amb-thumb); }
-.amb-list:has(.amb-thumb--element) :is(.amb-row, .amb-row__main) > .amb-thumb--md > .amb-thumb__shape { width: 40px; height: 40px; }
+/* Where an element stands, what stands beside it makes room (the review of 19 Dec 2026). In a list, a group of settings or a table holding one,
+   a 44px thumb takes the default 56px room, its shape too, and a row's hairline starts where the element's row's text does, so every title and
+   figure lines up with the element's. A mini bar holding one grows to 64px, 4px above and below the 56px element, and starts it 12px in, so its
+   square corner stays inside the bar's rounded end; its shell, which reads the same token, keeps the room under it. */
+:is(.amb-list, .amb-settings, .amb-table):has(.amb-thumb--element) .amb-thumb--md { width: var(--amb-thumb); height: var(--amb-thumb); }
+:is(.amb-list, .amb-settings, .amb-table):has(.amb-thumb--element) .amb-thumb--md > .amb-thumb__shape { width: 40px; height: 40px; }
 .amb-list:has(.amb-thumb--element) .amb-row:has(> .amb-thumb--md, > .amb-row__main > .amb-thumb--md) { --amb-hairline-inset: inherit; }
 .amb-shell:has(> .amb-dock > .amb-mini:not([hidden]) > .amb-thumb--element), .amb-mini:has(> .amb-thumb--element) { --amb-mini-h: 64px; }
 .amb-mini:has(> .amb-thumb--element) { padding-left: var(--amb-space-3); }

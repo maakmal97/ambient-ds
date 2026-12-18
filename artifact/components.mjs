@@ -1394,7 +1394,7 @@ export const COMPONENTS = [
       "56px (the default thumb) or 72px (`amb-thumb--lg`), never `amb-thumb--md` or `amb-thumb--sm`: three lines of 12px need the room. The builder refuses the rest.",
       "The ring carries the family's kind (`amb-kind-1` to `amb-kind-6`); every kind of the family wears the same one. The words are in the ink.",
       "It is hidden from a reader (`aria-hidden=\"true\"`), so the row or heading it stands in says the family and the kind in words a reader hears, `<span class=\"amb-vh\">Grain, Coarse 25, </span>`.",
-      "What stands beside it makes room by itself: in a list that holds one, a row's `amb-thumb--md` is drawn at 56px so every title lines up, and a mini bar that holds one grows to 64px. Write each row's thumb as you would anywhere else.",
+      "What stands beside it makes room by itself: in a list, a group of settings or a table that holds one, an `amb-thumb--md` is drawn at 56px so every title lines up, and a mini bar that holds one grows to 64px. Write each row's thumb as you would anywhere else.",
     ],
     gives: "Each kind's word and figure, and its family's letter and kind.",
   },

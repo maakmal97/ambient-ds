@@ -5690,6 +5690,19 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const after = probe.getBoundingClientRect().height, h = m.getBoundingClientRect().height; e.replaceWith(t); probe.remove();
         return { before, after, h };
       });
+      /* a group of settings and a table holding an element give a 44px thumb the same room: built in the page from the part's own thumbs, read and taken away */
+      const groups = await page.evaluate(() => {
+        const md = document.querySelector(".amb-list .amb-row > .amb-thumb--md"), el = document.querySelector(".amb-list .amb-row > .amb-thumb--element"), host = document.querySelector(".amb-list").parentElement;
+        if (!md || !el) return null;
+        const set = document.createElement("div"); set.className = "amb-settings";
+        [md, el].forEach((t) => { const r = document.createElement("div"); r.className = "amb-setting"; r.appendChild(t.cloneNode(true)); set.appendChild(r); });
+        const tb = document.createElement("table"), tr = tb.insertRow(); tb.className = "amb-table";
+        [md, el].forEach((t) => tr.insertCell().appendChild(t.cloneNode(true)));
+        host.appendChild(set); host.appendChild(tb);
+        const w = (root) => root.querySelector(".amb-thumb--md").getBoundingClientRect().width, out = { settings: w(set), table: w(tb) };
+        set.remove(); tb.remove(); return out;
+      });
+      if (!groups || Math.abs(groups.settings - 56) > 0.5 || Math.abs(groups.table - 56) > 0.5) bad.push(`${K}: a 44px thumb in a group of settings or a table holding an element is not 56px: ${JSON.stringify(groups)}`);
       if (!foot) bad.push(`${K}: no shell with a mini bar to read`);
       else if (Math.abs(foot.after - foot.before - 10) > 0.5 || Math.abs(foot.h - 64) > 0.5) bad.push(`${K}: a shell's room for its mini bar went from ${foot.before} to ${foot.after}px when the bar took an element (the bar ${foot.h}px), not 10px more`);
       const M = room.mini;
