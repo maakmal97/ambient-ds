@@ -5745,7 +5745,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    and dark: a day centred and no wider than its words, a line's words drawn the same as a paragraph's whether they are a button or not, 44px
    or more each way and starting at the padding, a quote on one line however long, inside its bubble, its bar and words measured on it, one
    line open at a time by a tap, Enter or Escape, the acts under the meta at the line's own side, the reply line a row of its own above the
-   field, and nothing sideways. An app's bare button rule, served as a stylesheet of the page's own origin, changes none of it. */
+   field, and nothing sideways. An app's bare button rule, served as a stylesheet of the page's own origin, changes none of it. And Escape
+   (the review of 0.7.60): in a sheet it shuts the line and the sheet stays, a second shuts the sheet; a line on the page behind a sheet is
+   left open, so the act that opened the sheet takes the focus back; a line not drawn takes no Escape; an app's listener on the thread
+   reads the Escape prevented; a sheet still asked to shut after it is told no; a sheet that shuts takes its open lines with it. */
 {
   const bad = [], seen = [];
   const kits = [["shoot", browser]];
@@ -5756,7 +5759,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     const context = await br.newContext({ viewport: { width, height: 844 }, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
     page.on("pageerror", (e) => said.push(String(e)));
     try {
-      await page.route("**/consumer-button.css", (r) => r.fulfill({ contentType: "text/css", body: "button { font-family: monospace; font-weight: 700; color: rgb(255, 0, 0); text-align: center; }" }));
+      await page.route("**/consumer-button.css", (r) => r.fulfill({ contentType: "text/css", body: "button { font-family: monospace; font-weight: 700; color: rgb(255, 0, 0); text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: 2px; text-transform: uppercase; }" }));
       await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
       await page.evaluate(() => { const t = document.getElementById("top"); if (t) t.style.scrollBehavior = "auto"; document.documentElement.style.scrollBehavior = "auto"; document.getElementById("part-acts-1").closest(".amb-thread").scrollIntoView({ block: "center" }); });
       await page.waitForTimeout(150);
@@ -5773,11 +5776,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const th = document.getElementById("part-acts-1").closest(".amb-thread"), form = th.nextElementSibling, T = box(th);
         const days = [...th.querySelectorAll(":scope > .amb-thread__day")].map((d) => { const r = document.createRange(); r.selectNodeContents(d.querySelector("time")); const w = r.getBoundingClientRect(); return { box: box(d), words: { l: w.left, r: w.right, cx: (w.left + w.right) / 2 }, px: parseFloat(getComputedStyle(d).fontSize), ink: ink(d), next: box(d.nextElementSibling) }; });
         const para = th.querySelector("p.amb-msg__text"), ps = getComputedStyle(para);
-        const face = (e) => { const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.fontWeight, s.lineHeight, s.fontStyle].join(" | "); };
+        const face = (e) => { const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.fontWeight, s.lineHeight, s.fontStyle, s.letterSpacing, s.textTransform].join(" | "); };
         const lines = [...th.querySelectorAll(":scope > .amb-msg")].map((m) => {
           const t = m.querySelector(":scope > .amb-msg__text"), s = getComputedStyle(t), g = ground(t), q = t.querySelector(":scope > .amb-msg__quote"), a = m.querySelector(":scope > .amb-msg__acts");
           const lead = q || (() => { const r = document.createRange(); r.selectNodeContents(t); return r.getClientRects()[0]; })();
-          const out = { mine: m.classList.contains("amb-msg--mine"), err: m.classList.contains("is-error"), button: t.tagName === "BUTTON", box: box(t), msg: box(m), face: face(t), bg: s.backgroundColor, color: s.color, ink: ink(t, g), align: s.textAlign,
+          const out = { mine: m.classList.contains("amb-msg--mine"), err: m.classList.contains("is-error"), button: t.tagName === "BUTTON", display: s.display, box: box(t), msg: box(m), face: face(t), bg: s.backgroundColor, color: s.color, ink: ink(t, g), align: s.textAlign,
             start: (lead.getBoundingClientRect ? lead.getBoundingClientRect() : lead).left - t.getBoundingClientRect().left - parseFloat(s.borderLeftWidth) - parseFloat(s.paddingLeft), meta: box(m.querySelector(":scope > .amb-msg__meta")),
             expanded: t.getAttribute("aria-expanded"), id: t.getAttribute("aria-controls") };
           if (q) {
@@ -5792,7 +5795,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         let r = null;
         if (ref) { const rt = ref.querySelector(".amb-compose__ref-text"), rs = getComputedStyle(rt), x = ref.querySelector(".amb-circle"), g = ground(ref);
           r = { box: box(ref), text: box(rt), lh: parseFloat(rs.fontSize) * 1.6, px: parseFloat(rs.fontSize), ink: ink(rt, g), bold: ink(rt.querySelector("b"), g), bar: bar(ref, g), barW: parseFloat(getComputedStyle(ref).borderLeftWidth), cut: rs.overflow + " " + rs.textOverflow + " " + rs.whiteSpace, x: box(x), inside: rt.getBoundingClientRect().right <= x.getBoundingClientRect().left + 0.5 }; }
-        return { T, days, lines, para: face(para), paraBg: ps.backgroundColor, paraColor: ps.color, form: box(form), ref: r, area: { ...box(area), px: parseFloat(getComputedStyle(area).fontSize) }, send: box(send), sideways: document.documentElement.scrollWidth - innerWidth, gap: parseFloat(getComputedStyle(form).columnGap) };
+        const bare = document.getElementById("probe-bare");
+        return { T, days, lines, bare: bare ? getComputedStyle(bare).letterSpacing : "", para: face(para), paraBg: ps.backgroundColor, paraColor: ps.color, form: box(form), ref: r, area: { ...box(area), px: parseFloat(getComputedStyle(area).fontSize) }, send: box(send), sideways: document.documentElement.scrollWidth - innerWidth, gap: parseFloat(getComputedStyle(form).columnGap) };
       }, LONG);
       const check = (g, when) => {
         const W = `${K}${when}`;
@@ -5804,8 +5808,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           if (d.ink < 4.5) bad.push(`${W} day ${i + 1}: reads ${d.ink.toFixed(2)}:1 on its ground`);
           if (d.box.b > d.next.t + 0.5) bad.push(`${W} day ${i + 1}: runs into the line under it`);
         });
+        if (g.lines.filter((l) => l.quote).length !== 2 || g.lines.filter((l) => l.acts).length !== 4) bad.push(`${W}: ${g.lines.filter((l) => l.quote).length} quotes and ${g.lines.filter((l) => l.acts).length} lines that open in the Parts' thread, not 2 and 4`);
+        if (!g.ref && when !== " (no reply line)") bad.push(`${W}: no reply line in the Parts' box`);
         g.lines.forEach((l, i) => {
           const L = `${W} line ${i + 1}`;
+          if (l.button && l.display !== "block") bad.push(`${L}: words that open are display ${l.display}, not block`);
           if (l.face !== g.para) bad.push(`${L}: drawn in ${l.face}, not a paragraph line's ${g.para}`);
           if (!l.mine && (l.bg !== g.paraBg || l.color !== g.paraColor)) bad.push(`${L}: its ground is ${l.bg} and its words ${l.color}, not a paragraph line's ${g.paraBg} and ${g.paraColor}`);
           if (l.ink < 4.5) bad.push(`${L}: its words read ${l.ink.toFixed(2)}:1 on the bubble`);
@@ -5884,12 +5891,74 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       if ((await btn(3).getAttribute("aria-expanded")) !== "true") bad.push(`${K}: a third tap did not open the line again`);
       check(await read(), " (long quotes, a short line)");
       /* an app's bare button rule moves nothing */
-      await page.evaluate(() => new Promise((done) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "./consumer-button.css"; l.onload = done; l.onerror = done; document.head.append(l); }));
+      await page.evaluate(() => new Promise((done) => { const b = document.createElement("button"); b.id = "probe-bare"; b.type = "button"; b.textContent = "x"; document.body.append(b); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "./consumer-button.css"; l.onload = done; l.onerror = done; document.head.append(l); }));
       await page.waitForTimeout(80);
-      check(await read(), " (an app's button rule)");
+      g = await read();
+      if (g.bare !== "2px") bad.push(`${K}: the app's button rule did not reach a bare button (letter-spacing ${g.bare})`);
+      check(g, " (an app's button rule)");
       /* with no reply line the field and Send are one row, as before */
       await page.evaluate(() => document.getElementById("part-acts-1").closest(".amb-thread").nextElementSibling.querySelector(".amb-compose__ref").remove());
       check(await read(), " (no reply line)");
+      /* Escape and the layers (the review of 0.7.60): an app's listener on the thread and on the document reads the Escape prevented */
+      await page.evaluate(() => {
+        const th = document.getElementById("part-acts-1").closest(".amb-thread");
+        self.__esc = [];
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") self.__esc.push("doc:" + e.defaultPrevented); });
+        th.addEventListener("keydown", (e) => { if (e.key === "Escape") self.__esc.push("thread:" + e.defaultPrevented); });
+        const d = document.createElement("dialog"); d.className = "amb-sheet"; d.id = "probe-sheet"; d.setAttribute("aria-label", "A thread in a sheet");
+        const c = th.cloneNode(true);
+        c.querySelectorAll("[aria-controls]").forEach((b) => { b.setAttribute("aria-controls", "sheet-" + b.getAttribute("aria-controls")); b.setAttribute("aria-expanded", "false"); });
+        c.querySelectorAll(".amb-msg__acts[id]").forEach((a) => { a.id = "sheet-" + a.id; a.hidden = true; });
+        d.append(c);
+        document.getElementById("sheet-actions").after(d);
+      });
+      const escOf = () => page.evaluate(() => self.__esc.splice(0));
+      const lineOf = (id) => page.evaluate((id) => { const b = document.querySelector(`[aria-controls="${id}"]`); return { ex: b.getAttribute("aria-expanded"), shown: !document.getElementById(id).hidden, focus: document.activeElement === b, open: document.getElementById("probe-sheet").open }; }, id);
+      if ((await btn(3).getAttribute("aria-expanded")) !== "true") await hit(3);
+      await page.locator("#part-acts-3 > :first-child").focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      let heardE = (await escOf()).join(" ");
+      if (heardE !== "thread:true doc:true") bad.push(`${K}: an Escape that shut a line on the page was heard as "${heardE}", not prevented on the thread and the document`);
+      /* in a sheet: the first Escape shuts the line and the sheet stays, the second shuts the sheet */
+      await page.evaluate(() => document.getElementById("probe-sheet").showModal()); await page.waitForTimeout(80);
+      const sb = page.locator('[aria-controls="sheet-part-acts-2"]');
+      if (touch) await sb.tap(); else await sb.click();
+      await page.waitForTimeout(80);
+      await page.locator("#sheet-part-acts-2 > :first-child").focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      let st = await lineOf("sheet-part-acts-2");
+      if (st.ex !== "false" || st.shown || !st.focus || !st.open) bad.push(`${K}: Escape in a sheet left its line ${st.ex}, the focus ${st.focus ? "on its words" : "elsewhere"}, and the sheet ${st.open ? "open" : "shut"}`);
+      await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      if ((await lineOf("sheet-part-acts-2")).open) bad.push(`${K}: a second Escape did not shut the sheet`);
+      /* a browser that asks the sheet to shut after that Escape is told no, and only then */
+      await page.evaluate(() => document.getElementById("probe-sheet").showModal()); await page.waitForTimeout(80);
+      if (touch) await sb.tap(); else await sb.click();
+      await page.waitForTimeout(80);
+      const asked = await page.evaluate(() => new Promise((done) => {
+        const d = document.getElementById("probe-sheet"), act = document.querySelector("#sheet-part-acts-2 > :first-child");
+        act.focus(); act.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+        const c1 = new Event("cancel", { cancelable: true }); d.dispatchEvent(c1);
+        setTimeout(() => { const c2 = new Event("cancel", { cancelable: true }); d.dispatchEvent(c2); done([c1.defaultPrevented, c2.defaultPrevented]); }, 20);
+      }));
+      if (asked[0] !== true || asked[1] !== false) bad.push(`${K}: a sheet asked to shut straight after an Escape that shut its line was told ${asked[0] ? "no" : "yes"}, and later ${asked[1] ? "no" : "yes"}`);
+      /* a sheet that shuts takes its open line with it */
+      if (touch) await sb.tap(); else await sb.click();
+      await page.waitForTimeout(80);
+      await page.evaluate(() => document.getElementById("probe-sheet").close()); await page.waitForTimeout(80);
+      if ((await lineOf("sheet-part-acts-2")).ex !== "false") bad.push(`${K}: a sheet shut by the app left its line open`);
+      /* a line on the page behind a sheet its act opened is left open, and the act takes the focus back */
+      if ((await btn(3).getAttribute("aria-expanded")) !== "true") await hit(3);
+      await escOf();
+      await page.evaluate(() => { const a = document.querySelector("#part-acts-3 > :first-child"); a.addEventListener("click", () => document.getElementById("probe-sheet").showModal(), { once: true }); a.focus(); });
+      await page.keyboard.press("Enter"); await page.waitForTimeout(80);
+      await page.keyboard.press("Escape"); await page.waitForTimeout(120);
+      const behind = await page.evaluate(() => ({ open: document.getElementById("probe-sheet").open, ex: document.querySelector('[aria-controls="part-acts-3"]').getAttribute("aria-expanded"), focus: document.activeElement === document.querySelector("#part-acts-3 > :first-child") }));
+      heardE = (await escOf()).join(" ");
+      if (behind.open || behind.ex !== "true" || !behind.focus || !/doc:false/.test(heardE)) bad.push(`${K}: Escape in a sheet opened by a line's act left the sheet ${behind.open ? "open" : "shut"}, the line behind ${behind.ex}, the focus ${behind.focus ? "on the act" : "elsewhere"}, heard "${heardE}"`);
+      /* a line not drawn takes no Escape */
+      await page.evaluate(() => { document.getElementById("part-acts-1").closest(".amb-thread").hidden = true; document.activeElement.blur(); });
+      await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      heardE = (await escOf()).join(" ");
+      const unseen = await page.evaluate(() => { const th = document.getElementById("part-acts-1").closest(".amb-thread"); th.hidden = false; return document.querySelector('[aria-controls="part-acts-3"]').getAttribute("aria-expanded"); });
+      if (heardE !== "doc:false" || unseen !== "true") bad.push(`${K}: an Escape with the open line's thread hidden was heard as "${heardE}" and left the line ${unseen}`);
       if (said.length) bad.push(`${K}: ${said.join("; ")}`);
       seen.push(K);
     } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
