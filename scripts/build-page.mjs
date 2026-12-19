@@ -1513,18 +1513,69 @@ for (const j of find(top, is("amb-journal"))) {
   }
 }
 const SENT = ["Sending", "Sent", "Not sent"], HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
-for (const th of find(top, is("amb-thread"))) for (const msg of els(th)) {
-  const k = els(msg), meta = k[1], mine = msg.cls.includes("amb-msg--mine");
-  if (msg.tag !== "li" || !msg.cls.includes("amb-msg") || !k[0] || !k[0].cls.includes("amb-msg__text") || !meta || !meta.cls.includes("amb-msg__meta")) { bad(msg, 'a line of a thread is <li class="amb-msg"> (theirs) or <li class="amb-msg amb-msg--mine">, holding <p class="amb-msg__text"> and then <p class="amb-msg__meta">'); break; }
-  const time = els(meta).find((n) => n.tag === "time"), st = find(meta, is("amb-msg__state"))[0], word = st ? said(st) : "", told = /\b(read|seen|delivered)\b/i.exec(spoken(meta));
-  if (!time || !HHMM.test(said(time))) { bad(meta, `a line's time reads "${time ? said(time) : ""}": who, then <time datetime="2026-11-14T14:12">14:12</time>, on the 24-hour clock`); break; }
-  if (told) { bad(meta, `a line says it was ${told[0]}: a thread says where a line is (Sending, Sent, Not sent), never whether it was read`); break; }
-  if (mine ? !SENT.includes(word) : !!st) { bad(meta, mine ? `a line of mine with the state "${word}": its meta ends with <span class="amb-msg__state">Sending</span>, Sent or Not sent` : "a line of theirs with a state: only a line of mine says where it is"); break; }
-  if ((word === "Not sent") !== msg.cls.includes("is-error") || (word === "Not sent" && !find(meta, (n) => n.tag === "button" && said(n)).length)) { bad(msg, 'a line not sent is <li class="amb-msg amb-msg--mine is-error">, and its meta ends with <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>'); break; }
+/* 0.7.60: a thread may hold days (li.amb-thread__day) over its lines, a line may quote another (span.amb-msg__quote first in its
+   words), and a line's words may be a button that opens its acts (p.amb-msg__acts, after its meta). A boolean attribute is read
+   with every quoted value taken out first, so a word inside a label never passes for it */
+const boolOn = (n, a) => new RegExp("(^|\\s)" + a + "(?=\\s|=|/|$)").test(n.attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
+const LINE_FIX = 'a line of a thread is <li class="amb-msg"> (theirs) or <li class="amb-msg amb-msg--mine">, holding <p class="amb-msg__text"> and then <p class="amb-msg__meta">; a line that opens its acts holds <button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="its-acts">, its meta, then <p class="amb-msg__acts" id="its-acts" hidden>';
+const QUOTE_FIX = 'a quote stands first in a line\'s words: <span class="amb-msg__quote"><b class="amb-msg__quote-who">You</b><span class="amb-msg__quote-text">the words it answers</span></span>, then the reply';
+const ACT_FIX = 'a line\'s acts are one to four <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Reply</button>, each with words, and nothing else';
+for (const th of find(top, is("amb-thread"))) {
+  const kids = els(th), days = kids.some((n) => n.cls.includes("amb-thread__day"));
+  let dayAt = "", since = 1, opened = 0;
+  for (const msg of kids) {
+    if (msg.cls.includes("amb-thread__day")) {
+      const t = els(msg), dt = t.length === 1 && t[0].tag === "time" ? attr(t[0], "datetime") || "" : "";
+      if (msg.tag !== "li" || t.length !== 1 || t[0].tag !== "time" || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(dt) || !said(t[0]) || loose(msg)) { bad(msg, 'a day in a thread is <li class="amb-thread__day"><time datetime="2026-11-14">Today</time></li>: one time, its datetime the day alone, its words Today, Yesterday or the day'); break; }
+      if (!since) { bad(msg, "two days with no line between them: a day stands over the lines of that day, so a day with none is left out"); break; }
+      if (dayAt && dt <= dayAt) { bad(msg, `a day of ${dt} stands after the day of ${dayAt}: a thread runs oldest first, and each day stands once`); break; }
+      dayAt = dt; since = 0; continue;
+    }
+    const k = els(msg), meta = k[1], mine = msg.cls.includes("amb-msg--mine"), text = k[0];
+    const opens = text && text.tag === "button", asText = text && (text.tag === "p" || opens);
+    if (msg.tag !== "li" || !msg.cls.includes("amb-msg") || !text || !asText || !text.cls.includes("amb-msg__text") || !meta || !meta.cls.includes("amb-msg__meta") || k.length > (opens ? 3 : 2)) { bad(msg, LINE_FIX); break; }
+    if (days && !dayAt) { bad(msg, 'a thread that holds days opens with one: <li class="amb-thread__day"><time datetime="2026-11-14">Today</time></li> stands over its first line'); break; }
+    since++;
+    const time = els(meta).find((n) => n.tag === "time"), st = find(meta, is("amb-msg__state"))[0], word = st ? said(st) : "", told = /\b(read|seen|delivered)\b/i.exec(spoken(meta));
+    if (!time || !HHMM.test(said(time))) { bad(meta, `a line's time reads "${time ? said(time) : ""}": who, then <time datetime="2026-11-14T14:12">14:12</time>, on the 24-hour clock`); break; }
+    if (days && (attr(time, "datetime") || "").slice(0, 10) !== dayAt) { bad(time, `a line of ${(attr(time, "datetime") || "").slice(0, 10) || "no day"} stands under the day of ${dayAt}: each line stands under its own day, its time's datetime on that day`); break; }
+    if (told) { bad(meta, `a line says it was ${told[0]}: a thread says where a line is (Sending, Sent, Not sent), never whether it was read`); break; }
+    if (mine ? !SENT.includes(word) : !!st) { bad(meta, mine ? `a line of mine with the state "${word}": its meta ends with <span class="amb-msg__state">Sending</span>, Sent or Not sent` : "a line of theirs with a state: only a line of mine says where it is"); break; }
+    if ((word === "Not sent") !== msg.cls.includes("is-error") || (word === "Not sent" && !find(meta, (n) => n.tag === "button" && said(n)).length)) { bad(msg, 'a line not sent is <li class="amb-msg amb-msg--mine is-error">, and its meta ends with <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>'); break; }
+    /* the quote: one, first in the words, its who and its words, nothing that acts, and a reply after it */
+    const quotes = find(text, is("amb-msg__quote"));
+    if (quotes.length) {
+      const q = quotes[0], qk = els(q), first = text.kids.findIndex((x) => x === q);
+      if (quotes.length > 1 || q.tag !== "span" || text.kids.slice(0, first).some((x) => x.text !== undefined && x.text.trim()) || els(text)[0] !== q || qk.length !== 2 || qk[0].tag !== "b" || !qk[0].cls.includes("amb-msg__quote-who") || qk[1].tag !== "span" || !qk[1].cls.includes("amb-msg__quote-text") || !said(qk[0]) || !said(qk[1]) || loose(q) || find(q, (n) => ["button", "a", "input", "select", "textarea"].includes(n.tag)).length) { bad(q, QUOTE_FIX); break; }
+      if (!said(text, "amb-msg__quote")) { bad(text, "a line that holds a quote and no words of its own: the reply follows the quote"); break; }
+    }
+    if (find(text, (n) => ["button", "a", "input", "select", "textarea"].includes(n.tag)).length) { bad(text, "a control inside a line's words: the words are the line's one tap, and what a line does stands in its acts"); break; }
+    if (!opens) { if (find(msg, is("amb-msg__acts")).length) { bad(msg, "a line's acts with words that cannot open them: the words are <button type=\"button\" class=\"amb-msg__text\" aria-expanded=\"false\" aria-controls=\"its-acts\">"); break; } continue; }
+    /* a line that opens its acts */
+    const acts = k[2], ex = attr(text, "aria-expanded"), id = attr(text, "aria-controls");
+    if (attr(text, "type") !== "button" || !["true", "false"].includes(ex) || !id || !acts || acts.tag !== "p" || !acts.cls.includes("amb-msg__acts") || attr(acts, "id") !== id) { bad(text, LINE_FIX); break; }
+    if (mine && word !== "Sent") { bad(text, `a line of mine still "${word}" opens its acts: only a line that has arrived can be answered or copied, so its words stay a <p>`); break; }
+    if ((ex === "true") === boolOn(acts, "hidden")) { bad(acts, ex === "true" ? 'a line open (aria-expanded="true") whose acts are hidden: its acts show while it is open' : 'a line shut (aria-expanded="false") whose acts show: its acts carry hidden while it is shut'); break; }
+    if (ex === "true" && ++opened > 1) { bad(text, "two lines open in one thread: one line opens at a time"); break; }
+    const pills = els(acts);
+    if (!pills.length || pills.length > 4 || loose(acts) || pills.some((b) => b.tag !== "button" || attr(b, "type") !== "button" || !b.cls.includes("amb-pill") || !b.cls.includes("amb-pill--sm") || !b.cls.includes("amb-pill--quiet") || ["amb-pill--accent", "amb-pill--block", "amb-pill--bar", "amb-pill--danger"].some((c) => b.cls.includes(c)) || !said(b))) { bad(acts, ACT_FIX); break; }
+    const names = pills.map((b) => said(b).toLowerCase());
+    if (new Set(names).size !== names.length) { bad(acts, "two acts of one name on a line: each does a different thing"); break; }
+  }
+  if (days && !since) bad(kids[kids.length - 1], "a thread ends on a day with no line under it: a day stands over the lines it holds");
 }
+for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands only in a thread, between its lines"], ["amb-msg__quote", "amb-msg__text", "a quote stands only first in a line's words"], ["amb-msg__quote-who", "amb-msg__quote", "a quote's who stands only in a quote"], ["amb-msg__quote-text", "amb-msg__quote", "a quote's words stand only in a quote"], ["amb-msg__acts", "amb-msg", "a line's acts stand only in a line of a thread, after its meta"], ["amb-compose__ref", "amb-compose", "a reply line stands only in a box to write in, first"], ["amb-compose__ref-text", "amb-compose__ref", "a reply line's words stand only in a reply line"]])
+  for (const n of find(top, is(c))) if (!within(n, inside)) bad(n, `${open(n)} outside its part: ${what}`);
 for (const c of find(top, is("amb-compose"))) {
-  const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button");
-  if (field.length !== 1 || !attr(field[0], "aria-label") || send.length !== 1 || !attr(send[0], "aria-label")) bad(c, 'a box to write in is <form class="amb-compose"> holding one <textarea class="amb-input" rows="1" aria-label="A message to whom"> and one <button type="button" class="amb-circle amb-circle--lg" aria-label="Send">');
+  const refs = els(c).filter((n) => n.cls.includes("amb-compose__ref")), inRef = (n) => !!within(n, "amb-compose__ref");
+  const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button" && !inRef(n));
+  if (field.length !== 1 || !attr(field[0], "aria-label") || send.length !== 1 || !attr(send[0], "aria-label")) { bad(c, 'a box to write in is <form class="amb-compose"> holding one <textarea class="amb-input" rows="1" aria-label="A message to whom"> and one <button type="button" class="amb-circle amb-circle--lg" aria-label="Send">'); continue; }
+  if (find(c, is("amb-compose__ref")).length > 1) { bad(c, "two reply lines in one box: a message answers one line"); continue; }
+  const ref = refs[0];
+  if (!ref) continue;
+  const rk = els(ref), rt = rk[0], x = rk[1];
+  if (els(c)[0] !== ref || ref.tag !== "p" || rk.length !== 2 || loose(ref) || rt.tag !== "span" || !rt.cls.includes("amb-compose__ref-text") || !said(rt) || find(rt, (n) => ["button", "a", "input"].includes(n.tag)).length || x.tag !== "button" || attr(x, "type") !== "button" || !x.cls.includes("amb-circle") || !attr(x, "aria-label"))
+    bad(ref, 'a reply line stands first in the box: <p class="amb-compose__ref"><span class="amb-compose__ref-text"><b>Replying to Harbour Mart</b> the words it answers</span><button type="button" class="amb-circle" aria-label="Cancel the reply">...</button></p>');
 }
 for (const f of find(top, is("amb-input--code"))) {
   const field = within(f, "amb-field"), type = attr(f, "type"), cut = /\bmaxlength=/.test(f.attrs);
