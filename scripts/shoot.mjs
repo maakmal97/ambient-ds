@@ -5870,7 +5870,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const heard = await page.evaluate(() => self.__lines.join(" "));
       if (!/part-acts-2:false/.test(heard) || !/part-acts-3:true/.test(heard)) bad.push(`${K}: amb:line said "${heard}", not the second line shut and the third opened`);
       /* Escape from one of its acts shuts it and gives the focus back to its words; Enter opens it again; a second tap shuts it */
-      await page.locator("#part-acts-3 > :first-child").focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      await page.locator("#part-acts-3 > .amb-pill").first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
       const esc = await page.evaluate(() => { const b = document.querySelector('[aria-controls="part-acts-3"]'); return { ex: b.getAttribute("aria-expanded"), hidden: document.getElementById("part-acts-3").hidden, focus: document.activeElement === b }; });
       if (esc.ex !== "false" || !esc.hidden || !esc.focus) bad.push(`${K}: Escape left the line ${esc.ex}, its acts ${esc.hidden ? "hidden" : "shown"}, the focus ${esc.focus ? "on its words" : "elsewhere"}`);
       await page.keyboard.press("Enter"); await page.waitForTimeout(80);
@@ -5885,7 +5885,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         document.querySelector('[aria-controls="part-acts-1"]').textContent = "1";
         th.nextElementSibling.querySelector(".amb-compose__ref-text").lastChild.textContent = " " + LONG;
         const acts = document.getElementById("part-acts-3");
-        for (const word of ["Pin", "Forward", "Select", "Report"]) { const b = acts.firstElementChild.cloneNode(true); b.textContent = word; acts.append(b); }
+        for (const word of ["Pin", "Forward", "Select", "Report"]) { const b = acts.querySelector(".amb-pill").cloneNode(true); b.textContent = word; acts.append(b); }
       }, LONG);
       await hit(3);
       if ((await btn(3).getAttribute("aria-expanded")) !== "true") bad.push(`${K}: a third tap did not open the line again`);
@@ -5915,7 +5915,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const escOf = () => page.evaluate(() => self.__esc.splice(0));
       const lineOf = (id) => page.evaluate((id) => { const b = document.querySelector(`[aria-controls="${id}"]`); return { ex: b.getAttribute("aria-expanded"), shown: !document.getElementById(id).hidden, focus: document.activeElement === b, open: document.getElementById("probe-sheet").open }; }, id);
       if ((await btn(3).getAttribute("aria-expanded")) !== "true") await hit(3);
-      await page.locator("#part-acts-3 > :first-child").focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      await page.locator("#part-acts-3 > .amb-pill").first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
       let heardE = (await escOf()).join(" ");
       if (heardE !== "thread:true doc:true") bad.push(`${K}: an Escape that shut a line on the page was heard as "${heardE}", not prevented on the thread and the document`);
       /* in a sheet: the first Escape shuts the line and the sheet stays, the second shuts the sheet */
@@ -5923,7 +5923,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const sb = page.locator('[aria-controls="sheet-part-acts-2"]');
       if (touch) await sb.tap(); else await sb.click();
       await page.waitForTimeout(80);
-      await page.locator("#sheet-part-acts-2 > :first-child").focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      await page.locator("#sheet-part-acts-2 > .amb-pill").first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
       let st = await lineOf("sheet-part-acts-2");
       if (st.ex !== "false" || st.shown || !st.focus || !st.open) bad.push(`${K}: Escape in a sheet left its line ${st.ex}, the focus ${st.focus ? "on its words" : "elsewhere"}, and the sheet ${st.open ? "open" : "shut"}`);
       await page.keyboard.press("Escape"); await page.waitForTimeout(80);
@@ -5933,7 +5933,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       if (touch) await sb.tap(); else await sb.click();
       await page.waitForTimeout(80);
       const asked = await page.evaluate(() => new Promise((done) => {
-        const d = document.getElementById("probe-sheet"), act = document.querySelector("#sheet-part-acts-2 > :first-child");
+        const d = document.getElementById("probe-sheet"), act = document.querySelector("#sheet-part-acts-2 > .amb-pill");
         act.focus(); act.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
         const c1 = new Event("cancel", { cancelable: true }); d.dispatchEvent(c1);
         setTimeout(() => { const c2 = new Event("cancel", { cancelable: true }); d.dispatchEvent(c2); done([c1.defaultPrevented, c2.defaultPrevented]); }, 20);
@@ -5947,10 +5947,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       /* a line on the page behind a sheet its act opened is left open, and the act takes the focus back */
       if ((await btn(3).getAttribute("aria-expanded")) !== "true") await hit(3);
       await escOf();
-      await page.evaluate(() => { const a = document.querySelector("#part-acts-3 > :first-child"); a.addEventListener("click", () => document.getElementById("probe-sheet").showModal(), { once: true }); a.focus(); });
+      await page.evaluate(() => { const a = document.querySelector("#part-acts-3 > .amb-pill"); a.addEventListener("click", () => document.getElementById("probe-sheet").showModal(), { once: true }); a.focus(); });
       await page.keyboard.press("Enter"); await page.waitForTimeout(80);
       await page.keyboard.press("Escape"); await page.waitForTimeout(120);
-      const behind = await page.evaluate(() => ({ open: document.getElementById("probe-sheet").open, ex: document.querySelector('[aria-controls="part-acts-3"]').getAttribute("aria-expanded"), focus: document.activeElement === document.querySelector("#part-acts-3 > :first-child") }));
+      const behind = await page.evaluate(() => ({ open: document.getElementById("probe-sheet").open, ex: document.querySelector('[aria-controls="part-acts-3"]').getAttribute("aria-expanded"), focus: document.activeElement === document.querySelector("#part-acts-3 > .amb-pill") }));
       heardE = (await escOf()).join(" ");
       if (behind.open || behind.ex !== "true" || !behind.focus || !/doc:false/.test(heardE)) bad.push(`${K}: Escape in a sheet opened by a line's act left the sheet ${behind.open ? "open" : "shut"}, the line behind ${behind.ex}, the focus ${behind.focus ? "on the act" : "elsewhere"}, heard "${heardE}"`);
       /* a line not drawn takes no Escape */
@@ -5971,6 +5971,178 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.60's thread parts", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.60's thread parts ---- */
+/* ---- 0.7.61's thread parts ---- Seen and its ticks, the reactions under a line, the row to choose one from and Delete, read on the
+   Parts' thread in the shooting browser at 320 and 390 by touch and 1180 by mouse, light and dark, at 390 under forced colours and at 390
+   with the text at 200%:
+   each tick drawn (pixels in the word's own colour, two strokes for Seen) 2px before its word and centred on it; Seen in a colour of
+   its own beside Sent's, 4.5:1 on the ground it stands on, the ticks 3:1; each reaction to choose 44px each way by hit test, the row
+   inside the line's acts, wrapping where six do not fit and keeping to the line's side; the one chosen inside a 2px ring 3:1 on the
+   well and on the ground (Highlight under forced colours), the rest with none; the reactions under a line at its own side, under the
+   meta, 12px or more; Edited before the time and read; Delete last at my line's end; and Escape from a reaction shuts its line.
+   The review of 0.7.61: the ticks a third larger than the word at every text size; Seen's two ticks hold 1.4 times Sent's one in pixels;
+   the keyboard's ring on a reaction is the ink, never the chosen one's accent; under forced colours a reaction not chosen has a 1px edge. */
+{
+  const bad = [], seen = [], ticks = {};
+  const views = [[320, true, "light", false], [320, true, "dark", false], [390, true, "light", false], [390, true, "dark", false], [1180, false, "light", false], [1180, false, "dark", false], [390, true, "light", true], [390, true, "dark", true], [390, true, "light", false, true]];
+  for (const [width, touch, scheme, forced, big] of views) {
+    const K = `${width} ${scheme}${forced ? " forced colours" : ""}${big ? " 200% text" : ""}`;
+    const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, hasTouch: touch, forcedColors: forced ? "active" : "none" }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      await page.evaluate((big) => { const t = document.getElementById("top"); if (t) t.style.scrollBehavior = "auto"; document.documentElement.style.scrollBehavior = "auto"; if (big) document.documentElement.style.fontSize = "200%"; }, !!big);
+      if (big) await page.waitForTimeout(150);
+      const tap = async (sel) => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); if (touch) await l.tap(); else await l.click(); await page.waitForTimeout(120); };
+      /* every line of the Parts' thread open in turn, read, then the next */
+      const ids = await page.evaluate(() => [...document.getElementById("part-acts-1").closest(".amb-thread").querySelectorAll(":scope > .amb-msg > button.amb-msg__text")].map((b) => b.getAttribute("aria-controls")));
+      const read = (id) => page.evaluate((id) => {
+        const rgba = (c) => { const m = (c || "").match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number), k = /^color\(srgb/.test(c) ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
+        const over = (t, b) => [0, 1, 2].map((i) => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+        const ground = (el) => { const ls = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) { ls.push(c); if (c[3] >= 1) break; } } let g = ls.length && ls[ls.length - 1][3] >= 1 ? ls.pop() : null; if (!g) return null; for (let i = ls.length - 1; i >= 0; i--) g = over(ls[i], g); return g; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const ratio = (fg, bg) => { if (!bg) return 0; const f = fg[3] < 1 ? over(fg, bg) : fg, x = lum(f), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2 }; };
+        const words = (e) => { const r = document.createRange(), n = [...e.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!n) return null; r.selectNodeContents(n); const b = r.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, cy: (b.top + b.bottom) / 2 }; };
+        const probe = document.createElement("span"); probe.style.color = "Highlight"; document.body.append(probe); const highlight = getComputedStyle(probe).color; probe.remove();
+        const th = document.getElementById(id).closest(".amb-thread");
+        const states = [...th.querySelectorAll(".amb-msg__state")].map((st, i) => {
+          const svg = st.querySelector(":scope > svg"), w = words(st), g = ground(st), s = getComputedStyle(st);
+          return { i, word: st.textContent.trim(), seen: st.classList.contains("is-seen"), color: s.color, weight: s.fontWeight, ink: ratio(rgba(s.color), g), px: parseFloat(s.fontSize), words: w, svg: svg ? { ...box(svg), color: getComputedStyle(svg).color, ink: ratio(rgba(getComputedStyle(svg).color), g), href: svg.querySelector("use").getAttribute("href") } : null, ground: g };
+        });
+        const lines = [...th.querySelectorAll(":scope > .amb-msg")].map((m) => {
+          const t = m.querySelector(":scope > .amb-msg__text"), meta = m.querySelector(":scope > .amb-msg__meta"), rx = m.querySelector(":scope > .amb-msg__rx"), a = m.querySelector(":scope > .amb-msg__acts");
+          const edited = [...meta.querySelectorAll(":scope > span")].find((s) => s.textContent.trim() === "Edited"), time = meta.querySelector("time");
+          const out = { id: t.getAttribute("aria-controls"), mine: m.classList.contains("amb-msg--mine"), open: t.getAttribute("aria-expanded") === "true", text: box(t), meta: box(meta) };
+          if (edited) out.edited = { ...box(edited), time: box(time), ink: ratio(rgba(getComputedStyle(edited).color), ground(edited)), px: parseFloat(getComputedStyle(edited).fontSize) };
+          if (rx) out.rx = { ...box(rx), chips: [...rx.children].map((c) => ({ ...box(c), px: parseFloat(getComputedStyle(c).fontSize), ink: ratio(rgba(getComputedStyle(c).color), ground(c)), face: words(c) })) };
+          if (a && !a.hidden) {
+            const row = a.querySelector(":scope > .amb-react"), pills = [...a.querySelectorAll(":scope > .amb-pill")];
+            out.acts = { ...box(a), pills: pills.map((p) => ({ ...box(p), word: p.textContent.trim(), danger: p.classList.contains("amb-pill--danger"), ink: ratio(rgba(getComputedStyle(p).color), ground(p)) })) };
+            if (row) out.react = { ...box(row), opts: [...row.children].map((o) => {
+              const b = box(o), s = getComputedStyle(o), hits = o;
+              const g = ground(o.parentElement), well = rgba(s.backgroundColor);
+              return { ...b, name: o.getAttribute("aria-label"), pressed: o.getAttribute("aria-pressed") === "true", hits, ring: parseFloat(s.borderTopWidth), ringColor: s.borderTopColor, onWell: ratio(rgba(s.borderTopColor), well[3] ? over(well, g || [255, 255, 255, 1]) : g), onGround: ratio(rgba(s.borderTopColor), g), px: parseFloat(s.fontSize) };
+            }) };
+          }
+          return out;
+        });
+        /* each reaction tapped where it stands in view, after every box is read: a tap at its middle and 21px from it each way lands on it */
+        for (const l of lines) if (l.react) for (const x of l.react.opts) {
+          const o = x.hits; o.scrollIntoView({ block: "center", inline: "nearest" });
+          const b = box(o);
+          x.hits = [[b.cx, b.cy], [b.cx - 21, b.cy], [b.cx + 21, b.cy], [b.cx, b.cy - 21], [b.cx, b.cy + 21]].map(([px, py]) => { const h = document.elementFromPoint(px, py); return !!h && (h === o || o.contains(h)); });
+        }
+        return { states, lines, highlight, sideways: document.documentElement.scrollWidth - innerWidth };
+      }, id);
+      const shotOf = async (b) => floodPng(await page.screenshot({ type: "png", clip: { x: Math.max(0, b.l - 1), y: Math.max(0, b.t - 1), width: b.w + 2, height: b.h + 2 } }));
+      const rgbaN = (c) => { const m = (c || "").match(/[\d.]+/g); if (!m) return [0, 0, 0]; const v = m.map(Number), k = /^color\(srgb/.test(c) ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k]; };
+      const near = (p, c, d) => Math.abs(p[0] - c[0]) + Math.abs(p[1] - c[1]) + Math.abs(p[2] - c[2]) <= d;
+      const done = new Set();
+      for (const id of ids) {
+        if ((await page.locator(`[aria-controls="${id}"]`).getAttribute("aria-expanded")) !== "true") await tap(`[aria-controls="${id}"]`);
+        const g = await read(id), W = `${K} (${id} open)`;
+        if (g.sideways > 0) bad.push(`${W}: the page scrolls ${g.sideways}px sideways`);
+        if (!done.has("states")) {
+          done.add("states");
+          const seenSt = g.states.filter((s) => s.word === "Seen"), sentSt = g.states.filter((s) => s.word === "Sent");
+          if (seenSt.length < 2 || sentSt.length < 1) bad.push(`${W}: ${seenSt.length} lines Seen and ${sentSt.length} Sent in the Parts' thread, not 2 and 1 or more`);
+          for (const s of [...seenSt, ...sentSt]) {
+            const S = `${W} ${s.word}`;
+            if (!s.svg) { bad.push(`${S}: no ticks before the word`); continue; }
+            if (s.svg.href !== (s.word === "Seen" ? "#amb-checks" : "#amb-check")) bad.push(`${S}: drawn with ${s.svg.href}`);
+            if (s.svg.w < 12 || s.svg.h < 12) bad.push(`${S}: the ticks are ${s.svg.w.toFixed(1)} by ${s.svg.h.toFixed(1)}px`);
+            if (Math.abs(s.svg.h - Math.max(16, s.px * 4 / 3)) > 0.75) bad.push(`${S}: the ticks are ${s.svg.h.toFixed(1)}px beside a word of ${s.px}px, not a third larger`);
+            if (!s.words || Math.abs(s.words.l - s.svg.r - 2) > 0.75) bad.push(`${S}: the ticks stand ${s.words ? (s.words.l - s.svg.r).toFixed(1) : "?"}px before the word, not 2`);
+            if (s.words && Math.abs(s.words.cy - s.svg.cy) > 1.5) bad.push(`${S}: the ticks' middle is ${(s.svg.cy - s.words.cy).toFixed(1)}px off the word's`);
+            if (s.svg.color !== s.color) bad.push(`${S}: the ticks are ${s.svg.color}, the word ${s.color}`);
+            if (s.ink < 4.5 || s.px < 12) bad.push(`${S}: the word is ${s.px}px at ${s.ink.toFixed(2)}:1 on its ground`);
+            if (s.svg.ink < 3) bad.push(`${S}: the ticks read ${s.svg.ink.toFixed(2)}:1 on their ground`);
+            if (s.weight !== "700") bad.push(`${S}: the word's weight is ${s.weight}`);
+            /* the ticks as pixels: the word's colour inside their box, two strokes apart for Seen */
+            const at = await page.evaluate(([id, i]) => { const svg = document.getElementById(id).closest(".amb-thread").querySelectorAll(".amb-msg__state")[i].querySelector(":scope > svg"); svg.scrollIntoView({ block: "center" }); const r = svg.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; }, [id, s.i]);
+            const png = await shotOf(at), ink = rgbaN(s.color), cols = new Array(png.w).fill(0);
+            let n = 0;
+            for (let y = 0; y < png.h; y++) for (let x = 0; x < png.w; x++) if (near(png.at(x, y), ink, 90)) { n++; cols[x]++; }
+            const half = Math.floor(png.w / 2), left = cols.slice(0, half).reduce((a, b) => a + b, 0), right = cols.slice(half).reduce((a, b) => a + b, 0);
+            seen.push(`${S}: ${n} tick pixels, ${left} left and ${right} right`); (ticks[s.word] = ticks[s.word] || []).push(n);
+            if (n < 24) bad.push(`${S}: ${n} pixels of the word's colour in the ticks' box: no ticks drawn`);
+            else if (s.word === "Seen" && (left < 8 || right < 8)) bad.push(`${S}: the ticks' pixels stand ${left} left and ${right} right of their middle: not drawn across their box`);
+          }
+          if (!forced && seenSt[0] && sentSt[0] && seenSt[0].color === sentSt[0].color) bad.push(`${W}: Seen is drawn in ${seenSt[0].color}, the same as Sent: Seen is the accent`);
+          if (ticks.Seen && ticks.Sent && Math.min(...ticks.Seen) < 1.4 * Math.max(...ticks.Sent)) bad.push(`${W}: Seen's ticks hold ${Math.min(...ticks.Seen)} pixels against Sent's ${Math.max(...ticks.Sent)}: not two ticks against one`);
+          delete ticks.Seen; delete ticks.Sent;
+        }
+        for (const l of g.lines) {
+          const L = `${W} ${l.id}`;
+          if (l.rx && !done.has("rx " + l.id)) {
+            done.add("rx " + l.id);
+            if (l.rx.t < l.meta.b - 0.5 || l.rx.t - l.meta.b > 8) bad.push(`${L}: its reactions stand ${(l.rx.t - l.meta.b).toFixed(1)}px under its meta`);
+            const c0 = l.rx.chips[0], cn = l.rx.chips[l.rx.chips.length - 1];
+            if (l.mine ? Math.abs(cn.r - l.text.r) > 1 : Math.abs(c0.l - l.text.l) > 1) bad.push(`${L}: its reactions stand ${l.mine ? (cn.r - l.text.r).toFixed(1) + "px from the bubble's end" : (c0.l - l.text.l).toFixed(1) + "px from the bubble's start"}`);
+            for (const c of l.rx.chips) {
+              if (c.px < 12 || c.ink < 4.5) bad.push(`${L}: a reaction is ${c.px}px at ${c.ink.toFixed(2)}:1`);
+              if (!c.face || c.face.l < c.l - 0.5 || c.face.r > c.r + 0.5) bad.push(`${L}: a reaction's emoji stands outside its chip`);
+            }
+          }
+          if (l.edited && !done.has("edited " + l.id)) {
+            done.add("edited " + l.id);
+            if (l.edited.r > l.edited.time.l + 0.5 && l.edited.t === l.edited.time.t) bad.push(`${L}: Edited stands after the time`);
+            if (l.edited.px < 12 || l.edited.ink < 4.5) bad.push(`${L}: Edited is ${l.edited.px}px at ${l.edited.ink.toFixed(2)}:1`);
+          }
+          if (l.id !== id || !l.acts) continue;
+          const dn = l.acts.pills.filter((p) => p.danger);
+          if (l.mine ? dn.length !== 1 || !l.acts.pills[l.acts.pills.length - 1].danger : dn.length) bad.push(`${L}: ${dn.length} danger pills, ${l.mine ? "not one, last" : "in their line"}`);
+          if (dn[0] && (dn[0].ink < 4.5 || Math.abs(dn[0].r - l.acts.r) > 1)) bad.push(`${L}: Delete reads ${dn[0].ink.toFixed(2)}:1 and ends ${(dn[0].r - l.acts.r).toFixed(1)}px from the acts' end`);
+          if (!l.react) { bad.push(`${L}: an open line with no row of reactions`); continue; }
+          const r = l.react, o = r.opts;
+          if (o.length !== 6) bad.push(`${L}: ${o.length} reactions to choose, not 6`);
+          if (Math.abs(r.l - l.acts.l) > 0.5 || Math.abs(r.r - l.acts.r) > 0.5) bad.push(`${L}: the row of reactions is not the acts' whole row`);
+          if (l.acts.pills[0] && l.acts.pills[0].t < r.b - 0.5) bad.push(`${L}: an act stands beside the row of reactions, not under it`);
+          const rows = [...new Set(o.map((x) => Math.round(x.t)))];
+          for (const x of o) {
+            const X = `${L} ${x.name}`;
+            if (x.w < 44 || x.h < 44) bad.push(`${X}: ${x.w.toFixed(1)} by ${x.h.toFixed(1)}px`);
+            if (x.hits.some((h) => !h)) bad.push(`${X}: a tap ${["at its middle", "21px left", "21px right", "21px up", "21px down"][x.hits.indexOf(false)]} of its middle lands elsewhere`);
+            if (x.l < r.l - 0.5 || x.r > r.r + 0.5) bad.push(`${X}: stands ${Math.max(r.l - x.l, x.r - r.r).toFixed(1)}px outside the row`);
+            if (x.px < 12) bad.push(`${X}: its emoji is ${x.px}px`);
+            if (x.pressed) {
+              if (x.ring < 2) bad.push(`${X}: chosen, inside a ring of ${x.ring}px`);
+              if (forced ? x.ringColor !== g.highlight : x.onWell < 3 || x.onGround < 3) bad.push(`${X}: chosen, its ring ${forced ? x.ringColor + ", not Highlight " + g.highlight : "reads " + x.onWell.toFixed(2) + ":1 on the well and " + x.onGround.toFixed(2) + ":1 on the ground"}`);
+            } else if (forced ? x.ring !== 1 : x.ring > 0) bad.push(`${X}: not chosen, and inside ${forced ? "an edge of " + x.ring + "px under forced colours, not 1px" : "a ring of " + x.ring + "px"}`);
+          }
+          for (const t of rows) {
+            const on = o.filter((x) => Math.round(x.t) === t), first = Math.min(...on.map((x) => x.l)), last = Math.max(...on.map((x) => x.r));
+            if (l.mine ? Math.abs(last - r.r) > 1 : Math.abs(first - r.l) > 1) bad.push(`${L}: a row of reactions keeps ${l.mine ? (r.r - last).toFixed(1) + "px from my line's end" : (first - r.l).toFixed(1) + "px from their line's start"}`);
+          }
+          if (rows.length > 1 && 6 * 44 + 5 * 4 <= r.w + 0.5) bad.push(`${L}: the reactions wrap to ${rows.length} rows in a row of ${r.w.toFixed(1)}px that holds six`);
+          seen.push(`${K} ${id}: ${rows.length} row${rows.length > 1 ? "s" : ""} of reactions in ${r.w.toFixed(0)}px`);
+        }
+      }
+      /* the keyboard's ring on a reaction not chosen, beside the one chosen: the ink, 2px, never the chosen one's accent */
+      if (!forced) {
+        const pid = "part-acts-2";
+        if ((await page.locator(`[aria-controls="${pid}"]`).getAttribute("aria-expanded")) !== "true") await tap(`[aria-controls="${pid}"]`);
+        await page.locator(`#${pid} .amb-react__opt`).first().focus(); await page.keyboard.press("Tab"); await page.waitForTimeout(60);
+        const fr = await page.evaluate(() => { const a = document.activeElement, row = a.closest(".amb-react"); if (!row) return null; const pr = row.querySelector('[aria-pressed="true"]'), pb = document.createElement("span"); pb.style.color = "var(--amb-ink)"; row.append(pb); const ink = getComputedStyle(pb).color; pb.remove(); const s = getComputedStyle(a); return { name: a.getAttribute("aria-label"), pressed: a.getAttribute("aria-pressed"), fv: a.matches(":focus-visible"), oc: s.outlineColor, ow: parseFloat(s.outlineWidth), os: s.outlineStyle, ink, ring: pr ? getComputedStyle(pr).borderTopColor : "" }; });
+        if (!fr) bad.push(`${K}: Tab from a reaction left the row`);
+        else if (fr.pressed !== "false" || !fr.fv || fr.os !== "solid" || fr.ow < 2 || fr.oc !== fr.ink || fr.oc === fr.ring) bad.push(`${K}: the keyboard on ${fr.name} (pressed ${fr.pressed}, focus-visible ${fr.fv}) draws a ${fr.ow}px ${fr.os} ring in ${fr.oc}: the ink is ${fr.ink}, the chosen ring ${fr.ring}`);
+      }
+      /* Escape from a reaction to choose shuts its line and gives the focus back to its words */
+      const last = ids[ids.length - 1];
+      if ((await page.locator(`[aria-controls="${last}"]`).getAttribute("aria-expanded")) !== "true") await tap(`[aria-controls="${last}"]`);
+      await page.locator(`#${last} .amb-react__opt`).first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      const esc = await page.evaluate((id) => { const b = document.querySelector(`[aria-controls="${id}"]`); return { ex: b.getAttribute("aria-expanded"), hidden: document.getElementById(id).hidden, focus: document.activeElement === b }; }, last);
+      if (esc.ex !== "false" || !esc.hidden || !esc.focus) bad.push(`${K}: Escape from a reaction left the line ${esc.ex}, the focus ${esc.focus ? "on its words" : "elsewhere"}`);
+      if (said.length) bad.push(`${K}: ${said.join("; ")}`);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.61's thread parts: Seen and its ticks, reactions, the row to choose one from and Delete, ${views.length} views (${seen.filter((s) => /rows /.test(s)).length} wrapped rows)${ok ? "" : "\n        " + bad.slice(0, 14).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.61's thread parts", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.61's thread parts ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });

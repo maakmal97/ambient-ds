@@ -357,8 +357,8 @@ export const COMPONENTS = [
     gives: "The mood that matches the content, and nothing else: every colour follows from it.",
   },
   {
-    name: "Icon", group: "Foundations", height: 240, subtitle: "39 glyphs in one sprite",
-    summary: "An icon is one of 39 glyphs in `icons.svg`, drawn in the colour of the text around it.",
+    name: "Icon", group: "Foundations", height: 240, subtitle: "40 glyphs in one sprite",
+    summary: "An icon is one of 40 glyphs in `icons.svg`, drawn in the colour of the text around it.",
     icons: true,
     rules: [
       "Use an icon only by name: `<svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-NAME\"/></svg>`. The sprite `icons.svg` must be the first thing in the page's body.",
@@ -1325,9 +1325,12 @@ export const COMPONENTS = [
     name: "Thread", group: "Work", part: "Thread", height: 860, subtitle: "a conversation about one record",
     rules: [
       "A thread is `<ol class=\"amb-thread\" aria-label=\"Messages with Harbour Mart\">` inside an `.amb-stack`. Each line is `<li class=\"amb-msg\">` (theirs) or `<li class=\"amb-msg amb-msg--mine\">` (mine), holding `<p class=\"amb-msg__text\">` and then `<p class=\"amb-msg__meta\">`.",
-      "The meta line is who and when: `<span>Harbour Mart</span><time datetime=\"2026-11-14T14:12\">14:12</time>`. Mine is `<span>You</span>` and then its state: `<span class=\"amb-msg__state\">Sending</span>`, `Sent` or `Not sent`.",
+      "The meta line is who and when: `<span>Harbour Mart</span><time datetime=\"2026-11-14T14:12\">14:12</time>`. Mine is `<span>You</span>` and then its state: `<span class=\"amb-msg__state\">Sending</span>`, `Sent`, `Seen` or `Not sent`. A line edited says so between the two: `<span>You</span><span>Edited</span><time ...>`. Nothing else stands in a meta: no second state, no Seen or Sent outside the state, no sign that someone is typing (Ambient has none), no words loose in it.",
       "A line not sent is `<li class=\"amb-msg amb-msg--mine is-error\">` and its meta ends with `<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\">Send again</button>`.",
-      "Say where a line is, never whether it was read: no `Read`, `Seen` or `Delivered`. The builder refuses them.",
+      "Seen and its ticks (0.7.61): once the other side has opened a line of mine, its state is `<span class=\"amb-msg__state is-seen\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-checks\"/></svg>Seen</span>`, drawn in the accent; before that `<span class=\"amb-msg__state\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-check\"/></svg>Sent</span>`. The word always stands: the ticks are never alone. `is-seen` goes on Seen and nothing else; Sending and Not sent carry no tick. Never `Read` or `Delivered`: the builder refuses them.",
+      "Reactions (0.7.61): the reactions to a line stand after its meta, `<p class=\"amb-msg__rx\"><span class=\"amb-chip\">\u{1F44D}<span class=\"amb-vh\">, from Harbour Mart</span></span></p>`: one or two chips, one from each side, an emoji and who in words a reader hears (this side's own is `, from you`). An emoji is one character drawn as an emoji: no skin tone and no joined pair, and a heart carries its variation selector, `\u2764\uFE0F`. Nothing in them acts. Never on a line still Sending or Not sent.",
+      "To choose a reaction, a row stands first in a line's acts: `<span class=\"amb-react\" role=\"group\" aria-label=\"React\">` holding two to six `<button type=\"button\" class=\"amb-react__opt\" aria-pressed=\"false\" aria-label=\"Thumbs up\">\u{1F44D}</button>`, each an emoji with its name. The one this side chose is `aria-pressed=\"true\"` (one at most), and it is the chip `, from you` under the line, the same emoji: neither stands without the other. The app sets it when its choice is kept, and a second choice takes the place of the first. The keyboard's ring on a reaction is the ink, so it never reads as the chosen one's accent ring.",
+      "A line of mine may end its acts with `<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--danger\">Delete</button>`, after `Edit`; a danger pill stands last, and never in their line.",
       "To write, `<form class=\"amb-compose\">` follows the thread: one `<textarea class=\"amb-input\" rows=\"1\" aria-label=\"A message to Harbour Mart\">` and `<button type=\"button\" class=\"amb-circle amb-circle--lg\" aria-label=\"Send\">` holding the `send` icon.",
       "Days: where a thread runs over more than one day, each day opens with `<li class=\"amb-thread__day\"><time datetime=\"2026-11-14\">Today</time></li>` (the day alone in `datetime`; the words `Today`, `Yesterday` or the day, `12 Nov 2026`). A thread that holds days opens with one, runs oldest first, holds each day once, and every line's `datetime` falls on the day above it. A day with no line under it is left out.",
       "A reply that answers one line quotes it first in its words: `<span class=\"amb-msg__quote\"><b class=\"amb-msg__quote-who\">Harbour Mart</b><span class=\"amb-msg__quote-text\">Can you do 120 bags?</span></span>` and then the reply's own words. One quote a line, nothing in it that acts; the stylesheet cuts its words to one line.",
@@ -1335,7 +1338,7 @@ export const COMPONENTS = [
       "Escape shuts the open line of the sheet on top (or of the page when no sheet is open) and stops there, so the sheet stays; a line behind that sheet stays open, so an act that opened the sheet gets the focus back. ambient.js hears Escape first, so an app's own Escape listener checks `event.defaultPrevented` and does nothing when it is true.",
       "While a reply is being written, the box opens with the line it answers: `<p class=\"amb-compose__ref\"><span class=\"amb-compose__ref-text\"><b>Replying to Harbour Mart</b> Can you do 120 bags?</span><button type=\"button\" class=\"amb-circle\" aria-label=\"Cancel the reply\">` holding the `close` icon, then `</button></p>`, before the textarea. One at a time.",
     ],
-    gives: "Each line, who wrote it and when, where each of yours is, who the thread is with, the day of each line, the line a reply answers, and what a line opens.",
+    gives: "Each line, who wrote it and when, where each of yours is and whether it was seen, who the thread is with, the day of each line, the line a reply answers, what was edited, the reactions to a line, and what a line opens.",
   },
   {
     name: "OneTimeCode", group: "Work", part: "One-time code", height: 220, subtitle: "one field for the whole code",

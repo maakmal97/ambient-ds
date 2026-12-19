@@ -303,7 +303,12 @@ function measure(m, sh) {
   for (const [n, c] of [["base", m.g.base], ["surface", m.g.surface], ["sheet glass on base", m.solid.sheet]]) {
     add("ink-2 (a day in a thread, the box's reply line)", m.ink2, n, c, T);
     add("accent (the box's reply bar)", m.accent, n, c, E);
+    /* 0.7.61: a line of mine Seen, its word and ticks in the accent under the line; the ring of a reaction chosen, on the ground
+       round it, and the well inside it */
+    add("accent (Seen, its word and ticks)", m.accent, n, c, T);
+    add("accent (a chosen reaction's ring)", m.accent, n, c, E);
   }
+  add("accent (a chosen reaction's ring, on its well)", m.accent, "well", m.g.well, E);
   add("ink-2 (a filter's count)", m.ink2, "base", m.g.base, T);
   add("on-pill (a pressed filter)", m.onPill, "pill", m.pill, T);
   /* 0.6, places: a map's land is a surface and its water is solved against it. A road, the route, a
