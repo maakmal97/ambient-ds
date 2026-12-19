@@ -605,12 +605,23 @@ const journal = `<ol class="amb-journal">
 <li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-14T09:40">14 Nov 2026, 09:40</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Quantity changed</span></p><p class="amb-journal__text">${WK.bags} bags, up from 100.</p><span class="amb-journal__by">Desk lead</span></li>
 <li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-13T16:05">13 Nov 2026, 16:05</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Order placed</span></p><p class="amb-journal__text">100 bags at the list price, from the North store.</p><span class="amb-journal__by">Harbour Mart, at the Counter</span></li>
 </ol>`;
-const thread = `<ol class="amb-thread" aria-label="Messages with Harbour Mart">
-<li class="amb-msg"><p class="amb-msg__text">Can you do ${WK.bags} bags at MYR ${f2(WK.ask)}? A rival has quoted us that.</p><p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time></p></li>
-<li class="amb-msg amb-msg--mine"><p class="amb-msg__text">I will put it to the desk lead now. You will have an answer by 15:00.</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:16">14:16</time><span class="amb-msg__state">Sent</span></p></li>
+/* 0.7.60: a thread over two days, lines that quote the line they answer, a line whose words open its acts (Reply and Copy) and, in the
+   box, the line a reply answers. Drawn twice (the work screen and the Parts), so each draw names its acts by its own prefix */
+const ASK_LINE = `Can you do ${WK.bags} bags at MYR ${f2(WK.ask)}? A rival has quoted us that.`, ANSWER_LINE = "I will put it to the desk lead now. You will have an answer by 15:00.", HOLD_LINE = "Thank you. We will hold the order until then.";
+const lineActs = (id, on) => `<p class="amb-msg__acts" id="${id}"${on ? "" : " hidden"}><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing to answer: this is a specimen">Reply</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing was copied: this is a specimen">Copy</button></p>`;
+const lineText = (id, on, words) => `<button type="button" class="amb-msg__text" aria-expanded="${on}" aria-controls="${id}">${words}</button>`;
+const quoted = (who, words) => `<span class="amb-msg__quote"><b class="amb-msg__quote-who">${who}</b><span class="amb-msg__quote-text">${words}</span></span>`;
+const thread = (p) => `<ol class="amb-thread" aria-label="Messages with Harbour Mart">
+<li class="amb-thread__day"><time datetime="2026-11-13">Yesterday</time></li>
+<li class="amb-msg"><p class="amb-msg__text">Is the North store open on Saturday morning?</p><p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-13T17:40">17:40</time></p></li>
+<li class="amb-msg amb-msg--mine">${lineText(p + "-acts-1", false, "Yes, from 08:00 to 13:00.")}<p class="amb-msg__meta"><span>You</span><time datetime="2026-11-13T17:52">17:52</time><span class="amb-msg__state">Sent</span></p>${lineActs(p + "-acts-1", false)}</li>
+<li class="amb-thread__day"><time datetime="2026-11-14">Today</time></li>
+<li class="amb-msg">${lineText(p + "-acts-2", true, ASK_LINE)}<p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time></p>${lineActs(p + "-acts-2", true)}</li>
+<li class="amb-msg amb-msg--mine">${lineText(p + "-acts-3", false, quoted("Harbour Mart", ASK_LINE) + ANSWER_LINE)}<p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:16">14:16</time><span class="amb-msg__state">Sent</span></p>${lineActs(p + "-acts-3", false)}</li>
+<li class="amb-msg">${lineText(p + "-acts-4", false, quoted("You", ANSWER_LINE) + HOLD_LINE)}<p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:17">14:17</time></p>${lineActs(p + "-acts-4", false)}</li>
 <li class="amb-msg amb-msg--mine is-error"><p class="amb-msg__text">Can you take the delivery on Tuesday morning?</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:18">14:18</time><span class="amb-msg__state">Not sent</span><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing was sent: this is a specimen">Send again</button></p></li>
 </ol>
-<form class="amb-compose"><textarea class="amb-input" rows="1" aria-label="A message to Harbour Mart" placeholder="Write to Harbour Mart"></textarea>${circle("send", "Send", "amb-circle--lg")}</form>`;
+<form class="amb-compose"><p class="amb-compose__ref"><span class="amb-compose__ref-text"><b>Replying to Harbour Mart</b> ${HOLD_LINE}</span>${circle("close", "Cancel the reply", "", 'data-spec-toast="The reply is cancelled: this is a specimen"')}</p><textarea class="amb-input" rows="1" aria-label="A message to Harbour Mart" placeholder="Write to Harbour Mart"></textarea>${circle("send", "Send", "amb-circle--lg")}</form>`;
 const stepper = (id) => `<div class="amb-field"><label class="amb-field__label" for="${id}">Bags</label>
 <div class="amb-stepper">${circle("minus", "Ten bags fewer", "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="10" max="${WK.stock}" step="10" value="${WK.bags}">${circle("plus", "Ten bags more", "amb-circle--lg", 'data-amb-step="1"')}</div>
 <span class="amb-field__hint">${WK.stock} in stock, in tens.</span></div>`;
@@ -1008,7 +1019,7 @@ ${options("work-pay")}
 <h2 class="amb-section">Entries on the book</h2>
 <div class="amb-pane">${longWork}</div>
 <h2 class="amb-section">Messages</h2>
-${thread}
+${thread("work")}
 <h2 class="amb-section">Journal</h2>
 ${journal}
 ${settings}
@@ -1463,7 +1474,7 @@ ${part("Journal", "What was done to a record, newest first: when, its reference 
 ${part("A time that ages", "A time that says how long ago it was, and keeps saying it while the page stays open: the script writes it again every 30 seconds and whenever the page is shown again, on one ladder, just now, 5 min ago, 2 hours ago, 3 days ago, or plainly how long, 5 hours. Its moment carries its offset, so every device counts from the same moment, and its words are written as they stood when the page was drawn. With a limit of minutes beside it, once that long has passed its words end, may be out of date, and anything that pulses stops.", ageRows, "spec-stage--col")}
 ${part("Tree of introductions", "Who brought whom, any number of people: each a box with the name and a word under it, and a line from each up to whoever brought them. It runs down the page at every width and never scrolls sideways, six generations at most, the first people in columns where there is room.", tree, "spec-stage--col")}
 ${part("Agenda", "A calendar of names: who falls due on which day. Rails of names that sit on no day, each under its word and its count, then weeks of Monday to Sunday, each day holding the names that fall due on it. A name is a chip with its figure, and a tap opens its figures in a sheet; nothing opens on hover. Under 820px of its own width the weeks are a list of the days that hold a name.", agenda, "spec-stage--col", agSheets)}
-${part("Thread", "A conversation about one record. Theirs on the left, mine on the right; under each line who and when, and of mine where it is, Sending, Sent or Not sent, never whether it was read. A line not sent says so and can be sent again.", `${thread}`, "spec-stage--col")}
+${part("Thread", "A conversation about one record. Theirs on the left, mine on the right; under each line who and when, and of mine where it is, Sending, Sent or Not sent, never whether it was read. A line not sent says so and can be sent again. A day stands over its lines; a line that answers another quotes it first; a tap on a line that has arrived opens Reply and Copy under it, one line at a time; and the box says which line a reply answers, with a way to cancel it.", `${thread("part")}`, "spec-stage--col")}
 ${part("One-time code", "One field for the whole code, in the mono face and spaced to be counted. The device can fill it from a message, and a code pasted with its spaces or hyphens lands whole.", `${otpField("code-part")}`, "spec-stage--col")}
 ${part("Stepper", "How many, a step at a time: one fewer and one more round the figure, which can also be typed. It holds between its least and its most, and a control at either end says it can go no further. Where the unit is not in the label (a percentage), a head above the row says the figure with its unit and its sign as it moves: +10%, 0%, \u22125%.", `${stepper("bags-part")}
 ${planStepper("demand-part", "Demand", "Demand", 10, 10)}`, "spec-stage--col")}

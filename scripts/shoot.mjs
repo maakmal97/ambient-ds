@@ -5740,6 +5740,169 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 }
 /* ---- end of 0.7.59's element thumb ---- */
 
+/* ---- 0.7.60's thread parts ---- a day over its lines, a line that quotes the line it answers, a line whose words open its acts, and the
+   box's reply line, read on the Parts' thread in the shooting browser at 320 and 390 by touch and 1180 by mouse and in WebKit at 390, light
+   and dark: a day centred and no wider than its words, a line's words drawn the same as a paragraph's whether they are a button or not, 44px
+   or more each way and starting at the padding, a quote on one line however long, inside its bubble, its bar and words measured on it, one
+   line open at a time by a tap, Enter or Escape, the acts under the meta at the line's own side, the reply line a row of its own above the
+   field, and nothing sideways. An app's bare button rule, served as a stylesheet of the page's own origin, changes none of it. */
+{
+  const bad = [], seen = [];
+  const kits = [["shoot", browser]];
+  try { kits.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the thread's parts are read in the shooting browser alone"); }
+  const LONG = "A rival quoted us MYR 39.80 a bag for 300 bags delivered to the Port store on Tuesday, and asked whether we could match it before noon";
+  for (const [kit, br] of kits) for (const [width, touch] of kit === "webkit" ? [[390, true]] : [[320, true], [390, true], [1180, false]]) for (const scheme of ["light", "dark"]) {
+    const K = `${kit} ${width} ${scheme}`;
+    const context = await br.newContext({ viewport: { width, height: 844 }, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.route("**/consumer-button.css", (r) => r.fulfill({ contentType: "text/css", body: "button { font-family: monospace; font-weight: 700; color: rgb(255, 0, 0); text-align: center; }" }));
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      await page.evaluate(() => { const t = document.getElementById("top"); if (t) t.style.scrollBehavior = "auto"; document.documentElement.style.scrollBehavior = "auto"; document.getElementById("part-acts-1").closest(".amb-thread").scrollIntoView({ block: "center" }); });
+      await page.waitForTimeout(150);
+      const read = () => page.evaluate((LONG) => {
+        const rgba = (c) => { const m = (c || "").match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number), k = /^color\(srgb/.test(c) ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
+        const over = (t, b) => [0, 1, 2].map((i) => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+        const ground = (el) => { const ls = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) { ls.push(c); if (c[3] >= 1) break; } } let g = ls.length && ls[ls.length - 1][3] >= 1 ? ls.pop() : null; if (!g) return null; for (let i = ls.length - 1; i >= 0; i--) g = over(ls[i], g); return g; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const ratio = (fg, bg) => { if (!bg) return 0; const f = fg[3] < 1 ? over(fg, bg) : fg, x = lum(f), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const ink = (e, g) => ratio(rgba(getComputedStyle(e).color), g || ground(e));
+        const bar = (e, g) => ratio(rgba(getComputedStyle(e).borderInlineStartColor || getComputedStyle(e).borderLeftColor), g || ground(e));
+        const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cx: (r.left + r.right) / 2 }; };
+        const seen = (e) => !!e && (e.checkVisibility ? e.checkVisibility() : e.offsetParent !== null);
+        const th = document.getElementById("part-acts-1").closest(".amb-thread"), form = th.nextElementSibling, T = box(th);
+        const days = [...th.querySelectorAll(":scope > .amb-thread__day")].map((d) => { const r = document.createRange(); r.selectNodeContents(d.querySelector("time")); const w = r.getBoundingClientRect(); return { box: box(d), words: { l: w.left, r: w.right, cx: (w.left + w.right) / 2 }, px: parseFloat(getComputedStyle(d).fontSize), ink: ink(d), next: box(d.nextElementSibling) }; });
+        const para = th.querySelector("p.amb-msg__text"), ps = getComputedStyle(para);
+        const face = (e) => { const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.fontWeight, s.lineHeight, s.fontStyle].join(" | "); };
+        const lines = [...th.querySelectorAll(":scope > .amb-msg")].map((m) => {
+          const t = m.querySelector(":scope > .amb-msg__text"), s = getComputedStyle(t), g = ground(t), q = t.querySelector(":scope > .amb-msg__quote"), a = m.querySelector(":scope > .amb-msg__acts");
+          const lead = q || (() => { const r = document.createRange(); r.selectNodeContents(t); return r.getClientRects()[0]; })();
+          const out = { mine: m.classList.contains("amb-msg--mine"), err: m.classList.contains("is-error"), button: t.tagName === "BUTTON", box: box(t), msg: box(m), face: face(t), bg: s.backgroundColor, color: s.color, ink: ink(t, g), align: s.textAlign,
+            start: (lead.getBoundingClientRect ? lead.getBoundingClientRect() : lead).left - t.getBoundingClientRect().left - parseFloat(s.borderLeftWidth) - parseFloat(s.paddingLeft), meta: box(m.querySelector(":scope > .amb-msg__meta")),
+            expanded: t.getAttribute("aria-expanded"), id: t.getAttribute("aria-controls") };
+          if (q) {
+            const who = q.querySelector(".amb-msg__quote-who"), qt = q.querySelector(".amb-msg__quote-text"), qs = getComputedStyle(qt), lh = parseFloat(getComputedStyle(q).lineHeight) || parseFloat(qs.fontSize) * 1.35;
+            const inner = t.getBoundingClientRect().right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight) + 0.5;
+            out.quote = { box: box(q), text: box(qt), lh, px: Math.min(parseFloat(getComputedStyle(who).fontSize), parseFloat(qs.fontSize)), whoInk: ink(who, g), textInk: ink(qt, g), bar: bar(q, g), barW: parseFloat(getComputedStyle(q).borderLeftWidth), cut: qs.overflow + " " + qs.textOverflow + " " + qs.whiteSpace, inside: qt.getBoundingClientRect().right <= inner && q.getBoundingClientRect().right <= inner };
+          }
+          if (a) out.acts = { shown: seen(a), box: box(a), pills: [...a.children].map((b) => ({ ...box(b), ink: ink(b) })) };
+          return out;
+        });
+        const ref = form.querySelector(":scope > .amb-compose__ref"), area = form.querySelector(":scope > textarea"), send = form.querySelector(":scope > .amb-circle");
+        let r = null;
+        if (ref) { const rt = ref.querySelector(".amb-compose__ref-text"), rs = getComputedStyle(rt), x = ref.querySelector(".amb-circle"), g = ground(ref);
+          r = { box: box(ref), text: box(rt), lh: parseFloat(rs.fontSize) * 1.6, px: parseFloat(rs.fontSize), ink: ink(rt, g), bold: ink(rt.querySelector("b"), g), bar: bar(ref, g), barW: parseFloat(getComputedStyle(ref).borderLeftWidth), cut: rs.overflow + " " + rs.textOverflow + " " + rs.whiteSpace, x: box(x), inside: rt.getBoundingClientRect().right <= x.getBoundingClientRect().left + 0.5 }; }
+        return { T, days, lines, para: face(para), paraBg: ps.backgroundColor, paraColor: ps.color, form: box(form), ref: r, area: { ...box(area), px: parseFloat(getComputedStyle(area).fontSize) }, send: box(send), sideways: document.documentElement.scrollWidth - innerWidth, gap: parseFloat(getComputedStyle(form).columnGap) };
+      }, LONG);
+      const check = (g, when) => {
+        const W = `${K}${when}`;
+        if (g.days.length !== 2) bad.push(`${W}: ${g.days.length} days in the Parts' thread, not 2`);
+        g.days.forEach((d, i) => {
+          if (Math.abs(d.box.cx - g.T.cx) > 1) bad.push(`${W} day ${i + 1}: its middle is ${(d.box.cx - g.T.cx).toFixed(1)}px from the thread's`);
+          if (d.box.w > g.T.w - 8 || d.box.l > d.words.l + 0.5 || d.box.r < d.words.r - 0.5) bad.push(`${W} day ${i + 1}: ${d.box.w.toFixed(1)}px wide in a thread of ${g.T.w.toFixed(1)}: a day is as wide as its words and their padding`);
+          if (d.px < 12) bad.push(`${W} day ${i + 1}: ${d.px}px, under 12`);
+          if (d.ink < 4.5) bad.push(`${W} day ${i + 1}: reads ${d.ink.toFixed(2)}:1 on its ground`);
+          if (d.box.b > d.next.t + 0.5) bad.push(`${W} day ${i + 1}: runs into the line under it`);
+        });
+        g.lines.forEach((l, i) => {
+          const L = `${W} line ${i + 1}`;
+          if (l.face !== g.para) bad.push(`${L}: drawn in ${l.face}, not a paragraph line's ${g.para}`);
+          if (!l.mine && (l.bg !== g.paraBg || l.color !== g.paraColor)) bad.push(`${L}: its ground is ${l.bg} and its words ${l.color}, not a paragraph line's ${g.paraBg} and ${g.paraColor}`);
+          if (l.ink < 4.5) bad.push(`${L}: its words read ${l.ink.toFixed(2)}:1 on the bubble`);
+          if (Math.abs(l.start) > 1) bad.push(`${L}: its words start ${l.start.toFixed(1)}px from the padding (text-align ${l.align})`);
+          if (l.box.r > l.msg.r + 0.5 || l.msg.r > g.T.r + 0.5) bad.push(`${L}: the bubble runs ${(l.box.r - l.msg.r).toFixed(1)}px past its line, or the line past the thread`);
+          if (l.button && (l.box.w < 44 || l.box.h < 44)) bad.push(`${L}: words that open are ${l.box.w.toFixed(1)} by ${l.box.h.toFixed(1)}px, under 44`);
+          if (l.quote) {
+            const q = l.quote;
+            if (q.text.h > q.lh + 1) bad.push(`${L}: a quote's words take ${q.text.h.toFixed(1)}px, more than one line of ${q.lh.toFixed(1)}`);
+            if (q.cut !== "hidden ellipsis nowrap") bad.push(`${L}: a quote's words are cut by "${q.cut}", not "hidden ellipsis nowrap"`);
+            if (!q.inside) bad.push(`${L}: a quote stands past its bubble's padding`);
+            if (q.px < 12) bad.push(`${L}: a quote's words are ${q.px}px, under 12`);
+            if (q.whoInk < 4.5 || q.textInk < 4.5) bad.push(`${L}: a quote's who reads ${q.whoInk.toFixed(2)}:1 and its words ${q.textInk.toFixed(2)}:1 on the bubble`);
+            if (q.barW < 2 || q.bar < 3) bad.push(`${L}: a quote's bar is ${q.barW}px at ${q.bar.toFixed(2)}:1 on the bubble`);
+          }
+          if (l.acts) {
+            const a = l.acts, open = l.expanded === "true";
+            if (a.shown !== open) bad.push(`${L}: aria-expanded is ${l.expanded} and its acts are ${a.shown ? "shown" : "hidden"}`);
+            if (open) {
+              if (a.box.t < l.meta.b - 0.5) bad.push(`${L}: its acts stand above its meta's foot`);
+              if (a.pills.some((p) => p.h < 44 || p.w < 44)) bad.push(`${L}: an act under 44px: ${a.pills.map((p) => p.w.toFixed(0) + "x" + p.h.toFixed(0)).join(", ")}`);
+              if (a.pills.some((p) => p.ink < 4.5)) bad.push(`${L}: an act's word under 4.5:1`);
+              if (l.mine ? Math.abs(a.box.r - l.msg.r) > 1 || Math.abs(a.pills[a.pills.length - 1].r - l.box.r) > 1 : Math.abs(a.pills[0].l - l.box.l) > 1) bad.push(`${L}: its acts do not stand at ${l.mine ? "its end, under the bubble's end" : "its start, under the bubble's start"}`);
+              if (a.pills.length > 1 && a.pills[1].t === a.pills[0].t && Math.abs(a.pills[1].l - a.pills[0].r - 8) > 0.5) bad.push(`${L}: its acts stand ${(a.pills[1].l - a.pills[0].r).toFixed(1)}px apart, not 8`);
+            }
+          }
+        });
+        if (g.lines.filter((l) => l.expanded === "true").length > 1) bad.push(`${W}: ${g.lines.filter((l) => l.expanded === "true").length} lines open in one thread`);
+        if (g.sideways > 0) bad.push(`${W}: the page scrolls ${g.sideways}px sideways`);
+        if (g.area.px < 16 || g.area.h < 44) bad.push(`${W}: the field is ${g.area.px}px text and ${g.area.h.toFixed(1)}px tall`);
+        if (g.send.w < 44 || g.send.h < 44) bad.push(`${W}: Send is ${g.send.w} by ${g.send.h}px`);
+        if (Math.abs(g.send.b - g.area.b) > 1 || g.send.l < g.area.r - 0.5) bad.push(`${W}: Send does not stand at the field's end, on its foot`);
+        if (g.ref) {
+          const r = g.ref;
+          if (r.box.b > g.area.t + 0.5 || r.box.b > g.send.t + 0.5) bad.push(`${W}: the reply line stands beside the field or Send, not above them`);
+          if (Math.abs(r.box.l - g.form.l) > 0.5 || Math.abs(r.box.r - g.form.r) > 0.5) bad.push(`${W}: the reply line is ${r.box.w.toFixed(1)}px wide in a box of ${g.form.w.toFixed(1)}: it takes the box's whole row`);
+          if (r.text.h > r.lh + 1) bad.push(`${W}: the reply line's words take ${r.text.h.toFixed(1)}px, more than one line`);
+          if (r.cut !== "hidden ellipsis nowrap") bad.push(`${W}: the reply line's words are cut by "${r.cut}"`);
+          if (!r.inside) bad.push(`${W}: the reply line's words run under its cancel`);
+          if (r.px < 12 || r.ink < 4.5 || r.bold < 4.5) bad.push(`${W}: the reply line's words are ${r.px}px at ${r.ink.toFixed(2)}:1, its who at ${r.bold.toFixed(2)}:1`);
+          if (r.barW < 2 || r.bar < 3) bad.push(`${W}: the reply line's bar is ${r.barW}px at ${r.bar.toFixed(2)}:1`);
+          if (r.x.w < 44 || r.x.h < 44) bad.push(`${W}: the reply line's cancel is ${r.x.w} by ${r.x.h}px`);
+        } else if (Math.abs(g.send.l - g.area.r - g.gap) > 1 || Math.abs(g.area.l - g.form.l) > 0.5 || Math.abs(g.send.r - g.form.r) > 0.5) bad.push(`${W}: with no reply line the field and Send are not one row across the box`);
+      };
+      const btn = (n) => page.locator(`[aria-controls="part-acts-${n}"]`);
+      const hit = async (n) => { await btn(n).scrollIntoViewIfNeeded(); if (touch) await btn(n).tap(); else await btn(n).click(); await page.waitForTimeout(120); };
+      check(await read(), "");
+      /* one line at a time: a tap on a shut line opens it and shuts the open one, and amb:line says so */
+      await page.evaluate(() => { self.__lines = []; document.addEventListener("amb:line", (e) => self.__lines.push((e.target.getAttribute("aria-controls") || "") + ":" + e.detail.open)); });
+      await hit(3);
+      let g = await read();
+      check(g, " (the third line tapped)");
+      const ex = (n) => g.lines.find((l) => l.id === "part-acts-" + n).expanded;
+      if (ex(3) !== "true" || ex(2) !== "false") bad.push(`${K}: a tap on the third line left it ${ex(3)} and the open line ${ex(2)}`);
+      const heard = await page.evaluate(() => self.__lines.join(" "));
+      if (!/part-acts-2:false/.test(heard) || !/part-acts-3:true/.test(heard)) bad.push(`${K}: amb:line said "${heard}", not the second line shut and the third opened`);
+      /* Escape from one of its acts shuts it and gives the focus back to its words; Enter opens it again; a second tap shuts it */
+      await page.locator("#part-acts-3 > :first-child").focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      const esc = await page.evaluate(() => { const b = document.querySelector('[aria-controls="part-acts-3"]'); return { ex: b.getAttribute("aria-expanded"), hidden: document.getElementById("part-acts-3").hidden, focus: document.activeElement === b }; });
+      if (esc.ex !== "false" || !esc.hidden || !esc.focus) bad.push(`${K}: Escape left the line ${esc.ex}, its acts ${esc.hidden ? "hidden" : "shown"}, the focus ${esc.focus ? "on its words" : "elsewhere"}`);
+      await page.keyboard.press("Enter"); await page.waitForTimeout(80);
+      if ((await btn(3).getAttribute("aria-expanded")) !== "true") bad.push(`${K}: Enter on a line's words did not open it`);
+      await hit(3);
+      if ((await btn(3).getAttribute("aria-expanded")) !== "false" || !(await page.evaluate(() => document.getElementById("part-acts-3").hidden))) bad.push(`${K}: a second tap did not shut the line`);
+      /* a short line is still 44px wide; a long quote and a long reply line stay one line, inside their boxes; acts that wrap in my
+         line keep to its end; and nothing goes sideways */
+      await page.evaluate((LONG) => {
+        const th = document.getElementById("part-acts-1").closest(".amb-thread"), q = th.querySelectorAll(".amb-msg__quote-text");
+        q.forEach((x) => { x.textContent = LONG; });
+        document.querySelector('[aria-controls="part-acts-1"]').textContent = "1";
+        th.nextElementSibling.querySelector(".amb-compose__ref-text").lastChild.textContent = " " + LONG;
+        const acts = document.getElementById("part-acts-3");
+        for (const word of ["Pin", "Forward", "Select", "Report"]) { const b = acts.firstElementChild.cloneNode(true); b.textContent = word; acts.append(b); }
+      }, LONG);
+      await hit(3);
+      if ((await btn(3).getAttribute("aria-expanded")) !== "true") bad.push(`${K}: a third tap did not open the line again`);
+      check(await read(), " (long quotes, a short line)");
+      /* an app's bare button rule moves nothing */
+      await page.evaluate(() => new Promise((done) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "./consumer-button.css"; l.onload = done; l.onerror = done; document.head.append(l); }));
+      await page.waitForTimeout(80);
+      check(await read(), " (an app's button rule)");
+      /* with no reply line the field and Send are one row, as before */
+      await page.evaluate(() => document.getElementById("part-acts-1").closest(".amb-thread").nextElementSibling.querySelector(".amb-compose__ref").remove());
+      check(await read(), " (no reply line)");
+      if (said.length) bad.push(`${K}: ${said.join("; ")}`);
+      seen.push(K);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  for (const [kit, br] of kits) if (kit === "webkit") await br.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.60's thread parts: days, quotes, a line that opens its acts and the box's reply line, ${seen.length} views${ok ? "" : "\n        " + bad.slice(0, 14).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.60's thread parts", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.60's thread parts ---- */
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");
