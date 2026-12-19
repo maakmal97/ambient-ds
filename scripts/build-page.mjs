@@ -57,7 +57,7 @@ const CSS = read(ROOT, "src", "tokens.css").trimEnd() + "\n" + read(ROOT, "src",
 const body = read(bodyPath);
 
 /* ---- the rules a page can be read for ---- */
-const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-day", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow", "is-past", "is-today", "is-live"]));
+const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-day", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow", "is-past", "is-today", "is-live", "is-seen"]));
 const icons = new Set([...SPRITE.matchAll(/id="amb-([a-z-]+)"/g)].map((m) => m[1]));
 const wrong = [];
 const line = (i) => body.slice(0, i).split("\n").length;
@@ -1512,14 +1512,19 @@ for (const j of find(top, is("amb-journal"))) {
     last = dt;
   }
 }
-const SENT = ["Sending", "Sent", "Not sent"], HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const SENT = ["Sending", "Sent", "Seen", "Not sent"], HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 /* 0.7.60: a thread may hold days (li.amb-thread__day) over its lines, a line may quote another (span.amb-msg__quote first in its
    words), and a line's words may be a button that opens its acts (p.amb-msg__acts, after its meta). A boolean attribute is read
    with every quoted value taken out first, so a word inside a label never passes for it */
 const boolOn = (n, a) => new RegExp("(^|\\s)" + a + "(?=\\s|=|/|$)").test(n.attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
-const LINE_FIX = 'a line of a thread is <li class="amb-msg"> (theirs) or <li class="amb-msg amb-msg--mine">, holding <p class="amb-msg__text"> and then <p class="amb-msg__meta">; a line that opens its acts holds <button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="its-acts">, its meta, then <p class="amb-msg__acts" id="its-acts" hidden>';
+const LINE_FIX = 'a line of a thread is <li class="amb-msg"> (theirs) or <li class="amb-msg amb-msg--mine">, holding <p class="amb-msg__text"> and then <p class="amb-msg__meta">, then <p class="amb-msg__rx"> where it has reactions; a line that opens its acts holds <button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="its-acts">, its meta, then <p class="amb-msg__acts" id="its-acts" hidden>';
 const QUOTE_FIX = 'a quote stands first in a line\'s words: <span class="amb-msg__quote"><b class="amb-msg__quote-who">You</b><span class="amb-msg__quote-text">the words it answers</span></span>, then the reply';
-const ACT_FIX = 'a line\'s acts are one to four <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Reply</button>, each with words, and nothing else';
+const ACT_FIX = 'a line\'s acts are one to four <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Reply</button>, each with words, after a row of reactions where it has one; the last act of a line of mine may be <button type="button" class="amb-pill amb-pill--sm amb-pill--danger">Delete</button>';
+/* 0.7.61: Seen and its ticks, the reactions to a line, and the row to choose one from */
+const STATE_FIX = 'a line of mine says where it is: <span class="amb-msg__state">Sending</span>, Not sent, <span class="amb-msg__state"><svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg>Sent</span> (the tick may be left out) or, once the other side has opened it, <span class="amb-msg__state is-seen"><svg class="amb-icon" aria-hidden="true"><use href="#amb-checks"/></svg>Seen</span>';
+const RX_FIX = 'the reactions to a line stand after its meta: <p class="amb-msg__rx"> holding one or two <span class="amb-chip">\u{1F44D}<span class="amb-vh">, from Harbour Mart</span></span>, an emoji each and who in words a reader hears, one from each side, nothing that acts';
+const REACT_FIX = 'a row of reactions stands first in a line\'s acts: <span class="amb-react" role="group" aria-label="React"> holding two to six <button type="button" class="amb-react__opt" aria-pressed="false" aria-label="Thumbs up">\u{1F44D}</button>, an emoji each with its name, at most one pressed';
+const EMOJI = /^\p{Extended_Pictographic}\uFE0F?$/u;
 for (const th of find(top, is("amb-thread"))) {
   const kids = els(th), days = kids.some((n) => n.cls.includes("amb-thread__day"));
   let dayAt = "", since = 1, opened = 0;
@@ -1533,14 +1538,22 @@ for (const th of find(top, is("amb-thread"))) {
     }
     const k = els(msg), meta = k[1], mine = msg.cls.includes("amb-msg--mine"), text = k[0];
     const opens = text && text.tag === "button", asText = text && (text.tag === "p" || opens);
-    if (msg.tag !== "li" || !msg.cls.includes("amb-msg") || !text || !asText || !text.cls.includes("amb-msg__text") || !meta || !meta.cls.includes("amb-msg__meta") || k.length > (opens ? 3 : 2)) { bad(msg, LINE_FIX); break; }
+    const rx = k[2] && k[2].cls.includes("amb-msg__rx") ? k[2] : null, ax = rx ? 3 : 2;
+    if (msg.tag !== "li" || !msg.cls.includes("amb-msg") || !text || !asText || !text.cls.includes("amb-msg__text") || !meta || !meta.cls.includes("amb-msg__meta") || k.length > ax + (opens ? 1 : 0)) { bad(msg, LINE_FIX); break; }
     if (days && !dayAt) { bad(msg, 'a thread that holds days opens with one: <li class="amb-thread__day"><time datetime="2026-11-14">Today</time></li> stands over its first line'); break; }
     since++;
-    const time = els(meta).find((n) => n.tag === "time"), st = find(meta, is("amb-msg__state"))[0], word = st ? said(st) : "", told = /\b(read|seen|delivered)\b/i.exec(spoken(meta));
+    const time = els(meta).find((n) => n.tag === "time"), st = find(meta, is("amb-msg__state"))[0], word = st ? said(st) : "", told = /\b(read|delivered)\b/i.exec(spoken(meta));
     if (!time || !HHMM.test(said(time))) { bad(meta, `a line's time reads "${time ? said(time) : ""}": who, then <time datetime="2026-11-14T14:12">14:12</time>, on the 24-hour clock`); break; }
     if (days && (attr(time, "datetime") || "").slice(0, 10) !== dayAt) { bad(time, `a line of ${(attr(time, "datetime") || "").slice(0, 10) || "no day"} stands under the day of ${dayAt}: each line stands under its own day, its time's datetime on that day`); break; }
-    if (told) { bad(meta, `a line says it was ${told[0]}: a thread says where a line is (Sending, Sent, Not sent), never whether it was read`); break; }
-    if (mine ? !SENT.includes(word) : !!st) { bad(meta, mine ? `a line of mine with the state "${word}": its meta ends with <span class="amb-msg__state">Sending</span>, Sent or Not sent` : "a line of theirs with a state: only a line of mine says where it is"); break; }
+    if (told) { bad(meta, `a line says it was ${told[0]}: a thread says where a line is (Sending, Sent, Not sent) and, once the other side has opened it, Seen; never Read or Delivered`); break; }
+    if (mine ? !SENT.includes(word) : !!st) { bad(meta, mine ? `a line of mine with the state "${word}": its meta ends with <span class="amb-msg__state">Sending</span>, Sent, Seen or Not sent` : "a line of theirs with a state: only a line of mine says where it is"); break; }
+    if (st) {
+      /* 0.7.61: Seen is drawn in the accent (is-seen, on Seen alone); a tick may stand before Sent (#amb-check) and two before Seen (#amb-checks), hidden
+         from a reader who hears the word; Sending and Not sent carry none */
+      const sk = els(st), svg = sk[0], use = svg ? els(svg)[0] : null, want = word === "Seen" ? "amb-checks" : word === "Sent" ? "amb-check" : "", at = svg ? st.kids.indexOf(svg) : -1;
+      if (st.cls.includes("is-seen") !== (word === "Seen")) { bad(st, (word === "Seen" ? "Seen without is-seen: " : "is-seen on a line that says " + (word || "nothing") + ": ") + STATE_FIX); break; }
+      if (sk.length > 1 || (svg && (svg.tag !== "svg" || !svg.cls.includes("amb-icon") || attr(svg, "aria-hidden") !== "true" || !use || use.tag !== "use" || attr(use, "href") !== "#" + want || st.kids.slice(0, at).some((x) => x.text !== undefined && x.text.trim())))) { bad(st, (svg && !want ? `ticks on a line still ${word}: ` : "") + STATE_FIX); break; }
+    }
     if ((word === "Not sent") !== msg.cls.includes("is-error") || (word === "Not sent" && !find(meta, (n) => n.tag === "button" && said(n)).length)) { bad(msg, 'a line not sent is <li class="amb-msg amb-msg--mine is-error">, and its meta ends with <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>'); break; }
     /* the quote: one, first in the words, its who and its words, nothing that acts, and a reply after it */
     const quotes = find(text, is("amb-msg__quote"));
@@ -1550,25 +1563,42 @@ for (const th of find(top, is("amb-thread"))) {
       if (!said(text, "amb-msg__quote")) { bad(text, "a line that holds a quote and no words of its own: the reply follows the quote"); break; }
     }
     if (find(text, (n) => ["button", "a", "input", "select", "textarea"].includes(n.tag)).length) { bad(text, "a control inside a line's words: the words are the line's one tap, and what a line does stands in its acts"); break; }
+    if (rx) {
+      const chips = els(rx), whom = (c) => { const h = els(c); return h.length === 1 && h[0].tag === "span" && h[0].cls.includes("amb-vh") ? said(h[0]) : ""; };
+      const face = (c) => c.kids.filter((x) => x.text !== undefined).map((x) => x.text).join("").trim(), froms = chips.map((c) => whom(c).replace(/^,\s*/, "").toLowerCase());
+      if (rx.tag !== "p" || !chips.length || chips.length > 2 || loose(rx) || chips.some((c) => c.tag !== "span" || !c.cls.includes("amb-chip") || c.cls.some((x) => x.startsWith("amb-chip--")) || !EMOJI.test(face(c)) || !/^from\s+\S/i.test(froms[chips.indexOf(c)]) || c.kids.findIndex((x) => x.tag) < c.kids.findIndex((x) => x.text !== undefined && x.text.trim())) || find(rx, (n) => ["button", "a", "input", "select", "textarea"].includes(n.tag)).length) { bad(rx, RX_FIX); break; }
+      if (new Set(froms).size !== froms.length) { bad(rx, `two reactions from ${froms[0].replace(/^from\s+/, "")} on one line: each side reacts once, and a second choice takes the place of the first`); break; }
+    }
     if (!opens) { if (find(msg, is("amb-msg__acts")).length) { bad(msg, "a line's acts with words that cannot open them: the words are <button type=\"button\" class=\"amb-msg__text\" aria-expanded=\"false\" aria-controls=\"its-acts\">"); break; } continue; }
     /* a line that opens its acts */
-    const acts = k[2], ex = attr(text, "aria-expanded"), id = attr(text, "aria-controls");
+    const acts = k[ax], ex = attr(text, "aria-expanded"), id = attr(text, "aria-controls");
     if (attr(text, "type") !== "button" || !["true", "false"].includes(ex) || !id || !acts || acts.tag !== "p" || !acts.cls.includes("amb-msg__acts") || attr(acts, "id") !== id) { bad(text, LINE_FIX); break; }
     if (body.split(`id="${id}"`).length > 2 || body.split(`id='${id}'`).length > 1) { bad(acts, `the id "${id}" stands twice on the page: each line's acts carry an id nothing else holds (line-7-acts, line-8-acts), so its words open those acts alone`); break; }
     if (boolOn(text, "disabled")) { bad(text, "words that open a line's acts carry disabled: a line that cannot be answered or copied keeps its words a <p>"); break; }
-    if (mine && word !== "Sent") { bad(text, `a line of mine still "${word}" opens its acts: only a line that has arrived can be answered or copied, so its words stay a <p>`); break; }
+    if (mine && word !== "Sent" && word !== "Seen") { bad(text, `a line of mine still "${word}" opens its acts: only a line that has arrived can be answered or copied, so its words stay a <p>`); break; }
     if ((ex === "true") === boolOn(acts, "hidden")) { bad(acts, ex === "true" ? 'a line open (aria-expanded="true") whose acts are hidden: its acts show while it is open' : 'a line shut (aria-expanded="false") whose acts show: its acts carry hidden while it is shut'); break; }
     if (ex === "true" && ++opened > 1) { bad(text, "two lines open in one thread: one line opens at a time"); break; }
-    const pills = els(acts);
-    if (!pills.length || pills.length > 4 || loose(acts) || pills.some((b) => b.tag !== "button" || attr(b, "type") !== "button" || !b.cls.includes("amb-pill") || !b.cls.includes("amb-pill--sm") || !b.cls.includes("amb-pill--quiet") || ["amb-pill--accent", "amb-pill--block", "amb-pill--bar", "amb-pill--danger"].some((c) => b.cls.includes(c)) || !said(b))) { bad(acts, ACT_FIX); break; }
+    let pills = els(acts);
+    const react = pills[0] && pills[0].cls.includes("amb-react") ? pills[0] : null;
+    if (react) {
+      const opts = els(react), labels = opts.map((o) => (attr(o, "aria-label") || "").trim().toLowerCase());
+      if (react.tag !== "span" || attr(react, "role") !== "group" || !attr(react, "aria-label") || opts.length < 2 || opts.length > 6 || loose(react) || opts.some((o) => o.tag !== "button" || attr(o, "type") !== "button" || !o.cls.includes("amb-react__opt") || !["true", "false"].includes(attr(o, "aria-pressed")) || !labels[opts.indexOf(o)] || !EMOJI.test(said(o)) || els(o).length || boolOn(o, "hidden") || boolOn(o, "disabled")) || new Set(labels).size !== labels.length) { bad(react, REACT_FIX); break; }
+      if (opts.filter((o) => attr(o, "aria-pressed") === "true").length > 1) { bad(react, "two reactions pressed in one row: a line takes one reaction from each side, and a second choice takes the place of the first"); break; }
+      pills = pills.slice(1);
+    }
+    const danger = (b) => b.cls.includes("amb-pill--danger");
+    if (pills.some(danger) && !mine) { bad(acts, "a danger pill in the acts of their line: only the one who wrote a line can take it away, so Delete stands in a line of mine"); break; }
+    if (pills.some((b, i) => danger(b) && i !== pills.length - 1)) { bad(acts, "a danger pill before another act: Delete stands last in a line's acts, apart from what answers or copies it"); break; }
+    if (!pills.length || pills.length > 4 || loose(acts) || pills.some((b) => b.tag !== "button" || attr(b, "type") !== "button" || !b.cls.includes("amb-pill") || !b.cls.includes("amb-pill--sm") || b.cls.includes("amb-pill--quiet") === danger(b) || ["amb-pill--accent", "amb-pill--block", "amb-pill--bar"].some((c) => b.cls.includes(c)) || !said(b))) { bad(acts, ACT_FIX); break; }
     if (pills.some((b) => boolOn(b, "hidden"))) { bad(acts, "an act written hidden: an open line shows every act it holds, so an act the line cannot take is left out"); break; }
     const names = pills.map((b) => said(b).toLowerCase());
     if (new Set(names).size !== names.length) { bad(acts, "two acts of one name on a line: each does a different thing"); break; }
   }
   if (days && !since) bad(kids[kids.length - 1], "a thread ends on a day with no line under it: a day stands over the lines it holds");
 }
-for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands only in a thread, between its lines"], ["amb-msg__quote", "amb-msg__text", "a quote stands only first in a line's words"], ["amb-msg__quote-who", "amb-msg__quote", "a quote's who stands only in a quote"], ["amb-msg__quote-text", "amb-msg__quote", "a quote's words stand only in a quote"], ["amb-msg__acts", "amb-msg", "a line's acts stand only in a line of a thread, after its meta"], ["amb-msg__text", "amb-msg", "a line's words stand only in a line of a thread"], ["amb-compose__ref", "amb-compose", "a reply line stands only in a box to write in, first"], ["amb-compose__ref-text", "amb-compose__ref", "a reply line's words stand only in a reply line"]])
+for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands only in a thread, between its lines"], ["amb-msg__quote", "amb-msg__text", "a quote stands only first in a line's words"], ["amb-msg__quote-who", "amb-msg__quote", "a quote's who stands only in a quote"], ["amb-msg__quote-text", "amb-msg__quote", "a quote's words stand only in a quote"], ["amb-msg__acts", "amb-msg", "a line's acts stand only in a line of a thread, after its meta"], ["amb-msg__text", "amb-msg", "a line's words stand only in a line of a thread"], ["amb-compose__ref", "amb-compose", "a reply line stands only in a box to write in, first"], ["amb-compose__ref-text", "amb-compose__ref", "a reply line's words stand only in a reply line"], ["amb-msg__rx", "amb-msg", "the reactions to a line stand only in a line of a thread, after its meta"], ["amb-react", "amb-msg__acts", "a row of reactions stands only first in a line's acts"], ["amb-react__opt", "amb-react", "a reaction to choose stands only in a row of reactions"]])
   for (const n of find(top, is(c))) if (!within(n, inside)) bad(n, `${open(n)} outside its part: ${what}`);
+for (const n of find(top, is("is-seen"))) if (!n.cls.includes("amb-msg__state")) bad(n, `${open(n)}: is-seen is a line's state, Seen, and stands only on <span class="amb-msg__state is-seen">`);
 for (const c of find(top, is("amb-compose"))) {
   const inRef = (n) => !!within(n, "amb-compose__ref");
   const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button" && !inRef(n));

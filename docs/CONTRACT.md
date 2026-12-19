@@ -12,7 +12,7 @@ each carries a copy, and each build refuses to ship while its copy differs from 
 | `src/tokens.css` | Every token: geometry, type, motion, and colour per mood and mode. Generated. | Whole, between the DESIGN markers in the app's stylesheet. Required. |
 | `src/ambient.css` | The components, as plain classes over the tokens. | As a file beside the app's stylesheet, linked after it. |
 | `src/ambient.js` | The components' behaviour. No dependency. | As a file, loaded with `<script src>`. |
-| `src/icons.svg` | 39 glyphs as one sprite. | Inlined into the page by the app's build, at the top of `<body>`. |
+| `src/icons.svg` | 40 glyphs as one sprite. | Inlined into the page by the app's build, at the top of `<body>`. |
 | `src/hour.js` | The mood follows the hour (section 4). No dependency. | Where the app's mood follows the hour: as a file, loaded with `<script src>` in `<head>`, before the body. |
 
 There are no font files: the type is the system's own face on each device, so `FONT_FILES` is
