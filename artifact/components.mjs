@@ -1322,15 +1322,20 @@ export const COMPONENTS = [
     gives: "The rails and the names on each; the first Monday and today; each day's names; each name's figure and the figures in its sheet.",
   },
   {
-    name: "Thread", group: "Work", part: "Thread", height: 520, subtitle: "a conversation about one record",
+    name: "Thread", group: "Work", part: "Thread", height: 860, subtitle: "a conversation about one record",
     rules: [
       "A thread is `<ol class=\"amb-thread\" aria-label=\"Messages with Harbour Mart\">` inside an `.amb-stack`. Each line is `<li class=\"amb-msg\">` (theirs) or `<li class=\"amb-msg amb-msg--mine\">` (mine), holding `<p class=\"amb-msg__text\">` and then `<p class=\"amb-msg__meta\">`.",
       "The meta line is who and when: `<span>Harbour Mart</span><time datetime=\"2026-11-14T14:12\">14:12</time>`. Mine is `<span>You</span>` and then its state: `<span class=\"amb-msg__state\">Sending</span>`, `Sent` or `Not sent`.",
       "A line not sent is `<li class=\"amb-msg amb-msg--mine is-error\">` and its meta ends with `<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\">Send again</button>`.",
       "Say where a line is, never whether it was read: no `Read`, `Seen` or `Delivered`. The builder refuses them.",
       "To write, `<form class=\"amb-compose\">` follows the thread: one `<textarea class=\"amb-input\" rows=\"1\" aria-label=\"A message to Harbour Mart\">` and `<button type=\"button\" class=\"amb-circle amb-circle--lg\" aria-label=\"Send\">` holding the `send` icon.",
+      "Days: where a thread runs over more than one day, each day opens with `<li class=\"amb-thread__day\"><time datetime=\"2026-11-14\">Today</time></li>` (the day alone in `datetime`; the words `Today`, `Yesterday` or the day, `12 Nov 2026`). A thread that holds days opens with one, runs oldest first, holds each day once, and every line's `datetime` falls on the day above it. A day with no line under it is left out.",
+      "A reply that answers one line quotes it first in its words: `<span class=\"amb-msg__quote\"><b class=\"amb-msg__quote-who\">Harbour Mart</b><span class=\"amb-msg__quote-text\">Can you do 120 bags?</span></span>` and then the reply's own words. One quote a line, nothing in it that acts; the stylesheet cuts its words to one line.",
+      "A line that has arrived may open what it does: its words are `<button type=\"button\" class=\"amb-msg__text\" aria-expanded=\"false\" aria-controls=\"line-7-acts\">` and after its meta stands `<p class=\"amb-msg__acts\" id=\"line-7-acts\" hidden>` holding one to four `<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\">Reply</button>` (`Reply`, `Copy`). Each line's acts carry an id no other element holds (`line-7-acts`, `line-8-acts`). ambient.js turns `aria-expanded` and `hidden` on a tap and keeps one line open at a time; it fires `amb:line` so an app that draws its lines again can open the same one. A line still `Sending` or `Not sent` keeps its words in a `<p>`.",
+      "Escape shuts the open line of the sheet on top (or of the page when no sheet is open) and stops there, so the sheet stays; a line behind that sheet stays open, so an act that opened the sheet gets the focus back. ambient.js hears Escape first, so an app's own Escape listener checks `event.defaultPrevented` and does nothing when it is true.",
+      "While a reply is being written, the box opens with the line it answers: `<p class=\"amb-compose__ref\"><span class=\"amb-compose__ref-text\"><b>Replying to Harbour Mart</b> Can you do 120 bags?</span><button type=\"button\" class=\"amb-circle\" aria-label=\"Cancel the reply\">` holding the `close` icon, then `</button></p>`, before the textarea. One at a time.",
     ],
-    gives: "Each line, who wrote it and when, where each of yours is, and who the thread is with.",
+    gives: "Each line, who wrote it and when, where each of yours is, who the thread is with, the day of each line, the line a reply answers, and what a line opens.",
   },
   {
     name: "OneTimeCode", group: "Work", part: "One-time code", height: 220, subtitle: "one field for the whole code",
