@@ -1765,6 +1765,25 @@ button.amb-msg__text { display: block; min-width: var(--amb-tap); min-height: va
 .amb-compose__ref { display: flex; flex: 1 0 100%; align-items: center; gap: var(--amb-space-2); min-width: 0; margin: 0; padding-inline-start: var(--amb-space-3); border-inline-start: 2px solid var(--amb-accent); }
 .amb-compose__ref-text { flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
 .amb-compose__ref-text > b { font-weight: 600; color: var(--amb-ink); }
+/* 0.7.62 (Salt's chat, step 3: photos from a customer, the owner's pick of 20 Dec 2026): a photo is a line of its own, the
+   picture alone in its words, its own shape, at most 15rem wide and 20rem high (half the window on a phone held wide), each
+   corner the bubble's own less its 4px and its edge, and a picture smaller than the bubble's least width stands in its middle;
+   a photo the page cannot show (sealed until a lock opens, or no longer kept) is its glyph and a word in the line's own ink.
+   Seen large, it is as wide as a sheet's body allows and no taller than 55% of the window, its own shape and its own
+   corners, so a sheet on a phone held wide holds its head and the photo without a scroll. The box may open with a photo ready
+   to send (a small picture first in its reply line) and hold a circle to add one, before the field. The 15rem is the
+   bubble's (the picture, its 4px each side and the bubble's 1px edge), never the picture's own: a share of a box that fits its
+   content is no bound to that box, so a wide photo held only by its own min(100%, 15rem) left its bubble at its fullest width,
+   the picture 240px in 490. Width and height stay auto, so a page's width and height attributes never stretch a photo; a photo
+   takes no room until it has loaded, so a page draws the line once its picture can be shown (a decrypted photo's blob: URL
+   can be). The circle that adds a photo (.amb-compose__add) is a plain circle placed by its markup: a glyph never shrinks, and
+   a box that wraps moves a circle to its own row before it would squeeze one, so it needs no rule here */
+.amb-msg__text:has(> img.amb-msg__pic) { max-width: calc(15rem + 10px); padding: 4px; }
+img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; max-height: min(20rem, 50dvh); margin-inline: auto; border-radius: calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-thumb) - 5px); }
+.amb-msg--mine img.amb-msg__pic { border-radius: calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-thumb) - 5px) calc(var(--amb-radius-lg) - 5px); }
+.amb-msg__pic--none { display: inline-flex; align-items: center; gap: var(--amb-space-2); }
+.amb-sheet__pic { width: auto; height: auto; max-width: 100%; max-height: 55dvh; margin-inline: auto; border-radius: var(--amb-radius-thumb); }
+.amb-compose__ref-pic { width: var(--amb-tap); height: var(--amb-tap); object-fit: cover; border-radius: var(--amb-radius-thumb); }
 /* a one-time code being entered: one field, the code alone in the mono face and spaced so its
    symbols can be counted. A code pasted with its spaces or hyphens lands whole: ambient.js takes
    them out. */
