@@ -1734,9 +1734,10 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-msg--mine .amb-msg__quote { border-inline-start-color: currentColor; }
 .amb-msg--mine .amb-msg__quote-text { color: inherit; }
 /* a line whose words open its acts: the words are a button (ambient.js turns aria-expanded and the acts' hidden), a tap
-   wide and high at the least, and its acts stand under the line at its own side */
-:where(button.amb-msg__text) { -webkit-appearance: none; appearance: none; display: block; cursor: pointer; touch-action: manipulation; }
-button.amb-msg__text { min-width: var(--amb-tap); min-height: var(--amb-tap); font-weight: inherit; text-align: start; }
+   wide and high at the least, and its acts stand under the line at its own side. What a paragraph line draws by itself and a
+   button does not (its display, its letters) is stated here at a class and a type, so an app's bare `button { ... }` loses to it */
+:where(button.amb-msg__text) { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; }
+button.amb-msg__text { display: block; min-width: var(--amb-tap); min-height: var(--amb-tap); font-weight: inherit; letter-spacing: inherit; text-transform: inherit; text-align: start; }
 .amb-msg__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin: 0; }
 .amb-msg--mine > .amb-msg__acts { justify-content: flex-end; }
 /* the box says what it answers: a line of its own over the field, the words on one line behind a bar, and a circle that

@@ -743,21 +743,33 @@
     var open = (scope || document).querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]');
     for (var i = 0; i < open.length; i++) if (open[i] !== but) msgActs(open[i], false);
   }
-  /* Escape shuts an open line; where the focus was in it, the focus goes back to its words, and the Escape stops there
-     when the line stands in the sheet on top (or on the page with no sheet open), so the sheet stays */
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
+  /* Escape shuts the open lines of the layer on top (the sheet on top, or the page where no sheet is open) that are drawn;
+     where the focus was in one, the focus goes back to its words, and the Escape stops there, so the sheet stays. A line
+     behind the sheet on top is left open (it is inert, and an act in it may have opened that sheet, which gives the focus
+     back to it), and so is a line not drawn (a place that is hidden), which would take an Escape nobody sees. Heard in the
+     capture phase on the window, so an app's own Escape listener, wherever it stands, reads defaultPrevented */
+  var msgEsc = false;
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
     var open = document.querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]'), top = host(), mine = false;
     if (!open.length) return;
     var at = e.target && e.target.closest ? e.target.closest(".amb-msg") : null;
     for (var i = 0; i < open.length; i++) {
-      if (top === document.body ? !open[i].closest("dialog[open]") : top.contains(open[i])) mine = true;
-      var back = at && at.contains(open[i]);
-      msgActs(open[i], false);
-      if (back) open[i].focus();
+      var o = open[i];
+      if (!(top === document.body ? !o.closest("dialog[open]") : top.contains(o)) || !o.getClientRects().length) continue;
+      var back = at && at.contains(o);
+      mine = true;
+      msgActs(o, false);
+      if (back) o.focus();
     }
-    if (mine) e.preventDefault();
-  });
+    if (!mine) return;
+    e.preventDefault();
+    msgEsc = true;
+    setTimeout(function () { msgEsc = false; }, 0);
+  }, true);
+  /* a browser that still asks the sheet to shut after that Escape is told no; a sheet that shuts takes its open lines with it */
+  window.addEventListener("cancel", function (e) { if (msgEsc && e.target && e.target.nodeName === "DIALOG") e.preventDefault(); }, true);
+  document.addEventListener("close", function (e) { var d = e.target; if (d && d.nodeName === "DIALOG") shutMsgs(d); }, true);
 
   /* ---- a sliding segment (0.7.32): the pressed part is brought into view inside the segment, never by scrolling the
      page, and the ends that are cut are marked for their fade. Nothing here sets a size or a style ---- */
