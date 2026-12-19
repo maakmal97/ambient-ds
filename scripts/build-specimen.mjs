@@ -625,10 +625,11 @@ const thread = (p) => `<ol class="amb-thread" aria-label="Messages with Harbour 
 <li class="amb-msg">${lineText(p + "-acts-2", true, ASK_LINE)}<p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time></p>${reacted(["\u{1F64F}", "you"])}${lineActs(p + "-acts-2", true, "Thank you")}</li>
 <li class="amb-msg amb-msg--mine">${lineText(p + "-acts-3", false, quoted("Harbour Mart", ASK_LINE) + ANSWER_LINE)}<p class="amb-msg__meta"><span>You</span><span>Edited</span><time datetime="2026-11-14T14:16">14:16</time>${stateSeen}</p>${lineActs(p + "-acts-3", false, "", true)}</li>
 <li class="amb-msg">${lineText(p + "-acts-4", false, quoted("You", ANSWER_LINE) + HOLD_LINE)}<p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:17">14:17</time></p>${lineActs(p + "-acts-4", false)}</li>
+<li class="amb-msg">${lineText(p + "-acts-5", false, `<span class="amb-msg__pic amb-msg__pic--none">${ic("lock")}Photo. Unlock to see it.</span>`)}<p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:17">14:17</time></p>${lineActs(p + "-acts-5", false)}</li>
 <li class="amb-msg amb-msg--mine"><p class="amb-msg__text">The desk lead says yes to ${WK.bags} bags at MYR ${f2(WK.ask)}.</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:18">14:18</time>${stateSent}</p></li>
 <li class="amb-msg amb-msg--mine is-error"><p class="amb-msg__text">Can you take the delivery on Tuesday morning?</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:19">14:19</time><span class="amb-msg__state">Not sent</span><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing was sent: this is a specimen">Send again</button></p></li>
 </ol>
-<form class="amb-compose"><p class="amb-compose__ref"><span class="amb-compose__ref-text"><b>Replying to Harbour Mart</b> ${HOLD_LINE}</span>${circle("close", "Cancel the reply", "", 'data-spec-toast="The reply is cancelled: this is a specimen"')}</p><textarea class="amb-input" rows="1" aria-label="A message to Harbour Mart" placeholder="Write to Harbour Mart"></textarea>${circle("send", "Send", "amb-circle--lg")}</form>`;
+<form class="amb-compose"><p class="amb-compose__ref"><span class="amb-compose__ref-text"><b>Replying to Harbour Mart</b> ${HOLD_LINE}</span>${circle("close", "Cancel the reply", "", 'data-spec-toast="The reply is cancelled: this is a specimen"')}</p>${circle("image", "Add a photo", "amb-compose__add", 'data-spec-toast="No photo was taken: this is a specimen"')}<textarea class="amb-input" rows="1" aria-label="A message to Harbour Mart" placeholder="Write to Harbour Mart"></textarea>${circle("send", "Send", "amb-circle--lg")}</form>`;
 const stepper = (id) => `<div class="amb-field"><label class="amb-field__label" for="${id}">Bags</label>
 <div class="amb-stepper">${circle("minus", "Ten bags fewer", "amb-circle--lg", 'data-amb-step="-1"')}<input class="amb-input" id="${id}" type="number" inputmode="numeric" min="10" max="${WK.stock}" step="10" value="${WK.bags}">${circle("plus", "Ten bags more", "amb-circle--lg", 'data-amb-step="1"')}</div>
 <span class="amb-field__hint">${WK.stock} in stock, in tens.</span></div>`;
@@ -1206,6 +1207,28 @@ const pictureRows = `<ul class="amb-list amb-list--ruled">
 ${[["wide", "", "Quayside", "A wide picture, squircle"], ["wide", " amb-thumb--round", "Quayside", "A wide picture, round"], ["tall", "", "Lighthouse", "A tall picture, squircle"], ["tall", " amb-thumb--round", "Lighthouse", "A tall picture, round"]]
   .map(([shape, c, name, sub]) => `<li class="amb-row"><span class="amb-thumb${c}" aria-hidden="true"><img src="./picture-${shape}.svg" alt=""></span>${text(name, sub)}</li>`).join("\n")}
 </ul>`;
+/* 0.7.62: a photo in a thread, drawn here and not in a part (its picture is a file of the specimen's): their photo, whose acts open it
+   large in a sheet, and the box with a photo ready to send */
+const photoThread = `<ol class="amb-thread" aria-label="Photos from Harbour Mart">
+<li class="amb-msg amb-msg--mine"><p class="amb-msg__text"><span class="amb-msg__pic amb-msg__pic--none">${ic("image")}Photo sent</span></p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:10">14:10</time>${stateSeen}</p></li>
+<li class="amb-msg">${lineText("photo-acts-1", false, '<img class="amb-msg__pic" src="./photo-wide.svg" width="1600" height="900" alt="Photo from Harbour Mart, 14:20">')}<p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:20">14:20</time></p>${reacted(["\u{1F44D}", "you"])}<p class="amb-msg__acts" id="photo-acts-1" hidden>${reactRow("Thumbs up")}<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-open="sheet-photo">View</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing to answer: this is a specimen">Reply</button></p></li>
+<li class="amb-msg">${lineText("photo-acts-2", false, '<img class="amb-msg__pic" src="./photo-tall.svg" width="900" height="1600" alt="Photo from Harbour Mart, 14:21">')}<p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:21">14:21</time></p><p class="amb-msg__acts" id="photo-acts-2" hidden>${reactRow("")}<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-open="sheet-photo-tall">View</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing to answer: this is a specimen">Reply</button></p></li>
+<li class="amb-msg amb-msg--mine">${lineText("photo-acts-3", false, '<img class="amb-msg__pic" src="./photo-wide.svg" width="1600" height="900" alt="Your photo, 14:24">')}<p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:24">14:24</time>${stateSeen}</p><p class="amb-msg__acts" id="photo-acts-3" hidden>${reactRow("")}<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-open="sheet-photo-mine">View</button><button type="button" class="amb-pill amb-pill--sm amb-pill--danger" data-spec-toast="Nothing was deleted: this is a specimen">Delete</button></p></li>
+<li class="amb-msg amb-msg--mine"><p class="amb-msg__text"><img class="amb-msg__pic" src="./photo-tall.svg" width="900" height="1600" alt="Your photo, 14:25"></p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:25">14:25</time><span class="amb-msg__state">Sending</span></p></li>
+</ol>
+<form class="amb-compose"><p class="amb-compose__ref"><img class="amb-compose__ref-pic" src="./photo-wide.svg" width="1600" height="900" alt="Photo ready to send"><span class="amb-compose__ref-text"><b>Photo</b> ready to send</span>${circle("close", "Take the photo away", "", 'data-spec-toast="The photo is taken away: this is a specimen"')}</p>${circle("image", "Add a photo", "amb-compose__add", 'data-spec-toast="No photo was taken: this is a specimen"')}<textarea class="amb-input" rows="1" aria-label="A message to Harbour Mart" placeholder="Write to Harbour Mart"></textarea>${circle("send", "Send", "amb-circle--lg")}</form>`;
+const photoSheet = `<dialog class="amb-sheet" id="sheet-photo" aria-labelledby="sheet-photo-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-photo-title">Photo from Harbour Mart</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body"><img class="amb-sheet__pic" src="./photo-wide.svg" width="1600" height="900" alt="Photo from Harbour Mart, 14:20"></div>
+</dialog>
+<dialog class="amb-sheet" id="sheet-photo-tall" aria-labelledby="sheet-photo-tall-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-photo-tall-title">Photo from Harbour Mart</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body"><img class="amb-sheet__pic" src="./photo-tall.svg" width="900" height="1600" alt="Photo from Harbour Mart, 14:21"></div>
+</dialog>
+<dialog class="amb-sheet" id="sheet-photo-mine" aria-labelledby="sheet-photo-mine-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-photo-mine-title">Your photo</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body"><img class="amb-sheet__pic" src="./photo-wide.svg" width="1600" height="900" alt="Your photo, 14:24"></div>
+</dialog>`;
 const kindThumb = (i) => `<span class="amb-thumb amb-thumb--ring amb-kind-${i + 1}" aria-hidden="true">${BOOKS[i][0]}</span>`;
 const kindStock = `<ul class="amb-list amb-list--ruled">
 ${BOOKS.map(([, name, sub, on], i) => `<li class="amb-row">${kindThumb(i)}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${on}</span></span></li>`).join("\n")}
@@ -1401,6 +1424,7 @@ ${loanRow("HF", "Home financing", "Instalment 4 of 61, MYR 2,450.00 a month", 4,
 ${more("Row", `<ul class="amb-list amb-list--ruled">${meterRow("", "Collected", "", "1 of 2 units", 2, 1, "1 of 2 units collected", "amb-meter--goods")}
 ${meterRow("", "Paid", "", "RM 50 of RM 100", 100, 50, "RM 50 of RM 100 paid", "amb-meter--paid")}</ul>`)}
 <h3 class="spec-h3">Thumb with a picture</h3><p class="spec-note">A picture fills its thumb and is cropped to the shape, never stretched: centred, so a wide one keeps its middle and a tall one too, in the squircle and in the round thumb. The pictures are invented files of this origin (a Content-Security-Policy that allows no <code>data:</code> image), so this stands in the specimen only.</p><div class="spec-stage spec-stage--col">${pictureRows}</div>
+<h3 class="spec-h3">A photo in a thread</h3><p class="spec-note">A photo is a line of its own, the picture alone in its words, its own shape, at most 15rem wide and 20rem high (half the window on a phone held wide), its corners inside its bubble's, theirs or mine; its acts open it large in a sheet. A photo takes its room once it has loaded, so a page draws its line when the picture can be shown; width and height attributes never stretch it. The box can hold a photo ready to send, and a circle that adds one. The pictures are files of this origin, so this stands in the specimen only; the Thread part shows a photo the page cannot show.</p><div class="spec-stage spec-stage--col">${photoThread}</div>
 ${part("Pace", "Two slim lanes on one fixed scale, for a row that runs at two paces: goods handed over (the top lane) and money paid (the bottom). They stand under the row's second line, 6rem (96px) long whatever the row's width or what trails it, so every row's lanes compare: the fourth row trails a five-figure amount and the longest pill word, Received, and its lanes are as long as the others'. Use it for a row that runs at two paces, drawn from the first movement until both are complete; the host row's label says both in words, since the lanes are for the eye alone and are hidden from a screen reader. Shown: both partial and even, goods ahead of money, money ahead of goods, and the same beside a long amount and a 44px pill. Where each pace has a row and a label of its own (an order card's Collected and Paid), the meter takes the same fill by amb-meter--goods or amb-meter--paid.",
   `<ul class="amb-list amb-list--ruled">${paceRow("T4", "lagoon", "Order 0412", "2.5 of 5 t handed over, MYR 225.00 of MYR 450.00 paid", 2.5, 225)}
 ${paceRow("T5", "dusk", "Order 0413", "4 of 5 t handed over, MYR 90.00 of MYR 450.00 paid", 4, 90)}
@@ -1652,7 +1676,7 @@ const contract = `<section id="contract" class="spec-anchor">
 <tr><td data-label="File">src/tokens.css</td><td data-label="What it is">Every token. Generated from the palette.</td><td data-label="How an app carries it">Whole, between the DESIGN markers in its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.css</td><td data-label="What it is">The parts on this page, as plain classes</td><td data-label="How an app carries it">As a file beside its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.js</td><td data-label="What it is">Their behaviour. No dependency.</td><td data-label="How an app carries it">As a file, loaded from its own origin</td></tr>
-<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">40 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
+<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">41 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
 </tbody></table>
 <p class="spec-note">In an app, after copying consumer/designsync.mjs to its tools folder:</p>
 <pre class="amb-code">node tools/designsync.mjs --pull
@@ -1687,6 +1711,7 @@ ${code("A specimen pattern. It pays nobody.")}
 ${otpSheet}
 ${agSheets}
 ${keptSheet}
+${photoSheet}
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
 
 const html = `<!DOCTYPE html>

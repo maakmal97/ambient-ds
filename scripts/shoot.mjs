@@ -5791,12 +5791,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           if (a) out.acts = { shown: seen(a), box: box(a), pills: [...a.children].map((b) => ({ ...box(b), ink: ink(b) })) };
           return out;
         });
-        const ref = form.querySelector(":scope > .amb-compose__ref"), area = form.querySelector(":scope > textarea"), send = form.querySelector(":scope > .amb-circle");
+        const ref = form.querySelector(":scope > .amb-compose__ref"), area = form.querySelector(":scope > textarea"), send = form.querySelector(":scope > textarea ~ .amb-circle"), add = form.querySelector(":scope > .amb-compose__add");
         let r = null;
         if (ref) { const rt = ref.querySelector(".amb-compose__ref-text"), rs = getComputedStyle(rt), x = ref.querySelector(".amb-circle"), g = ground(ref);
           r = { box: box(ref), text: box(rt), lh: parseFloat(rs.fontSize) * 1.6, px: parseFloat(rs.fontSize), ink: ink(rt, g), bold: ink(rt.querySelector("b"), g), bar: bar(ref, g), barW: parseFloat(getComputedStyle(ref).borderLeftWidth), cut: rs.overflow + " " + rs.textOverflow + " " + rs.whiteSpace, x: box(x), inside: rt.getBoundingClientRect().right <= x.getBoundingClientRect().left + 0.5 }; }
         const bare = document.getElementById("probe-bare");
-        return { T, days, lines, bare: bare ? getComputedStyle(bare).letterSpacing : "", para: face(para), paraBg: ps.backgroundColor, paraColor: ps.color, form: box(form), ref: r, area: { ...box(area), px: parseFloat(getComputedStyle(area).fontSize) }, send: box(send), sideways: document.documentElement.scrollWidth - innerWidth, gap: parseFloat(getComputedStyle(form).columnGap) };
+        return { T, days, lines, bare: bare ? getComputedStyle(bare).letterSpacing : "", para: face(para), paraBg: ps.backgroundColor, paraColor: ps.color, form: box(form), ref: r, area: { ...box(area), px: parseFloat(getComputedStyle(area).fontSize) }, send: box(send), add: add ? box(add) : null, sideways: document.documentElement.scrollWidth - innerWidth, gap: parseFloat(getComputedStyle(form).columnGap) };
       }, LONG);
       const check = (g, when) => {
         const W = `${K}${when}`;
@@ -5808,7 +5808,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           if (d.ink < 4.5) bad.push(`${W} day ${i + 1}: reads ${d.ink.toFixed(2)}:1 on its ground`);
           if (d.box.b > d.next.t + 0.5) bad.push(`${W} day ${i + 1}: runs into the line under it`);
         });
-        if (g.lines.filter((l) => l.quote).length !== 2 || g.lines.filter((l) => l.acts).length !== 4) bad.push(`${W}: ${g.lines.filter((l) => l.quote).length} quotes and ${g.lines.filter((l) => l.acts).length} lines that open in the Parts' thread, not 2 and 4`);
+        if (g.lines.filter((l) => l.quote).length !== 2 || g.lines.filter((l) => l.acts).length !== 5) bad.push(`${W}: ${g.lines.filter((l) => l.quote).length} quotes and ${g.lines.filter((l) => l.acts).length} lines that open in the Parts' thread, not 2 and 5`);
         if (!g.ref && when !== " (no reply line)") bad.push(`${W}: no reply line in the Parts' box`);
         g.lines.forEach((l, i) => {
           const L = `${W} line ${i + 1}`;
@@ -5855,7 +5855,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           if (r.px < 12 || r.ink < 4.5 || r.bold < 4.5) bad.push(`${W}: the reply line's words are ${r.px}px at ${r.ink.toFixed(2)}:1, its who at ${r.bold.toFixed(2)}:1`);
           if (r.barW < 2 || r.bar < 3) bad.push(`${W}: the reply line's bar is ${r.barW}px at ${r.bar.toFixed(2)}:1`);
           if (r.x.w < 44 || r.x.h < 44) bad.push(`${W}: the reply line's cancel is ${r.x.w} by ${r.x.h}px`);
-        } else if (Math.abs(g.send.l - g.area.r - g.gap) > 1 || Math.abs(g.area.l - g.form.l) > 0.5 || Math.abs(g.send.r - g.form.r) > 0.5) bad.push(`${W}: with no reply line the field and Send are not one row across the box`);
+        } else if (Math.abs(g.send.l - g.area.r - g.gap) > 1 || (g.add ? Math.abs(g.add.l - g.form.l) > 0.5 || Math.abs(g.area.l - g.add.r - g.gap) > 1 || Math.abs(g.add.b - g.area.b) > 1 : Math.abs(g.area.l - g.form.l) > 0.5) || Math.abs(g.send.r - g.form.r) > 0.5) bad.push(`${W}: with no reply line ${g.add ? "the circle that adds a photo, " : ""}the field and Send are not one row across the box`);
       };
       const btn = (n) => page.locator(`[aria-controls="part-acts-${n}"]`);
       const hit = async (n) => { await btn(n).scrollIntoViewIfNeeded(); if (touch) await btn(n).tap(); else await btn(n).click(); await page.waitForTimeout(120); };
@@ -6143,6 +6143,201 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.61's thread parts", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.61's thread parts ---- */
+/* ---- 0.7.62's photo parts ---- a photo in a thread (theirs, a wide one and a tall one, and one of mine), a photo the page cannot
+   show, a photo seen large and the box's two photo parts, read in the shooting browser at 320 and 390 by touch and 1180 by mouse,
+   light and dark, at 390 and 320 with the text at 200%, and on a phone held wide (568 by 320, where 55% of the window is less than
+   a photo seen large, and half of it less than 20rem). The pictures are files of this origin drawn with preserveAspectRatio none,
+   so they stretch as a photo would if its shape were lost.
+   Each photo drawn, its own shape, as large as its room lets it up to 15rem wide and 20rem or half the window high (the wide one
+   held by the width, the tall one by the height), 5px inside its bubble each way (4px and the bubble's 1px edge), so the bubble
+   is the photo's width and no wider, at its line's side; the room for mine read from the thread, not its own bubble; each corner
+   the bubble's own less 5, a hit 1px in from a corner of 6px or more lands off the photo, its first corner's pixel is not the
+   picture, its middle and its edge are the picture's own colours, and a tap on it opens its acts. A photo smaller than its room
+   (20px, served in its place at 390 light) is drawn at its own size and centred in its bubble. A photo the page cannot show is
+   its glyph 8px before its words and centred on them, in their colour, the words 4.5:1 and 12px or more. The photo ready to send
+   is 44px square, the picture covering it (its middle's yellow 3px in from its start and its top), its corners the thumb's, first
+   in its reply line, centred on its words and 8px before them. The circle that adds a photo is 44px or more each way, a tap at its
+   middle on it, drawn with the image glyph, straight before the field, on its row and 8px before it. Seen large (each photo in a
+   button line opened by its View, the wide one and the tall one, theirs and mine), the sheet shows that photo (its alt), in its
+   own shape, no wider than the sheet's body and no taller than 55% of the window, centred, with nothing under it, the sheet not
+   scrolling, its corners the thumb's, its middle and its edge the picture's own colours and its corner not. */
+{
+  const bad = [], seen = [];
+  const views = [[320, 844, true, "light"], [320, 844, true, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"], [1180, 820, false, "light"], [1180, 820, false, "dark"], [390, 844, true, "light", true], [320, 844, true, "light", true], [568, 320, true, "light"]];
+  const BLUE = [42, 111, 151], YELLOW = [242, 193, 78], DISC = [31, 58, 95];
+  const near = (p, c, d) => Math.abs(p[0] - c[0]) + Math.abs(p[1] - c[1]) + Math.abs(p[2] - c[2]) <= d;
+  for (const [width, height, touch, scheme, big] of views) {
+    const K = `${width} by ${height} ${scheme}${big ? " 200% text" : ""}`;
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      await page.evaluate((big) => { const t = document.getElementById("top"); if (t) t.style.scrollBehavior = "auto"; document.documentElement.style.scrollBehavior = "auto"; if (big) document.documentElement.style.fontSize = "200%"; }, !!big);
+      await page.waitForFunction(() => [...document.querySelectorAll("img.amb-msg__pic, img.amb-sheet__pic, img.amb-compose__ref-pic")].every((i) => i.complete), null, { timeout: 5000 });
+      await page.waitForTimeout(big ? 150 : 50);
+      const tap = async (sel) => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); if (touch) await l.tap(); else await l.click(); await page.waitForTimeout(120); };
+      /* an element's pixels, decoded: the box set in the middle of the window first, so nothing that floats stands over it */
+      const pixels = async (sel, i = 0) => {
+        const at = await page.evaluate(([sel, i]) => { const e = document.querySelectorAll(sel)[i]; e.scrollIntoView({ block: "center", inline: "nearest" }); const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; }, [sel, i]);
+        if (at.t < 0 || at.t + at.h > height || at.l < 0 || at.l + at.w > width) return null;
+        const png = floodPng(await page.screenshot({ type: "png", clip: { x: at.l, y: at.t, width: at.w, height: at.h } }));
+        return { at: (x, y) => png.at(x * png.w / at.w, y * png.h / at.h), w: at.w, h: at.h };
+      };
+      const tokens = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return { root: parseFloat(s.fontSize), lg: parseFloat(s.getPropertyValue("--amb-radius-lg")), thumb: parseFloat(s.getPropertyValue("--amb-radius-thumb")), gap: parseFloat(s.getPropertyValue("--amb-space-2")) }; });
+      /* (1) each photo in its line */
+      const photos = await page.evaluate(() => {
+        const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        return [...document.querySelectorAll(".amb-msg__text > img.amb-msg__pic")].map((img, i) => {
+          const t = img.parentElement, th = t.closest(".amb-thread"), ts = getComputedStyle(th), root = parseFloat(getComputedStyle(document.documentElement).fontSize); img.scrollIntoView({ block: "center" });
+          const b = box(img), tb = box(t), c = (x, y) => { const h = document.elementFromPoint(x, y); return h === img ? "photo" : h === t ? "bubble" : h ? h.tagName.toLowerCase() + "." + h.className : "away"; };
+          const rad = (e) => ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map((k) => parseFloat(getComputedStyle(e)["border" + k + "Radius"]));
+          return { i, id: t.getAttribute("aria-controls"), alt: img.alt, button: t.tagName === "BUTTON", room: Math.min(0.85 * (th.clientWidth - parseFloat(ts.paddingLeft) - parseFloat(ts.paddingRight)), 32 * root), edges: [th.getBoundingClientRect().left + th.clientLeft + parseFloat(ts.paddingLeft), th.getBoundingClientRect().left + th.clientLeft + th.clientWidth - parseFloat(ts.paddingRight)], mine: t.parentElement.classList.contains("amb-msg--mine"), img: b, text: tb, msg: box(t.parentElement), nat: [img.naturalWidth, img.naturalHeight], drawn: img.complete && img.naturalWidth > 0, radii: rad(img), bubble: rad(t),
+            corner: [c(b.l + 1, b.t + 1), c(b.r - 1, b.t + 1), c(b.r - 1, b.b - 1), c(b.l + 1, b.b - 1)], middle: c(b.l + b.w / 2, b.t + b.h / 2) };
+        });
+      });
+      if (photos.length < 4 || !photos.some((p) => p.mine) || !photos.some((p) => !p.button)) bad.push(`${K}: ${photos.length} photos in lines, ${photos.filter((p) => p.mine).length} of mine and ${photos.filter((p) => !p.button).length} in a line that opens nothing, not 4 or more with one of each`);
+      for (const p of photos) {
+        const P = `${K} photo ${p.i + 1} (${p.nat.join(" by ")}${p.mine ? ", mine" : ""})`;
+        if (!p.drawn) { bad.push(`${P}: not drawn`); continue; }
+        const maxW = Math.min(15 * tokens.root, p.room - 10), maxH = Math.min(20 * tokens.root, height / 2), s = Math.min(1, maxW / p.nat[0], maxH / p.nat[1]), ew = p.nat[0] * s, eh = p.nat[1] * s;
+        seen.push(`${P}: ${p.img.w.toFixed(1)} by ${p.img.h.toFixed(1)}px in a bubble of ${p.text.w.toFixed(1)}, its line's room ${p.room.toFixed(1)}`);
+        if (Math.abs(p.img.w - ew) > 0.75 || Math.abs(p.img.h - eh) > 0.75) bad.push(`${P}: drawn ${p.img.w.toFixed(1)} by ${p.img.h.toFixed(1)}px, not ${ew.toFixed(1)} by ${eh.toFixed(1)} (its shape, up to 15rem by 20rem or half the window, and its line's room)`);
+        if (Math.abs(p.img.w / p.img.h - p.nat[0] / p.nat[1]) > 0.01 * p.nat[0] / p.nat[1]) bad.push(`${P}: drawn at ${(p.img.w / p.img.h).toFixed(3)}, not its own shape ${(p.nat[0] / p.nat[1]).toFixed(3)}`);
+        const ins = [p.img.l - p.text.l, p.img.t - p.text.t, p.text.r - p.img.r, p.text.b - p.img.b];
+        if (ins.some((v) => Math.abs(v - 5) > 0.5)) bad.push(`${P}: stands ${ins.map((v) => v.toFixed(1)).join(", ")}px inside its bubble (start, top, end, foot), not 5 each way`);
+        if (p.mine ? Math.abs(p.text.r - p.edges[1]) > 0.5 : Math.abs(p.text.l - p.edges[0]) > 0.5) bad.push(`${P}: its bubble stands ${p.mine ? (p.edges[1] - p.text.r).toFixed(1) + "px from the thread's end" : (p.text.l - p.edges[0]).toFixed(1) + "px from the thread's start"}`);
+        if (p.radii.some((r, k) => Math.abs(r - (p.bubble[k] - 5)) > 0.25)) bad.push(`${P}: its corners are ${p.radii.join(", ")}px in a bubble of ${p.bubble.join(", ")}: not each the bubble's less 5`);
+        /* a hit 1px in from each corner whose round is 6px or more (a smaller round is read by its computed value alone) */
+        if (p.corner.some((c, k) => c === "photo" && p.radii[k] >= 6)) bad.push(`${P}: a hit 1px in from its corners (${p.radii.join(", ")}px) lands on ${p.corner.join(", ")}: a corner not rounded`);
+        if (p.middle !== "photo") bad.push(`${P}: a hit at its middle lands on ${p.middle}`);
+        const px = await pixels(".amb-msg__text > img.amb-msg__pic", p.i), wide = p.nat[0] > p.nat[1];
+        if (!px) { seen.push(`${P}: taller than the window, its pixels not read`); continue; }
+        const mid = px.at(px.w / 2, px.h / 2), edge = wide ? px.at(Math.min(8, px.w * 0.1), px.h / 2) : px.at(px.w / 2, Math.min(8, px.h * 0.1)), cor = px.at(0.5, 0.5);
+        if (!near(mid, DISC, 40)) bad.push(`${P}: its middle is rgb(${mid.join(",")}), not the picture's disc`);
+        if (!near(edge, BLUE, 40)) bad.push(`${P}: near its ${wide ? "start" : "top"} rgb(${edge.join(",")}), not the picture's blue: not drawn to its edge`);
+        if (near(cor, BLUE, 60)) bad.push(`${P}: its first corner's pixel is rgb(${cor.join(",")}), the picture's blue: the corner not rounded`);
+      }
+      /* a picture smaller than the bubble's least width (20px against a line's 44px tap less its 5px each side) stands in its
+         middle: a line added to the photo thread, its picture a file of this origin served by the audit, at 390 light alone */
+      if (width === 390 && scheme === "light" && !big) {
+        await page.route("**/photo-small.svg", (r) => r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" preserveAspectRatio="none"><rect width="20" height="20" fill="#2a6f97"/></svg>' }));
+        const small = await page.evaluate(async () => {
+          const th = document.querySelector('.amb-thread[aria-label="Photos from Harbour Mart"]'), li = document.createElement("li");
+          li.className = "amb-msg"; li.innerHTML = '<button type="button" class="amb-msg__text" aria-expanded="false"><img class="amb-msg__pic" src="./photo-small.svg" alt="Photo from Harbour Mart, 14:30"></button><p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:30">14:30</time></p>';
+          th.append(li); const img = li.querySelector("img"); await img.decode(); const t = li.firstElementChild.getBoundingClientRect(), r = img.getBoundingClientRect(); li.remove();
+          return { w: r.width, sides: [r.left - t.left, t.right - r.right] };
+        });
+        seen.push(`${K} a photo of 20px: ${small.w}px wide, ${small.sides.map((v) => v.toFixed(1)).join(" and ")}px from its bubble's sides`);
+        if (Math.abs(small.w - 20) > 0.5 || Math.abs(small.sides[0] - small.sides[1]) > 0.5) bad.push(`${K} a photo of 20px: drawn ${small.w}px wide, ${small.sides.map((v) => v.toFixed(1)).join(" and ")}px from its bubble's sides: not in its middle`);
+      }
+      /* a tap on a photo opens its acts */
+      const first = photos.find((p) => p.button && !p.mine);
+      if (first) {
+        await tap(`[aria-controls="${first.id}"]`);
+        const ex = await page.locator(`[aria-controls="${first.id}"]`).getAttribute("aria-expanded"), shown = await page.evaluate((id) => !document.getElementById(id).hidden, first.id);
+        if (ex !== "true" || !shown) bad.push(`${K}: a tap on the first photo left its line ${ex}, its acts ${shown ? "shown" : "hidden"}`);
+      }
+      /* (2) a photo the page cannot show */
+      const none = await page.evaluate(() => {
+        const rgba = (c) => { const m = (c || "").match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number), k = /^color\(srgb/.test(c) ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
+        const over = (t, b) => [0, 1, 2].map((i) => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+        const ground = (el) => { const ls = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) { ls.push(c); if (c[3] >= 1) break; } } let g = ls.length && ls[ls.length - 1][3] >= 1 ? ls.pop() : null; if (!g) return null; for (let i = ls.length - 1; i >= 0; i--) g = over(ls[i], g); return g; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const ratio = (fg, bg) => { if (!bg) return 0; const f = fg[3] < 1 ? over(fg, bg) : fg, x = lum(f), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        return [...document.querySelectorAll(".amb-msg__pic--none")].map((n) => {
+          n.scrollIntoView({ block: "center" });
+          const svg = n.querySelector(":scope > svg"), r = document.createRange(), tn = [...n.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim());
+          r.selectNodeContents(tn); const w = r.getBoundingClientRect(), s = svg.getBoundingClientRect(), cs = getComputedStyle(n);
+          return { href: svg.querySelector("use").getAttribute("href"), svg: { l: s.left, r: s.right, w: s.width, h: s.height, cy: (s.top + s.bottom) / 2, color: getComputedStyle(svg).color }, words: { l: w.left, cy: (w.top + w.bottom) / 2, lines: r.getClientRects().length }, color: cs.color, px: parseFloat(cs.fontSize), ink: ratio(rgba(cs.color), ground(n)) };
+        });
+      });
+      if (!none.length) bad.push(`${K}: no photo the page cannot show`);
+      for (const [i, n] of none.entries()) {
+        const N = `${K} the photo not shown ${i + 1}`;
+        seen.push(`${N}: its glyph ${n.svg.w.toFixed(0)}px, ${(n.words.l - n.svg.r).toFixed(1)}px before its words on ${n.words.lines} line${n.words.lines > 1 ? "s" : ""}`);
+        if (!["#amb-lock", "#amb-image"].includes(n.href)) bad.push(`${N}: drawn with ${n.href}`);
+        if (n.svg.w < 16 || Math.abs(n.svg.w - n.svg.h) > 0.5) bad.push(`${N}: its glyph is ${n.svg.w.toFixed(1)} by ${n.svg.h.toFixed(1)}px`);
+        if (Math.abs(n.words.l - n.svg.r - tokens.gap) > 0.75) bad.push(`${N}: its glyph stands ${(n.words.l - n.svg.r).toFixed(1)}px before its words, not ${tokens.gap}`);
+        if (Math.abs(n.words.cy - n.svg.cy) > 1.5) bad.push(`${N}: its glyph's middle is ${(n.svg.cy - n.words.cy).toFixed(1)}px off its words'`);
+        if (n.svg.color !== n.color) bad.push(`${N}: its glyph is ${n.svg.color}, its words ${n.color}`);
+        if (n.px < 12 || n.ink < 4.5) bad.push(`${N}: its words are ${n.px}px at ${n.ink.toFixed(2)}:1`);
+      }
+      /* (3) the box: the photo ready to send, and the circle that adds one */
+      const box = await page.evaluate(() => {
+        const bx = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cy: (r.top + r.bottom) / 2 }; };
+        const pic = document.querySelector("img.amb-compose__ref-pic"); pic.scrollIntoView({ block: "center" });
+        const ref = pic.parentElement, txt = bx(ref.querySelector(".amb-compose__ref-text")), pr = bx(pic), h = document.elementFromPoint(pr.l + 1, pr.t + 1);
+        const adds = [...document.querySelectorAll(".amb-compose__add")].map((a) => {
+          a.scrollIntoView({ block: "center" });
+          const b = bx(a), f = a.nextElementSibling, hit = document.elementFromPoint(b.l + b.w / 2, b.t + b.h / 2);
+          return { b, field: f && f.matches("textarea.amb-input") ? bx(f) : null, hit: !!hit && (hit === a || a.contains(hit)), href: (a.querySelector("use") || { getAttribute: () => "" }).getAttribute("href") };
+        });
+        return { pic: pr, first: ref.firstElementChild === pic, txt, radius: parseFloat(getComputedStyle(pic).borderTopLeftRadius), corner: h === pic ? "photo" : h ? h.tagName.toLowerCase() : "nothing", adds };
+      });
+      const R = `${K} the photo ready to send`;
+      if (Math.abs(box.pic.w - 44) > 0.5 || Math.abs(box.pic.h - 44) > 0.5) bad.push(`${R}: ${box.pic.w.toFixed(1)} by ${box.pic.h.toFixed(1)}px, not 44 square`);
+      if (!box.first) bad.push(`${R}: not first in its reply line`);
+      if (Math.abs(box.pic.cy - box.txt.cy) > 1) bad.push(`${R}: its middle is ${(box.pic.cy - box.txt.cy).toFixed(1)}px off its words'`);
+      if (Math.abs(box.txt.l - box.pic.r - tokens.gap) > 0.75) bad.push(`${R}: its words stand ${(box.txt.l - box.pic.r).toFixed(1)}px after it, not ${tokens.gap}`);
+      if (Math.abs(box.radius - tokens.thumb) > 0.25 || box.corner === "photo") bad.push(`${R}: its corners are ${box.radius}px, a hit 1px in lands on the ${box.corner}`);
+      {
+        const px = await pixels("img.amb-compose__ref-pic"), mid = px.at(px.w / 2, px.h / 2), start = px.at(3, px.h / 2), top = px.at(px.w / 2, 3);
+        if (!near(mid, DISC, 40)) bad.push(`${R}: its middle is rgb(${mid.join(",")}), not the picture's disc`);
+        if (!near(start, YELLOW, 50)) bad.push(`${R}: 3px in from its start rgb(${start.join(",")}), not the yellow of the picture's middle: not covered`);
+        if (!near(top, YELLOW, 50)) bad.push(`${R}: 3px under its top rgb(${top.join(",")}), not the picture: not covered`);
+      }
+      if (box.adds.length < 2) bad.push(`${K}: ${box.adds.length} circles that add a photo, not 2 or more`);
+      for (const [i, a] of box.adds.entries()) {
+        const A = `${K} the circle that adds a photo ${i + 1}`;
+        if (a.b.w < 44 || a.b.h < 44) bad.push(`${A}: ${a.b.w.toFixed(1)} by ${a.b.h.toFixed(1)}px`);
+        if (!a.hit) bad.push(`${A}: a tap at its middle lands elsewhere`);
+        if (a.href !== "#amb-image") bad.push(`${A}: drawn with ${a.href}`);
+        if (!a.field) { bad.push(`${A}: not straight before the field`); continue; }
+        if (Math.abs(a.field.l - a.b.r - tokens.gap) > 0.75 || Math.abs(a.field.b - a.b.b) > 0.75) bad.push(`${A}: ends ${(a.field.l - a.b.r).toFixed(1)}px before the field, its foot ${(a.b.b - a.field.b).toFixed(1)}px off the field's: not on its row`);
+      }
+      /* (4) seen large: each photo's View in turn (a wide one and a tall one, theirs and mine), in its sheet, the same photo */
+      for (const p of photos.filter((p) => p.button)) {
+        const target = await page.locator(`#${p.id} [data-amb-open]`).first().getAttribute("data-amb-open");
+        if ((await page.locator(`[aria-controls="${p.id}"]`).getAttribute("aria-expanded")) !== "true") await tap(`[aria-controls="${p.id}"]`);
+        await tap(`#${p.id} [data-amb-open]`); await page.waitForTimeout(200);
+        const sh = await page.evaluate((target) => {
+          const d = document.getElementById(target), img = d.querySelector("img.amb-sheet__pic"), body = img.parentElement, r = img.getBoundingClientRect(), br = body.getBoundingClientRect(), bs = getComputedStyle(body);
+          const c = (x, y) => { const h = document.elementFromPoint(x, y); return h === img ? "photo" : h === body ? "body" : h ? h.tagName.toLowerCase() : "nothing"; };
+          const inL = br.left + parseFloat(bs.borderLeftWidth) + parseFloat(bs.paddingLeft), inR = br.right - parseFloat(bs.borderRightWidth) - parseFloat(bs.paddingRight);
+          return { open: d.open, l: r.left, t: r.top, w: r.width, h: r.height, nat: [img.naturalWidth, img.naturalHeight], cw: inR - inL, sides: [r.left - inL, inR - r.right], foot: br.bottom - parseFloat(bs.paddingBottom) - parseFloat(bs.borderBottomWidth) - r.bottom, ih: innerHeight, scroll: d.scrollHeight - d.clientHeight, radius: parseFloat(getComputedStyle(img).borderTopLeftRadius), corner: c(r.left + 1, r.top + 1), alt: img.alt };
+        }, target);
+        const S = `${K} photo ${p.i + 1} seen large`;
+        if (!sh.open) { bad.push(`${S}: View did not open its sheet`); continue; }
+        if (sh.alt !== p.alt) bad.push(`${S}: its sheet shows "${sh.alt}", not the line's "${p.alt}"`);
+        const cap = 0.55 * sh.ih, sc = Math.min(1, sh.cw / sh.nat[0], cap / sh.nat[1]), ew = sh.nat[0] * sc, eh = sh.nat[1] * sc;
+        seen.push(`${S}: ${sh.w.toFixed(1)} by ${sh.h.toFixed(1)}px in a body of ${sh.cw.toFixed(1)}, 55% of the window ${cap.toFixed(1)}, the sheet scrolling ${sh.scroll}px`);
+        if (Math.abs(sh.w - ew) > 0.75 || Math.abs(sh.h - eh) > 0.75) bad.push(`${S}: ${sh.w.toFixed(1)} by ${sh.h.toFixed(1)}px, not ${ew.toFixed(1)} by ${eh.toFixed(1)} (its own shape, as wide as its body of ${sh.cw.toFixed(1)} and no taller than ${cap.toFixed(1)})`);
+        if (Math.abs(sh.sides[0] - sh.sides[1]) > 1) bad.push(`${S}: stands ${sh.sides.map((v) => v.toFixed(1)).join(" and ")}px from its body's sides, not in its middle`);
+        if (Math.abs(sh.foot) > 0.75) bad.push(`${S}: ${sh.foot.toFixed(1)}px stand under it in its body`);
+        if (sh.scroll > 1) bad.push(`${S}: its sheet scrolls ${sh.scroll}px`);
+        if (Math.abs(sh.radius - tokens.thumb) > 0.25 || sh.corner === "photo") bad.push(`${S}: its corners are ${sh.radius}px, a hit 1px in lands on the ${sh.corner}`);
+        const px = await pixels(`#${target} img.amb-sheet__pic`), wide = sh.nat[0] > sh.nat[1];
+        if (!px) bad.push(`${S}: not wholly in the window`);
+        else {
+          const mid = px.at(px.w / 2, px.h / 2), edge = wide ? px.at(4, px.h / 2) : px.at(px.w / 2, 4), cor = px.at(0.5, 0.5);
+          if (!near(mid, DISC, 40)) bad.push(`${S}: its middle is rgb(${mid.join(",")}), not the picture's disc`);
+          if (!near(edge, BLUE, 40)) bad.push(`${S}: 4px in from its ${wide ? "start" : "top"} rgb(${edge.join(",")}), not the picture's blue: not drawn to its edge, or stretched`);
+          if (near(cor, BLUE, 60)) bad.push(`${S}: its first corner's pixel is the picture's blue: the corner not rounded`);
+        }
+        await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+      }
+      const side = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (side > 0) bad.push(`${K}: the page scrolls ${side}px sideways`);
+      if (said.length) bad.push(`${K}: ${said.join("; ")}`);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.62's photo parts: a photo in its line, one the page cannot show, one seen large, one ready to send and the circle that adds one, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 14).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.62's photo parts", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.62's photo parts ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });

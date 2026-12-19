@@ -26,7 +26,7 @@ checked by `node scripts/build-page.mjs`.
 | `src/tokens.css` | **Generated.** Scale plus colour per mood and mode. What a consumer carries. |
 | `src/ambient.css` | The components, as plain `amb-` classes over the tokens: an app's parts, a document's, and those of a page of data. |
 | `src/ambient.js` | Their behaviour: sheets, toast, copy, segment, mood and theme, a document's contents. No dependency. |
-| `src/icons.svg` | 40 glyphs as one sprite. |
+| `src/icons.svg` | 41 glyphs as one sprite. |
 | `specimen/` | The specimen: every token, part and screen, two finished documents (`report.html`, `plan.html`), a finished dashboard (`dashboard.html`), a finished deck (`deck.html`), a finished paper (`paper.html`), a work screen (`work.html`) and a stay brief (`stay.html`), served under Salt QR's policy. |
 | `scripts/build-page.mjs` | Builds a page that is not an app from a body in the system's classes, and refuses a body that breaks a rule. |
 | `artifact/`, `scripts/build-artifact.mjs` | The Design System artifact on Claude: the guide, each part's rules, and the build that takes the markup from the specimen. |

@@ -1525,6 +1525,15 @@ const STATE_FIX = 'a line of mine says where it is: <span class="amb-msg__state"
 const RX_FIX = 'the reactions to a line stand after its meta: <p class="amb-msg__rx"> holding one or two <span class="amb-chip">\u{1F44D}<span class="amb-vh">, from Harbour Mart</span></span>, an emoji each (one character drawn as an emoji: no skin tone and no joined pair, and a heart carries its U+FE0F) and who in words a reader hears, one from each side, nothing that acts';
 const REACT_FIX = 'a row of reactions stands first in a line\'s acts: <span class="amb-react" role="group" aria-label="React"> holding two to six <button type="button" class="amb-react__opt" aria-pressed="false" aria-label="Thumbs up">\u{1F44D}</button>, an emoji each (one character drawn as an emoji, a heart with its U+FE0F) with its name, at most one pressed: the one pressed is the reaction under the line from you';
 const EMOJI = /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)$/u;
+/* 0.7.62: a photo in a line, a photo seen large, a photo ready in the box and the circle that adds one */
+const PIC_FIX = 'a photo is a line of its own, the picture alone in its words: <img class="amb-msg__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20">, who sent it and when said in its alt, and no other picture in a line; where the page cannot show it, <span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg>Photo no longer kept</span> (#amb-lock while it is sealed), its glyph then its words';
+/* 0.7.62, the review: a picture (a photo in a line, seen large or ready to send) carries its name and is never hidden, loads from
+   the page's own origin, and gives its width and height both, as whole pixels, or neither */
+const hasAttr = (n, a) => new RegExp("(^|\\s)" + a + "(\\s|=|$)").test((n.attrs || "").replace(/"[^"]*"|'[^']*'/g, '""'));
+const picFault = (n) => !(attr(n, "alt") || "").trim() || hasAttr(n, "aria-hidden") || hasAttr(n, "role") || hasAttr(n, "hidden") ? "a photo carries its name in a plain alt (who sent it and when, as Photo from Harbour Mart, 14:20) and is never hidden: hidden, aria-hidden or a role takes its line's name away"
+  : !hasAttr(n, "src") || !(attr(n, "src") || "").trim() || /^([a-z][a-z0-9+.-]*:|[\/\\]{2})/i.test((attr(n, "src") || "").trim()) || hasAttr(n, "srcset") ? "a photo's src is a file of the page's own origin (./photo.jpg), and it has no srcset: a page under default-src 'none' loads no other, and an app that shows a decrypted photo adds blob: to its own img-src"
+  : hasAttr(n, "width") !== hasAttr(n, "height") || ["width", "height"].some((a) => hasAttr(n, a) && !/^[1-9]\d*$/.test(attr(n, a) || "")) ? "a photo's width and height are its own pixels, both whole numbers, or neither" : "";
+const ADD_FIX = 'a box that takes a photo holds <button type="button" class="amb-circle amb-compose__add" aria-label="Add a photo"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg></button> straight before its textarea, once';
 /* the review of 0.7.61: a meta is who, Edited where the line was edited, its time, then a line of mine's state and, not sent, its Send again;
    nothing else, so a Seen, a Sent or a sign of typing never stands in it outside the state */
 const META_FIX = 'a line\'s meta is who, then its time: <span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time>; a line edited says so between the two (<span>You</span><span>Edited</span><time datetime="2026-11-14T14:16">14:16</time>), and a line of mine ends with its state and, not sent, <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>';
@@ -1572,6 +1581,16 @@ for (const th of find(top, is("amb-thread"))) {
       if (!said(text, "amb-msg__quote")) { bad(text, "a line that holds a quote and no words of its own: the reply follows the quote"); break; }
     }
     if (find(text, (n) => ["button", "a", "input", "select", "textarea"].includes(n.tag)).length) { bad(text, "a control inside a line's words: the words are the line's one tap, and what a line does stands in its acts"); break; }
+    if (find(text, (n) => n.tag === "img" && !n.cls.includes("amb-msg__pic")).length) { bad(text, PIC_FIX); break; }
+    const pics = find(text, is("amb-msg__pic"));
+    if (pics.length) {
+      const pc = pics[0], none = pc.cls.includes("amb-msg__pic--none"), pk = els(pc), svg = pk[0], use = svg ? els(svg)[0] : null;
+      if (els(text).length !== 1 || els(text)[0] !== pc || loose(text)) { bad(text, PIC_FIX); break; }
+      if (none ? pc.tag !== "span" || pc.cls.length !== 2 || said(pc).length > 60 || pk.length !== 1 || svg.tag !== "svg" || !svg.cls.includes("amb-icon") || attr(svg, "aria-hidden") !== "true" || !use || !["#amb-image", "#amb-lock"].includes(attr(use, "href")) || pc.kids.findIndex((x) => x.text !== undefined && x.text.trim()) < pc.kids.indexOf(svg)
+        : pc.tag !== "img" || pc.cls.length !== 1) { bad(pc, PIC_FIX); break; }
+      if (none && (hasAttr(pc, "hidden") || hasAttr(pc, "aria-hidden") || hasAttr(pc, "role"))) { bad(pc, "a photo the page cannot show is said, glyph and words, and never hidden: hidden, aria-hidden or a role takes its line's words away"); break; }
+      if (!none && picFault(pc)) { bad(pc, picFault(pc)); break; }
+    }
     if (rx && mine && word !== "Sent" && word !== "Seen") { bad(rx, `reactions on a line of mine still "${word}": only a line that has arrived can be reacted to`); break; }
     let fromYou = "";
     if (rx) {
@@ -1610,17 +1629,29 @@ for (const th of find(top, is("amb-thread"))) {
   }
   if (days && !since) bad(kids[kids.length - 1], "a thread ends on a day with no line under it: a day stands over the lines it holds");
 }
-for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands only in a thread, between its lines"], ["amb-msg__quote", "amb-msg__text", "a quote stands only first in a line's words"], ["amb-msg__quote-who", "amb-msg__quote", "a quote's who stands only in a quote"], ["amb-msg__quote-text", "amb-msg__quote", "a quote's words stand only in a quote"], ["amb-msg__acts", "amb-msg", "a line's acts stand only in a line of a thread, after its meta"], ["amb-msg__text", "amb-msg", "a line's words stand only in a line of a thread"], ["amb-compose__ref", "amb-compose", "a reply line stands only in a box to write in, first"], ["amb-compose__ref-text", "amb-compose__ref", "a reply line's words stand only in a reply line"], ["amb-msg__rx", "amb-msg", "the reactions to a line stand only in a line of a thread, after its meta"], ["amb-react", "amb-msg__acts", "a row of reactions stands only first in a line's acts"], ["amb-react__opt", "amb-react", "a reaction to choose stands only in a row of reactions"]])
+for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands only in a thread, between its lines"], ["amb-msg__quote", "amb-msg__text", "a quote stands only first in a line's words"], ["amb-msg__quote-who", "amb-msg__quote", "a quote's who stands only in a quote"], ["amb-msg__quote-text", "amb-msg__quote", "a quote's words stand only in a quote"], ["amb-msg__acts", "amb-msg", "a line's acts stand only in a line of a thread, after its meta"], ["amb-msg__text", "amb-msg", "a line's words stand only in a line of a thread"], ["amb-compose__ref", "amb-compose", "a reply line stands only in a box to write in, first"], ["amb-compose__ref-text", "amb-compose__ref", "a reply line's words stand only in a reply line"], ["amb-msg__rx", "amb-msg", "the reactions to a line stand only in a line of a thread, after its meta"], ["amb-react", "amb-msg__acts", "a row of reactions stands only first in a line's acts"], ["amb-react__opt", "amb-react", "a reaction to choose stands only in a row of reactions"], ["amb-msg__pic", "amb-msg__text", "a photo stands only in a line's words"], ["amb-sheet__pic", "amb-sheet__body", "a photo seen large stands only in a sheet's body"], ["amb-compose__add", "amb-compose", "the circle that adds a photo stands only in a box to write in"], ["amb-compose__ref-pic", "amb-compose__ref", "a photo ready to send stands only first in the box's reply line"]])
   for (const n of find(top, is(c))) if (!within(n, inside)) bad(n, `${open(n)} outside its part: ${what}`);
 for (const n of find(top, is("is-seen"))) if (!n.cls.includes("amb-msg__state")) bad(n, `${open(n)}: is-seen is a line's state, Seen, and stands only on <span class="amb-msg__state is-seen">`);
+for (const p of find(top, is("amb-sheet__pic"))) {
+  if (p.tag !== "img" || p.cls.length !== 1 || !p.parent.cls.includes("amb-sheet__body") || find(p.parent, is("amb-sheet__pic")).length > 1) bad(p, 'a photo seen large is one <img class="amb-sheet__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20"> straight in a sheet\'s body');
+  else if (picFault(p)) bad(p, picFault(p));
+}
+for (const n of find(top, is("amb-msg__pic--none"))) if (!n.cls.includes("amb-msg__pic")) bad(n, PIC_FIX);
 for (const c of find(top, is("amb-compose"))) {
-  const inRef = (n) => !!within(n, "amb-compose__ref");
-  const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button" && !inRef(n));
+  const inRef = (n) => !!within(n, "amb-compose__ref"), adds = find(c, is("amb-compose__add"));
+  const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button" && !inRef(n) && !n.cls.includes("amb-compose__add"));
   if (field.length !== 1 || !attr(field[0], "aria-label") || send.length !== 1 || !attr(send[0], "aria-label")) { bad(c, 'a box to write in is <form class="amb-compose"> holding one <textarea class="amb-input" rows="1" aria-label="A message to whom"> and one <button type="button" class="amb-circle amb-circle--lg" aria-label="Send">'); continue; }
+  if (adds.length) {
+    const a = adds[0], ck = els(c), au = els(a)[0] && els(a)[0].tag === "svg" ? els(els(a)[0])[0] : null;
+    if (adds.length > 1) { bad(adds[1], ADD_FIX); continue; }
+    if (attr(a, "type") !== "button" || !a.cls.includes("amb-circle") || !/\bphoto\b/i.test(attr(a, "aria-label") || "") || els(a).length !== 1 || loose(a) || !au || attr(au, "href") !== "#amb-image" || ck[ck.indexOf(field[0]) - 1] !== a) { bad(a, ADD_FIX); continue; }
+  }
   if (find(c, is("amb-compose__ref")).length > 1) { bad(c, "two reply lines in one box: a message answers one line"); continue; }
   const ref = find(c, is("amb-compose__ref"))[0];
   if (!ref) continue;
-  const rk = els(ref), rt = rk[0], x = rk[1];
+  const rk0 = els(ref), rpic = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pic") ? rk0[0] : null, rk = rpic ? rk0.slice(1) : rk0, rt = rk[0], x = rk[1];
+  if (rpic && !(rpic.tag !== "img" || rpic.cls.length !== 1) && picFault(rpic)) { bad(rpic, picFault(rpic)); continue; }
+  if (rpic && (rpic.tag !== "img" || rpic.cls.length !== 1)) { bad(rpic, 'a photo ready to send stands first in the box\'s reply line: <p class="amb-compose__ref"><img class="amb-compose__ref-pic" src="./photo.jpg" alt="Photo ready to send"><span class="amb-compose__ref-text"><b>Photo</b> ready to send</span><button type="button" class="amb-circle" aria-label="Take the photo away">...</button></p>'); continue; }
   if (els(c)[0] !== ref || ref.tag !== "p" || rk.length !== 2 || loose(ref) || rt.tag !== "span" || !rt.cls.includes("amb-compose__ref-text") || !said(rt) || find(rt, (n) => ["button", "a", "input"].includes(n.tag)).length || x.tag !== "button" || attr(x, "type") !== "button" || !x.cls.includes("amb-circle") || !attr(x, "aria-label"))
     bad(ref, 'a reply line stands first in the box: <p class="amb-compose__ref"><span class="amb-compose__ref-text"><b>Replying to Harbour Mart</b> the words it answers</span><button type="button" class="amb-circle" aria-label="Cancel the reply">...</button></p>');
 }
