@@ -902,6 +902,13 @@ const CASES = [
   ["thread: a reply line with no cancel", T60(REF60, REF60.replace(/<button[\s\S]*<\/button>/, "")), "a reply line stands first in the box"],
   ["thread: a box with a reply line and two sends", T60("</textarea>", '</textarea><button type="button" class="amb-circle" aria-label="Send later"><svg class="amb-icon" aria-hidden="true"><use href="#amb-clock"/></svg></button>'), "a box to write in is"],
   ["thread: a reply line outside a box", T60('<h2 class="amb-section">Journal</h2>', REF60 + '\n<h2 class="amb-section">Journal</h2>'), "outside its part: a reply line stands only in a box"],
+  /* the review of 0.7.60: an id held twice, a day that is no day, a hidden act, words that cannot be pressed, words outside a line, a reply line inside a span */
+  ["thread: two lines naming one acts id", T60(/aria-controls="work-acts-3"/, 'aria-controls="work-acts-4"', /id="work-acts-3"/, 'id="work-acts-4"'), "stands twice on the page"],
+  ["thread: a day of 31 February", T60('<time datetime="2026-11-14">Today', '<time datetime="2026-02-31">Today'), "a day in a thread is"],
+  ["thread: an act written hidden", T60(ACTS1, ACTS1.replace('">Copy', '" hidden>Copy')), "an act written hidden"],
+  ["thread: words that open carry disabled", T60('aria-controls="work-acts-1">', 'aria-controls="work-acts-1" disabled>'), "carry disabled"],
+  ["thread: a line's words outside a line", T60('<form class="amb-compose">', '<p class="amb-msg__text">Is the North store open?</p>\n<form class="amb-compose">'), "outside its part: a line's words stand only in a line"],
+  ["thread: a reply line inside a span in the box", T60(REF60, "<span>" + REF60.replace("<p ", "<span ").replace(/<\/p>$/, "</span>") + "</span>"), "a reply line stands first in the box"],
   ["thread: a quote's who outside a quote", T60("Is the North store open on Saturday morning?", '<b class="amb-msg__quote-who">You</b> Is the North store open on Saturday morning?'), "outside its part: a quote's who"],
   ["a code as a number", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="number"'), "drops a code's first zero"],
   ["a code with a maxlength", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="text" maxlength="6"'), "cut short"],
