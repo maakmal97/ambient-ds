@@ -5978,9 +5978,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    its own beside Sent's, 4.5:1 on the ground it stands on, the ticks 3:1; each reaction to choose 44px each way by hit test, the row
    inside the line's acts, wrapping where six do not fit and keeping to the line's side; the one chosen inside a 2px ring 3:1 on the
    well and on the ground (Highlight under forced colours), the rest with none; the reactions under a line at its own side, under the
-   meta, 12px or more; Edited before the time and read; Delete last at my line's end; and Escape from a reaction shuts its line. */
+   meta, 12px or more; Edited before the time and read; Delete last at my line's end; and Escape from a reaction shuts its line.
+   The review of 0.7.61: the ticks a third larger than the word at every text size; Seen's two ticks hold 1.4 times Sent's one in pixels;
+   the keyboard's ring on a reaction is the ink, never the chosen one's accent; under forced colours a reaction not chosen has a 1px edge. */
 {
-  const bad = [], seen = [];
+  const bad = [], seen = [], ticks = {};
   const views = [[320, true, "light", false], [320, true, "dark", false], [390, true, "light", false], [390, true, "dark", false], [1180, false, "light", false], [1180, false, "dark", false], [390, true, "light", true], [390, true, "dark", true], [390, true, "light", false, true]];
   for (const [width, touch, scheme, forced, big] of views) {
     const K = `${width} ${scheme}${forced ? " forced colours" : ""}${big ? " 200% text" : ""}`;
@@ -6049,6 +6051,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
             if (!s.svg) { bad.push(`${S}: no ticks before the word`); continue; }
             if (s.svg.href !== (s.word === "Seen" ? "#amb-checks" : "#amb-check")) bad.push(`${S}: drawn with ${s.svg.href}`);
             if (s.svg.w < 12 || s.svg.h < 12) bad.push(`${S}: the ticks are ${s.svg.w.toFixed(1)} by ${s.svg.h.toFixed(1)}px`);
+            if (Math.abs(s.svg.h - Math.max(16, s.px * 4 / 3)) > 0.75) bad.push(`${S}: the ticks are ${s.svg.h.toFixed(1)}px beside a word of ${s.px}px, not a third larger`);
             if (!s.words || Math.abs(s.words.l - s.svg.r - 2) > 0.75) bad.push(`${S}: the ticks stand ${s.words ? (s.words.l - s.svg.r).toFixed(1) : "?"}px before the word, not 2`);
             if (s.words && Math.abs(s.words.cy - s.svg.cy) > 1.5) bad.push(`${S}: the ticks' middle is ${(s.svg.cy - s.words.cy).toFixed(1)}px off the word's`);
             if (s.svg.color !== s.color) bad.push(`${S}: the ticks are ${s.svg.color}, the word ${s.color}`);
@@ -6061,11 +6064,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
             let n = 0;
             for (let y = 0; y < png.h; y++) for (let x = 0; x < png.w; x++) if (near(png.at(x, y), ink, 90)) { n++; cols[x]++; }
             const half = Math.floor(png.w / 2), left = cols.slice(0, half).reduce((a, b) => a + b, 0), right = cols.slice(half).reduce((a, b) => a + b, 0);
-            seen.push(`${S}: ${n} tick pixels, ${left} left and ${right} right`);
+            seen.push(`${S}: ${n} tick pixels, ${left} left and ${right} right`); (ticks[s.word] = ticks[s.word] || []).push(n);
             if (n < 24) bad.push(`${S}: ${n} pixels of the word's colour in the ticks' box: no ticks drawn`);
             else if (s.word === "Seen" && (left < 8 || right < 8)) bad.push(`${S}: the ticks' pixels stand ${left} left and ${right} right of their middle: not drawn across their box`);
           }
           if (!forced && seenSt[0] && sentSt[0] && seenSt[0].color === sentSt[0].color) bad.push(`${W}: Seen is drawn in ${seenSt[0].color}, the same as Sent: Seen is the accent`);
+          if (ticks.Seen && ticks.Sent && Math.min(...ticks.Seen) < 1.4 * Math.max(...ticks.Sent)) bad.push(`${W}: Seen's ticks hold ${Math.min(...ticks.Seen)} pixels against Sent's ${Math.max(...ticks.Sent)}: not two ticks against one`);
+          delete ticks.Seen; delete ticks.Sent;
         }
         for (const l of g.lines) {
           const L = `${W} ${l.id}`;
@@ -6103,7 +6108,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
             if (x.pressed) {
               if (x.ring < 2) bad.push(`${X}: chosen, inside a ring of ${x.ring}px`);
               if (forced ? x.ringColor !== g.highlight : x.onWell < 3 || x.onGround < 3) bad.push(`${X}: chosen, its ring ${forced ? x.ringColor + ", not Highlight " + g.highlight : "reads " + x.onWell.toFixed(2) + ":1 on the well and " + x.onGround.toFixed(2) + ":1 on the ground"}`);
-            } else if (x.ring > 0) bad.push(`${X}: not chosen, and inside a ring of ${x.ring}px`);
+            } else if (forced ? x.ring !== 1 : x.ring > 0) bad.push(`${X}: not chosen, and inside ${forced ? "an edge of " + x.ring + "px under forced colours, not 1px" : "a ring of " + x.ring + "px"}`);
           }
           for (const t of rows) {
             const on = o.filter((x) => Math.round(x.t) === t), first = Math.min(...on.map((x) => x.l)), last = Math.max(...on.map((x) => x.r));
@@ -6112,6 +6117,15 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           if (rows.length > 1 && 6 * 44 + 5 * 4 <= r.w + 0.5) bad.push(`${L}: the reactions wrap to ${rows.length} rows in a row of ${r.w.toFixed(1)}px that holds six`);
           seen.push(`${K} ${id}: ${rows.length} row${rows.length > 1 ? "s" : ""} of reactions in ${r.w.toFixed(0)}px`);
         }
+      }
+      /* the keyboard's ring on a reaction not chosen, beside the one chosen: the ink, 2px, never the chosen one's accent */
+      if (!forced) {
+        const pid = "part-acts-2";
+        if ((await page.locator(`[aria-controls="${pid}"]`).getAttribute("aria-expanded")) !== "true") await tap(`[aria-controls="${pid}"]`);
+        await page.locator(`#${pid} .amb-react__opt`).first().focus(); await page.keyboard.press("Tab"); await page.waitForTimeout(60);
+        const fr = await page.evaluate(() => { const a = document.activeElement, row = a.closest(".amb-react"); if (!row) return null; const pr = row.querySelector('[aria-pressed="true"]'), pb = document.createElement("span"); pb.style.color = "var(--amb-ink)"; row.append(pb); const ink = getComputedStyle(pb).color; pb.remove(); const s = getComputedStyle(a); return { name: a.getAttribute("aria-label"), pressed: a.getAttribute("aria-pressed"), fv: a.matches(":focus-visible"), oc: s.outlineColor, ow: parseFloat(s.outlineWidth), os: s.outlineStyle, ink, ring: pr ? getComputedStyle(pr).borderTopColor : "" }; });
+        if (!fr) bad.push(`${K}: Tab from a reaction left the row`);
+        else if (fr.pressed !== "false" || !fr.fv || fr.os !== "solid" || fr.ow < 2 || fr.oc !== fr.ink || fr.oc === fr.ring) bad.push(`${K}: the keyboard on ${fr.name} (pressed ${fr.pressed}, focus-visible ${fr.fv}) draws a ${fr.ow}px ${fr.os} ring in ${fr.oc}: the ink is ${fr.ink}, the chosen ring ${fr.ring}`);
       }
       /* Escape from a reaction to choose shuts its line and gives the focus back to its words */
       const last = ids[ids.length - 1];

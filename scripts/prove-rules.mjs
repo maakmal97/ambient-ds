@@ -39,6 +39,7 @@ const ACTS1 = /<p class="amb-msg__acts" id="work-acts-1" hidden>[\s\S]*?<\/p>/.e
 const SEEN61 = '<span class="amb-msg__state is-seen"><svg class="amb-icon" aria-hidden="true"><use href="#amb-checks"/></svg>Seen</span>', SENT61 = '<span class="amb-msg__state"><svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg>Sent</span>';
 const RX1 = /<p class="amb-msg__rx">[\s\S]*?<\/p>/.exec(work)[0], CHIP1 = /<span class="amb-chip">[^<]*<span class="amb-vh">[^<]*<\/span><\/span>/.exec(RX1)[0];
 const REACT4 = /<span class="amb-react"[\s\S]*?<\/span>/.exec(ACTS4)[0], OPT1 = /<button type="button" class="amb-react__opt"[^>]*>[^<]*<\/button>/.exec(REACT4)[0];
+const RX2 = '<p class="amb-msg__rx"><span class="amb-chip">\u{1F64F}<span class="amb-vh">, from you</span></span></p>', THEIRS14 = '<span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time>';
 const DEL1 = /<button type="button" class="amb-pill amb-pill--sm amb-pill--danger"[^>]*>Delete<\/button>/.exec(ACTS1)[0], EDIT1 = /<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet"[^>]*>Edit<\/button>/.exec(ACTS1)[0];
 /* what may stand between the hero and the panes, for both: the filters, or a notice, in a stack of their own */
 const filters = /<div class="amb-segment amb-segment--wrap"[\s\S]*?<\/div>/.exec(work)[0], PANES = '<div class="amb-split amb-split--panes">';
@@ -886,7 +887,7 @@ const CASES = [
   ["thread: a line shut whose acts show", T60('<p class="amb-msg__acts" id="work-acts-1" hidden>', '<p class="amb-msg__acts" id="work-acts-1">'), "whose acts show"],
   ["thread: a line shut whose acts carry hidden only in a label", T60('<p class="amb-msg__acts" id="work-acts-1" hidden>', '<p class="amb-msg__acts" id="work-acts-1" title="shut and hidden till a tap">'), "whose acts show"],
   ["thread: two lines open in one thread", T60('aria-expanded="false" aria-controls="work-acts-3"', 'aria-expanded="true" aria-controls="work-acts-3"', '<p class="amb-msg__acts" id="work-acts-3" hidden>', '<p class="amb-msg__acts" id="work-acts-3">'), "two lines open in one thread"],
-  ["thread: a line of mine still sending that opens its acts", T60('<span class="amb-msg__state is-seen"><svg class="amb-icon" aria-hidden="true"><use href="#amb-checks"/></svg>Seen</span>', '<span class="amb-msg__state">Sending</span>'), "opens its acts"],
+  ["thread: a line of mine still sending that opens its acts", T60('<span class="amb-msg__state is-seen"><svg class="amb-icon" aria-hidden="true"><use href="#amb-checks"/></svg>Seen</span>', '<span class="amb-msg__state">Sending</span>', RX1, ""), "opens its acts"],
   ["thread: acts with words loose in them", T60('<p class="amb-msg__acts" id="work-acts-1" hidden>', '<p class="amb-msg__acts" id="work-acts-1" hidden>Do: '), "a line's acts are one to four"],
   ["thread: acts with five pills", T60(ACTS4, ACTS4.replace("</p>", ["Pin", "Edit", "Forward"].map((w) => '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">' + w + "</button>").join("") + "</p>")), "a line's acts are one to four"],
   ["thread: acts with none", T60(ACTS1, '<p class="amb-msg__acts" id="work-acts-1" hidden></p>'), "a line's acts are one to four"],
@@ -919,7 +920,7 @@ const CASES = [
   ["thread: Sent with no tick, as it stands", T60(SENT61, '<span class="amb-msg__state">Sent</span>'), null],
   ["thread: Seen with no ticks, as it stands", T60(SEEN61, '<span class="amb-msg__state is-seen">Seen</span>'), null],
   ["thread: acts with no row of reactions, as it stands", T60(ACTS4, ACTS4.replace(REACT4, "")), null],
-  ["thread: a row with none pressed, as it stands", T60(/(class="amb-react__opt" )aria-pressed="true"/, '$1aria-pressed="false"'), null],
+  ["thread: a row with none pressed, as it stands", T60(/(class="amb-react__opt" )aria-pressed="true"/, '$1aria-pressed="false"', RX2, ""), null],
   ["thread: is-seen on Sent", T60(SENT61, SENT61.replace('amb-msg__state"', 'amb-msg__state is-seen"')), "is-seen on a line that says Sent"],
   ["thread: Seen without is-seen", T60(SEEN61, SEEN61.replace(" is-seen", "")), "Seen without is-seen"],
   ["thread: Seen on their line", T60('<span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time>', '<span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time>' + SEEN61), "only a line of mine"],
@@ -976,6 +977,36 @@ const CASES = [
   ["thread: a link in a reaction's whom", T60(CHIP1, CHIP1.replace(", from Harbour Mart", '<a href="/accounts/harbour">, from Harbour Mart</a>')), "the reactions to a line stand after its meta"],
   ["thread: a reaction to choose with no class", T60(OPT1, OPT1.replace('class="amb-react__opt" ', "")), "a row of reactions stands first"],
   ["thread: ticks with no use", T60(SEEN61, SEEN61.replace('<use href="#amb-checks"/>', "")), "a line of mine says where it is"],
+  /* the review of 0.7.61: a meta holds who, Edited, its time, a state and Send again, nothing else; the row presses what is yours; one emoji drawn as one */
+  ["thread: Seen said outside its state", T60(THEIRS14, THEIRS14 + "<span>Seen</span>"), '"Seen" in a line\'s meta outside its state'],
+  ["thread: Seen by you after their time", T60(THEIRS14, THEIRS14 + "<span>Seen by you</span>"), '"Seen" in a line\'s meta outside its state'],
+  ["thread: Sent said in the who", T60(SENT61, SENT61.replace("Sent<", "Seen<").replace('amb-msg__state"', 'amb-msg__state is-seen"').replace("#amb-check", "#amb-checks"), '<span>You</span><time datetime="2026-11-14T14:18">', '<span>You, sent</span><time datetime="2026-11-14T14:18">'), '"sent" in a line\'s meta outside its state'],
+  ["thread: two states in a line", T60(SENT61, SENT61 + SEEN61), "two states in a line's meta"],
+  ["thread: a sign of typing in a meta", T60(THEIRS14, THEIRS14 + "<span>Typing</span>"), "says someone is typing"],
+  ["thread: Edited after the time", T60('<span>You</span><span>Edited</span><time datetime="2026-11-14T14:16">14:16</time>', '<span>You</span><time datetime="2026-11-14T14:16">14:16</time><span>Edited</span>'), "a line's meta is who, then its time"],
+  ["thread: Edited twice", T60('<span>You</span><span>Edited</span>', '<span>You</span><span>Edited</span><span>Edited</span>'), "a line's meta is who, then its time"],
+  ["thread: Edited in a chip", T60('<span>You</span><span>Edited</span>', '<span>You</span><span class="amb-chip">Edited</span>'), "a line's meta is who, then its time"],
+  ["thread: Edited and more in one span", T60('<span>You</span><span>Edited</span>', '<span>You</span><span>Edited at 14:15</span>'), "a line's meta is who, then its time"],
+  ["thread: a who in bold", T60(THEIRS14, THEIRS14.replace("<span>Harbour Mart</span>", "<b>Harbour Mart</b>")), "a line's meta is who, then its time"],
+  ["thread: a meta with no who", T60(THEIRS14, '<time datetime="2026-11-14T14:12">14:12</time>'), "a line's meta is who, then its time"],
+  ["thread: a who with no words", T60(THEIRS14, THEIRS14.replace("<span>Harbour Mart</span>", "<span></span>")), "a line's meta is who, then its time"],
+  ["thread: a who holding an element", T60(THEIRS14, THEIRS14.replace("<span>Harbour Mart</span>", "<span><b>Harbour Mart</b></span>")), "a line's meta is who, then its time"],
+  ["thread: a place between who and Edited", T60('<span>You</span><span>Edited</span>', '<span>You</span><span>North store</span><span>Edited</span>'), "a line's meta is who, then its time"],
+  ["thread: two places before the time", T60(THEIRS14, THEIRS14.replace("<span>Harbour Mart</span>", "<span>Harbour Mart</span><span>North store</span><span>Door 3</span>")), "a line's meta is who, then its time"],
+  ["thread: a place after the time", T60(THEIRS14, THEIRS14 + "<span>North store</span>"), "a line's meta is who, then its time"],
+  ["thread: Edited said in the who", T60(THEIRS14, THEIRS14.replace("<span>Harbour Mart</span>", "<span>Harbour Mart, edited</span>")), "a line's meta is who, then its time"],
+  ["thread: words loose in a meta", T60(THEIRS14, "via the app " + THEIRS14), "a line's meta is who, then its time"],
+  ["thread: Send again on a line sent", T60(SENT61, SENT61 + '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>'), "a line's meta is who, then its time"],
+  ["thread: reactions on a line not sent", T60('Send again</button></p>', "Send again</button></p>" + CHIP1.replace(/^/, '<p class="amb-msg__rx">').replace(/$/, "</p>")), 'reactions on a line of mine still "Not sent"'],
+  ["thread: a row pressed with no reaction from you", T60(RX2, ""), "pressed in a line's row with no reaction from you"],
+  ["thread: a reaction from you with none pressed", T60(/(class="amb-react__opt" )aria-pressed="true"/, '$1aria-pressed="false"'), "a reaction from you under a line with nothing pressed"],
+  ["thread: a reaction from you of another emoji", T60(RX2, RX2.replace("\u{1F64F}", "\u{1F44D}")), "under it from you: the row presses the reaction that is yours"],
+  ["thread: a heart with its selector, as it stands", T60(CHIP1, CHIP1.replace("\u{1F44D}", "\u2764\uFE0F")), null],
+  ["thread: a skin-toned reaction", T60(CHIP1, CHIP1.replace("\u{1F44D}", "\u{1F44D}\u{1F3FD}")), "no skin tone and no joined pair"],
+  ["thread: a heart drawn as text", T60(CHIP1, CHIP1.replace("\u{1F44D}", "\u2764")), "no skin tone and no joined pair"],
+  ["thread: a copyright sign as a reaction", T60(CHIP1, CHIP1.replace("\u{1F44D}", "\u00A9")), "no skin tone and no joined pair"],
+  ["thread: a reaction to choose drawn as text", T60(OPT1, OPT1.replace(">\u{1F44D}<", ">\u2764<")), "a heart with its U+FE0F"],
+  ["thread: a row of reactions named by a space", T60(REACT4, REACT4.replace('aria-label="React"', 'aria-label=" "')), "a row of reactions stands first"],
   ["a code as a number", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="number"'), "drops a code's first zero"],
   ["a code with a maxlength", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="text" maxlength="6"'), "cut short"],
   ["a stepper with no max", work.replace(' max="140"', ""), "a min, a max"],

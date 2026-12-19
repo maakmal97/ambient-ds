@@ -1722,7 +1722,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-msg--mine > .amb-msg__meta { justify-content: flex-end; }
 .amb-msg__state { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
 /* 0.7.61: the ticks stand before the word, never alone (a state is a word); Seen is the accent, word and ticks */
-.amb-msg__state > .amb-icon { width: 16px; height: 16px; stroke-width: 2.4; }
+/* the ticks are 16px beside the caption's 12px and grow with the text as the word does (the review of 0.7.61, L3) */
+.amb-msg__state > .amb-icon { width: max(16px, 1.3333em); height: max(16px, 1.3333em); stroke-width: 2.4; }
 .amb-msg__state.is-seen { color: var(--amb-accent); }
 .amb-msg.is-error .amb-msg__state { color: var(--amb-neg); }
 .amb-msg--mine.is-error > .amb-msg__text { border-color: var(--amb-neg); background: var(--amb-well); color: var(--amb-ink); }
@@ -1756,6 +1757,8 @@ button.amb-msg__text { display: block; min-width: var(--amb-tap); min-height: va
 .amb-msg--mine .amb-react { justify-content: flex-end; }
 .amb-react__opt { display: grid; place-items: center; box-sizing: border-box; width: max(var(--amb-tap), 2em); height: max(var(--amb-tap), 2em); margin: 0; padding: 0; border: 0; border-radius: var(--amb-radius-pill); background: transparent; color: inherit; font: inherit; font-size: var(--amb-text-title2); line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-appearance: none; appearance: none; }
 .amb-react__opt[aria-pressed="true"] { border: 2px solid var(--amb-accent); background: var(--amb-well); }
+/* the focus ring is the ink, so the option the keyboard is on never reads as the one chosen, whose ring is the accent (the review of 0.7.61, M2) */
+.amb-react__opt:focus-visible { outline-color: var(--amb-ink); }
 @media (hover: hover) { .amb-react__opt[aria-pressed="false"]:hover { background: var(--amb-well); } }
 /* the box says what it answers: a line of its own over the field, the words on one line behind a bar, and a circle that
    takes the reply away */
@@ -1918,6 +1921,7 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
 @media (forced-colors: active) {
   .amb-task, .amb-settings__list, .amb-option, .amb-msg__text { border: 1px solid CanvasText; }
   .amb-msg__quote, .amb-compose__ref { border-inline-start-color: CanvasText; }
+  .amb-react__opt { border: 1px solid ButtonText; }
   .amb-react__opt[aria-pressed="true"] { border-color: Highlight; }
   .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
   .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
