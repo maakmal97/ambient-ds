@@ -293,6 +293,17 @@ function measure(m, sh) {
   add("on-accent (my line in a thread)", sh.onAccent, "accent", m.accent, T);
   add("ink (their line in a thread)", m.ink, "well", m.g.well, T);
   add("neg (a line not sent, its edge)", sh.neg, "well", m.g.well, E);
+  /* 0.7.60, a thread that says its days and a line that answers another: in their line a quote's words, its who and its bar
+     on the well; in mine the quote takes the accent's one ink, words and bar; a day and the box's reply line, its words and its
+     bar, on every ground a thread and its box stand on */
+  add("ink-2 (a quote in their line)", m.ink2, "well", m.g.well, T);
+  add("ink (a quote's who in their line)", m.ink, "well", m.g.well, T);
+  add("accent (a quote's bar in their line)", m.accent, "well", m.g.well, E);
+  add("on-accent (a quote in my line, its words and bar)", sh.onAccent, "accent", m.accent, T);
+  for (const [n, c] of [["base", m.g.base], ["surface", m.g.surface], ["sheet glass on base", m.solid.sheet]]) {
+    add("ink-2 (a day in a thread, the box's reply line)", m.ink2, n, c, T);
+    add("accent (the box's reply bar)", m.accent, n, c, E);
+  }
   add("ink-2 (a filter's count)", m.ink2, "base", m.g.base, T);
   add("on-pill (a pressed filter)", m.onPill, "pill", m.pill, T);
   /* 0.6, places: a map's land is a surface and its water is solved against it. A road, the route, a
