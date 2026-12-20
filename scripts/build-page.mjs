@@ -1659,7 +1659,7 @@ for (const p of find(top, is("amb-thread__typing"))) {
 const LEADHERO_FIX = 'a lead hero holds one line that says the state, then the title, nothing else: <header class="amb-hero amb-hero--lead amb-mesh"><p class="amb-hero__kicker">Open until 17:00</p><h1 class="amb-hero__title">Needs you</h1></header> (the kicker may be left out; at most 40 letters, words alone)';
 for (const h of find(top, is("amb-hero--lead"))) {
   const k = els(h), kick = k.filter(is("amb-hero__kicker")), title = k.filter(is("amb-hero__title"));
-  if (!h.cls.includes("amb-hero") || h.cls.includes("amb-hero--title") || title.length !== 1 || kick.length > 1 || k.length !== title.length + kick.length || (kick.length && k[0] !== kick[0])) bad(h, LEADHERO_FIX);
+  if (!h.cls.includes("amb-hero") || !h.cls.includes("amb-mesh") || h.cls.includes("amb-hero--title") || h.cls.includes("amb-hero--compact") || title.length !== 1 || kick.length > 1 || k.length !== title.length + kick.length || (kick.length && k[0] !== kick[0])) bad(h, LEADHERO_FIX);
 }
 for (const n of find(top, is("amb-hero__kicker"))) {
   const w = said(n);
@@ -1670,17 +1670,22 @@ const LEDE_PARTS = ["amb-lede__label", "amb-lede__figure", "amb-lede__line", "am
 for (const l of find(top, is("amb-lede"))) {
   const k = els(l), order = k.map((x) => LEDE_PARTS.indexOf(x.cls[0]));
   if (l.tag !== "div" || l.cls.length !== 1 || k.length < 2 || k.some((x) => x.tag !== "p" || x.cls.length !== 1) || order[1] !== 1 || order.some((o, i) => o < 0 || (i && o <= order[i - 1])) || k.slice(0, 3).some((x) => !x.cls.includes("amb-lede__acts") && (!said(x) || els(x).some((e) => ["a", "button"].includes(e.tag))))) { bad(l, LEDE_FIX); continue; }
-  if (els(l.parent).filter(is("amb-lede")).length > 1) { bad(l, "two ledes side by side: a screen leads with one figure; the others are rows of a list or tiles"); continue; }
-  if (said(k[1]).length > 16) bad(k[1], `a lede's figure of ${said(k[1]).length} characters: it is one figure of 16 characters at most (MYR 152,000.00), what it is goes in the label and anything more in the line`);
+  if (within(l, "amb-mesh") || within(l, "amb-hero") || within(l, "amb-card") || within(l, "amb-tile")) { bad(l, "a lede inside a hero, a card or a tile: it stands on the screen's own ground, straight after the hero (its label and line are the second ink, which the mesh never carries)"); continue; }
+  const scr = within(l, "amb-screen") || top;
+  if (find(scr, is("amb-lede")).length > 1) { bad(l, "two ledes on one screen: a screen leads with one figure; the others are rows of a list or tiles"); continue; }
+  if (said(k[1]).length > 14) bad(k[1], `a lede's figure of ${said(k[1]).length} characters: it is one figure of 14 characters at most (MYR 152,000.00), what it is goes in the label and anything more in the line`);
+  if (els(k[1]).some((e) => !e.cls.includes("amb-unit"))) bad(k[1], "a lede's figure holds the figure alone (a unit may stand in <span class=\"amb-unit\">): a chip or any other part goes in the line or a row");
+  const ln = k.find(is("amb-lede__line"));
+  if (ln && said(ln).length > 120) bad(ln, `a lede's line of ${said(ln).length} letters: it is one or two short sentences, 120 letters at most; the rest is rows of the list under it`);
   const acts = k.find(is("amb-lede__acts"));
   if (acts) {
     const a = els(acts), pill = (x) => ["a", "button"].includes(x.tag) && x.cls.includes("amb-pill") && !x.cls.some((c) => ["amb-pill--sm", "amb-pill--danger", "amb-pill--block", "amb-pill--accent"].includes(c)) && said(x);
-    if (a.length < 1 || a.length > 2 || !a.every(pill) || acts.kids.some((x) => !x.tag && x.text.trim())) bad(acts, "a lede's actions are one or two pills of the full size, words alone between them never: " + LEDE_FIX);
+    if (a.length < 1 || a.length > 2 || !a.every(pill) || a.some((x) => (x.tag === "a" && !attr(x, "href")) || hasAttr(x, "disabled")) || acts.kids.some((x) => !x.tag && x.text.trim())) bad(acts, "a lede's actions are one or two pills of the full size, words alone between them never: " + LEDE_FIX);
     else if (a[0].cls.includes("amb-pill--quiet") || (a[1] && !a[1].cls.includes("amb-pill--quiet"))) bad(acts, "a lede's first action is the way forward, a filled pill, and its second is quiet (amb-pill amb-pill--quiet): one main action a screen");
   }
 }
 for (const c of LEDE_PARTS) for (const n of find(top, is(c))) if (!n.parent.cls.includes("amb-lede")) { bad(n, `${c} outside a lede: ` + LEDE_FIX); break; }
-for (const l of find(top, is("amb-list--card"))) if (!["ul", "ol"].includes(l.tag) || !l.cls.includes("amb-list") || l.cls.includes("amb-list--ruled") || l.cls.includes("amb-list--keyed") || within(l, "amb-card") || within(l, "amb-tile") || within(l, "amb-list--card")) bad(l, 'a list on a card is <ul class="amb-list amb-list--card"> of rows, on the screen\'s own ground: never ruled or keyed as well, never inside a card, a tile or another such list (no card in a card)');
+for (const l of find(top, is("amb-list--card"))) if (!["ul", "ol"].includes(l.tag) || !l.cls.includes("amb-list") || l.cls.includes("amb-list--ruled") || l.cls.includes("amb-list--keyed") || l.cls.includes("amb-list--full") || !els(l).length || ["amb-card", "amb-tile", "amb-list--card", "amb-pane", "amb-sheet", "amb-plate", "amb-mesh", "amb-hero"].some((c) => within(l, c))) bad(l, 'a list on a card is <ul class="amb-list amb-list--card"> of one row or more, on the screen\'s own ground: never ruled, keyed or full as well, never inside a card, a tile, a hero or another such list (no card in a card), and never in a pane, a sheet or a plate, whose ground is the card\'s own colour (use a plain or ruled list there)');
 const MORE_FIX = 'a row\'s open mark is <svg class="amb-icon amb-row__more" aria-hidden="true"><use href="#amb-chevron"/></svg>, once, the last thing in a row that opens something (an <a class="amb-row"> or a <button class="amb-row">), in its trail where it has one';
 for (const m of find(top, is("amb-row__more"))) {
   const row = within(m, "amb-row"), sib = els(m.parent), use = els(m)[0];
@@ -1688,7 +1693,7 @@ for (const m of find(top, is("amb-row__more"))) {
 }
 for (const h of find(top, is("amb-section--quiet"))) {
   const sib = els(h.parent), next = sib[sib.indexOf(h) + 1];
-  if (!h.cls.includes("amb-section") || !/^h[2-6]$/.test(h.tag) || !next || !next.cls.includes("amb-list--card")) bad(h, 'a quiet head names the list on a card straight after it: <h2 class="amb-section amb-section--quiet">To do</h2><ul class="amb-list amb-list--card">; over anything else a head is a plain amb-section');
+  if (!h.cls.includes("amb-section") || !/^h[2-6]$/.test(h.tag) || !said(h) || within(h, "amb-mesh") || within(h, "amb-hero") || !next || !next.cls.includes("amb-list--card")) bad(h, 'a quiet head names the list on a card straight after it: <h2 class="amb-section amb-section--quiet">To do</h2><ul class="amb-list amb-list--card">; over anything else a head is a plain amb-section');
 }
 for (const p of find(top, is("amb-sheet__pic"))) {
   if (p.tag !== "img" || p.cls.length !== 1 || !p.parent.cls.includes("amb-sheet__body") || find(p.parent, is("amb-sheet__pic")).length > 1) bad(p, 'a photo seen large is one <img class="amb-sheet__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20"> straight in a sheet\'s body');

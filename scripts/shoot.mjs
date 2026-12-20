@@ -6628,7 +6628,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    touch and 1180 by mouse, light and dark: the lead hero's kicker and title at the start, one over the other, in the ink; the lede's
    label, figure, line and actions in that order from the same left edge, the figure the display size on one line, its first action
    the wider or the row's whole width, each 44px; the quiet head small in the second ink over its list; the list on a card of the
-   surface with rounded corners, its rows 64px or more inside it, the figure an eighth of its shell's width held between 28 and 48px, no hairline under the last, and each row's open mark a 16px chevron
+   surface with rounded corners, its rows 64px or more inside it, the figure a tenth of its shell's width held between 28 and 48px and a 14-character figure on one line, the card on the lede's own left edge, the lede held to the measure and its first action to 22rem, no hairline under the last, and each row's open mark a 16px chevron
    pointing on, last in the row, 3:1 on the card. Nothing sideways. */
 {
   const bad = [], seen = [];
@@ -6677,6 +6677,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         out.pillHit = hits(pills); out.rowHit = hits(rows);
         /* a row with no thumb and one line (Owed to you, a chevron): the card's own 64px holds it */
         const li = document.createElement("li"); li.innerHTML = '<button type="button" class="amb-row"><span class="amb-row__text"><span class="amb-row__title">Owed</span></span></button>'; card.appendChild(li); out.bare = R(li.firstChild).height; li.remove();
+        /* 0.7.66's review: a meter row with no thumb keeps its own height on a card; the longest figure a lede may hold stays on one line */
+        const lm = document.createElement("li"); lm.innerHTML = '<div class="amb-row amb-row--meter"><span class="amb-row__text"><span class="amb-row__title">Paid</span></span><progress class="amb-meter" max="2" value="1" aria-label="1 of 2"></progress></div>'; card.appendChild(lm); out.meterMin = C(lm.firstChild).minHeight; lm.remove();
+        const was = fig.textContent; fig.textContent = "MYR 152,000.00"; out.longN = lines(fig); out.longR = R(fig).right; fig.textContent = was;
+        out.ledeMax = C(lede).maxWidth; out.pillMax = C(pills[0]).maxWidth;
         return out;
       });
       if (!r) { bad.push(`${K}: no Lead screen in the Parts`); continue; }
@@ -6695,19 +6699,24 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       want(near(r.label.l, r.title.l) && near(r.fig.l, r.label.l) && near(r.line.l, r.label.l) && near(r.acts.l, r.label.l) && near(r.head.l, r.label.l), `the title, label, figure, line, actions and quiet head do not share a left edge (${[r.title.l, r.label.l, r.fig.l, r.line.l, r.acts.l, r.head.l].map(Math.round).join(", ")})`);
       want(r.label.b <= r.fig.t + 3 && r.fig.b <= r.line.t + 0.5 && r.line.b <= r.acts.t, "the lede is not label, figure, line, actions from the top");
       want(r.fig.t - r.label.b <= 6 && r.line.t - r.fig.b <= 8, `the lede's lines stand apart (figure ${(r.fig.t - r.label.b).toFixed(1)}px under its label, line ${(r.line.t - r.fig.b).toFixed(1)}px under the figure)`);
-      want(near(px(r.fig.fs), Math.max(28, Math.min(48, r.shellW * 0.125)), 0.3) && r.fig.fw === "700" && r.fig.tab.includes("tabular-nums"), `the lede's figure is ${r.fig.fs} at ${r.fig.fw} (${r.fig.tab}), not an eighth of the shell held between 28 and 48px, at 700 in tabular figures`);
+      want(near(px(r.fig.fs), Math.max(28, Math.min(48, r.shellW * 0.1)), 0.3) && r.fig.fw === "700" && r.fig.tab.includes("tabular-nums"), `the lede's figure is ${r.fig.fs} at ${r.fig.fw} (${r.fig.tab}), not a tenth of the shell held between 28 and 48px, at 700 in tabular figures`);
       want((r.fig.n === 1 || !r.figFits) && r.fig.r <= r.lede.r + 0.5, `the lede's figure is on ${r.fig.n} lines though it fits one, or runs past the lede`);
+      if (r.shellW >= 320) want(r.longN === 1 && r.longR <= r.lede.r + 0.5, `a figure of 14 characters (MYR 152,000.00) is on ${r.longN} lines or runs past the lede`);
+      want(near(r.card.l, r.label.l), `the card starts at ${Math.round(r.card.l)}px and the lede's words at ${Math.round(r.label.l)}: two left edges`);
+      want(r.meterMin === "0px", `a meter row with no thumb is held to ${r.meterMin} on a card, not its own height`);
+      want(r.pillMax === "352px" && r.pills[0].w <= 352.5, `the lede's first action is ${Math.round(r.pills[0].w)}px wide (max-width ${r.pillMax}), not held to 22rem`);
+      if (r.shellW >= 720) want(r.ledeMax !== "none" && r.lede.r - r.lede.l <= px(r.ledeMax) + 0.5, `from 720px the lede is ${Math.round(r.lede.r - r.lede.l)}px wide with max-width ${r.ledeMax}, not held to the measure`);
       want(px(r.label.fs) === 13 && r.label.fw === "600" && r.label.c === r.ink2 && r.label.k >= 4.5, `the lede's label is ${r.label.fs} at ${r.label.fw} in ${r.label.c} (${r.label.k.toFixed(2)}:1), not 13px at 600 in the second ink at 4.5:1`);
       want(px(r.line.fs) === 15 && r.line.c === r.ink2 && r.line.k >= 4.5, `the lede's line is ${r.line.fs} in ${r.line.c} (${r.line.k.toFixed(2)}:1), not 15px in the second ink at 4.5:1`);
       want(near(r.acts.t - r.line.b, 16), `the actions stand ${(r.acts.t - r.line.b).toFixed(1)}px under the line, not 16`);
       want(r.pills.length === 2 && r.pillHit.every(Boolean) && r.pills.every((p) => p.h >= 44 && p.w >= 44 && p.l >= r.acts.l - 0.5 && p.r <= r.acts.r + 0.5), "a lede's action is under 44px, covered or outside its row");
       if (r.pills.length === 2) {
         const [a, b] = r.pills, same = near(a.t, b.t, 2);
-        want(same ? near(b.l - a.r, 8) && near(b.r, r.acts.r) && a.w > b.w : near(a.w, r.acts.r - r.acts.l) && near(b.l, r.acts.l) && near(b.t - (a.t + a.h), 8), same ? `side by side the first action does not take the room left, 8px before the second (first ${Math.round(a.w)}px, gap ${(b.l - a.r).toFixed(1)}, second ends ${(r.acts.r - b.r).toFixed(1)}px short)` : `wrapped, the first action is not the row's width with the second 8px under it at the start (first ${Math.round(a.w)} of ${Math.round(r.acts.r - r.acts.l)}px)`);
+        want(same ? near(b.l - a.r, 8) && (near(b.r, r.acts.r) || near(a.w, 352)) && a.w > b.w : near(a.w, r.acts.r - r.acts.l) && near(b.l, r.acts.l) && near(b.t - (a.t + a.h), 8), same ? `side by side the first action does not take the room left, 8px before the second (first ${Math.round(a.w)}px, gap ${(b.l - a.r).toFixed(1)}, second ends ${(r.acts.r - b.r).toFixed(1)}px short)` : `wrapped, the first action is not the row's width with the second 8px under it at the start (first ${Math.round(a.w)} of ${Math.round(r.acts.r - r.acts.l)}px)`);
         want(same === (r.natural <= r.acts.r - r.acts.l + 0.5), `the two actions ${same ? "share a line with no room for both" : "do not share a line though there is room"} (${Math.round(r.natural)} in ${Math.round(r.acts.r - r.acts.l)}px)`);
       }
       want(px(r.head.fs) === 13 && r.head.fw === "600" && r.head.c === r.ink2 && r.head.k >= 4.5, `the quiet head is ${r.head.fs} at ${r.head.fw} in ${r.head.c} (${r.head.k.toFixed(2)}:1), not 13px at 600 in the second ink`);
-      want(near(r.card.t, r.head.b) && r.head.pb === "8px" && r.head.pl === "20px", `the card does not stand straight under its quiet head's 8px (${(r.card.t - r.head.b).toFixed(1)}px apart, the head padded ${r.head.pb} under and ${r.head.pl} at its start)`);
+      want(near(r.card.t, r.head.b) && r.head.pb === "8px" && r.head.pl === "16px", `the card does not stand straight under its quiet head's 8px (${(r.card.t - r.head.b).toFixed(1)}px apart, the head padded ${r.head.pb} under and ${r.head.pl} at its start)`);
       want(r.card.bg === r.surface && r.card.rad === "22px" && r.card.radB === "22px", `the card is ${r.card.bg} with corners of ${r.card.rad}, not the surface ${r.surface} at 22px`);
       want(r.card.pl === "16px" && r.card.pr === "16px", `the card's rows start ${r.card.pl} and end ${r.card.pr} in from its edge, not 16px`);
       want(r.rows.length === 3 && r.rowHit.every(Boolean) && r.rows.every((x) => x.h >= 64 && near(x.l, r.card.l + 16) && near(x.r, r.card.r - 16) && x.t >= r.card.t - 0.5 && x.b <= r.card.b + 0.5), `a row of the card is under 64px, covered or outside it (${r.rows.map((x) => Math.round(x.h)).join(", ")}px)`);
@@ -6718,7 +6727,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         /* a shell too narrow for an eighth to stay readable: the figure stops at the title's 28px */
         const small = await page.evaluate(() => { const h3 = [...document.querySelectorAll(".spec-h3")].find((x) => x.textContent === "Lead screen"), st = h3.nextElementSibling.nextElementSibling, f = st.querySelector(".amb-frame"); f.style.width = "200px"; const fg = st.querySelector(".amb-lede__figure"), was = fg.textContent, v = getComputedStyle(fg).fontSize; fg.textContent = "MYR 15,200,000.00"; const rg = document.createRange(); rg.selectNodeContents(fg); const out = { v, figR: rg.getBoundingClientRect().right, ledeR: st.querySelector(".amb-lede").getBoundingClientRect().right, shellR: st.querySelector(".amb-shell").getBoundingClientRect().right, side: st.querySelector(".amb-screen").scrollWidth - st.querySelector(".amb-screen").clientWidth }; fg.textContent = was; f.style.width = ""; return out; });
         want(small.v === "28px", `in a 200px shell the lede's figure is ${small.v}, not held at 28px`);
-        want(small.figR <= small.ledeR + 0.5 && small.ledeR <= small.shellR - 20, `in a 200px shell a long figure runs out of its lede (${Math.round(small.figR)} past ${Math.round(small.ledeR)} where the shell ends at ${Math.round(small.shellR)})`);
+        want(small.figR <= small.ledeR + 0.5 && small.ledeR <= small.shellR - 16, `in a 200px shell a long figure runs out of its lede (${Math.round(small.figR)} past ${Math.round(small.ledeR)} where the shell ends at ${Math.round(small.shellR)})`);
       }
       want(r.sideways <= 0 && r.docSide <= 0, `the part runs ${r.sideways}px sideways (the page ${r.docSide})`);
       want(!said.length, said.join("; "));
