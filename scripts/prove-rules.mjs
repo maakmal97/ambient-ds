@@ -321,6 +321,12 @@ const HSROW = '<span class="amb-thumb" data-mood="lagoon" aria-hidden="true">HS<
 const RING = (c = "amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm amb-kind-4 is-live") => `<span class="${c}" aria-hidden="true">HS</span>`;
 const LV = (thumb = RING(), sub = '<span class="amb-pos">Working</span>, counting the pocket', title = "Harbour Savings") => HR(plan, HSROW, `${thumb}<span class="amb-row__text"><span class="amb-row__title">${title}</span><span class="amb-row__sub">${sub}</span></span>`);
 const OTPH = '<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-otp-title">', OTPB = '<div class="amb-sheet__body">', HEADRING = RING("amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm amb-kind-2 is-live");
+/* 0.7.66: a screen that leads with one thing: the lead hero and its kicker, the lede, a list on a card, a row's open mark and a quiet head */
+const LEAD66 = "<div class=\"amb-shell\" data-mood=\"lagoon\"><main class=\"amb-screen\"><header class=\"amb-hero amb-hero--lead amb-mesh\"><p class=\"amb-hero__kicker\">Open until 17:00</p><h1 class=\"amb-hero__title\">Needs you</h1></header>\n<div class=\"amb-lede\"><p class=\"amb-lede__label\">To pay now</p><p class=\"amb-lede__figure\">MYR 152.00</p><p class=\"amb-lede__line\">1 bill is due. 1 account is low.</p><p class=\"amb-lede__acts\"><button type=\"button\" class=\"amb-pill\">Pay Harbour Mart</button><button type=\"button\" class=\"amb-pill amb-pill--quiet\">Approve</button></p></div>\n<h2 class=\"amb-section amb-section--quiet\">To do</h2>\n<ul class=\"amb-list amb-list--card\"><li><button type=\"button\" class=\"amb-row\"><span class=\"amb-thumb\" aria-hidden=\"true\">HM</span><span class=\"amb-row__text\"><span class=\"amb-row__title\">Harbour Mart</span><span class=\"amb-row__sub\">To pay today</span></span><span class=\"amb-row__trail\"><span class=\"amb-row__amount\">MYR 152.00</span><svg class=\"amb-icon amb-row__more\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></span></button></li></ul></main></div>";
+const L66 = (...ab) => { let s = LEAD66; for (let i = 0; i < ab.length; i += 2) { const t = s.replace(ab[i], ab[i + 1]); if (t === s) throw new Error("not in the lead screen: " + ab[i]); s = t; } return s; };
+const KICK66 = '<p class="amb-hero__kicker">Open until 17:00</p>', LINE66 = '<p class="amb-lede__line">1 bill is due. 1 account is low.</p>', ACTS66 = /<p class="amb-lede__acts">[\s\S]*?<\/p>/.exec(LEAD66)[0];
+const PAY66 = '<button type="button" class="amb-pill">Pay Harbour Mart</button>', APP66 = '<button type="button" class="amb-pill amb-pill--quiet">Approve</button>', MORE66 = '<svg class="amb-icon amb-row__more" aria-hidden="true"><use href="#amb-chevron"/></svg>';
+const HEAD66 = '<h2 class="amb-section amb-section--quiet">To do</h2>', FIG66 = '<p class="amb-lede__figure">MYR 152.00</p>', LAB66 = '<p class="amb-lede__label">To pay now</p>';
 const CASES = [
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
@@ -1105,6 +1111,57 @@ const CASES = [
   ["thread: a photo ready outside a reply line", T60('<form class="amb-compose">', '<p>' + REFPIC + '</p>\n<form class="amb-compose">'), "outside its part: a photo ready to send"],
   ["thread: a photo seen large outside a sheet", T60('<form class="amb-compose">', '<p><img class="amb-sheet__pic" src="./photo.jpg" alt="Photo from Harbour Mart"></p>\n<form class="amb-compose">'), "outside its part: a photo seen large"],
   ["thread: a photo seen large with no alt", T60('<form class="amb-compose">', '<p><img class="amb-sheet__pic" src="./photo.jpg"></p>\n<form class="amb-compose">'), "a photo seen large is"],
+  /* 0.7.66: a screen that leads with one thing */
+  ["lead: a lead hero, a lede with two actions, a quiet head and a list on a card whose row opens, as it stands", L66(), null],
+  ["lead: a lead hero with no kicker, as it stands", L66(KICK66, ""), null],
+  ["lead: a lede of a label and a figure alone, as it stands", L66(LINE66, "", ACTS66, ""), null],
+  ["lead: a lede with one action, as it stands", L66(APP66, ""), null],
+  ["lead: the open mark last in a row with no trail, as it stands", L66(/<span class="amb-row__trail">[\s\S]*?<\/svg><\/span>/, MORE66), null],
+  ["lead: a kicker after the title", L66(KICK66, "", "</h1>", "</h1>" + KICK66), "a lead hero holds"],
+  ["lead: two kickers", L66(KICK66, KICK66 + KICK66), "a lead hero holds"],
+  ["lead: a sub line in a lead hero", L66("</h1>", '</h1><p class="amb-hero__sub">Three things</p>'), "a lead hero holds"],
+  ["lead: a lead hero that is also a title hero", L66("amb-hero--lead", "amb-hero--lead amb-hero--title"), "a lead hero holds"],
+  ["lead: a lead hero with no amb-hero", L66('"amb-hero amb-hero--lead amb-mesh"', '"amb-hero--lead amb-mesh"'), "a lead hero holds"],
+  ["lead: a kicker in a plain hero", L66(" amb-hero--lead", ""), "a lead hero holds"],
+  ["lead: a kicker that is a span", L66(KICK66, KICK66.replace("<p", "<span").replace("</p>", "</span>")), "a lead hero holds"],
+  ["lead: an empty kicker", L66("Open until 17:00", ""), "a lead hero holds"],
+  ["lead: a kicker of 41 letters", L66("Open until 17:00", "Open until 17:00 today and then shut again"), "a lead hero holds"],
+  ["lead: a kicker holding a chip", L66("Open until 17:00", '<span class="amb-chip">Open</span>'), "a lead hero holds"],
+  ["lead: a lede with no figure", L66(FIG66, ""), "a lede is the one figure"],
+  ["lead: a lede whose figure comes first", L66(LAB66 + FIG66, FIG66 + LAB66), "a lede is the one figure"],
+  ["lead: a lede whose actions come before its line", L66(LINE66, "", "</p></div>", "</p>" + LINE66 + "</div>"), "a lede is the one figure"],
+  ["lead: a lede with two lines", L66(LINE66, LINE66 + LINE66), "a lede is the one figure"],
+  ["lead: a lede whose label is a span", L66(LAB66, LAB66.replace("<p", "<span").replace("</p>", "</span>")), "a lede is the one figure"],
+  ["lead: a lede with an empty figure", L66("MYR 152.00", ""), "a lede is the one figure"],
+  ["lead: a lede that is a section", L66('<div class="amb-lede">', '<section class="amb-lede">', "</p></div>", "</p></section>"), "a lede is the one figure"],
+  ["lead: a lede whose line holds a button", L66("1 account is low.", '<button type="button" class="amb-pill amb-pill--sm">Low</button>'), "a lede is the one figure"],
+  ["lead: two ledes side by side", L66(/(<div class="amb-lede">[\s\S]*?<\/div>)/, "$1\n$1"), "two ledes side by side"],
+  ["lead: a lede's figure of 17 characters", L66("MYR 152.00", "MYR 15,200,000.00"), "a lede's figure of 17 characters"],
+  ["lead: a lede with three actions", L66(APP66, APP66 + APP66.replace("Approve", "Ledger")), "a lede's actions are one or two pills"],
+  ["lead: a lede with no action in its row", L66(PAY66 + APP66, ""), "a lede's actions are one or two pills"],
+  ["lead: a small pill in a lede", L66(APP66, APP66.replace("amb-pill--quiet", "amb-pill--quiet amb-pill--sm")), "a lede's actions are one or two pills"],
+  ["lead: a danger pill in a lede", L66(APP66, APP66.replace("amb-pill--quiet", "amb-pill--danger")), "a lede's actions are one or two pills"],
+  ["lead: a span among a lede's actions", L66(APP66, "<span>or</span>"), "a lede's actions are one or two pills"],
+  ["lead: words loose among a lede's actions", L66(PAY66 + APP66, PAY66 + " or " + APP66), "a lede's actions are one or two pills"],
+  ["lead: a lede whose first action is quiet", L66(PAY66 + APP66, APP66 + PAY66), "a lede's first action is the way forward"],
+  ["lead: a lede with two filled actions", L66(APP66, PAY66.replace("Pay Harbour Mart", "Approve")), "a lede's first action is the way forward"],
+  ["lead: a lede's one action quiet", L66(PAY66, ""), "a lede's first action is the way forward"],
+  ["lead: a lede's figure outside a lede", L66(HEAD66, FIG66.replace("MYR 152.00", "MYR 9.00") + HEAD66), "amb-lede__figure outside a lede"],
+  ["lead: a list on a card that is ruled too", L66("amb-list--card", "amb-list--card amb-list--ruled"), "a list on a card is"],
+  ["lead: a list on a card that is a div", L66('<ul class="amb-list amb-list--card">', '<div class="amb-list amb-list--card">', "</li></ul>", "</li></div>"), "a list on a card is"],
+  ["lead: a list on a card with no amb-list", L66('"amb-list amb-list--card"', '"amb-list--card"'), "a list on a card is"],
+  ["lead: a list on a card inside a card", L66('<ul class="amb-list amb-list--card">', '<div class="amb-card"><ul class="amb-list amb-list--card">', "</li></ul>", "</li></ul></div>"), "a list on a card is"],
+  ["lead: an open mark that is not last", L66('<span class="amb-row__amount">MYR 152.00</span>' + MORE66, MORE66 + '<span class="amb-row__amount">MYR 152.00</span>'), "a row's open mark is"],
+  ["lead: two open marks in a row", L66(MORE66, MORE66 + MORE66), "a row's open mark is"],
+  ["lead: an open mark heard", L66(MORE66, MORE66.replace(' aria-hidden="true"', "")), "a row's open mark is"],
+  ["lead: an open mark of another glyph", L66("#amb-chevron", "#amb-check"), "a row's open mark is"],
+  ["lead: an open mark with no icon class", L66('"amb-icon amb-row__more"', '"amb-row__more"'), "a row's open mark is"],
+  ["lead: an open mark in a row that opens nothing", L66('<li><button type="button" class="amb-row">', '<li class="amb-row">', "</button></li>", "</li>"), "a row's open mark is"],
+  ["lead: an open mark in a row's text", L66("</span></span><span class=\"amb-row__trail\">", MORE66 + "</span></span><span class=\"amb-row__trail\">", '</span>' + MORE66 + '</span></button>', "</span></span></button>"), "a row's open mark is"],
+  ["lead: a quiet head over a plain list", L66("amb-list amb-list--card", "amb-list amb-list--ruled"), "a quiet head names the list on a card"],
+  ["lead: a quiet head that is a paragraph", L66(HEAD66, HEAD66.replace("<h2", "<p").replace("</h2>", "</p>")), "a quiet head names the list on a card"],
+  ["lead: a quiet head with no amb-section", L66('"amb-section amb-section--quiet"', '"amb-section--quiet"'), "a quiet head names the list on a card"],
+  ["lead: a quiet head last on its screen", L66(HEAD66, "", "</ul></main>", "</ul>" + HEAD66 + "</main>"), "a quiet head names the list on a card"],
   /* 0.7.65: a quote that takes the reader to its line, Go to quote, is-flash and the typing line */
   ["thread jump: a quote that takes the reader to its line, Go to quote first of five acts, and the typing line, as it stands", J64(), null],
   ["thread jump: the typing line empty while nobody types, as it stands", J64(TYPING, TYPING.replace(">Typing<", "><")), null],

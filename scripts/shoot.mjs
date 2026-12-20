@@ -6624,6 +6624,113 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.65's typing line and quote jump", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.65's typing line and quote jump ---- */
+/* ---- 0.7.66's lead screen ---- the Parts' Lead screen (the owner's pick of 21 Dec 2026, Build this look), read at 320 and 390 by
+   touch and 1180 by mouse, light and dark: the lead hero's kicker and title at the start, one over the other, in the ink; the lede's
+   label, figure, line and actions in that order from the same left edge, the figure the display size on one line, its first action
+   the wider or the row's whole width, each 44px; the quiet head small in the second ink over its list; the list on a card of the
+   surface with rounded corners, its rows 64px or more inside it, the figure an eighth of its shell's width held between 28 and 48px, no hairline under the last, and each row's open mark a 16px chevron
+   pointing on, last in the row, 3:1 on the card. Nothing sideways. */
+{
+  const bad = [], seen = [];
+  const views = [[320, true, "light"], [390, true, "light"], [390, true, "dark"], [1180, false, "light"], [1180, false, "dark"]];
+  for (const [width, touch, scheme] of views) {
+    const K = `${width}px ${scheme}`;
+    const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const h3 = [...document.querySelectorAll(".spec-h3")].find((x) => x.textContent === "Lead screen"), st = h3 && h3.nextElementSibling.nextElementSibling;
+        if (!st || !st.querySelector(".amb-hero--lead")) return null;
+        for (const t of [document.getElementById("top"), document.documentElement]) if (t) t.style.scrollBehavior = "auto";
+        st.scrollIntoView({ block: "center" });
+        const R = (e) => e.getBoundingClientRect(), C = (e, ps) => getComputedStyle(e, ps), q = (x) => st.querySelector(x), qa = (x) => [...st.querySelectorAll(x)];
+        const rgb = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c).slice(1)[0].split(/[ ,/]+/).map(Number); return [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]]; };
+        const ground = (e) => { const stack = []; for (let n = e; n; n = n.parentElement) { const c = rgb(C(n).backgroundColor); if (c[3] > 0) { stack.push(c); if (c[3] === 1) break; } } let g = [255, 255, 255]; for (const c of stack.reverse()) g = g.map((v, i) => v * (1 - c[3]) + c[i] * c[3]); return g; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const ratio = (e, on = e) => { const g = ground(on), c = rgb(C(e).color), t = c.map((v, i) => i < 3 ? v * c[3] + g[i] * (1 - c[3]) : v), a = lum(t), b = lum(g); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+        const probe = (v) => { const p = document.createElement("span"); p.style.color = `var(${v})`; st.appendChild(p); const c = C(p).color; p.remove(); return c; };
+        const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+        const hero = q(".amb-hero--lead"), kick = q(".amb-hero__kicker"), title = q(".amb-hero__title"), lede = q(".amb-lede"), label = q(".amb-lede__label"), fig = q(".amb-lede__figure"), line = q(".amb-lede__line"), acts = q(".amb-lede__acts"), pills = qa(".amb-lede__acts > .amb-pill");
+        const head = q(".amb-section--quiet"), card = q(".amb-list--card"), rows = qa(".amb-list--card .amb-row"), mores = qa(".amb-row__more"), last = rows[rows.length - 1];
+        const mid = (e) => { e.scrollIntoView({ block: "center" }); const b = R(e); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); };
+        const hits = (list) => list.map((e) => mid(e) === e || e.contains(mid(e)));
+        const out = {
+          ink2: probe("--amb-ink-2"), ink3: probe("--amb-ink-3"), ink: probe("--amb-ink"), surface: (() => { const p = document.createElement("span"); p.style.backgroundColor = "var(--amb-surface)"; st.appendChild(p); const c = C(p).backgroundColor; p.remove(); return c; })(),
+          hero: { align: C(hero).textAlign, items: C(hero).alignItems, h: R(hero).height, w: R(hero).width },
+          kick: { l: R(kick).left, b: R(kick).bottom, fs: C(kick).fontSize, fw: C(kick).fontWeight, c: C(kick).color },
+          title: { l: R(title).left, t: R(title).top, lh: C(title).lineHeight, fs: C(title).fontSize, c: C(title).color, r: R(title).right },
+          lede: { l: R(lede).left, r: R(lede).right },
+          label: { l: R(label).left, b: R(label).bottom, fs: C(label).fontSize, fw: C(label).fontWeight, c: C(label).color, k: ratio(label) },
+          fig: { l: R(fig).left, t: R(fig).top, b: R(fig).bottom, lh: C(fig).lineHeight, fs: C(fig).fontSize, fw: C(fig).fontWeight, n: lines(fig), r: R(fig).right, tab: C(fig).fontVariantNumeric },
+          line: { l: R(line).left, t: R(line).top, b: R(line).bottom, fs: C(line).fontSize, c: C(line).color, k: ratio(line) },
+          acts: { t: R(acts).top, l: R(acts).left, r: R(acts).right, gap: C(acts).columnGap },
+          pills: pills.map((p) => ({ l: R(p).left, r: R(p).right, t: R(p).top, w: R(p).width, h: R(p).height })),
+          head: { l: (() => { const r = document.createRange(); r.selectNodeContents(head); return r.getBoundingClientRect().left; })(), fs: C(head).fontSize, fw: C(head).fontWeight, c: C(head).color, k: ratio(head), b: R(head).bottom, pb: C(head).paddingBottom, pl: C(head).paddingLeft, pt: C(head).paddingTop },
+          card: { bg: C(card).backgroundColor, rad: C(card).borderTopLeftRadius, radB: C(card).borderBottomRightRadius, l: R(card).left, r: R(card).right, t: R(card).top, b: R(card).bottom, pl: C(card).paddingLeft, pr: C(card).paddingRight },
+          rows: rows.map((x) => ({ h: R(x).height, l: R(x).left, r: R(x).right, t: R(x).top, b: R(x).bottom })),
+          lastRule: C(last, "::after").display, firstRule: C(rows[0], "::after").display,
+          mores: mores.map((m) => ({ w: R(m).width, h: R(m).height, tf: C(m).transform, c: C(m).color, k: ratio(m), r: R(m).right, rowR: R(m.closest(".amb-row")).right, lastIn: m.parentElement.lastElementChild === m, prevR: m.previousElementSibling ? R(m.previousElementSibling).right : null, l: R(m).left })),
+          sideways: st.scrollWidth - st.clientWidth, docSide: document.documentElement.scrollWidth - document.documentElement.clientWidth, shellW: st.querySelector(".amb-shell").clientWidth, natural: (() => { const f = pills[0].style.flex; pills[0].style.flex = "0 0 auto"; const n = pills.reduce((a, p) => a + R(p).width, 0) + 8 * (pills.length - 1); pills[0].style.flex = f; return n; })(), figFits: (() => { const r = document.createRange(); r.selectNodeContents(fig); const w = fig.style.whiteSpace; fig.style.whiteSpace = "nowrap"; const n = r.getBoundingClientRect().width; fig.style.whiteSpace = w; return n <= R(lede).width + 0.5; })(),
+        };
+        out.pillHit = hits(pills); out.rowHit = hits(rows);
+        /* a row with no thumb and one line (Owed to you, a chevron): the card's own 64px holds it */
+        const li = document.createElement("li"); li.innerHTML = '<button type="button" class="amb-row"><span class="amb-row__text"><span class="amb-row__title">Owed</span></span></button>'; card.appendChild(li); out.bare = R(li.firstChild).height; li.remove();
+        return out;
+      });
+      if (!r) { bad.push(`${K}: no Lead screen in the Parts`); continue; }
+      const near = (a, b, t = 1) => Math.abs(a - b) <= t, px = (v) => parseFloat(v);
+      const want = (ok, what) => { if (!ok) bad.push(`${K}: ${what}`); };
+      want(r.hero.align === "start" && /start$/.test(r.hero.items), `the lead hero is not at the start (text-align ${r.hero.align}, align-items ${r.hero.items})`);
+      want(r.hero.h < 200, `the lead hero keeps the mesh's whole height (${Math.round(r.hero.h)}px)`);
+      want(near(r.kick.l, r.title.l) && r.kick.b <= r.title.t + 0.5, `the kicker is not over the title from its left edge (kicker ${Math.round(r.kick.l)},${Math.round(r.kick.b)}; title ${Math.round(r.title.l)},${Math.round(r.title.t)})`);
+      want(r.title.t - r.kick.b >= 3 && r.title.t - r.kick.b <= 12, `the title stands ${(r.title.t - r.kick.b).toFixed(1)}px under the kicker, not close under it`);
+      want(px(r.title.fs) === 34 && near(px(r.title.lh), 37.4, 0.2), `the lead title is ${r.title.fs} on a line of ${r.title.lh}, not the large 34px on 1.1`);
+      want(near(px(r.fig.lh), px(r.fig.fs) * 1.05, 0.2), `the lede's figure stands on a line of ${r.fig.lh} at ${r.fig.fs}, not 1.05`);
+      want(near(r.bare, 64, 0.5), `a one-line row with no thumb is ${r.bare}px on the card, not 64`);
+      want(r.head.pt === "20px", `the quiet head keeps ${r.head.pt} over it, not 20px`);
+      want(px(r.kick.fs) === 13 && r.kick.fw === "600", `the kicker is ${r.kick.fs} at ${r.kick.fw}, not 13px at 600`);
+      want(r.kick.c === r.ink && r.title.c === r.ink, `on the mesh the kicker (${r.kick.c}) and the title (${r.title.c}) are not the ink ${r.ink}`);
+      want(near(r.label.l, r.title.l) && near(r.fig.l, r.label.l) && near(r.line.l, r.label.l) && near(r.acts.l, r.label.l) && near(r.head.l, r.label.l), `the title, label, figure, line, actions and quiet head do not share a left edge (${[r.title.l, r.label.l, r.fig.l, r.line.l, r.acts.l, r.head.l].map(Math.round).join(", ")})`);
+      want(r.label.b <= r.fig.t + 3 && r.fig.b <= r.line.t + 0.5 && r.line.b <= r.acts.t, "the lede is not label, figure, line, actions from the top");
+      want(r.fig.t - r.label.b <= 6 && r.line.t - r.fig.b <= 8, `the lede's lines stand apart (figure ${(r.fig.t - r.label.b).toFixed(1)}px under its label, line ${(r.line.t - r.fig.b).toFixed(1)}px under the figure)`);
+      want(near(px(r.fig.fs), Math.max(28, Math.min(48, r.shellW * 0.125)), 0.3) && r.fig.fw === "700" && r.fig.tab.includes("tabular-nums"), `the lede's figure is ${r.fig.fs} at ${r.fig.fw} (${r.fig.tab}), not an eighth of the shell held between 28 and 48px, at 700 in tabular figures`);
+      want((r.fig.n === 1 || !r.figFits) && r.fig.r <= r.lede.r + 0.5, `the lede's figure is on ${r.fig.n} lines though it fits one, or runs past the lede`);
+      want(px(r.label.fs) === 13 && r.label.fw === "600" && r.label.c === r.ink2 && r.label.k >= 4.5, `the lede's label is ${r.label.fs} at ${r.label.fw} in ${r.label.c} (${r.label.k.toFixed(2)}:1), not 13px at 600 in the second ink at 4.5:1`);
+      want(px(r.line.fs) === 15 && r.line.c === r.ink2 && r.line.k >= 4.5, `the lede's line is ${r.line.fs} in ${r.line.c} (${r.line.k.toFixed(2)}:1), not 15px in the second ink at 4.5:1`);
+      want(near(r.acts.t - r.line.b, 16), `the actions stand ${(r.acts.t - r.line.b).toFixed(1)}px under the line, not 16`);
+      want(r.pills.length === 2 && r.pillHit.every(Boolean) && r.pills.every((p) => p.h >= 44 && p.w >= 44 && p.l >= r.acts.l - 0.5 && p.r <= r.acts.r + 0.5), "a lede's action is under 44px, covered or outside its row");
+      if (r.pills.length === 2) {
+        const [a, b] = r.pills, same = near(a.t, b.t, 2);
+        want(same ? near(b.l - a.r, 8) && near(b.r, r.acts.r) && a.w > b.w : near(a.w, r.acts.r - r.acts.l) && near(b.l, r.acts.l) && near(b.t - (a.t + a.h), 8), same ? `side by side the first action does not take the room left, 8px before the second (first ${Math.round(a.w)}px, gap ${(b.l - a.r).toFixed(1)}, second ends ${(r.acts.r - b.r).toFixed(1)}px short)` : `wrapped, the first action is not the row's width with the second 8px under it at the start (first ${Math.round(a.w)} of ${Math.round(r.acts.r - r.acts.l)}px)`);
+        want(same === (r.natural <= r.acts.r - r.acts.l + 0.5), `the two actions ${same ? "share a line with no room for both" : "do not share a line though there is room"} (${Math.round(r.natural)} in ${Math.round(r.acts.r - r.acts.l)}px)`);
+      }
+      want(px(r.head.fs) === 13 && r.head.fw === "600" && r.head.c === r.ink2 && r.head.k >= 4.5, `the quiet head is ${r.head.fs} at ${r.head.fw} in ${r.head.c} (${r.head.k.toFixed(2)}:1), not 13px at 600 in the second ink`);
+      want(near(r.card.t, r.head.b) && r.head.pb === "8px" && r.head.pl === "20px", `the card does not stand straight under its quiet head's 8px (${(r.card.t - r.head.b).toFixed(1)}px apart, the head padded ${r.head.pb} under and ${r.head.pl} at its start)`);
+      want(r.card.bg === r.surface && r.card.rad === "22px" && r.card.radB === "22px", `the card is ${r.card.bg} with corners of ${r.card.rad}, not the surface ${r.surface} at 22px`);
+      want(r.card.pl === "16px" && r.card.pr === "16px", `the card's rows start ${r.card.pl} and end ${r.card.pr} in from its edge, not 16px`);
+      want(r.rows.length === 3 && r.rowHit.every(Boolean) && r.rows.every((x) => x.h >= 64 && near(x.l, r.card.l + 16) && near(x.r, r.card.r - 16) && x.t >= r.card.t - 0.5 && x.b <= r.card.b + 0.5), `a row of the card is under 64px, covered or outside it (${r.rows.map((x) => Math.round(x.h)).join(", ")}px)`);
+      want(near(r.rows[0].t, r.card.t) && near(r.rows[r.rows.length - 1].b, r.card.b), "the card is taller than its rows");
+      want(r.lastRule === "none" && r.firstRule !== "none", `the hairlines are wrong: under the first row ${r.firstRule}, under the last ${r.lastRule}`);
+      want(r.mores.length === 3 && r.mores.every((m) => near(m.w, 16, 0.5) && near(m.h, 16, 0.5) && /^matrix\(0, -1, 1, 0/.test(m.tf.replace(/-?\d\.\d+e-\d+/g, "0")) && m.c === r.ink3 && m.k >= 3 && m.lastIn && near(m.r, m.rowR) && (m.prevR === null || m.l - m.prevR >= 7.5)), `a row's open mark is not a 16px chevron turned to point on, in the third ink at 3:1, last in its row 8px or more after the amount (${r.mores.map((m) => `${m.w}x${m.h} ${m.tf} ${m.c} ${m.k.toFixed(2)}:1 ${(m.rowR - m.r).toFixed(1)}px from the end, ${m.prevR === null ? "" : (m.l - m.prevR).toFixed(1)}px after`).join("; ")})`);
+      if (width === 320) {
+        /* a shell too narrow for an eighth to stay readable: the figure stops at the title's 28px */
+        const small = await page.evaluate(() => { const h3 = [...document.querySelectorAll(".spec-h3")].find((x) => x.textContent === "Lead screen"), st = h3.nextElementSibling.nextElementSibling, f = st.querySelector(".amb-frame"); f.style.width = "200px"; const fg = st.querySelector(".amb-lede__figure"), was = fg.textContent, v = getComputedStyle(fg).fontSize; fg.textContent = "MYR 15,200,000.00"; const rg = document.createRange(); rg.selectNodeContents(fg); const out = { v, figR: rg.getBoundingClientRect().right, ledeR: st.querySelector(".amb-lede").getBoundingClientRect().right, shellR: st.querySelector(".amb-shell").getBoundingClientRect().right, side: st.querySelector(".amb-screen").scrollWidth - st.querySelector(".amb-screen").clientWidth }; fg.textContent = was; f.style.width = ""; return out; });
+        want(small.v === "28px", `in a 200px shell the lede's figure is ${small.v}, not held at 28px`);
+        want(small.figR <= small.ledeR + 0.5 && small.ledeR <= small.shellR - 20, `in a 200px shell a long figure runs out of its lede (${Math.round(small.figR)} past ${Math.round(small.ledeR)} where the shell ends at ${Math.round(small.shellR)})`);
+      }
+      want(r.sideways <= 0 && r.docSide <= 0, `the part runs ${r.sideways}px sideways (the page ${r.docSide})`);
+      want(!said.length, said.join("; "));
+      seen.push(`${K}: hero ${Math.round(r.hero.h)}px, figure ${r.fig.fs} on ${r.fig.n} line, actions ${r.pills.map((p) => Math.round(p.w)).join(" and ")}px, rows ${r.rows.map((x) => Math.round(x.h)).join(", ")}px, label ${r.label.k.toFixed(2)}:1, mark ${r.mores[0] ? r.mores[0].k.toFixed(2) : "?"}:1`);
+    } finally { await context.close(); }
+  }
+  const ok = bad.length === 0;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.66's lead screen: the lead hero, the lede, the quiet head, the list on a card and its open marks, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.66's lead screen", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.66's lead screen ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
