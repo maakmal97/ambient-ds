@@ -5633,29 +5633,33 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.58's parts (G25 to G28)", seen, pass: ok, bad });
 }
 
-/* ---- 0.7.59's element thumb ---- a kind of one family drawn as an element of the periodic table: its word at the top left, the family's letter
-   in the middle, its figure at the bottom right, each line 12px or more (13px at 72px), inside the ring and its padding, the letter centred in the room
-   the two lines leave and that room at least three quarters of the letter's size, in the ink at 4.5:1 on the ring's surface. Read from the lines' own
-   boxes (line-height 1), in the shooting browser at 320 and 390 by touch and 1180 by mouse and in WebKit at 390, light and dark. */
+/* ---- 0.7.63's element thumb ---- a kind of one family, drawn as the family's own mark (its shape and letter a mark's, 40px in the 56px thumb and
+   52px in the 72px one, centred) with its word a superscript at the top left and its figure a subscript at the bottom right (the owner's word of 20 Dec
+   2026), 9px in the 56px thumb and 12px in the 72px one, in the ink at 4.5:1 on the ring's surface. What is drawn is read as pixels, at device scale 2,
+   three times for each thumb: the words alone (the shape hidden, the ring clear), the shape alone and the ring alone, so every inked pixel of the word
+   and the figure is found a whole pixel or more clear of the shape and of the ring, the word in the top left quarter and the figure in the bottom right.
+   In the shooting browser at 320 and 390 by touch and 1180 by mouse and in WebKit at 390, light and dark; the room beside an element as 0.7.59's. */
 {
   const bad = [], seen = [];
   const kits = [["shoot", browser]];
   try { kits.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the element thumb is read in the shooting browser alone"); }
   for (const [kit, br] of kits) for (const [width, touch] of kit === "webkit" ? [[390, true]] : [[320, true], [390, true], [1180, false]]) for (const scheme of ["light", "dark"]) {
     const K = `${kit} ${width} ${scheme}`;
-    const context = await br.newContext({ viewport: { width, height: 844 }, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
+    const context = await br.newContext({ viewport: { width, height: 844 }, colorScheme: scheme, hasTouch: touch, deviceScaleFactor: 2 }), page = await context.newPage(), said = [];
     page.on("pageerror", (e) => said.push(String(e)));
     try {
       await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
       const g = await page.evaluate(() => {
-        const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number), f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
-        const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-        return [...document.querySelectorAll(".amb-thumb--element")].map((t) => {
-          const cs = getComputedStyle(t), r = t.getBoundingClientRect(), bw = parseFloat(cs.borderLeftWidth);
-          const inner = { l: r.left + bw, t: r.top + bw, r: r.right - bw, b: r.bottom - bw };
-          const part = (c) => { const e = t.querySelector(":scope > .amb-thumb__" + c); if (!e) return null; const q = e.getBoundingClientRect(), s = getComputedStyle(e);
-            return { l: q.left, t: q.top, r: q.right, b: q.bottom, cx: (q.left + q.right) / 2, cy: (q.top + q.bottom) / 2, px: parseFloat(s.fontSize), lh: s.lineHeight, ws: s.whiteSpace, col: s.color, w: e.scrollWidth, cw: e.clientWidth }; };
-          return { size: r.width, h: r.height, cx: (r.left + r.right) / 2, inner, bg: cs.backgroundColor, corner: part("corner"), symbol: part("symbol"), foot: part("foot"), contrast: ["corner", "symbol", "foot"].map((c) => { const e = t.querySelector(":scope > .amb-thumb__" + c); return e ? ratio(getComputedStyle(e).color, cs.backgroundColor) : 99; }) };
+        const rgba = (c) => { const m = (c || "").match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number), k = /^color\(srgb/.test(c) ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
+        const over = (a, b) => [0, 1, 2].map((j) => a[j] * a[3] + b[j] * (1 - a[3])).concat(1);
+        const ground = (el) => { const ls = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) { ls.push(c); if (c[3] >= 1) break; } } let g = ls.length && ls[ls.length - 1][3] >= 1 ? ls.pop() : null; if (!g) return null; for (let i = ls.length - 1; i >= 0; i--) g = over(ls[i], g); return g; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const ratio = (fg, bg) => { if (!bg) return 0; const f = fg[3] < 1 ? over(fg, bg) : fg, x = lum(f), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        return [...document.querySelectorAll(".amb-thumb--element")].map((t, i) => {
+          t.setAttribute("data-el-audit", String(i));
+          const cs = getComputedStyle(t), r = t.getBoundingClientRect(), sh = t.querySelector(":scope > .amb-thumb__shape"), q = sh ? sh.getBoundingClientRect() : null;
+          const part = (c) => { const e = t.querySelector(":scope > .amb-thumb__" + c); if (!e) return null; const s = getComputedStyle(e); return { px: parseFloat(s.fontSize), lh: s.lineHeight, ws: s.whiteSpace, ratio: ratio(rgba(s.color), ground(t)) }; };
+          return { i, size: r.width, h: r.height, shape: q && { w: q.width, h: q.height, dx: (q.left + q.right) / 2 - (r.left + r.right) / 2, dy: (q.top + q.bottom) / 2 - (r.top + r.bottom) / 2 }, letter: !!(sh && sh.querySelector("text.amb-thumb__letter")), corner: part("corner"), foot: part("foot") };
         });
       });
       if (g.length < 7) bad.push(`${K}: ${g.length} element thumbs on the page, not 7`);
@@ -5708,25 +5712,52 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const M = room.mini;
       if (!M) bad.push(`${K}: no mini bar holding an element`);
       else if (M.h < 63.5 || M.top < 3 || M.bot < 3 || M.clear < 2) bad.push(`${K}: the mini bar holding an element is ${M.h.toFixed(1)}px, the element ${M.top.toFixed(1)} and ${M.bot.toFixed(1)}px from its top and foot, its corner ${M.clear.toFixed(1)}px inside the bar's end`);
-      g.forEach((x, i) => {
-        const T = `${K} element ${i + 1} (${x.size}px)`, { corner: c, symbol: s, foot: f, inner: n } = x, lg = x.size >= 72;
+      for (const x of g) {
+        const T = `${K} element ${x.i + 1} (${x.size}px)`, lg = x.size >= 72, c = x.corner, f = x.foot;
         if (Math.abs(x.size - x.h) > 0.5 || (x.size !== 56 && x.size !== 72)) bad.push(`${T}: drawn ${x.size} by ${x.h}px, not 56 or 72 square`);
-        if (!c || !s) { bad.push(`${T}: a line is missing`); return; }
-        const floor = lg ? 13 : 12;
-        [["word", c], ["figure", f]].forEach(([w, p]) => { if (p && p.px < floor) bad.push(`${T}: the ${w} is ${p.px}px, under ${floor}`); });
-        if (s.px < (lg ? 30 : 22)) bad.push(`${T}: the letter is ${s.px}px, under ${lg ? 30 : 22}`);
-        if (c.l - n.l < 3 || c.t - n.t < 2 || c.l - n.l > 8 || c.t - n.t > 6) bad.push(`${T}: the word stands ${(c.l - n.l).toFixed(1)} and ${(c.t - n.t).toFixed(1)}px from the ring's inside corner, not 3 to 8 and 2 to 6 (top left)`);
-        if (c.r > n.r - 2 || c.w > c.cw + 0.5) bad.push(`${T}: the word runs to ${(n.r - c.r).toFixed(1)}px from the ring, or past its own box`);
-        if (f && (n.r - f.r < 3 || n.b - f.b < 2 || n.r - f.r > 8 || n.b - f.b > 6)) bad.push(`${T}: the figure stands ${(n.r - f.r).toFixed(1)} and ${(n.b - f.b).toFixed(1)}px from the ring's inside corner, not 3 to 8 and 2 to 6 (bottom right)`);
-        if (f && f.l < n.l + 2) bad.push(`${T}: the figure runs to the ring's left`);
-        const top = c.b, foot = f ? f.t : n.b - 2, room = foot - top, mid = (top + foot) / 2;
-        if (Math.abs(s.cx - x.cx) > 1.5) bad.push(`${T}: the letter's middle is ${(s.cx - x.cx).toFixed(1)}px across from the thumb's`);
-        if (f && Math.abs(s.cy - mid) > 1.5) bad.push(`${T}: the letter's middle is ${(s.cy - mid).toFixed(1)}px from the middle of the room between the word and the figure`);
-        if (f && room < 0.75 * s.px) bad.push(`${T}: the room between the word and the figure is ${room.toFixed(1)}px, under three quarters of the ${s.px}px letter`);
-        if (f && f.t < c.b) bad.push(`${T}: the figure stands above the word's foot`);
-        [c, s, f].forEach((p) => { if (p && p.lh !== p.px + "px") bad.push(`${T}: a line's height is ${p.lh}, not its size (${p.px}px)`); });
-        x.contrast.forEach((v, j) => { if (v < 4.5) bad.push(`${T}: line ${j + 1} reads ${v.toFixed(2)}:1 on the ring's surface`); });
-      });
+        if (!x.shape || !x.letter) { bad.push(`${T}: no shape with its letter`); continue; }
+        if (Math.abs(x.shape.w - (lg ? 52 : 40)) > 0.5 || Math.abs(x.shape.h - x.shape.w) > 0.5) bad.push(`${T}: the shape is ${x.shape.w} by ${x.shape.h}px, not the mark's ${lg ? 52 : 40}`);
+        if (Math.abs(x.shape.dx) > 0.5 || Math.abs(x.shape.dy) > 0.5) bad.push(`${T}: the shape stands ${x.shape.dx.toFixed(1)} and ${x.shape.dy.toFixed(1)}px off the thumb's middle`);
+        if (!c) { bad.push(`${T}: no word`); continue; }
+        [["word", c], ["figure", f]].forEach(([w, p]) => { if (!p) return; if (p.px !== (lg ? 12 : 9)) bad.push(`${T}: the ${w} is ${p.px}px, not ${lg ? 12 : 9}`); if (p.lh !== p.px + "px") bad.push(`${T}: the ${w}'s line is ${p.lh}, not its size`); if (p.ws !== "nowrap") bad.push(`${T}: the ${w} may wrap (${p.ws})`); if (p.ratio < 4.5) bad.push(`${T}: the ${w} reads ${p.ratio.toFixed(2)}:1 on the ring's surface`); });
+        /* the pixels: three shots of the thumb, each with what is not read made invisible through the CSSOM, then put back */
+        const loc = page.locator(`[data-el-audit="${x.i}"]`);
+        const shot = async (keep) => {
+          await page.evaluate(([i, keep]) => { const t = document.querySelector(`[data-el-audit="${i}"]`);
+            for (const e of t.children) e.style.visibility = (e.matches(".amb-thumb__shape") ? keep === "shape" : keep === "words") ? "" : "hidden";
+            t.style.borderColor = keep === "ring" ? "" : "transparent";
+            /* what stands round the thumb (a mini bar's glass, a row's ground) is covered by an outline in the ring's own surface, which follows
+               the rounded corners, so only the thumb's own drawing differs from its ground */
+            t.style.outline = "6px solid " + getComputedStyle(t).backgroundColor; t.style.outlineOffset = "0px"; }, [x.i, keep]);
+          const png = floodPng(await loc.screenshot({ type: "png", animations: "disabled" }));
+          return png;
+        };
+        const W = await shot("words"), S = await shot("shape"), Rg = await shot("ring");
+        await page.evaluate((i) => { const t = document.querySelector(`[data-el-audit="${i}"]`); for (const e of t.children) e.style.visibility = ""; t.style.borderColor = ""; t.style.outline = ""; t.style.outlineOffset = ""; }, x.i);
+        const ground = W.at(W.w / 2, W.h / 2), inked = (p, X, Y) => { const v = p.at(X, Y); return Math.abs(v[0] - ground[0]) + Math.abs(v[1] - ground[1]) + Math.abs(v[2] - ground[2]) > 60; };
+        const pts = (p) => { const o = []; for (let Y = 0; Y < p.h; Y++) for (let X = 0; X < p.w; X++) if (inked(p, X, Y)) o.push([X, Y]); return o; };
+        const ink = pts(W), shape = pts(S), ring = pts(Rg), half = W.w / 2;
+        const word = ink.filter(([X, Y]) => X + Y < W.w), fig = ink.filter(([X, Y]) => X + Y >= W.w);
+        if (!word.length) { bad.push(`${T}: no inked pixel of the word`); continue; }
+        if (f && !fig.length) bad.push(`${T}: no inked pixel of the figure`);
+        if (!shape.length || !ring.length) { bad.push(`${T}: the shape or the ring drew nothing`); continue; }
+        const gap = (A, B) => { let m = Infinity; for (const [ax, ay] of A) for (const [bx, by] of B) { const d = (ax - bx) ** 2 + (ay - by) ** 2; if (d < m) m = d; } return Math.sqrt(m) / 2; };
+        const box = (A) => A.reduce((b, [X, Y]) => [Math.min(b[0], X), Math.min(b[1], Y), Math.max(b[2], X), Math.max(b[3], Y)], [Infinity, Infinity, -Infinity, -Infinity]);
+        const wb = box(word);
+        if (wb[0] >= half || wb[1] >= half || wb[3] >= half) bad.push(`${T}: the word stands from ${(wb[0] / 2).toFixed(1)} across and ${(wb[1] / 2).toFixed(1)} down to ${(wb[3] / 2).toFixed(1)}px down: it starts in the top left quarter and stays above the middle`);
+        const ws = gap(word, shape), wr = gap(word, ring);
+        if (ws < 1) bad.push(`${T}: the word's ink comes ${ws.toFixed(2)}px from the shape's, under a pixel`);
+        if (wr < 1) bad.push(`${T}: the word's ink comes ${wr.toFixed(2)}px from the ring's, under a pixel`);
+        if (f && fig.length) {
+          const fb = box(fig), fs = gap(fig, shape), fr = gap(fig, ring);
+          if (fb[2] < half || fb[3] < half || fb[1] < half) bad.push(`${T}: the figure stands from ${(fb[1] / 2).toFixed(1)} down to ${(fb[2] / 2).toFixed(1)} across and ${(fb[3] / 2).toFixed(1)}px down: it ends in the bottom right quarter and stays below the middle`);
+          x.fig = { fs: +fs.toFixed(2), fr: +fr.toFixed(2) };
+          if (fs < 1) bad.push(`${T}: the figure's ink comes ${fs.toFixed(2)}px from the shape's, under a pixel`);
+          if (fr < 1) bad.push(`${T}: the figure's ink comes ${fr.toFixed(2)}px from the ring's, under a pixel`);
+        }
+        x.read = { ws: +ws.toFixed(2), wr: +wr.toFixed(2) };
+      }
+      if (process.env.EL_AUDIT_SAY) console.log("   ", K, g.map((x) => x.read ? x.size + ":" + x.read.ws + "/" + x.read.wr + (x.fig ? "|" + x.fig.fs + "/" + x.fig.fr : "") : "-").join(" "));
       if (said.length) bad.push(`${K}: ${said.join("; ")}`);
       seen.push(K);
     } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
@@ -5734,11 +5765,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   for (const [kit, br] of kits) if (kit === "webkit") await br.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.59's element thumb: a word at the top left, a letter in the middle, a figure at the bottom right, each whole inside the ring, ${seen.length} views${ok ? "" : "\n        " + bad.slice(0, 12).join("\n        ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.63's element thumb: the family's mark with its word at the top left and its figure at the bottom right, each inked a pixel or more clear of the shape and the ring, ${seen.length} views${ok ? "" : "\n        " + bad.slice(0, 12).join("\n        ")}`);
   if (!ok) failed++;
-  audits.push({ what: "0.7.59's element thumb", seen, pass: ok, bad });
+  audits.push({ what: "0.7.63's element thumb", seen, pass: ok, bad });
 }
-/* ---- end of 0.7.59's element thumb ---- */
+/* ---- end of 0.7.63's element thumb ---- */
 
 /* ---- 0.7.60's thread parts ---- a day over its lines, a line that quotes the line it answers, a line whose words open its acts, and the
    box's reply line, read on the Parts' thread in the shooting browser at 320 and 390 by touch and 1180 by mouse and in WebKit at 390, light

@@ -59,7 +59,7 @@ const INDEX = readFileSync(resolve(ROOT, "specimen", "index.html"), "utf8"), cut
 const WEEKFIG = cut(/<figure class="amb-chart"><figcaption class="amb-chart__title">Open hours[\s\S]*?<\/figure>/), RATE = cut(/<fieldset class="amb-rating">[\s\S]*?<\/fieldset>/);
 const SHOWN = cut(/<p class="amb-rating amb-rating--shown">[\s\S]*?<\/p>/), LG = cut(/<span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2 amb-thumb--lg"[\s\S]*?<\/svg><\/span>/);
 const MARKROWS = cut(/<ul class="amb-list amb-list--ruled">\n<li class="amb-row"><span class="amb-thumb amb-thumb--ring amb-thumb--mark[\s\S]*?<\/ul>/);
-/* 0.7.59: the element thumbs' rows, a kind of one family drawn as an element of the periodic table; E1 is the first one's thumb */
+/* 0.7.59: the element thumbs' rows, a kind of one family (since 0.7.63 its family's mark with a word and a figure); E1 is the first one's thumb */
 const ELROWS = cut(/<ul class="amb-list amb-list--ruled">\n<li class="amb-row"><span class="amb-thumb amb-thumb--ring amb-thumb--element[\s\S]*?<\/ul>/);
 const E1 = /<span class="amb-thumb amb-thumb--ring amb-thumb--element[\s\S]*?<\/span><\/span>/.exec(ELROWS)[0];
 const el59 = (b) => salt(E1, b);
@@ -1336,27 +1336,39 @@ const CASES = [
   ["a capsule's letter moved half a unit across it, away from the straight side the letter's top meets", salt(LG, LG.replace('x="12"', 'x="12.5"')), null],
   ["a mark's letter more than 1 off the middle", salt(LG, LG.replace('x="12"', 'x="14"')), "by no more than 1"],
   ["a mark's letter with a fill", salt(LG, LG.replace('<text class', '<text fill="red" class')), "drawn by its class"],
-  /* 0.7.59: an element thumb */
+  /* 0.7.59: an element thumb; since 0.7.63 its family's mark with a word and a figure */
   ["an element thumb at 72px", el59(E1.replace('amb-kind-2"', 'amb-kind-2 amb-thumb--lg"')), null],
   ["an element thumb with no figure", el59(E1.replace(/<span class="amb-thumb__foot">[^<]*<\/span>/, "")), null],
   ["an element thumb at 44px", el59(E1.replace('amb-kind-2"', 'amb-kind-2 amb-thumb--md"')), "an element thumb under 56px"],
   ["an element thumb at 36px", el59(E1.replace('amb-kind-2"', 'amb-kind-2 amb-thumb--sm"')), "an element thumb under 56px"],
   ["an element thumb with no ring", el59(E1.replace("amb-thumb--ring ", "")), "an element thumb is a ringed thumb"],
   ["an element thumb a reader hears", el59(E1.replace(' aria-hidden="true"', "")), "an element thumb is a ringed thumb"],
-  ["an element thumb that is also a mark", el59(E1.replace("amb-thumb--element", "amb-thumb--element amb-thumb--mark")), "not a mark, a round or a bare thumb"],
+  ["an element thumb that is also a mark", el59(E1.replace("amb-thumb--element", "amb-thumb--element amb-thumb--mark")), "not with amb-thumb--mark, nor a round or a bare thumb"],
   ["an element thumb with no kind", el59(E1.replace(" amb-kind-2", "")), "carries its family's kind"],
-  ["an element's letter before its word", el59(E1.replace(/(<span class="amb-thumb__corner">[^<]*<\/span>)(<span class="amb-thumb__symbol">[^<]*<\/span>)/, "$2$1")), "holds its word, its letter and its figure"],
-  ["an element with a fourth line", el59(E1.replace("</span></span>", '</span><span class="amb-thumb__foot">9</span></span>')), "holds its word, its letter and its figure"],
-  ["an element with words loose in it", el59(E1.replace('<span class="amb-thumb__symbol">', 'kg<span class="amb-thumb__symbol">')), "holds its word, its letter and its figure"],
-  ["an element's word too long", el59(E1.replace(">Coarse<", ">Coarsest<")), "one word of six letters"],
-  ["an element's word of two words", el59(E1.replace(">Coarse<", ">Very fine<")), "one word of six letters"],
-  ["an element's letter of three", el59(E1.replace('symbol">G<', 'symbol">GRN<')), "one or two letters"],
+  ["an element's shape before its word", el59(E1.replace(/(<span class="amb-thumb__corner">[^<]*<\/span>)(<svg[\s\S]*?<\/svg>)/, "$2$1")), "holds its word, its family's shape and its figure"],
+  ["an element's figure before its word", el59(E1.replace(/(<span class="amb-thumb__corner">)Rough(<\/span>)([\s\S]*)(<span class="amb-thumb__foot">)25(<\/span>)/, '<span class="amb-thumb__foot">25</span>$3<span class="amb-thumb__corner">Rough</span>')), "holds its word, its family's shape and its figure"],
+  ["an element's word in a b", el59(E1.replace('<span class="amb-thumb__corner">Rough</span>', '<b class="amb-thumb__corner">Rough</b>')), "holds its word, its family's shape and its figure"],
+  ["an element's figure holding an element", el59(E1.replace('<span class="amb-thumb__foot">25</span>', '<span class="amb-thumb__foot"><b>25</b></span>')), "holds its word, its family's shape and its figure"],
+  ["an element with a fourth line", el59(E1.replace(/<\/span><\/span>$/, '</span><span class="amb-thumb__foot">9</span></span>')), "holds its word, its family's shape and its figure"],
+  ["an element with words loose in it", el59(E1.replace("<svg ", "kg<svg ")), "holds its word, its family's shape and its figure"],
+  ["an element with its word alone", el59(E1.replace(/<svg[\s\S]*<\/span><\/span>$/, "</span>")), "holds its word, its family's shape and its figure"],
+  ["an element's letter drawn as 0.7.59's symbol", el59(E1.replace(/<svg[\s\S]*?<\/svg>/, '<span class="amb-thumb__symbol">G</span>')), "amb-thumb__symbol is retired"],
+  ["an element whose shape is no svg", el59(E1.replace(/<svg[\s\S]*?<\/svg>/, '<span class="amb-thumb__shape">G</span>')), "an element's shape is its family's mark"],
+  ["an element whose shape draws nothing", el59(E1.replace(/<path [^>]*\/>/, "")), "an element's shape is its family's mark"],
+  ["an element whose shape has no letter", el59(E1.replace(/<text[\s\S]*?<\/text>/, "")), "holds its family's letter"],
+  ["an element's letter of three", el59(E1.replace(/(<text[^>]*>)G</, "$1GRN<")), "one or two letters"],
+  ["an element's letter off the shape's middle", el59(E1.replace('x="12.5"', 'x="14"')), "a mark's letter stands on the shape's 24 grid"],
+  ["an element's letter given a fill", el59(E1.replace('class="amb-thumb__letter"', 'class="amb-thumb__letter" fill="red"')), "a mark's letter is drawn by its class"],
+  ["an element's shape given a hue", el59(E1.replace('class="amb-thumb__shape"', 'class="amb-thumb__shape amb-thumb__shape--kind"')), "a mark's shape is drawn in the ink"],
+  ["an element's word of six letters", el59(E1.replace(">Rough<", ">Roughs<")), "one word of five letters"],
+  ["an element's word of two words", el59(E1.replace(">Rough<", ">Very fine<")), "one word of five letters"],
   ["an element's figure that is no number", el59(E1.replace('foot">25<', 'foot">XL<')), "a number of four characters"],
   ["an element's figure too long", el59(E1.replace('foot">25<', 'foot">12500<')), "a number of four characters"],
   ["an element's word with a style", el59(E1.replace('<span class="amb-thumb__corner">', '<span class="amb-thumb__corner" style="color:red">')), "drawn by their classes alone"],
   ["an element's word with a tone", el59(E1.replace('<span class="amb-thumb__corner">', '<span class="amb-thumb__corner amb-warn">')), "drawn by their classes alone"],
-  ["an element with its word alone", el59(E1.replace(/<span class="amb-thumb__symbol">[\s\S]*<\/span><\/span>$/, "</span>")), "holds its word, its letter and its figure"],
-  ["an element's word outside an element thumb", salt('<span class="amb-row__sub">In the store</span>', '<span class="amb-row__sub"><span class="amb-thumb__corner">Coarse</span></span>'), "stand only in an element thumb"],
+  ["an element's figure with a tone", el59(E1.replace('<span class="amb-thumb__foot">', '<span class="amb-thumb__foot amb-warn">')), "drawn by their classes alone"],
+  ["an element's word outside an element thumb", salt('<span class="amb-row__sub">In the store</span>', '<span class="amb-row__sub"><span class="amb-thumb__corner">Rough</span></span>'), "stand only in an element thumb"],
+  ["0.7.59's symbol outside an element thumb", salt('<span class="amb-row__sub">In the store</span>', '<span class="amb-row__sub"><span class="amb-thumb__symbol">G</span></span>'), "stand only in an element thumb"],
   ["a mark's letters sized by hand", salt(LG, LG.replace(">G<", ">GG<")), "sized by its class"],
   ["a mark thumb with no ring", salt(LG, LG.replace("amb-thumb--ring ", "")), "a mark thumb is a ringed thumb"],
   ["two calls in one bar", salt(CALL, CALL + CALL.replace("Turn on", "Update").replace("Turn on notifications", "Update the app")), "one call in the app bar"],
