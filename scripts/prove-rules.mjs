@@ -1152,6 +1152,12 @@ const CASES = [
   ["lead: a list on a card that is full too", L66("amb-list--card", "amb-list--card amb-list--full"), "a list on a card is"],
   ["lead: an empty list on a card", L66(/<ul class="amb-list amb-list--card">[\s\S]*?<\/ul>/, '<ul class="amb-list amb-list--card"></ul>'), "a list on a card is"],
   ["lead: a quiet head with no words", L66("To do</h2>", "</h2>"), "a quiet head names the list on a card"],
+  /* 0.7.67: a lede may leave its label out; a lead hero may also be the compact title hero of a working shell */
+  ["lead: a lede with no label, its line carrying on from the figure, as it stands", L66(LAB66, ""), null],
+  ["lead: a lede of a figure alone, as it stands", L66(LAB66, "", LINE66, "", ACTS66, ""), null],
+  ["lead: a lede with two figures", L66(FIG66, FIG66 + FIG66), "a lede is the one figure"],
+  ["lead: a lead hero that is also the compact title hero, under its kicker, as it stands", L66("amb-hero amb-hero--lead amb-mesh", "amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh"), null],
+  ["lead: a lead hero that is also the compact title hero, as it stands", L66("amb-hero amb-hero--lead amb-mesh", "amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh", KICK66, ""), null],
   ["lead: a lead hero with no mesh", L66("amb-hero--lead amb-mesh", "amb-hero--lead"), "a lead hero holds"],
   ["lead: a lead hero that is compact", L66("amb-hero--lead amb-mesh", "amb-hero--lead amb-hero--compact amb-mesh"), "a lead hero holds"],
   ["lead: a lede's action a link with no href", L66(PAY66, '<a class="amb-pill">Pay Harbour Mart</a>'), "a lede's actions are one or two pills"],
