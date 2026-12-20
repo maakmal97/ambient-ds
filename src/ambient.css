@@ -2996,6 +2996,8 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
     /* 0.7.33: the lifted status keeps the bar's end, which is the panes' edge here */
     .amb-shell--work .amb-head > .amb-status { right: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r)) + var(--amb-bar-room, 0px)); }
     .amb-shell--work :is(.amb-screen, .amb-place) > :is(.amb-stack, .amb-list, .amb-tiles, .amb-form, .amb-head, .amb-lead, .amb-lede):not(.amb-split) { padding-inline: calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-l))) calc(var(--amb-pane-room) - min(var(--amb-pane-room), var(--amb-inset-r))); }
+    /* 0.7.67: a lede keeps to that edge by the padding above, so its own margin goes (Salt Admin at 1180: the figure stood 16px in from the title and the card) */
+    .amb-shell--work :is(.amb-screen, .amb-place) > .amb-lede { margin-inline: 0; }
     .amb-shell--work :is(.amb-screen, .amb-place) > .amb-split--panes { grid-template-columns: minmax(280px, min(440px, 40%)) minmax(0, 1fr); }
   }
   /* 0.7.17: one grid for every place of a working shell. A plain split takes the panes' own columns, so a place of two columns and a place of panes share their edges. */
