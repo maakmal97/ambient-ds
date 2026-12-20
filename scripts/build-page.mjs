@@ -1701,7 +1701,14 @@ for (const h of find(top, is("amb-hero--lead"))) {
 }
 for (const n of find(top, is("amb-hero__kicker"))) {
   const w = said(n);
-  if (n.tag !== "p" || n.cls.length !== 1 || !n.parent.cls.includes("amb-hero--lead") || els(n).length || !w || w.length > 40) bad(n, LEADHERO_FIX);
+  const acts = els(n).filter(is("amb-hero__act"));
+  if (n.tag !== "p" || n.cls.length !== 1 || !n.parent.cls.includes("amb-hero--lead") || els(n).length !== acts.length || !w || spoken(n).length > 40) bad(n, LEADHERO_FIX);
+}
+/* 0.7.69, the kicker's one control (the owner's pick of 21 Dec 2026, "Slim it, keep every control"): the state that opens where it is set */
+const HEROACT_FIX = 'a kicker may end in one control, the state that opens where it is set: <p class="amb-hero__kicker">Live, 14:20 <button type="button" class="amb-hero__act">Open to 17:00</button></p> (a <button type="button"> of that one class, words alone, last in the kicker, once; the kicker with it is still 40 letters at most)';
+for (const b of find(top, is("amb-hero__act"))) {
+  const k = b.parent, sib = k ? els(k) : [];
+  if (b.tag !== "button" || attr(b, "type") !== "button" || b.cls.length !== 1 || !k || !k.cls.includes("amb-hero__kicker") || sib.length !== 1 || els(b).length || !said(b) || hasAttr(b, "hidden") || hasAttr(b, "disabled") || k.kids[k.kids.length - 1] !== b || ["aria-hidden", "aria-disabled", "tabindex", "inert"].some((x) => hasAttr(b, x))) bad(b, HEROACT_FIX);
 }
 const LEDE_FIX = 'a lede is the one figure a screen leads with: <div class="amb-lede"><p class="amb-lede__label">To pay now</p><p class="amb-lede__figure">MYR 152.00</p><p class="amb-lede__line">1 bill is due.</p><p class="amb-lede__acts"><button type="button" class="amb-pill">Pay Harbour Mart</button><button type="button" class="amb-pill amb-pill--quiet">Approve</button></p></div>: label, figure, then at most one line and at most one row of actions, in that order, each a <p> of its one class (the label may be left out where the line carries on from the figure as one sentence: MYR 152.00, then "to pay now.")';
 const LEDE_PARTS = ["amb-lede__label", "amb-lede__figure", "amb-lede__line", "amb-lede__acts"];
