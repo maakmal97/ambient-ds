@@ -58,7 +58,7 @@ const REPLY3 = '<button type="button" class="amb-menu__item" data-spec-toast="No
 const AP69 = (i, n) => `<img class="amb-msg__pic" src="./photo-${i}.jpg" alt="Photo ${i} of ${n} from Harbour Mart, 14:20">`, GONE69 = '<span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg>Gone</span>';
 const ALBUM = (n, cell = AP69) => `<span class="amb-msg__pics">${Array.from({ length: n }, (_, i) => cell(i + 1, n)).join("")}</span>`;
 const SHEET69 = (n) => Array.from({ length: n }, (_, i) => `<img class="amb-sheet__pic" src="./photo-${i + 1}.jpg" alt="Photo ${i + 1} of ${n} from Harbour Mart, 14:20">`).join("");
-const RP69 = (i, n) => `<img class="amb-compose__ref-pic" src="./photo-${i}.jpg" alt="Photo ${i} of ${n} ready to send">`;
+const RP69 = (i, n) => `<img class="amb-compose__ref-pic" src="./photo-${i}.jpg" alt="Photo ${i} of ${n}">`;
 const READY69 = (n, words = n + " photos") => `<p class="amb-compose__ref"><span class="amb-compose__ref-pics">${Array.from({ length: n }, (_, i) => RP69(i + 1, n)).join("")}</span><span class="amb-compose__ref-text"><b>${words}</b> ready to send</span><button type="button" class="amb-circle" aria-label="Take the photos away"><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></p>`;
 const J64 = (...ab) => T60(LI2, LI2ID, Q3, Q3TO, /(<div class="amb-msg__acts amb-menu" id="work-acts-3" hidden><span class="amb-react"[\s\S]*?<\/span>)/, "$1" + GOTO, '</ol>\n<form class="amb-compose">', "</ol>\n" + TYPING + '\n<form class="amb-compose">', ...ab);
 /* what may stand between the hero and the panes, for both: the filters, or a notice, in a stack of their own */
@@ -1444,6 +1444,31 @@ const CASES = [
   ["thread 69: photos ready holding a span named as one", T60(REF60, READY69(3).replace('<span class="amb-compose__ref-pics">', '<span class="amb-compose__ref-pics"><span class="amb-compose__ref-pic">Photo</span>')), "several photos ready to send stand first"],
   ["thread 69: photos ready holding a thumb", T60(REF60, READY69(3).replace('<span class="amb-compose__ref-pics">', '<span class="amb-compose__ref-pics"><img class="amb-thumb" src="./photo-9.jpg" alt="Photo">')), "several photos ready to send stand first"],
   ["thread 69: an album outside a line", T60('<form class="amb-compose">', '<p>' + ALBUM(2) + '</p>\n<form class="amb-compose">'), "outside its part: an album stands only alone in a line's words"],
+  ["thread 69: an album whose photos share an alt", T60(NOPIC, ALBUM(3, (i, n) => AP69(1, 3))), "two photos of one album with the alt \"Photo 1 of 3 from Harbour Mart, 14:20\""],
+  ["thread 69: an album of ten photos each called Photo", T60(NOPIC, ALBUM(10, (i) => `<img class="amb-msg__pic" src="./photo-${i}.jpg" alt="Photo">`)), "two photos of one album with the alt \"Photo\""],
+  ["thread 69: an album with a gone photo between two of one alt", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69 : AP69(1, n))), "two photos of one album with the alt"],
+  ["thread 69: two photos seen large with one alt", T60(SB62, SB62 + SHEET69(3).replace("Photo 2 of 3", "Photo 1 of 3")), "two photos seen large in one sheet with the alt \"Photo 1 of 3 from Harbour Mart, 14:20\""],
+  ["thread 69: photos ready with one alt", T60(REF60, READY69(3).replace("Photo 3 of 3", "Photo 1 of 3")), "two photos ready to send with the alt \"Photo 1 of 3\""],
+  ["thread 69: an album of which none is shown", T60(NOPIC, ALBUM(3, () => GONE69)), "an album of which the page can show no photo: the words hold the line's none form alone"],
+  ["thread 69: an album of which none is shown, sealed and gone", T60(NOPIC, ALBUM(2, (i) => i === 1 ? GONE69 : GONE69.replace("#amb-image", "#amb-lock").replace("Gone", "Sealed"))), "an album of which the page can show no photo"],
+  ["thread 69: an album's gone photo in a word of eight letters, as it stands", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("Gone", "Unloaded") : AP69(i, n))), null],
+  ["thread 69: an album's gone photo in two words of eight letters, as it stands", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("Gone", "Not kept") : AP69(i, n))), null],
+  ["thread 69: an album's gone photo in a word of nine letters", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("Gone", "Unloadeds") : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's gone photo saying which it is to a reader, as it stands", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("</svg>Gone", '</svg><span class="amb-vh">Photo 2 of 3, </span>Gone') : AP69(i, n))), null],
+  ["thread 69: an album's gone photo saying which after its word", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("</svg>Gone", '</svg>Gone<span class="amb-vh">, photo 2 of 3</span>') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's gone photo with an empty hidden span", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("</svg>Gone", '</svg><span class="amb-vh"></span>Gone') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's gone photo with a plain span", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("</svg>Gone", '</svg><span>Photo 2 of 3, </span>Gone') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's gone photo with a hidden span that is also a chip", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("</svg>Gone", '</svg><span class="amb-vh amb-chip">Photo 2 of 3, </span>Gone') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's gone photo with two hidden spans", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("</svg>Gone", '</svg><span class="amb-vh">Photo 2 of 3, </span><span class="amb-vh">x</span>Gone') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's gone photo whose hidden words are bold", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("</svg>Gone", '</svg><b class="amb-vh">Photo 2 of 3, </b>Gone') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's gone photo with a hidden span holding an element", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("</svg>Gone", '</svg><span class="amb-vh"><b>Photo 2 of 3</b>, </span>Gone') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's gone photo whose hidden span is a long word", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("</svg>Gone", '</svg><span class="amb-vh">Photo 2 of 3, </span>Notkepttoday') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's photo that takes the focus", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? AP69(i, n).replace("<img ", '<img tabindex="0" ') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's photo that opens a sheet", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? AP69(i, n).replace("<img ", '<img data-amb-open="sheet-x" ') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's photo that jumps to a line", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? AP69(i, n).replace("<img ", '<img data-amb-to="line-2" ') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: an album's gone photo that takes the focus", T60(NOPIC, ALBUM(3, (i, n) => i === 2 ? GONE69.replace("<span ", '<span tabindex="-1" ') : AP69(i, n))), "in an album: an album is"],
+  ["thread 69: photos ready, one that takes the focus", T60(REF60, READY69(3).replace('alt="Photo 2 of 3"', 'alt="Photo 2 of 3" tabindex="0"')), "a photo ready to send that is a stop of its own"],
+  ["thread 69: photos ready, one that opens a sheet", T60(REF60, READY69(3).replace('alt="Photo 2 of 3"', 'alt="Photo 2 of 3" data-amb-open="sheet-x"')), "a photo ready to send that is a stop of its own"],
   ["thread 69: ten photos seen large, as they stand", T60(SB62, SB62 + SHEET69(10)), null],
   ["thread 69: eleven photos seen large", T60(SB62, SB62 + SHEET69(11)), "ten at most"],
   ["thread 69: three photos ready, as they stand", T60(REF60, READY69(3)), null],
@@ -1460,7 +1485,7 @@ const CASES = [
   ["thread 69: photos ready with words loose in them", T60(REF60, READY69(3).replace('<span class="amb-compose__ref-pics">', '<span class="amb-compose__ref-pics">and ')), "several photos ready to send stand first"],
   ["thread 69: photos ready, one also a thumb", T60(REF60, READY69(3).replace('class="amb-compose__ref-pic"', 'class="amb-compose__ref-pic amb-thumb"')), "several photos ready to send stand first"],
   ["thread 69: photos ready, hidden", T60(REF60, READY69(3).replace('<span class="amb-compose__ref-pics">', '<span class="amb-compose__ref-pics" aria-hidden="true">')), "several photos ready to send stand first"],
-  ["thread 69: photos ready, one with no alt", T60(REF60, READY69(3).replace(/ alt="Photo 2 of 3 ready to send"/, "")), "a photo carries its name in a plain alt"],
+  ["thread 69: photos ready, one with no alt", T60(REF60, READY69(3).replace(/ alt="Photo 2 of 3"/, "")), "a photo carries its name in a plain alt"],
   ["thread 69: photos ready, one from another origin", T60(REF60, READY69(3).replace("./photo-2.jpg", "https://example.com/p.jpg")), "a file of the page's own origin"],
   ["thread 69: photos ready outside a reply line", T60('<form class="amb-compose">', '<p><span class="amb-compose__ref-pics">' + RP69(1, 2) + RP69(2, 2) + '</span></p>\n<form class="amb-compose">'), "outside its part: photos ready to send stand only"],
   ["thread 69: photos ready nested in the reply line's words", T60(REF60, REF60.replace('<span class="amb-compose__ref-text">', '<span class="amb-compose__ref-text"><span class="amb-compose__ref-pics">' + RP69(1, 2) + RP69(2, 2) + '</span>')), "several photos ready to send stand first"],

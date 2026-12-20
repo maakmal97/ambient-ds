@@ -1533,11 +1533,13 @@ const EMOJI = /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)$/u;
 /* 0.7.62: a photo in a line, a photo seen large, a photo ready in the box and the circle that adds one */
 const PIC_FIX = 'a photo is a line of its own, the picture alone in its words: <img class="amb-msg__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20">, who sent it and when said in its alt, and no other picture in a line; where the page cannot show it, <span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg>Photo no longer kept</span> (#amb-lock while it is sealed), its glyph then its words';
 const PIC_ONE = '<img class="amb-msg__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20">';
-const ALBUM_FIX = 'an album is two to ten photos alone in a line\'s words: <span class="amb-msg__pics"><img class="amb-msg__pic" src="./photo-1.jpg" alt="Photo 1 of 3 from Harbour Mart, 14:20"><img class="amb-msg__pic" src="./photo-2.jpg" alt="Photo 2 of 3 from Harbour Mart, 14:20">...</span>, each photo\'s alt saying which it is, who sent it and when; a photo the page cannot show is <span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg>Gone</span> in its place, its glyph then a word of twelve letters at most';
-const READY_FIX = 'several photos ready to send stand first in the box\'s reply line, two to ten in a row of their own: <p class="amb-compose__ref"><span class="amb-compose__ref-pics"><img class="amb-compose__ref-pic" src="./photo-1.jpg" alt="Photo 1 of 3 ready to send">...</span><span class="amb-compose__ref-text"><b>3 photos</b> ready to send</span><button type="button" class="amb-circle" aria-label="Take the photos away">...</button></p>, the count said in its words';
+const ALBUM_FIX = 'an album is two to ten photos alone in a line\'s words: <span class="amb-msg__pics"><img class="amb-msg__pic" src="./photo-1.jpg" alt="Photo 1 of 3 from Harbour Mart, 14:20"><img class="amb-msg__pic" src="./photo-2.jpg" alt="Photo 2 of 3 from Harbour Mart, 14:20">...</span>, each photo\'s alt saying which it is, who sent it and when; a photo the page cannot show is <span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg>Gone</span> in its place, its glyph then a word of eight letters at most, with <span class="amb-vh">Photo 2 of 3, </span> between them where a reader is helped to hear which; an album of which the page can show none is no album: the words hold the line\'s none form alone';
+const READY_FIX = 'several photos ready to send stand first in the box\'s reply line, two to ten in a row of their own: <p class="amb-compose__ref"><span class="amb-compose__ref-pics"><img class="amb-compose__ref-pic" src="./photo-1.jpg" alt="Photo 1 of 3">...</span><span class="amb-compose__ref-text"><b>3 photos</b> ready to send</span><button type="button" class="amb-circle" aria-label="Take the photos away">...</button></p>, the count said in its words';
 /* 0.7.62, the review: a picture (a photo in a line, seen large or ready to send) carries its name and is never hidden, loads from
    the page's own origin, and gives its width and height both, as whole pixels, or neither */
 const hasAttr = (n, a) => new RegExp("(^|\\s)" + a + "(\\s|=|$)").test((n.attrs || "").replace(/"[^"]*"|'[^']*'/g, '""'));
+/* 0.7.69: the first of several photos that carries an alt another one of them already has (an album, a sheet's body, a row ready to send) */
+const altTwin = (imgs) => imgs.find((p, i) => imgs.slice(0, i).some((q) => attr(q, "alt") === attr(p, "alt")));
 const picFault = (n) => !(attr(n, "alt") || "").trim() || hasAttr(n, "aria-hidden") || hasAttr(n, "role") || hasAttr(n, "hidden") ? "a photo carries its name in a plain alt (who sent it and when, as Photo from Harbour Mart, 14:20) and is never hidden: hidden, aria-hidden or a role takes its line's name away"
   : !hasAttr(n, "src") || !(attr(n, "src") || "").trim() || /^([a-z][a-z0-9+.-]*:|[\/\\]{2})/i.test((attr(n, "src") || "").trim()) || hasAttr(n, "srcset") ? "a photo's src is a file of the page's own origin (./photo.jpg), and it has no srcset: a page under default-src 'none' loads no other, and an app that shows a decrypted photo adds blob: to its own img-src"
   : hasAttr(n, "width") !== hasAttr(n, "height") || ["width", "height"].some((a) => hasAttr(n, a) && !/^[1-9]\d*$/.test(attr(n, a) || "")) ? "a photo's width and height are its own pixels, both whole numbers, or neither" : "";
@@ -1636,12 +1638,19 @@ for (const th of find(top, is("amb-thread"))) {
       if (els(text).length !== 1 || els(text)[0] !== al || loose(text) || al.tag !== "span" || al.cls.length !== 1) { bad(al, ALBUM_FIX); break; }
       if (ak.length < 2 || ak.length > 10) { bad(al, `an album of ${ak.length} photo${ak.length === 1 ? "" : "s"}: it holds two to ten (one photo is a line of its own, ${PIC_ONE}). ` + ALBUM_FIX); break; }
       if (loose(al) || hasAttr(al, "hidden") || hasAttr(al, "aria-hidden") || hasAttr(al, "role")) { bad(al, ALBUM_FIX); break; }
-      const cell = ak.find((pc) => { const none = pc.cls.includes("amb-msg__pic--none"), pk = els(pc), svg = pk[0], use = svg ? els(svg)[0] : null;
-        return !pc.cls.includes("amb-msg__pic") || (none ? pc.tag !== "span" || pc.cls.length !== 2 || said(pc).length > 12 || pk.length !== 1 || svg.tag !== "svg" || !svg.cls.includes("amb-icon") || attr(svg, "aria-hidden") !== "true" || !use || !["#amb-image", "#amb-lock"].includes(attr(use, "href")) || pc.kids.findIndex((x) => x.text !== undefined && x.text.trim()) < pc.kids.indexOf(svg) || hasAttr(pc, "hidden") || hasAttr(pc, "aria-hidden") || hasAttr(pc, "role")
+      const cell = ak.find((pc) => { const none = pc.cls.includes("amb-msg__pic--none"), pk = els(pc), svg = pk[0], use = svg ? els(svg)[0] : null, vh = pk[1] || null;
+        /* a cell is never a stop of its own: the line's words are its one tap (the review of 21 Dec 2026, L7) */
+        if (["tabindex", "data-amb-open", "data-amb-to"].some((a) => hasAttr(pc, a))) return true;
+        return !pc.cls.includes("amb-msg__pic") || (none ? pc.tag !== "span" || pc.cls.length !== 2 || pk.length > 2 || svg.tag !== "svg" || !svg.cls.includes("amb-icon") || attr(svg, "aria-hidden") !== "true" || !use || !["#amb-image", "#amb-lock"].includes(attr(use, "href"))
+            || (vh && (vh.tag !== "span" || vh.cls.length !== 1 || !vh.cls.includes("amb-vh") || !said(vh) || els(vh).length))
+            || said(pc).length - (vh ? said(vh).length : 0) > 8 || pc.kids.findIndex((x) => x.text !== undefined && x.text.trim()) < pc.kids.indexOf(vh || svg) || hasAttr(pc, "hidden") || hasAttr(pc, "aria-hidden") || hasAttr(pc, "role")
           : pc.tag !== "img" || pc.cls.length !== 1); });
       if (cell) { bad(cell, `${open(cell)} in an album: ` + ALBUM_FIX); break; }
+      if (ak.every((pc) => pc.cls.includes("amb-msg__pic--none"))) { bad(al, `an album of which the page can show no photo: the words hold the line's none form alone, <span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-icon" aria-hidden="true"><use href="#amb-lock"/></svg>${ak.length} photos. Unlock to see them.</span>`); break; }
       const blind = ak.find((pc) => pc.tag === "img" && picFault(pc));
       if (blind) { bad(blind, picFault(blind)); break; }
+      const twin = altTwin(ak.filter((pc) => pc.tag === "img"));
+      if (twin) { bad(twin, `two photos of one album with the alt "${attr(twin, "alt")}": each alt says which photo it is, Photo 1 of 3 and Photo 2 of 3, so a reader hears them apart`); break; }
     }
     const pics = albums.length ? [] : find(text, is("amb-msg__pic"));
     if (pics.length) {
@@ -1787,6 +1796,10 @@ for (const h of find(top, is("amb-thread__head"))) {
 for (const [c, inside, what] of [["amb-thread__who", "amb-thread__head", "who stands only in a thread's head"], ["amb-thread__title", "amb-thread__who", "a thread's title stands only in its head's who"], ["amb-thread__sub", "amb-thread__who", "a line under a thread's title stands only in its head's who"], ["amb-thread__to", "amb-thread__who", "the line naming where the box answers stands only in a thread's head, under its title"], ["amb-thread__ends", "amb-thread__head", "a thread's circles stand only at the end of its head"], ["amb-thread__jump", "amb-compose", "the way down to the newest line stands only first in a box to write in"], ["amb-thread__jump-n", "amb-thread__jump", "the count of new lines stands only in the way down to them"]])
   for (const n of find(top, is(c))) if (!within(n, inside)) bad(n, `${open(n)} outside its part: ${what}`);
 const JUMP_FIX = 'the way down to the newest line stands first in the box: <button type="button" class="amb-circle amb-thread__jump" aria-label="Newest, 3 new lines"><svg class="amb-icon" aria-hidden="true"><use href="#amb-down"/></svg><span class="amb-thread__jump-n" aria-hidden="true">3</span></button>, hidden while the newest line is in view, the count (where it has one) said in its name';
+for (const b of find(top, is("amb-sheet__body"))) {
+  const twin = altTwin(find(b, is("amb-sheet__pic")).filter((p) => p.tag === "img"));
+  if (twin) bad(twin, `two photos seen large in one sheet with the alt "${attr(twin, "alt")}": each alt says which photo it is, Photo 1 of 3 and Photo 2 of 3`);
+}
 for (const p of find(top, is("amb-sheet__pic"))) {
   if (p.tag !== "img" || p.cls.length !== 1 || !p.parent.cls.includes("amb-sheet__body") || find(p.parent, is("amb-sheet__pic")).length > 10) bad(p, 'a photo seen large is <img class="amb-sheet__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20"> straight in a sheet\'s body, or an album\'s photos one under another there, ten at most');
   else if (picFault(p)) bad(p, picFault(p));
@@ -1821,6 +1834,10 @@ for (const c of find(top, is("amb-compose"))) {
     if (n < 2 || n > 10) { bad(rpics, `${n} photo${n === 1 ? "" : "s"} ready to send in a row: a row holds two to ten (one photo ready to send is <img class="amb-compose__ref-pic"> alone, first in the reply line). ` + READY_FIX); continue; }
     const blind = pk.find((p) => picFault(p));
     if (blind) { bad(blind, picFault(blind)); continue; }
+    const stop = pk.find((p) => ["tabindex", "data-amb-open", "data-amb-to"].some((a) => hasAttr(p, a)));
+    if (stop) { bad(stop, "a photo ready to send that is a stop of its own: the circle after the words takes the photos away, and a photo ready takes no tap. " + READY_FIX); continue; }
+    const twin = altTwin(pk);
+    if (twin) { bad(twin, `two photos ready to send with the alt "${attr(twin, "alt")}": each alt says which photo it is, Photo 1 of 3 and Photo 2 of 3`); continue; }
     if (rt && rt.cls.includes("amb-compose__ref-text") && !new RegExp("(^|\\D)" + n + "(\\D|$)").test(said(rt))) { bad(rt, `${n} photos ready to send and words that say "${said(rt)}": the words say how many, <b>${n} photos</b> ready to send`); continue; }
   }
   if (rpic && !(rpic.tag !== "img" || rpic.cls.length !== 1) && picFault(rpic)) { bad(rpic, picFault(rpic)); continue; }
