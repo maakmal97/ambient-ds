@@ -2696,18 +2696,22 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 @media (forced-colors: active) { .amb-thumb__letter { fill: Canvas; } }
 
 /* An element thumb (0.7.59, the owner's word of 19 Dec 2026, for a thing that comes in kinds of one family, as Salt's rice comes as Black 200 and
-   Jelly 100): a ringed thumb drawn as an element of the periodic table, never words beside it. Its word stands at the top left, where an element's
-   number stands; the family's letter large in the middle, its symbol; its figure at the bottom right, where the mass stands. Three lines of 12px and
-   over need 56px, so it is the default thumb or the 72px one, never 44px or 36px (the builder refuses those); the word is six letters at most and
-   the figure four, so each keeps its line inside the ring. All three are in the ink on the ring's surface; the kind's hue is the ring's alone. The
-   letter's row is minmax(0, 1fr), so a letter taller than its room never pushes the figure into the ring; the one column is minmax(0, 1fr), a guard
-   (no word the builder lets through is wider than the room). */
-.amb-thumb--element { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: 3px 4px; color: var(--amb-ink); }
-.amb-thumb--element > .amb-thumb__corner { justify-self: start; font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: 0; }
-.amb-thumb--element > .amb-thumb__symbol { place-self: center; font-size: 24px; line-height: 1; font-weight: 800; letter-spacing: 0; }
-.amb-thumb--element > .amb-thumb__foot { justify-self: end; font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: 0; }
-.amb-thumb--element.amb-thumb--lg > .amb-thumb__corner, .amb-thumb--element.amb-thumb--lg > .amb-thumb__foot { font-size: 13px; }
-.amb-thumb--element.amb-thumb--lg > .amb-thumb__symbol { font-size: 32px; }
+   Jelly 100; redrawn in 0.7.63 by his word of 20 Dec 2026, "the v in pill, with tiny superscript and subscript"): the family's own mark thumb, its
+   shape and its letter drawn exactly as a mark's (amb-thumb__shape, 40px in the 56px thumb, 52px in the 72px one), with the kind's word as a
+   superscript at the top left and its figure as a subscript at the bottom right, the two corners a shape that lies on the diagonal from the bottom
+   left to the top right leaves free. Never words beside it. The word and the figure are 9px in the 56px thumb, the floor's one exception (rule 5,
+   by his "tiny": 12px words do not fit beside a 40px shape), and 12px in the 72px one; both are hidden from a reader, who hears the kind beside
+   the thumb. The word stands 2px inside the ring at its top and 2.5px at its side (2px and 3px in the 72px thumb), the figure 2px and 2.5px, so
+   their ink, faint edges included, keeps a pixel or more clear of the ring's rounded corner and of the shape at any fraction of a pixel the thumb
+   lands on, on the darkest ring (at 1px, Salt's Counter put Black 0.69px from rice's ring), measured with the widest a line may be (White, 2,00,
+   8888); the word is five letters at most and no wider than White by a bold face's letters, and the figure four (the builder holds all three). In the ink on the ring's surface; the kind's hue is the
+   ring's alone. Never 44px or 36px (the builder refuses those). */
+.amb-thumb--element { position: relative; }
+.amb-thumb--element > .amb-thumb__corner, .amb-thumb--element > .amb-thumb__foot { position: absolute; font-size: 9px; line-height: 1; font-weight: 600; letter-spacing: 0; white-space: nowrap; color: var(--amb-ink); }
+.amb-thumb--element > .amb-thumb__corner { top: 2px; left: 2.5px; }
+.amb-thumb--element > .amb-thumb__foot { right: 2.5px; bottom: 2px; }
+.amb-thumb--element.amb-thumb--lg > .amb-thumb__corner, .amb-thumb--element.amb-thumb--lg > .amb-thumb__foot { font-size: 12px; }
+.amb-thumb--element.amb-thumb--lg > .amb-thumb__corner { top: 2px; left: 3px; }
 /* Where an element stands, what stands beside it makes room (the review of 19 Dec 2026). In a list, a group of settings or a table holding one,
    a 44px thumb takes the default 56px room, its shape too, and a row's hairline starts where the element's row's text does, so every title and
    figure lines up with the element's. A mini bar holding one grows to 64px, 4px above and below the 56px element, and starts it 12px in, so its

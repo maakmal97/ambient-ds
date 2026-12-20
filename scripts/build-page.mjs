@@ -2105,17 +2105,17 @@ for (const p of find(top, is("amb-pill--bar"))) {
   if (!next || !next.cls.includes("amb-circle")) bad(p, "a call stands beside the circle it belongs to, in the same group: the call, then its circle");
 }
 for (const s of find(top, is("amb-shell--page"))) if (!s.cls.includes("amb-shell")) bad(s, 'amb-shell--page goes on the shell: <div class="amb-shell amb-shell--rail amb-shell--page">');
-for (const t of find(top, is("amb-thumb--mark"))) {
-  const k = els(t), shape = k[0], size = t.cls.includes("amb-thumb--sm") ? 36 : t.cls.includes("amb-thumb--md") ? 44 : t.cls.includes("amb-thumb--lg") ? 72 : 56;
-  if (!t.cls.includes("amb-thumb") || !t.cls.includes("amb-thumb--ring") || attr(t, "aria-hidden") !== "true") bad(t, 'a mark thumb is a ringed thumb: <span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2" aria-hidden="true">, its name standing beside it in ink');
-  if (!shape || shape.tag !== "svg" || !shape.cls.includes("amb-thumb__shape") || !attr(shape, "viewBox") || !find(shape, (x) => ["path", "circle", "rect", "polygon", "ellipse"].includes(x.tag)).length) { bad(t, 'a mark thumb opens with the app\'s own shape: <svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="..."/></svg>, filled by its class'); continue; }
+/* a mark's shape and the letter inside it, as a mark thumb draws them and an element thumb (0.7.63) draws its family's: false where the shape is
+   no shape, so the thumb's other checks stop there */
+const markShape = (t, shape, size, need) => {
+  if (!shape || shape.tag !== "svg" || !shape.cls.includes("amb-thumb__shape") || !attr(shape, "viewBox") || !find(shape, (x) => ["path", "circle", "rect", "polygon", "ellipse"].includes(x.tag)).length) { bad(t, need); return false; }
   if (shape.cls.some((c) => c.startsWith("amb-thumb__shape--"))) bad(shape, "a mark's shape is drawn in the ink: <svg class=\"amb-thumb__shape\"> and nothing more. The ring carries the kind's hue");
-  if (k.length > 1) { bad(t, "a mark thumb holds its shape and nothing else: the letter goes inside the shape, as the svg's last child, <text class=\"amb-thumb__letter\" x=\"12\" y=\"12\">G</text>. The word under the shape (amb-thumb__word) is retired"); continue; }
-  const texts = find(shape, (x) => x.tag === "text"), letter = texts[0];
-  if (!letter) continue;
+  return true;
+};
+const markLetter = (shape, size, letter, texts) => {
   const w = said(letter), want = "amb-thumb__letter" + (w.length > 1 ? "--" + w.length : "");
-  if (texts.length > 1 || !letter.cls.includes("amb-thumb__letter")) { bad(shape, "a mark's shape holds one letter: <text class=\"amb-thumb__letter\" x=\"12\" y=\"12\">G</text>"); continue; }
-  if (!/^[A-Za-z0-9]{1,3}$/.test(w)) { bad(letter, `a mark's letter reads "${w}": one to three letters or figures, no space`); continue; }
+  if (texts.length > 1 || !letter.cls.includes("amb-thumb__letter")) { bad(shape, "a mark's shape holds one letter: <text class=\"amb-thumb__letter\" x=\"12\" y=\"12\">G</text>"); return; }
+  if (!/^[A-Za-z0-9]{1,3}$/.test(w)) { bad(letter, `a mark's letter reads "${w}": one to three letters or figures, no space`); return; }
   const lx = attr(letter, "x") || "";
   if (attr(shape, "viewBox") !== "0 0 24 24" || !/^\d+(\.\d+)?$/.test(lx) || +lx < 11 || +lx > 13 || !/^\d+(\.\d+)?$/.test(attr(letter, "y") || "")) bad(letter, `a mark's letter stands on the shape's 24 grid (it reads x="${lx}"): viewBox="0 0 24 24" on the svg, and on the text an x from 11 to 13, 12 the middle (a shape that lies on the diagonal may move its letter off the middle, by no more than 1), and a y (12 is the middle; a shape heavy at its foot takes more)`);
   if (["fill", "font-size", "style", "font-weight"].some((a) => attr(letter, a) != null)) bad(letter, "a mark's letter is drawn by its class: no fill, font-size or font-weight on it. It is cut out in the thumb's ground");
@@ -2123,25 +2123,47 @@ for (const t of find(top, is("amb-thumb--mark"))) {
   if (w.length === 3 ? attr(letter, "textLength") !== "13.5" || attr(letter, "lengthAdjust") !== "spacingAndGlyphs" : attr(letter, "textLength") != null) bad(letter, 'three letters in a mark are held to the shape whatever the face: textLength="13.5" lengthAdjust="spacingAndGlyphs" on the text, and on three letters only');
   if (size === 36) bad(letter, "a letter in a 36px mark thumb: it would be drawn under 12px. Take the <text> out, so the shape stands alone, or use the 44px thumb");
   else if (size === 44 && w.length > 2) bad(letter, `three letters in a 44px mark thumb ("${w}"): they would be drawn under 12px. Use one or two, take the <text> out, or use the 56px thumb`);
+};
+for (const t of find(top, is("amb-thumb--mark"))) {
+  const k = els(t), shape = k[0], size = t.cls.includes("amb-thumb--sm") ? 36 : t.cls.includes("amb-thumb--md") ? 44 : t.cls.includes("amb-thumb--lg") ? 72 : 56;
+  if (!t.cls.includes("amb-thumb") || !t.cls.includes("amb-thumb--ring") || attr(t, "aria-hidden") !== "true") bad(t, 'a mark thumb is a ringed thumb: <span class="amb-thumb amb-thumb--ring amb-thumb--mark amb-kind-2" aria-hidden="true">, its name standing beside it in ink');
+  if (!markShape(t, shape, size, 'a mark thumb opens with the app\'s own shape: <svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="..."/></svg>, filled by its class')) continue;
+  if (k.length > 1) { bad(t, "a mark thumb holds its shape and nothing else: the letter goes inside the shape, as the svg's last child, <text class=\"amb-thumb__letter\" x=\"12\" y=\"12\">G</text>. The word under the shape (amb-thumb__word) is retired"); continue; }
+  const texts = find(shape, (x) => x.tag === "text");
+  if (texts[0]) markLetter(shape, size, texts[0], texts);
 }
-/* 0.7.59: an element thumb, a kind of one family drawn as an element of the periodic table (the owner's word of 19 Dec 2026) */
-const ELEMENT = '<span class="amb-thumb amb-thumb--ring amb-thumb--element amb-kind-2" aria-hidden="true"><span class="amb-thumb__corner">Coarse</span><span class="amb-thumb__symbol">G</span><span class="amb-thumb__foot">25</span></span>';
+/* 0.7.59: an element thumb, a kind of one family (the owner's word of 19 Dec 2026); since 0.7.63 (his word of 20 Dec 2026, "the v in pill, with tiny
+   superscript and subscript") the family's own mark, its shape and letter as a mark's, with the kind's word at the top left and its figure at the
+   bottom right */
+const ELEMENT = '<span class="amb-thumb amb-thumb--ring amb-thumb--element amb-kind-2" aria-hidden="true"><span class="amb-thumb__corner">Bulk</span><svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="M12.74 19.74 L19.74 12.74 A6 6 0 0 0 11.26 4.26 L4.26 11.26 A6 6 0 0 0 12.74 19.74 Z"/><text class="amb-thumb__letter" x="12.5" y="12.5">G</text></svg><span class="amb-thumb__foot">25</span></span>';
+/* a word's width, in thousandths of its size, from a bold face's advances (Arial Bold's): measured in Chromium at 9px and 12px (20 Dec 2026), a word of
+   2,750 or less (White 2,722, Bulk 2,167) stands a pixel or more clear of a capsule and of the darkest ring wherever the thumb falls between pixels; past it
+   (Sweet 2,890, Brown 3,111) its last letters meet the capsule's side */
+const ADVANCE = Object.assign({}, ...["a556 b611 c556 d611 e556 f333 g611 h611 i278 j278 k556 l278 m889 n611 o611 p611 q611 r389 s556 t333 u611 v556 w778 x556 y556 z500",
+  "A722 B722 C722 D722 E667 F611 G778 H722 I278 J556 K722 L611 M833 N722 O778 P667 Q778 R722 S667 T611 U722 V667 W944 X667 Y667 Z611"].join(" ").split(" ").map((x) => ({ [x[0]]: +x.slice(1) })));
+const wordWidth = (w) => [...w].reduce((s, c) => s + (ADVANCE[c] || 556), 0);
 for (const t of find(top, is("amb-thumb--element"))) {
-  const k = els(t);
+  const k = els(t), size = t.cls.includes("amb-thumb--lg") ? 72 : 56;
   if (!t.cls.includes("amb-thumb") || !t.cls.includes("amb-thumb--ring") || attr(t, "aria-hidden") !== "true" || t.tag !== "span") { bad(t, "an element thumb is a ringed thumb, hidden from a reader, who is told its name beside it: " + ELEMENT); continue; }
-  if (t.cls.includes("amb-thumb--mark") || t.cls.includes("amb-thumb--round") || t.cls.includes("amb-thumb--bare")) { bad(t, "an element thumb is a square of the periodic table, not a mark, a round or a bare thumb: " + ELEMENT); continue; }
-  if (t.cls.includes("amb-thumb--sm") || t.cls.includes("amb-thumb--md")) { bad(t, "an element thumb under 56px: its three lines would be drawn under 12px. Use the default thumb (56px) or amb-thumb--lg (72px)"); continue; }
+  if (t.cls.includes("amb-thumb--mark") || t.cls.includes("amb-thumb--round") || t.cls.includes("amb-thumb--bare")) { bad(t, "an element thumb is its family's mark with a word and a figure, written amb-thumb--element alone, not with amb-thumb--mark, nor a round or a bare thumb: " + ELEMENT); continue; }
+  if (t.cls.includes("amb-thumb--sm") || t.cls.includes("amb-thumb--md")) { bad(t, "an element thumb under 56px: its word and figure would not stand clear of its shape. Use the default thumb (56px) or amb-thumb--lg (72px)"); continue; }
   if (!t.cls.some((c) => /^amb-kind-[1-6]$/.test(c))) bad(t, "an element thumb carries its family's kind on the ring: amb-kind-1 to amb-kind-6");
-  const want = ["amb-thumb__corner", "amb-thumb__symbol", "amb-thumb__foot"], got = k.map((x) => want.find((w) => x.cls.includes(w)) || x.tag);
-  if (!(got.length === 2 || got.length === 3) || got.some((g, i) => g !== want[i]) || k.some((x) => x.tag !== "span" || els(x).length) || loose(t)) { bad(t, `an element thumb holds its word, its letter and its figure, in that order, each a span of words alone (it holds ${got.join(", ") || "nothing"}): ` + ELEMENT + ". A thing with no figure leaves the third out"); continue; }
-  const [w, l, n] = k.map((x) => said(x));
-  if (!/^[A-Za-z0-9]{1,6}$/.test(w)) bad(k[0], `an element's word reads "${w}": one word of six letters or figures at most, so it keeps its line inside the ring`);
-  if (!/^[A-Za-z0-9]{1,2}$/.test(l)) bad(k[1], `an element's letter reads "${l}": one or two letters or figures, the family's own`);
-  if (k[2] && !/^[0-9][0-9.,]{0,3}$/.test(n)) bad(k[2], `an element's figure reads "${n}": a number of four characters at most, so it keeps its line inside the ring`);
-  if (k.some((x) => attr(x, "style") != null || x.cls.length !== 1)) bad(t, "an element's three lines are drawn by their classes alone: no style and no other class on them");
+  if (k.some((x) => x.cls.includes("amb-thumb__symbol"))) { bad(t, "an element's letter is drawn inside its family's shape, as a mark's (amb-thumb__symbol is retired since 0.7.63): " + ELEMENT); continue; }
+  const want = ["amb-thumb__corner", "amb-thumb__shape", "amb-thumb__foot"], got = k.map((x) => want.find((w) => x.cls.includes(w)) || x.tag);
+  if (!(got.length === 2 || got.length === 3) || got.some((g, i) => g !== want[i]) || [k[0], k[2]].some((x) => x && (x.tag !== "span" || els(x).length)) || loose(t)) { bad(t, `an element thumb holds its word, its family's shape and its figure, in that order, the word and the figure each a span of words alone (it holds ${got.join(", ") || "nothing"}): ` + ELEMENT + ". A thing with no figure leaves the third out"); continue; }
+  if (!markShape(t, k[1], size, "an element's shape is its family's mark: " + ELEMENT)) continue;
+  const texts = find(k[1], (x) => x.tag === "text");
+  if (!texts[0]) bad(k[1], "an element's shape holds its family's letter, as a mark's: <text class=\"amb-thumb__letter\" x=\"12.5\" y=\"12.5\">G</text>");
+  else if (said(texts[0]).length > 2) bad(texts[0], `an element's letter reads "${said(texts[0])}": one or two letters or figures, the family's own`);
+  else markLetter(k[1], size, texts[0], texts);
+  const w = said(k[0]), n = k[2] ? said(k[2]) : "";
+  if (!/^[A-Za-z0-9]{1,5}$/.test(w)) bad(k[0], `an element's word reads "${w}": one word of five letters or figures at most, so it stays clear of the shape`);
+  else if (wordWidth(w) > 2750) bad(k[0], `an element's word "${w}" is too wide for its corner (${wordWidth(w).toLocaleString("en-GB")} thousandths of its size, past 2,750): its last letters would meet the shape. Take a narrower word, as Bulk or Fine`);
+  if (k[2] && !/^[0-9][0-9.,]{0,3}$/.test(n)) bad(k[2], `an element's figure reads "${n}": a number of four characters at most, so it stays clear of the shape`);
+  if ([k[0], k[2]].some((x) => x && (attr(x, "style") != null || x.cls.length !== 1))) bad(t, "an element's word and figure are drawn by their classes alone: no style and no other class on them");
 }
 for (const x of find(top, (n) => ["amb-thumb__corner", "amb-thumb__symbol", "amb-thumb__foot"].some((c) => n.cls.includes(c)))) {
-  if (!x.parent || !x.parent.cls || !x.parent.cls.includes("amb-thumb--element")) bad(x, "an element's word, letter and figure stand only in an element thumb: " + ELEMENT);
+  if (!x.parent || !x.parent.cls || !x.parent.cls.includes("amb-thumb--element")) bad(x, "an element's word and figure stand only in an element thumb: " + ELEMENT);
 }
 for (const r of find(top, is("amb-rating"))) {
   const shown = r.cls.includes("amb-rating--shown"), k = els(r);

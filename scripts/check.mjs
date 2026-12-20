@@ -45,7 +45,15 @@ for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css
   ok(name + " puts no blur filter on a layer (glass is backdrop-filter)", !/(?<!backdrop-)filter:\s*blur/.test(css));
   ok(name + " draws no scrollbar back", !/scrollbar-(width|color|gutter)|::-webkit-scrollbar/.test(css));
   /* 0.7.34: a mark's letter is sized on its shape's 24 grid, not in screen px, so it is left out here and measured as drawn, below */
-  const sizes = [...css.replace(/\.amb-thumb__letter[^{]*\{[^}]*\}/g, "").matchAll(/font-size:\s*([\d.]+)(px|rem)/g)].map((m) => +m[1] * (m[2] === "rem" ? 16 : 1));
+  /* 0.7.63: an element thumb's word and figure, the floor's one exception (the owner's word of 20 Dec 2026, "tiny superscript and subscript"),
+     are left out here and held to their own sizes below: 9px in the 56px thumb, 12px in the 72px one */
+  const ELEMENT_WORDS = /\.amb-thumb--element > \.amb-thumb__corner, \.amb-thumb--element > \.amb-thumb__foot \{[^}]*\}/;
+  const sizes = [...css.replace(/\.amb-thumb__letter[^{]*\{[^}]*\}/g, "").replace(ELEMENT_WORDS, "").matchAll(/font-size:\s*([\d.]+)(px|rem)/g)].map((m) => +m[1] * (m[2] === "rem" ? 16 : 1));
+  if (name === "src/ambient.css") {
+    const small = +(((css.match(ELEMENT_WORDS) || [""])[0].match(/font-size:\s*([\d.]+)px/) || [])[1] || 0);
+    const large = +((css.match(/\.amb-thumb--element\.amb-thumb--lg > \.amb-thumb__corner, \.amb-thumb--element\.amb-thumb--lg > \.amb-thumb__foot \{[^}]*font-size:\s*([\d.]+)px/) || [])[1] || 0);
+    ok("an element thumb's word and figure, the floor's one exception, are 9px in the 56px thumb and 12px in the 72px one", small === 9 && large === 12, small + " and " + large);
+  }
   ok(name + " sets no text under 12px", sizes.every((s) => s >= 12), sizes.filter((s) => s < 12).join(" "));
   ok(name + " moves only transform and opacity (and colour on a press)", [...css.matchAll(/transition:\s*([^;]+);/g)].every((m) =>
     m[1].split(",").every((t) => /^\s*(transform|opacity|visibility|overlay|display|color|background-color|border-color|--amb-[\w-]+)\b/.test(t))),
