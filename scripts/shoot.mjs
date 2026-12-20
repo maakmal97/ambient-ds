@@ -6382,6 +6382,89 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.62's photo parts", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.62's photo parts ---- */
+/* ---- 0.7.64's customer status ---- a customer's status (Salt Counter's): the state Closed, when it opens (a date and a time, the
+   longest it says), who is signed in and the bell, read in the shooting browser at 320, 360 and 390 by touch and 1180 by mouse, and
+   held to the rows of Salt Counter's phones (288, 328 and 352px at 390, where the row draws closer, 380 and 600px at 1180). Beside a
+   state, who is signed in gives way first: wherever the state, the time and the end fit, the state's label is whole, the time is
+   whole, the who line starts a gap after the time and takes the room left (cut where its words do not fit, whole where they do),
+   and the end stands at the row's end, inside it. Where even the state, the time and the end do not fit (the 320 view's 254px row,
+   and a 320px phone's 288px), the label gives way only once the who line has none left. A long username changes nothing but the who line. A status with no state (the
+   Desk's) keeps its line at its own width, as before 0.7.64. */
+{
+  const bad = [], seen = [];
+  const views = [[320, true], [360, true], [390, true], [1180, false]];
+  for (const [width, touch] of views) {
+    const K = `${width}px`;
+    const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, colorScheme: "light", hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const read = (hold, who) => page.evaluate(([hold, who]) => {
+        const s = [...document.querySelectorAll(".spec-stage .amb-status")].find((x) => x.querySelector(":scope > .amb-status__state") && x.querySelector(":scope > .amb-status__text"));
+        if (!s) return null;
+        const name = s.querySelector(".amb-status__text > span:last-child"), was = name.textContent;
+        s.style.width = hold ? hold + "px" : ""; s.style.maxWidth = hold ? "none" : "";
+        if (who) name.textContent = who;
+        const R = (e) => e.getBoundingClientRect(), l = s.querySelector(".amb-status__label"), tm = s.querySelector(".amb-status__time"), t = s.querySelector(".amb-status__text"), end = s.querySelector(".amb-status__end");
+        const o = { row: R(s), gap: parseFloat(getComputedStyle(s).columnGap), label: [l.clientWidth, l.scrollWidth], time: [tm.clientWidth, tm.scrollWidth], timeR: R(tm).right, text: R(t), textCut: t.scrollWidth > t.clientWidth, end: R(end) };
+        /* whether the state (its label whole), the time and the end fit the row with their gaps, the who line taking none */
+        const need = R(s.querySelector(".amb-status__state")).width + (l.scrollWidth - l.clientWidth) + R(tm).width + o.end.width + 3 * o.gap;
+        const out = { rowW: o.row.width, rowR: o.row.right, gap: o.gap, label: o.label, time: o.time, textL: o.text.left, textW: o.text.width, textCut: o.textCut, timeR: o.timeR, endR: o.end.right, endL: o.end.left, textR: o.text.right, fits: need <= o.row.width + 0.5, need };
+        s.style.width = ""; s.style.maxWidth = ""; name.textContent = was;
+        return out;
+      }, [hold || 0, who || ""]);
+      const holds = width === 390 ? [0, 288, 328, 352] : width === 1180 ? [0, 380, 600] : [0];
+      for (const h of holds) {
+        const P = `${K}${h ? ` held to ${h}px` : ""}`, r = await read(h);
+        if (!r) { bad.push(`${P}: no customer's status in the Parts`); break; }
+        seen.push(`${P}: label ${r.label.join("/")}, time ${r.time.join("/")}, who ${Math.round(r.textW)}px${r.textCut ? " cut" : ""}, end ${Math.round(r.rowR - r.endR)}px from the row's end`);
+        const labelWhole = r.label[1] <= r.label[0], timeWhole = r.time[1] <= r.time[0];
+        if (!timeWhole) bad.push(`${P}: the time is cut (${r.time.join(" of ")})`);
+        /* a row too short for the state, the time and the end (the 320 view's 254px, a 320px phone's 288px): the label gives way, and only once the who line has nothing left */
+        if (!r.fits) { seen.push(`${P}: the state, the time and the end need ${Math.round(r.need)}px of ${Math.round(r.rowW)}`); if (!labelWhole && r.textW > 1) bad.push(`${P}: the state's label is cut (${r.label.join(" of ")}) while who is signed in still has ${Math.round(r.textW)}px`); continue; }
+        if (Math.abs(r.endR - r.rowR) > 1) bad.push(`${P}: the end stands ${Math.round(r.rowR - r.endR)}px from the row's end`);
+        if (r.endR > r.rowR + 0.5) bad.push(`${P}: the end runs ${Math.round(r.endR - r.rowR)}px past the row`);
+        if (!labelWhole) bad.push(`${P}: the state's label is cut (${r.label.join(" of ")}) though the state, the time and the end fit`);
+        if (Math.abs(r.textL - (r.timeR + r.gap)) > 1) bad.push(`${P}: who is signed in starts ${Math.round(r.textL - r.timeR)}px after the time, not its ${r.gap}px gap`);
+        if (Math.abs(r.textR + r.gap - r.endL) > 1) bad.push(`${P}: who is signed in ends ${Math.round(r.endL - r.textR)}px before the end, not its ${r.gap}px gap: it does not take the room left`);
+        const wide = width === 1180 && (!h || h >= 600);
+        if (wide && r.textCut) bad.push(`${P}: who is signed in is cut where the row has room for it`);
+        if (!wide && !r.textCut) bad.push(`${P}: who is signed in is whole in a row too short for it, so the audit does not read the giving way`);
+      }
+      if (width === 390 || width === 1180) {
+        const r = await read(width === 390 ? 352 : 380, "a-username-of-forty-characters-12345678");
+        if (r && (r.label[1] > r.label[0] || r.time[1] > r.time[0] || !r.textCut || Math.abs(r.endR - r.rowR) > 1)) bad.push(`${K}, a long username: label ${r.label.join("/")}, time ${r.time.join("/")}, who ${r.textCut ? "cut" : "whole"}, end ${Math.round(r.rowR - r.endR)}px from the row's end`);
+      }
+      /* a status with no state keeps its line at its own width (the Desk's date and version), so what stands after the line stays beside it */
+      const noState = await page.evaluate(() => {
+        const s = [...document.querySelectorAll(".spec-stage .amb-status")].find((x) => x.querySelector(":scope > .amb-status__state") && x.querySelector(":scope > .amb-status__text"));
+        const c = s.cloneNode(true); c.querySelector(".amb-status__state").remove(); s.after(c);
+        const t = c.querySelector(".amb-status__text"), o = { basis: getComputedStyle(t).flexBasis, w: t.getBoundingClientRect().width, need: t.scrollWidth };
+        c.remove(); return o;
+      });
+      if (noState.basis !== "auto" || (width === 1180 && Math.abs(noState.w - noState.need) > 1)) bad.push(`${K}: a status with no state gives its line a basis of ${noState.basis} and ${Math.round(noState.w)}px for ${noState.need}px of words`);
+      /* the review's L3: Salt Counter's first paint, the state and its time hidden until the hours are read: the who line takes the row from
+         its start to a gap before the end, and the end stays at the row's end */
+      const first = await page.evaluate(() => {
+        const s = [...document.querySelectorAll(".spec-stage .amb-status")].find((x) => x.querySelector(":scope > .amb-status__state") && x.querySelector(":scope > .amb-status__text"));
+        const c = s.cloneNode(true); c.querySelector(".amb-status__state").hidden = true; c.querySelector(".amb-status__time").hidden = true; s.after(c);
+        const R = (e) => e.getBoundingClientRect(), cs = getComputedStyle(c), row = R(c), t = R(c.querySelector(".amb-status__text")), end = R(c.querySelector(".amb-status__end"));
+        const o = { start: t.left - row.left - parseFloat(cs.paddingLeft), toEnd: end.left - t.right, gap: parseFloat(cs.columnGap), endR: row.right - parseFloat(cs.paddingRight) - end.right };
+        c.remove(); return o;
+      });
+      if (Math.abs(first.start) > 1 || Math.abs(first.toEnd - first.gap) > 1 || Math.abs(first.endR) > 1) bad.push(`${K}: with the state and its time hidden, who is signed in starts ${Math.round(first.start)}px in and ends ${Math.round(first.toEnd)}px before the end (its gap ${first.gap}px), the end ${Math.round(first.endR)}px from the row's end`);
+      const side = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (side > 0) bad.push(`${K}: the page scrolls ${side}px sideways`);
+      if (said.length) bad.push(`${K}: ${said.join("; ")}`);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.64's customer status: who is signed in gives way before the state, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 14).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.64's customer status", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.64's customer status ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
