@@ -358,6 +358,8 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
    The rows stand on one surface with rounded corners, a gap in from its edge, so a screen is a few plain groups and never a card in a card */
 .amb-list--card { padding: 0 var(--amb-space-4); border-radius: var(--amb-radius-lg); background: var(--amb-surface); }
 .amb-list--card .amb-row:not(.amb-row--meter) { min-height: 64px; }
+/* 0.7.67: a row with no thumb on a card draws its hairline from its words' edge, not from where a thumb would end */
+.amb-list--card .amb-row:not(:has(> .amb-thumb))::after { left: 0; }
 @media (forced-colors: active) { .amb-list--card { border: 1px solid CanvasText; } .amb-row__more { color: CanvasText; } }
 /* the mark that a row opens something: a chevron, last in the row, in the third ink */
 .amb-row__more { width: 16px; height: 16px; margin-left: auto; color: var(--amb-ink-3); transform: rotate(-90deg); }
