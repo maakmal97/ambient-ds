@@ -454,7 +454,8 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-lead { margin: 0; padding-inline: var(--amb-space-4); font-size: var(--amb-text-body); font-weight: 500; line-height: 1.35; color: var(--amb-ink); text-wrap: pretty; }
 /* the status: what is true on every place, at one place on every place. Whether it is live, the time, the state it is in
    and any flag, each a dot and a word, then at its end the place's indicators (amb-status__end). One line, never wrapping:
-   the state's label gives way first, ending in an ellipsis, and the time never does */
+   a line of words beside the state (who is signed in) gives way first, then the state's label, each ending in an ellipsis,
+   and the time never does */
 .amb-status { display: flex; align-items: center; gap: var(--amb-space-2); min-width: 0; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); white-space: nowrap; }
 /* the live mark, the state and a flag are a dot and a word on the ground, never a chip: Live says itself on every phone */
 .amb-status__live, .amb-status__flag { display: inline-flex; flex: none; align-items: center; gap: 6px; font-weight: 600; color: var(--amb-ink); }
@@ -471,10 +472,15 @@ button.amb-status__state:hover { background: var(--amb-well); }
 .amb-status__state--warn > .amb-chip__dot { background: var(--amb-warn); }
 .amb-status__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .amb-status__time { flex: none; min-width: 5ch; overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-variant-numeric: tabular-nums; }
-/* a line of the status that is not a time (who is signed in): it gives way first too, ending in an ellipsis */
 .amb-status:not(:has(> :not([hidden]))) { display: none; }   /* a row with nothing to say takes no room (0.7.33) */
+/* a line of the status that is not a time (who is signed in, or the Desk's date and version): it gives way, ending in an ellipsis */
 .amb-status__text > .amb-icon { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
 .amb-status__text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* 0.7.64: beside a state, the line asks for no room of its own and takes what the state, the time and the end leave, so it gives
+   way whole before the state's label is cut by a pixel (Salt Counter's Closed was cut to "Clos..." beside "opens 21 Dec 2026, 00:00"
+   and a username on a 412px phone, since the two shrank together). It still fills that room, so the end stands where it did; where
+   the state, the time and the end alone do not fit, the label gives way as before. A status with no state (the Desk's) is as it was */
+.amb-status:has(> .amb-status__state) > .amb-status__text { flex: 1 1 0%; }
 .amb-status__end { display: flex; flex: none; align-items: center; gap: var(--amb-space-2); margin-left: auto; }
 .amb-status__end > .amb-pill { min-width: var(--amb-tap); min-height: var(--amb-tap); padding-inline: var(--amb-space-3); font-size: var(--amb-text-footnote); }
 /* a word of the status a narrow screen does without (when the state next changes, a flag's word, an indicator's once its tick or count
