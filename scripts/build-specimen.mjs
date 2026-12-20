@@ -1242,6 +1242,20 @@ const photoSheet = `<dialog class="amb-sheet" id="sheet-photo" aria-labelledby="
 <div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-photo-mine-title">Your photo</h2>${circle("close", "Close", "", "data-amb-close")}</div>
 <div class="amb-sheet__body"><img class="amb-sheet__pic" src="./photo-wide.svg" width="1600" height="900" alt="Your photo, 14:24"></div>
 </dialog>`;
+/* 0.7.69: several photos at once: an album of theirs whose acts open it large, one of mine, one with a photo no longer kept, and the
+   box with three photos ready to send */
+const albumPic = (i, n, who, at, shape) => `<img class="amb-msg__pic" src="./photo-${shape}.svg" width="${shape === "wide" ? 1600 : 900}" height="${shape === "wide" ? 900 : 1600}" alt="Photo ${i} of ${n} ${who}, ${at}">`;
+const albumOf = (shapes, who, at) => `<span class="amb-msg__pics">${shapes.map((sh, i) => sh === "gone" ? `<span class="amb-msg__pic amb-msg__pic--none">${ic("image")}Gone</span>` : albumPic(i + 1, shapes.length, who, at, sh)).join("")}</span>`;
+const albumThread = `<ol class="amb-thread" aria-label="Albums from Harbour Mart">
+<li class="amb-msg">${lineText("album-acts-1", false, albumOf(["wide", "tall", "wide"], "from Harbour Mart", "14:30"))}<p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:30">14:30</time></p><div class="amb-msg__acts amb-menu" id="album-acts-1" hidden>${reactRow("")}${item("eye", "View", 'data-amb-open="sheet-album"')}${item("reply", "Reply", NO("Nothing to answer"))}</div></li>
+<li class="amb-msg amb-msg--mine"><p class="amb-msg__text">${albumOf(["tall", "wide", "tall", "wide", "tall"], "you sent", "14:34")}</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:34">14:34</time>${stateSeen}</p></li>
+<li class="amb-msg"><p class="amb-msg__text">${albumOf(["wide", "gone", "tall", "wide"], "from Harbour Mart", "14:40")}</p><p class="amb-msg__meta"><span>Harbour Mart</span><time datetime="2026-11-14T14:40">14:40</time></p></li>
+</ol>
+<form class="amb-compose"><p class="amb-compose__ref"><span class="amb-compose__ref-pics">${["wide", "tall", "wide"].map((sh, i) => `<img class="amb-compose__ref-pic" src="./photo-${sh}.svg" width="${sh === "wide" ? 1600 : 900}" height="${sh === "wide" ? 900 : 1600}" alt="Photo ${i + 1} of 3 ready to send">`).join("")}</span><span class="amb-compose__ref-text"><b>3 photos</b> ready to send</span>${circle("close", "Take the photos away", "", 'data-spec-toast="The photos are taken away: this is a specimen"')}</p>${circle("image", "Add photos", "amb-compose__add", 'data-spec-toast="No photo was taken: this is a specimen"')}<textarea class="amb-input" rows="1" aria-label="A message to Harbour Mart, with the photos" placeholder="Write to Harbour Mart"></textarea>${circle("send", "Send", "amb-circle--lg")}</form>`;
+const albumSheet = `<dialog class="amb-sheet" id="sheet-album" aria-labelledby="sheet-album-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-album-title">3 photos from Harbour Mart</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body">${["wide", "tall", "wide"].map((sh, i) => `<img class="amb-sheet__pic" src="./photo-${sh}.svg" width="${sh === "wide" ? 1600 : 900}" height="${sh === "wide" ? 900 : 1600}" alt="Photo ${i + 1} of 3 from Harbour Mart, 14:30">`).join("")}</div>
+</dialog>`;
 const kindThumb = (i) => `<span class="amb-thumb amb-thumb--ring amb-kind-${i + 1}" aria-hidden="true">${BOOKS[i][0]}</span>`;
 const kindStock = `<ul class="amb-list amb-list--ruled">
 ${BOOKS.map(([, name, sub, on], i) => `<li class="amb-row">${kindThumb(i)}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${on}</span></span></li>`).join("\n")}
@@ -1447,6 +1461,7 @@ ${more("Row", `<ul class="amb-list amb-list--ruled">${meterRow("", "Collected", 
 ${meterRow("", "Paid", "", "RM 50 of RM 100", 100, 50, "RM 50 of RM 100 paid", "amb-meter--paid")}</ul>`)}
 <h3 class="spec-h3">Thumb with a picture</h3><p class="spec-note">A picture fills its thumb and is cropped to the shape, never stretched: centred, so a wide one keeps its middle and a tall one too, in the squircle and in the round thumb. The pictures are invented files of this origin (a Content-Security-Policy that allows no <code>data:</code> image), so this stands in the specimen only.</p><div class="spec-stage spec-stage--col">${pictureRows}</div>
 <h3 class="spec-h3">A photo in a thread</h3><p class="spec-note">A photo is a line of its own, the picture alone in its words, its own shape, at most 15rem wide and 20rem high (half the window on a phone held wide), its corners inside its bubble's, theirs or mine; its acts open it large in a sheet. A photo takes its room once it has loaded, so a page draws its line when the picture can be shown; width and height attributes never stretch it. The box can hold a photo ready to send, and a circle that adds one. The pictures are files of this origin, so this stands in the specimen only; the Thread part shows a photo the page cannot show.</p><div class="spec-stage spec-stage--col">${photoThread}</div>
+<h3 class="spec-h3">Several photos at once</h3><p class="spec-note">An album is two to ten photos in one line, a grid of squares as wide as a photo line: two across up to four, three across from five, the first wide where the count leaves a row short, so every row is full. Each square is cut from its photo and holds its room before it loads; a photo the page cannot show is its glyph and a word in its square. Its acts open it large, its photos one under another in a sheet. The box can hold several photos ready to send, in a row of their own over the words that say how many.</p><div class="spec-stage spec-stage--col">${albumThread}</div>
 ${part("Pace", "Two slim lanes on one fixed scale, for a row that runs at two paces: goods handed over (the top lane) and money paid (the bottom). They stand under the row's second line, 6rem (96px) long whatever the row's width or what trails it, so every row's lanes compare: the fourth row trails a five-figure amount and the longest pill word, Received, and its lanes are as long as the others'. Use it for a row that runs at two paces, drawn from the first movement until both are complete; the host row's label says both in words, since the lanes are for the eye alone and are hidden from a screen reader. Shown: both partial and even, goods ahead of money, money ahead of goods, and the same beside a long amount and a 44px pill. Where each pace has a row and a label of its own (an order card's Collected and Paid), the meter takes the same fill by amb-meter--goods or amb-meter--paid.",
   `<ul class="amb-list amb-list--ruled">${paceRow("T4", "lagoon", "Order 0412", "2.5 of 5 t handed over, MYR 225.00 of MYR 450.00 paid", 2.5, 225)}
 ${paceRow("T5", "dusk", "Order 0413", "4 of 5 t handed over, MYR 90.00 of MYR 450.00 paid", 4, 90)}
@@ -1734,6 +1749,7 @@ ${otpSheet}
 ${agSheets}
 ${keptSheet}
 ${photoSheet}
+${albumSheet}
 <div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text"></span></div>`;
 
 const html = `<!DOCTYPE html>

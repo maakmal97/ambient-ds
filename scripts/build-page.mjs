@@ -1532,6 +1532,9 @@ const REACT_FIX = 'a row of reactions stands first in a line\'s acts: <span clas
 const EMOJI = /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)$/u;
 /* 0.7.62: a photo in a line, a photo seen large, a photo ready in the box and the circle that adds one */
 const PIC_FIX = 'a photo is a line of its own, the picture alone in its words: <img class="amb-msg__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20">, who sent it and when said in its alt, and no other picture in a line; where the page cannot show it, <span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg>Photo no longer kept</span> (#amb-lock while it is sealed), its glyph then its words';
+const PIC_ONE = '<img class="amb-msg__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20">';
+const ALBUM_FIX = 'an album is two to ten photos alone in a line\'s words: <span class="amb-msg__pics"><img class="amb-msg__pic" src="./photo-1.jpg" alt="Photo 1 of 3 from Harbour Mart, 14:20"><img class="amb-msg__pic" src="./photo-2.jpg" alt="Photo 2 of 3 from Harbour Mart, 14:20">...</span>, each photo\'s alt saying which it is, who sent it and when; a photo the page cannot show is <span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg>Gone</span> in its place, its glyph then a word of twelve letters at most';
+const READY_FIX = 'several photos ready to send stand first in the box\'s reply line, two to ten in a row of their own: <p class="amb-compose__ref"><span class="amb-compose__ref-pics"><img class="amb-compose__ref-pic" src="./photo-1.jpg" alt="Photo 1 of 3 ready to send">...</span><span class="amb-compose__ref-text"><b>3 photos</b> ready to send</span><button type="button" class="amb-circle" aria-label="Take the photos away">...</button></p>, the count said in its words';
 /* 0.7.62, the review: a picture (a photo in a line, seen large or ready to send) carries its name and is never hidden, loads from
    the page's own origin, and gives its width and height both, as whole pixels, or neither */
 const hasAttr = (n, a) => new RegExp("(^|\\s)" + a + "(\\s|=|$)").test((n.attrs || "").replace(/"[^"]*"|'[^']*'/g, '""'));
@@ -1626,7 +1629,21 @@ for (const th of find(top, is("amb-thread"))) {
     }
     if (find(text, (n) => ["button", "a", "input", "select", "textarea"].includes(n.tag)).length) { bad(text, "a control inside a line's words: the words are the line's one tap, and what a line does stands in its acts"); break; }
     if (find(text, (n) => n.tag === "img" && !n.cls.includes("amb-msg__pic")).length) { bad(text, PIC_FIX); break; }
-    const pics = find(text, is("amb-msg__pic"));
+    /* 0.7.69: an album, two to ten photos in one line's words, alone there; a cell the page cannot show is the none form with a short word */
+    const albums = find(text, is("amb-msg__pics"));
+    if (albums.length) {
+      const al = albums[0], ak = els(al);
+      if (els(text).length !== 1 || els(text)[0] !== al || loose(text) || al.tag !== "span" || al.cls.length !== 1) { bad(al, ALBUM_FIX); break; }
+      if (ak.length < 2 || ak.length > 10) { bad(al, `an album of ${ak.length} photo${ak.length === 1 ? "" : "s"}: it holds two to ten (one photo is a line of its own, ${PIC_ONE}). ` + ALBUM_FIX); break; }
+      if (loose(al) || hasAttr(al, "hidden") || hasAttr(al, "aria-hidden") || hasAttr(al, "role")) { bad(al, ALBUM_FIX); break; }
+      const cell = ak.find((pc) => { const none = pc.cls.includes("amb-msg__pic--none"), pk = els(pc), svg = pk[0], use = svg ? els(svg)[0] : null;
+        return !pc.cls.includes("amb-msg__pic") || (none ? pc.tag !== "span" || pc.cls.length !== 2 || said(pc).length > 12 || pk.length !== 1 || svg.tag !== "svg" || !svg.cls.includes("amb-icon") || attr(svg, "aria-hidden") !== "true" || !use || !["#amb-image", "#amb-lock"].includes(attr(use, "href")) || pc.kids.findIndex((x) => x.text !== undefined && x.text.trim()) < pc.kids.indexOf(svg) || hasAttr(pc, "hidden") || hasAttr(pc, "aria-hidden") || hasAttr(pc, "role")
+          : pc.tag !== "img" || pc.cls.length !== 1); });
+      if (cell) { bad(cell, `${open(cell)} in an album: ` + ALBUM_FIX); break; }
+      const blind = ak.find((pc) => pc.tag === "img" && picFault(pc));
+      if (blind) { bad(blind, picFault(blind)); break; }
+    }
+    const pics = albums.length ? [] : find(text, is("amb-msg__pic"));
     if (pics.length) {
       const pc = pics[0], none = pc.cls.includes("amb-msg__pic--none"), pk = els(pc), svg = pk[0], use = svg ? els(svg)[0] : null;
       if (els(text).length !== 1 || els(text)[0] !== pc || loose(text)) { bad(text, PIC_FIX); break; }
@@ -1681,7 +1698,7 @@ for (const th of find(top, is("amb-thread"))) {
   }
   if (days && !since) bad(kids[kids.length - 1], "a thread ends on a day with no line under it: a day stands over the lines it holds");
 }
-for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands only in a thread, between its lines"], ["amb-msg__quote", "amb-msg__text", "a quote stands only first in a line's words"], ["amb-msg__quote-who", "amb-msg__quote", "a quote's who stands only in a quote"], ["amb-msg__quote-text", "amb-msg__quote", "a quote's words stand only in a quote"], ["amb-msg__acts", "amb-msg", "a line's acts stand only in a line of a thread, after its meta"], ["amb-msg__text", "amb-msg", "a line's words stand only in a line of a thread"], ["amb-compose__ref", "amb-compose", "a reply line stands only in a box to write in, first"], ["amb-compose__ref-text", "amb-compose__ref", "a reply line's words stand only in a reply line"], ["amb-msg__rx", "amb-msg", "the reactions to a line stand only in a line of a thread, after its meta"], ["amb-react", "amb-msg__acts", "a row of reactions stands only first in a line's acts"], ["amb-react__opt", "amb-react", "a reaction to choose stands only in a row of reactions"], ["amb-msg__pic", "amb-msg__text", "a photo stands only in a line's words"], ["amb-sheet__pic", "amb-sheet__body", "a photo seen large stands only in a sheet's body"], ["amb-compose__add", "amb-compose", "the circle that adds a photo stands only in a box to write in"], ["amb-compose__ref-pic", "amb-compose__ref", "a photo ready to send stands only first in the box's reply line"]])
+for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands only in a thread, between its lines"], ["amb-msg__quote", "amb-msg__text", "a quote stands only first in a line's words"], ["amb-msg__quote-who", "amb-msg__quote", "a quote's who stands only in a quote"], ["amb-msg__quote-text", "amb-msg__quote", "a quote's words stand only in a quote"], ["amb-msg__acts", "amb-msg", "a line's acts stand only in a line of a thread, after its meta"], ["amb-msg__text", "amb-msg", "a line's words stand only in a line of a thread"], ["amb-compose__ref", "amb-compose", "a reply line stands only in a box to write in, first"], ["amb-compose__ref-text", "amb-compose__ref", "a reply line's words stand only in a reply line"], ["amb-msg__rx", "amb-msg", "the reactions to a line stand only in a line of a thread, after its meta"], ["amb-react", "amb-msg__acts", "a row of reactions stands only first in a line's acts"], ["amb-react__opt", "amb-react", "a reaction to choose stands only in a row of reactions"], ["amb-msg__pic", "amb-msg__text", "a photo stands only in a line's words"], ["amb-sheet__pic", "amb-sheet__body", "a photo seen large stands only in a sheet's body"], ["amb-compose__add", "amb-compose", "the circle that adds a photo stands only in a box to write in"], ["amb-compose__ref-pic", "amb-compose__ref", "a photo ready to send stands only first in the box's reply line"], ["amb-msg__pics", "amb-msg__text", "an album stands only alone in a line's words"], ["amb-compose__ref-pics", "amb-compose__ref", "photos ready to send stand only first in the box's reply line"]])
   for (const n of find(top, is(c))) if (!within(n, inside)) bad(n, `${open(n)} outside its part: ${what}`);
 for (const n of find(top, is("is-seen"))) if (!n.cls.includes("amb-msg__state")) bad(n, `${open(n)}: is-seen is a line's state, Seen, and stands only on <span class="amb-msg__state is-seen">`);
 /* 0.7.65: data-amb-to stands on a line's quote and on the act Go to quote, nowhere else; is-flash is ambient.js's mark for 1.2 s and never written; the typing
@@ -1771,7 +1788,7 @@ for (const [c, inside, what] of [["amb-thread__who", "amb-thread__head", "who st
   for (const n of find(top, is(c))) if (!within(n, inside)) bad(n, `${open(n)} outside its part: ${what}`);
 const JUMP_FIX = 'the way down to the newest line stands first in the box: <button type="button" class="amb-circle amb-thread__jump" aria-label="Newest, 3 new lines"><svg class="amb-icon" aria-hidden="true"><use href="#amb-down"/></svg><span class="amb-thread__jump-n" aria-hidden="true">3</span></button>, hidden while the newest line is in view, the count (where it has one) said in its name';
 for (const p of find(top, is("amb-sheet__pic"))) {
-  if (p.tag !== "img" || p.cls.length !== 1 || !p.parent.cls.includes("amb-sheet__body") || find(p.parent, is("amb-sheet__pic")).length > 1) bad(p, 'a photo seen large is one <img class="amb-sheet__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20"> straight in a sheet\'s body');
+  if (p.tag !== "img" || p.cls.length !== 1 || !p.parent.cls.includes("amb-sheet__body") || find(p.parent, is("amb-sheet__pic")).length > 10) bad(p, 'a photo seen large is <img class="amb-sheet__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20"> straight in a sheet\'s body, or an album\'s photos one under another there, ten at most');
   else if (picFault(p)) bad(p, picFault(p));
 }
 for (const n of find(top, is("amb-msg__pic--none"))) if (!n.cls.includes("amb-msg__pic")) bad(n, PIC_FIX);
@@ -1794,7 +1811,18 @@ for (const c of find(top, is("amb-compose"))) {
   if (find(c, is("amb-compose__ref")).length > 1) { bad(c, "two reply lines in one box: a message answers one line"); continue; }
   const ref = find(c, is("amb-compose__ref"))[0];
   if (!ref) continue;
-  const rk0 = els(ref), rpic = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pic") ? rk0[0] : null, rk = rpic ? rk0.slice(1) : rk0, rt = rk[0], x = rk[1];
+  const rk0 = els(ref), rpic = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pic") ? rk0[0] : null, rpics = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pics") ? rk0[0] : null, rk = rpic || rpics ? rk0.slice(1) : rk0, rt = rk[0], x = rk[1];
+  /* 0.7.69: several photos ready to send, two to ten in a row of their own first in the reply line, the count said in its words */
+  const strays = find(ref, is("amb-compose__ref-pics")).filter((n) => n !== rpics);
+  if (strays.length) { bad(strays[0], READY_FIX); continue; }
+  if (rpics) {
+    const pk = els(rpics), n = pk.length;
+    if (rpics.tag !== "span" || rpics.cls.length !== 1 || loose(rpics) || pk.some((p) => p.tag !== "img" || p.cls.length !== 1 || !p.cls.includes("amb-compose__ref-pic")) || hasAttr(rpics, "hidden") || hasAttr(rpics, "aria-hidden") || hasAttr(rpics, "role")) { bad(rpics, READY_FIX); continue; }
+    if (n < 2 || n > 10) { bad(rpics, `${n} photo${n === 1 ? "" : "s"} ready to send in a row: a row holds two to ten (one photo ready to send is <img class="amb-compose__ref-pic"> alone, first in the reply line). ` + READY_FIX); continue; }
+    const blind = pk.find((p) => picFault(p));
+    if (blind) { bad(blind, picFault(blind)); continue; }
+    if (rt && rt.cls.includes("amb-compose__ref-text") && !new RegExp("(^|\\D)" + n + "(\\D|$)").test(said(rt))) { bad(rt, `${n} photos ready to send and words that say "${said(rt)}": the words say how many, <b>${n} photos</b> ready to send`); continue; }
+  }
   if (rpic && !(rpic.tag !== "img" || rpic.cls.length !== 1) && picFault(rpic)) { bad(rpic, picFault(rpic)); continue; }
   if (rpic && (rpic.tag !== "img" || rpic.cls.length !== 1)) { bad(rpic, 'a photo ready to send stands first in the box\'s reply line: <p class="amb-compose__ref"><img class="amb-compose__ref-pic" src="./photo.jpg" alt="Photo ready to send"><span class="amb-compose__ref-text"><b>Photo</b> ready to send</span><button type="button" class="amb-circle" aria-label="Take the photo away">...</button></p>'); continue; }
   if (els(c)[jmp ? 1 : 0] !== ref || ref.tag !== "p" || rk.length !== 2 || loose(ref) || rt.tag !== "span" || !rt.cls.includes("amb-compose__ref-text") || !said(rt) || find(rt, (n) => ["button", "a", "input"].includes(n.tag)).length || x.tag !== "button" || attr(x, "type") !== "button" || !x.cls.includes("amb-circle") || !attr(x, "aria-label"))

@@ -6306,7 +6306,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const ground = (el) => { const ls = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) { ls.push(c); if (c[3] >= 1) break; } } let g = ls.length && ls[ls.length - 1][3] >= 1 ? ls.pop() : null; if (!g) return null; for (let i = ls.length - 1; i >= 0; i--) g = over(ls[i], g); return g; };
         const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
         const ratio = (fg, bg) => { if (!bg) return 0; const f = fg[3] < 1 ? over(fg, bg) : fg, x = lum(f), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-        return [...document.querySelectorAll(".amb-msg__pic--none")].map((n) => {
+        /* a line's own words only: since 0.7.69 a cell of an album may be one, its glyph over its word, read by that version's audit */
+        return [...document.querySelectorAll(".amb-msg__text > .amb-msg__pic--none")].map((n) => {
           n.scrollIntoView({ block: "center" });
           const svg = n.querySelector(":scope > svg"), r = document.createRange(), tn = [...n.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim());
           r.selectNodeContents(tn); const w = r.getBoundingClientRect(), s = svg.getBoundingClientRect(), cs = getComputedStyle(n);
@@ -7384,6 +7385,247 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.68's menu, head and way down", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.68's menu, head and way down ---- */
+/* ---- 0.7.69's album and photos ready ---- several photos at once: an album in a line (theirs of three, mine of five, theirs of four with
+   one no longer kept), the album seen large, and three photos ready in the box, read in the shooting browser at 320 and 390 by touch and
+   1180 by mouse, light and dark, and at 390 with the text at 200%. The pictures are the 0.7.62 files drawn with preserveAspectRatio none.
+   Each album is the bubble's content 4px in each way with the bubble's 1px edge, the bubble 15rem and 10px wide or its line's room where
+   that is less, at its line's side; two columns up to four photos and three from five; each row full, the cells meeting 2px apart and
+   covering the album, every cell square but a first that spans the row's shortfall (two or three columns, its height a square's); the
+   album's corners the bubble's own less 5 (theirs and mine), a hit 1px in from its first corner landing off every cell; each photo cut
+   square from its picture (a wide one's blue edge band and a tall one's top band cut away, read as pixels 15% in), the room of a photo
+   that never loads held square; a cell the page cannot show on the well, its glyph 4px over its word, the two centred in the cell, its
+   word the caption's size at 4.5:1 on the well, a cell of mine all gone square, its twelve-letter word wrapped inside it 4px in and
+   centred line by line, and that album as wide as the one of photos beside it; a cell's own corner square, its picture's edge 1.5px in;
+   every count from two to ten in a copy of the first album (its columns, the first cell's span, each row full, each cell a square's
+   height to the pixel); a photo of 20px filling its cell; a cell square in a window held to 200px tall; a tap on an album that opens
+   its line's acts opens them. Seen large, the album's View opens a sheet holding
+   its three photos one under another the body's 12px apart, each its own shape, no wider than the body and no taller than 55% of the window,
+   centred, the last reached by the sheet's own scroll. Ready to send, the photos stand in a row of their own first in the reply line,
+   each 44px, 4px apart, from the line's start, the words and the circle on the line under them 8px down; ten of them wrap inside the
+   reply line; nothing scrolls sideways. */
+{
+  const bad = [], seen = [];
+  const views = [[320, 844, true, "light"], [320, 844, true, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"], [1180, 820, false, "light"], [1180, 820, false, "dark"], [390, 844, true, "light", true]];
+  const BLUE = [42, 111, 151], YELLOW = [242, 193, 78];
+  const near = (p, c, d) => Math.abs(p[0] - c[0]) + Math.abs(p[1] - c[1]) + Math.abs(p[2] - c[2]) <= d;
+  for (const [width, height, touch, scheme, big] of views) {
+    const K = `${width} by ${height} ${scheme}${big ? " 200% text" : ""}`;
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      await page.evaluate((big) => { const t = document.getElementById("top"); if (t) t.style.scrollBehavior = "auto"; document.documentElement.style.scrollBehavior = "auto"; if (big) document.documentElement.style.fontSize = "200%"; }, !!big);
+      await page.waitForFunction(() => [...document.querySelectorAll(".amb-msg__pics img, img.amb-compose__ref-pic")].every((i) => i.complete), null, { timeout: 5000 });
+      await page.waitForTimeout(big ? 150 : 50);
+      const pixels = async (sel, i = 0) => {
+        const at = await page.evaluate(([sel, i]) => { const e = document.querySelectorAll(sel)[i]; e.scrollIntoView({ block: "center", inline: "nearest" }); const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; }, [sel, i]);
+        if (at.t < 0 || at.t + at.h > height || at.l < 0 || at.l + at.w > width) return null;
+        const png = floodPng(await page.screenshot({ type: "png", clip: { x: at.l, y: at.t, width: at.w, height: at.h } }));
+        return { at: (x, y) => png.at(x * png.w / at.w, y * png.h / at.h), w: at.w, h: at.h };
+      };
+      /* (1) each album in its line */
+      const albums = await page.evaluate(() => {
+        const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const rad = (e) => ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map((k) => parseFloat(getComputedStyle(e)["border" + k + "Radius"]));
+        const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return [...document.querySelectorAll(".amb-msg__pics")].map((al, i) => {
+          al.scrollIntoView({ block: "center" });
+          const t = al.parentElement, msg = t.parentElement, th = msg.closest(".amb-thread"), ts = getComputedStyle(th), a = box(al), tb = box(t);
+          const room = Math.min(0.85 * (th.clientWidth - parseFloat(ts.paddingLeft) - parseFloat(ts.paddingRight)), 32 * root);
+          const edges = [th.getBoundingClientRect().left + th.clientLeft + parseFloat(ts.paddingLeft), th.getBoundingClientRect().left + th.clientLeft + th.clientWidth - parseFloat(ts.paddingRight)];
+          const cells = [...al.children].map((c) => { const cs = getComputedStyle(c), b = box(c), w = c.querySelector(":scope > svg"), r = document.createRange(), tn = [...c.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim());
+            let words = null; if (tn) { r.selectNodeContents(tn); const q = r.getBoundingClientRect(); words = { cx: (q.left + q.right) / 2, t: q.top, b: q.bottom, px: parseFloat(cs.fontSize), ink: ratio(cs.color, cs.backgroundColor), ground: cs.backgroundColor }; }
+            const g = w ? w.getBoundingClientRect() : null;
+            return { img: c.tagName === "IMG", alt: c.getAttribute("alt") || "", nat: c.tagName === "IMG" ? [c.naturalWidth, c.naturalHeight] : null, b, words, glyph: g ? { cx: (g.left + g.right) / 2, t: g.top, b: g.bottom, w: g.width } : null, well: cs.backgroundColor }; });
+          const hit = document.elementFromPoint(a.l + 1, a.t + 1), hitIs = hit === t ? "bubble" : hit && al.contains(hit) ? "cell" : hit ? hit.tagName.toLowerCase() : "away";
+          const probe = document.createElement("i"); probe.style.background = "var(--amb-well)"; probe.style.fontSize = "var(--amb-text-caption)"; al.append(probe); const well = getComputedStyle(probe).backgroundColor, caption = parseFloat(getComputedStyle(probe).fontSize); probe.remove();
+          return { i, button: t.tagName === "BUTTON", id: t.getAttribute("aria-controls"), mine: msg.classList.contains("amb-msg--mine"), a, t: tb, edges, room, root, cols: getComputedStyle(al).gridTemplateColumns.split(" ").length, cells, radii: rad(al), bubble: rad(t), hitIs, well, caption, overflow: getComputedStyle(al).overflow };
+        });
+      });
+      if (albums.length < 3 || !albums.some((a) => a.mine) || !albums.some((a) => a.button) || !albums.some((a) => a.cells.some((c) => !c.img))) bad.push(`${K}: ${albums.length} albums, not 3 or more with one of mine, one that opens its acts and one with a photo not shown`);
+      for (const al of albums) {
+        const A = `${K} album ${al.i + 1} (${al.cells.length} photos${al.mine ? ", mine" : ""})`, n = al.cells.length;
+        const want = Math.min(15 * al.root + 10, al.room);
+        seen.push(`${A}: bubble ${al.t.w.toFixed(1)}px, album ${al.a.w.toFixed(1)} by ${al.a.h.toFixed(1)}, ${al.cols} columns`);
+        if (Math.abs(al.t.w - want) > 1) bad.push(`${A}: its bubble is ${al.t.w.toFixed(1)}px wide, not ${want.toFixed(1)} (15rem and 10px, or the line's room)`);
+        for (const [k, v] of [["start", al.a.l - al.t.l], ["top", al.a.t - al.t.t], ["end", al.t.r - al.a.r], ["foot", al.t.b - al.a.b]]) if (Math.abs(v - 5) > 0.75) bad.push(`${A}: the album stands ${v.toFixed(1)}px in from its bubble's ${k}, not 5`);
+        if (al.mine ? Math.abs(al.t.r - al.edges[1]) > 1 : Math.abs(al.t.l - al.edges[0]) > 1) bad.push(`${A}: its bubble is not at its line's side`);
+        if (al.cols !== (n >= 5 ? 3 : 2)) bad.push(`${A}: ${al.cols} columns for ${n} photos, not ${n >= 5 ? 3 : 2}`);
+        const sq = al.cells.filter((c, j) => j > 0 || (n % al.cols === 0)), unit = sq.length ? sq[0].b.w : 0;
+        for (const [j, c] of al.cells.entries()) {
+          const span = j === 0 && n % al.cols ? al.cols - (n % al.cols) + 1 : 1, ww = span * unit + (span - 1) * 2;
+          if (Math.abs(c.b.w - ww) > 1 || Math.abs(c.b.h - unit) > 1.25) bad.push(`${A} cell ${j + 1}: ${c.b.w.toFixed(1)} by ${c.b.h.toFixed(1)}px, not ${ww.toFixed(1)} by ${unit.toFixed(1)}`);
+        }
+        const area = al.cells.reduce((s, c) => s + c.b.w * c.b.h, 0), rows = Math.ceil((n + (n % al.cols ? al.cols - (n % al.cols) : 0)) / al.cols), gaps = al.a.w * al.a.h - area;
+        if (Math.abs(al.cols * unit + (al.cols - 1) * 2 - al.a.w) > 1.25) bad.push(`${A}: ${al.cols} cells of ${unit.toFixed(1)}px and their gaps are not the album's ${al.a.w.toFixed(1)}px`);
+        if (Math.abs(rows * unit + (rows - 1) * 2 - al.a.h) > 1.5) bad.push(`${A}: ${rows} rows do not fill the album's ${al.a.h.toFixed(1)}px`);
+        if (Math.abs(gaps - ((al.cols - 1) * 2 * al.a.h + (rows - 1) * 2 * al.a.w - (al.cols - 1) * (rows - 1) * 4) + (n % al.cols ? (al.cols - (n % al.cols)) * 2 * unit : 0)) > 3 * al.a.w) bad.push(`${A}: its cells leave ${gaps.toFixed(0)}px of it bare`);
+        const wantR = al.bubble.map((r) => r - 5);
+        if (al.radii.some((r, k) => Math.abs(r - wantR[k]) > 0.75)) bad.push(`${A}: its corners are ${al.radii.map((r) => r.toFixed(1)).join(" ")}, not its bubble's less 5 (${wantR.map((r) => r.toFixed(1)).join(" ")})`);
+        if (al.hitIs !== "bubble") bad.push(`${A}: a hit 1px in from its first corner lands on the ${al.hitIs}, not the bubble: the album does not cut its corners`);
+        for (const [j, c] of al.cells.entries()) {
+          if (c.img && !c.nat[0]) bad.push(`${A} cell ${j + 1}: its photo did not load`);
+          if (!c.img) {
+            const C = `${A} cell ${j + 1}, not shown`;
+            if (c.well !== al.well) bad.push(`${C}: its ground is ${c.well}, not the well ${al.well}`);
+            if (!c.words || !c.glyph) { bad.push(`${C}: no word or no glyph`); continue; }
+            if (c.words.px < 12 || c.words.ink < 4.5) bad.push(`${C}: its word is ${c.words.px}px at ${c.words.ink.toFixed(2)}:1 on the well`);
+            if (Math.abs(c.glyph.cx - c.words.cx) > 1 || c.glyph.b > c.words.t + 0.5) bad.push(`${C}: its glyph is not over its word and centred on it`);
+            if (Math.abs(c.glyph.cx - (c.b.l + c.b.w / 2)) > 1) bad.push(`${C}: its glyph is ${(c.glyph.cx - c.b.l - c.b.w / 2).toFixed(1)}px off its cell's middle`);
+            if (Math.abs((c.glyph.t + c.words.b) / 2 - (c.b.t + c.b.h / 2)) > 2) bad.push(`${C}: its glyph and word stand ${((c.glyph.t + c.words.b) / 2 - c.b.t - c.b.h / 2).toFixed(1)}px off its cell's middle, up or down`);
+            if (Math.abs(c.words.t - c.glyph.b - 4) > 1.5) bad.push(`${C}: its word stands ${(c.words.t - c.glyph.b).toFixed(1)}px under its glyph, not 4`);
+            if (Math.abs(c.words.px - al.caption) > 0.25) bad.push(`${C}: its word is ${c.words.px}px, not the caption's ${al.caption}`);
+          }
+        }
+        /* pixels: each photo cut square from its picture, not squeezed into it */
+        for (const [j, c] of al.cells.entries()) {
+          if (!c.img || j === 0 && n % al.cols) continue;
+          const px = await pixels(`.amb-msg__pics`, al.i); if (!px) { bad.push(`${A}: not in the window to be read`); break; }
+          const ox = c.b.l - al.a.l, oy = c.b.t - al.a.t, wide = c.nat[0] > c.nat[1];
+          const p15 = wide ? px.at(ox + c.b.w * 0.15, oy + c.b.h / 2) : px.at(ox + c.b.w / 2, oy + c.b.h * 0.15), mid = px.at(ox + c.b.w / 2, oy + c.b.h * 0.6);
+          if (!near(p15, YELLOW, 60)) bad.push(`${A} cell ${j + 1}: 15% in from its ${wide ? "start" : "top"} it is rgb(${p15.slice(0, 3).join(", ")}), not the picture's middle: the photo is squeezed, not cut square`);
+          if (!near(mid, YELLOW, 60) && !near(mid, [31, 58, 95], 60)) bad.push(`${A} cell ${j + 1}: its middle is rgb(${mid.slice(0, 3).join(", ")}), not the picture's`);
+          if (ox > 1 || oy > 1) { const tl = px.at(ox + 1.5, oy + 1.5); if (!near(tl, BLUE, 70)) bad.push(`${A} cell ${j + 1}: 1.5px in from its top left it is rgb(${tl.slice(0, 3).join(", ")}), not its picture's edge: the cell rounds its own corner`); }
+        }
+      }
+      /* (1b) every count from two to ten, in a copy of the first album's bubble: two columns to four, three from five, the first cell
+         spanning the shortfall (two in two columns at an odd count; two at 3n+2 and three at 3n+1 in three), every row full and the
+         cells square; a photo smaller than its cell fills it all the same */
+      await page.route("**/specimen/album-tiny.svg", (r) => r.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect width="20" height="20" fill="rgb(242,193,78)"/></svg>' }));
+      const counts = await page.evaluate(async () => {
+        const first = document.querySelector(".amb-msg__pics"), bub = first.parentElement.cloneNode(true); bub.removeAttribute("aria-controls"); first.parentElement.after(bub);
+        const al = bub.querySelector(".amb-msg__pics"), img = first.querySelector("img.amb-msg__pic").outerHTML, out = [];
+        for (let n = 2; n <= 10; n++) {
+          al.innerHTML = img.repeat(n); bub.scrollIntoView({ block: "center" });
+          await new Promise((ok) => requestAnimationFrame(() => ok()));
+          const a = al.getBoundingClientRect(), cells = [...al.children].map((c) => { const r = c.getBoundingClientRect(); return { l: r.left - a.left, r: a.right - r.right, w: r.width, h: r.height, t: r.top - a.top }; });
+          out.push({ n, cols: getComputedStyle(al).gridTemplateColumns.split(" ").length, aw: a.width, ah: a.height, cells });
+        }
+        al.innerHTML = img + img + img.replace(/src="[^"]*"/, 'src="./album-tiny.svg"');
+        const tiny = al.children[2];
+        await new Promise((ok) => { if (tiny.complete) ok(); else { tiny.onload = ok; tiny.onerror = ok; setTimeout(ok, 1500); } });
+        const tr = tiny.getBoundingClientRect(), sr = al.children[1].getBoundingClientRect();
+        bub.remove();
+        return { out, tiny: { w: tr.width, h: tr.height, nat: tiny.naturalWidth, sw: sr.width, sh: sr.height } };
+      });
+      for (const c of counts.out) {
+        const N = `${K} an album of ${c.n}`, cols = c.n >= 5 ? 3 : 2, short = c.n % cols ? cols - (c.n % cols) : 0, span = short + 1;
+        if (c.cols !== cols) { bad.push(`${N}: ${c.cols} columns, not ${cols}`); continue; }
+        const unit = (c.aw - (cols - 1) * 2) / cols, rows = (c.n + short) / cols;
+        for (const [j, x] of c.cells.entries()) {
+          const ww = j === 0 ? span * unit + (span - 1) * 2 : unit;
+          if (Math.abs(x.w - ww) > 1 || Math.abs(x.h - unit) > 1.25) { bad.push(`${N} cell ${j + 1}: ${x.w.toFixed(1)} by ${x.h.toFixed(1)}px, not ${ww.toFixed(1)} by ${unit.toFixed(1)}`); break; }
+        }
+        const ends = c.cells.filter((x) => x.r < 1).length;
+        if (ends !== rows) bad.push(`${N}: ${ends} cells end its rows, not ${rows}: a row is not full`);
+        if (Math.abs(rows * unit + (rows - 1) * 2 - c.ah) > 1.5) bad.push(`${N}: ${rows} rows do not fill its ${c.ah.toFixed(1)}px`);
+      }
+      seen.push(`${K}: albums of 2 to 10, first cells ${counts.out.map((c) => c.cells[0].w.toFixed(0)).join(", ")}px wide`);
+      if (!counts.tiny.nat) bad.push(`${K}: the small photo did not load`);
+      else if (Math.abs(counts.tiny.w - counts.tiny.sw) > 1 || Math.abs(counts.tiny.h - counts.tiny.sh) > 1) bad.push(`${K}: a photo of ${counts.tiny.nat}px in an album is ${counts.tiny.w.toFixed(1)} by ${counts.tiny.h.toFixed(1)}px, not its cell's ${counts.tiny.sw.toFixed(1)} by ${counts.tiny.sh.toFixed(1)}`);
+      /* a window as short as a phone held wide with its keyboard up still draws each cell square */
+      if (width === 390 && scheme === "light" && !big) {
+        await page.setViewportSize({ width: 390, height: 200 }); await page.waitForTimeout(100);
+        const sq = await page.evaluate(() => { const c = document.querySelectorAll(".amb-msg__pics")[0].children[1].getBoundingClientRect(); return { w: c.width, h: c.height }; });
+        await page.setViewportSize({ width, height }); await page.waitForTimeout(100);
+        if (Math.abs(sq.w - sq.h) > 1) bad.push(`${K} held to 200px tall: album 1's second cell is ${sq.w.toFixed(1)} by ${sq.h.toFixed(1)}px, not square`);
+        seen.push(`${K} held to 200px tall: album 1's second cell ${sq.w.toFixed(1)} by ${sq.h.toFixed(1)}`);
+      }
+      /* (2) a photo that never loads holds its square, and a tap on an album that opens its line's acts opens them */
+      const held = await page.evaluate(() => {
+        const al = document.querySelector(".amb-msg__pics"), copy = al.cloneNode(true); copy.id = "album-held"; al.parentElement.after(copy);
+        const img = copy.querySelector("img.amb-msg__pic"); img.removeAttribute("width"); img.removeAttribute("height"); img.src = "./no-such-photo.svg";
+        return new Promise((ok) => { const done = () => { const sib = copy.querySelectorAll("img.amb-msg__pic")[1].getBoundingClientRect(), r = img.getBoundingClientRect(); copy.remove(); ok({ w: r.width, h: r.height, sib: sib.height }); }; img.onerror = done; setTimeout(done, 1500); });
+      });
+      const goneR = await page.evaluate(() => {
+        const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        const mine = document.querySelector(".amb-msg--mine .amb-msg__pics"), bub = mine.parentElement.cloneNode(true); mine.parentElement.after(bub);
+        const copy = bub.querySelector(".amb-msg__pics");
+        const cell = '<span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg>Notkepttoday</span>';
+        copy.innerHTML = cell + cell; copy.scrollIntoView({ block: "center" });
+        const bw = [bub.getBoundingClientRect().width, mine.parentElement.getBoundingClientRect().width];
+        const out = [...copy.children].map((c) => { const b = c.getBoundingClientRect(), cs = getComputedStyle(c), r = document.createRange(); r.selectNodeContents([...c.childNodes].find((x) => x.nodeType === 3)); const lines = [...r.getClientRects()].map((q) => ({ l: q.left, r: q.right })); return { w: b.width, h: b.height, l: b.left, r: b.right, lines, ink: ratio(cs.color, cs.backgroundColor) }; });
+        bub.remove(); return { cells: out, bw };
+      });
+      const gone = goneR.cells;
+      if (Math.abs(goneR.bw[0] - goneR.bw[1]) > 1) bad.push(`${K}: an album of mine all gone is ${goneR.bw[0].toFixed(1)}px wide, the album of photos beside it ${goneR.bw[1].toFixed(1)}: an album is not as wide as its line lets it`);
+      for (const [j, c] of gone.entries()) {
+        const G = `${K} a gone cell ${j + 1} in an album of mine, all gone`;
+        if (Math.abs(c.w - c.h) > 1) bad.push(`${G}: ${c.w.toFixed(1)} by ${c.h.toFixed(1)}px, not square`);
+        if (c.ink < 4.5) bad.push(`${G}: its word is ${c.ink.toFixed(2)}:1 on the well`);
+        if (c.lines.some((q) => q.l < c.l + 3.5 || q.r > c.r - 3.5)) bad.push(`${G}: its word runs within 4px of its cell's side`);
+        if (c.lines.some((q) => Math.abs((q.l + q.r) / 2 - (c.l + c.r) / 2) > 1)) bad.push(`${G}: a line of its word is not centred in its cell`);
+      }
+      seen.push(`${K}: an album of mine all gone, cells ${gone.map((c) => c.w.toFixed(0) + " by " + c.h.toFixed(0)).join(", ")}, its word on ${gone[0] ? gone[0].lines.length : 0} lines`);
+      if (Math.abs(held.h - held.w / 2) > 1.5 && Math.abs(held.h - held.sib) > 1.5) bad.push(`${K}: a photo of an album that never loads is ${held.w.toFixed(1)} by ${held.h.toFixed(1)}px: its room is not held`);
+      seen.push(`${K}: a photo that never loads, ${held.w.toFixed(1)} by ${held.h.toFixed(1)}px`);
+      const opener = albums.find((a) => a.button);
+      if (opener) {
+        const mid = await page.evaluate((id) => { const t = document.querySelector(`[aria-controls="${id}"]`); t.scrollIntoView({ block: "center" }); const r = t.querySelector(".amb-msg__pics").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, opener.id);
+        if (touch) await page.touchscreen.tap(mid[0], mid[1]); else await page.mouse.click(mid[0], mid[1]);
+        await page.waitForTimeout(150);
+        if ((await page.locator(`[aria-controls="${opener.id}"]`).getAttribute("aria-expanded")) !== "true") bad.push(`${K}: a tap on the album does not open its line's acts`);
+        /* (3) seen large: its View */
+        await page.locator(`#${opener.id} [data-amb-open]`).first().click(); await page.waitForTimeout(250);
+        const target = await page.locator(`#${opener.id} [data-amb-open]`).first().getAttribute("data-amb-open");
+        const sh = await page.evaluate((target) => {
+          const d = document.getElementById(target), body = d.querySelector(".amb-sheet__body"), pics = [...body.querySelectorAll(":scope > img.amb-sheet__pic")], br = body.getBoundingClientRect(), bs = getComputedStyle(body);
+          const inL = br.left + parseFloat(bs.borderLeftWidth) + parseFloat(bs.paddingLeft), inR = br.right - parseFloat(bs.borderRightWidth) - parseFloat(bs.paddingRight);
+          const out = pics.map((p) => { const r = p.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height, nat: [p.naturalWidth, p.naturalHeight] }; });
+          const sc = [d, body].find((x) => x.scrollHeight > x.clientHeight + 1); const last = pics[pics.length - 1]; last.scrollIntoView({ block: "end" }); const lr = last.getBoundingClientRect();
+          return { open: d.open, pics: out, inL, inR, lastSeen: lr.bottom <= innerHeight + 1 && lr.top >= 0 - 1, scrolls: !!sc };
+        }, target);
+        if (!sh.open) bad.push(`${K}: the album's View did not open its sheet`);
+        else {
+          if (sh.pics.length !== opener.cells.length) bad.push(`${K}: the sheet holds ${sh.pics.length} photos, the album ${opener.cells.length}`);
+          for (const [j, p] of sh.pics.entries()) {
+            const S = `${K} the sheet's photo ${j + 1}`;
+            if (p.w > sh.inR - sh.inL + 0.5 || p.h > 0.55 * height + 0.5) bad.push(`${S}: ${p.w.toFixed(1)} by ${p.h.toFixed(1)}px, past its body's width or 55% of the window`);
+            if (Math.abs(p.w / p.h - p.nat[0] / p.nat[1]) > 0.02) bad.push(`${S}: drawn ${(p.w / p.h).toFixed(3)} wide to its height, its picture ${(p.nat[0] / p.nat[1]).toFixed(3)}`);
+            if (Math.abs((p.l + p.r) / 2 - (sh.inL + sh.inR) / 2) > 1) bad.push(`${S}: ${((p.l + p.r) / 2 - (sh.inL + sh.inR) / 2).toFixed(1)}px off its body's middle`);
+            if (j && Math.abs(p.t - sh.pics[j - 1].b - 12) > 0.75) bad.push(`${S}: ${(p.t - sh.pics[j - 1].b).toFixed(1)}px under the one before, not the body's 12`);
+          }
+          if (!sh.lastSeen) bad.push(`${K}: the sheet's last photo cannot be scrolled into view`);
+          seen.push(`${K}: the sheet holds ${sh.pics.length} photos, ${sh.scrolls ? "and scrolls" : "with no scroll"}`);
+        }
+        await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+      }
+      /* (4) ready to send: three in a row of their own, then ten wrapping inside the reply line */
+      const ready = await page.evaluate(() => {
+        const row = document.querySelector(".amb-compose__ref-pics"), ref = row.parentElement; ref.scrollIntoView({ block: "center" });
+        const read = () => { const rr = ref.getBoundingClientRect(), rs = getComputedStyle(ref), start = rr.left + parseFloat(rs.borderLeftWidth) + parseFloat(rs.paddingLeft), end = rr.right - parseFloat(rs.paddingRight);
+          const pics = [...row.children].map((p) => { const r = p.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; });
+          const tx = ref.querySelector(".amb-compose__ref-text").getBoundingClientRect(), x = ref.querySelector(":scope > button").getBoundingClientRect();
+          return { start, end, pics, text: { l: tx.left, t: tx.top }, x: { t: x.top, b: x.bottom, r: x.right }, ref: { t: rr.top, b: rr.bottom } }; };
+        const three = read(); const first = row.firstElementChild; for (let k = 0; k < 7; k++) row.append(first.cloneNode(true)); const ten = read(); for (let k = 0; k < 7; k++) row.lastElementChild.remove();
+        return { three, ten, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      for (const [what, r] of [["three", ready.three], ["ten", ready.ten]]) {
+        const R = `${K} ${what} photos ready`, rowsAt = [...new Set(r.pics.map((p) => Math.round(p.t)))], foot = Math.max(...r.pics.map((p) => p.b));
+        seen.push(`${R}: ${rowsAt.length} row${rowsAt.length > 1 ? "s" : ""}, the circle ${(r.x.t - foot).toFixed(1)}px under them`);
+        if (r.pics.some((p) => Math.abs(p.w - 44) > 0.5 || Math.abs(p.h - 44) > 0.5)) bad.push(`${R}: a photo is not 44px square`);
+        if (Math.abs(r.pics[0].l - r.start) > 0.75) bad.push(`${R}: the first stands ${(r.pics[0].l - r.start).toFixed(1)}px from the reply line's start`);
+        for (let j = 1; j < r.pics.length; j++) { const p = r.pics[j], q = r.pics[j - 1]; if (Math.abs(p.t - q.t) < 1 ? Math.abs(p.l - q.r - 4) > 0.75 : Math.abs(p.t - q.b - 4) > 0.75 || Math.abs(p.l - r.start) > 0.75) { bad.push(`${R}: photo ${j + 1} is not 4px after the one before, or at the line's start under it`); break; } }
+        if (r.pics.some((p) => p.r > r.end + 0.5 || p.l < r.start - 0.5)) bad.push(`${R}: a photo stands outside the reply line`);
+        if (Math.abs(r.x.t - foot - 8) > 0.75) bad.push(`${R}: the words' line stands ${(r.x.t - foot).toFixed(1)}px under the photos, not 8`);
+        if (r.text.l > r.start + 0.75) bad.push(`${R}: the words start ${(r.text.l - r.start).toFixed(1)}px in from the line's start, under the photos`);
+        if (Math.abs(r.x.r - r.end) > 0.75) bad.push(`${R}: the circle ends ${(r.end - r.x.r).toFixed(1)}px short of the line's end`);
+        if (what === "ten" && (r.end - r.start) < 10 * 44 + 9 * 4 && rowsAt.length < 2) bad.push(`${R}: ten in ${(r.end - r.start).toFixed(0)}px and one row: they do not wrap`);
+      }
+      if (ready.sideways > 0) bad.push(`${K}: the page scrolls ${ready.sideways}px sideways`);
+      for (const s of said) bad.push(`${K}: ${s}`);
+    } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  if (!ok) failed++;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.69's album and photos ready: an album in a line, one the page cannot show in part, seen large, and several photos ready in the box, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  audits.push({ what: "0.7.69's album and photos ready", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.69's album and photos ready ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
