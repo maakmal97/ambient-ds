@@ -5789,7 +5789,9 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    and dark: a day centred and no wider than its words, a line's words drawn the same as a paragraph's whether they are a button or not, 44px
    or more each way and starting at the padding, a quote on one line however long, inside its bubble, its bar and words measured on it, one
    line open at a time by a tap, Enter or Escape, the acts under the meta at the line's own side, the reply line a row of its own above the
-   field, and nothing sideways. An app's bare button rule, served as a stylesheet of the page's own origin, changes none of it. And Escape
+   field, and nothing sideways. Since 0.7.68 a line's acts are a menu over the thread: under the line (or over it where the room under it
+   is short), at the line's own side, its rows stacked; a line's open menu may cover the next line, so a tap that opens a line is made
+   where no menu covers it. An app's bare button rule, served as a stylesheet of the page's own origin, changes none of it. And Escape
    (the review of 0.7.60): in a sheet it shuts the line and the sheet stays, a second shuts the sheet; a line on the page behind a sheet is
    left open, so the act that opened the sheet takes the focus back; a line not drawn takes no Escape; an app's listener on the thread
    reads the Escape prevented; a sheet still asked to shut after it is told no; a sheet that shuts takes its open lines with it. */
@@ -5817,7 +5819,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const bar = (e, g) => ratio(rgba(getComputedStyle(e).borderInlineStartColor || getComputedStyle(e).borderLeftColor), g || ground(e));
         const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cx: (r.left + r.right) / 2 }; };
         const seen = (e) => !!e && (e.checkVisibility ? e.checkVisibility() : e.offsetParent !== null);
-        const th = document.getElementById("part-acts-1").closest(".amb-thread"), form = th.nextElementSibling, T = box(th);
+        const th = document.getElementById("part-acts-1").closest(".amb-thread"), form = [...document.querySelectorAll(".amb-compose")].find((f) => th.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING), T = box(th);
         const days = [...th.querySelectorAll(":scope > .amb-thread__day")].map((d) => { const r = document.createRange(); r.selectNodeContents(d.querySelector("time")); const w = r.getBoundingClientRect(); return { box: box(d), words: { l: w.left, r: w.right, cx: (w.left + w.right) / 2 }, px: parseFloat(getComputedStyle(d).fontSize), ink: ink(d), next: box(d.nextElementSibling) }; });
         const para = th.querySelector("p.amb-msg__text"), ps = getComputedStyle(para);
         const face = (e) => { const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.fontWeight, s.lineHeight, s.fontStyle, s.letterSpacing, s.textTransform].join(" | "); };
@@ -5832,7 +5834,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
             const inner = t.getBoundingClientRect().right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight) + 0.5;
             out.quote = { box: box(q), text: box(qt), lh, px: Math.min(parseFloat(getComputedStyle(who).fontSize), parseFloat(qs.fontSize)), whoInk: ink(who, g), textInk: ink(qt, g), bar: bar(q, g), barW: parseFloat(getComputedStyle(q).borderLeftWidth), cut: qs.overflow + " " + qs.textOverflow + " " + qs.whiteSpace, inside: qt.getBoundingClientRect().right <= inner && q.getBoundingClientRect().right <= inner };
           }
-          if (a) out.acts = { shown: seen(a), box: box(a), pills: [...a.children].map((b) => ({ ...box(b), ink: ink(b) })) };
+          if (a) out.acts = { shown: seen(a), box: box(a), pills: [...a.children].map((b) => ({ ...box(b), ink: ink(b) })), rows: [...a.querySelectorAll(":scope > .amb-menu__item")].map(box) };
           return out;
         });
         const ref = form.querySelector(":scope > .amb-compose__ref"), area = form.querySelector(":scope > textarea"), send = form.querySelector(":scope > textarea ~ .amb-circle"), add = form.querySelector(":scope > .amb-compose__add");
@@ -5840,7 +5842,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         if (ref) { const rt = ref.querySelector(".amb-compose__ref-text"), rs = getComputedStyle(rt), x = ref.querySelector(".amb-circle"), g = ground(ref);
           r = { box: box(ref), text: box(rt), lh: parseFloat(rs.fontSize) * 1.6, px: parseFloat(rs.fontSize), ink: ink(rt, g), bold: ink(rt.querySelector("b"), g), bar: bar(ref, g), barW: parseFloat(getComputedStyle(ref).borderLeftWidth), cut: rs.overflow + " " + rs.textOverflow + " " + rs.whiteSpace, x: box(x), inside: rt.getBoundingClientRect().right <= x.getBoundingClientRect().left + 0.5 }; }
         const bare = document.getElementById("probe-bare");
-        return { T, days, lines, bare: bare ? getComputedStyle(bare).letterSpacing : "", para: face(para), paraBg: ps.backgroundColor, paraColor: ps.color, form: box(form), ref: r, area: { ...box(area), px: parseFloat(getComputedStyle(area).fontSize) }, send: box(send), add: add ? box(add) : null, sideways: document.documentElement.scrollWidth - innerWidth, gap: parseFloat(getComputedStyle(form).columnGap) };
+        return { T, days, lines, bare: bare ? getComputedStyle(bare).letterSpacing : "", para: face(para), paraBg: ps.backgroundColor, paraColor: ps.color, form: box(form), ref: r, area: { ...box(area), px: parseFloat(getComputedStyle(area).fontSize) }, send: box(send), add: add ? box(add) : null, sideways: document.documentElement.scrollWidth - innerWidth, vw: document.documentElement.clientWidth, gap: parseFloat(getComputedStyle(form).columnGap) };
       }, LONG);
       const check = (g, when) => {
         const W = `${K}${when}`;
@@ -5852,7 +5854,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           if (d.ink < 4.5) bad.push(`${W} day ${i + 1}: reads ${d.ink.toFixed(2)}:1 on its ground`);
           if (d.box.b > d.next.t + 0.5) bad.push(`${W} day ${i + 1}: runs into the line under it`);
         });
-        if (g.lines.filter((l) => l.quote).length !== 2 || g.lines.filter((l) => l.acts).length !== 5) bad.push(`${W}: ${g.lines.filter((l) => l.quote).length} quotes and ${g.lines.filter((l) => l.acts).length} lines that open in the Parts' thread, not 2 and 5`);
+        if (g.lines.filter((l) => l.quote).length !== 2 || g.lines.filter((l) => l.acts).length !== 6) bad.push(`${W}: ${g.lines.filter((l) => l.quote).length} quotes and ${g.lines.filter((l) => l.acts).length} lines that open in the Parts' thread, not 2 and 6`);
         if (!g.ref && when !== " (no reply line)") bad.push(`${W}: no reply line in the Parts' box`);
         g.lines.forEach((l, i) => {
           const L = `${W} line ${i + 1}`;
@@ -5876,11 +5878,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
             const a = l.acts, open = l.expanded === "true";
             if (a.shown !== open) bad.push(`${L}: aria-expanded is ${l.expanded} and its acts are ${a.shown ? "shown" : "hidden"}`);
             if (open) {
-              if (a.box.t < l.meta.b - 0.5) bad.push(`${L}: its acts stand above its meta's foot`);
+              if (a.box.t < l.msg.b - 0.5 && a.box.b > l.msg.t + 0.5) bad.push(`${L}: its acts stand over the line itself, not under its foot or over its top`);
               if (a.pills.some((p) => p.h < 44 || p.w < 44)) bad.push(`${L}: an act under 44px: ${a.pills.map((p) => p.w.toFixed(0) + "x" + p.h.toFixed(0)).join(", ")}`);
               if (a.pills.some((p) => p.ink < 4.5)) bad.push(`${L}: an act's word under 4.5:1`);
-              if (l.mine ? Math.abs(a.box.r - l.msg.r) > 1 || Math.abs(a.pills[a.pills.length - 1].r - l.box.r) > 1 : Math.abs(a.pills[0].l - l.box.l) > 1) bad.push(`${L}: its acts do not stand at ${l.mine ? "its end, under the bubble's end" : "its start, under the bubble's start"}`);
-              if (a.pills.length > 1 && a.pills[1].t === a.pills[0].t && Math.abs(a.pills[1].l - a.pills[0].r - 8) > 0.5) bad.push(`${L}: its acts stand ${(a.pills[1].l - a.pills[0].r).toFixed(1)}px apart, not 8`);
+              if (l.mine ? Math.abs(a.box.r - l.box.r) > 1 : Math.abs(a.box.l - l.box.l) > 1) bad.push(`${L}: its acts do not stand at ${l.mine ? "the bubble's end" : "the bubble's start"} (${(l.mine ? a.box.r - l.box.r : a.box.l - l.box.l).toFixed(1)}px off)`);
+              if (a.rows.some((r, k) => k && (r.t < a.rows[k - 1].b - 0.5 || Math.abs(r.l - a.rows[0].l) > 0.5 || Math.abs(r.w - a.rows[0].w) > 0.5))) bad.push(`${L}: its rows are not stacked one under another, each as wide as the menu`);
+              if (a.box.l < -0.5 || a.box.r > g.vw + 0.5) bad.push(`${L}: its acts run ${Math.max(-a.box.l, a.box.r - g.vw).toFixed(1)}px off the window`);
             }
           }
         });
@@ -5906,15 +5909,22 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       check(await read(), "");
       /* one line at a time: a tap on a shut line opens it and shuts the open one, and amb:line says so */
       await page.evaluate(() => { self.__lines = []; document.addEventListener("amb:line", (e) => self.__lines.push((e.target.getAttribute("aria-controls") || "") + ":" + e.detail.open)); });
-      await hit(3);
+      await hit(1);
       let g = await read();
-      check(g, " (the third line tapped)");
+      check(g, " (the first line tapped)");
       const ex = (n) => g.lines.find((l) => l.id === "part-acts-" + n).expanded;
-      if (ex(3) !== "true" || ex(2) !== "false") bad.push(`${K}: a tap on the third line left it ${ex(3)} and the open line ${ex(2)}`);
+      if (ex(1) !== "true" || ex(2) !== "false") bad.push(`${K}: a tap on the first line left it ${ex(1)} and the open line ${ex(2)}`);
       const heard = await page.evaluate(() => self.__lines.join(" "));
-      if (!/part-acts-2:false/.test(heard) || !/part-acts-3:true/.test(heard)) bad.push(`${K}: amb:line said "${heard}", not the second line shut and the third opened`);
+      if (!/part-acts-2:false/.test(heard) || !/part-acts-1:true/.test(heard)) bad.push(`${K}: amb:line said "${heard}", not the second line shut and the first opened`);
+      /* a tap beside an open menu (on the thread's day, which acts on nothing) shuts it, as the press begins */
+      await page.evaluate(() => { const d = document.getElementById("part-acts-1").closest(".amb-thread").querySelector(".amb-thread__day"); d.scrollIntoView({ block: "center" }); });
+      { const d = page.locator("#part-acts-1 >> xpath=ancestor::ol[1]/li[contains(@class,'amb-thread__day')]").first(); if (touch) await d.tap(); else await d.click(); await page.waitForTimeout(80); }
+      if ((await btn(1).getAttribute("aria-expanded")) !== "false") bad.push(`${K}: a tap beside the open line did not shut it`);
+      await hit(3);
+      g = await read();
+      check(g, " (the third line tapped)");
       /* Escape from one of its acts shuts it and gives the focus back to its words; Enter opens it again; a second tap shuts it */
-      await page.locator("#part-acts-3 > .amb-pill").first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      await page.locator("#part-acts-3 > .amb-menu__item").first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
       const esc = await page.evaluate(() => { const b = document.querySelector('[aria-controls="part-acts-3"]'); return { ex: b.getAttribute("aria-expanded"), hidden: document.getElementById("part-acts-3").hidden, focus: document.activeElement === b }; });
       if (esc.ex !== "false" || !esc.hidden || !esc.focus) bad.push(`${K}: Escape left the line ${esc.ex}, its acts ${esc.hidden ? "hidden" : "shown"}, the focus ${esc.focus ? "on its words" : "elsewhere"}`);
       await page.keyboard.press("Enter"); await page.waitForTimeout(80);
@@ -5927,9 +5937,9 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const th = document.getElementById("part-acts-1").closest(".amb-thread"), q = th.querySelectorAll(".amb-msg__quote-text");
         q.forEach((x) => { x.textContent = LONG; });
         document.querySelector('[aria-controls="part-acts-1"]').textContent = "1";
-        th.nextElementSibling.querySelector(".amb-compose__ref-text").lastChild.textContent = " " + LONG;
+        [...document.querySelectorAll(".amb-compose")].find((f) => th.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING).querySelector(".amb-compose__ref-text").lastChild.textContent = " " + LONG;
         const acts = document.getElementById("part-acts-3");
-        for (const word of ["Pin", "Forward", "Select", "Report"]) { const b = acts.querySelector(".amb-pill").cloneNode(true); b.textContent = word; acts.append(b); }
+        for (const word of ["Pin", "Forward", "Select", "Report"]) { const b = acts.querySelector(".amb-menu__item").cloneNode(true); b.textContent = word; acts.append(b); }
       }, LONG);
       await hit(3);
       if ((await btn(3).getAttribute("aria-expanded")) !== "true") bad.push(`${K}: a third tap did not open the line again`);
@@ -5941,7 +5951,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       if (g.bare !== "2px") bad.push(`${K}: the app's button rule did not reach a bare button (letter-spacing ${g.bare})`);
       check(g, " (an app's button rule)");
       /* with no reply line the field and Send are one row, as before */
-      await page.evaluate(() => document.getElementById("part-acts-1").closest(".amb-thread").nextElementSibling.querySelector(".amb-compose__ref").remove());
+      await page.evaluate(() => { const th = document.getElementById("part-acts-1").closest(".amb-thread"); [...document.querySelectorAll(".amb-compose")].find((f) => th.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING).querySelector(".amb-compose__ref").remove(); });
       check(await read(), " (no reply line)");
       /* Escape and the layers (the review of 0.7.60): an app's listener on the thread and on the document reads the Escape prevented */
       await page.evaluate(() => {
@@ -5959,7 +5969,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const escOf = () => page.evaluate(() => self.__esc.splice(0));
       const lineOf = (id) => page.evaluate((id) => { const b = document.querySelector(`[aria-controls="${id}"]`); return { ex: b.getAttribute("aria-expanded"), shown: !document.getElementById(id).hidden, focus: document.activeElement === b, open: document.getElementById("probe-sheet").open }; }, id);
       if ((await btn(3).getAttribute("aria-expanded")) !== "true") await hit(3);
-      await page.locator("#part-acts-3 > .amb-pill").first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      await page.locator("#part-acts-3 > .amb-menu__item").first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
       let heardE = (await escOf()).join(" ");
       if (heardE !== "thread:true doc:true") bad.push(`${K}: an Escape that shut a line on the page was heard as "${heardE}", not prevented on the thread and the document`);
       /* in a sheet: the first Escape shuts the line and the sheet stays, the second shuts the sheet */
@@ -5967,7 +5977,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       const sb = page.locator('[aria-controls="sheet-part-acts-2"]');
       if (touch) await sb.tap(); else await sb.click();
       await page.waitForTimeout(80);
-      await page.locator("#sheet-part-acts-2 > .amb-pill").first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+      await page.locator("#sheet-part-acts-2 > .amb-menu__item").first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
       let st = await lineOf("sheet-part-acts-2");
       if (st.ex !== "false" || st.shown || !st.focus || !st.open) bad.push(`${K}: Escape in a sheet left its line ${st.ex}, the focus ${st.focus ? "on its words" : "elsewhere"}, and the sheet ${st.open ? "open" : "shut"}`);
       await page.keyboard.press("Escape"); await page.waitForTimeout(80);
@@ -5977,7 +5987,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       if (touch) await sb.tap(); else await sb.click();
       await page.waitForTimeout(80);
       const asked = await page.evaluate(() => new Promise((done) => {
-        const d = document.getElementById("probe-sheet"), act = document.querySelector("#sheet-part-acts-2 > .amb-pill");
+        const d = document.getElementById("probe-sheet"), act = document.querySelector("#sheet-part-acts-2 > .amb-menu__item");
         act.focus(); act.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
         const c1 = new Event("cancel", { cancelable: true }); d.dispatchEvent(c1);
         setTimeout(() => { const c2 = new Event("cancel", { cancelable: true }); d.dispatchEvent(c2); done([c1.defaultPrevented, c2.defaultPrevented]); }, 20);
@@ -5991,10 +6001,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       /* a line on the page behind a sheet its act opened is left open, and the act takes the focus back */
       if ((await btn(3).getAttribute("aria-expanded")) !== "true") await hit(3);
       await escOf();
-      await page.evaluate(() => { const a = document.querySelector("#part-acts-3 > .amb-pill"); a.addEventListener("click", () => document.getElementById("probe-sheet").showModal(), { once: true }); a.focus(); });
+      await page.evaluate(() => { const a = document.querySelector("#part-acts-3 > .amb-menu__item:not([data-amb-to])"); a.addEventListener("click", () => document.getElementById("probe-sheet").showModal(), { once: true }); a.focus(); });
       await page.keyboard.press("Enter"); await page.waitForTimeout(80);
       await page.keyboard.press("Escape"); await page.waitForTimeout(120);
-      const behind = await page.evaluate(() => ({ open: document.getElementById("probe-sheet").open, ex: document.querySelector('[aria-controls="part-acts-3"]').getAttribute("aria-expanded"), focus: document.activeElement === document.querySelector("#part-acts-3 > .amb-pill") }));
+      const behind = await page.evaluate(() => ({ open: document.getElementById("probe-sheet").open, ex: document.querySelector('[aria-controls="part-acts-3"]').getAttribute("aria-expanded"), focus: document.activeElement === document.querySelector("#part-acts-3 > .amb-menu__item:not([data-amb-to])") }));
       heardE = (await escOf()).join(" ");
       if (behind.open || behind.ex !== "true" || !behind.focus || !/doc:false/.test(heardE)) bad.push(`${K}: Escape in a sheet opened by a line's act left the sheet ${behind.open ? "open" : "shut"}, the line behind ${behind.ex}, the focus ${behind.focus ? "on the act" : "elsewhere"}, heard "${heardE}"`);
       /* a line not drawn takes no Escape */
@@ -6024,7 +6034,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    well and on the ground (Highlight under forced colours), the rest with none; the reactions under a line at its own side, under the
    meta, 12px or more; Edited before the time and read; Delete last at my line's end; and Escape from a reaction shuts its line.
    The review of 0.7.61: the ticks a third larger than the word at every text size; Seen's two ticks hold 1.4 times Sent's one in pixels;
-   the keyboard's ring on a reaction is the ink, never the chosen one's accent; under forced colours a reaction not chosen has a 1px edge. */
+   the keyboard's ring on a reaction is the ink, never the chosen one's accent; under forced colours a reaction not chosen has a 1px edge.
+   Since 0.7.68 the acts are a menu over the thread: the row of reactions is its first row, edge to edge (each row of it from the menu's
+   start, and from its end where it holds more than one), Delete its last row, and an open line is shut before the next is tapped, since
+   its menu may cover it. */
 {
   const bad = [], seen = [], ticks = {};
   const views = [[320, true, "light", false], [320, true, "dark", false], [390, true, "light", false], [390, true, "dark", false], [1180, false, "light", false], [1180, false, "dark", false], [390, true, "light", true], [390, true, "dark", true], [390, true, "light", false, true]];
@@ -6036,7 +6049,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
       await page.evaluate((big) => { const t = document.getElementById("top"); if (t) t.style.scrollBehavior = "auto"; document.documentElement.style.scrollBehavior = "auto"; if (big) document.documentElement.style.fontSize = "200%"; }, !!big);
       if (big) await page.waitForTimeout(150);
-      const tap = async (sel) => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); if (touch) await l.tap(); else await l.click(); await page.waitForTimeout(120); };
+      const tap = async (sel) => {
+        const open = await page.evaluate((sel) => { const t = document.querySelector(sel), o = document.querySelector('.amb-msg__text[aria-controls][aria-expanded="true"]'); return o && o !== t ? o.getAttribute("aria-controls") : null; }, sel);
+        if (open) { const o = page.locator(`[aria-controls="${open}"]`).first(); await o.scrollIntoViewIfNeeded(); if (touch) await o.tap(); else await o.click(); await page.waitForTimeout(80); }
+        const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); if (touch) await l.tap(); else await l.click(); await page.waitForTimeout(120);
+      };
       /* every line of the Parts' thread open in turn, read, then the next */
       const ids = await page.evaluate(() => [...document.getElementById("part-acts-1").closest(".amb-thread").querySelectorAll(":scope > .amb-msg > button.amb-msg__text")].map((b) => b.getAttribute("aria-controls")));
       const read = (id) => page.evaluate((id) => {
@@ -6056,12 +6073,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const lines = [...th.querySelectorAll(":scope > .amb-msg")].map((m) => {
           const t = m.querySelector(":scope > .amb-msg__text"), meta = m.querySelector(":scope > .amb-msg__meta"), rx = m.querySelector(":scope > .amb-msg__rx"), a = m.querySelector(":scope > .amb-msg__acts");
           const edited = [...meta.querySelectorAll(":scope > span")].find((s) => s.textContent.trim() === "Edited"), time = meta.querySelector("time");
-          const out = { id: t.getAttribute("aria-controls"), mine: m.classList.contains("amb-msg--mine"), open: t.getAttribute("aria-expanded") === "true", text: box(t), meta: box(meta) };
+          const out = { id: t.getAttribute("aria-controls"), mine: m.classList.contains("amb-msg--mine"), err: m.classList.contains("is-error"), open: t.getAttribute("aria-expanded") === "true", text: box(t), meta: box(meta) };
           if (edited) out.edited = { ...box(edited), time: box(time), ink: ratio(rgba(getComputedStyle(edited).color), ground(edited)), px: parseFloat(getComputedStyle(edited).fontSize) };
           if (rx) out.rx = { ...box(rx), chips: [...rx.children].map((c) => ({ ...box(c), px: parseFloat(getComputedStyle(c).fontSize), ink: ratio(rgba(getComputedStyle(c).color), ground(c)), face: words(c) })) };
           if (a && !a.hidden) {
-            const row = a.querySelector(":scope > .amb-react"), pills = [...a.querySelectorAll(":scope > .amb-pill")];
-            out.acts = { ...box(a), pills: pills.map((p) => ({ ...box(p), word: p.textContent.trim(), danger: p.classList.contains("amb-pill--danger"), ink: ratio(rgba(getComputedStyle(p).color), ground(p)) })) };
+            const row = a.querySelector(":scope > .amb-react"), pills = [...a.querySelectorAll(":scope > .amb-menu__item")];
+            out.acts = { ...box(a), pills: pills.map((p) => ({ ...box(p), word: p.textContent.trim(), danger: p.classList.contains("amb-menu__item--danger"), ink: ratio(rgba(getComputedStyle(p).color), ground(p)) })) };
             if (row) out.react = { ...box(row), opts: [...row.children].map((o) => {
               const b = box(o), s = getComputedStyle(o), hits = o;
               const g = ground(o.parentElement), well = rgba(s.backgroundColor);
@@ -6135,12 +6152,13 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           }
           if (l.id !== id || !l.acts) continue;
           const dn = l.acts.pills.filter((p) => p.danger);
-          if (l.mine ? dn.length !== 1 || !l.acts.pills[l.acts.pills.length - 1].danger : dn.length) bad.push(`${L}: ${dn.length} danger pills, ${l.mine ? "not one, last" : "in their line"}`);
-          if (dn[0] && (dn[0].ink < 4.5 || Math.abs(dn[0].r - l.acts.r) > 1)) bad.push(`${L}: Delete reads ${dn[0].ink.toFixed(2)}:1 and ends ${(dn[0].r - l.acts.r).toFixed(1)}px from the acts' end`);
+          if (l.mine ? dn.length !== 1 || !l.acts.pills[l.acts.pills.length - 1].danger : dn.length) bad.push(`${L}: ${dn.length} danger rows, ${l.mine ? "not one, last" : "in their line"}`);
+          if (dn[0] && (dn[0].ink < 4.5 || l.acts.pills.some((p) => p !== dn[0] && p.b > dn[0].t + 0.5))) bad.push(`${L}: Delete reads ${dn[0].ink.toFixed(2)}:1, or a row stands under it`);
+          if (l.err) { if (l.react || !l.acts.pills[0] || l.acts.pills[0].word !== "Send again") bad.push(`${L}: a line not sent opens ${l.react ? "a row of reactions and " : ""}${l.acts.pills.map((p) => p.word).join(", ")}, not Send again first`); continue; }
           if (!l.react) { bad.push(`${L}: an open line with no row of reactions`); continue; }
           const r = l.react, o = r.opts;
           if (o.length !== 6) bad.push(`${L}: ${o.length} reactions to choose, not 6`);
-          if (Math.abs(r.l - l.acts.l) > 0.5 || Math.abs(r.r - l.acts.r) > 0.5) bad.push(`${L}: the row of reactions is not the acts' whole row`);
+          if (!l.acts.pills[0] || Math.abs(r.l - l.acts.pills[0].l) > 0.5 || Math.abs(r.r - l.acts.pills[0].r) > 0.5) bad.push(`${L}: the row of reactions is not as wide as the menu's rows`);
           if (l.acts.pills[0] && l.acts.pills[0].t < r.b - 0.5) bad.push(`${L}: an act stands beside the row of reactions, not under it`);
           const rows = [...new Set(o.map((x) => Math.round(x.t)))];
           for (const x of o) {
@@ -6156,9 +6174,9 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           }
           for (const t of rows) {
             const on = o.filter((x) => Math.round(x.t) === t), first = Math.min(...on.map((x) => x.l)), last = Math.max(...on.map((x) => x.r));
-            if (l.mine ? Math.abs(last - r.r) > 1 : Math.abs(first - r.l) > 1) bad.push(`${L}: a row of reactions keeps ${l.mine ? (r.r - last).toFixed(1) + "px from my line's end" : (first - r.l).toFixed(1) + "px from their line's start"}`);
+            if (Math.abs(first - r.l) > 1 || (on.length > 1 && Math.abs(last - r.r) > 1)) bad.push(`${L}: a row of reactions keeps ${(first - r.l).toFixed(1)}px from the menu's start and ${(r.r - last).toFixed(1)}px from its end, not edge to edge`);
           }
-          if (rows.length > 1 && 6 * 44 + 5 * 4 <= r.w + 0.5) bad.push(`${L}: the reactions wrap to ${rows.length} rows in a row of ${r.w.toFixed(1)}px that holds six`);
+          if (rows.length > 1 && 6 * Math.max(44, o[0].w) <= r.w + 0.5) bad.push(`${L}: the reactions wrap to ${rows.length} rows in a row of ${r.w.toFixed(1)}px that holds six`);
           seen.push(`${K} ${id}: ${rows.length} row${rows.length > 1 ? "s" : ""} of reactions in ${r.w.toFixed(0)}px`);
         }
       }
@@ -6172,7 +6190,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         else if (fr.pressed !== "false" || !fr.fv || fr.os !== "solid" || fr.ow < 2 || fr.oc !== fr.ink || fr.oc === fr.ring) bad.push(`${K}: the keyboard on ${fr.name} (pressed ${fr.pressed}, focus-visible ${fr.fv}) draws a ${fr.ow}px ${fr.os} ring in ${fr.oc}: the ink is ${fr.ink}, the chosen ring ${fr.ring}`);
       }
       /* Escape from a reaction to choose shuts its line and gives the focus back to its words */
-      const last = ids[ids.length - 1];
+      const last = (await page.evaluate((ids) => ids.filter((id) => document.getElementById(id).querySelector(":scope > .amb-react")), ids)).pop();
       if ((await page.locator(`[aria-controls="${last}"]`).getAttribute("aria-expanded")) !== "true") await tap(`[aria-controls="${last}"]`);
       await page.locator(`#${last} .amb-react__opt`).first().focus(); await page.keyboard.press("Escape"); await page.waitForTimeout(80);
       const esc = await page.evaluate((id) => { const b = document.querySelector(`[aria-controls="${id}"]`); return { ex: b.getAttribute("aria-expanded"), hidden: document.getElementById(id).hidden, focus: document.activeElement === b }; }, last);
@@ -6476,7 +6494,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    ground, the ring 3:1 on it), on a line of theirs and on a line of mine (whose words are the accent themselves), gone 1.3 s later. Go to
    quote stands first of the five acts of the line of mine, each 44px high, and Enter on it does the same and shuts the line it came from.
    A quote whose line is not there (no line of that id, a line hidden, a day, the quoting line itself, a line of another thread) opens its
-   own line's acts as any tap on the words does, and marks nothing. Under forced colours the ring is Highlight. */
+   own line's acts as any tap on the words does, and marks nothing. Under forced colours the ring is Highlight. Since 0.7.68 the acts are
+   a menu over the thread, so the line the Parts open in their markup is shut first: its menu would cover the quote under it. */
 {
   const bad = [], seen = [], engines = [["edge", browser]];
   let wk = null;
@@ -6503,6 +6522,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const probe = (prop, val, at) => { const p = document.createElement("span"); p.style[prop] = val; at.append(p); const v = getComputedStyle(p)[prop]; p.remove(); return v; };
         const scroller = () => { const t = document.getElementById("top"); return t && t.scrollHeight > t.clientHeight + 1 ? t : document.scrollingElement; };
         window.__a64 = { rgba, ground, ratio, box, words, probe, scroller };
+        document.querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]').forEach((b) => b.click());
       });
       const tap = async (sel) => { const l = page.locator(sel).first(); if (touch) await l.tap(); else await l.click(); await page.waitForTimeout(150); };
       /* (1) the typing line */
@@ -6570,7 +6590,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       /* (3) Go to quote, first of five acts on the line of mine, by the keyboard */
       const acts = await page.evaluate(() => {
         const b = document.querySelector("#part-line-3 > .amb-msg__text"); b.scrollIntoView({ block: "center" }); b.click();
-        const a = document.getElementById(b.getAttribute("aria-controls")), pills = [...a.querySelectorAll(":scope > .amb-pill")];
+        const a = document.getElementById(b.getAttribute("aria-controls")), pills = [...a.querySelectorAll(":scope > .amb-menu__item")];
         const out = { open: b.getAttribute("aria-expanded"), pills: pills.map((p) => ({ word: p.textContent.trim(), h: p.getBoundingClientRect().height, to: p.getAttribute("data-amb-to") })) };
         if (pills[0]) pills[0].focus();
         return out;
@@ -6740,6 +6760,630 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.66's lead screen", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.66's lead screen ---- */
+/* ---- 0.7.68's menu, head and way down ---- the menu over a line, a thread's head and the circle that goes down to the newest lines,
+   read on the Parts' thread in the shooting browser at 320 and 390 by touch and 1180 by mouse, light and dark, at 390 under forced
+   colours, in WebKit at 390 by touch where it launches, and at 568 by 320 (a phone held wide).
+   The menu over a line: drawn over the thread, so nothing under it moves as it opens; under the line where the room under it holds it
+   and over it where not (the last line, over the box); at the line's own side; each row 44px high, its glyph 20px before its words, the
+   words and Delete's (the neg) 4.5:1 on the menu's ground, a hit at each row's middle landing on it; the arrow keys walk the rows (round
+   at the ends), Home and End go to them; a menu turned toward the other side where it would leave the window there.
+   The head: pinned at the top of what scrolls it while the thread runs under it, on the thread's ground (a line under it is hidden by
+   it); the back circle first and the circles at its end 44px; the title one line however long; the line under it 12px or more at 4.5:1;
+   the line naming where the box answers in the accent at 4.5:1, its tap 44px high, its chevron turned while its menu is open; that
+   menu's choices with a tick on the one chosen alone, shut by a choice and by Escape (the focus back on its line); More's menu at the
+   head's end; one menu open at a time. The way down: 44px, 12px over the box's end, a hit at its middle landing on it, taking no room in
+   the box, its count 12px and bold, on-accent on the accent at 4.5:1, 6px out past its top end corner, gone when hidden. A phone held
+   wide: where the head rides down onto the box, the box stands over it, each of its controls hit where it stands. Under forced colours
+   the chosen choice carries a 2px ring in CanvasText 2px inside it and the count a 1px edge. Its second round (the first round's
+   mutations left green): a pointer over a row fills it with the well; a line near the foot of a scroller shorter than the window opens
+   its menu over it; an app's own Escape listener reads a menu's Escape as taken; the answer line's words start under the title's, the
+   line as wide as what it says and its menu's place as wide as the line, its chevron 16 by 16, a long one cut by its clip; a title
+   written as a paragraph as bold as a heading; the count in the caption's size, a circle with one figure (centred to 0.1px) and 6px in
+   from its ends with three; and at 390, under an app's bare button rule (a face, a size, spacing, capitals, a margin, a padding, a
+   colour, a ground and an edge, served as a stylesheet of the page's origin), a menu's rows and the answer line drawn as they were. */
+{
+  const bad = [], seen = [], engines = [["edge", browser]];
+  let wk = null;
+  try { wk = await webkit.launch(); engines.push(["webkit", wk]); } catch { seen.push("WebKit did not launch: read in the shooting browser alone"); }
+  const views = [["edge", 320, 844, true, "light"], ["edge", 390, 844, true, "light"], ["edge", 390, 844, true, "dark"], ["edge", 1180, 844, false, "light"], ["edge", 1180, 844, false, "dark"], ["edge", 390, 844, true, "light", true], ["webkit", 390, 844, true, "light"], ["edge", 568, 320, true, "light"], ["edge", 320, 568, true, "light"]];
+  for (const [eng, width, height, touch, scheme, forced] of views) {
+    const run = engines.find((e) => e[0] === eng);
+    if (!run) continue;
+    const K = `${eng} ${width}${height !== 844 ? " by " + height : ""} ${scheme}${forced ? " forced colours" : ""}`;
+    const context = await run[1].newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, hasTouch: touch, ...(forced ? { forcedColors: "active" } : {}) }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        const t = document.getElementById("top"); if (t) t.style.scrollBehavior = "auto"; document.documentElement.style.scrollBehavior = "auto";
+        const rgba = (c) => { const m = (c || "").match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number), k = /^color\(srgb/.test(c) ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
+        const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+        const ground = (el) => { const ls = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) { ls.push(c); if (c[3] >= 1) break; } } let g = ls.length && ls[ls.length - 1][3] >= 1 ? ls.pop() : null; if (!g) return null; for (let i = ls.length - 1; i >= 0; i--) g = over(ls[i], g); return g; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const ratio = (fg, bg) => { if (!bg) return 0; const f = fg[3] < 1 ? over(fg, bg) : fg, x = lum(f), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2 }; };
+        const words = (e) => { const n = [...e.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!n) return null; const r = document.createRange(); r.selectNodeContents(n); return box(r); };
+        const probe = (prop, val, at) => { const p = document.createElement("span"); p.style[prop] = val; at.append(p); const v = getComputedStyle(p)[prop]; p.remove(); return v; };
+        const hits = (e) => { const b = box(e), h = document.elementFromPoint(b.cx, b.cy); return !!h && (h === e || e.contains(h)); };
+        const scroller = () => { const t = document.getElementById("top"); return t && t.scrollHeight > t.clientHeight + 1 ? t : document.scrollingElement; };
+        const head = document.querySelector(".amb-thread__head"), th = head.nextElementSibling, form = [...document.querySelectorAll(".amb-compose")].find((f) => th.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING);
+        window.__a68 = { rgba, ground, ratio, box, words, probe, hits, scroller, head, th, form };
+        document.querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]').forEach((b) => b.click());
+      });
+      const tapAt = async (sel) => { const l = page.locator(sel).first(); try { if (touch) await l.tap({ timeout: 5000 }); else await l.click({ timeout: 5000 }); } catch (e) { throw new Error(`a tap on ${sel}: ${String(e).split("\n")[0]}`); } await page.waitForTimeout(120); };
+      const shut = () => page.evaluate(() => document.querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]').forEach((b) => b.click()));
+      if (height === 844) {
+        /* (1) the menu over a line: a line with room under it opens down, nothing under it moving */
+        await page.evaluate(() => { const b = document.querySelector('[aria-controls="part-acts-3"]'); b.scrollIntoView({ block: "center" }); });
+        const before = await page.evaluate(() => { const A = window.__a68, li = document.querySelector('[aria-controls="part-acts-3"]').closest(".amb-msg"); return { next: A.box(li.nextElementSibling), form: A.box(A.form), li: A.box(li) }; });
+        await tapAt('[aria-controls="part-acts-3"]');
+        const m = await page.evaluate(() => {
+          const A = window.__a68, btn = document.querySelector('[aria-controls="part-acts-3"]'), li = btn.closest(".amb-msg"), menu = document.getElementById("part-acts-3"), mg = A.ground(menu);
+          const rows = [...menu.querySelectorAll(":scope > .amb-menu__item")].map((r) => { const g = r.querySelector(":scope > svg"), w = A.words(r), s = getComputedStyle(r); return { word: r.textContent.trim(), ...A.box(r), glyph: g ? A.box(g) : null, wl: w ? w.l : null, ink: A.ratio(A.rgba(s.color), mg), danger: r.classList.contains("amb-menu__item--danger"), color: s.color, hit: A.hits(r) }; });
+          const ms = getComputedStyle(menu);
+          return { open: btn.getAttribute("aria-expanded"), shown: !menu.hidden && !!menu.getClientRects().length, up: menu.hasAttribute("data-amb-up"), box: A.box(menu), li: A.box(li), next: A.box(li.nextElementSibling), form: A.box(A.form), mine: li.classList.contains("amb-msg--mine"), text: A.box(btn), rows, pos: ms.position, border: parseFloat(ms.borderTopWidth), neg: A.probe("color", "var(--amb-neg)", menu), raised: A.probe("backgroundColor", "var(--amb-raised)", menu), bg: ms.backgroundColor, vw: document.documentElement.clientWidth, sideways: document.documentElement.scrollWidth - innerWidth };
+        });
+        const M = `${K} the menu over a line`;
+        if (m.open !== "true" || !m.shown) bad.push(`${M}: a tap left the line ${m.open} and its menu ${m.shown ? "shown" : "hidden"}`);
+        /* read against the line: where the menu would leave its room, opening it scrolls what holds the line (the review's H1) */
+        const nx0 = before.next.t - before.li.t, fm0 = before.form.t - before.li.t, nx1 = m.next.t - m.li.t, fm1 = m.form.t - m.li.t;
+        if (Math.abs(nx1 - nx0) > 0.5 || Math.abs(fm1 - fm0) > 0.5 || Math.abs(m.li.h - before.li.h) > 0.5) bad.push(`${M}: opening it moved the line under it ${(nx1 - nx0).toFixed(1)}px and the box ${(fm1 - fm0).toFixed(1)}px against the line, and grew its line ${(m.li.h - before.li.h).toFixed(1)}px`);
+        seen.push(`${M}: opening it scrolled the page ${(before.li.t - m.li.t).toFixed(1)}px`);
+        if (m.up || m.box.t < m.li.b - 0.5) bad.push(`${M}: with room under the line it stands ${m.up ? "over it" : (m.li.b - m.box.t).toFixed(1) + "px into it"}`);
+        if (Math.abs(m.box.t - m.li.b - 4) > 0.5) bad.push(`${M}: it stands ${(m.box.t - m.li.b).toFixed(1)}px under its line, not 4`);
+        if (m.mine ? Math.abs(m.box.r - m.text.r) > 1 : Math.abs(m.box.l - m.text.l) > 1) bad.push(`${M}: not at the line's ${m.mine ? "end" : "start"}`);
+        if (!forced && (m.bg !== m.raised || m.border < 1)) bad.push(`${M}: its ground is ${m.bg}, not the raised ${m.raised}, its edge ${m.border}px`);
+        if (m.box.l < -0.5 || m.box.r > m.vw + 0.5 || m.sideways > 0) bad.push(`${M}: it runs off the window (${m.box.l.toFixed(1)} to ${m.box.r.toFixed(1)} in ${m.vw}), the page ${m.sideways}px sideways`);
+        if (m.rows.length < 3) bad.push(`${M}: ${m.rows.length} rows`);
+        for (const r of m.rows) {
+          const R = `${M} ${r.word}`;
+          if (r.h < 44 || r.w < 44) bad.push(`${R}: ${r.w.toFixed(1)} by ${r.h.toFixed(1)}px`);
+          if (!r.hit) bad.push(`${R}: a hit at its middle lands elsewhere`);
+          if (!r.glyph || Math.abs(r.glyph.w - 20) > 0.5 || Math.abs(r.glyph.h - 20) > 0.5) bad.push(`${R}: its glyph is ${r.glyph ? r.glyph.w.toFixed(1) + " by " + r.glyph.h.toFixed(1) + "px" : "missing"}, not 20px`);
+          else if (r.wl === null || r.wl < r.glyph.r + 8 || Math.abs(r.glyph.cy - r.cy) > 1) bad.push(`${R}: its glyph does not stand before its words, centred on the row`);
+          if (!forced && r.ink < 4.5) bad.push(`${R}: its words read ${r.ink.toFixed(2)}:1 on the menu`);
+          if (!forced && r.danger && r.color !== m.neg) bad.push(`${R}: Delete is ${r.color}, not the neg ${m.neg}`);
+        }
+        if (m.rows.some((r, k) => k && r.t < m.rows[k - 1].b - 0.5)) bad.push(`${M}: its rows overlap`);
+        seen.push(`${M}: ${m.box.w.toFixed(0)} by ${m.box.h.toFixed(0)}px, ${(m.box.t - m.li.b).toFixed(1)}px under its line, ${m.rows.length} rows`);
+        /* a pointer over a row fills it with the well (by mouse; a tap leaves no hover to read) */
+        if (!touch && !forced) {
+          await page.hover("#part-acts-3 > .amb-menu__item:not(.amb-menu__item--danger)"); await page.waitForTimeout(250);
+          const hv = await page.evaluate(() => { const A = window.__a68, r = document.querySelector("#part-acts-3 > .amb-menu__item:not(.amb-menu__item--danger)"); return { bg: getComputedStyle(r).backgroundColor, well: A.probe("backgroundColor", "var(--amb-well)", r.parentElement) }; });
+          if (hv.bg !== hv.well) bad.push(`${M}: a pointer over a row leaves it ${hv.bg}, not the well ${hv.well}`);
+          await page.mouse.move(1, 1); await page.waitForTimeout(100);
+        }
+        /* the arrow keys walk its rows, round at the ends; Home and End */
+        const keys = [];
+        await page.evaluate(() => document.querySelector("#part-acts-3 > .amb-menu__item").focus());
+        const at = () => page.evaluate(() => [...document.querySelectorAll("#part-acts-3 > .amb-menu__item")].indexOf(document.activeElement));
+        const n = m.rows.length;
+        for (const [k, want] of [["ArrowDown", 1], ["End", n - 1], ["ArrowDown", 0], ["ArrowUp", n - 1], ["Home", 0]]) { await page.keyboard.press(k); await page.waitForTimeout(30); const got = await at(); keys.push(k + ":" + got); if (got !== want) bad.push(`${M}: ${k} took the focus to row ${got + 1}, not ${want + 1}`); }
+        const st = await page.evaluate(() => { const A = window.__a68; return A.scroller().scrollTop; });
+        await page.keyboard.press("ArrowDown"); await page.waitForTimeout(30);
+        if ((await page.evaluate(() => window.__a68.scroller().scrollTop)) !== st) bad.push(`${M}: an arrow key in the menu scrolled the page`);
+        await shut();
+        /* the last line, over the box: the menu opens over the line */
+        const lastId = await page.evaluate(() => { const ls = [...window.__a68.th.querySelectorAll(":scope > .amb-msg > button.amb-msg__text")]; const b = ls[ls.length - 1]; b.scrollIntoView({ block: "center" }); return b.getAttribute("aria-controls"); });
+        await tapAt(`[aria-controls="${lastId}"]`);
+        const u = await page.evaluate((id) => { const A = window.__a68, menu = document.getElementById(id), li = document.querySelector(`[aria-controls="${id}"]`).closest(".amb-msg"); return { up: menu.hasAttribute("data-amb-up"), box: A.box(menu), li: A.box(li), head: A.box(A.head), form: A.box(A.form) }; }, lastId);
+        if (!u.up || Math.abs(u.li.t - u.box.b - 4) > 0.5) bad.push(`${K} the last line's menu: ${u.up ? "" : "not marked up, "}its foot ${(u.box.b - u.li.t).toFixed(1)}px from its line's top: over the box it opens over its line`);
+        seen.push(`${K} the last line's menu: ${(u.li.t - u.box.b).toFixed(1)}px over its line, the box ${(u.form.t - u.li.b).toFixed(1)}px under the line`);
+        await shut();
+        /* a menu that would leave the window at its side turns toward the other: the head's answer line moved to the window's end */
+        const fl = await page.evaluate(() => {
+          const A = window.__a68, to = A.head.querySelector(".amb-thread__to"), at = to.parentElement;
+          A.head.scrollIntoView({ block: "center" });
+          at.style.position = "fixed"; at.style.top = "120px"; at.style.right = "8px"; at.style.width = "96px";
+          to.click();
+          const menu = document.getElementById(to.getAttribute("aria-controls")), out = { flip: menu.hasAttribute("data-amb-flip"), box: A.box(menu), to: A.box(to), vw: document.documentElement.clientWidth };
+          to.click(); at.style.position = at.style.top = at.style.right = at.style.width = "";
+          return out;
+        });
+        if (fl.box.l < -0.5 || fl.box.r > fl.vw + 0.5) bad.push(`${K} a menu at the window's end: it runs off the window, ${fl.box.l.toFixed(1)} to ${fl.box.r.toFixed(1)} in ${fl.vw}`);
+        if (fl.to.l + fl.box.w > fl.vw + 0.5 && (!fl.flip || Math.abs(fl.box.r - fl.to.r) > 1)) bad.push(`${K} a menu at the window's end: ${fl.flip ? "turned, but its end is " + (fl.box.r - fl.to.r).toFixed(1) + "px from its line's" : "not turned toward the other side"}`);
+        seen.push(`${K} a menu at the window's end: ${fl.flip ? "turned" : "not turned"}, ${fl.box.l.toFixed(1)} to ${fl.box.r.toFixed(1)} in ${fl.vw}`);
+        /* (2) the head */
+        const h = await page.evaluate(() => {
+          const A = window.__a68, hd = A.head, g = A.ground(hd), back = hd.querySelector(":scope > .amb-circle"), who = hd.querySelector(".amb-thread__who"), title = who.querySelector(".amb-thread__title"), sub = who.querySelector(".amb-thread__sub"), to = who.querySelector(".amb-thread__to"), ends = [...hd.querySelectorAll(".amb-thread__ends .amb-circle")], ch = to.querySelector("svg");
+          hd.scrollIntoView({ block: "center" });
+          const ts = getComputedStyle(title), ss = getComputedStyle(sub), tos = getComputedStyle(to);
+          return { head: A.box(hd), back: { ...A.box(back), first: hd.firstElementChild === back, hit: A.hits(back) }, ends: ends.map((e) => ({ ...A.box(e), hit: A.hits(e) })), title: { ...A.box(title), lh: parseFloat(ts.lineHeight) || parseFloat(ts.fontSize) * 1.25, ink: A.ratio(A.rgba(ts.color), g) }, sub: { px: parseFloat(ss.fontSize), ink: A.ratio(A.rgba(ss.color), g) }, to: { ...A.box(to), px: parseFloat(tos.fontSize), color: tos.color, ink: A.ratio(A.rgba(tos.color), g), accent: A.probe("color", "var(--amb-accent)", to), hit: A.hits(to), chev: A.box(ch), turn: getComputedStyle(ch).transform }, bg: getComputedStyle(hd).backgroundColor, ground: A.probe("backgroundColor", "var(--amb-table-ground, var(--amb-base))", hd.parentElement), pos: getComputedStyle(hd).position };
+        });
+        const H = `${K} the head`;
+        if (h.back.w < 44 || h.back.h < 44 || !h.back.first || !h.back.hit) bad.push(`${H}: the back circle is ${h.back.w.toFixed(1)} by ${h.back.h.toFixed(1)}px, ${h.back.first ? "first" : "not first"}, ${h.back.hit ? "hit" : "a hit at its middle lands elsewhere"}`);
+        if (h.ends.length < 1 || h.ends.some((e) => e.w < 44 || e.h < 44 || !e.hit)) bad.push(`${H}: its end circles are ${h.ends.map((e) => e.w.toFixed(0) + "x" + e.h.toFixed(0) + (e.hit ? "" : " missed")).join(", ")}`);
+        if (h.ends.length && Math.abs(h.ends[h.ends.length - 1].r - h.head.r) > 1) bad.push(`${H}: its last circle ends ${(h.head.r - h.ends[h.ends.length - 1].r).toFixed(1)}px short of its end`);
+        if (h.ends.some((e) => Math.abs(e.cy - h.back.cy) > 1)) bad.push(`${H}: its circles do not stand on one line`);
+        if (h.title.h > h.title.lh + 1 || h.title.r > h.ends[0].l) bad.push(`${H}: the title takes ${h.title.h.toFixed(1)}px, or runs into the circles`);
+        if (!forced && (h.title.ink < 4.5 || h.sub.ink < 4.5 || h.sub.px < 12)) bad.push(`${H}: the title reads ${h.title.ink.toFixed(2)}:1, the line under it ${h.sub.px}px at ${h.sub.ink.toFixed(2)}:1`);
+        if (h.to.h < 44 || !h.to.hit || h.to.px < 12) bad.push(`${H}: the answer line's tap is ${h.to.h.toFixed(1)}px high at ${h.to.px}px${h.to.hit ? "" : ", a hit at its middle lands elsewhere"}`);
+        if (!forced && (h.to.color !== h.to.accent || h.to.ink < 4.5)) bad.push(`${H}: the answer line is ${h.to.color} at ${h.to.ink.toFixed(2)}:1, not the accent ${h.to.accent}`);
+        if (Math.abs(h.to.chev.w - 16) > 0.5 || h.to.turn !== "none") bad.push(`${H}: the answer line's chevron is ${h.to.chev.w.toFixed(1)}px and ${h.to.turn} while shut`);
+        if (!forced && h.bg !== h.ground) bad.push(`${H}: its ground is ${h.bg}, not the thread's ${h.ground}`);
+        /* pinned while the thread runs under it: a line under its middle is hidden by it */
+        const pin = await page.evaluate(() => {
+          const A = window.__a68, hd = A.head, sc = A.scroller(), doc = sc === document.scrollingElement, stuck = parseFloat(getComputedStyle(hd).top), sct = doc ? 0 : A.box(sc).t + parseFloat(getComputedStyle(sc).paddingTop);
+          sc.scrollTop += A.box(A.th).t + A.box(A.th).h * 0.5 - (sct + stuck);
+          const hb = A.box(hd), el = document.elementFromPoint(hb.cx, hb.cy);
+          const under = [...A.th.querySelectorAll(":scope > .amb-msg")].find((l) => { const b = A.box(l); return b.t < hb.cy && b.b > hb.cy; });
+          return { t: hb.t, b: hb.b, stuck, sct, onHead: !!el && hd.contains(el), under: !!under, th: A.box(A.th) };
+        });
+        if (!pin.under) seen.push(`${H}: no line ran under the head's middle at this scroll`);
+        if (Math.abs(pin.t - (pin.sct + pin.stuck)) > 1 || !pin.onHead) bad.push(`${H}: with the thread under it, its top stands at ${pin.t.toFixed(1)}px, not ${(pin.sct + pin.stuck).toFixed(1)}, ${pin.onHead ? "" : "and a hit at its middle lands on what runs under it"}`);
+        seen.push(`${H}: pinned at ${pin.t.toFixed(1)}px with the thread from ${pin.th.t.toFixed(0)} to ${pin.th.b.toFixed(0)}`);
+        /* the answer line's menu of choices: a tick on the chosen one alone; its chevron turned while open; a choice shuts it */
+        await page.evaluate(() => window.__a68.head.scrollIntoView({ block: "center" }));
+        await tapAt(".amb-thread__to");
+        const c = await page.evaluate(() => {
+          document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* an endless one stays */ } });
+          const A = window.__a68, to = A.head.querySelector(".amb-thread__to"), menu = document.getElementById(to.getAttribute("aria-controls")), mg = A.ground(menu);
+          const rows = [...menu.querySelectorAll(":scope > .amb-menu__item")].map((r) => { const t = r.querySelector(":scope > svg:last-child"), s = getComputedStyle(r); return { word: r.textContent.trim(), pressed: r.getAttribute("aria-pressed"), tick: t ? getComputedStyle(t).visibility : "none", tickBox: t ? A.box(t) : null, weight: s.fontWeight, ...A.box(r), ink: A.ratio(A.rgba(s.color), mg), outline: s.outlineStyle + " " + parseFloat(s.outlineWidth) + " " + s.outlineColor + " " + s.outlineOffset, hit: A.hits(r) }; });
+          return { open: to.getAttribute("aria-expanded"), shown: !menu.hidden, box: A.box(menu), to: A.box(to), head: A.box(A.head), words: A.box(to.querySelector(":scope > span")), turn: getComputedStyle(to.querySelector("svg")).transform, rows, canvasText: A.probe("color", "CanvasText", menu) };
+        });
+        const C = `${K} the answer line's menu`;
+        if (c.open !== "true" || !c.shown) bad.push(`${C}: a tap left it ${c.open}, ${c.shown ? "shown" : "hidden"}`);
+        if (Math.abs(c.box.t - c.head.b - 4) > 0.75 || Math.abs(c.box.l - c.head.l) > 1) bad.push(`${C}: it stands ${(c.box.t - c.head.b).toFixed(1)}px under the head and ${(c.box.l - c.head.l).toFixed(1)}px from its start, not 4px under it from its start`);
+        if (!/^matrix\(-1, /.test(c.turn)) bad.push(`${C}: the chevron is ${c.turn} while it is open, not turned`);
+        if (c.rows.filter((r) => r.pressed === "true").length !== 1) bad.push(`${C}: ${c.rows.filter((r) => r.pressed === "true").length} choices pressed`);
+        for (const r of c.rows) {
+          const R = `${C} ${r.word}`;
+          if (r.h < 44 || !r.hit) bad.push(`${R}: ${r.h.toFixed(1)}px high${r.hit ? "" : ", a hit at its middle lands elsewhere"}`);
+          if ((r.pressed === "true") !== (r.tick === "visible")) bad.push(`${R}: pressed ${r.pressed} with its tick ${r.tick}`);
+          if (r.tickBox && Math.abs(r.tickBox.r - r.r) > 16) bad.push(`${R}: its tick stands ${(r.r - r.tickBox.r).toFixed(1)}px from the row's end`);
+          if (r.pressed === "true" && r.weight !== "700") bad.push(`${R}: the chosen one is weight ${r.weight}`);
+          if (!forced && r.ink < 4.5) bad.push(`${R}: reads ${r.ink.toFixed(2)}:1`);
+          if (forced && r.pressed === "true" && r.outline !== `solid 2 ${c.canvasText} -2px`) bad.push(`${R}: chosen, under forced colours its ring is ${r.outline}, not solid 2px ${c.canvasText} 2px inside the row`);
+        }
+        /* More opens its own menu at the head's end and shuts this one */
+        await tapAt('.amb-thread__ends [aria-label="More"]');
+        const mo = await page.evaluate(() => { document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* an endless one stays */ } }); const A = window.__a68, more = A.head.querySelector('.amb-thread__ends [aria-label="More"]'), menu = document.getElementById(more.getAttribute("aria-controls")), to = A.head.querySelector(".amb-thread__to"); return { open: more.getAttribute("aria-expanded"), shown: !menu.hidden, box: A.box(menu), more: A.box(more), to: to.getAttribute("aria-expanded"), toShown: !document.getElementById(to.getAttribute("aria-controls")).hidden, rows: [...menu.querySelectorAll(":scope > .amb-menu__item")].map((r) => ({ ...A.box(r), g: !!r.querySelector(":scope > svg:first-child"), hit: A.hits(r) })), vw: document.documentElement.clientWidth }; });
+        if (mo.open !== "true" || !mo.shown || mo.to !== "false" || mo.toShown) bad.push(`${K} More: left its menu ${mo.open} and the answer line's ${mo.to}: one menu open at a time`);
+        if (Math.abs(mo.box.r - mo.more.r) > 1 || mo.box.t < mo.more.b - 0.5 || mo.box.r > mo.vw + 0.5) bad.push(`${K} More: its menu ends ${(mo.box.r - mo.more.r).toFixed(1)}px from the circle's end and stands ${(mo.box.t - mo.more.b).toFixed(1)}px under it`);
+        if (mo.rows.some((r) => r.h < 44 || !r.g || !r.hit)) bad.push(`${K} More: a row under 44px, with no glyph first or missed by a hit`);
+        await tapAt('.amb-thread__ends [aria-label="More"]');
+        /* a choice shuts the menu; Escape from a choice shuts it and gives its line the focus */
+        await tapAt(".amb-thread__to");
+        await tapAt('#part-to > .amb-menu__item[aria-pressed="false"]');
+        const ch1 = await page.evaluate(() => { const to = window.__a68.head.querySelector(".amb-thread__to"); return { ex: to.getAttribute("aria-expanded"), hidden: document.getElementById(to.getAttribute("aria-controls")).hidden }; });
+        if (ch1.ex !== "false" || !ch1.hidden) bad.push(`${C}: a choice left it ${ch1.ex}, ${ch1.hidden ? "hidden" : "shown"}`);
+        await tapAt(".amb-thread__to");
+        await page.evaluate(() => document.querySelector("#part-to > .amb-menu__item").focus());
+        await page.keyboard.press("Escape"); await page.waitForTimeout(60);
+        const ch2 = await page.evaluate(() => { const to = window.__a68.head.querySelector(".amb-thread__to"); return { ex: to.getAttribute("aria-expanded"), focus: document.activeElement === to, hidden: document.getElementById(to.getAttribute("aria-controls")).hidden }; });
+        if (ch2.ex !== "false" || !ch2.hidden || !ch2.focus) bad.push(`${C}: Escape left it ${ch2.ex}, the focus ${ch2.focus ? "on its line" : "elsewhere"}`);
+        /* a long title stays one line, the circles whole */
+        const lt = await page.evaluate(() => { const A = window.__a68, t = A.head.querySelector(".amb-thread__title"), was = t.textContent; t.textContent = "Harbour Mart and the Eastern Seaboard Trading Company of the Old Port Road"; const o = { t: A.box(t), lh: parseFloat(getComputedStyle(t).lineHeight), ends: [...A.head.querySelectorAll(".amb-thread__ends .amb-circle")].map(A.box), back: A.box(A.head.querySelector(":scope > .amb-circle")), cut: getComputedStyle(t).textOverflow, clip: getComputedStyle(t).overflowX, side: document.documentElement.scrollWidth - innerWidth }; t.textContent = was; const p = document.createElement("p"); p.className = t.className; p.textContent = was; t.replaceWith(p); o.pWeight = getComputedStyle(p).fontWeight; p.replaceWith(t); return o; });
+        if (lt.pWeight !== "700") bad.push(`${H}: a title written as a paragraph is weight ${lt.pWeight}`);
+        if (lt.t.h > lt.lh + 1 || lt.cut !== "ellipsis" || lt.clip !== "hidden" || lt.t.r > lt.ends[0].l || lt.ends.some((e) => e.w < 44) || lt.back.w < 44 || lt.side > 0) bad.push(`${H}: a long title takes ${lt.t.h.toFixed(1)}px cut by ${lt.cut}, ${lt.clip === "hidden" ? "" : "(not clipped, so no ellipsis is drawn) "}runs to ${lt.t.r.toFixed(1)} against the circles at ${lt.ends[0].l.toFixed(1)}, the circles ${lt.ends.map((e) => e.w.toFixed(0)).join(", ")}px, the page ${lt.side}px sideways`);
+        /* (3) the way down */
+        const j = await page.evaluate(() => {
+          const A = window.__a68, f = A.form, jm = f.querySelector(":scope > .amb-thread__jump"), n = jm.querySelector(".amb-thread__jump-n"), area = f.querySelector(":scope > textarea"), first = [...f.children].find((x) => x !== jm && x.getClientRects().length);
+          f.scrollIntoView({ block: "center" });
+          const ns = getComputedStyle(n), nb = A.box(n), jb = A.box(jm), bg = A.rgba(ns.backgroundColor);
+          const out = { jm: jb, form: A.box(f), area: A.box(area), first: A.box(first), firstIs: first.className, hit: A.hits(jm), n: { ...nb, px: parseFloat(ns.fontSize), caption: parseFloat(A.probe("fontSize", "var(--amb-text-caption)", n)), weight: ns.fontWeight, ink: A.ratio(A.rgba(ns.color), bg[3] ? bg : A.ground(n)), hidden: n.getAttribute("aria-hidden"), edge: parseFloat(getComputedStyle(jm).borderTopWidth), border: ns.borderTopStyle + " " + parseFloat(ns.borderTopWidth) + " " + ns.borderTopColor }, canvasText: A.probe("color", "CanvasText", f), name: jm.getAttribute("aria-label"), href: jm.querySelector("use").getAttribute("href") };
+          jm.hidden = true; out.hiddenDrawn = !!jm.getClientRects().length; out.areaHidden = A.box(area); jm.hidden = false;
+          return out;
+        });
+        const J = `${K} the way down`;
+        if (j.jm.w < 44 || j.jm.h < 44 || !j.hit) bad.push(`${J}: ${j.jm.w.toFixed(1)} by ${j.jm.h.toFixed(1)}px${j.hit ? "" : ", a hit at its middle lands elsewhere"}`);
+        if (Math.abs(j.form.t - j.jm.b - 12) > 0.75 || Math.abs(j.jm.r - j.form.r) > 0.75) bad.push(`${J}: its foot stands ${(j.form.t - j.jm.b).toFixed(1)}px over the box and its end ${(j.form.r - j.jm.r).toFixed(1)}px from the box's, not 12 and 0`);
+        if (Math.abs(j.first.l - j.form.l) > 0.5 || Math.abs(j.areaHidden.l - j.area.l) > 0.1 || Math.abs(j.areaHidden.t - j.area.t) > 0.1) bad.push(`${J}: it takes room in the box (${j.firstIs} starts ${(j.first.l - j.form.l).toFixed(1)}px in, the field moves ${(j.areaHidden.t - j.area.t).toFixed(1)}px when it goes)`);
+        if (j.hiddenDrawn) bad.push(`${J}: drawn while hidden`);
+        if (j.href !== "#amb-down" || !/newest/i.test(j.name || "")) bad.push(`${J}: drawn with ${j.href}, named "${j.name}"`);
+        if (j.n.px < 12 || Math.abs(j.n.px - j.n.caption) > 0.1 || j.n.weight !== "700" || j.n.hidden !== "true") bad.push(`${J}: its count is ${j.n.px}px (the caption ${j.n.caption}) at ${j.n.weight}, aria-hidden ${j.n.hidden}`);
+        if (!forced && j.n.ink < 4.5) bad.push(`${J}: its count reads ${j.n.ink.toFixed(2)}:1`);
+        if (Math.abs(j.n.r - j.jm.r - (6 - j.n.edge)) > 0.75 || Math.abs(j.jm.t - j.n.t - (6 - j.n.edge)) > 0.75) bad.push(`${J}: its count stands ${(j.n.r - j.jm.r).toFixed(1)}px past its end and ${(j.jm.t - j.n.t).toFixed(1)}px over its top, not 6 out from inside the circle's ${j.n.edge}px edge`);
+        if (forced && j.n.border !== `solid 1 ${j.canvasText}`) bad.push(`${J}: under forced colours its count's edge is ${j.n.border}`);
+        seen.push(`${J}: ${(j.form.t - j.jm.b).toFixed(1)}px over the box, the count ${j.n.px}px at ${j.n.ink.toFixed(2)}:1`);
+        /* (5) the parts' measures: the menu's room, edge, corners, shadow and rows; the head's room, type and circles; the count's shape */
+        await page.evaluate(() => document.querySelector('[aria-controls="part-acts-3"]').scrollIntoView({ block: "center" }));
+        await tapAt('[aria-controls="part-acts-3"]');
+        const d = await page.evaluate(() => {
+          const A = window.__a68, P = (prop, val, at) => A.probe(prop, val, at), menu = document.getElementById("part-acts-3"), ms = getComputedStyle(menu), rx = menu.querySelector(":scope > .amb-react"), rs = getComputedStyle(rx), items = [...menu.querySelectorAll(":scope > .amb-menu__item")], it = items[0], is = getComputedStyle(it), ig = it.querySelector(":scope > svg"), iw = A.words(it);
+          const opt = [...rx.children].map(A.box);
+          const out = {
+            menu: A.box(menu), mBorder: ms.borderTopWidth + " " + ms.borderTopStyle + " " + ms.borderTopColor, line: P("color", "var(--amb-line)", menu), radius: ms.borderTopLeftRadius, radiusLg: P("borderTopLeftRadius", "var(--amb-radius-lg)", menu), shadow: ms.boxShadow, shadowCard: P("boxShadow", "var(--amb-shadow-card)", menu),
+            rx: A.box(rx), rxBorder: rs.borderBottomWidth + " " + rs.borderBottomStyle + " " + rs.borderBottomColor, optB: Math.max(...opt.map((o) => o.b)), items: items.map(A.box), item: A.box(it), glyph: A.box(ig), wl: iw ? iw.l : null,
+            iBg: is.backgroundColor, iBorder: parseFloat(is.borderTopWidth), iPx: parseFloat(is.fontSize), body: parseFloat(P("fontSize", "var(--amb-text-body)", menu)), iWeight: is.fontWeight, iColor: is.color, ink: P("color", "var(--amb-ink)", menu), iFont: is.fontFamily, mFont: getComputedStyle(menu.closest(".amb-thread")).fontFamily, iRadius: is.borderTopLeftRadius, radiusMd: P("borderTopLeftRadius", "var(--amb-radius-md)", menu), cursor: is.cursor, touch: is.touchAction, trans: is.transitionProperty
+          };
+          it.focus(); out.focusBg = getComputedStyle(it).backgroundColor; out.well = P("backgroundColor", "var(--amb-well)", menu); out.fv = it.matches(":focus-visible");
+          /* a long row wraps inside the menu, the menu no wider than 20rem, its words lined up after the glyph */
+          const last = items[items.length - 1], was = last.lastChild.textContent;
+          last.lastChild.textContent = "Delete this line for everyone in the conversation, today and on every other phone";
+          const lw = document.createRange(); lw.selectNodeContents(last.lastChild);
+          out.long = { menu: A.box(menu), rects: [...lw.getClientRects()].map((r) => r.left), glyph: A.box(last.querySelector(":scope > svg")), item: A.box(last), rem: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+          last.lastChild.textContent = was;
+          return out;
+        });
+        const D = `${K} the menu's measures`;
+        if (Math.abs(d.item.l - d.menu.l - 5) > 0.5 || Math.abs(d.menu.r - d.item.r - 5) > 0.5) bad.push(`${D}: its rows stand ${(d.item.l - d.menu.l).toFixed(1)}px and ${(d.menu.r - d.item.r).toFixed(1)}px in from its edges, not its 1px edge and 4px`);
+        if (!forced && d.mBorder !== `1px solid ${d.line}`) bad.push(`${D}: its edge is ${d.mBorder}, not 1px in the line ${d.line}`);
+        if (d.radius !== d.radiusLg || d.shadow !== d.shadowCard) bad.push(`${D}: its corners are ${d.radius} (not ${d.radiusLg}) and its shadow ${d.shadow.slice(0, 40)}`);
+        if (!forced && d.rxBorder !== `1px solid ${d.line}`) bad.push(`${D}: the row of reactions is parted from the rows by ${d.rxBorder}, not 1px in the line`);
+        if (Math.abs(d.rx.b - d.optB - 5) > 0.5 || Math.abs(d.items[0].t - d.rx.b - 4) > 0.5) bad.push(`${D}: the reactions end ${(d.rx.b - d.optB).toFixed(1)}px over the parting line and the first row starts ${(d.items[0].t - d.rx.b).toFixed(1)}px under it, not 4 and 1 and 4`);
+        if (d.items.some((r, k) => k && Math.abs(r.t - d.items[k - 1].b - 2) > 0.5)) bad.push(`${D}: its rows stand ${d.items.slice(1).map((r, k) => (r.t - d.items[k].b).toFixed(1)).join(", ")}px apart, not 2`);
+        if (Math.abs(d.glyph.l - d.item.l - 12) > 0.5 || d.wl === null || Math.abs(d.wl - d.glyph.r - 12) > 0.75) bad.push(`${D}: a row's glyph stands ${(d.glyph.l - d.item.l).toFixed(1)}px in and its words ${d.wl === null ? "?" : (d.wl - d.glyph.r).toFixed(1)}px after it, not 12 and 12`);
+        if (!forced && (/rgba?\(0, 0, 0, 0\)|transparent/.test(d.iBg) === false || d.iBorder !== 0)) bad.push(`${D}: a row at rest has a ground of ${d.iBg} and an edge of ${d.iBorder}px`);
+        if (d.iPx !== d.body || d.iWeight !== "500" || (!forced && d.iColor !== d.ink) || d.iFont !== d.mFont) bad.push(`${D}: a row's words are ${d.iPx}px (body ${d.body}) at ${d.iWeight} in ${d.iColor} (ink ${d.ink}), ${d.iFont === d.mFont ? "the page's face" : "in " + d.iFont}`);
+        if (d.iRadius !== d.radiusMd || d.cursor !== "pointer" || d.touch !== "manipulation" || !/background-color/.test(d.trans)) bad.push(`${D}: a row's corners ${d.iRadius}, cursor ${d.cursor}, touch ${d.touch}, its fill moving by ${d.trans}`);
+        if (!forced && d.fv && d.focusBg !== d.well) bad.push(`${D}: a row the keyboard is on fills ${d.focusBg}, not the well ${d.well}`);
+        if (d.long.menu.w > 20 * d.long.rem + 0.5 || d.long.rects.length < 2 || d.long.rects.some((l) => Math.abs(l - d.long.rects[0]) > 0.75) || d.long.item.r > d.long.menu.r) bad.push(`${D}: a long row leaves the menu ${d.long.menu.w.toFixed(1)}px wide in ${d.long.rects.length} lines starting at ${d.long.rects.map((l) => l.toFixed(0)).join(", ")}`);
+        await shut();
+        const e = await page.evaluate(() => {
+          const A = window.__a68, P = (prop, val, at) => A.probe(prop, val, at), hd = A.head, back = hd.querySelector(":scope > .amb-circle"), who = hd.querySelector(".amb-thread__who"), title = who.querySelector(".amb-thread__title"), sub = who.querySelector(".amb-thread__sub"), to = who.querySelector(".amb-thread__to"), tw = to.querySelector(":scope > span"), ch = to.querySelector(":scope > svg"), ends = [...hd.querySelectorAll(".amb-thread__ends > *")], more = hd.querySelector('.amb-thread__ends [aria-label="More"]'), ts = getComputedStyle(title), ss = getComputedStyle(sub), tos = getComputedStyle(to);
+          hd.scrollIntoView({ block: "center" });
+          const out = { head: A.box(hd), back: A.box(back), who: A.box(who), title: A.box(title), sub: A.box(sub), tw: A.box(tw), ch: A.box(ch), ends: ends.map(A.box), tPx: parseFloat(ts.fontSize), title3: parseFloat(P("fontSize", "var(--amb-text-title3)", hd)), tWeight: ts.fontWeight, tLh: parseFloat(ts.lineHeight), sPx: parseFloat(ss.fontSize), foot: parseFloat(P("fontSize", "var(--amb-text-footnote)", hd)), sColor: ss.color, ink2: P("color", "var(--amb-ink-2)", hd), sLh: parseFloat(ss.lineHeight), toWeight: tos.fontWeight, toBg: tos.backgroundColor, toBorder: parseFloat(tos.borderTopWidth), toLh: parseFloat(tos.lineHeight), toCursor: tos.cursor, toTouch: tos.touchAction, chTrans: getComputedStyle(ch).transitionProperty, maxW: parseFloat(getComputedStyle(hd).maxWidth), rem: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+          /* a long answer line stays inside who, cut by an ellipsis */
+          const was = tw.textContent; tw.textContent = "On ORD 0418, the second of three this week, for the Port store's Tuesday delivery";
+          out.long = { to: A.box(to), tw: A.box(tw), ch: A.box(ch), who: A.box(who), ends: A.box(ends[0]), cut: getComputedStyle(tw).textOverflow, clip: getComputedStyle(tw).overflowX, lh: parseFloat(getComputedStyle(tw).lineHeight) };
+          tw.textContent = was;
+          out.to = A.box(to); out.twWords = A.words(tw); out.toAt = A.box(to.parentElement);
+          /* More's menu at its narrowest: 12rem */
+          more.click(); const mm = document.getElementById(more.getAttribute("aria-controls")); out.moreW = A.box(mm).w; more.click();
+          return out;
+        });
+        const E = `${K} the head's measures`;
+        if (Math.abs(e.back.t - e.head.t - 8) > 0.75 && Math.abs(e.who.t - e.head.t - 8) > 0.75) bad.push(`${E}: its contents stand ${(Math.min(e.back.t, e.who.t) - e.head.t).toFixed(1)}px under its top, not 8`);
+        if (Math.abs(e.who.l - e.back.r - 8) > 0.5 || Math.abs(e.ends[0].l - e.who.r - 8) > 0.5) bad.push(`${E}: who stands ${(e.who.l - e.back.r).toFixed(1)}px after the back circle and ${(e.ends[0].l - e.who.r).toFixed(1)}px before the circles, not 8 and 8`);
+        if (e.ends.length > 1 && Math.abs(e.ends[1].l - e.ends[0].r - 8) > 0.5) bad.push(`${E}: its end circles stand ${(e.ends[1].l - e.ends[0].r).toFixed(1)}px apart, not 8`);
+        if (e.head.w > 36 * e.rem + 0.5) bad.push(`${E}: ${e.head.w.toFixed(1)}px wide, past 36rem`);
+        if (Math.abs(e.tPx - e.title3) > 0.1 || e.tWeight !== "700" || Math.abs(e.tLh - e.tPx * 1.25) > 0.6 || Math.abs(e.title.h - e.tLh) > 1) bad.push(`${E}: the title is ${e.tPx}px (title3 ${e.title3}) at ${e.tWeight}, a line of ${e.tLh} and ${e.title.h.toFixed(1)}px high`);
+        if (Math.abs(e.sub.t - e.title.b) > 0.75 || Math.abs(e.sPx - e.foot) > 0.1 || (!forced && e.sColor !== e.ink2) || Math.abs(e.sLh - e.sPx * 1.35) > 0.6) bad.push(`${E}: the line under the title stands ${(e.sub.t - e.title.b).toFixed(1)}px under it at ${e.sPx}px (footnote ${e.foot}) in ${e.sColor}, a line of ${e.sLh}`);
+        if (Math.abs(e.tw.t - e.sub.b) > 1 || Math.abs(e.ch.l - e.tw.r - 2) > 0.75 || e.toWeight !== "600" || (!forced && !/rgba?\(0, 0, 0, 0\)|transparent/.test(e.toBg)) || e.toBorder !== 0 || Math.abs(e.toLh - e.foot * 1.35) > 0.6 || e.toCursor !== "pointer" || e.toTouch !== "manipulation" || !/transform/.test(e.chTrans)) bad.push(`${E}: the answer line's words stand ${(e.tw.t - e.sub.b).toFixed(1)}px under the line over them, its chevron ${(e.ch.l - e.tw.r).toFixed(1)}px after them, weight ${e.toWeight}, ground ${e.toBg}, edge ${e.toBorder}, a line of ${e.toLh}, cursor ${e.toCursor}, touch ${e.toTouch}, the chevron turning by ${e.chTrans}`);
+        if (!e.twWords || Math.abs(e.twWords.l - e.title.l) > 0.5 || Math.abs(e.to.r - e.ch.r) > 0.75 || Math.abs(e.toAt.r - e.to.r) > 0.75 || Math.abs(e.ch.w - 16) > 0.1 || Math.abs(e.ch.h - 16) > 0.1) bad.push(`${E}: the answer line's words start ${e.twWords ? (e.twWords.l - e.title.l).toFixed(1) : "?"}px from the title's, the line ends ${(e.to.r - e.ch.r).toFixed(1)}px past its chevron and its menu's place ${(e.toAt.r - e.to.r).toFixed(1)}px past the line (a menu turned toward the start ends where the line does), the chevron ${e.ch.w.toFixed(1)} by ${e.ch.h.toFixed(1)}px, not 16`);
+        if (e.long.to.r > e.long.who.r + 0.5 || e.long.ch.r > e.long.who.r + 0.5 || e.long.tw.r > e.long.ch.l + 0.5 || e.long.ch.w < 15.9 || e.long.tw.h > e.long.lh + 1 || e.long.cut !== "ellipsis" || e.long.clip !== "hidden") bad.push(`${E}: a long answer line runs to ${e.long.to.r.toFixed(1)}, its words to ${e.long.tw.r.toFixed(1)} and its chevron (${e.long.ch.w.toFixed(1)}px) to ${e.long.ch.r.toFixed(1)} against who's end at ${e.long.who.r.toFixed(1)}, ${e.long.tw.h.toFixed(1)}px high, cut by ${e.long.cut}, ${e.long.clip}`);
+        if (Math.abs(e.moreW - 12 * e.rem) > 0.5) bad.push(`${E}: More's menu of two short rows is ${e.moreW.toFixed(1)}px wide, not 12rem`);
+        const nb = await page.evaluate(() => { const A = window.__a68, n = A.form.querySelector(".amb-thread__jump-n"), s = getComputedStyle(n), w = A.words(n), b = A.box(n), was = n.textContent; n.textContent = "3"; const one = { b: A.box(n), w: A.words(n) }; n.textContent = "99+"; const three = { b: A.box(n), w: A.words(n) }; n.textContent = was; return { one, three, b, w, radius: s.borderTopLeftRadius, pill: A.probe("borderTopLeftRadius", "var(--amb-radius-pill)", n), bg: s.backgroundColor, accent: A.probe("backgroundColor", "var(--amb-accent)", n), color: s.color, on: A.probe("color", "var(--amb-on-accent)", n), num: s.fontVariantNumeric, shadow: getComputedStyle(n.parentElement).boxShadow, card: A.probe("boxShadow", "var(--amb-shadow-card)", n) }; });
+        if (Math.abs(nb.one.b.h - 20) > 0.5 || nb.one.b.w < nb.one.b.h - 0.1 || !nb.one.w || Math.abs((nb.one.w.l + nb.one.w.r) / 2 - nb.one.b.cx) > 0.1) bad.push(`${J}: a count of one figure is ${nb.one.b.w.toFixed(1)} by ${nb.one.b.h.toFixed(1)}px, its figure ${nb.one.w ? ((nb.one.w.l + nb.one.w.r) / 2 - nb.one.b.cx).toFixed(2) + "px off its middle" : "missing"}`);
+        if (!nb.three.w || nb.three.w.l - nb.three.b.l < 5.5 || nb.three.b.r - nb.three.w.r < 5.5 || Math.abs(nb.three.b.h - 20) > 0.5) bad.push(`${J}: a count of 99+ stands ${nb.three.w ? (nb.three.w.l - nb.three.b.l).toFixed(1) + " and " + (nb.three.b.r - nb.three.w.r).toFixed(1) : "?"}px in from its ends, ${nb.three.b.h.toFixed(1)}px high`);
+        if (Math.abs(nb.b.h - 20) > 0.5 || nb.b.w < 19.5 || nb.radius !== nb.pill || !nb.w || Math.abs((nb.w.l + nb.w.r) / 2 - nb.b.cx) > 0.75 || Math.abs((nb.w.t + nb.w.b) / 2 - nb.b.cy) > 1.5) bad.push(`${J}: its count is ${nb.b.w.toFixed(1)} by ${nb.b.h.toFixed(1)}px, corners ${nb.radius}, its figure ${nb.w ? "off its middle" : "missing"}`);
+        if (!forced && (nb.bg !== nb.accent || nb.color !== nb.on)) bad.push(`${J}: its count is ${nb.color} on ${nb.bg}, not on-accent on the accent`);
+        if (!/tabular-nums/.test(nb.num) || nb.shadow !== nb.card) bad.push(`${J}: its figure is ${nb.num}, its circle's shadow ${nb.shadow.slice(0, 40)}`);
+        /* (6) a menu turned at the other end: a line of mine, and More at the head's start */
+        const fl2 = await page.evaluate(() => {
+          const A = window.__a68, out = {};
+          const mine = A.th.querySelector(':scope > .amb-msg--mine > button.amb-msg__text[aria-controls]'), li = mine.closest(".amb-msg");
+          li.style.position = "fixed"; li.style.left = "8px"; li.style.top = "200px"; li.style.width = "120px";
+          mine.click(); const m1 = document.getElementById(mine.getAttribute("aria-controls")); out.mine = { flip: m1.hasAttribute("data-amb-flip"), box: A.box(m1), li: A.box(li) }; mine.click();
+          li.style.position = li.style.left = li.style.top = li.style.width = "";
+          const ends = A.head.querySelector(".amb-thread__ends"), more = ends.querySelector('[aria-label="More"]');
+          ends.style.position = "fixed"; ends.style.left = "8px"; ends.style.top = "200px";
+          more.click(); const m2 = document.getElementById(more.getAttribute("aria-controls")); out.more = { flip: m2.hasAttribute("data-amb-flip"), box: A.box(m2), at: A.box(more) }; more.click();
+          ends.style.position = ends.style.left = ends.style.top = "";
+          out.vw = document.documentElement.clientWidth;
+          return out;
+        });
+        if (!fl2.mine.flip || Math.abs(fl2.mine.box.l - fl2.mine.li.l) > 1 || fl2.mine.box.r > fl2.vw + 0.5) bad.push(`${K} a menu of mine at the window's start: ${fl2.mine.flip ? "turned" : "not turned"}, from ${fl2.mine.box.l.toFixed(1)} (its line from ${fl2.mine.li.l.toFixed(1)})`);
+        if (!fl2.more.flip || Math.abs(fl2.more.box.l - fl2.more.at.l) > 1) bad.push(`${K} More at the window's start: ${fl2.more.flip ? "turned" : "not turned"}, its menu from ${fl2.more.box.l.toFixed(1)} (the circle from ${fl2.more.at.l.toFixed(1)})`);
+        /* (7) a tap in a sheet leaves an open line and an open menu on the page behind it open */
+        await page.evaluate(() => document.querySelector('[aria-controls="part-acts-3"]').scrollIntoView({ block: "center" }));
+        await tapAt('[aria-controls="part-acts-3"]');
+        await page.evaluate(() => { const A = window.__a68, more = A.head.querySelector('.amb-thread__ends [aria-label="More"]'); const d = document.createElement("dialog"); d.className = "amb-sheet"; d.id = "probe68"; d.setAttribute("aria-label", "A sheet"); const p = document.createElement("p"); p.textContent = "Words in a sheet"; p.id = "probe68-p"; d.append(p); document.getElementById("sheet-actions").after(d); d.showModal(); window.__more = more; });
+        await page.waitForTimeout(80);
+        await tapAt("#probe68-p");
+        const ly = await page.evaluate(() => ({ line: document.querySelector('[aria-controls="part-acts-3"]').getAttribute("aria-expanded") }));
+        await page.evaluate(() => document.getElementById("probe68").close());
+        await shut();
+        await page.evaluate(() => { const more = window.__more; more.scrollIntoView({ block: "center" }); more.click(); document.getElementById("probe68").showModal(); });
+        await page.waitForTimeout(80);
+        await tapAt("#probe68-p");
+        const ly2 = await page.evaluate(() => { const o = window.__more.getAttribute("aria-expanded"); document.getElementById("probe68").close(); window.__more.click(); return o; });
+        if (ly.line !== "true" || ly2 !== "true") bad.push(`${K}: a tap in a sheet shut ${ly.line !== "true" ? "the open line" : ""}${ly.line !== "true" && ly2 !== "true" ? " and " : ""}${ly2 !== "true" ? "the open menu" : ""} on the page behind it`);
+        /* (8) a line the app draws open is placed as it lands: the last line drawn again with its menu open opens over the line */
+        const drawn = await page.evaluate(() => new Promise((done) => {
+          const A = window.__a68, ls = [...A.th.querySelectorAll(":scope > .amb-msg > button.amb-msg__text[aria-controls]")], b = ls[ls.length - 1], li = b.closest(".amb-msg");
+          li.scrollIntoView({ block: "center" });
+          const c = li.cloneNode(true); c.querySelector(".amb-msg__text").setAttribute("aria-expanded", "true"); const acts = c.querySelector(".amb-msg__acts"); acts.hidden = false; acts.removeAttribute("data-amb-up");
+          li.replaceWith(c);
+          setTimeout(() => { const o = { up: acts.hasAttribute("data-amb-up"), box: A.box(acts), li: A.box(c) }; c.querySelector(".amb-msg__text").click(); done(o); }, 60);
+        }));
+        if (!drawn.up || drawn.box.b > drawn.li.t + 0.5) bad.push(`${K}: a last line drawn open by the app is ${drawn.up ? "marked up" : "not placed"}, its menu's foot ${(drawn.box.b - drawn.li.t).toFixed(1)}px from the line's top`);
+        /* (8b) a line near the foot of what scrolls it opens its menu over it, though the window has room under that foot: the menu stays
+           inside the scroller's view, never cut by its edge */
+        const sb = await page.evaluate(() => new Promise((done) => {
+          const A = window.__a68, sc = A.scroller();
+          if (sc === document.scrollingElement) { done(null); return; }
+          sc.style.height = sc.style.maxHeight = Math.round(innerHeight * 0.55) + "px";
+          const b = document.querySelector('[aria-controls="part-acts-3"]'), li = b.closest(".amb-msg");
+          sc.scrollTop += A.box(li).b - (A.box(sc).b - 40);
+          setTimeout(() => {
+            const s0 = A.box(sc), l0 = A.box(li);
+            b.click(); const m = document.getElementById("part-acts-3"), o = { up: m.hasAttribute("data-amb-up"), menu: A.box(m), sc: s0, li: l0, vh: innerHeight }; b.click();
+            sc.style.height = sc.style.maxHeight = ""; done(o);
+          }, 60);
+        }));
+        if (!sb) seen.push(`${K}: the page scrolls itself, so no scroller's foot stands over the window's`);
+        else if (sb.vh - sb.sc.b < sb.menu.h + 16 || sb.sc.b - sb.li.b > sb.menu.h) seen.push(`${K}: a line at a scroller's foot not read (the scroller ends ${sb.sc.b.toFixed(0)}, the line ${sb.li.b.toFixed(0)}, the menu ${sb.menu.h.toFixed(0)}px)`);
+        else if (!sb.up || sb.menu.b > sb.sc.b + 0.5) bad.push(`${K}: a line ${(sb.sc.b - sb.li.b).toFixed(1)}px over its scroller's foot opened its menu ${sb.up ? "over it" : "under it"}, its foot at ${sb.menu.b.toFixed(1)} against the scroller's at ${sb.sc.b.toFixed(1)}`);
+        /* (9) the keyboard: Enter on More while the answer line's menu is open shuts that one; Escape gives More the focus back; an
+           Escape with the focus nowhere in a menu shuts every open menu */
+        await page.evaluate(() => window.__a68.head.scrollIntoView({ block: "center" }));
+        await tapAt(".amb-thread__to");
+        await page.evaluate(() => window.__a68.head.querySelector('.amb-thread__ends [aria-label="More"]').focus());
+        await page.keyboard.press("Enter"); await page.waitForTimeout(60);
+        const k1 = await page.evaluate(() => { const h = window.__a68.head; return { to: h.querySelector(".amb-thread__to").getAttribute("aria-expanded"), more: h.querySelector('[aria-label="More"]').getAttribute("aria-expanded") }; });
+        if (k1.to !== "false" || k1.more !== "true") bad.push(`${K}: Enter on More left the answer line's menu ${k1.to} and More's ${k1.more}`);
+        await page.evaluate(() => document.querySelector("#part-more > .amb-menu__item").focus());
+        await page.keyboard.press("Escape"); await page.waitForTimeout(60);
+        const k2 = await page.evaluate(() => { const m = window.__a68.head.querySelector('[aria-label="More"]'); return { ex: m.getAttribute("aria-expanded"), focus: document.activeElement === m }; });
+        if (k2.ex !== "false" || !k2.focus) bad.push(`${K}: Escape in More's menu left it ${k2.ex}, the focus ${k2.focus ? "on More" : "elsewhere"}`);
+        await tapAt(".amb-thread__to");
+        await page.evaluate(() => document.activeElement && document.activeElement.blur());
+        await page.keyboard.press("Escape"); await page.waitForTimeout(60);
+        if ((await page.evaluate(() => window.__a68.head.querySelector(".amb-thread__to").getAttribute("aria-expanded"))) !== "false") bad.push(`${K}: an Escape with the focus outside the open menu left it open`);
+        /* (10) a tap elsewhere (the head's title, which acts on nothing) shuts an open menu, and an open line */
+        await tapAt(".amb-thread__to");
+        await tapAt(".amb-thread__head .amb-thread__title");
+        const t1 = await page.evaluate(() => window.__a68.head.querySelector(".amb-thread__to").getAttribute("aria-expanded"));
+        await page.evaluate(() => document.querySelector('[aria-controls="part-acts-3"]').scrollIntoView({ block: "center" }));
+        await tapAt('[aria-controls="part-acts-3"]');
+        await page.evaluate(() => { const A = window.__a68, sc = A.scroller(), b = document.querySelector('[aria-controls="part-acts-3"]'); sc.scrollTop += A.box(b).t - A.box(A.head).b - 60; });
+        await tapAt(".amb-thread__head .amb-thread__title");
+        const t2 = await page.evaluate(() => document.querySelector('[aria-controls="part-acts-3"]').getAttribute("aria-expanded"));
+        if (t1 !== "false" || t2 !== "false") bad.push(`${K}: a tap elsewhere left ${t1 !== "false" ? "the open menu " + t1 : ""}${t2 !== "false" ? " the open line " + t2 : ""}`);
+        await shut();
+        /* (11) in a sheet: Escape in a menu shuts it, gives its control the focus and the sheet stays; a sheet asked to shut straight
+           after is told no; a second Escape shuts the sheet */
+        await page.evaluate(() => { const A = window.__a68, d = document.getElementById("probe68"), c = A.head.cloneNode(true); c.querySelectorAll("[id]").forEach((x) => { x.id = "s68-" + x.id; }); c.querySelectorAll("[aria-controls]").forEach((x) => x.setAttribute("aria-controls", "s68-" + x.getAttribute("aria-controls"))); c.querySelectorAll("[aria-expanded]").forEach((x) => x.setAttribute("aria-expanded", "false")); c.querySelectorAll(".amb-menu").forEach((x) => { x.hidden = true; }); d.append(c); d.showModal(); });
+        await page.waitForTimeout(80);
+        await tapAt("#probe68 .amb-thread__to");
+        await page.evaluate(() => { document.querySelector("#s68-part-to > .amb-menu__item").focus(); window.__esc = null; document.addEventListener("keydown", (e) => { if (e.key === "Escape" && window.__esc === null) window.__esc = e.defaultPrevented; }); });
+        await page.keyboard.press("Escape"); await page.waitForTimeout(60);
+        const sh = await page.evaluate(() => { const to = document.querySelector("#probe68 .amb-thread__to"); return { ex: to.getAttribute("aria-expanded"), focus: document.activeElement === to, open: document.getElementById("probe68").open, taken: window.__esc }; });
+        if (sh.taken !== true) bad.push(`${K}: an app's own Escape listener reads the Escape that shut a menu as ${sh.taken === null ? "never sent" : "not taken"}`);
+        if (sh.ex !== "false" || !sh.focus || !sh.open) bad.push(`${K}: Escape in a menu in a sheet left it ${sh.ex}, the focus ${sh.focus ? "on its control" : "elsewhere"}, the sheet ${sh.open ? "open" : "shut"}`);
+        await tapAt("#probe68 .amb-thread__to");
+        const asked = await page.evaluate(() => new Promise((done) => {
+          const d = document.getElementById("probe68"), row = document.querySelector("#s68-part-to > .amb-menu__item");
+          row.focus(); row.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+          const c1 = new Event("cancel", { cancelable: true }); d.dispatchEvent(c1);
+          setTimeout(() => { const c2 = new Event("cancel", { cancelable: true }); d.dispatchEvent(c2); done([c1.defaultPrevented, c2.defaultPrevented]); }, 20);
+        }));
+        if (asked[0] !== true || asked[1] !== false) bad.push(`${K}: a sheet asked to shut straight after an Escape that shut its menu was told ${asked[0] ? "no" : "yes"}, and later ${asked[1] ? "no" : "yes"}`);
+        await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+        if (await page.evaluate(() => document.getElementById("probe68").open)) bad.push(`${K}: a second Escape did not shut the sheet`);
+        /* (13) an app's own bare button rule, in a stylesheet of the page's origin, reaches neither a menu's rows nor the answer line */
+        if (width === 390 && scheme === "light" && !forced) {
+          await page.route("**/consumer-68.css", (r) => r.fulfill({ contentType: "text/css", body: "button { font: italic 700 13px/1 monospace; letter-spacing: 2px; text-transform: uppercase; text-align: center; margin: 6px; padding: 9px 13px; color: rgb(255, 0, 0); background: rgb(255, 255, 0); border: 3px solid rgb(255, 0, 0); }" }));
+          await page.evaluate(() => new Promise((done) => { const b = document.createElement("button"); b.id = "probe68-bare"; b.type = "button"; b.textContent = "x"; document.body.append(b); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "./consumer-68.css"; l.id = "probe68-css"; l.onload = done; l.onerror = done; document.head.append(l); }));
+          await page.evaluate(() => document.querySelector('[aria-controls="part-acts-3"]').scrollIntoView({ block: "center" }));
+          await tapAt('[aria-controls="part-acts-3"]');
+          const cs = await page.evaluate(() => {
+            const A = window.__a68, P = (prop, val, at) => A.probe(prop, val, at), menu = document.getElementById("part-acts-3"), it = menu.querySelector(":scope > .amb-menu__item"), is = getComputedStyle(it), g = it.querySelector(":scope > svg"), w = A.words(it);
+            const face = getComputedStyle(menu.closest(".amb-thread")).fontFamily, bare = getComputedStyle(document.getElementById("probe68-bare")).fontFamily;
+            const row = { in: A.box(it).l - A.box(menu).l, g: A.box(g).l - A.box(it).l, w: w ? w.l - A.box(g).r : null, h: A.box(it).h, px: parseFloat(is.fontSize), body: parseFloat(P("fontSize", "var(--amb-text-body)", menu)), font: is.fontFamily, style: is.fontStyle, weight: is.fontWeight, ls: is.letterSpacing, tt: is.textTransform, color: is.color, ink: P("color", "var(--amb-ink)", menu), bg: is.backgroundColor, border: parseFloat(is.borderTopWidth) };
+            it.closest(".amb-msg").querySelector(".amb-msg__text").click();
+            const hd = A.head, title = hd.querySelector(".amb-thread__title"), to = hd.querySelector(".amb-thread__to"), tw = to.querySelector(":scope > span"), ch = to.querySelector(":scope > svg"), ts = getComputedStyle(to), tww = A.words(tw);
+            hd.scrollIntoView({ block: "center" });
+            const line = { wl: tww ? tww.l - A.box(title).l : null, end: A.box(to).r - A.box(ch).r, font: ts.fontFamily, tFont: getComputedStyle(title).fontFamily, px: parseFloat(ts.fontSize), foot: parseFloat(P("fontSize", "var(--amb-text-footnote)", hd)), style: ts.fontStyle, weight: ts.fontWeight, ls: ts.letterSpacing, tt: ts.textTransform, color: ts.color, accent: P("color", "var(--amb-accent)", to), bg: ts.backgroundColor, border: parseFloat(ts.borderTopWidth), h: A.box(to).h };
+            document.getElementById("probe68-css").remove(); document.getElementById("probe68-bare").remove();
+            return { face, bare, row, line };
+          });
+          const X = `${K} under an app's bare button rule`;
+          if (!/monospace/.test(cs.bare)) bad.push(`${X}: the rule is not live (a bare button is in ${cs.bare})`);
+          else {
+            const r = cs.row, l = cs.line;
+            if (Math.abs(r.in - 5) > 0.5 || Math.abs(r.g - 12) > 0.5 || r.w === null || Math.abs(r.w - 12) > 0.75 || r.h < 44) bad.push(`${X}: a menu's row stands ${r.in.toFixed(1)}px in, its glyph ${r.g.toFixed(1)}px in and its words ${r.w === null ? "?" : r.w.toFixed(1)}px after it, ${r.h.toFixed(1)}px high`);
+            if (r.font !== cs.face || r.style !== "normal" || Math.abs(r.px - r.body) > 0.1 || r.weight !== "500" || r.ls !== "normal" || r.tt !== "none" || r.color !== r.ink || !/rgba?\(0, 0, 0, 0\)|transparent/.test(r.bg) || r.border !== 0) bad.push(`${X}: a menu's row is ${r.style} ${r.weight} ${r.px}px (body ${r.body}) in ${r.font === cs.face ? "the page's face" : r.font}, spaced ${r.ls}, ${r.tt}, ${r.color} on ${r.bg}, an edge of ${r.border}px`);
+            if (l.wl === null || Math.abs(l.wl) > 0.5 || Math.abs(l.end) > 0.75 || l.h < 44) bad.push(`${X}: the answer line's words start ${l.wl === null ? "?" : l.wl.toFixed(1)}px from the title's, the line ends ${l.end.toFixed(1)}px past its chevron, ${l.h.toFixed(1)}px high`);
+            if (l.font !== l.tFont || l.style !== "normal" || Math.abs(l.px - l.foot) > 0.1 || l.weight !== "600" || l.ls !== "normal" || l.tt !== "none" || l.color !== l.accent || !/rgba?\(0, 0, 0, 0\)|transparent/.test(l.bg) || l.border !== 0) bad.push(`${X}: the answer line is ${l.style} ${l.weight} ${l.px}px (footnote ${l.foot}) in ${l.font === l.tFont ? "the title's face" : l.font}, spaced ${l.ls}, ${l.tt}, ${l.color} on ${l.bg}, an edge of ${l.border}px`);
+          }
+        }
+        /* (14) the keyboard (the review's M4, M5, L1 and L2): a choice made by Enter shuts its menu and gives its control the focus back; Tab
+           past a menu's last row shuts it; a menu opened shuts an open line, and a line opened shuts an open menu, though the focus never
+           left it (a script's click, as a screen reader's may be); ArrowUp from a line's reactions goes to its last row */
+        await page.evaluate(() => window.__a68.head.scrollIntoView({ block: "center" }));
+        await page.evaluate(() => window.__a68.head.querySelector(".amb-thread__to").focus());
+        await page.keyboard.press("Enter"); await page.waitForTimeout(40);
+        await page.keyboard.press("Tab"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); await page.waitForTimeout(60);
+        const kc = await page.evaluate(() => { const to = window.__a68.head.querySelector(".amb-thread__to"); return { ex: to.getAttribute("aria-expanded"), focus: document.activeElement === to, on: document.activeElement ? document.activeElement.className || document.activeElement.nodeName : "none" }; });
+        if (kc.ex !== "false" || !kc.focus) bad.push(`${K}: a choice made by Enter left its menu ${kc.ex}, the focus on ${kc.focus ? "its control" : kc.on}`);
+        await page.evaluate(() => { const more = window.__a68.head.querySelector('.amb-thread__ends [aria-label="More"]'); more.focus(); });
+        await page.keyboard.press("Enter"); await page.waitForTimeout(40);
+        await page.evaluate(() => { const rows = document.querySelectorAll("#part-more > .amb-menu__item"); rows[rows.length - 1].focus(); });
+        await page.keyboard.press("Tab"); await page.waitForTimeout(60);
+        const kt = await page.evaluate(() => { const more = window.__a68.head.querySelector('.amb-thread__ends [aria-label="More"]'); return { ex: more.getAttribute("aria-expanded"), hidden: document.getElementById("part-more").hidden, inside: document.getElementById("part-more").contains(document.activeElement) }; });
+        if (kt.inside) bad.push(`${K}: Tab from More's last row stayed in the menu`);
+        else if (kt.ex !== "false" || !kt.hidden) bad.push(`${K}: Tab past More's last row left its menu ${kt.ex}, ${kt.hidden ? "hidden" : "shown"}`);
+        /* a line's acts too: Tab past its last row shuts the line (the re-check's M2: it stood open over the next line's words, which took the focus) */
+        await page.evaluate(() => { const b = document.querySelector('[aria-controls="part-acts-4"]'); b.scrollIntoView({ block: "center" }); if (b.getAttribute("aria-expanded") !== "true") b.click(); const rows = document.querySelectorAll("#part-acts-4 > .amb-menu__item"); rows[rows.length - 1].focus(); });
+        await page.keyboard.press("Tab"); await page.waitForTimeout(60);
+        const ka = await page.evaluate(() => { const b = document.querySelector('[aria-controls="part-acts-4"]'), m = document.getElementById("part-acts-4"); return { ex: b.getAttribute("aria-expanded"), hidden: m.hidden, inside: m.contains(document.activeElement) }; });
+        if (ka.inside) bad.push(`${K}: Tab from a line's last row stayed in its menu`);
+        else if (ka.ex !== "false" || !ka.hidden) bad.push(`${K}: Tab past a line's last row left it ${ka.ex}, its menu ${ka.hidden ? "hidden" : "shown"}`);
+        await page.evaluate(() => { const b = document.querySelector('[aria-controls="part-acts-4"]'); if (b.getAttribute("aria-expanded") === "true") b.click(); });
+        await page.evaluate(() => { const more = window.__a68.head.querySelector('.amb-thread__ends [aria-label="More"]'); if (more.getAttribute("aria-expanded") === "true") more.click(); });
+        const kl = await page.evaluate(() => {
+          const A = window.__a68, more = A.head.querySelector('.amb-thread__ends [aria-label="More"]'), line = document.querySelector('[aria-controls="part-acts-3"]');
+          line.click(); more.click(); const a = { line: line.getAttribute("aria-expanded"), more: more.getAttribute("aria-expanded") };
+          line.click(); const b = { line: line.getAttribute("aria-expanded"), more: more.getAttribute("aria-expanded") };
+          if (line.getAttribute("aria-expanded") === "true") line.click(); if (more.getAttribute("aria-expanded") === "true") more.click();
+          return { a, b };
+        });
+        if (kl.a.line !== "false" || kl.a.more !== "true") bad.push(`${K}: More opened by a click with a line open left the line ${kl.a.line} and More ${kl.a.more}: one open at a time`);
+        if (kl.b.line !== "true" || kl.b.more !== "false") bad.push(`${K}: a line opened by a click with More open left the line ${kl.b.line} and More ${kl.b.more}: one open at a time`);
+        await page.evaluate(() => { const b = document.querySelector('[aria-controls="part-acts-3"]'); b.scrollIntoView({ block: "center" }); b.focus(); });
+        await page.keyboard.press("Enter"); await page.waitForTimeout(60);
+        await page.evaluate(() => document.querySelector("#part-acts-3 .amb-react__opt").focus());
+        await page.keyboard.press("ArrowUp"); await page.waitForTimeout(30);
+        const ku = await page.evaluate(() => { const rows = [...document.querySelectorAll("#part-acts-3 > .amb-menu__item")]; return { at: rows.indexOf(document.activeElement), n: rows.length }; });
+        if (ku.at !== ku.n - 1) bad.push(`${K}: ArrowUp from a line's reactions went to row ${ku.at + 1} of ${ku.n}, not the last`);
+        await shut();
+        /* (15) a short thread brings the box up under the head: a menu of the head stands over the box, every row taken by a tap (the
+           review's H2) */
+        const hb = await page.evaluate(() => {
+          const A = window.__a68, lis = [...A.th.children];
+          lis.forEach((x, i) => { if (i > 1) x.style.display = "none"; });
+          A.head.scrollIntoView({ block: "start" });
+          const out = [];
+          for (const [n, c] of [["More", A.head.querySelector('.amb-thread__ends [aria-label="More"]')], ["the answer line", A.head.querySelector(".amb-thread__to")]]) {
+            c.click(); const m = document.getElementById(c.getAttribute("aria-controls"));
+            out.push({ n, over: A.box(m).b > A.box(A.form).t + 1, rows: [...m.querySelectorAll(":scope > .amb-menu__item")].map((r) => A.hits(r)) });
+            c.click();
+          }
+          lis.forEach((x) => { x.style.display = ""; });
+          return out;
+        });
+        for (const o of hb) {
+          if (!o.over) seen.push(`${K} a short thread: ${o.n}'s menu did not reach the box`);
+          else if (o.rows.some((h) => !h)) bad.push(`${K} a short thread: ${o.n}'s menu runs over the box and ${o.rows.filter((h) => !h).length} of its ${o.rows.length} rows are covered (a hit at a row's middle lands elsewhere)`);
+        }
+        /* (16) a long choice keeps the answer line's menu inside the window: it hangs from the head's start (the review's M2) */
+        const lc = await page.evaluate(() => {
+          const A = window.__a68, to = A.head.querySelector(".amb-thread__to"), m = document.getElementById(to.getAttribute("aria-controls")), row = m.querySelector(":scope > .amb-menu__item"), was = row.firstChild.textContent;
+          A.head.scrollIntoView({ block: "center" });
+          row.firstChild.textContent = "ORD 0418, the second of three orders this week, for the Port store's Tuesday delivery";
+          to.click(); const o = { box: A.box(m), vw: document.documentElement.clientWidth, rh: A.box(row).h }; to.click();
+          row.firstChild.textContent = was; return o;
+        });
+        if (lc.box.l < -0.5 || lc.box.r > lc.vw + 0.5) bad.push(`${K}: with a long choice the answer line's menu stands ${lc.box.l.toFixed(1)} to ${lc.box.r.toFixed(1)} in a window of ${lc.vw}`);
+        seen.push(`${K}: a long choice's menu ${lc.box.l.toFixed(1)} to ${lc.box.r.toFixed(1)} of ${lc.vw}, the row ${lc.rh.toFixed(0)}px high`);
+        /* (17) at 200% text the count on the way down holds its figure: as high as its line and as wide (the review's L4) */
+        const ct = await page.evaluate(() => {
+          const A = window.__a68, n = A.form.querySelector(".amb-thread__jump-n");
+          document.documentElement.style.fontSize = "200%";
+          const s = getComputedStyle(n), o = { h: A.box(n).h, w: A.box(n).w, px: parseFloat(s.fontSize), lh: parseFloat(s.lineHeight) };
+          document.documentElement.style.fontSize = ""; return o;
+        });
+        if (ct.h < ct.px * 1.25 - 0.5 || ct.w < ct.h - 0.5) bad.push(`${K}: at 200% text the count is ${ct.w.toFixed(1)} by ${ct.h.toFixed(1)}px for ${ct.px}px figures (its line ${ct.lh}px)`);
+        /* (18) a line written open in the page's own markup is placed as the page opens, and moves nothing: the Parts' last line, below the
+           window, opens over its line (the review's M1) */
+        if (width === 390 && scheme === "light" && !forced) {
+          const p2 = await context.newPage();
+          await p2.route("**/specimen/", async (r) => { const res = await r.fetch(); const html = (await res.text()).replace('aria-expanded="false" aria-controls="part-acts-6"', 'aria-expanded="true" aria-controls="part-acts-6"').replace('id="part-acts-6" hidden', 'id="part-acts-6"'); await r.fulfill({ response: res, body: html }); });
+          await p2.goto(URL, { waitUntil: "load" });
+          await p2.waitForTimeout(200);
+          const wo = await p2.evaluate(() => { const m = document.getElementById("part-acts-6"), t = document.getElementById("top"); const m2 = document.getElementById("part-acts-2"); return { written: !!m && !m.hidden, up: !!m && m.hasAttribute("data-amb-up"), up2: !m2 || m2.hidden ? null : m2.hasAttribute("data-amb-up"), y: t ? t.scrollTop : -1, py: document.scrollingElement.scrollTop }; });
+          await p2.close();
+          if (!wo.written) bad.push(`${K}: the specimen served with its last line open did not hold it open`);
+          else if (!wo.up || wo.y > 0 || wo.py > 0) bad.push(`${K}: a line written open below the window is ${wo.up ? "placed" : "not placed"} as the page opens, the page scrolled ${wo.y}px and ${wo.py}px`);
+          /* out of sight, a line reads its own place: the specimen's second line, written open with four lines under it, keeps its menu under
+             it (read on the window, it went over the first line and took its taps) */
+          if (wo.up2 === null) bad.push(`${K}: the specimen's second line is not written open`);
+          else if (wo.up2) bad.push(`${K}: the second line, written open with lines under it, was placed over its line as the page opened`);
+          /* (21) a line the app draws open above the window reads its own place, and a box the page does not draw bounds nothing there (the
+             re-check's L1: a hidden box measures 0, which turned such a menu over its line) */
+          const hz = await page.evaluate(() => new Promise((done) => {
+            const A = window.__a68, sc = A.scroller(), li = document.querySelector('[aria-controls="part-acts-5"]').closest(".amb-msg");
+            li.scrollIntoView({ block: "center", behavior: "instant" });
+            sc.scrollTo({ top: sc.scrollTop + A.box(li).b + 40, behavior: "instant" });
+            const f = document.createElement("form"); f.className = "amb-compose"; f.hidden = true; document.querySelector(".amb-shell").appendChild(f);
+            const c = li.cloneNode(true), acts = c.querySelector(".amb-msg__acts");
+            c.querySelector(".amb-msg__text").setAttribute("aria-expanded", "true"); acts.hidden = false;
+            li.replaceWith(c);
+            setTimeout(() => { const o = { up: acts.hasAttribute("data-amb-up"), b: A.box(c).b }; c.replaceWith(li); f.remove(); done(o); }, 80);
+          }));
+          if (hz.b > 0) bad.push(`${K}: the line drawn open for the box not drawn stood in the window (its foot at ${hz.b.toFixed(0)}), so it proves nothing`);
+          else if (hz.up) bad.push(`${K}: a line the app drew open above the window, with a box the page does not draw, turned its menu over its line`);
+        }
+      } else {
+        /* (4) a phone held wide: the head rides down onto the box, and the box stands over it */
+        const w = await page.evaluate(() => {
+          const A = window.__a68, f = A.form, add = f.querySelector(":scope > .amb-compose__add"), area = f.querySelector(":scope > textarea"), send = f.querySelector(":scope > textarea ~ .amb-circle"), ref = f.querySelector(":scope > .amb-compose__ref .amb-circle");
+          add.scrollIntoView({ block: "center" });
+          const hb = A.box(A.head), fb = A.box(f), over = hb.b > fb.t && hb.t < fb.b;
+          return { over, head: hb, form: fb, hits: [["the circle that adds a photo", add], ["the field", area], ["Send", send], ["the reply line's cancel", ref]].filter((x) => x[1]).map(([n, e]) => [n, A.hits(e)]), bg: getComputedStyle(f).backgroundColor, ground: A.probe("backgroundColor", "var(--amb-table-ground, var(--amb-base))", f.parentElement) };
+        });
+        if (!w.over) seen.push(`${K}: the head did not reach the box at this scroll (head ${w.head.t.toFixed(0)} to ${w.head.b.toFixed(0)}, box from ${w.form.t.toFixed(0)})`);
+        else seen.push(`${K}: the head ${w.head.t.toFixed(0)} to ${w.head.b.toFixed(0)} over the box from ${w.form.t.toFixed(0)}`);
+        for (const [n, ok] of w.hits) if (!ok) bad.push(`${K}: ${n} is covered where it stands (a hit at its middle lands elsewhere)`);
+        if (w.bg !== w.ground) bad.push(`${K}: the box's ground is ${w.bg}, not the thread's ${w.ground}`);
+        /* (12) on a short screen a line's menu stands whole between the head (or, with no head, the app bar) and the dock under the thread,
+           what scrolls the line moving to make room; a menu taller than that room stands from the head's foot, its first rows in sight; and
+           every row in sight is taken by a tap. Read on the lines the review found cut (the first, the third, a photo's), each from the middle
+           of the screen, and on a line just under the head and just under the bar, made tall (the review's H1: at 320 by 568 two rows stood
+           under the tab bar, at 568 by 320 seven of a photo's eight) */
+        const room68 = (id, place, noHead, opt) => page.evaluate(([id, place, noHead, opt]) => {
+          const A = window.__a68, sc = A.scroller(), b = document.querySelector(`[aria-controls="${id}"]`), li = b.closest(".amb-msg"), w = b.lastChild;
+          /* a short thread: the line is its thread's last, so its box stands straight under it */
+          const after = opt === "short" ? [...li.parentElement.children].slice([...li.parentElement.children].indexOf(li) + 1) : [];
+          after.forEach((x) => { x.style.display = "none"; });
+          if (noHead) { A.head.style.display = "none"; window.__words = w.textContent; w.textContent += " And a second sentence, long enough to make this line tall on a phone held wide. And a third one, to be sure of it. And a fourth, and a fifth, since the line must stand taller than the room the bar leaves over it."; }
+          /* what floats over the line: its own thread's head where it has one, else the page's app bar where one stands at the window's top */
+          const th = li.closest(".amb-thread"), own = !noHead && th && th.previousElementSibling && th.previousElementSibling.matches(".amb-thread__head") ? th.previousElementSibling : null;
+          const bar = [...document.querySelectorAll(".amb-appbar")].find((x) => x.getClientRects().length && A.box(x).t <= 1 && !x.closest(".amb-thread"));
+          const cap = own || bar || null, capOn = !!cap;
+          /* the specimen's scroller glides: every scroll here is at once */
+          li.scrollIntoView({ block: "center", behavior: "instant" });
+          if (place === "top") sc.scrollTo({ top: sc.scrollTop + A.box(li).t - (capOn ? A.box(cap).b : 0) - 2, behavior: "instant" });
+          /* partly under the head: the line's top 12px behind the head's foot */
+          if (place === "under") sc.scrollTo({ top: sc.scrollTop + A.box(li).t - A.box(cap).b + 12, behavior: "instant" });
+          /* partly under the dock: the line's foot 12px behind the dock's top */
+          const dk = document.querySelector(".amb-shell").querySelector(":scope > .amb-dock");
+          if (place === "dock") sc.scrollTo({ top: sc.scrollTop + A.box(li).b - A.box(dk).t - 12, behavior: "instant" });
+          /* the scroller as the specimen draws it, gliding: the menu still stands where it belongs at once */
+          if (opt === "glide") sc.style.scrollBehavior = "smooth";
+          b.click();
+          /* after the menu has moved what scrolls it: the head floats over the line only while it is held under the bar (a thread moved down
+             stands its head in the flow, and a menu may stand over it) */
+          const held = own && A.box(own).t <= (bar ? A.box(bar).b : 0) + 1, over = held ? own : bar || null;
+          const m = document.getElementById(id), top = over ? A.box(over).b : sc === document.scrollingElement ? 0 : A.box(sc).t, dock = document.querySelector(".amb-shell").querySelector(":scope > .amb-dock");
+          const lim = Math.min(innerHeight, dock && dock.getClientRects().length ? A.box(dock).t : innerHeight, sc === document.scrollingElement ? innerHeight : A.box(sc).b);
+          const topBar = bar ? A.box(bar).b : sc === document.scrollingElement ? 0 : A.box(sc).t;
+          const o = { up: m.hasAttribute("data-amb-up"), held: !!held, box: A.box(m), top, topBar, lim, li: A.box(li), rows: [...m.querySelectorAll(":scope > .amb-menu__item, :scope > .amb-react > .amb-react__opt")].map((r) => ({ ...A.box(r), hit: A.hits(r) })) };
+          b.click();
+          if (opt === "glide") sc.style.scrollBehavior = "auto";
+          after.forEach((x) => { x.style.display = ""; });
+          if (noHead) { A.head.style.display = ""; w.textContent = window.__words; }
+          return o;
+        }, [id, place, noHead, opt]);
+        const where68 = { middle: "", top: ", just under the head", under: ", partly under the head", dock: ", partly under the dock" };
+        for (const [id, place, noHead, opt] of [["part-acts-1", "middle", false], ["part-acts-3", "middle", false], ["photo-acts-2", "middle", false], ["part-acts-3", "top", false], ["part-acts-3", "top", true], ["part-acts-3", "under", false], ["part-acts-3", "dock", false], ["part-acts-1", "middle", false, "glide"], ["part-acts-3", "top", false, "short"]]) {
+          if (!(await page.evaluate((id) => !!document.querySelector(`[aria-controls="${id}"]`), id))) { bad.push(`${K}: no line opens ${id}`); continue; }
+          const g = await room68(id, place, noHead, opt || ""), W = `${K} ${id}${noHead ? ", just under the app bar" : where68[place]}${opt === "glide" ? ", the page gliding" : opt === "short" ? ", its thread's last line" : ""}`, room = g.lim - g.top;
+          /* a menu that fits under the held head stands there; one that fits only under the bar stands over the head (it is drawn over it,
+             the re-check's M1), its line clear of the head; a taller one from the bar's foot */
+          const roomBar = g.lim - g.topBar, under = g.box.h <= room - 0.5, overHead = !under && g.box.h <= roomBar - 0.5;
+          if (g.box.t < (under ? g.top : g.topBar) - 0.5) bad.push(`${W}: its menu's top stands ${((under ? g.top : g.topBar) - g.box.t).toFixed(1)}px under the ${under && !noHead ? "head" : "bar"}`);
+          if (under || overHead ? g.box.b > g.lim + 0.5 : Math.abs(g.box.t - g.topBar) > 0.75) bad.push(`${W}: its menu, ${g.box.h.toFixed(0)}px tall in a room of ${room.toFixed(0)} under the head and ${roomBar.toFixed(0)} under the bar, stands ${g.box.t.toFixed(1)} to ${g.box.b.toFixed(1)} against ${g.top.toFixed(1)} (${g.topBar.toFixed(1)}) to ${g.lim.toFixed(1)}`);
+          if (g.held && g.li.t < g.top - 0.5 && g.li.b > g.topBar + 0.5) bad.push(`${W}: its line stands ${g.li.t.toFixed(1)} to ${g.li.b.toFixed(1)}, under the held head (to ${g.top.toFixed(1)})`);
+          const lost = g.rows.filter((r) => r.t >= g.topBar - 0.5 && r.b <= g.lim + 0.5 && !r.hit).length;
+          if (lost) bad.push(`${W}: ${lost} of the rows in sight are missed by a tap at their middle`);
+          seen.push(`${W}: the menu ${g.box.h.toFixed(0)}px ${g.up ? "over" : "under"} its line, ${g.box.t.toFixed(0)} to ${g.box.b.toFixed(0)} in ${g.top.toFixed(0)} to ${g.lim.toFixed(0)}${g.held ? ", the head held" : ""}, the line ${g.li.t.toFixed(0)} to ${g.li.b.toFixed(0)}`);
+        }
+        /* (19) a line the app draws open on a short screen is placed where it stands and moves nothing: a redraw never scrolls the page under
+           the reader, though its menu has not the room (the review's M1) */
+        const rd = await page.evaluate(() => new Promise((done) => {
+          const A = window.__a68, sc = A.scroller(), b = document.querySelector('[aria-controls="part-acts-3"]'), li = b.closest(".amb-msg");
+          li.scrollIntoView({ block: "center", behavior: "instant" });
+          const y = sc.scrollTop, c = li.cloneNode(true), acts = c.querySelector(".amb-msg__acts");
+          c.querySelector(".amb-msg__text").setAttribute("aria-expanded", "true"); acts.hidden = false;
+          li.replaceWith(c);
+          setTimeout(() => { const o = { moved: sc.scrollTop - y, placed: acts.hasAttribute("data-amb-up"), h: acts.getBoundingClientRect().height }; c.replaceWith(li); done(o); }, 80);
+        }));
+        if (Math.abs(rd.moved) > 0.5) bad.push(`${K}: a line the app drew open scrolled the page ${rd.moved}px under the reader`);
+        seen.push(`${K}: a line the app drew open, its menu ${rd.h.toFixed(0)}px ${rd.placed ? "over" : "under"} it, the page moved ${rd.moved}px`);
+        /* (20) a menu of a head held under the bar moves nothing: what scrolls the thread cannot bring a control that stays where it is
+           any nearer, so the page is left where the reader had it */
+        const hh = await page.evaluate(() => {
+          const A = window.__a68, sc = A.scroller(), li = A.th.children[Math.floor(A.th.children.length / 2)], out = [];
+          li.scrollIntoView({ block: "center", behavior: "instant" });
+          for (const [n, c] of [["More", A.head.querySelector('.amb-thread__ends [aria-label="More"]')], ["the answer line", A.head.querySelector(".amb-thread__to")]]) {
+            const y = sc.scrollTop, t = A.box(A.head).t;
+            c.click(); const m = document.getElementById(c.getAttribute("aria-controls"));
+            out.push({ n, moved: sc.scrollTop - y, held: Math.abs(A.box(A.head).t - t) < 0.5, h: A.box(m).h });
+            c.click();
+          }
+          return out;
+        });
+        for (const o of hh) {
+          if (!o.held) bad.push(`${K}: ${o.n}'s menu moved the held head`);
+          if (Math.abs(o.moved) > 0.5) bad.push(`${K}: ${o.n}'s menu, in a head held under the bar, scrolled the page ${o.moved.toFixed(1)}px`);
+          seen.push(`${K}: ${o.n}'s menu in the held head, ${o.h.toFixed(0)}px, the page moved ${o.moved.toFixed(1)}px`);
+        }
+      }
+      if (said.length) bad.push(`${K}: ${said.join("; ")}`);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  if (wk) await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.68's menu, head and way down: the menu over a line, the thread's head and its menus, the circle down to the newest lines, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.68's menu, head and way down", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.68's menu, head and way down ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
