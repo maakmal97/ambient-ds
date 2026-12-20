@@ -1775,8 +1775,12 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    button does not (its display, its letters) is stated here at a class and a type, so an app's bare `button { ... }` loses to it */
 :where(button.amb-msg__text) { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; }
 button.amb-msg__text { display: block; min-width: var(--amb-tap); min-height: var(--amb-tap); font-weight: inherit; letter-spacing: inherit; text-transform: inherit; text-align: start; }
-.amb-msg__acts { display: flex; flex-wrap: wrap; gap: var(--amb-space-2); margin: 0; }
-.amb-msg--mine > .amb-msg__acts { justify-content: flex-end; }
+/* 0.7.68: a line's acts are a menu (amb-menu, below) that floats over the thread from the line, under it or, where the room under it is
+   short, over it (data-amb-up, ambient.js), at the line's own side: nothing under the line moves as it opens, and nothing stands between
+   the thread and its box. The line is the menu's place (position: relative), never its stacking context, so the menu stands over the
+   lines after it */
+.amb-msg { position: relative; }
+.amb-msg--mine > .amb-msg__acts { inset-inline-start: auto; inset-inline-end: 0; }
 /* 0.7.61: the reactions to a line, under its meta at its own side: one or two chips, an emoji each and who in words a reader
    hears; nothing in them acts (a reaction is chosen in the line's acts) */
 .amb-msg__rx { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
@@ -1784,8 +1788,8 @@ button.amb-msg__text { display: block; min-width: var(--amb-tap); min-height: va
 /* a row of reactions to choose from, first in a line's acts and a row of its own: each a tap wide and high, and twice its emoji
    where the text is larger (an emoji's own box is taller than its size, and at 200% it ran into the circle under it), the emoji in
    the device's own face; the one chosen stands on the well inside a 2px ring in the accent */
-.amb-react { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 4px; }
-.amb-msg--mine .amb-react { justify-content: flex-end; }
+/* 0.7.68: in the menu the row is its first line, the circles edge to edge across it (six are 264px, so the menu holds them in one line at 320) */
+.amb-react { display: flex; flex-wrap: wrap; justify-content: space-between; padding-bottom: var(--amb-space-1); border-bottom: 1px solid var(--amb-line); margin-bottom: 2px; }
 .amb-react__opt { display: grid; place-items: center; box-sizing: border-box; width: max(var(--amb-tap), 2em); height: max(var(--amb-tap), 2em); margin: 0; padding: 0; border: 0; border-radius: var(--amb-radius-pill); background: transparent; color: inherit; font: inherit; font-size: var(--amb-text-title2); line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-appearance: none; appearance: none; }
 .amb-react__opt[aria-pressed="true"] { border: 2px solid var(--amb-accent); background: var(--amb-well); }
 /* the focus ring is the ink, so the option the keyboard is on never reads as the one chosen, whose ring is the accent (the review of 0.7.61, M2) */
@@ -1824,6 +1828,76 @@ img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; m
    on every ground a thread stands on */
 .amb-thread__typing { min-height: 1.35em; margin: 0; font-size: var(--amb-text-caption); line-height: 1.35; font-weight: 600; color: var(--amb-ink-2); }
 .amb-msg.is-flash > .amb-msg__text { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
+/* ---- 0.7.68 (Salt's chat, step 5b: the owner's "I do not [want] the pill controls on top of the message box. Think properly on where each
+   controls should be", 20 Dec 2026, and his pick "Build it as planned"): Telegram's places. What a line does opens in a menu over the line;
+   what a whole conversation does stands in its head (a back circle, a line naming where the box answers, a tick and a more circle); and the
+   way down to the newest line is a circle floating over the box's end. Nothing stands between a thread and its box but its typing line.
+
+   A menu (amb-menu): a list of acts a control opens, floating over the page from the control's place (amb-menu-at, or a line of a thread),
+   one row each, a tap high and as wide as the menu, a glyph before its words where it has one, the act that takes something away last and
+   in the neg. A menu of choices presses one (aria-pressed), ticked, as a Filter's menu does. ambient.js opens it under its control, or over
+   it where the room under is short (data-amb-up), moves what scrolls it where neither side holds it, turns it toward its other side where
+   it would leave the screen (data-amb-flip), and shuts it on a choice, a tap elsewhere, Escape or the focus leaving it ---- */
+.amb-menu-at { position: relative; display: inline-flex; max-width: 100%; }
+.amb-menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); inset-inline-start: 0; display: grid; gap: 2px; width: max-content; min-width: 12rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
+.amb-menu[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
+.amb-menu[data-amb-flip] { inset-inline-start: auto; inset-inline-end: 0; }
+.amb-msg--mine > .amb-menu[data-amb-flip], .amb-thread__ends .amb-menu[data-amb-flip] { inset-inline-start: 0; }
+.amb-menu__item {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-3);
+  min-height: var(--amb-tap);
+  margin: 0;
+  padding: 0 var(--amb-space-3);
+  border: 0;
+  border-radius: var(--amb-radius-md);
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--amb-ink);
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--amb-dur-fast) var(--amb-ease-fast);
+}
+.amb-menu__item:hover, .amb-menu__item:focus-visible { background: var(--amb-well); }
+.amb-menu__item > .amb-icon { width: 20px; height: 20px; }
+.amb-menu__item--danger { color: var(--amb-neg); }
+/* a choice: its tick stands at the row's end, drawn while it is pressed */
+.amb-menu__item[aria-pressed] > .amb-icon:last-child { margin-inline-start: auto; visibility: hidden; }
+.amb-menu__item[aria-pressed="true"] { font-weight: 700; }
+.amb-menu__item[aria-pressed="true"] > .amb-icon:last-child { visibility: visible; }
+/* a thread's head: a back circle, who (its title, a line under it, and the line naming where the box answers, which opens a menu of
+   choices), then one to three circles at its end; it stays at the top of what scrolls the thread, on the ground the thread stands on */
+.amb-thread__head { position: sticky; top: var(--amb-head-top, var(--amb-safe-top)); z-index: 3; display: flex; align-items: center; gap: var(--amb-space-2); max-width: 36rem; padding-block: var(--amb-space-2); background: var(--amb-table-ground, var(--amb-base)); }
+.amb-thread__who { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 1 auto; justify-items: start; }
+.amb-thread__title { margin: 0; overflow: hidden; font-size: var(--amb-text-title3); font-weight: 700; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
+.amb-thread__sub { margin: 0; font-size: var(--amb-text-footnote); line-height: 1.35; color: var(--amb-ink-2); }
+.amb-thread__to { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; gap: 2px; min-height: var(--amb-tap); max-width: 100%; margin: calc((var(--amb-tap) - 1.35em) / -2) 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--amb-text-footnote); font-weight: 600; line-height: 1.35; letter-spacing: inherit; text-transform: inherit; color: var(--amb-accent); cursor: pointer; touch-action: manipulation; }
+.amb-thread__to > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.amb-thread__to > .amb-icon { width: 16px; height: 16px; transition: transform var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-thread__to[aria-expanded="true"] > .amb-icon { transform: rotate(180deg); }
+.amb-thread__ends { display: flex; gap: var(--amb-space-2); }
+.amb-thread__ends .amb-menu { inset-inline-start: auto; inset-inline-end: 0; }
+/* the answer line's menu hangs from the head's start, under the head, not from the line: from the line a long choice ran off a phone (the
+   review's M2) */
+.amb-thread__who > .amb-menu-at { position: static; }
+.amb-thread__who > .amb-menu-at > .amb-menu { max-width: min(20rem, 100%); }
+/* where a screen too short for both brings the head down onto the box under its thread, the box stands over the head, on the same
+   ground, so what writes is never covered */
+.amb-thread__head ~ .amb-compose { z-index: 4; background: var(--amb-table-ground, var(--amb-base)); }
+/* and a head whose menu is open stands over the box, so the menu does (the review's H2: a short thread's box covered its rows) */
+.amb-thread__head:has(.amb-menu:not([hidden])) { z-index: 5; }
+/* the way down to the newest line: a circle over the box's end, floating over the thread, shown by the app while the reader has scrolled
+   up, the count of lines come since on it (hidden from a reader, who hears it in the circle's name) */
+.amb-compose { position: relative; }
+.amb-compose > .amb-thread__jump { position: absolute; bottom: calc(100% + var(--amb-space-3)); inset-inline-end: 0; box-shadow: var(--amb-shadow-card); }
+.amb-thread__jump-n { position: absolute; top: -6px; inset-inline-end: -6px; min-width: max(20px, 1.25em); padding: 0 6px; border-radius: var(--amb-radius-pill); background: var(--amb-accent); color: var(--amb-on-accent); font-size: var(--amb-text-caption); font-weight: 700; line-height: max(20px, 1.25em); font-variant-numeric: tabular-nums; text-align: center; }
 /* a one-time code being entered: one field, the code alone in the mono face and spaced so its
    symbols can be counted. A code pasted with its spaces or hyphens lands whole: ambient.js takes
    them out. */
@@ -1983,6 +2057,8 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
   .amb-react__opt { border: 1px solid ButtonText; }
   .amb-react__opt[aria-pressed="true"] { border-color: Highlight; }
   .amb-msg.is-flash > .amb-msg__text { outline-color: Highlight; }
+  .amb-menu__item[aria-pressed="true"] { outline: 2px solid CanvasText; outline-offset: -2px; }
+  .amb-thread__jump-n { border: 1px solid CanvasText; line-height: max(18px, calc(1.25em - 2px)); }
   .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
   .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
   .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }

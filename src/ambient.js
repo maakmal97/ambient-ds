@@ -38,6 +38,13 @@
  *                           thread first, and fires amb:line (bubbles; detail.open), so an app that draws its lines again can open
  *                           the same line; Escape shuts an open line, before the sheet it stands in, and gives the focus back to
  *                           its words. One line of a thread is open at a time
+ *   .amb-menu-at            a control and the menu it opens, 0.7.68: a tap or a click on the button that names the menu (aria-controls)
+ *                           turns its aria-expanded and the menu's hidden, under the button or over it where the room under is short
+ *                           (data-amb-up), toward the start where it would leave the screen (data-amb-flip); an act or a choice in it
+ *                           (.amb-menu__item) shuts it once the app has heard the click, and so do Escape (the focus back on the button)
+ *                           and a tap elsewhere. One menu is open at a time
+ *     .amb-msg__acts        a line's acts are such a menu (0.7.68), placed the same way as the line opens or is drawn open, from the line;
+ *                           a tap anywhere but the line shuts it (an act in it is the app's to answer, and the app shuts the line)
  *   .amb-msg [data-amb-to]  a quote that names the line it answers, and the act "Go to quote" beside it, 0.7.65: a tap or a
  *                           click on either brings that line (the id named, an .amb-msg of the same thread, drawn) into view,
  *                           gives its words the focus, shuts the line it came from and marks the line it lands on is-flash for
@@ -218,7 +225,7 @@
   document.addEventListener("pointerdown", function (e) {
     down = { on: e.target, x: e.clientX, y: e.clientY, at: Date.now() };
     var t = e.target && e.target.closest ? e.target : null;
-    if (t) { shutFilters(t.closest(".amb-filter")); shutLines(t.closest(".amb-explain")); }
+    if (t) { shutFilters(t.closest(".amb-filter")); shutLines(t.closest(".amb-explain")); shutMenus(t.closest(".amb-menu-at"), t); shutMsgsBut(t.closest(".amb-msg"), t); }
   }, true);
 
   document.addEventListener("click", function (e) {
@@ -231,6 +238,8 @@
       return;
     }
     if ((el = t.closest(".amb-sort"))) { sortBy(el); return; }
+    if ((el = t.closest(".amb-menu-at > [aria-controls]"))) { menuTurn(el); return; }
+    if ((el = t.closest(".amb-menu-at > .amb-menu .amb-menu__item"))) { var mbox = el.closest(".amb-menu-at"); menuShut(mbox, mbox.contains(document.activeElement)); }
     if ((el = t.closest(".amb-msg [data-amb-to]")) && msgTo(el)) return;
     if ((el = t.closest(".amb-msg__text[aria-controls]"))) { msgActs(el); return; }
 
@@ -739,15 +748,206 @@
     if (!acts) return;
     var on = open === undefined ? btn.getAttribute("aria-expanded") !== "true" : !!open;
     if ((btn.getAttribute("aria-expanded") === "true") === on && acts.hidden === !on) return;
-    if (on) shutMsgs(btn.closest(".amb-thread"), btn);
+    if (on) { shutMsgs(btn.closest(".amb-thread"), btn); shutMenus(null, btn); }
     btn.setAttribute("aria-expanded", on ? "true" : "false");
     acts.hidden = !on;
+    if (on) menuPlace(btn.closest(".amb-msg") || btn, acts);
     btn.dispatchEvent(new CustomEvent("amb:line", { bubbles: true, detail: { open: on } }));
   }
   function shutMsgs(scope, but) {
     var open = (scope || document).querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]');
     for (var i = 0; i < open.length; i++) if (open[i] !== but) msgActs(open[i], false);
   }
+  /* 0.7.68: a tap anywhere but an open line shuts it, as it shuts a menu: its acts float over the thread now, so a tap beside them is a
+     tap away from them */
+  function shutMsgsBut(keep, from) {
+    var open = document.querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]');
+    for (var i = 0; i < open.length; i++) if ((!keep || !keep.contains(open[i])) && sameLayer(open[i], from)) msgActs(open[i], false);
+  }
+  /* a tap shuts only what stands in its own layer: a tap in a sheet leaves a line or a menu behind it open, since an act there may have
+     opened that sheet and takes the focus back when it shuts */
+  function sameLayer(x, from) {
+    if (!from) return true;
+    var d = from.closest("dialog[open]");
+    return d ? d.contains(x) : !x.closest("dialog[open]");
+  }
+  /* ---- a menu (0.7.68): a control's list of acts or choices, floating over the page. Placed as it opens, from its control (a line of a
+     thread for its acts): under it, or over it where the room under it is short and the room over it is not (to the foot of what scrolls
+     it, less a dock, a pinned foot or a box to write in standing under it, and from the head of that room, less a thread's pinned head or
+     an app bar over it); where neither side holds it, what scrolls it moves until it does (a menu the page draws open moves nothing); turned
+     toward the other side where it would leave the screen at its side. Nothing here sets a size or a style ---- */
+  function menuPlace(at, menu, still) {
+    if (!menu || menu.hidden) return;
+    menu.removeAttribute("data-amb-up");
+    menu.removeAttribute("data-amb-flip");
+    var g = menuRoom(at, null), m = menu.getBoundingClientRect(), need = m.height + 8;
+    /* a menu drawn open where its control stands out of sight has no room on the screen to read: it reads its own place instead */
+    if (still && (g.a.bottom <= g.top || g.a.top >= g.lim)) g = menuFlow(at);
+    var below = g.lim - g.a.bottom, above = g.a.top - g.top;
+    if (below < need && above > below) menu.setAttribute("data-amb-up", "");
+    if (!still && below < need && above < need) menuInto(at, menu);
+    var right = document.documentElement.clientWidth;
+    m = menu.getBoundingClientRect();
+    if (m.right > right + 0.5 || m.left < -0.5) {
+      var off = Math.max(m.right - right, -m.left);
+      menu.setAttribute("data-amb-flip", "");
+      var f = menu.getBoundingClientRect();
+      if (Math.max(f.right - right, -f.left) >= off) menu.removeAttribute("data-amb-flip");
+    }
+  }
+  /* the room a control has in its own place, read where it stands out of sight: under it, to a box after it (what floats, a dock, a bar or a
+     held head, stands nowhere in particular to a control out of sight, so only the box under it bounds the room, and nothing over it) */
+  function menuFlow(at) {
+    var a = at.getBoundingClientRect(), lim = Infinity, under = document.querySelectorAll(".amb-compose");
+    for (var i = 0; i < under.length; i++) {
+      var b = under[i].getBoundingClientRect();
+      if (!under[i].contains(at) && under[i].getClientRects().length && b.top > a.top + 1 && b.top < lim) lim = b.top;
+    }
+    return { a: a, lim: lim, top: -Infinity };
+  }
+  /* the room a menu has round its control: from the head of what scrolls it (less a thread's pinned head or an app bar over the control) to
+     its foot (less a dock, a pinned foot or a box under the control). Given the scroller, what moves with its scroll is no bound. A menu
+     stands over a thread's head (it is drawn over it), so tm is the room's top for a menu that may: the app bar's foot alone */
+  function menuRoom(at, sc) {
+    var a = at.getBoundingClientRect(), lim = window.innerHeight, top = 0, tm, n = at.parentElement, i;
+    for (; n && n !== document.body; n = n.parentElement) {
+      var oy = getComputedStyle(n).overflowY;
+      if (oy === "auto" || oy === "scroll") { var r = n.getBoundingClientRect(); lim = Math.min(lim, r.bottom); top = Math.max(top, r.top); break; }
+    }
+    var under = document.querySelectorAll(".amb-dock, .amb-foot, .amb-compose");
+    for (i = 0; i < under.length; i++) {
+      var u = under[i];
+      if (u.contains(at) || (sc && rides(u, sc))) continue;
+      var b = u.getBoundingClientRect();
+      if (b.top > a.top + 1 && b.top < lim && b.left < a.right && b.right > a.left) lim = b.top;
+    }
+    tm = top;
+    var over = document.querySelectorAll(".amb-thread__head, .amb-appbar");
+    for (i = 0; i < over.length; i++) {
+      var v = over[i];
+      if (v.contains(at) || (sc && rides(v, sc)) || !pinned(v)) continue;
+      var h = v.getBoundingClientRect();
+      if (h.bottom < a.bottom - 1 && h.bottom > top) top = h.bottom;
+      if (h.bottom < a.bottom - 1 && h.bottom > tm && !v.classList.contains("amb-thread__head")) tm = h.bottom;
+    }
+    return { a: a, lim: lim, top: top, tm: tm };
+  }
+  /* a sticky head floats over what it scrolls only once it is held at its place; before that it stands in the flow above its thread, and a
+     menu may stand over it. A sticky box is held from the content edge of what scrolls it */
+  function pinned(v) {
+    var cs = getComputedStyle(v);
+    if (cs.position !== "sticky") return true;
+    var sc = vScroller(v), doc = sc === document.scrollingElement, ss = getComputedStyle(sc);
+    var at = (doc ? 0 : sc.getBoundingClientRect().top + (parseFloat(ss.borderTopWidth) || 0) + (parseFloat(ss.paddingTop) || 0)) + (parseFloat(cs.top) || 0);
+    return v.getBoundingClientRect().top <= at + 1;
+  }
+  /* an element moves with a scroller's scroll where it stands in it and nothing from it to the scroller is fixed or sticky */
+  function rides(el, sc) {
+    if (sc !== document.scrollingElement && !sc.contains(el)) return false;
+    for (var n = el; n && n !== sc; n = n.parentElement) { var p = getComputedStyle(n).position; if (p === "fixed" || p === "sticky") return false; }
+    return true;
+  }
+  /* a scroll at once, whatever the page's scroll-behavior: the menu is measured straight after it */
+  function jumpTo(sc, y) {
+    if (sc.scrollTo) sc.scrollTo({ top: y, behavior: "instant" }); else sc.scrollTop = y;
+  }
+  /* neither side holds the menu as the page stands (a short phone, a long menu): what scrolls the control moves until the menu stands whole
+     in its room, the side with more room first and the other where that leaves less of it out of sight; a control that does not move with the
+     scroll (in a pinned head) moves nothing (the review's H1: on a phone 568px tall a line's rows stood under the dock and past the window) */
+  function menuInto(at, menu) {
+    var sc = vScroller(at);
+    if (!sc) return;
+    var was = sc.scrollTop, best = null;
+    /* first under a held head; where the menu does not fit there, over the head too (the review's re-check M1: at 568 by 320 a menu of 146px
+       lost its last rows under the dock in the 118px under the head, though 194px stood under the app bar). The control stays clear of the head */
+    for (var t = 0; t < 4; t++) {
+      var k = t % 2, o = t > 1;
+      if (o && (best.out < 0.5 || g.tm >= g.top - 0.5)) break;
+      if (t) { if (menu.hasAttribute("data-amb-up")) menu.removeAttribute("data-amb-up"); else menu.setAttribute("data-amb-up", ""); }
+      jumpTo(sc, was);
+      /* the menu and its control move as one, so the control stays in sight where both fit; where they do not, the top of the two stands
+         at the room's top. A second pass reads the room again, since a head held at the top may stand in the flow once its thread moves
+         down */
+      var g, p;
+      for (var pass = 0; pass < 3; pass++) {
+        g = menuRoom(at, sc); p = menu.getBoundingClientRect();
+        var a0 = g.a.top, y0 = sc.scrollTop, room = Math.min(p.top - (o ? g.tm : g.top), g.a.top - g.top), ub = Math.max(p.bottom, g.a.bottom);
+        var d = ub > g.lim ? Math.min(ub - g.lim, room) : room < 0 ? room : 0;
+        if (Math.abs(d) < 0.5) break;
+        jumpTo(sc, y0 + d);
+        if (Math.abs(at.getBoundingClientRect().top - a0) < 0.5) { jumpTo(sc, y0); break; }
+      }
+      g = menuRoom(at, sc); p = menu.getBoundingClientRect();
+      /* what of the menu is out of sight: under the foot, or over the app bar (a menu over a held head is in sight) */
+      var out = Math.max(0, p.bottom - g.lim) + Math.max(0, g.tm - p.top);
+      if (!best || out < best.out - 0.5) best = { out: out, up: menu.hasAttribute("data-amb-up"), y: sc.scrollTop };
+      if (out < 0.5) break;
+    }
+    if (best.up) menu.setAttribute("data-amb-up", ""); else menu.removeAttribute("data-amb-up");
+    jumpTo(sc, best.y);
+  }
+  function menuTurn(btn) {
+    var box = btn.closest(".amb-menu-at"), menu = document.getElementById(btn.getAttribute("aria-controls") || "");
+    if (!box || !menu || !box.contains(menu)) return;
+    if (btn.getAttribute("aria-expanded") === "true") { menuShut(box, false); return; }
+    shutMenus(box);
+    shutMsgsBut(null, btn);
+    btn.setAttribute("aria-expanded", "true");
+    menu.hidden = false;
+    menuPlace(btn, menu);
+  }
+  function menuShut(box, back) {
+    var btn = box && box.querySelector(":scope > [aria-controls]"), menu = btn && document.getElementById(btn.getAttribute("aria-controls") || "");
+    if (!btn || !menu || (menu.hidden && btn.getAttribute("aria-expanded") !== "true")) return;
+    menu.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    if (back) btn.focus({ preventScroll: true });
+  }
+  function shutMenus(keep, from) {
+    var open = document.querySelectorAll('.amb-menu-at > [aria-controls][aria-expanded="true"]');
+    for (var i = 0; i < open.length; i++) { var box = open[i].parentElement; if (box !== keep && sameLayer(box, from)) menuShut(box, false); }
+  }
+  /* Escape shuts the open menu the focus is in (the focus back on its button) and stops there, so a sheet it stands in stays; an Escape
+     anywhere else shuts every open menu and goes on */
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    var box = e.target && e.target.closest ? e.target.closest(".amb-menu-at") : null;
+    if (box && box.querySelector(':scope > [aria-expanded="true"]')) { e.preventDefault(); menuShut(box, true); msgEsc = true; setTimeout(function () { msgEsc = false; }, 0); return; }
+    shutMenus(null);
+  }, true);
+  /* the arrow keys walk a menu's rows, Home and End go to its ends */
+  document.addEventListener("keydown", function (e) {
+    var menu = e.target && e.target.closest ? e.target.closest(".amb-menu") : null;
+    if (!menu || ["ArrowDown", "ArrowUp", "Home", "End"].indexOf(e.key) < 0) return;
+    var rows = [].slice.call(menu.querySelectorAll(".amb-menu__item"));
+    if (!rows.length) return;
+    var at = rows.indexOf(document.activeElement), to = e.key === "Home" ? 0 : e.key === "End" ? rows.length - 1 : e.key === "ArrowDown" ? (at + 1) % rows.length : at < 0 ? rows.length - 1 : (at - 1 + rows.length) % rows.length;
+    e.preventDefault();
+    rows[to].focus();
+  });
+  /* the focus leaving a menu and its control for somewhere else (Tab past its last row) shuts it; a tap is the press's own (above), so a focus
+     going nowhere leaves it (the review's M5) */
+  document.addEventListener("focusout", function (e) {
+    var to = e.relatedTarget, box = e.target && e.target.closest ? e.target.closest(".amb-menu-at") : null;
+    if (box && to && !box.contains(to)) menuShut(box, false);
+    /* a line's acts too (the review's re-check M2: Tab past its last row left it open over the next line's words), but not for a sheet one
+       of its acts opened, which gives the focus back to it */
+    var li = e.target && e.target.closest ? e.target.closest(".amb-msg") : null, words = li && li.querySelector('.amb-msg__text[aria-expanded="true"]');
+    if (!words || !to || li.contains(to)) return;
+    var dlg = to.closest && to.closest("dialog[open]");
+    if (dlg && !dlg.contains(li)) return;
+    msgActs(words, false);
+  });
+  /* a menu or a line's acts the app draws open (a line drawn again while it stays open) is placed once it is in the page */
+  function menusIn(x) {
+    var list = x.matches && x.matches(".amb-msg__acts:not([hidden]), .amb-menu:not([hidden])") ? [x] : x.querySelectorAll ? [].slice.call(x.querySelectorAll(".amb-msg__acts:not([hidden]), .amb-menu:not([hidden])")) : [];
+    for (var i = 0; i < list.length; i++) {
+      var mn = list[i], from = mn.classList.contains("amb-msg__acts") ? mn.closest(".amb-msg") : mn.parentElement && mn.parentElement.querySelector(":scope > [aria-controls]");
+      if (from) menuPlace(from, mn, true);
+    }
+  }
+  /* and one written open in the page's own markup, as the page opens (the review's M1) */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { menusIn(document.documentElement); }); else menusIn(document.documentElement);
   /* 0.7.65: a quote that names the line it answers, or the act Go to quote, takes the reader there. The line must be an
      .amb-msg of the same thread and drawn, or nothing happens here (a quote then opens its own line's acts, as any tap on
      the words does). The focus goes to the line's words (the line itself where its words are no button), so a keyboard
@@ -953,6 +1153,7 @@
              list back it is counted, and as many of its arrivals are passed over, so a pass never feeds itself: with a bare flag, two
              narrowers putting one target back in one pass cleared it once and narrowed again for ever (the review) */
           if (x.ambBack > 0) x.ambBack--; else narrowersOf(x, again, true);
+          if (x.nodeType === 1) menusIn(x);
         }
         /* anything drawn or taken away inside a filter (a choice, its word, the pill) reads that filter again, and inside a
            row (a Clear, a filter) the row; sayFilter writes nothing when the pill already says it, so this cannot loop */

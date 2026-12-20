@@ -34,7 +34,7 @@ const foot = /<div class="amb-foot">[\s\S]*?<\/div>/.exec(work)[0], compose = /<
 const T60 = (...ab) => { let s = work; for (let i = 0; i < ab.length; i += 2) { const t = s.replace(ab[i], ab[i + 1]); if (t === s) throw new Error("not in the work screen: " + ab[i]); s = t; } return s; };
 const DAY13 = '<li class="amb-thread__day"><time datetime="2026-11-13">Yesterday</time></li>', DAY14 = '<li class="amb-thread__day"><time datetime="2026-11-14">Today</time></li>';
 const Q60 = /<span class="amb-msg__quote">[\s\S]*?<\/span><\/span>/.exec(work)[0], ANS60 = "I will put it to the desk lead now. You will have an answer by 15:00.";
-const ACTS1 = /<p class="amb-msg__acts" id="work-acts-1" hidden>[\s\S]*?<\/p>/.exec(work)[0], ACTS4 = /<p class="amb-msg__acts" id="work-acts-4" hidden>[\s\S]*?<\/p>/.exec(work)[0], REF60 = /<p class="amb-compose__ref">[\s\S]*?<\/p>/.exec(work)[0];
+const ACTS1 = /<div class="amb-msg__acts amb-menu" id="work-acts-1" hidden>[\s\S]*?<\/div>/.exec(work)[0], ACTS4 = /<div class="amb-msg__acts amb-menu" id="work-acts-4" hidden>[\s\S]*?<\/div>/.exec(work)[0], REF60 = /<p class="amb-compose__ref">[\s\S]*?<\/p>/.exec(work)[0];
 /* 0.7.61: Seen and Sent with their ticks, the reactions under a line, the row to choose one from, and Delete */
 const SEEN61 = '<span class="amb-msg__state is-seen"><svg class="amb-icon" aria-hidden="true"><use href="#amb-checks"/></svg>Seen</span>', SENT61 = '<span class="amb-msg__state"><svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg>Sent</span>';
 const RX1 = /<p class="amb-msg__rx">[\s\S]*?<\/p>/.exec(work)[0], CHIP1 = /<span class="amb-chip">[^<]*<span class="amb-vh">[^<]*<\/span><\/span>/.exec(RX1)[0];
@@ -45,16 +45,16 @@ const NOPIC = '<span class="amb-msg__pic amb-msg__pic--none"><svg class="amb-ico
 const PIC = '<img class="amb-msg__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20">', ADD = /<button type="button" class="amb-circle amb-compose__add"[^>]*>[\s\S]*?<\/button>/.exec(work)[0];
 const SB62 = '<div class="amb-sheet__body">', ASK62P = /<li class="amb-msg amb-msg--mine"><p class="amb-msg__text">[^<]*<\/p>/.exec(work)[0];
 const FIELD62 = /<textarea class="amb-input"[^>]*><\/textarea>/.exec(compose)[0], REFPIC = '<img class="amb-compose__ref-pic" src="./photo.jpg" alt="Photo ready to send">';
-const DEL1 = /<button type="button" class="amb-pill amb-pill--sm amb-pill--danger"[^>]*>Delete<\/button>/.exec(ACTS1)[0], EDIT1 = /<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet"[^>]*>Edit<\/button>/.exec(ACTS1)[0];
+const DEL1 = /<button type="button" class="amb-menu__item amb-menu__item--danger"[^>]*><svg[^>]*><use[^>]*\/><\/svg>Delete<\/button>/.exec(ACTS1)[0], EDIT1 = /<button type="button" class="amb-menu__item"[^>]*><svg[^>]*><use href="#amb-edit"\/><\/svg>Edit<\/button>/.exec(ACTS1)[0];
 /* 0.7.65: the work screen's line of 14:16 quotes the line of 14:12 and names it (data-amb-to), its acts open with Go to quote (a fifth), and the typing
    line stands under the thread; each further change is made on that */
 const LI2 = '<li class="amb-msg"><button type="button" class="amb-msg__text" aria-expanded="true" aria-controls="work-acts-2">', LI2ID = LI2.replace('class="amb-msg"', 'class="amb-msg" id="work-line-2"');
 const LI3 = '<li class="amb-msg amb-msg--mine"><button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="work-acts-3">', LI3ID = LI3.replace('class="amb-msg amb-msg--mine"', 'class="amb-msg amb-msg--mine" id="work-line-3"');
 const LI4 = '<li class="amb-msg"><button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="work-acts-4">', LI4ID = LI4.replace('class="amb-msg"', 'class="amb-msg" id="work-line-4"');
 const Q3 = '<span class="amb-msg__quote"><b class="amb-msg__quote-who">Harbour Mart</b>', Q3TO = Q3.replace('class="amb-msg__quote"', 'class="amb-msg__quote" data-amb-to="work-line-2"');
-const GOTO = '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-to="work-line-2">Go to quote</button>', TYPING = '<p class="amb-thread__typing" role="status">Typing</p>';
-const REPLY3 = '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing to answer: this is a specimen">Reply</button>';
-const J64 = (...ab) => T60(LI2, LI2ID, Q3, Q3TO, /(<p class="amb-msg__acts" id="work-acts-3" hidden><span class="amb-react"[\s\S]*?<\/span>)/, "$1" + GOTO, '</ol>\n<form class="amb-compose">', "</ol>\n" + TYPING + '\n<form class="amb-compose">', ...ab);
+const GOTO = '<button type="button" class="amb-menu__item" data-amb-to="work-line-2"><svg class="amb-icon" aria-hidden="true"><use href="#amb-up"/></svg>Go to quote</button>', TYPING = '<p class="amb-thread__typing" role="status">Typing</p>';
+const REPLY3 = '<button type="button" class="amb-menu__item" data-spec-toast="Nothing to answer: this is a specimen"><svg class="amb-icon" aria-hidden="true"><use href="#amb-reply"/></svg>Reply</button>';
+const J64 = (...ab) => T60(LI2, LI2ID, Q3, Q3TO, /(<div class="amb-msg__acts amb-menu" id="work-acts-3" hidden><span class="amb-react"[\s\S]*?<\/span>)/, "$1" + GOTO, '</ol>\n<form class="amb-compose">', "</ol>\n" + TYPING + '\n<form class="amb-compose">', ...ab);
 /* what may stand between the hero and the panes, for both: the filters, or a notice, in a stack of their own */
 const filters = /<div class="amb-segment amb-segment--wrap"[\s\S]*?<\/div>/.exec(work)[0], PANES = '<div class="amb-split amb-split--panes">';
 const abovePanes = (inner) => work.replace(PANES, `<div class="amb-stack">${inner}</div>\n${PANES}`);
@@ -72,6 +72,18 @@ const MARKROWS = cut(/<ul class="amb-list amb-list--ruled">\n<li class="amb-row"
 const ELROWS = cut(/<ul class="amb-list amb-list--ruled">\n<li class="amb-row"><span class="amb-thumb amb-thumb--ring amb-thumb--element[\s\S]*?<\/ul>/);
 const E1 = /<span class="amb-thumb amb-thumb--ring amb-thumb--element[\s\S]*?<\/span><\/span>/.exec(ELROWS)[0];
 const el59 = (b) => salt(E1, b);
+/* 0.7.68: the Parts' thread, its head, a line not sent whose menu sends it again and the way down in its box, put in the work screen's place
+   (its thread and box), each change made where it must be found */
+const PART68 = cut(/<header class="amb-thread__head">[\s\S]*?<\/form>/), W68 = /<ol class="amb-thread"[\s\S]*?<\/form>/.exec(work)[0];
+const T68 = (...ab) => { let s = PART68; for (let i = 0; i < ab.length; i += 2) { const t = s.replace(ab[i], ab[i + 1]); if (t === s) throw new Error("not in the Parts' thread: " + ab[i]); s = t; } return work.replace(W68, () => s); };
+const HEAD68 = /<header class="amb-thread__head">[\s\S]*?<\/header>/.exec(PART68)[0], BACK68 = /^<header class="amb-thread__head">(<button[\s\S]*?<\/button>)/.exec(HEAD68)[1];
+const SUB68 = /<p class="amb-thread__sub">[^<]*<\/p>/.exec(HEAD68)[0], TO68 = /<div class="amb-menu-at"><button type="button" class="amb-thread__to"[\s\S]*?<\/div><\/div>/.exec(HEAD68)[0];
+const TOMENU68 = /<div class="amb-menu" id="part-to" hidden>[\s\S]*?<\/div>/.exec(TO68)[0], ENDS68 = /<div class="amb-thread__ends">[\s\S]*?<\/div><\/div><\/div>/.exec(HEAD68)[0];
+const MORE68 = /<div class="amb-menu-at"><button type="button" class="amb-circle" aria-label="More"[\s\S]*?<\/div><\/div>/.exec(ENDS68)[0], NOREPLY68 = /<button type="button" class="amb-circle" aria-label="No reply needed"[\s\S]*?<\/button>/.exec(ENDS68)[0];
+const PIN68 = /<button type="button" class="amb-menu__item"[^>]*><svg[^>]*><use href="#amb-pin"\/><\/svg>Pin<\/button>/.exec(MORE68)[0], OPEN68 = /<button type="button" class="amb-menu__item"[^>]*><svg[^>]*><use href="#amb-doc"\/><\/svg>Open the order<\/button>/.exec(MORE68)[0];
+const JUMP68 = /<button type="button" class="amb-circle amb-thread__jump"[\s\S]*?<\/button>/.exec(PART68)[0], NS68 = /<li class="amb-msg amb-msg--mine is-error">[\s\S]*?<\/li>/.exec(PART68)[0];
+const NSMETA68 = '<li class="amb-msg amb-msg--mine is-error"><p class="amb-msg__text">Can you take the delivery on Tuesday morning?</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:19">14:19</time><span class="amb-msg__state">Not sent</span><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button></p></li>';
+const REACT68 = /<span class="amb-react"[\s\S]*?<\/span>/.exec(PART68)[0];
 const SIZE = cut(/<div class="amb-field"><label class="amb-field__label" for="size-part">[\s\S]*?<\/span><\/div>/);
 const BAGS = '<div class="amb-field"><label class="amb-field__label" for="work-bags">';
 /* 0.7.3: the call beside its bell in the work screen's bar, and the shell held to the page */
@@ -871,7 +883,7 @@ const CASES = [
   ["a box to write in with no name", work.replace(' aria-label="A message to Harbour Mart"', ""), "a box to write in"],
   /* 0.7.60: days, quotes, a line that opens its acts, the box's reply line */
   ["thread: no days, no quotes, no line that opens, as it stands", T60(DAY13 + "\n", "", DAY14 + "\n", "", Q60 + ANS60, ANS60, /<span class="amb-msg__quote">[\s\S]*?<\/span><\/span>/, "", REF60, ""), null],
-  ["thread: a line whose acts hold Reply alone, as it stands", T60(/(<p class="amb-msg__acts" id="work-acts-2"><span class="amb-react"[\s\S]*?<\/span><button[^>]*>Reply<\/button>)<button[^>]*>Copy<\/button>/, "$1"), null],
+  ["thread: a line whose acts hold Reply alone, as it stands", T60(/(<div class="amb-msg__acts amb-menu" id="work-acts-2"><span class="amb-react"[\s\S]*?<\/span><button[^>]*>[\s\S]*?Reply<\/button>)<button[^>]*>[\s\S]*?Copy<\/button>/, "$1"), null],
   ["thread: a day with no time", T60(DAY13, '<li class="amb-thread__day">Yesterday</li>'), "a day in a thread is"],
   ["thread: a day that is a div", T60(DAY13, DAY13.replace("<li ", "<div ").replace("</li>", "</div>")), "a day in a thread is"],
   ["thread: a day whose datetime holds a time", T60('<time datetime="2026-11-13">Yesterday', '<time datetime="2026-11-13T00:00">Yesterday'), "a day in a thread is"],
@@ -903,22 +915,23 @@ const CASES = [
   ["thread: a line's words a button with no type", T60('<button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="work-acts-1">', '<button class="amb-msg__text" aria-expanded="false" aria-controls="work-acts-1">'), "a line that opens its acts holds"],
   ["thread: acts after words that are a p", T60('<button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="work-acts-1">Yes, from 08:00 to 13:00.</button>', '<p class="amb-msg__text">Yes, from 08:00 to 13:00.</p>'), "a line that opens its acts holds"],
   ["thread: acts inside a line's meta", T60('<p class="amb-msg__text">Is the North store open on Saturday morning?</p><p class="amb-msg__meta"><span>Harbour Mart</span>', '<p class="amb-msg__text">Is the North store open on Saturday morning?</p><p class="amb-msg__meta"><span class="amb-msg__acts">Reply</span><span>Harbour Mart</span>'), "a line's acts with words that cannot open them"],
-  ["thread: a line open whose acts are hidden", T60('<p class="amb-msg__acts" id="work-acts-2">', '<p class="amb-msg__acts" id="work-acts-2" hidden>'), "whose acts are hidden"],
-  ["thread: a line shut whose acts show", T60('<p class="amb-msg__acts" id="work-acts-1" hidden>', '<p class="amb-msg__acts" id="work-acts-1">'), "whose acts show"],
-  ["thread: a line shut whose acts carry hidden only in a label", T60('<p class="amb-msg__acts" id="work-acts-1" hidden>', '<p class="amb-msg__acts" id="work-acts-1" title="shut and hidden till a tap">'), "whose acts show"],
-  ["thread: two lines open in one thread", T60('aria-expanded="false" aria-controls="work-acts-3"', 'aria-expanded="true" aria-controls="work-acts-3"', '<p class="amb-msg__acts" id="work-acts-3" hidden>', '<p class="amb-msg__acts" id="work-acts-3">'), "two lines open in one thread"],
+  ["thread: a line open whose acts are hidden", T60('<div class="amb-msg__acts amb-menu" id="work-acts-2">', '<div class="amb-msg__acts amb-menu" id="work-acts-2" hidden>'), "whose acts are hidden"],
+  ["thread: a line shut whose acts show", T60('<div class="amb-msg__acts amb-menu" id="work-acts-1" hidden>', '<div class="amb-msg__acts amb-menu" id="work-acts-1">'), "whose acts show"],
+  ["thread: a line shut whose acts carry hidden only in a label", T60('<div class="amb-msg__acts amb-menu" id="work-acts-1" hidden>', '<div class="amb-msg__acts amb-menu" id="work-acts-1" title="shut and hidden till a tap">'), "whose acts show"],
+  ["thread: two lines open in one thread", T60('aria-expanded="false" aria-controls="work-acts-3"', 'aria-expanded="true" aria-controls="work-acts-3"', '<div class="amb-msg__acts amb-menu" id="work-acts-3" hidden>', '<div class="amb-msg__acts amb-menu" id="work-acts-3">'), "two lines open in one thread"],
   ["thread: a line of mine still sending that opens its acts", T60('<span class="amb-msg__state is-seen"><svg class="amb-icon" aria-hidden="true"><use href="#amb-checks"/></svg>Seen</span>', '<span class="amb-msg__state">Sending</span>', RX1, ""), "opens its acts"],
-  ["thread: acts with words loose in them", T60('<p class="amb-msg__acts" id="work-acts-1" hidden>', '<p class="amb-msg__acts" id="work-acts-1" hidden>Do: '), "a line's acts are one to four"],
-  ["thread: acts with five pills", T60(ACTS4, ACTS4.replace("</p>", ["Pin", "Edit", "Forward"].map((w) => '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">' + w + "</button>").join("") + "</p>")), "a line's acts are one to four"],
-  ["thread: acts with none", T60(ACTS1, '<p class="amb-msg__acts" id="work-acts-1" hidden></p>'), "a line's acts are one to four"],
-  ["thread: an act that is a filled pill", T60(ACTS1, ACTS1.replace("amb-pill amb-pill--sm amb-pill--quiet", "amb-pill amb-pill--sm")), "a line's acts are one to four"],
-  ["thread: an act that is large", T60(ACTS1, ACTS1.replace("amb-pill amb-pill--sm amb-pill--quiet", "amb-pill amb-pill--quiet")), "a line's acts are one to four"],
-  ["thread: an act that is a link", T60(ACTS1, ACTS1.replace('<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet"', '<a href="/orders/0418" class="amb-pill amb-pill--sm amb-pill--quiet"').replace(">Reply</button>", ">Reply</a>")), "a line's acts are one to four"],
-  ["thread: an act that is a span", T60(ACTS1, ACTS1.replace("<button type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\"", "<span type=\"button\" class=\"amb-pill amb-pill--sm amb-pill--quiet\"").replace(">Reply</button>", ">Reply</span>")), "a line's acts are one to four"],
-  ["thread: an act with no words", T60(ACTS1, ACTS1.replace(">Reply</button>", "></button>")), "a line's acts are one to four"],
-  ["thread: an act that is accent", T60(ACTS1, ACTS1.replace("amb-pill amb-pill--sm amb-pill--quiet", "amb-pill amb-pill--sm amb-pill--quiet amb-pill--accent")), "a line's acts are one to four"],
-  ["thread: two acts of one name", T60(ACTS1, ACTS1.replace(">Copy</button>", ">reply</button>")), "two acts of one name"],
-  ["thread: acts outside a line", T60('<form class="amb-compose">', '<p class="amb-msg__acts"><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Reply</button></p>\n<form class="amb-compose">'), "outside its part: a line's acts stand only in a line"],
+  ["thread: acts with words loose in them", T60('<div class="amb-msg__acts amb-menu" id="work-acts-1" hidden>', '<div class="amb-msg__acts amb-menu" id="work-acts-1" hidden>Do: '), "words loose in a line's acts"],
+  ["thread: acts with seven rows", T60(ACTS4, ACTS4.replace("</div>", ["Pin", "Forward", "Select", "Save", "Report"].map((w) => '<button type="button" class="amb-menu__item"><svg class="amb-icon" aria-hidden="true"><use href="#amb-more"/></svg>' + w + "</button>").join("") + "</div>")), "a menu of 7 rows: it holds one to 6"],
+  ["thread: acts with none", T60(ACTS1, '<div class="amb-msg__acts amb-menu" id="work-acts-1" hidden></div>'), "a menu of 0 rows"],
+  ["thread: an act that is a pill", T60(ACTS1, ACTS1.replace('class="amb-menu__item"', 'class="amb-pill amb-pill--sm amb-pill--quiet"')), "a pill in a line's acts"],
+  ["thread: an act with a second part's class", T60(ACTS1, ACTS1.replace('class="amb-menu__item"', 'class="amb-menu__item amb-chip"')), "in a menu: a line's acts are a menu"],
+  ["thread: an act that is a link, as it stands", T60(ACTS1, ACTS1.replace('<button type="button" class="amb-menu__item"', '<a href="./orders/0418" class="amb-menu__item"').replace("Reply</button>", "Reply</a>")), null],
+  ["thread: an act that is a link to nowhere", T60(ACTS1, ACTS1.replace('<button type="button" class="amb-menu__item"', '<a class="amb-menu__item"').replace("Reply</button>", "Reply</a>")), "in a menu: a line's acts are a menu"],
+  ["thread: an act that is a span", T60(ACTS1, ACTS1.replace('<button type="button" class="amb-menu__item"', '<span class="amb-menu__item"').replace("Reply</button>", "Reply</span>")), "in a menu: a line's acts are a menu"],
+  ["thread: an act with no words", T60(ACTS1, ACTS1.replace("</svg>Reply</button>", "</svg></button>")), "a row of a menu with no words"],
+  ["thread: an act with a role", T60(ACTS1, ACTS1.replace('class="amb-menu__item"', 'class="amb-menu__item" role="menuitem"')), "written hidden, disabled or with a role"],
+  ["thread: two acts of one name", T60(ACTS1, ACTS1.replace(">Copy</button>", ">reply</button>")), "two rows of one name"],
+  ["thread: acts outside a line", T60('<form class="amb-compose">', '<div class="amb-msg__acts amb-menu"><button type="button" class="amb-menu__item">Reply</button></div>\n<form class="amb-compose">'), "outside its part: a line's acts stand only in a line"],
   ["thread: a reply line after the field", T60(REF60, "", "</textarea>", "</textarea>" + REF60), "a reply line stands first in the box"],
   ["thread: two reply lines", T60(REF60, REF60 + REF60), "two reply lines in one box"],
   ["thread: a reply line with no words", T60(REF60, REF60.replace(/(<span class="amb-compose__ref-text">)[\s\S]*?(<\/span>)/, "$1$2")), "a reply line stands first in the box"],
@@ -931,7 +944,7 @@ const CASES = [
   /* the review of 0.7.60: an id held twice, a day that is no day, a hidden act, words that cannot be pressed, words outside a line, a reply line inside a span */
   ["thread: two lines naming one acts id", T60(/aria-controls="work-acts-3"/, 'aria-controls="work-acts-4"', /id="work-acts-3"/, 'id="work-acts-4"'), "stands twice on the page"],
   ["thread: a day of 31 February", T60('<time datetime="2026-11-14">Today', '<time datetime="2026-02-31">Today'), "a day in a thread is"],
-  ["thread: an act written hidden", T60(ACTS1, ACTS1.replace('">Copy', '" hidden>Copy')), "an act written hidden"],
+  ["thread: an act written hidden", T60(ACTS1, ACTS1.replace('specimen"><svg class="amb-icon" aria-hidden="true"><use href="#amb-copy"/>', 'specimen" hidden><svg class="amb-icon" aria-hidden="true"><use href="#amb-copy"/>')), "written hidden, disabled or with a role"],
   ["thread: words that open carry disabled", T60('aria-controls="work-acts-1">', 'aria-controls="work-acts-1" disabled>'), "carry disabled"],
   ["thread: a line's words outside a line", T60('<form class="amb-compose">', '<p class="amb-msg__text">Is the North store open?</p>\n<form class="amb-compose">'), "outside its part: a line's words stand only in a line"],
   ["thread: a reply line inside a span in the box", T60(REF60, "<span>" + REF60.replace("<p ", "<span ").replace(/<\/p>$/, "</span>") + "</span>"), "a reply line stands first in the box"],
@@ -972,13 +985,12 @@ const CASES = [
   ["thread: two reactions of one name", T60(REACT4, REACT4.replace('aria-label="Heart"', 'aria-label="thumbs up"')), "a row of reactions stands first"],
   ["thread: a row of reactions with no group role", T60(REACT4, REACT4.replace(' role="group"', "")), "a row of reactions stands first"],
   ["thread: a reaction written disabled", T60(OPT1, OPT1.replace("<button ", "<button disabled ")), "a row of reactions stands first"],
-  ["thread: a row of reactions after the acts", T60(ACTS4, ACTS4.replace(REACT4, "").replace("</p>", REACT4 + "</p>")), "a line's acts are one to four"],
+  ["thread: a row of reactions after the acts", T60(ACTS4, ACTS4.replace(REACT4, "").replace("</div>", REACT4 + "</div>")), "in a menu: a line's acts are a menu"],
   ["thread: a row of reactions outside acts", T60('<form class="amb-compose">', REACT4 + '\n<form class="amb-compose">'), "outside its part: a row of reactions"],
   ["thread: a reaction to choose outside a row", T60(ACTS4, ACTS4.replace(REACT4, REACT4.replace(/^<span[^>]*>/, "").replace(/<\/span>$/, ""))), "outside its part: a reaction to choose"],
-  ["thread: Delete in their line", T60(ACTS4, ACTS4.replace("</p>", DEL1 + "</p>")), "a danger pill in the acts of their line"],
-  ["thread: Delete before Edit", T60(EDIT1 + DEL1, DEL1 + EDIT1), "a danger pill before another act"],
-  ["thread: Delete drawn quiet", T60(DEL1, DEL1.replace("amb-pill--danger", "amb-pill--quiet amb-pill--danger")), "a line's acts are one to four"],
-  ["thread: Edit drawn as danger", T60(EDIT1, EDIT1.replace("amb-pill--quiet", "amb-pill--danger")), "a danger pill before another act"],
+  ["thread: Delete in their line", T60(ACTS4, ACTS4.replace("</div>", DEL1 + "</div>")), "Delete in the acts of their line"],
+  ["thread: Delete before Edit", T60(EDIT1 + DEL1, DEL1 + EDIT1), "a row that takes something away before another row"],
+  ["thread: Edit drawn as danger", T60(EDIT1, EDIT1.replace('class="amb-menu__item"', 'class="amb-menu__item amb-menu__item--danger"')), "a row that takes something away before another row"],
   ["thread: reactions with none in them", T60(RX1, '<p class="amb-msg__rx"></p>'), "the reactions to a line stand after its meta"],
   ["thread: reactions in a div", T60(RX1, RX1.replace("<p ", "<div ").replace(/<\/p>$/, "</div>")), "the reactions to a line stand after its meta"],
   ["thread: a reaction in bold", T60(CHIP1, CHIP1.replace("<span ", "<b ").replace(/<\/span>$/, "</b>")), "the reactions to a line stand after its meta"],
@@ -1199,7 +1211,7 @@ const CASES = [
   ["thread jump: the typing line empty while nobody types, as it stands", J64(TYPING, TYPING.replace(">Typing<", "><")), null],
   ["thread jump: the typing line said politely, as it stands", J64(TYPING, TYPING.replace('role="status"', 'role="status" aria-live="polite"')), null],
   ["thread jump: the typing line alone, with no quote that jumps, as it stands", T60('</ol>\n<form class="amb-compose">', "</ol>\n" + TYPING + '\n<form class="amb-compose">'), null],
-  ["thread jump: Go to quote alone in a line's acts, as it stands", J64(/(data-amb-to="work-line-2">Go to quote<\/button>)<button[\s\S]*?Delete<\/button>/, "$1"), null],
+  ["thread jump: Go to quote alone in a line's acts, as it stands", J64(/(data-amb-to="work-line-2"><svg[^>]*><use[^>]*\/><\/svg>Go to quote<\/button>)<button[\s\S]*?Delete<\/button>/, "$1"), null],
   ["thread jump: a quote naming an id no line has", J64(Q3TO, Q3TO.replace("work-line-2", "work-line-9")), "no earlier line of this thread has that id"],
   ["thread jump: a quote naming a later line", J64(LI4, LI4ID, Q3TO, Q3TO.replace("work-line-2", "work-line-4")), "no earlier line of this thread has that id"],
   ["thread jump: a quote naming its own line", J64(LI3, LI3ID, Q3TO, Q3TO.replace("work-line-2", "work-line-3")), "no earlier line of this thread has that id"],
@@ -1210,10 +1222,10 @@ const CASES = [
   ["thread jump: Go to quote after Reply", J64(GOTO + REPLY3, REPLY3 + GOTO), "naming the same line"],
   ["thread jump: Go to quote naming another line", J64(GOTO, GOTO.replace("work-line-2", "work-line-1")), "naming the same line"],
   ["thread jump: two Go to quote", J64(GOTO, GOTO + GOTO.replace("Go to quote", "Go to the quote")), "naming the same line"],
-  ["thread jump: Go to quote as a danger pill", J64(/(data-amb-to="work-line-2">Go to quote<\/button>)<button[\s\S]*?Delete<\/button>/, "$1", GOTO, GOTO.replace("amb-pill--quiet", "amb-pill--danger")), "naming the same line"],
+  ["thread jump: Go to quote as the danger row", J64(/(data-amb-to="work-line-2"><svg[^>]*><use[^>]*\/><\/svg>Go to quote<\/button>)<button[\s\S]*?Delete<\/button>/, "$1", GOTO, GOTO.replace('class="amb-menu__item"', 'class="amb-menu__item amb-menu__item--danger"')), "naming the same line"],
   ["thread jump: Go to quote in a line whose quote names no line", J64(Q3TO, Q3), "Go to quote in the acts of a line whose quote names no line"],
-  ["thread jump: six acts with Go to quote", J64(GOTO, GOTO + '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Pin</button>'), "a line's acts are one to four"],
-  ["thread jump: Go to quote with no words", J64(GOTO, GOTO.replace(">Go to quote<", "><")), "a line's acts are one to four"],
+  ["thread jump: seven acts with Go to quote", J64(GOTO, GOTO + ["pin", "share"].map((g) => `<button type="button" class="amb-menu__item"><svg class="amb-icon" aria-hidden="true"><use href="#amb-${g}"/></svg>${g}</button>`).join("")), "a menu of 7 rows"],
+  ["thread jump: Go to quote with no words", J64(GOTO, GOTO.replace(">Go to quote<", "><")), "a row of a menu with no words"],
   ["thread jump: data-amb-to on a circle outside a line", T60('aria-label="Cancel the reply"', 'aria-label="Cancel the reply" data-amb-to="work-line-2"'), "data-amb-to on <button"],
   ["thread jump: data-amb-to on a line", J64(LI2ID, LI2ID.replace('id="work-line-2"', 'id="work-line-2" data-amb-to="work-line-2"')), "data-amb-to on <li"],
   ["thread jump: is-flash written on a line", J64(LI2ID, LI2ID.replace('class="amb-msg"', 'class="amb-msg is-flash"')), "written is-flash"],
@@ -1230,6 +1242,156 @@ const CASES = [
   ["thread typing: hidden", J64(TYPING, TYPING.replace("<p ", "<p hidden ")), "written hidden or quiet"],
   ["thread typing: aria-hidden", J64(TYPING, TYPING.replace("<p ", '<p aria-hidden="true" ')), "written hidden or quiet"],
   ["thread typing: aria-live off", J64(TYPING, TYPING.replace('role="status"', 'role="status" aria-live="off"')), "written hidden or quiet"],
+  /* 0.7.68: the Parts' thread (its head, a line not sent whose menu sends it again, the way down in its box) in the work screen's place; each
+     change must find its mark in it */
+  ["thread 68: the Parts' thread in the work screen, as it stands", T68(), null],
+  ["thread 68: a head of a title alone, as it stands", T68(BACK68, "", SUB68, "", TO68, "", ENDS68, ""), null],
+  ["thread 68: a menu of acts with no glyphs, as it stands", T68(MORE68, MORE68.replace(/<svg class="amb-icon" aria-hidden="true"><use href="#amb-(pin|doc)"\/><\/svg>/g, "")), null],
+  ["thread 68: the way down with no count and hidden, as it stands", T68(JUMP68, JUMP68.replace(/<span class="amb-thread__jump-n"[\s\S]*?<\/span>/, "").replace("<button ", "<button hidden ")), null],
+  ["thread 68: a line not sent with Send again in its meta, as it stands", T68(NS68, NSMETA68), null],
+  ["thread 68: a menu open, as it stands", T68('aria-controls="part-more">', 'aria-controls="part-more" aria-expanded="true">', 'aria-expanded="false" aria-controls="part-more"', 'aria-controls="part-more"', 'id="part-more" hidden', 'id="part-more"'), null],
+  ["thread 68: a row that is a link, as it stands", T68(OPEN68, OPEN68.replace('<button type="button" class="amb-menu__item"', '<a class="amb-menu__item" href="./orders/0418"').replace("</button>", "</a>")), null],
+  ["thread 68: acts that are pills in a paragraph", T68('<div class="amb-msg__acts amb-menu" id="part-acts-1" hidden>', '<p class="amb-msg__acts" id="part-acts-1" hidden>', /(id="part-acts-1" hidden>[\s\S]*?)<\/div>/, "$1</p>"), "floats over the thread since 0.7.68"],
+  ["thread 68: acts that are a menu in a paragraph", T68('<div class="amb-msg__acts amb-menu" id="part-acts-1" hidden>', '<p class="amb-msg__acts amb-menu" id="part-acts-1" hidden>', /(id="part-acts-1" hidden>[\s\S]*?)<\/div>/, "$1</p>"), "floats over the thread since 0.7.68"],
+  ["thread 68: Go to quote written as a bare button", T68(/(id="part-acts-3" hidden>[\s\S]*?)<button type="button" class="amb-menu__item" data-amb-to=/, "$1<button type=\"button\" data-amb-to="), "only a line's quote and the act Go to quote take the reader"],
+  ["thread 68: a line not sent that quotes, Go to quote before Send again, as it stands", T68(NS68, NS68.replace('aria-controls="part-acts-6">', 'aria-controls="part-acts-6"><span class="amb-msg__quote" data-amb-to="part-line-2"><b class="amb-msg__quote-who">Harbour Mart</b><span class="amb-msg__quote-text">Can you do 120 bags at MYR 41.20?</span></span>').replace('id="part-acts-6" hidden>', 'id="part-acts-6" hidden><button type="button" class="amb-menu__item" data-amb-to="part-line-2"><svg class="amb-icon" aria-hidden="true"><use href="#amb-up"/></svg>Go to quote</button>')), null],
+  ["thread 68: acts that are no menu", T68('<div class="amb-msg__acts amb-menu" id="part-acts-1" hidden>', '<div class="amb-msg__acts" id="part-acts-1" hidden>'), "floats over the thread since 0.7.68"],
+  ["thread 68: acts with a role", T68('<div class="amb-msg__acts amb-menu" id="part-acts-1" hidden>', '<div class="amb-msg__acts amb-menu" id="part-acts-1" role="menu" hidden>'), "a role on a line's acts"],
+  ["thread 68: a line not sent whose menu has no Send again", T68(NS68, NS68.replace(/<button type="button" class="amb-menu__item"[^>]*><svg[^>]*><use href="#amb-send"\/><\/svg>Send again<\/button>/, "")), "a line not sent is"],
+  ["thread 68: Send again after Copy", T68(NS68, NS68.replace(/(<button[^>]*><svg[^>]*><use href="#amb-send"\/><\/svg>Send again<\/button>)(<button[^>]*><svg[^>]*><use href="#amb-copy"\/><\/svg>Copy<\/button>)/, "$2$1")), "Send again after another act"],
+  ["thread 68: Send again in the meta and the menu", T68('<span class="amb-msg__state">Not sent</span></p>', '<span class="amb-msg__state">Not sent</span><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button></p>'), "Send again in a line's meta and in its acts"],
+  ["thread 68: reactions to choose in a line not sent", T68('id="part-acts-6" hidden>', 'id="part-acts-6" hidden>' + REACT68), "a row of reactions in the acts of a line not sent"],
+  ["thread 68: a menu whose button has no aria-expanded", T68('aria-label="More" aria-expanded="false" aria-controls="part-more"', 'aria-label="More" aria-controls="part-more"'), "a control and its menu stand together"],
+  ["thread 68: a menu of another id", T68('id="part-more" hidden', 'id="part-more-2" hidden'), "a control and its menu stand together"],
+  ["thread 68: a menu that is a list", T68(/<div class="amb-menu" id="part-more" hidden>([\s\S]*?)<\/div><\/div><\/div><\/header>/, '<ul class="amb-menu" id="part-more" hidden>$1</ul></div></div></header>'), "a control and its menu stand together"],
+  ["thread 68: a menu before its button", T68(/(<button type="button" class="amb-circle" aria-label="More"[^>]*>[\s\S]*?<\/button>)(<div class="amb-menu" id="part-more" hidden>[\s\S]*?<\/div>)/, "$2$1"), "a control and its menu stand together"],
+  ["thread 68: a menu with a second class", T68('<div class="amb-menu" id="part-more" hidden>', '<div class="amb-menu amb-stack" id="part-more" hidden>'), "a control and its menu stand together"],
+  ["thread 68: a button to a menu with no name", T68('aria-label="More" aria-expanded', 'aria-expanded'), "a button that opens a menu with no name"],
+  ["thread 68: a control and its menu in a span", T68(MORE68, MORE68.replace('<div class="amb-menu-at">', '<span class="amb-menu-at">').replace(/<\/div><\/div>$/, "</div></span>")), "a control and its menu stand together"],
+  ["thread 68: a control and its menu with a second class", T68(MORE68, MORE68.replace('<div class="amb-menu-at">', '<div class="amb-menu-at amb-stack">')), "a control and its menu stand together"],
+  ["thread 68: a control and its menu and a third", T68(MORE68, MORE68.replace(/<\/div><\/div>$/, '</div><span class="amb-chip">2</span></div>')), "a control and its menu stand together"],
+  ["thread 68: words loose by a control and its menu", T68(MORE68, MORE68.replace('<div class="amb-menu-at">', '<div class="amb-menu-at">More: ')), "a control and its menu stand together"],
+  ["thread 68: a link that opens a menu", T68(MORE68, MORE68.replace('<button type="button" class="amb-circle" aria-label="More"', '<a type="button" href="#part-more" class="amb-circle" aria-label="More"').replace("</button>", "</a>")), "a control and its menu stand together"],
+  ["thread 68: a button to a menu with no type", T68(MORE68, MORE68.replace('<button type="button" class="amb-circle" aria-label="More"', '<button class="amb-circle" aria-label="More"')), "a control and its menu stand together"],
+  ["thread 68: a button to a menu that names none", T68('aria-controls="part-more"', 'aria-controls=""', 'id="part-more"', 'id=""'), "a control and its menu stand together"],
+  ["thread 68: a button to a menu written hidden", T68('aria-label="More" aria-expanded', 'aria-label="More" hidden aria-expanded'), "written disabled or hidden"],
+  ["thread 68: a button to a menu written disabled", T68('aria-label="More" aria-expanded', 'aria-label="More" disabled aria-expanded'), "written disabled or hidden"],
+  ["thread 68: a menu shown while shut", T68('id="part-more" hidden', 'id="part-more"'), "a menu shown under a button that says it is shut"],
+  ["thread 68: a menu hidden while open", T68('aria-label="More" aria-expanded="false"', 'aria-label="More" aria-expanded="true"'), "a menu hidden under a button that says it is open"],
+  ["thread 68: a menu's id held twice", T68('<ol class="amb-thread"', '<p id="part-more">More</p>\n<ol class="amb-thread"'), "stands twice on the page"],
+  ["thread 68: a menu's id held again in single quotes", T68('<ol class="amb-thread"', "<p id='part-more'>More</p>\n<ol class=\"amb-thread\""), "stands twice on the page"],
+  ["thread 68: a line's acts id held again in single quotes", T68('<ol class="amb-thread"', "<p id='part-acts-1'>Acts</p>\n<ol class=\"amb-thread\""), "stands twice on the page"],
+  ["thread 68: a menu with a role", T68('id="part-more" hidden', 'id="part-more" role="menu" hidden'), "a role on a menu"],
+  ["thread 68: words loose in a menu", T68('id="part-more" hidden>', 'id="part-more" hidden>Do: '), "words loose in a menu"],
+  ["thread 68: two menus open", T68('aria-label="More" aria-expanded="false"', 'aria-label="More" aria-expanded="true"', 'id="part-more" hidden', 'id="part-more"', 'aria-expanded="false" aria-controls="part-to"', 'aria-expanded="true" aria-controls="part-to"', 'id="part-to" hidden', 'id="part-to"'), "two menus written open"],
+  ["thread 68: a menu loose in a head", T68('<div class="amb-thread__ends">', '<div class="amb-menu"><button type="button" class="amb-menu__item">Pin</button></div><div class="amb-thread__ends">'), "outside its part: a menu stands after the button"],
+  ["thread 68: a row outside a menu", T68('<p class="amb-thread__sub">Owes MYR 1,250.00</p>', '<p class="amb-thread__sub">Owes MYR 1,250.00</p><button type="button" class="amb-menu__item">Pin</button>'), "outside its part: a menu's row"],
+  ["thread 68: a danger row with no row class", T68(OPEN68, OPEN68.replace('class="amb-menu__item"', 'class="amb-circle amb-menu__item--danger"')), "outside its part: a menu's row"],
+  ["thread 68: a menu of nine rows", T68(MORE68, MORE68.replace("</div></div>", ["close", "copy", "edit", "eye", "share", "star", "tag"].map((g) => `<button type="button" class="amb-menu__item"><svg class="amb-icon" aria-hidden="true"><use href="#amb-${g}"/></svg>${g}</button>`).join("") + "</div></div>")), "a menu of 9 rows: it holds one to 8"],
+  ["thread 68: a glyph after a row's words", T68(OPEN68, OPEN68.replace(/(<svg[\s\S]*?<\/svg>)(Open the order)/, "$2$1")), "a glyph after a row's words"],
+  ["thread 68: a glyph on one row and none on the other", T68(OPEN68, OPEN68.replace(/<svg[\s\S]*?<\/svg>/, "")), "a glyph on some rows and none on others"],
+  ["thread 68: a row with two glyphs", T68(OPEN68, OPEN68.replace(/(<svg[\s\S]*?<\/svg>)/, "$1$1")), "holding two elements"],
+  ["thread 68: a row holding a span", T68(OPEN68, OPEN68.replace("Open the order", "<span>Open the order</span>")), "an element that is no glyph"],
+  ["thread 68: a row's glyph read aloud", T68(OPEN68, OPEN68.replace(' aria-hidden="true"', "")), "an element that is no glyph"],
+  ["thread 68: a row's glyph with no class", T68(OPEN68, OPEN68.replace('<svg class="amb-icon" aria-hidden="true">', '<svg aria-hidden="true">')), "an element that is no glyph"],
+  ["thread 68: a row's glyph with a second class", T68(OPEN68, OPEN68.replace('<svg class="amb-icon" aria-hidden="true">', '<svg class="amb-icon amb-stack" aria-hidden="true">')), "an element that is no glyph"],
+  ["thread 68: a row's glyph holding two uses", T68(OPEN68, OPEN68.replace('<use href="#amb-doc"/>', '<use href="#amb-doc"/><use href="#amb-pin"/>')), "an element that is no glyph"],
+  ["thread 68: a row's glyph drawn with no use", T68(OPEN68, OPEN68.replace('<use href="#amb-doc"/>', '<path d="M4 4h16"/>')), "an element that is no glyph"],
+  ["thread 68: a danger row first", T68(PIN68, PIN68.replace('class="amb-menu__item"', 'class="amb-menu__item amb-menu__item--danger"')), "a row that takes something away before another row"],
+  ["thread 68: a row of acts pressed", T68(PIN68, PIN68.replace('class="amb-menu__item"', 'class="amb-menu__item" aria-pressed="false"')), "some rows pressed and some not"],
+  ["thread 68: every row of acts pressed", T68(MORE68, MORE68.replace(/class="amb-menu__item"/g, 'class="amb-menu__item" aria-pressed="false"')), "a menu of choices presses the one chosen"],
+  ["thread 68: a line's acts pressed", T68(/(id="part-acts-1" hidden>[\s\S]*?<\/div>)/, (m) => m.replace(/class="amb-menu__item( amb-menu__item--danger)?"/g, (c) => c + ' aria-pressed="false"')), "rows pressed in a menu of acts"],
+  ["thread 68: a row written disabled", T68(PIN68, PIN68.replace('class="amb-menu__item"', 'class="amb-menu__item" disabled')), "written hidden, disabled or with a role"],
+  ["thread 68: a row with no type", T68(PIN68, PIN68.replace('type="button" ', "")), "in a menu: a menu holds a row an act"],
+  ["thread 68: data-amb-to on a row of another menu", T68(PIN68, PIN68.replace('class="amb-menu__item"', 'class="amb-menu__item" data-amb-to="part-line-2"')), "data-amb-to on"],
+  ["thread 68: choices with none pressed", T68('aria-pressed="true"', 'aria-pressed="false"'), "with none pressed"],
+  ["thread 68: choices with two pressed", T68('aria-pressed="false"', 'aria-pressed="true"'), "with two pressed"],
+  ["thread 68: choices that are acts", T68(TOMENU68, TOMENU68.replace(/ aria-pressed="(true|false)"/g, "")), "opens a menu of choices"],
+  ["thread 68: a choice with no tick", T68(/(aria-pressed="false"[^>]*>ORD 0412)<svg[\s\S]*?<\/svg>/, "$1"), "a menu of choices presses the one chosen"],
+  ["thread 68: a choice ticked twice", T68(/(aria-pressed="false"[^>]*>ORD 0412)(<svg[\s\S]*?<\/svg>)/, "$1$2$2"), "holding two elements"],
+  ["thread 68: a choice whose tick is two", T68(/(aria-pressed="false"[^>]*>ORD 0412<svg class="amb-icon" aria-hidden="true"><use href="#amb-)check/, "$1checks"), "a menu of choices presses the one chosen"],
+  ["thread 68: a choice with words after its tick", T68(/(aria-pressed="false"[^>]*>ORD 0412<svg[\s\S]*?<\/svg>)/, "$1, older"), "a menu of choices presses the one chosen"],
+  ["thread 68: a choice pressed mixed", T68('aria-pressed="false"', 'aria-pressed="mixed"'), "a menu of choices presses the one chosen"],
+  ["thread 68: a choice that takes something away", T68(/(<div class="amb-menu" id="part-to" hidden>[\s\S]*)class="amb-menu__item"( aria-pressed="false")/, '$1class="amb-menu__item amb-menu__item--danger"$2'), "a menu of choices presses the one chosen"],
+  ["thread 68: a choice that is a link", T68(/<button type="button" class="amb-menu__item" aria-pressed="false"([^>]*>ORD 0412<svg[\s\S]*?<\/svg>)<\/button>/, '<a class="amb-menu__item" href="./orders/0412" aria-pressed="false"$1</a>'), "a menu of choices presses the one chosen"],
+  ["thread 68: the answer line naming another choice", T68("<span>On ORD 0418</span>", "<span>On ORD 0412</span>"), 'the line says "On ORD 0412"'],
+  ["thread 68: the answer line with a name", T68('class="amb-thread__to"', 'class="amb-thread__to" aria-label="Where answers go"'), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: the answer line with no chevron", T68(/(<span>On ORD 0418<\/span>)<svg[\s\S]*?<\/svg>/, "$1"), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: the answer line with another glyph", T68(/(<span>On ORD 0418<\/span><svg class="amb-icon" aria-hidden="true"><use href="#amb-)chevron/, "$1next"), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: the answer line's chevron first", T68(/(<span>On ORD 0418<\/span>)(<svg[\s\S]*?<\/svg>)/, "$2$1"), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: the answer line's words loose", T68("<span>On ORD 0418</span>", "On ORD 0418"), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: the answer line holding a third", T68(/(<span>On ORD 0418<\/span><svg[\s\S]*?<\/svg>)/, '$1<span class="amb-chip">2</span>'), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: the answer line's words in bold", T68("<span>On ORD 0418</span>", "<b>On ORD 0418</b>"), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: the answer line's words empty", T68("<span>On ORD 0418</span>", "<span></span>"), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: the answer line's words holding an element", T68("<span>On ORD 0418</span>", "<span>On <b>ORD 0418</b></span>"), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: words loose in the answer line", T68("<span>On ORD 0418</span>", "On: <span>On ORD 0418</span>"), "the line naming where the box answers is its words then the chevron"],
+  ["thread 68: a head's end that is a section", T68(ENDS68, ENDS68.replace('<div class="amb-thread__ends">', '<section class="amb-thread__ends">').replace(/<\/div>$/, "</section>")), "ends with one to three circles"],
+  ["thread 68: a head's end with a second class", T68('<div class="amb-thread__ends">', '<div class="amb-thread__ends amb-stack">'), "ends with one to three circles"],
+  ["thread 68: words loose at a head's end", T68('<div class="amb-thread__ends">', '<div class="amb-thread__ends">Do: '), "ends with one to three circles"],
+  ["thread 68: a pill and its menu at a head's end", T68(MORE68, MORE68.replace(/<button type="button" class="amb-circle" aria-label="More"( aria-expanded="false" aria-controls="part-more")>[\s\S]*?<\/button>/, '<button type="button" class="amb-pill amb-pill--sm"$1>More</button>')), "ends with one to three circles"],
+  ["thread 68: a circle with no type at a head's end", T68(NOREPLY68, NOREPLY68.replace('<button type="button" class="amb-circle"', '<button class="amb-circle"')), "ends with one to three circles"],
+  ["thread 68: a button that is no circle at a head's end", T68(NOREPLY68, NOREPLY68.replace('<button type="button" class="amb-circle"', '<button type="button"')), "ends with one to three circles"],
+  ["thread 68: a circle with no name at a head's end", T68(NOREPLY68, NOREPLY68.replace(' aria-label="No reply needed"', "")), "ends with one to three circles"],
+  ["thread 68: a circle of two glyphs at a head's end", T68(NOREPLY68, NOREPLY68.replace(/(<svg[\s\S]*?<\/svg>)/, "$1$1")), "ends with one to three circles"],
+  ["thread 68: a circle whose glyph draws nothing at a head's end", T68(NOREPLY68, NOREPLY68.replace('<use href="#amb-check"/>', '<path d="M4 4h16"/>')), "ends with one to three circles"],
+  ["thread 68: a circle with words loose at a head's end", T68(NOREPLY68, NOREPLY68.replace("</svg></button>", "</svg>Done</button>")), "ends with one to three circles"],
+  ["thread 68: a head with more after its end", T68(ENDS68, ENDS68 + '<p class="amb-thread__sub">Since 14 Nov</p>'), "a thread's head stands straight before its thread"],
+  ["thread 68: a way back with no type", T68(BACK68, BACK68.replace('<button type="button" class="amb-circle"', '<button class="amb-circle"')), "a way back in a thread's head"],
+  ["thread 68: a way back that is a link to nowhere", T68(BACK68, BACK68.replace('<button type="button" class="amb-circle"', '<a class="amb-circle"').replace("</button>", "</a>")), "a way back in a thread's head"],
+  ["thread 68: a way back that is a link, as it stands", T68(BACK68, BACK68.replace('<button type="button" class="amb-circle"', '<a href="./messages" class="amb-circle"').replace("</button>", "</a>")), null],
+  ["thread 68: a way back with words loose", T68(BACK68, BACK68.replace("</svg></button>", "</svg>Back</button>")), "a way back in a thread's head"],
+  ["thread 68: a title with no class", T68('<h3 class="amb-thread__title">Harbour Mart</h3>', "<h3>Harbour Mart</h3>"), "a thread's head stands straight before its thread"],
+  ["thread 68: a title holding an element", T68('<h3 class="amb-thread__title">Harbour Mart</h3>', '<h3 class="amb-thread__title">Harbour <b>Mart</b></h3>'), "a thread's head stands straight before its thread"],
+  ["thread 68: the way down as a link of type button", T68('<button type="button" class="amb-circle amb-thread__jump"', '<a type="button" href="#part-line-3" class="amb-circle amb-thread__jump"', /(class="amb-thread__jump-n" aria-hidden="true">2<\/span>)<\/button>/, "$1</a>"), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down holding a third", T68('aria-hidden="true">2</span></button>', 'aria-hidden="true">2</span><span class="amb-vh">new</span></button>'), "the way down to the newest line stands first in the box"],
+  ["thread 68: words loose in the way down", T68('</svg><span class="amb-thread__jump-n"', '</svg>Down<span class="amb-thread__jump-n"'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down with no type", T68('<button type="button" class="amb-circle amb-thread__jump"', '<button class="amb-circle amb-thread__jump"'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down that is no circle", T68('<button type="button" class="amb-circle amb-thread__jump"', '<button type="button" class="amb-thread__jump"'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down's count in bold", T68('<span class="amb-thread__jump-n" aria-hidden="true">2</span>', '<b class="amb-thread__jump-n" aria-hidden="true">2</b>'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down's count with no class", T68('<span class="amb-thread__jump-n" aria-hidden="true">2</span>', '<span aria-hidden="true">2</span>'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down's count under another class", T68('<span class="amb-thread__jump-n" aria-hidden="true">2</span>', '<span class="amb-chip" aria-hidden="true">2</span>'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down's count with a second class", T68('<span class="amb-thread__jump-n" aria-hidden="true">2</span>', '<span class="amb-thread__jump-n amb-chip" aria-hidden="true">2</span>'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down's count holding an element", T68('<span class="amb-thread__jump-n" aria-hidden="true">2</span>', '<span class="amb-thread__jump-n" aria-hidden="true"><b>2</b></span>'), "the way down to the newest line stands first in the box"],
+  ["thread 68: a head after its thread", T68(HEAD68 + "\n", "", "</ol>", "</ol>\n" + HEAD68), "a thread's head stands straight before its thread"],
+  ["thread 68: a head that is a div", T68('<header class="amb-thread__head">', '<div class="amb-thread__head">', "</div></header>", "</div></div>"), "a thread's head stands straight before its thread"],
+  ["thread 68: words loose in a head", T68('<header class="amb-thread__head">', '<header class="amb-thread__head">Chat: '), "a thread's head stands straight before its thread"],
+  ["thread 68: a head ending before who", T68(ENDS68, "", BACK68, BACK68 + ENDS68), "a thread's head stands straight before its thread"],
+  ["thread 68: a head with a second class", T68('<header class="amb-thread__head">', '<header class="amb-thread__head amb-stack">'), "a thread's head stands straight before its thread"],
+  ["thread 68: a way back that closes", T68(BACK68, BACK68.replace("#amb-back", "#amb-close")), "a way back in a thread's head"],
+  ["thread 68: a way back with no name", T68(BACK68, BACK68.replace(' aria-label="Back to messages"', "")), "a way back in a thread's head"],
+  ["thread 68: a title that is a span", T68('<h3 class="amb-thread__title">Harbour Mart</h3>', '<span class="amb-thread__title">Harbour Mart</span>'), "a thread's head stands straight before its thread"],
+  ["thread 68: a title with no words", T68('<h3 class="amb-thread__title">Harbour Mart</h3>', '<h3 class="amb-thread__title"></h3>'), "a thread's head stands straight before its thread"],
+  ["thread 68: a line under the title that is a span", T68(SUB68, SUB68.replace("<p ", "<span ").replace("</p>", "</span>")), "a thread's head stands straight before its thread"],
+  ["thread 68: two lines under the title", T68(SUB68, SUB68 + SUB68), "a thread's head stands straight before its thread"],
+  ["thread 68: the answer line before the title", T68(TO68, "", '<div class="amb-thread__who">', '<div class="amb-thread__who">' + TO68), "a thread's head stands straight before its thread"],
+  ["thread 68: a menu in who that is not the answer line", T68(TO68, MORE68), "a thread's head stands straight before its thread", "is its words then the chevron"],
+  ["thread 68: who whose third is a paragraph", T68(TO68, "<p>On ORD 0418</p>"), "a thread's head stands straight before its thread", "is its words then the chevron"],
+  ["thread 68: who holding a fourth element", T68(TO68, TO68 + '<p class="amb-thread__sub">Since 14 Nov</p>'), "a thread's head stands straight before its thread"],
+  ["thread 68: words loose in who", T68('<div class="amb-thread__who">', '<div class="amb-thread__who">With: '), "a thread's head stands straight before its thread"],
+  ["thread 68: who that is a section", T68('<div class="amb-thread__who">', '<section class="amb-thread__who">', TO68 + "</div>", TO68 + "</section>"), "a thread's head stands straight before its thread"],
+  ["thread 68: who with another class", T68('<div class="amb-thread__who">', '<div class="amb-stack">'), "a thread's head stands straight before its thread"],
+  ["thread 68: an empty line under the title", T68(SUB68, '<p class="amb-thread__sub"></p>'), "a thread's head stands straight before its thread"],
+  ["thread 68: a line under the title holding an element", T68(SUB68, '<p class="amb-thread__sub">Owes <b>MYR 1,250.00</b></p>'), "a thread's head stands straight before its thread"],
+  ["thread 68: four circles at a head's end", T68(NOREPLY68, NOREPLY68.repeat(3).replace(/No reply needed/g, (m, i) => m + i)), "ends with one to three circles"],
+  ["thread 68: a circle with words at a head's end", T68(NOREPLY68, NOREPLY68.replace(' aria-label="No reply needed"', "").replace("</svg></button>", "</svg>Done</button>")), "ends with one to three circles"],
+  ["thread 68: a pill at a head's end", T68(NOREPLY68, '<button type="button" class="amb-pill amb-pill--sm">Done</button>'), "ends with one to three circles"],
+  ["thread 68: a head's end with nothing in it", T68(ENDS68, '<div class="amb-thread__ends"></div>'), "ends with one to three circles"],
+  ["thread 68: who outside a head", T68('<ol class="amb-thread"', '<div class="amb-thread__who"><p class="amb-thread__title">Harbour Mart</p></div>\n<ol class="amb-thread"'), "outside its part: who stands only"],
+  ["thread 68: a head's end outside a head", T68('<ol class="amb-thread"', '<div class="amb-thread__ends"></div>\n<ol class="amb-thread"'), "outside its part: a thread's circles"],
+  ["thread 68: the answer line outside a head", T68('<ol class="amb-thread"', '<div class="amb-menu-at"><button type="button" class="amb-thread__to" aria-expanded="false" aria-controls="x-to"><span>On ORD 0418</span><svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg></button><div class="amb-menu" id="x-to" hidden><button type="button" class="amb-menu__item" aria-pressed="true">ORD 0418<svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg></button></div></div>\n<ol class="amb-thread"'), "the line naming where the box answers stands only"],
+  ["thread 68: the way down after the reply line", T68(JUMP68, "", '<p class="amb-compose__ref">', JUMP68 + '<p class="amb-compose__ref">', /(<form class="amb-compose">)(<button type="button" class="amb-circle amb-thread__jump"[\s\S]*?<\/button>)(<p class="amb-compose__ref">[\s\S]*?<\/p>)/, "$1$3$2"), "the way down to the newest line stands first in the box"],
+  ["thread 68: two ways down", T68(JUMP68, JUMP68 + JUMP68), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down with no newest in its name", T68('aria-label="Newest, 2 new lines"', 'aria-label="Down, 2 new lines"'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down as a chevron", T68(JUMP68, JUMP68.replace("#amb-down", "#amb-chevron")), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down's count read aloud", T68('<span class="amb-thread__jump-n" aria-hidden="true">', '<span class="amb-thread__jump-n">'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down's count in words", T68('aria-hidden="true">2</span>', 'aria-hidden="true">two</span>'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down's count of three digits", T68('aria-hidden="true">2</span>', 'aria-hidden="true">120</span>', 'aria-label="Newest, 2 new lines"', 'aria-label="Newest, 120 new lines"'), "the way down to the newest line stands first in the box"],
+  ["thread 68: the way down saying another count", T68('aria-label="Newest, 2 new lines"', 'aria-label="Newest, 5 new lines"'), "does not say it"],
+  ["thread 68: the way down saying a count that holds its own", T68('aria-label="Newest, 2 new lines"', 'aria-label="Newest, 12 new lines"'), "does not say it"],
+  ["thread 68: the way down as a link", T68('<button type="button" class="amb-circle amb-thread__jump"', '<a href="#part-line-3" class="amb-circle amb-thread__jump"', /(class="amb-thread__jump-n" aria-hidden="true">2<\/span>)<\/button>/, "$1</a>"), "the way down to the newest line stands first in the box"],
+  ["thread 68: a box with the way down and no Send", T68(/<button type="button" class="amb-circle amb-circle--lg" aria-label="Send">[\s\S]*?<\/button><\/form>/, "</form>"), "a box to write in is"],
+  ["thread 68: the way down outside a box", T68(JUMP68, "", '<ol class="amb-thread"', JUMP68 + '\n<ol class="amb-thread"'), "outside its part: the way down"],
+  ["thread 68: a count outside the way down", T68('<p class="amb-thread__sub">Owes MYR 1,250.00</p>', '<p class="amb-thread__sub">Owes MYR 1,250.00 <span class="amb-thread__jump-n" aria-hidden="true">2</span></p>'), "outside its part: the count of new lines"],
   ["a code as a number", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="number"'), "drops a code's first zero"],
   ["a code with a maxlength", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="text" maxlength="6"'), "cut short"],
   ["a stepper with no max", work.replace(' max="140"', ""), "a min, a max"],

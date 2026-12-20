@@ -1380,6 +1380,8 @@ for (const m of find(top, is("amb-sort__mark"))) if (!m.parent || !m.parent.cls.
    choices; and a table it narrows holds no
    subtotal and no foot, whose totals would stand under fewer lines than they add ---- */
 const NARROW_IS = '<div class="amb-filter-row" role="group" aria-label="Filter the steps" data-amb-narrows="steps asks">, each choice with data-amb-tag="lane-desk" (All\'s data-amb-tag=""), each line with data-amb-tags="lane-desk state-waiting"';
+/* how many elements carry an id, written in either quotes (0.7.68, the review's L7: a menu's id in single quotes was not counted) */
+const idCount = (id) => (body.match(new RegExp("\\sid=([\"'])" + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\1", "g")) || []).length;
 const byId = (id) => find(top, (n) => new RegExp('(^|\\s)id="' + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"').test(n.attrs));
 /* the review's fourth round: one table or list is narrowed by one element. Two apart (two Filters alone, for Lane and State) each show
    what the other hides, and never combine; several kinds over one list stand in one row, which combines them */
@@ -1514,14 +1516,14 @@ for (const j of find(top, is("amb-journal"))) {
 }
 const SENT = ["Sending", "Sent", "Seen", "Not sent"], HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 /* 0.7.60: a thread may hold days (li.amb-thread__day) over its lines, a line may quote another (span.amb-msg__quote first in its
-   words), and a line's words may be a button that opens its acts (p.amb-msg__acts, after its meta). A boolean attribute is read
+   words), and a line's words may be a button that opens its acts (a menu since 0.7.68, div.amb-msg__acts.amb-menu, after its meta). A boolean attribute is read
    with every quoted value taken out first, so a word inside a label never passes for it */
 const boolOn = (n, a) => new RegExp("(^|\\s)" + a + "(?=\\s|=|/|$)").test(n.attrs.replace(/"[^"]*"|'[^']*'/g, '""'));
-const LINE_FIX = 'a line of a thread is <li class="amb-msg"> (theirs) or <li class="amb-msg amb-msg--mine">, holding <p class="amb-msg__text"> and then <p class="amb-msg__meta">, then <p class="amb-msg__rx"> where it has reactions; a line that opens its acts holds <button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="its-acts">, its meta, then <p class="amb-msg__acts" id="its-acts" hidden>';
+const LINE_FIX = 'a line of a thread is <li class="amb-msg"> (theirs) or <li class="amb-msg amb-msg--mine">, holding <p class="amb-msg__text"> and then <p class="amb-msg__meta">, then <p class="amb-msg__rx"> where it has reactions; a line that opens its acts holds <button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="its-acts">, its meta, then <div class="amb-msg__acts amb-menu" id="its-acts" hidden>, its menu';
 const QUOTE_FIX = 'a quote stands first in a line\'s words: <span class="amb-msg__quote"><b class="amb-msg__quote-who">You</b><span class="amb-msg__quote-text">the words it answers</span></span>, then the reply';
-const ACT_FIX = 'a line\'s acts are one to four <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Reply</button>, each with words, after a row of reactions where it has one; the last act of a line of mine may be <button type="button" class="amb-pill amb-pill--sm amb-pill--danger">Delete</button>, and a line whose quote takes the reader to its line opens them with Go to quote, a fifth';
+const ACT_FIX = 'a line\'s acts are a menu (0.7.68): one to six rows, <button type="button" class="amb-menu__item"><svg class="amb-icon" aria-hidden="true"><use href="#amb-reply"/></svg>Reply</button>, each with words and a glyph before them where it has one, after a row of reactions where it has one; the last row of a line of mine may be <button type="button" class="amb-menu__item amb-menu__item--danger"><svg class="amb-icon" aria-hidden="true"><use href="#amb-trash"/></svg>Delete</button>, and a line whose quote takes the reader to its line opens them with Go to quote';
 /* 0.7.65: a quote that takes the reader to the line it answers, the act that does the same for a keyboard, and the typing line */
-const GOTO_FIX = 'a line whose quote takes the reader to the line it answers (<span class="amb-msg__quote" data-amb-to="line-7">) opens its acts, after a row of reactions where it has one, with <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-to="line-7">Go to quote</button>, naming the same line; no other act carries data-amb-to';
+const GOTO_FIX = 'a line whose quote takes the reader to the line it answers (<span class="amb-msg__quote" data-amb-to="line-7">) opens its acts, after a row of reactions where it has one, with <button type="button" class="amb-menu__item" data-amb-to="line-7">Go to quote</button>, naming the same line; no other act carries data-amb-to';
 const TYPING_FIX = 'a sign that someone is typing is <p class="amb-thread__typing" role="status"></p> straight after its thread, once: empty while nobody types and Typing while the other side does, the word alone';
 /* 0.7.61: Seen and its ticks, the reactions to a line, and the row to choose one from */
 const STATE_FIX = 'a line of mine says where it is: <span class="amb-msg__state">Sending</span>, Not sent, <span class="amb-msg__state"><svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg>Sent</span> (the tick may be left out) or, once the other side has opened it, <span class="amb-msg__state is-seen"><svg class="amb-icon" aria-hidden="true"><use href="#amb-checks"/></svg>Seen</span>';
@@ -1540,6 +1542,34 @@ const ADD_FIX = 'a box that takes a photo holds <button type="button" class="amb
 /* the review of 0.7.61: a meta is who, Edited where the line was edited, its time, then a line of mine's state and, not sent, its Send again;
    nothing else, so a Seen, a Sent or a sign of typing never stands in it outside the state */
 const META_FIX = 'a line\'s meta is who, then its time: <span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time>; a line edited says so between the two (<span>You</span><span>Edited</span><time datetime="2026-11-14T14:16">14:16</time>), and a line of mine ends with its state and, not sent, <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>';
+/* 0.7.68: a menu, a control's list of acts or of choices floating over the page (a line's acts are one). Each row a button (or a link that
+   goes somewhere) with words, a glyph before them where it has one; the act that takes something away last; a menu of choices presses one,
+   each row ending in the tick ambient.js does not draw (the stylesheet shows it on the one pressed), and holds no act beside them */
+const ITEM_FIX = 'a menu holds a row an act: <button type="button" class="amb-menu__item"><svg class="amb-icon" aria-hidden="true"><use href="#amb-copy"/></svg>Copy</button>, a glyph before its words where it has one (or <a class="amb-menu__item" href="./order">Open the order</a>, which goes somewhere), and the act that takes something away last, <button type="button" class="amb-menu__item amb-menu__item--danger">Delete</button>';
+const CHOICE_FIX = 'a menu of choices presses the one chosen: each row <button type="button" class="amb-menu__item" aria-pressed="false">ORD 0412<svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg></button>, its words then the tick, one row aria-pressed="true", and no act among them';
+const glyphOf = (g) => { const u = g && els(g)[0]; return g && g.tag === "svg" && g.cls.includes("amb-icon") && g.cls.length === 1 && attr(g, "aria-hidden") === "true" && els(g).length === 1 && u.tag === "use" ? attr(u, "href") || "" : null; };
+function itemFault(items, max, choices) {
+  if (!items.length || items.length > max) return `a menu of ${items.length} rows: it holds one to ${max}. ` + ITEM_FIX;
+  for (const b of items) {
+    if (!b.cls.includes("amb-menu__item") || b.cls.some((c) => c.startsWith("amb-") && c !== "amb-menu__item" && c !== "amb-menu__item--danger") || !(b.tag === "button" ? attr(b, "type") === "button" : b.tag === "a" && (attr(b, "href") || "").trim())) return `${open(b)} in a menu: ` + ITEM_FIX;
+    if (!said(b)) return "a row of a menu with no words: " + ITEM_FIX;
+    if (boolOn(b, "hidden") || boolOn(b, "disabled") || hasAttr(b, "role")) return `${open(b)} written hidden, disabled or with a role: a menu shows every row it holds as the button or link it is, so an act that cannot be taken now is left out`;
+    if (els(b).some((g) => glyphOf(g) === null) || els(b).length > 1) return `${open(b)} holding ${els(b).some((g) => glyphOf(g) === null) ? "an element that is no glyph" : "two elements"}: a row is its words and one glyph, <svg class="amb-icon" aria-hidden="true"><use href="#amb-copy"/></svg>. ` + ITEM_FIX;
+  }
+  const pressed = items.filter((b) => hasAttr(b, "aria-pressed")), danger = items.filter((b) => b.cls.includes("amb-menu__item--danger"));
+  if (pressed.length && pressed.length !== items.length) return "a menu with some rows pressed and some not: " + CHOICE_FIX;
+  if (pressed.length && !choices) return "rows pressed in a menu of acts: " + ITEM_FIX;
+  if (!pressed.length && choices) return "the line naming where the box answers opens a menu of choices: " + CHOICE_FIX;
+  if (pressed.length) {
+    if (items.some((b) => b.tag !== "button" || !["true", "false"].includes(attr(b, "aria-pressed")) || glyphOf(els(b)[0]) !== "#amb-check" || b.kids.slice(b.kids.indexOf(els(b)[0]) + 1).some((x) => x.text !== undefined && x.text.trim()) || danger.includes(b))) return CHOICE_FIX;
+    if (pressed.filter((b) => attr(b, "aria-pressed") === "true").length !== 1) return "a menu of choices with " + (pressed.some((b) => attr(b, "aria-pressed") === "true") ? "two" : "none") + " pressed: one row stands for the choice that holds. " + CHOICE_FIX;
+  } else if (items.some((b) => els(b).length && b.kids.slice(0, b.kids.indexOf(els(b)[0])).some((x) => x.text !== undefined && x.text.trim()))) return "a glyph after a row's words: in a menu of acts the glyph stands before them. " + ITEM_FIX;
+  else if (items.some((b) => els(b).length) && items.some((b) => !els(b).length)) return "a menu with a glyph on some rows and none on others: give every act its glyph, or none, so their words stand in one column. " + ITEM_FIX;
+  if (danger.length && items[items.length - 1] !== danger[0]) return "a row that takes something away before another row: it stands last, once. " + ITEM_FIX;
+  const names = items.map((b) => said(b).toLowerCase());
+  if (new Set(names).size !== names.length) return "two rows of one name in a menu: each does a different thing";
+  return "";
+}
 for (const th of find(top, is("amb-thread"))) {
   const kids = els(th), days = kids.some((n) => n.cls.includes("amb-thread__day"));
   let dayAt = "", since = 1, opened = 0;
@@ -1575,7 +1605,10 @@ for (const th of find(top, is("amb-thread"))) {
       if (st.cls.includes("is-seen") !== (word === "Seen")) { bad(st, (word === "Seen" ? "Seen without is-seen: " : "is-seen on a line that says " + (word || "nothing") + ": ") + STATE_FIX); break; }
       if (sk.length > 1 || (svg && (svg.tag !== "svg" || !svg.cls.includes("amb-icon") || attr(svg, "aria-hidden") !== "true" || !use || use.tag !== "use" || attr(use, "href") !== "#" + want || st.kids.slice(0, at).some((x) => x.text !== undefined && x.text.trim())))) { bad(st, (svg && !want ? `ticks on a line still ${word}: ` : "") + STATE_FIX); break; }
     }
-    if ((word === "Not sent") !== msg.cls.includes("is-error") || (word === "Not sent" && !find(meta, (n) => n.tag === "button" && said(n)).length)) { bad(msg, 'a line not sent is <li class="amb-msg amb-msg--mine is-error">, and its meta ends with <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>'); break; }
+    /* 0.7.68: a line not sent may offer Send again in its acts (a menu over the line, with Delete), not in its meta: never both */
+    const acts0 = opens && k[ax] ? k[ax] : null, againAct = acts0 ? els(acts0).filter((n) => n.cls.includes("amb-menu__item") && said(n) === "Send again") : [], againMeta = find(meta, (n) => n.tag === "button" && said(n)).length;
+    if ((word === "Not sent") !== msg.cls.includes("is-error") || (word === "Not sent" && !againMeta && !againAct.length)) { bad(msg, 'a line not sent is <li class="amb-msg amb-msg--mine is-error">, and its meta ends with <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>, or its words open its acts and <button type="button" class="amb-menu__item">Send again</button> stands first in them'); break; }
+    if (againMeta && againAct.length) { bad(msg, "Send again in a line's meta and in its acts: it stands once, first in the acts where the line opens them"); break; }
     /* the quote: one, first in the words, its who and its words, nothing that acts, and a reply after it */
     const quotes = find(text, is("amb-msg__quote"));
     if (quotes.length) {
@@ -1614,10 +1647,11 @@ for (const th of find(top, is("amb-thread"))) {
     if (!opens) { if (find(msg, is("amb-msg__acts")).length) { bad(msg, "a line's acts with words that cannot open them: the words are <button type=\"button\" class=\"amb-msg__text\" aria-expanded=\"false\" aria-controls=\"its-acts\">"); break; } continue; }
     /* a line that opens its acts */
     const acts = k[ax], ex = attr(text, "aria-expanded"), id = attr(text, "aria-controls");
-    if (attr(text, "type") !== "button" || !["true", "false"].includes(ex) || !id || !acts || acts.tag !== "p" || !acts.cls.includes("amb-msg__acts") || attr(acts, "id") !== id) { bad(text, LINE_FIX); break; }
-    if (body.split(`id="${id}"`).length > 2 || body.split(`id='${id}'`).length > 1) { bad(acts, `the id "${id}" stands twice on the page: each line's acts carry an id nothing else holds (line-7-acts, line-8-acts), so its words open those acts alone`); break; }
+    if (acts && acts.cls.includes("amb-msg__acts") && (acts.tag !== "div" || !acts.cls.includes("amb-menu"))) { bad(acts, `${open(acts)}: a line's acts are a menu that floats over the thread since 0.7.68, so nothing under the line moves: <div class="amb-msg__acts amb-menu" id="its-acts" hidden>, its rows amb-menu__item, never pills in a paragraph. ` + ACT_FIX); break; }
+    if (attr(text, "type") !== "button" || !["true", "false"].includes(ex) || !id || !acts || !acts.cls.includes("amb-msg__acts") || attr(acts, "id") !== id) { bad(text, LINE_FIX); break; }
+    if (idCount(id) > 1) { bad(acts, `the id "${id}" stands twice on the page: each line's acts carry an id nothing else holds (line-7-acts, line-8-acts), so its words open those acts alone`); break; }
     if (boolOn(text, "disabled")) { bad(text, "words that open a line's acts carry disabled: a line that cannot be answered or copied keeps its words a <p>"); break; }
-    if (mine && word !== "Sent" && word !== "Seen") { bad(text, `a line of mine still "${word}" opens its acts: only a line that has arrived can be answered or copied, so its words stay a <p>`); break; }
+    if (mine && word === "Sending") { bad(text, `a line of mine still "${word}" opens its acts: only a line that has arrived can be answered or copied, and one not sent sent again, so its words stay a <p>`); break; }
     if ((ex === "true") === boolOn(acts, "hidden")) { bad(acts, ex === "true" ? 'a line open (aria-expanded="true") whose acts are hidden: its acts show while it is open' : 'a line shut (aria-expanded="false") whose acts show: its acts carry hidden while it is shut'); break; }
     if (ex === "true" && ++opened > 1) { bad(text, "two lines open in one thread: one line opens at a time"); break; }
     let pills = els(acts);
@@ -1628,18 +1662,22 @@ for (const th of find(top, is("amb-thread"))) {
       if (opts.filter((o) => attr(o, "aria-pressed") === "true").length > 1) { bad(react, "two reactions pressed in one row: a line takes one reaction from each side, and a second choice takes the place of the first"); break; }
       const chosen = opts.find((o) => attr(o, "aria-pressed") === "true"), picked = chosen ? said(chosen) : "";
       if (picked !== fromYou) { bad(react, picked && !fromYou ? `${picked} pressed in a line's row with no reaction from you under the line: the one pressed is <span class="amb-chip">${picked}<span class="amb-vh">, from you</span></span> in its reactions` : !picked ? `a reaction from you under a line with nothing pressed in its row: the row presses the reaction that is yours, ${fromYou}` : `${picked} pressed in a line's row and ${fromYou} under it from you: the row presses the reaction that is yours`); break; }
+      if (word === "Not sent") { bad(react, "a row of reactions in the acts of a line not sent: only a line that has arrived can be reacted to"); break; }
       pills = pills.slice(1);
     }
-    const danger = (b) => b.cls.includes("amb-pill--danger");
-    if (pills.some(danger) && !mine) { bad(acts, "a danger pill in the acts of their line: only the one who wrote a line can take it away, so Delete stands in a line of mine"); break; }
-    if (pills.some((b, i) => danger(b) && i !== pills.length - 1)) { bad(acts, "a danger pill before another act: Delete stands last in a line's acts, apart from what answers or copies it"); break; }
+    /* 0.7.68: the acts are a menu's rows (itemFault), Delete last and only in a line of mine, Go to quote first, and in a line not sent Send again
+       first after it */
+    const danger = (b) => b.cls.includes("amb-menu__item--danger");
+    if (pills.some((b) => b.cls.includes("amb-pill"))) { bad(acts, "a pill in a line's acts: since 0.7.68 they are a menu's rows. " + ACT_FIX); break; }
+    if (loose(acts)) { bad(acts, "words loose in a line's acts: " + ACT_FIX); break; }
+    if (hasAttr(acts, "role")) { bad(acts, "a role on a line's acts: they are the buttons the line opens, read one by one, and the arrow keys walk them; role=menu would ask a reader for keys a list of buttons does not promise"); break; }
+    if (pills.some(danger) && !mine) { bad(acts, "Delete in the acts of their line: only the one who wrote a line can take it away, so Delete stands in a line of mine"); break; }
     const jumps = pills.filter((b) => hasAttr(b, "data-amb-to"));
     if (jumps.length > 1 || (jumps.length && ((attr(jumps[0], "data-amb-to") || "").trim() !== to || pills[0] !== jumps[0] || danger(jumps[0])))) { bad(acts, (to === null ? "Go to quote in the acts of a line whose quote names no line: " : "") + GOTO_FIX); break; }
     if (to !== null && !jumps.length) { bad(acts, "a quote that takes the reader to its line, and no Go to quote in the line's acts for a keyboard: " + GOTO_FIX); break; }
-    if (!pills.length || pills.length > (jumps.length ? 5 : 4) || loose(acts) || pills.some((b) => b.tag !== "button" || attr(b, "type") !== "button" || !b.cls.includes("amb-pill") || !b.cls.includes("amb-pill--sm") || b.cls.includes("amb-pill--quiet") === danger(b) || ["amb-pill--accent", "amb-pill--block", "amb-pill--bar"].some((c) => b.cls.includes(c)) || !said(b))) { bad(acts, ACT_FIX); break; }
-    if (pills.some((b) => boolOn(b, "hidden"))) { bad(acts, "an act written hidden: an open line shows every act it holds, so an act the line cannot take is left out"); break; }
-    const names = pills.map((b) => said(b).toLowerCase());
-    if (new Set(names).size !== names.length) { bad(acts, "two acts of one name on a line: each does a different thing"); break; }
+    const actFault = itemFault(pills, 6, false);
+    if (actFault) { bad(acts, actFault.replace(ITEM_FIX, ACT_FIX)); break; }
+    if (word === "Not sent" && againAct.length && pills[jumps.length] !== againAct[0]) { bad(acts, "Send again after another act in a line not sent: it stands first, after Go to quote where the line has one"); break; }
   }
   if (days && !since) bad(kids[kids.length - 1], "a thread ends on a day with no line under it: a day stands over the lines it holds");
 }
@@ -1648,7 +1686,7 @@ for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands
 for (const n of find(top, is("is-seen"))) if (!n.cls.includes("amb-msg__state")) bad(n, `${open(n)}: is-seen is a line's state, Seen, and stands only on <span class="amb-msg__state is-seen">`);
 /* 0.7.65: data-amb-to stands on a line's quote and on the act Go to quote, nowhere else; is-flash is ambient.js's mark for 1.2 s and never written; the typing
    line stands straight after its thread, a live region the page keeps (never hidden, so a reader hears the word come), its words none or Typing */
-for (const n of find(top, (x) => hasAttr(x, "data-amb-to"))) if (!n.cls.includes("amb-msg__quote") && !(n.tag === "button" && n.parent.cls.includes("amb-msg__acts"))) bad(n, `data-amb-to on ${open(n)}: only a line's quote and the act Go to quote take the reader to another line. ` + GOTO_FIX);
+for (const n of find(top, (x) => hasAttr(x, "data-amb-to"))) if (!n.cls.includes("amb-msg__quote") && !(n.tag === "button" && n.cls.includes("amb-menu__item") && n.parent.cls.includes("amb-msg__acts"))) bad(n, `data-amb-to on ${open(n)}: only a line's quote and the act Go to quote take the reader to another line. ` + GOTO_FIX);
 for (const n of find(top, is("is-flash"))) bad(n, `${open(n)} written is-flash: ambient.js marks the line a quote takes the reader to for 1.2 s, and a page never writes it, which would draw the mark for good`);
 for (const p of find(top, is("amb-thread__typing"))) {
   const sib = els(p.parent), prev = sib[sib.indexOf(p) - 1], words = said(p);
@@ -1695,6 +1733,43 @@ for (const h of find(top, is("amb-section--quiet"))) {
   const sib = els(h.parent), next = sib[sib.indexOf(h) + 1];
   if (!h.cls.includes("amb-section") || !/^h[2-6]$/.test(h.tag) || !said(h) || within(h, "amb-mesh") || within(h, "amb-hero") || !next || !next.cls.includes("amb-list--card")) bad(h, 'a quiet head names the list on a card straight after it: <h2 class="amb-section amb-section--quiet">To do</h2><ul class="amb-list amb-list--card">; over anything else a head is a plain amb-section');
 }
+/* 0.7.68: a control and the menu it opens (amb-menu-at), a thread's head, and the way down to the newest line in its box */
+const AT_FIX = 'a control and its menu stand together: <div class="amb-menu-at"><button type="button" class="amb-circle" aria-label="More" aria-expanded="false" aria-controls="its-menu">...</button><div class="amb-menu" id="its-menu" hidden>its rows</div></div>, the menu shown while the button says it is open';
+let menusOpen = 0;
+for (const at of find(top, is("amb-menu-at"))) {
+  const k = els(at), btn = k[0], menu = k[1], ctl = btn ? attr(btn, "aria-controls") || "" : "";
+  if (at.tag !== "div" || at.cls.length !== 1 || k.length !== 2 || loose(at) || btn.tag !== "button" || attr(btn, "type") !== "button" || !["true", "false"].includes(attr(btn, "aria-expanded")) || !ctl.trim() || menu.tag !== "div" || !menu.cls.includes("amb-menu") || menu.cls.length !== 1 || attr(menu, "id") !== ctl) { bad(at, AT_FIX); continue; }
+  if (!said(btn) && !(attr(btn, "aria-label") || "").trim()) { bad(btn, "a button that opens a menu with no name: its words, or an aria-label where it is a circle. " + AT_FIX); continue; }
+  if (boolOn(btn, "disabled") || boolOn(btn, "hidden")) { bad(btn, "a button that opens a menu written disabled or hidden: where its menu holds nothing to do now, leave the control out"); continue; }
+  if ((attr(btn, "aria-expanded") === "true") === boolOn(menu, "hidden")) { bad(menu, attr(btn, "aria-expanded") === "true" ? 'a menu hidden under a button that says it is open (aria-expanded="true"): it shows while open' : 'a menu shown under a button that says it is shut (aria-expanded="false"): it carries hidden while shut'); continue; }
+  if (idCount(ctl) > 1) { bad(menu, `the id "${ctl}" stands twice on the page: each menu carries an id nothing else holds, so its button opens it alone`); continue; }
+  if (hasAttr(menu, "role") || loose(menu)) { bad(menu, hasAttr(menu, "role") ? "a role on a menu: it is the buttons its control shows, read one by one; role=menu would ask a reader for keys a list of buttons does not promise" : "words loose in a menu: " + ITEM_FIX); continue; }
+  const f = itemFault(els(menu), 8, !!btn.cls.includes("amb-thread__to") || els(menu).some((b) => hasAttr(b, "aria-pressed")));
+  if (f) { bad(menu, f); continue; }
+  if (attr(btn, "aria-expanded") === "true" && ++menusOpen > 1) bad(btn, "two menus written open on one page: one menu opens at a time, and opening one shuts the other");
+}
+for (const m of find(top, is("amb-menu"))) if (!m.cls.includes("amb-msg__acts") && !(m.parent && m.parent.cls.includes("amb-menu-at"))) bad(m, `${open(m)} outside its part: a menu stands after the button that opens it, in <div class="amb-menu-at">, or as a line's acts`);
+for (const n of find(top, (x) => x.cls.includes("amb-menu__item") || x.cls.includes("amb-menu__item--danger"))) if (!n.parent || !n.parent.cls.includes("amb-menu") || !n.cls.includes("amb-menu__item")) bad(n, `${open(n)} outside its part: a menu's row stands straight in a menu, and amb-menu__item--danger only beside amb-menu__item`);
+const THREAD_HEAD_FIX = 'a thread\'s head stands straight before its thread: <header class="amb-thread__head"> holding a way back where there is one (<button type="button" class="amb-circle" aria-label="Back to messages"><svg class="amb-icon" aria-hidden="true"><use href="#amb-back"/></svg></button>), then <div class="amb-thread__who"><h2 class="amb-thread__title">Harbour Mart</h2>, a line under it where it has one (<p class="amb-thread__sub">Owes MYR 1,250.00</p>) and, where the box can answer in more than one place, the line naming where (<div class="amb-menu-at"><button type="button" class="amb-thread__to" aria-expanded="false" aria-controls="to-menu"><span>On ORD 0418</span><svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg></button><div class="amb-menu" id="to-menu" hidden>its choices</div></div>)</div>, then <div class="amb-thread__ends"> of one to three circles (a circle and its menu in an amb-menu-at) where the conversation has acts';
+const circleOk = (b) => b && b.tag === "button" && attr(b, "type") === "button" && b.cls.includes("amb-circle") && !!(attr(b, "aria-label") || "").trim() && els(b).length === 1 && glyphOf(els(b)[0]) && !loose(b);
+for (const h of find(top, is("amb-thread__head"))) {
+  const k = els(h), sib = els(h.parent), next = sib[sib.indexOf(h) + 1];
+  let i = 0;
+  const back = k[0] && k[0].cls.includes("amb-circle") ? k[i++] : null, who = k[i++], ends = k[i] && k[i].cls.includes("amb-thread__ends") ? k[i++] : null;
+  if (h.tag !== "header" || h.cls.length !== 1 || !next || !next.cls.includes("amb-thread") || !who || who.tag !== "div" || !who.cls.includes("amb-thread__who") || i !== k.length || loose(h)) { bad(h, THREAD_HEAD_FIX); continue; }
+  if (back && !((back.tag === "button" ? attr(back, "type") === "button" : back.tag === "a" && (attr(back, "href") || "").trim()) && (attr(back, "aria-label") || "").trim() && els(back).length === 1 && glyphOf(els(back)[0]) === "#amb-back" && !loose(back))) { bad(back, "a way back in a thread's head is one circle, a button or a link, named, holding #amb-back alone. " + THREAD_HEAD_FIX); continue; }
+  const wk = els(who), title = wk[0], sub = wk[1] && wk[1].cls.includes("amb-thread__sub") ? wk[1] : null, toAt = wk[sub ? 2 : 1];
+  if (!title || !["h1", "h2", "h3", "h4", "p"].includes(title.tag) || !title.cls.includes("amb-thread__title") || !said(title) || els(title).length || (sub && (sub.tag !== "p" || !said(sub) || els(sub).length)) || wk.length > (sub ? 2 : 1) + (toAt ? 1 : 0) || (toAt && !(toAt.cls.includes("amb-menu-at") && els(toAt)[0] && els(toAt)[0].cls.includes("amb-thread__to"))) || loose(who)) { bad(who, THREAD_HEAD_FIX); continue; }
+  if (toAt) {
+    const to = els(toAt)[0], tk = els(to), choice = els(els(toAt)[1] || to).find((b) => attr(b, "aria-pressed") === "true");
+    if (tk.length !== 2 || tk[0].tag !== "span" || !said(tk[0]) || els(tk[0]).length || glyphOf(tk[1]) !== "#amb-chevron" || loose(to) || hasAttr(to, "aria-label")) { bad(to, "the line naming where the box answers is its words then the chevron, read as they stand: " + THREAD_HEAD_FIX); continue; }
+    if (choice && !said(tk[0]).toLowerCase().includes(said(choice).toLowerCase())) { bad(to, `the line says "${said(tk[0])}" and its menu presses "${said(choice)}": the line names the choice that holds`); continue; }
+  }
+  if (ends && (ends.tag !== "div" || ends.cls.length !== 1 || !els(ends).length || els(ends).length > 3 || loose(ends) || els(ends).some((e) => !(circleOk(e) || (e.cls.includes("amb-menu-at") && circleOk(els(e)[0])))))) bad(ends, "a thread's head ends with one to three circles, each a button named in its aria-label holding one glyph, or such a circle and its menu in an amb-menu-at. " + THREAD_HEAD_FIX);
+}
+for (const [c, inside, what] of [["amb-thread__who", "amb-thread__head", "who stands only in a thread's head"], ["amb-thread__title", "amb-thread__who", "a thread's title stands only in its head's who"], ["amb-thread__sub", "amb-thread__who", "a line under a thread's title stands only in its head's who"], ["amb-thread__to", "amb-thread__who", "the line naming where the box answers stands only in a thread's head, under its title"], ["amb-thread__ends", "amb-thread__head", "a thread's circles stand only at the end of its head"], ["amb-thread__jump", "amb-compose", "the way down to the newest line stands only first in a box to write in"], ["amb-thread__jump-n", "amb-thread__jump", "the count of new lines stands only in the way down to them"]])
+  for (const n of find(top, is(c))) if (!within(n, inside)) bad(n, `${open(n)} outside its part: ${what}`);
+const JUMP_FIX = 'the way down to the newest line stands first in the box: <button type="button" class="amb-circle amb-thread__jump" aria-label="Newest, 3 new lines"><svg class="amb-icon" aria-hidden="true"><use href="#amb-down"/></svg><span class="amb-thread__jump-n" aria-hidden="true">3</span></button>, hidden while the newest line is in view, the count (where it has one) said in its name';
 for (const p of find(top, is("amb-sheet__pic"))) {
   if (p.tag !== "img" || p.cls.length !== 1 || !p.parent.cls.includes("amb-sheet__body") || find(p.parent, is("amb-sheet__pic")).length > 1) bad(p, 'a photo seen large is one <img class="amb-sheet__pic" src="./photo.jpg" alt="Photo from Harbour Mart, 14:20"> straight in a sheet\'s body');
   else if (picFault(p)) bad(p, picFault(p));
@@ -1702,8 +1777,15 @@ for (const p of find(top, is("amb-sheet__pic"))) {
 for (const n of find(top, is("amb-msg__pic--none"))) if (!n.cls.includes("amb-msg__pic")) bad(n, PIC_FIX);
 for (const c of find(top, is("amb-compose"))) {
   const inRef = (n) => !!within(n, "amb-compose__ref"), adds = find(c, is("amb-compose__add"));
-  const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button" && !inRef(n) && !n.cls.includes("amb-compose__add"));
+  const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button" && !inRef(n) && !n.cls.includes("amb-compose__add") && !n.cls.includes("amb-thread__jump"));
   if (field.length !== 1 || !attr(field[0], "aria-label") || send.length !== 1 || !attr(send[0], "aria-label")) { bad(c, 'a box to write in is <form class="amb-compose"> holding one <textarea class="amb-input" rows="1" aria-label="A message to whom"> and one <button type="button" class="amb-circle amb-circle--lg" aria-label="Send">'); continue; }
+  const jumps = find(c, is("amb-thread__jump")), jmp = jumps[0];
+  if (jumps.length > 1 || (jmp && els(c)[0] !== jmp)) { bad(jumps[1] || jmp, JUMP_FIX); continue; }
+  if (jmp) {
+    const jk = els(jmp), n = jk[1], label = attr(jmp, "aria-label") || "";
+    if (jmp.tag !== "button" || attr(jmp, "type") !== "button" || !jmp.cls.includes("amb-circle") || !/\bnewest\b/i.test(label) || glyphOf(jk[0]) !== "#amb-down" || jk.length > 2 || loose(jmp) || (n && (n.tag !== "span" || !n.cls.includes("amb-thread__jump-n") || n.cls.length !== 1 || attr(n, "aria-hidden") !== "true" || els(n).length || !/^\d{1,2}\+?$/.test(said(n))))) { bad(jmp, JUMP_FIX); continue; }
+    if (n && !new RegExp("(^|\\D)" + said(n).replace("+", "") + "(\\D|$)").test(label)) { bad(jmp, `the way down shows ${said(n)} and its name "${label}" does not say it: the count is hidden from a reader, who hears it in the name`); continue; }
+  }
   if (adds.length) {
     const a = adds[0], ck = els(c), au = els(a)[0] && els(a)[0].tag === "svg" ? els(els(a)[0])[0] : null;
     if (adds.length > 1) { bad(adds[1], ADD_FIX); continue; }
@@ -1715,7 +1797,7 @@ for (const c of find(top, is("amb-compose"))) {
   const rk0 = els(ref), rpic = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pic") ? rk0[0] : null, rk = rpic ? rk0.slice(1) : rk0, rt = rk[0], x = rk[1];
   if (rpic && !(rpic.tag !== "img" || rpic.cls.length !== 1) && picFault(rpic)) { bad(rpic, picFault(rpic)); continue; }
   if (rpic && (rpic.tag !== "img" || rpic.cls.length !== 1)) { bad(rpic, 'a photo ready to send stands first in the box\'s reply line: <p class="amb-compose__ref"><img class="amb-compose__ref-pic" src="./photo.jpg" alt="Photo ready to send"><span class="amb-compose__ref-text"><b>Photo</b> ready to send</span><button type="button" class="amb-circle" aria-label="Take the photo away">...</button></p>'); continue; }
-  if (els(c)[0] !== ref || ref.tag !== "p" || rk.length !== 2 || loose(ref) || rt.tag !== "span" || !rt.cls.includes("amb-compose__ref-text") || !said(rt) || find(rt, (n) => ["button", "a", "input"].includes(n.tag)).length || x.tag !== "button" || attr(x, "type") !== "button" || !x.cls.includes("amb-circle") || !attr(x, "aria-label"))
+  if (els(c)[jmp ? 1 : 0] !== ref || ref.tag !== "p" || rk.length !== 2 || loose(ref) || rt.tag !== "span" || !rt.cls.includes("amb-compose__ref-text") || !said(rt) || find(rt, (n) => ["button", "a", "input"].includes(n.tag)).length || x.tag !== "button" || attr(x, "type") !== "button" || !x.cls.includes("amb-circle") || !attr(x, "aria-label"))
     bad(ref, 'a reply line stands first in the box: <p class="amb-compose__ref"><span class="amb-compose__ref-text"><b>Replying to Harbour Mart</b> the words it answers</span><button type="button" class="amb-circle" aria-label="Cancel the reply">...</button></p>');
 }
 for (const f of find(top, is("amb-input--code"))) {
