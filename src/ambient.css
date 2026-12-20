@@ -1826,6 +1826,42 @@ img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; m
 .amb-msg__pic--none { display: inline-flex; align-items: center; gap: var(--amb-space-2); }
 .amb-sheet__pic { width: auto; height: auto; max-width: 100%; max-height: 55dvh; margin-inline: auto; border-radius: var(--amb-radius-thumb); }
 .amb-compose__ref-pic { width: var(--amb-tap); height: var(--amb-tap); object-fit: cover; border-radius: var(--amb-radius-thumb); }
+/* 0.7.70 (Salt's chat, step 5: several photos at once). An album is two to ten photos in one line's words: a grid of squares as wide
+   as the bubble's 15rem, two across up to four photos and three across from five, the first cell wide where the count leaves a row
+   short, so every row is full (3 is a wide one and two squares, 5 a wide one and a square then three, 7 a whole row then six). Each
+   cell is cut square from its photo (object-fit: cover) and holds its room before the picture loads, its height worked out from the
+   album's own width as its column's is (the album is a container, so a cell's height is its column's width to the pixel, and a wide
+   first cell, whose aspect-ratio of 2 or 3 left its row a pixel taller than a square, is a square's height too), so an album never
+   moves the lines under it (a photo that never loads keeps its square, by that height);
+   the bubble is as wide as its line lets it up to 15rem and its 10px, never a fixed width, which a line's grid would let run past
+   its room on a phone, and its line takes its whole room (the album is a container, so it lends its line no width of its own: mine,
+   placed at the end, shrank to 120px); the album's outer corners are the bubble's own less its 4px and its edge, cut by the album (overflow:
+   hidden), and a cell the page cannot show is the well with its glyph and a word of eight letters at most in the ink (the ink and a
+   glyph on the well are measured), cut to its square so a word too wide for it never paints over its neighbour. Seen large, a sheet's body may hold the album's photos one under another, each its own shape, the body's own 12px
+   apart. Ready to send, two to ten small pictures stand first in the box's reply line, in a row of their own that wraps where they
+   do not fit, the words and the circle that takes them away on the line under them, the words taking what the circle leaves (a
+   basis of 0: at 200% text their whole width put the circle on a third line) */
+.amb-msg:has(> .amb-msg__text > .amb-msg__pics) { width: 100%; }
+.amb-msg__text:has(> .amb-msg__pics) { width: 100%; max-width: calc(15rem + 10px); padding: 4px; }
+.amb-msg__pics { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; overflow: hidden; border-radius: calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-thumb) - 5px); }
+.amb-msg--mine .amb-msg__pics { border-radius: calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-lg) - 5px) calc(var(--amb-radius-thumb) - 5px) calc(var(--amb-radius-lg) - 5px); }
+.amb-msg__pics:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.amb-msg__pics > img.amb-msg__pic { width: 100%; height: calc((100cqi - 2px) / 2); max-height: none; object-fit: cover; border-radius: 0; }
+.amb-msg__pics > .amb-msg__pic--none { flex-direction: column; justify-content: center; gap: 4px; height: calc((100cqi - 2px) / 2); padding: 4px; background: var(--amb-well); color: var(--amb-ink); font-size: var(--amb-text-caption); line-height: 1.2; text-align: center; overflow: hidden; }
+.amb-msg__pics:has(> :nth-child(5)) > :is(img.amb-msg__pic, .amb-msg__pic--none) { height: calc((100cqi - 4px) / 3); }
+/* a cell under about five of its words' own size across (three and a half of the album's, which is the body's) gives its glyph up, so the
+   word keeps the room: at 200% text a three-column cell is 67px at 320 and "Gone" broke in two and ran 9px out of it, under its
+   neighbour's glyph (the review of 21 Dec 2026, M1). The album is the container, so the cell's width is read against the album's
+   own font size: three columns of 3.5em and their two gaps are 10.5em, two columns 7em */
+@container (max-width: 10.5em) { .amb-msg__pics:has(> :nth-child(5)) > .amb-msg__pic--none > .amb-icon { display: none; } }
+@container (max-width: 7em) { .amb-msg__pics > .amb-msg__pic--none > .amb-icon { display: none; } }
+@media (forced-colors: active) { .amb-msg__pics > .amb-msg__pic--none { border: 1px solid CanvasText; } }
+.amb-msg__pics:not(:has(> :nth-child(5))) > :first-child:nth-last-child(odd) { grid-column: span 2; }
+.amb-msg__pics:has(> :nth-child(5)) > :first-child:nth-last-child(3n+2) { grid-column: span 2; }
+.amb-msg__pics:has(> :nth-child(5)) > :first-child:nth-last-child(3n+1) { grid-column: span 3; }
+.amb-compose__ref:has(> .amb-compose__ref-pics) { flex-wrap: wrap; }
+.amb-compose__ref:has(> .amb-compose__ref-pics) > .amb-compose__ref-text { flex-basis: 0; }
+.amb-compose__ref-pics { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 4px; }
 /* 0.7.65 (Salt's chat, step 5: a sign that someone is typing and a quote that takes you to the line it answers; the owner's "Proceed"
    of 20 Dec 2026). The typing line stands straight after its thread, at their side: the word Typing in the second ink, and no dots
    that move (a state is a word, and motion would need a still form under reduced motion). It is a live region the page keeps, empty
