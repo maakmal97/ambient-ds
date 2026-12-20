@@ -38,6 +38,10 @@
  *                           thread first, and fires amb:line (bubbles; detail.open), so an app that draws its lines again can open
  *                           the same line; Escape shuts an open line, before the sheet it stands in, and gives the focus back to
  *                           its words. One line of a thread is open at a time
+ *   .amb-msg [data-amb-to]  a quote that names the line it answers, and the act "Go to quote" beside it, 0.7.65: a tap or a
+ *                           click on either brings that line (the id named, an .amb-msg of the same thread, drawn) into view,
+ *                           gives its words the focus, shuts the line it came from and marks the line it lands on is-flash for
+ *                           1.2 s. Where that line is not there (trimmed, taken away), a tap on the quote opens the acts as before
  *   .amb-sort               a head that sorts: a tap, a click, Enter or Space sets its th's aria-sort (ascending first, descending
  *     data-amb-sort="key"   first with data-amb-sort-first="descending", then each tap turns it), takes aria-sort off every other
  *                           head of that table, fires amb:sort on the table (bubbles; detail.key, detail.order) and says "Sorted by
@@ -227,6 +231,7 @@
       return;
     }
     if ((el = t.closest(".amb-sort"))) { sortBy(el); return; }
+    if ((el = t.closest(".amb-msg [data-amb-to]")) && msgTo(el)) return;
     if ((el = t.closest(".amb-msg__text[aria-controls]"))) { msgActs(el); return; }
 
     if ((el = t.closest("[data-amb-open]"))) {
@@ -742,6 +747,26 @@
   function shutMsgs(scope, but) {
     var open = (scope || document).querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]');
     for (var i = 0; i < open.length; i++) if (open[i] !== but) msgActs(open[i], false);
+  }
+  /* 0.7.65: a quote that names the line it answers, or the act Go to quote, takes the reader there. The line must be an
+     .amb-msg of the same thread and drawn, or nothing happens here (a quote then opens its own line's acts, as any tap on
+     the words does). The focus goes to the line's words (the line itself where its words are no button), so a keyboard
+     reads on from there; the mark is a class the stylesheet draws and a timer takes away, never an animation waited on */
+  var flashed = null, flashT = 0;
+  function msgTo(el) {
+    var to = document.getElementById(el.getAttribute("data-amb-to") || ""), from = el.closest(".amb-msg"), th = from && from.closest(".amb-thread");
+    if (!to || to === from || !to.classList.contains("amb-msg") || !th || to.closest(".amb-thread") !== th || !to.getClientRects().length) return false;
+    var open = from.querySelector('.amb-msg__text[aria-controls][aria-expanded="true"]'), words = to.querySelector(".amb-msg__text");
+    if (open) msgActs(open, false);
+    if (words && words.nodeName === "BUTTON") words.focus({ preventScroll: true });
+    else { to.setAttribute("tabindex", "-1"); to.focus({ preventScroll: true }); }
+    to.scrollIntoView({ block: "center" });
+    if (flashed) flashed.classList.remove("is-flash");
+    clearTimeout(flashT);
+    flashed = to;
+    to.classList.add("is-flash");
+    flashT = setTimeout(function () { to.classList.remove("is-flash"); if (flashed === to) flashed = null; }, 1200);
+    return true;
   }
   /* Escape shuts the open lines of the layer on top (the sheet on top, or the page where no sheet is open) that are drawn;
      where the focus was in one, the focus goes back to its words, and the Escape stops there, so the sheet stays. A line
