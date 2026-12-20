@@ -6443,6 +6443,16 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         c.remove(); return o;
       });
       if (noState.basis !== "auto" || (width === 1180 && Math.abs(noState.w - noState.need) > 1)) bad.push(`${K}: a status with no state gives its line a basis of ${noState.basis} and ${Math.round(noState.w)}px for ${noState.need}px of words`);
+      /* the review's L3: Salt Counter's first paint, the state and its time hidden until the hours are read: the who line takes the row from
+         its start to a gap before the end, and the end stays at the row's end */
+      const first = await page.evaluate(() => {
+        const s = [...document.querySelectorAll(".spec-stage .amb-status")].find((x) => x.querySelector(":scope > .amb-status__state") && x.querySelector(":scope > .amb-status__text"));
+        const c = s.cloneNode(true); c.querySelector(".amb-status__state").hidden = true; c.querySelector(".amb-status__time").hidden = true; s.after(c);
+        const R = (e) => e.getBoundingClientRect(), cs = getComputedStyle(c), row = R(c), t = R(c.querySelector(".amb-status__text")), end = R(c.querySelector(".amb-status__end"));
+        const o = { start: t.left - row.left - parseFloat(cs.paddingLeft), toEnd: end.left - t.right, gap: parseFloat(cs.columnGap), endR: row.right - parseFloat(cs.paddingRight) - end.right };
+        c.remove(); return o;
+      });
+      if (Math.abs(first.start) > 1 || Math.abs(first.toEnd - first.gap) > 1 || Math.abs(first.endR) > 1) bad.push(`${K}: with the state and its time hidden, who is signed in starts ${Math.round(first.start)}px in and ends ${Math.round(first.toEnd)}px before the end (its gap ${first.gap}px), the end ${Math.round(first.endR)}px from the row's end`);
       const side = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (side > 0) bad.push(`${K}: the page scrolls ${side}px sideways`);
       if (said.length) bad.push(`${K}: ${said.join("; ")}`);
