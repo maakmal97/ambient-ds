@@ -2135,7 +2135,13 @@ for (const t of find(top, is("amb-thumb--mark"))) {
 /* 0.7.59: an element thumb, a kind of one family (the owner's word of 19 Dec 2026); since 0.7.63 (his word of 20 Dec 2026, "the v in pill, with tiny
    superscript and subscript") the family's own mark, its shape and letter as a mark's, with the kind's word at the top left and its figure at the
    bottom right */
-const ELEMENT = '<span class="amb-thumb amb-thumb--ring amb-thumb--element amb-kind-2" aria-hidden="true"><span class="amb-thumb__corner">Rough</span><svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="M12.74 19.74 L19.74 12.74 A6 6 0 0 0 11.26 4.26 L4.26 11.26 A6 6 0 0 0 12.74 19.74 Z"/><text class="amb-thumb__letter" x="12.5" y="12.5">G</text></svg><span class="amb-thumb__foot">25</span></span>';
+const ELEMENT = '<span class="amb-thumb amb-thumb--ring amb-thumb--element amb-kind-2" aria-hidden="true"><span class="amb-thumb__corner">Bulk</span><svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="M12.74 19.74 L19.74 12.74 A6 6 0 0 0 11.26 4.26 L4.26 11.26 A6 6 0 0 0 12.74 19.74 Z"/><text class="amb-thumb__letter" x="12.5" y="12.5">G</text></svg><span class="amb-thumb__foot">25</span></span>';
+/* a word's width, in thousandths of its size, from a bold face's advances (Arial Bold's): measured in Chromium at 9px and 12px (20 Dec 2026), a word of
+   2,750 or less (White 2,722, Bulk 2,167) stands a pixel or more clear of a capsule and of the darkest ring wherever the thumb falls between pixels; past it
+   (Sweet 2,890, Brown 3,111) its last letters meet the capsule's side */
+const ADVANCE = Object.assign({}, ...["a556 b611 c556 d611 e556 f333 g611 h611 i278 j278 k556 l278 m889 n611 o611 p611 q611 r389 s556 t333 u611 v556 w778 x556 y556 z500",
+  "A722 B722 C722 D722 E667 F611 G778 H722 I278 J556 K722 L611 M833 N722 O778 P667 Q778 R722 S667 T611 U722 V667 W944 X667 Y667 Z611"].join(" ").split(" ").map((x) => ({ [x[0]]: +x.slice(1) })));
+const wordWidth = (w) => [...w].reduce((s, c) => s + (ADVANCE[c] || 556), 0);
 for (const t of find(top, is("amb-thumb--element"))) {
   const k = els(t), size = t.cls.includes("amb-thumb--lg") ? 72 : 56;
   if (!t.cls.includes("amb-thumb") || !t.cls.includes("amb-thumb--ring") || attr(t, "aria-hidden") !== "true" || t.tag !== "span") { bad(t, "an element thumb is a ringed thumb, hidden from a reader, who is told its name beside it: " + ELEMENT); continue; }
@@ -2152,6 +2158,7 @@ for (const t of find(top, is("amb-thumb--element"))) {
   else markLetter(k[1], size, texts[0], texts);
   const w = said(k[0]), n = k[2] ? said(k[2]) : "";
   if (!/^[A-Za-z0-9]{1,5}$/.test(w)) bad(k[0], `an element's word reads "${w}": one word of five letters or figures at most, so it stays clear of the shape`);
+  else if (wordWidth(w) > 2750) bad(k[0], `an element's word "${w}" is too wide for its corner (${wordWidth(w).toLocaleString("en-GB")} thousandths of its size, past 2,750): its last letters would meet the shape. Take a narrower word, as Bulk or Fine`);
   if (k[2] && !/^[0-9][0-9.,]{0,3}$/.test(n)) bad(k[2], `an element's figure reads "${n}": a number of four characters at most, so it stays clear of the shape`);
   if ([k[0], k[2]].some((x) => x && (attr(x, "style") != null || x.cls.length !== 1))) bad(t, "an element's word and figure are drawn by their classes alone: no style and no other class on them");
 }

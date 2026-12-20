@@ -1265,9 +1265,9 @@ const markSizes = `<div class="spec-row">${markThumb("drop", "G", 2, "amb-thumb-
 /* 0.7.59: an element thumb, a kind of one family; since 0.7.63 the family's own mark (a capsule and its letter), its word a superscript at the top
    left and its figure a subscript at the bottom right */
 const elementThumb = (word, sym, num, k, c = "") => `<span class="amb-thumb amb-thumb--ring amb-thumb--element amb-kind-${k}${c ? " " + c : ""}" aria-hidden="true"><span class="amb-thumb__corner">${word}</span><svg class="amb-thumb__shape" viewBox="0 0 24 24"><path d="${SHAPES.capsule}"/><text class="amb-thumb__letter" x="12.5" y="12.5">${sym}</text></svg>${num ? `<span class="amb-thumb__foot">${num}</span>` : ""}</span>`;
-const elementSizes = `<div class="spec-row">${elementThumb("Rough", "G", "25", 2, "amb-thumb--lg")}${elementThumb("Rough", "G", "25", 2)}${elementThumb("Fine", "G", "10", 2)}${elementThumb("Fine", "G", "", 2)}</div>`;
+const elementSizes = `<div class="spec-row">${elementThumb("Bulk", "G", "25", 2, "amb-thumb--lg")}${elementThumb("Bulk", "G", "25", 2)}${elementThumb("Fine", "G", "10", 2)}${elementThumb("Fine", "G", "", 2)}</div>`;
 const elementRows = `<ul class="amb-list amb-list--ruled">
-${[["Rough", "25", "Rough 25", "25 kg sacks", "18 sacks"], ["Fine", "10", "Fine 10", "10 kg bags", "64 bags"]]
+${[["Bulk", "25", "Bulk 25", "25 kg sacks", "18 sacks"], ["Fine", "10", "Fine 10", "10 kg bags", "64 bags"]]
   .map(([w, n, name, sub, on]) => `<li class="amb-row">${elementThumb(w, "G", n, 2)}${text(`<span class="amb-vh">Grain, ${name}, </span>${sub}`, "In the store")}<span class="amb-row__trail"><span class="amb-row__amount">${on}</span></span></li>`).join("\n")}
 <li class="amb-row">${markThumb("crystal", "S", 1, "amb-thumb--md")}${text("<span class=\"amb-vh\">Crystal, </span>1 kg packs", "In the store")}<span class="amb-row__trail"><span class="amb-row__amount">212 packs</span></span></li>
 </ul>`;

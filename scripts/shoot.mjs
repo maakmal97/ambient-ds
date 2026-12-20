@@ -5649,13 +5649,18 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     page.on("pageerror", (e) => said.push(String(e)));
     try {
       await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
-      /* the widest lines the builder lets through, beside the specimen's own: five wide letters and a figure with a comma and a descender, at 72 and
-         56, and five wide lower case letters over four ones, each a copy of a specimen thumb in the specimen's own row, so the corners are proved
-         for any line a page may write, not only Rough 25 */
+      /* the widest lines the builder lets through, beside the specimen's own: White (2,722 thousandths of its size, the widest under the builder's
+         2,750) over a figure with a comma and over four wide figures, at 72 and 56, on the darkest ring (kind 4), each a copy of a specimen thumb
+         standing a quarter, a half or three quarters of a pixel off across and down, since a page sets a thumb between pixels and a word that
+         clears the ring at a whole pixel can meet it there (Salt's Counter, 20 Dec 2026: 0.7px at a half), so the corners are proved for any line
+         a page may write wherever it falls */
       await page.evaluate(() => {
         const ts = [...document.querySelectorAll(".amb-thumb--element")], lg = ts.find((t) => t.classList.contains("amb-thumb--lg")), md = ts.find((t) => !t.classList.contains("amb-thumb--lg") && t.querySelector(":scope > .amb-thumb__foot") && t.parentElement === (lg && lg.parentElement));
         if (!lg) return;
-        [[lg, "WWWWW", "2,00"], [md, "WWWWW", "2,00"], [md, "Mmmmm", "1111"]].forEach(([t, w, f]) => { if (!t) return; const c = t.cloneNode(true); c.querySelector(":scope > .amb-thumb__corner").textContent = w; c.querySelector(":scope > .amb-thumb__foot").textContent = f; lg.parentElement.appendChild(c); });
+        [[lg, "2,00"], [md, "2,00"], [md, "8888"]].forEach(([t, f]) => { if (!t) return;
+          for (const [x, y] of [[0, 0], [0.25, 0], [0.5, 0], [0.75, 0], [0.25, 0.5], [0.5, 0.5]]) {
+            const c = t.cloneNode(true); c.querySelector(":scope > .amb-thumb__corner").textContent = "White"; c.querySelector(":scope > .amb-thumb__foot").textContent = f;
+            c.className = c.className.replace(/amb-kind-\d/, "amb-kind-4"); c.style.left = x + "px"; c.style.top = y + "px"; lg.parentElement.appendChild(c); } });
       });
       const g = await page.evaluate(() => {
         const rgba = (c) => { const m = (c || "").match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number), k = /^color\(srgb/.test(c) ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
