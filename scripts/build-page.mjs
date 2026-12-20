@@ -1538,7 +1538,7 @@ const READY_FIX = 'several photos ready to send stand first in the box\'s reply 
 /* 0.7.62, the review: a picture (a photo in a line, seen large or ready to send) carries its name and is never hidden, loads from
    the page's own origin, and gives its width and height both, as whole pixels, or neither */
 const hasAttr = (n, a) => new RegExp("(^|\\s)" + a + "(\\s|=|$)").test((n.attrs || "").replace(/"[^"]*"|'[^']*'/g, '""'));
-/* 0.7.69: the first of several photos that carries an alt another one of them already has (an album, a sheet's body, a row ready to send) */
+/* 0.7.70: the first of several photos that carries an alt another one of them already has (an album, a sheet's body, a row ready to send) */
 const altTwin = (imgs) => imgs.find((p, i) => imgs.slice(0, i).some((q) => attr(q, "alt") === attr(p, "alt")));
 const picFault = (n) => !(attr(n, "alt") || "").trim() || hasAttr(n, "aria-hidden") || hasAttr(n, "role") || hasAttr(n, "hidden") ? "a photo carries its name in a plain alt (who sent it and when, as Photo from Harbour Mart, 14:20) and is never hidden: hidden, aria-hidden or a role takes its line's name away"
   : !hasAttr(n, "src") || !(attr(n, "src") || "").trim() || /^([a-z][a-z0-9+.-]*:|[\/\\]{2})/i.test((attr(n, "src") || "").trim()) || hasAttr(n, "srcset") ? "a photo's src is a file of the page's own origin (./photo.jpg), and it has no srcset: a page under default-src 'none' loads no other, and an app that shows a decrypted photo adds blob: to its own img-src"
@@ -1631,7 +1631,7 @@ for (const th of find(top, is("amb-thread"))) {
     }
     if (find(text, (n) => ["button", "a", "input", "select", "textarea"].includes(n.tag)).length) { bad(text, "a control inside a line's words: the words are the line's one tap, and what a line does stands in its acts"); break; }
     if (find(text, (n) => n.tag === "img" && !n.cls.includes("amb-msg__pic")).length) { bad(text, PIC_FIX); break; }
-    /* 0.7.69: an album, two to ten photos in one line's words, alone there; a cell the page cannot show is the none form with a short word */
+    /* 0.7.70: an album, two to ten photos in one line's words, alone there; a cell the page cannot show is the none form with a short word */
     const albums = find(text, is("amb-msg__pics"));
     if (albums.length) {
       const al = albums[0], ak = els(al);
@@ -1727,7 +1727,14 @@ for (const h of find(top, is("amb-hero--lead"))) {
 }
 for (const n of find(top, is("amb-hero__kicker"))) {
   const w = said(n);
-  if (n.tag !== "p" || n.cls.length !== 1 || !n.parent.cls.includes("amb-hero--lead") || els(n).length || !w || w.length > 40) bad(n, LEADHERO_FIX);
+  const acts = els(n).filter(is("amb-hero__act"));
+  if (n.tag !== "p" || n.cls.length !== 1 || !n.parent.cls.includes("amb-hero--lead") || els(n).length !== acts.length || !w || spoken(n).length > 40) bad(n, LEADHERO_FIX);
+}
+/* 0.7.69, the kicker's one control (the owner's pick of 21 Dec 2026, "Slim it, keep every control"): the state that opens where it is set */
+const HEROACT_FIX = 'a kicker may end in one control, the state that opens where it is set: <p class="amb-hero__kicker">Live, 14:20 <button type="button" class="amb-hero__act">Open to 17:00</button></p> (a <button type="button"> of that one class, words alone, last in the kicker, once; the kicker with it is still 40 letters at most)';
+for (const b of find(top, is("amb-hero__act"))) {
+  const k = b.parent, sib = k ? els(k) : [];
+  if (b.tag !== "button" || attr(b, "type") !== "button" || b.cls.length !== 1 || !k || !k.cls.includes("amb-hero__kicker") || sib.length !== 1 || els(b).length || !said(b) || hasAttr(b, "hidden") || hasAttr(b, "disabled") || k.kids[k.kids.length - 1] !== b || ["aria-hidden", "aria-disabled", "tabindex", "inert"].some((x) => hasAttr(b, x))) bad(b, HEROACT_FIX);
 }
 const LEDE_FIX = 'a lede is the one figure a screen leads with: <div class="amb-lede"><p class="amb-lede__label">To pay now</p><p class="amb-lede__figure">MYR 152.00</p><p class="amb-lede__line">1 bill is due.</p><p class="amb-lede__acts"><button type="button" class="amb-pill">Pay Harbour Mart</button><button type="button" class="amb-pill amb-pill--quiet">Approve</button></p></div>: label, figure, then at most one line and at most one row of actions, in that order, each a <p> of its one class (the label may be left out where the line carries on from the figure as one sentence: MYR 152.00, then "to pay now.")';
 const LEDE_PARTS = ["amb-lede__label", "amb-lede__figure", "amb-lede__line", "amb-lede__acts"];
@@ -1825,7 +1832,7 @@ for (const c of find(top, is("amb-compose"))) {
   const ref = find(c, is("amb-compose__ref"))[0];
   if (!ref) continue;
   const rk0 = els(ref), rpic = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pic") ? rk0[0] : null, rpics = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pics") ? rk0[0] : null, rk = rpic || rpics ? rk0.slice(1) : rk0, rt = rk[0], x = rk[1];
-  /* 0.7.69: several photos ready to send, two to ten in a row of their own first in the reply line, the count said in its words */
+  /* 0.7.70: several photos ready to send, two to ten in a row of their own first in the reply line, the count said in its words */
   const strays = find(ref, is("amb-compose__ref-pics")).filter((n) => n !== rpics);
   if (strays.length) { bad(strays[0], READY_FIX); continue; }
   if (rpics) {

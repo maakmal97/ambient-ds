@@ -6306,7 +6306,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const ground = (el) => { const ls = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) { ls.push(c); if (c[3] >= 1) break; } } let g = ls.length && ls[ls.length - 1][3] >= 1 ? ls.pop() : null; if (!g) return null; for (let i = ls.length - 1; i >= 0; i--) g = over(ls[i], g); return g; };
         const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
         const ratio = (fg, bg) => { if (!bg) return 0; const f = fg[3] < 1 ? over(fg, bg) : fg, x = lum(f), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-        /* a line's own words only: since 0.7.69 a cell of an album may be one, its glyph over its word, read by that version's audit */
+        /* a line's own words only: since 0.7.70 a cell of an album may be one, its glyph over its word, read by that version's audit */
         return [...document.querySelectorAll(".amb-msg__text > .amb-msg__pic--none")].map((n) => {
           n.scrollIntoView({ block: "center" });
           const svg = n.querySelector(":scope > svg"), r = document.createRange(), tn = [...n.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim());
@@ -7385,7 +7385,78 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.68's menu, head and way down", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.68's menu, head and way down ---- */
-/* ---- 0.7.69's album and photos ready ---- several photos at once: an album in a line (theirs of three, mine of five, theirs of four with
+/* ---- 0.7.69's kicker control ---- the Parts' second Lead screen (the owner's pick of 21 Dec 2026, Slim it, keep every control), at 320
+   and 390 by touch and 1180 by mouse, light and dark: the kicker's one control is the kicker's own ink, underlined, a 44px tap each way
+   that is hit at its middle and 20px over and under it, and the hero and the kicker are no taller for it than the first Lead screen's,
+   whose kicker is words alone; held in a working shell 1000px wide the kicker is not drawn, and at the frame's own width it is. */
+{
+  const bad = [], seen = [];
+  const views = [[320, true, "light"], [390, true, "light"], [390, true, "dark"], [1180, false, "light"], [1180, false, "dark"]];
+  for (const [width, touch, scheme] of views) {
+    const K = `${width}px ${scheme}`;
+    const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const h3 = [...document.querySelectorAll(".spec-h3")].find((x) => x.textContent === "Lead screen"), st1 = h3 && h3.nextElementSibling.nextElementSibling, st = st1 && st1.nextElementSibling;
+        const act = st && st.querySelector(".amb-hero__act");
+        if (!act) return null;
+        for (const t of [document.getElementById("top"), document.documentElement]) if (t) t.style.scrollBehavior = "auto";
+        st.scrollIntoView({ block: "center" });
+        const R = (e) => e.getBoundingClientRect(), C = (e) => getComputedStyle(e);
+        const hero = st.querySelector(".amb-hero--lead"), kick = st.querySelector(".amb-hero__kicker"), hero1 = st1.querySelector(".amb-hero--lead"), kick1 = st1.querySelector(".amb-hero__kicker");
+        const a = R(act), cx = a.left + a.width / 2, cy = a.top + a.height / 2, hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === act || act.contains(e)); };
+        const out = { w: a.width, h: a.height, mid: hit(cx, cy), over: hit(cx, cy - 20), under: hit(cx, cy + 20), start: hit(a.left + 2, cy), end: hit(a.right - 2, cy),
+          c: C(act).color, kc: C(kick).color, heroInk: C(st.querySelector(".amb-hero__title")).color, line: C(act).textDecorationLine, fs: C(act).fontSize, kfs: C(kick).fontSize, fw: C(act).fontWeight,
+          heroH: R(hero).height, hero1H: R(hero1).height, kickH: R(kick).height, kick1H: R(kick1).height, inKick: a.left >= R(kick).left - 0.5 && a.right <= R(hero).right + 0.5,
+          side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+        /* held in a working shell: the frame's own width first, then 1000px */
+        const frame = st.querySelector(".amb-frame"), shell = st.querySelector(".amb-shell");
+        shell.classList.add("amb-shell--work"); hero.classList.add("amb-hero--compact", "amb-hero--title");
+        out.narrow = { w: shell.clientWidth, d: C(kick).display };
+        frame.style.width = "1000px"; frame.style.maxWidth = "none"; shell.style.width = "1000px"; shell.style.maxWidth = "none";
+        out.wide = { w: shell.clientWidth, d: C(kick).display };
+        return out;
+      });
+      if (!r) { bad.push(`${K}: the Parts hold no second Lead screen with a kicker's control`); continue; }
+      const want = (ok, what) => { if (!ok) bad.push(`${K}: ${what}`); };
+      seen.push({ view: K, ...r });
+      want(r.w >= 44 && r.h >= 44, `the control is ${r.w.toFixed(1)} by ${r.h.toFixed(1)}px, under 44px`);
+      want(r.mid && r.over && r.under && r.start && r.end, `the control is not hit at its middle (${r.mid}), 20px over (${r.over}) and under it (${r.under}) and at its ends (${r.start}, ${r.end})`);
+      want(r.c === r.kc && r.c === r.heroInk, `the control (${r.c}) is not the kicker's ink (${r.kc}), the title's (${r.heroInk})`);
+      want(r.line.includes("underline"), `the control is not underlined (${r.line})`);
+      want(r.fs === r.kfs && r.fw === "600", `the control is ${r.fs} at ${r.fw}, not the kicker's ${r.kfs} at 600`);
+      want(Math.abs(r.heroH - r.hero1H) <= 0.5, `the hero is ${r.heroH.toFixed(1)}px with a control in its kicker and ${r.hero1H.toFixed(1)}px with words alone`);
+      want(Math.abs(r.kickH - r.kick1H) <= 0.5, `the kicker is ${r.kickH.toFixed(1)}px with its control and ${r.kick1H.toFixed(1)}px with words alone`);
+      want(r.inKick, "the control runs out of its hero");
+      want(r.side <= 0, `the page scrolls ${r.side}px sideways`);
+      want(r.narrow.w < 960 && r.narrow.d !== "none", `in a working shell ${r.narrow.w}px wide the kicker is ${r.narrow.d}, not drawn`);
+      want(r.wide.w >= 960 && r.wide.d === "none", `in a working shell ${r.wide.w}px wide the kicker is ${r.wide.d}, where the bar's status says the state`);
+      want(!said.length, `the page said ${said.join("; ")}`);
+      /* the review's M1 and M2: an app's bare button rule, served as a stylesheet of the page's own origin, moves nothing; the ring is drawn inside the tap */
+      await page.route("**/consumer-kick.css", (rt) => rt.fulfill({ contentType: "text/css", body: "button { font: italic 400 20px/2 serif; letter-spacing: .2em; text-transform: uppercase; }" }));
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(200);
+      const c = await page.evaluate(async () => {
+        const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "./consumer-kick.css"; const done = new Promise((r) => { l.onload = r; l.onerror = r; }); document.head.appendChild(l); await done;
+        const act = document.querySelector(".amb-hero__act"), k = act.parentElement, A = getComputedStyle(act), Kc = getComputedStyle(k), loaded = [...document.styleSheets].some((x) => (x.href || "").includes("consumer-kick"));
+        const o = { loaded, same: ["fontStyle", "fontWeight", "fontSize", "fontFamily", "lineHeight", "letterSpacing", "textTransform"].filter((p) => A[p] !== Kc[p]) };
+        act.focus(); o.vis = act.matches(":focus-visible"); o.off = getComputedStyle(act).outlineOffset; o.ow = getComputedStyle(act).outlineStyle;
+        return o;
+      });
+      want(c.loaded, "the app's stylesheet did not load, so its rule was not tried");
+      want(!c.same.length, `under an app's bare button rule the control's ${c.same.join(", ")} left the kicker's`);
+      want(c.vis && c.off === "-4px" && c.ow !== "none", `the control's focus ring is ${c.ow} at ${c.off} (seen by keyboard: ${c.vis}), not drawn 4px inside its tap`);
+    } finally { await context.close(); }
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.69's kicker control: its ink, underline, 44px tap, the hero no taller, and no kicker in a working shell's bar row, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.69's kicker control", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.69's kicker control ---- */
+/* ---- 0.7.70's album and photos ready ---- several photos at once: an album in a line (theirs of three, mine of five, theirs of four with
    one no longer kept), the album seen large, and three photos ready in the box, read in the shooting browser at 320 and 390 by touch and
    1180 by mouse, light and dark, and at 390 with the text at 200%. The pictures are the 0.7.62 files drawn with preserveAspectRatio none.
    Each album is the bubble's content 4px in each way with the bubble's 1px edge, the bubble 15rem and 10px wide or its line's room where
@@ -7633,10 +7704,10 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   const ok = !bad.length;
   if (!ok) failed++;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.69's album and photos ready: an album in a line, one the page cannot show in part, seen large, and several photos ready in the box, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
-  audits.push({ what: "0.7.69's album and photos ready", seen, pass: ok, bad });
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.70's album and photos ready: an album in a line, one the page cannot show in part, seen large, and several photos ready in the box, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  audits.push({ what: "0.7.70's album and photos ready", seen, pass: ok, bad });
 }
-/* ---- end of 0.7.69's album and photos ready ---- */
+/* ---- end of 0.7.70's album and photos ready ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });

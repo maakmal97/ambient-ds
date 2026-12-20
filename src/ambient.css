@@ -174,6 +174,13 @@
 .amb-hero--lead { align-items: flex-start; min-height: 0; padding-top: calc(var(--amb-safe-top) + var(--amb-space-7)); padding-bottom: var(--amb-space-5); padding-inline: var(--amb-space-4); text-align: start; }
 .amb-hero--lead > .amb-hero__title { margin-top: var(--amb-space-1); font-size: var(--amb-text-large); line-height: 1.1; }
 .amb-hero__kicker { margin: 0; font-size: var(--amb-text-footnote); font-weight: 600; }
+/* 0.7.69, the owner's pick of 21 Dec 2026 ("Slim it, keep every control"): the kicker's one control, the state that opens where it is set
+   (Open to 22:00). Words in the ink, underlined, last in the kicker; a 44px tap that keeps the kicker's own line (the margin gives back
+   what the tap adds), so the hero is no taller for it; it stands over the title under it, so the whole tap is its own.
+   It states its face, spacing and case, so an app's bare button rule moves nothing (the review's M1). */
+.amb-hero__act { -webkit-appearance: none; appearance: none; position: relative; z-index: 1; display: inline-flex; align-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc((1lh - var(--amb-tap)) / 2); padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: start; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation; }
+/* its ring is drawn inside the tap, clear of the title's capitals under it (the review's M2) */
+.amb-hero__act:focus-visible { outline-offset: -4px; }
 /* the one figure a screen leads with: what it is, the figure, one line on it, then one or two actions (the first the way forward) */
 .amb-lede { display: grid; margin: 0 var(--amb-space-4); }
 .amb-lede__label { margin: 0; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); }
@@ -1819,7 +1826,7 @@ img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; m
 .amb-msg__pic--none { display: inline-flex; align-items: center; gap: var(--amb-space-2); }
 .amb-sheet__pic { width: auto; height: auto; max-width: 100%; max-height: 55dvh; margin-inline: auto; border-radius: var(--amb-radius-thumb); }
 .amb-compose__ref-pic { width: var(--amb-tap); height: var(--amb-tap); object-fit: cover; border-radius: var(--amb-radius-thumb); }
-/* 0.7.69 (Salt's chat, step 5: several photos at once). An album is two to ten photos in one line's words: a grid of squares as wide
+/* 0.7.70 (Salt's chat, step 5: several photos at once). An album is two to ten photos in one line's words: a grid of squares as wide
    as the bubble's 15rem, two across up to four photos and three across from five, the first cell wide where the count leaves a row
    short, so every row is full (3 is a wide one and two squares, 5 a wide one and a square then three, 7 a whole row then six). Each
    cell is cut square from its photo (object-fit: cover) and holds its room before the picture loads, its height worked out from the
@@ -3072,6 +3079,8 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .amb-shell--work .amb-hero--compact { padding-right: var(--amb-bar-room); }
   .amb-shell--work .amb-hero--compact > * { margin: 0; }
   .amb-shell--work .amb-hero--compact > .amb-hero__title { display: flex; align-items: center; min-height: var(--amb-tap); font-size: var(--amb-text-title2); }
+  /* 0.7.69: in the bar's row the status already says the state, so a lead hero's kicker is not drawn there */
+  .amb-shell--work .amb-hero--compact > .amb-hero__kicker { display: none; }
   .amb-shell--work .amb-hero--compact > :is(.amb-hero__title, .amb-hero__sub) { align-self: baseline; }
   .amb-shell--work .amb-hero--compact > .amb-hero__sub { flex: 1 1 0; min-width: 0; font-size: var(--amb-text-subhead); color: var(--amb-ink-2); text-wrap: pretty; }
   .amb-shell--work .amb-hero--compact > .amb-hero__time { margin-left: auto; font-size: var(--amb-text-footnote); color: var(--amb-ink-2); white-space: nowrap; }
