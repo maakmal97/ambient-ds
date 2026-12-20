@@ -6382,6 +6382,165 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.62's photo parts", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.62's photo parts ---- */
+/* ---- 0.7.65's typing line and quote jump ---- the typing line under the Parts' thread and a quote that takes the reader to the line it
+   answers, read in the shooting browser at 320 and 390 by touch and 1180 by mouse, light and dark, at 1180 under forced colours, and in
+   WebKit at 390 by touch where it launches.
+   The typing line: straight after its thread, a status, the word Typing at the caption's size and weight 600 in the second ink, 4.5:1
+   on the ground it stands on, its words from the thread's start (their side), one line high, and as high with its word taken away, so
+   the box under it does not move. The jump: with the line a quote answers half out of the window, a tap on the quote (not the words
+   round it) leaves the quoting line's acts shut, brings the line it answers into the window, gives that line's words the focus and marks
+   it: a 2px ring in the accent 2px outside its words, read as pixels (the ring's middle the accent, the gap between ring and words the
+   ground, the ring 3:1 on it), on a line of theirs and on a line of mine (whose words are the accent themselves), gone 1.3 s later. Go to
+   quote stands first of the five acts of the line of mine, each 44px high, and Enter on it does the same and shuts the line it came from.
+   A quote whose line is not there (no line of that id, a line hidden, a day, the quoting line itself, a line of another thread) opens its
+   own line's acts as any tap on the words does, and marks nothing. Under forced colours the ring is Highlight. */
+{
+  const bad = [], seen = [], engines = [["edge", browser]];
+  let wk = null;
+  try { wk = await webkit.launch(); engines.push(["webkit", wk]); } catch { seen.push("WebKit did not launch: read in the shooting browser alone"); }
+  const views = [["edge", 320, true, "light"], ["edge", 390, true, "light"], ["edge", 390, true, "dark"], ["edge", 1180, false, "light"], ["edge", 1180, false, "dark"], ["edge", 1180, false, "light", true], ["webkit", 390, true, "light"]];
+  const near = (p, c, d) => Math.abs(p[0] - c[0]) + Math.abs(p[1] - c[1]) + Math.abs(p[2] - c[2]) <= d;
+  for (const [eng, width, touch, scheme, forced] of views) {
+    const run = engines.find((e) => e[0] === eng);
+    if (!run) continue;
+    const K = `${eng} ${width} ${scheme}${forced ? " forced colours" : ""}`;
+    const context = await run[1].newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, hasTouch: touch, ...(forced ? { forcedColors: "active" } : {}) }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        const t = document.getElementById("top"); if (t) t.style.scrollBehavior = "auto"; document.documentElement.style.scrollBehavior = "auto";
+        const rgba = (c) => { const m = (c || "").match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number), k = /^color\(srgb/.test(c) ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
+        const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+        const ground = (el) => { const ls = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 0) { ls.push(c); if (c[3] >= 1) break; } } let g = ls.length && ls[ls.length - 1][3] >= 1 ? ls.pop() : null; if (!g) return null; for (let i = ls.length - 1; i >= 0; i--) g = over(ls[i], g); return g; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const ratio = (fg, bg) => { if (!bg) return 0; const f = fg[3] < 1 ? over(fg, bg) : fg, x = lum(f), y = lum(bg); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const words = (e) => { const n = [...e.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!n) return null; const r = document.createRange(); r.selectNodeContents(n); return box(r); };
+        const probe = (prop, val, at) => { const p = document.createElement("span"); p.style[prop] = val; at.append(p); const v = getComputedStyle(p)[prop]; p.remove(); return v; };
+        const scroller = () => { const t = document.getElementById("top"); return t && t.scrollHeight > t.clientHeight + 1 ? t : document.scrollingElement; };
+        window.__a64 = { rgba, ground, ratio, box, words, probe, scroller };
+      });
+      const tap = async (sel) => { const l = page.locator(sel).first(); if (touch) await l.tap(); else await l.click(); await page.waitForTimeout(150); };
+      /* (1) the typing line */
+      const ty = await page.evaluate(() => {
+        const A = window.__a64, th = document.getElementById("part-line-2").closest(".amb-thread"), t = th.nextElementSibling, f = t && t.nextElementSibling;
+        if (!t || !t.classList.contains("amb-thread__typing")) return { missing: (t && t.className) || "nothing" };
+        t.scrollIntoView({ block: "center" });
+        const s = getComputedStyle(t), w = A.words(t), tb = A.box(t), fb = f && A.box(f);
+        const out = { role: t.getAttribute("role"), word: t.textContent.trim(), px: parseFloat(s.fontSize), caption: parseFloat(A.probe("fontSize", "var(--amb-text-caption)", t)), weight: s.fontWeight, color: s.color, ink2: A.probe("color", "var(--amb-ink-2)", t), ink: A.ratio(A.rgba(s.color), A.ground(t)), wl: w ? w.l : null, thl: A.box(th).l, h: tb.h, lh: parseFloat(s.lineHeight), form: !!f && f.classList.contains("amb-compose") };
+        const ps = getComputedStyle(t.parentElement), gap = /flex|grid/.test(ps.display) ? parseFloat(ps.rowGap) || 0 : 0;
+        out.gap = gap; out.above = tb.t - A.box(th).b; out.below = fb ? fb.t - tb.b : null;
+        t.textContent = "";
+        out.hEmpty = A.box(t).h; out.moved = fb ? A.box(f).t - fb.t : null;
+        t.textContent = "Typing";
+        return out;
+      });
+      if (!ty.missing && (Math.abs(ty.above - ty.gap) > 0.5 || ty.below === null || Math.abs(ty.below - ty.gap) > 0.5)) bad.push(`${K} typing: ${ty.above.toFixed(1)}px under the thread and ${ty.below} over the box, not the ${ty.gap}px its place sets between its parts`);
+      if (ty.missing) bad.push(`${K}: after the Parts' thread stands ${ty.missing}, not the typing line`);
+      else {
+        seen.push(`${K} typing: ${ty.px}px ${ty.weight}, ${ty.ink.toFixed(2)}:1, ${ty.h.toFixed(1)}px high, ${ty.hEmpty.toFixed(1)} empty`);
+        if (ty.role !== "status" || ty.word !== "Typing") bad.push(`${K} typing: role ${ty.role}, words "${ty.word}"`);
+        if (Math.abs(ty.px - ty.caption) > 0.1 || ty.weight !== "600") bad.push(`${K} typing: ${ty.px}px at ${ty.weight}, not the caption's ${ty.caption}px at 600`);
+        if (!forced && ty.color !== ty.ink2) bad.push(`${K} typing: drawn in ${ty.color}, not the second ink ${ty.ink2}`);
+        if (!forced && ty.ink < 4.5) bad.push(`${K} typing: ${ty.ink.toFixed(2)}:1 on its ground`);
+        if (ty.wl === null || Math.abs(ty.wl - ty.thl) > 0.5) bad.push(`${K} typing: its word starts at ${ty.wl}, the thread at ${ty.thl.toFixed(1)}: not at their side`);
+        if (Math.abs(ty.h - ty.lh) > 0.6) bad.push(`${K} typing: ${ty.h.toFixed(1)}px high, not one line of ${ty.lh.toFixed(1)}`);
+        if (Math.abs(ty.hEmpty - ty.h) > 0.1 || !ty.form || ty.moved === null || Math.abs(ty.moved) > 0.1) bad.push(`${K} typing: empty it is ${ty.hEmpty.toFixed(1)}px high (${ty.h.toFixed(1)} with its word) and the box under it moves ${ty.moved}px${ty.form ? "" : " (no box straight after it)"}`);
+      }
+      /* (2) a quote tapped where the line it answers stands half out of the window, on a line of theirs and on a line of mine */
+      const ring = async (to, P, mine) => {
+        const r = await page.evaluate((to) => {
+          const A = window.__a64, l = document.getElementById(to), w = l.querySelector(":scope > .amb-msg__text"), s = getComputedStyle(w), b = l.getBoundingClientRect(), wb = A.box(w), g = A.ground(l);
+          return { flash: l.classList.contains("is-flash"), focus: document.activeElement === w, t: b.top, b: b.bottom, vh: innerHeight, os: s.outlineStyle, ow: parseFloat(s.outlineWidth), oo: parseFloat(s.outlineOffset), oc: s.outlineColor, accent: A.probe("color", "var(--amb-accent)", w), highlight: A.probe("color", "Highlight", w), on: A.ratio(A.rgba(s.outlineColor), g), g: g && g.slice(0, 3), wb };
+        }, to);
+        if (!r.flash) bad.push(`${P}: the line it answers is not marked is-flash`);
+        if (!r.focus) bad.push(`${P}: the focus is not on the words of the line it answers`);
+        if (r.t < 0 || r.b > r.vh) bad.push(`${P}: the line it answers stands from ${r.t.toFixed(1)} to ${r.b.toFixed(1)}px in a window of ${r.vh}`);
+        if (r.os !== "solid" || Math.abs(r.ow - 2) > 0.01 || Math.abs(r.oo - 2) > 0.01) bad.push(`${P}: its ring is ${r.os} ${r.ow}px ${r.oo}px out, not solid 2px 2px out`);
+        if (r.oc !== (forced ? r.highlight : r.accent)) bad.push(`${P}: its ring is ${r.oc}, not ${forced ? "Highlight " + r.highlight : "the accent " + r.accent}`);
+        if (!forced && r.on < 3) bad.push(`${P}: its ring is ${r.on.toFixed(2)}:1 on the ground`);
+        if (!forced && r.g && r.wb.t > 4 && r.wb.b < r.vh - 4) {
+          /* across the words' outer edge at its middle: 3px out the ring's middle, 1px out the gap */
+          const x0 = mine ? r.wb.r - 2 : r.wb.l - 8, y0 = r.wb.t + r.wb.h / 2 - 2, png = floodPng(await page.screenshot({ type: "png", clip: { x: x0, y: y0, width: 10, height: 4 } }));
+          const at = (x) => png.at((x - x0) * 2, 4), ringAt = at(mine ? r.wb.r + 3 : r.wb.l - 3), gapAt = at(mine ? r.wb.r + 1 : r.wb.l - 1);
+          const want = (await page.evaluate((c) => window.__a64.rgba(c), r.accent)).slice(0, 3);
+          if (!near(ringAt, want, 36)) bad.push(`${P}: 3px outside the words reads rgb(${ringAt.join(",")}), not the accent rgb(${want.map(Math.round).join(",")})`);
+          if (!near(gapAt, r.g, 36)) bad.push(`${P}: 1px outside the words reads rgb(${gapAt.join(",")}), not the ground rgb(${r.g.map(Math.round).join(",")})`);
+          seen.push(`${P}: ring rgb(${ringAt.join(",")}), gap rgb(${gapAt.join(",")}), ${r.on.toFixed(2)}:1`);
+        }
+        await page.waitForTimeout(1300);
+        const later = await page.evaluate((to) => { const l = document.getElementById(to), w = l.querySelector(":scope > .amb-msg__text"); return { flash: l.classList.contains("is-flash"), os: getComputedStyle(w).outlineStyle, fv: w.matches(":focus-visible") }; }, to);
+        if (later.flash || (!later.fv && later.os !== "none")) bad.push(`${P}: 1.3 s later the mark is ${later.flash ? "still on" : "gone but its ring " + later.os}`);
+      };
+      for (const [from, to, mine] of [["part-line-3", "part-line-2", false], ["part-acts-4", "part-line-3", true]]) {
+        const P = `${K} quote to ${to}`;
+        const sel = from.startsWith("part-line") ? `#${from} .amb-msg__quote` : `[aria-controls="${from}"] > .amb-msg__quote`;
+        const pre = await page.evaluate(([sel, to]) => { const A = window.__a64, q = document.querySelector(sel), sc = A.scroller(); sc.scrollTop += q.getBoundingClientRect().top - 150; const r = document.getElementById(to).getBoundingClientRect(); return { t: r.top, st: sc.scrollTop }; }, [sel, to]);
+        if (pre.t >= 0) seen.push(`${P}: the line it answers stood whole in the window before the tap (${pre.t.toFixed(1)}px)`);
+        await tap(sel);
+        const own = await page.evaluate((sel) => { const b = document.querySelector(sel).closest(".amb-msg__text"); return { open: b.getAttribute("aria-expanded"), hidden: document.getElementById(b.getAttribute("aria-controls")).hidden, st: window.__a64.scroller().scrollTop }; }, sel);
+        if (own.open !== "false" || !own.hidden) bad.push(`${P}: the quoting line opened its acts`);
+        if (pre.t < 0 && own.st === pre.st) bad.push(`${P}: nothing scrolled`);
+        await ring(to, P, mine);
+      }
+      /* (3) Go to quote, first of five acts on the line of mine, by the keyboard */
+      const acts = await page.evaluate(() => {
+        const b = document.querySelector("#part-line-3 > .amb-msg__text"); b.scrollIntoView({ block: "center" }); b.click();
+        const a = document.getElementById(b.getAttribute("aria-controls")), pills = [...a.querySelectorAll(":scope > .amb-pill")];
+        const out = { open: b.getAttribute("aria-expanded"), pills: pills.map((p) => ({ word: p.textContent.trim(), h: p.getBoundingClientRect().height, to: p.getAttribute("data-amb-to") })) };
+        if (pills[0]) pills[0].focus();
+        return out;
+      });
+      if (acts.open !== "true" || acts.pills.length !== 5 || acts.pills[0].word !== "Go to quote" || acts.pills[0].to !== "part-line-2") bad.push(`${K} Go to quote: the line of mine ${acts.open === "true" ? "opens" : "does not open"} with ${acts.pills.map((p) => p.word).join(", ")}`);
+      if (acts.pills.some((p) => p.h < 44)) bad.push(`${K} Go to quote: acts under 44px high (${acts.pills.map((p) => p.h.toFixed(1)).join(", ")})`);
+      await page.keyboard.press("Enter"); await page.waitForTimeout(150);
+      const gone = await page.evaluate(() => { const b = document.querySelector("#part-line-3 > .amb-msg__text"), w = document.querySelector("#part-line-2 > .amb-msg__text"); return { open: b.getAttribute("aria-expanded"), hidden: document.getElementById(b.getAttribute("aria-controls")).hidden, fv: w.matches(":focus-visible") }; });
+      if (gone.open !== "false" || !gone.hidden) bad.push(`${K} Go to quote: the line it came from stays open`);
+      seen.push(`${K} Go to quote: the words it lands on ${gone.fv ? "show" : "do not show"} the keyboard's ring`);
+      await ring("part-line-2", `${K} Go to quote`, false);
+      /* (4) a quote whose line is not there opens its own line's acts and marks nothing */
+      const cases = [
+        ["no line of that id", () => { document.getElementById("part-line-2").setAttribute("id", "part-line-2-gone"); }, () => { document.getElementById("part-line-2-gone").setAttribute("id", "part-line-2"); }],
+        ["the line hidden", () => { document.getElementById("part-line-2").hidden = true; }, () => { document.getElementById("part-line-2").hidden = false; }],
+        ["a day", () => { const d = document.getElementById("part-line-2").previousElementSibling; d.id = "part-day-x"; document.querySelector("#part-line-3 .amb-msg__quote").setAttribute("data-amb-to", "part-day-x"); }, () => { document.getElementById("part-day-x").removeAttribute("id"); document.querySelector("#part-line-3 .amb-msg__quote").setAttribute("data-amb-to", "part-line-2"); }],
+        ["the quoting line itself", () => { document.querySelector("#part-line-3 .amb-msg__quote").setAttribute("data-amb-to", "part-line-3"); }, () => { document.querySelector("#part-line-3 .amb-msg__quote").setAttribute("data-amb-to", "part-line-2"); }],
+        ["a line of another thread", () => { const th = document.getElementById("part-line-2").closest(".amb-thread"), other = [...document.querySelectorAll(".amb-thread")].find((t) => t !== th && t.querySelector(":scope > .amb-msg")); other.querySelector(":scope > .amb-msg").id = "other-line-x"; document.querySelector("#part-line-3 .amb-msg__quote").setAttribute("data-amb-to", "other-line-x"); }, () => { document.getElementById("other-line-x").removeAttribute("id"); document.querySelector("#part-line-3 .amb-msg__quote").setAttribute("data-amb-to", "part-line-2"); }],
+      ];
+      for (const [what, set, undo] of cases) {
+        await page.evaluate(`(${set})()`);
+        await page.evaluate(() => document.querySelector("#part-line-3 .amb-msg__quote").scrollIntoView({ block: "center" }));
+        await tap("#part-line-3 .amb-msg__quote");
+        const r = await page.evaluate(() => { const b = document.querySelector("#part-line-3 > .amb-msg__text"); const o = { open: b.getAttribute("aria-expanded"), flashed: document.querySelectorAll(".is-flash").length }; if (o.open === "true") b.click(); return o; });
+        if (r.open !== "true" || r.flashed) bad.push(`${K} a quote to ${what}: ${r.open === "true" ? "" : "its line's acts stay shut"}${r.flashed ? " " + r.flashed + " line marked" : ""}`);
+        await page.evaluate(`(${undo})()`);
+      }
+      /* (5) a second jump before the first mark has gone moves the mark: the first line loses it at once, the second keeps it 1.2 s */
+      await page.evaluate(() => document.querySelector("#part-line-3 .amb-msg__quote").scrollIntoView({ block: "center" }));
+      await tap("#part-line-3 .amb-msg__quote");
+      await tap('[aria-controls="part-acts-4"] > .amb-msg__quote');
+      const twice = await page.evaluate(() => [...document.querySelectorAll(".is-flash")].map((l) => l.id));
+      if (twice.join() !== "part-line-3") bad.push(`${K} two jumps in a row: marked ${twice.join(", ") || "nothing"}, not part-line-3 alone`);
+      await page.waitForTimeout(1300);
+      /* (6) a line whose words are no button takes the focus itself */
+      const plain = await page.evaluate(() => { const l = document.getElementById("part-line-2"), w = l.querySelector(":scope > .amb-msg__text"), p = document.createElement("p"); p.className = "amb-msg__text"; p.textContent = w.textContent; w.replaceWith(p); return true; });
+      await page.evaluate(() => document.querySelector("#part-line-3 .amb-msg__quote").scrollIntoView({ block: "center" }));
+      await tap("#part-line-3 .amb-msg__quote");
+      const onLine = await page.evaluate(() => ({ focus: document.activeElement === document.getElementById("part-line-2"), flash: document.getElementById("part-line-2").classList.contains("is-flash") }));
+      if (plain && (!onLine.focus || !onLine.flash)) bad.push(`${K} a line whose words are no button: ${onLine.focus ? "" : "the focus is not on the line"}${onLine.flash ? "" : " it is not marked"}`);
+      const side = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (side > 0) bad.push(`${K}: the page scrolls ${side}px sideways`);
+      if (said.length) bad.push(`${K}: ${said.join("; ")}`);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  if (wk) await wk.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.65's typing line and quote jump: the typing line, a tap on a quote, Go to quote and a quote whose line is gone, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.65's typing line and quote jump", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.65's typing line and quote jump ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });

@@ -1784,6 +1784,15 @@ img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; m
 .amb-msg__pic--none { display: inline-flex; align-items: center; gap: var(--amb-space-2); }
 .amb-sheet__pic { width: auto; height: auto; max-width: 100%; max-height: 55dvh; margin-inline: auto; border-radius: var(--amb-radius-thumb); }
 .amb-compose__ref-pic { width: var(--amb-tap); height: var(--amb-tap); object-fit: cover; border-radius: var(--amb-radius-thumb); }
+/* 0.7.65 (Salt's chat, step 5: a sign that someone is typing and a quote that takes you to the line it answers; the owner's "Proceed"
+   of 20 Dec 2026). The typing line stands straight after its thread, at their side: the word Typing in the second ink, and no dots
+   that move (a state is a word, and motion would need a still form under reduced motion). It is a live region the page keeps, empty
+   while nobody types, and it holds its one line's room either way (1.35em is its line), so the box under it never moves as the word
+   comes and goes. A quote that names the line it answers (data-amb-to) takes a tap there: ambient.js brings that line into view and
+   marks it (is-flash) for 1.2 s with the focus ring's own accent, 2px outside its words: colour alone, the accent measured as an edge
+   on every ground a thread stands on */
+.amb-thread__typing { min-height: 1.35em; margin: 0; font-size: var(--amb-text-caption); line-height: 1.35; font-weight: 600; color: var(--amb-ink-2); }
+.amb-msg.is-flash > .amb-msg__text { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
 /* a one-time code being entered: one field, the code alone in the mono face and spaced so its
    symbols can be counted. A code pasted with its spaces or hyphens lands whole: ambient.js takes
    them out. */
@@ -1942,6 +1951,7 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
   .amb-msg__quote, .amb-compose__ref { border-inline-start-color: CanvasText; }
   .amb-react__opt { border: 1px solid ButtonText; }
   .amb-react__opt[aria-pressed="true"] { border-color: Highlight; }
+  .amb-msg.is-flash > .amb-msg__text { outline-color: Highlight; }
   .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
   .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
   .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }

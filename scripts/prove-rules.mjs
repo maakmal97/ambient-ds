@@ -46,6 +46,15 @@ const PIC = '<img class="amb-msg__pic" src="./photo.jpg" alt="Photo from Harbour
 const SB62 = '<div class="amb-sheet__body">', ASK62P = /<li class="amb-msg amb-msg--mine"><p class="amb-msg__text">[^<]*<\/p>/.exec(work)[0];
 const FIELD62 = /<textarea class="amb-input"[^>]*><\/textarea>/.exec(compose)[0], REFPIC = '<img class="amb-compose__ref-pic" src="./photo.jpg" alt="Photo ready to send">';
 const DEL1 = /<button type="button" class="amb-pill amb-pill--sm amb-pill--danger"[^>]*>Delete<\/button>/.exec(ACTS1)[0], EDIT1 = /<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet"[^>]*>Edit<\/button>/.exec(ACTS1)[0];
+/* 0.7.65: the work screen's line of 14:16 quotes the line of 14:12 and names it (data-amb-to), its acts open with Go to quote (a fifth), and the typing
+   line stands under the thread; each further change is made on that */
+const LI2 = '<li class="amb-msg"><button type="button" class="amb-msg__text" aria-expanded="true" aria-controls="work-acts-2">', LI2ID = LI2.replace('class="amb-msg"', 'class="amb-msg" id="work-line-2"');
+const LI3 = '<li class="amb-msg amb-msg--mine"><button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="work-acts-3">', LI3ID = LI3.replace('class="amb-msg amb-msg--mine"', 'class="amb-msg amb-msg--mine" id="work-line-3"');
+const LI4 = '<li class="amb-msg"><button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="work-acts-4">', LI4ID = LI4.replace('class="amb-msg"', 'class="amb-msg" id="work-line-4"');
+const Q3 = '<span class="amb-msg__quote"><b class="amb-msg__quote-who">Harbour Mart</b>', Q3TO = Q3.replace('class="amb-msg__quote"', 'class="amb-msg__quote" data-amb-to="work-line-2"');
+const GOTO = '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-to="work-line-2">Go to quote</button>', TYPING = '<p class="amb-thread__typing" role="status">Typing</p>';
+const REPLY3 = '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing to answer: this is a specimen">Reply</button>';
+const J64 = (...ab) => T60(LI2, LI2ID, Q3, Q3TO, /(<p class="amb-msg__acts" id="work-acts-3" hidden><span class="amb-react"[\s\S]*?<\/span>)/, "$1" + GOTO, '</ol>\n<form class="amb-compose">', "</ol>\n" + TYPING + '\n<form class="amb-compose">', ...ab);
 /* what may stand between the hero and the panes, for both: the filters, or a notice, in a stack of their own */
 const filters = /<div class="amb-segment amb-segment--wrap"[\s\S]*?<\/div>/.exec(work)[0], PANES = '<div class="amb-split amb-split--panes">';
 const abovePanes = (inner) => work.replace(PANES, `<div class="amb-stack">${inner}</div>\n${PANES}`);
@@ -1096,6 +1105,42 @@ const CASES = [
   ["thread: a photo ready outside a reply line", T60('<form class="amb-compose">', '<p>' + REFPIC + '</p>\n<form class="amb-compose">'), "outside its part: a photo ready to send"],
   ["thread: a photo seen large outside a sheet", T60('<form class="amb-compose">', '<p><img class="amb-sheet__pic" src="./photo.jpg" alt="Photo from Harbour Mart"></p>\n<form class="amb-compose">'), "outside its part: a photo seen large"],
   ["thread: a photo seen large with no alt", T60('<form class="amb-compose">', '<p><img class="amb-sheet__pic" src="./photo.jpg"></p>\n<form class="amb-compose">'), "a photo seen large is"],
+  /* 0.7.65: a quote that takes the reader to its line, Go to quote, is-flash and the typing line */
+  ["thread jump: a quote that takes the reader to its line, Go to quote first of five acts, and the typing line, as it stands", J64(), null],
+  ["thread jump: the typing line empty while nobody types, as it stands", J64(TYPING, TYPING.replace(">Typing<", "><")), null],
+  ["thread jump: the typing line said politely, as it stands", J64(TYPING, TYPING.replace('role="status"', 'role="status" aria-live="polite"')), null],
+  ["thread jump: the typing line alone, with no quote that jumps, as it stands", T60('</ol>\n<form class="amb-compose">', "</ol>\n" + TYPING + '\n<form class="amb-compose">'), null],
+  ["thread jump: Go to quote alone in a line's acts, as it stands", J64(/(data-amb-to="work-line-2">Go to quote<\/button>)<button[\s\S]*?Delete<\/button>/, "$1"), null],
+  ["thread jump: a quote naming an id no line has", J64(Q3TO, Q3TO.replace("work-line-2", "work-line-9")), "no earlier line of this thread has that id"],
+  ["thread jump: a quote naming a later line", J64(LI4, LI4ID, Q3TO, Q3TO.replace("work-line-2", "work-line-4")), "no earlier line of this thread has that id"],
+  ["thread jump: a quote naming its own line", J64(LI3, LI3ID, Q3TO, Q3TO.replace("work-line-2", "work-line-3")), "no earlier line of this thread has that id"],
+  ["thread jump: a quote naming a day", J64('<li class="amb-thread__day"><time datetime="2026-11-13">', '<li class="amb-thread__day" id="work-day-13"><time datetime="2026-11-13">', Q3TO, Q3TO.replace("work-line-2", "work-day-13")), "no earlier line of this thread has that id"],
+  ["thread jump: a quote naming no line", J64(Q3TO, Q3TO.replace('data-amb-to="work-line-2"', 'data-amb-to=""')), "takes the reader to no line"],
+  ["thread jump: a quote naming its line in words that open nothing", J64(LI3, LI3ID, '<span class="amb-msg__quote"><b class="amb-msg__quote-who">You</b>', '<span class="amb-msg__quote" data-amb-to="work-line-3"><b class="amb-msg__quote-who">You</b>', LI4, '<li class="amb-msg"><p class="amb-msg__text">', "until then.</button>", "until then.</p>", ACTS4, ""), "in words that open nothing"],
+  ["thread jump: a quote naming its line with no Go to quote", J64(GOTO, ""), "no Go to quote in the line's acts"],
+  ["thread jump: Go to quote after Reply", J64(GOTO + REPLY3, REPLY3 + GOTO), "naming the same line"],
+  ["thread jump: Go to quote naming another line", J64(GOTO, GOTO.replace("work-line-2", "work-line-1")), "naming the same line"],
+  ["thread jump: two Go to quote", J64(GOTO, GOTO + GOTO.replace("Go to quote", "Go to the quote")), "naming the same line"],
+  ["thread jump: Go to quote as a danger pill", J64(/(data-amb-to="work-line-2">Go to quote<\/button>)<button[\s\S]*?Delete<\/button>/, "$1", GOTO, GOTO.replace("amb-pill--quiet", "amb-pill--danger")), "naming the same line"],
+  ["thread jump: Go to quote in a line whose quote names no line", J64(Q3TO, Q3), "Go to quote in the acts of a line whose quote names no line"],
+  ["thread jump: six acts with Go to quote", J64(GOTO, GOTO + '<button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Pin</button>'), "a line's acts are one to four"],
+  ["thread jump: Go to quote with no words", J64(GOTO, GOTO.replace(">Go to quote<", "><")), "a line's acts are one to four"],
+  ["thread jump: data-amb-to on a circle outside a line", T60('aria-label="Cancel the reply"', 'aria-label="Cancel the reply" data-amb-to="work-line-2"'), "data-amb-to on <button"],
+  ["thread jump: data-amb-to on a line", J64(LI2ID, LI2ID.replace('id="work-line-2"', 'id="work-line-2" data-amb-to="work-line-2"')), "data-amb-to on <li"],
+  ["thread jump: is-flash written on a line", J64(LI2ID, LI2ID.replace('class="amb-msg"', 'class="amb-msg is-flash"')), "written is-flash"],
+  ["thread typing: a div", J64(TYPING, TYPING.replace("<p ", "<div ").replace("</p>", "</div>")), "a sign that someone is typing is"],
+  ["thread typing: no role", J64(TYPING, TYPING.replace(' role="status"', "")), "a sign that someone is typing is"],
+  ["thread typing: a role of alert", J64(TYPING, TYPING.replace('role="status"', 'role="alert"')), "a sign that someone is typing is"],
+  ["thread typing: before the thread", J64(TYPING + "\n", "", '<ol class="amb-thread"', TYPING + '\n<ol class="amb-thread"'), "a sign that someone is typing is"],
+  ["thread typing: after the box", J64(TYPING + "\n", "", /(<form class="amb-compose">[\s\S]*?<\/form>)/, "$1\n" + TYPING), "a sign that someone is typing is"],
+  ["thread typing: who is typing in words", J64(TYPING, TYPING.replace(">Typing<", ">Harbour Mart is typing<")), "a sign that someone is typing is"],
+  ["thread typing: the word in a span", J64(TYPING, TYPING.replace(">Typing<", "><span>Typing</span><")), "a sign that someone is typing is"],
+  ["thread typing: a second class", J64(TYPING, TYPING.replace('class="amb-thread__typing"', 'class="amb-thread__typing amb-muted"')), "a sign that someone is typing is"],
+  ["thread typing: two typing lines", J64(TYPING, TYPING + "\n" + TYPING), "a sign that someone is typing is"],
+  ["thread typing: inside the thread", T60("Send again</button></p></li>\n</ol>", 'Send again</button></p></li>\n<li class="amb-thread__typing" role="status">Typing</li>\n</ol>'), "a sign that someone is typing is"],
+  ["thread typing: hidden", J64(TYPING, TYPING.replace("<p ", "<p hidden ")), "written hidden or quiet"],
+  ["thread typing: aria-hidden", J64(TYPING, TYPING.replace("<p ", '<p aria-hidden="true" ')), "written hidden or quiet"],
+  ["thread typing: aria-live off", J64(TYPING, TYPING.replace('role="status"', 'role="status" aria-live="off"')), "written hidden or quiet"],
   ["a code as a number", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="number"'), "drops a code's first zero"],
   ["a code with a maxlength", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="text" maxlength="6"'), "cut short"],
   ["a stepper with no max", work.replace(' max="140"', ""), "a min, a max"],
