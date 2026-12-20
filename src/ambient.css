@@ -2701,13 +2701,14 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    superscript at the top left and its figure as a subscript at the bottom right, the two corners a shape that lies on the diagonal from the bottom
    left to the top right leaves free. Never words beside it. The word and the figure are 9px in the 56px thumb, the floor's one exception (rule 5,
    by his "tiny": 12px words do not fit beside a 40px shape), and 12px in the 72px one; both are hidden from a reader, who hears the kind beside
-   the thumb. The word stands 1px inside the ring at its top and 2px at its side (2px and 3px in the 72px thumb), the figure 1.5px and 2.5px, so
-   their ink keeps a pixel or more clear of the ring's rounded corner and of the shape; the word is five letters at most and the figure four (the builder holds both). In the ink on the ring's surface; the kind's hue is the
+   the thumb. The word stands 1px inside the ring at its top and 2.5px at its side (2px and 3px in the 72px thumb), the figure 2px and 2.5px, so
+   their ink, faint edges included, keeps a pixel or more clear of the ring's rounded corner and of the shape, measured with the widest a line may be
+   (WWWWW, Mmmmm, 2,00); the word is five letters at most and the figure four (the builder holds both). In the ink on the ring's surface; the kind's hue is the
    ring's alone. Never 44px or 36px (the builder refuses those). */
 .amb-thumb--element { position: relative; }
 .amb-thumb--element > .amb-thumb__corner, .amb-thumb--element > .amb-thumb__foot { position: absolute; font-size: 9px; line-height: 1; font-weight: 600; letter-spacing: 0; white-space: nowrap; color: var(--amb-ink); }
-.amb-thumb--element > .amb-thumb__corner { top: 1px; left: 2px; }
-.amb-thumb--element > .amb-thumb__foot { right: 2.5px; bottom: 1.5px; }
+.amb-thumb--element > .amb-thumb__corner { top: 1px; left: 2.5px; }
+.amb-thumb--element > .amb-thumb__foot { right: 2.5px; bottom: 2px; }
 .amb-thumb--element.amb-thumb--lg > .amb-thumb__corner, .amb-thumb--element.amb-thumb--lg > .amb-thumb__foot { font-size: 12px; }
 .amb-thumb--element.amb-thumb--lg > .amb-thumb__corner { top: 2px; left: 3px; }
 /* Where an element stands, what stands beside it makes room (the review of 19 Dec 2026). In a list, a group of settings or a table holding one,

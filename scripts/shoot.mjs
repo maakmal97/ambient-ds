@@ -5649,6 +5649,14 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
     page.on("pageerror", (e) => said.push(String(e)));
     try {
       await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      /* the widest lines the builder lets through, beside the specimen's own: five wide letters and a figure with a comma and a descender, at 72 and
+         56, and five wide lower case letters over four ones, each a copy of a specimen thumb in the specimen's own row, so the corners are proved
+         for any line a page may write, not only Rough 25 */
+      await page.evaluate(() => {
+        const ts = [...document.querySelectorAll(".amb-thumb--element")], lg = ts.find((t) => t.classList.contains("amb-thumb--lg")), md = ts.find((t) => !t.classList.contains("amb-thumb--lg") && t.querySelector(":scope > .amb-thumb__foot") && t.parentElement === (lg && lg.parentElement));
+        if (!lg) return;
+        [[lg, "WWWWW", "2,00"], [md, "WWWWW", "2,00"], [md, "Mmmmm", "1111"]].forEach(([t, w, f]) => { if (!t) return; const c = t.cloneNode(true); c.querySelector(":scope > .amb-thumb__corner").textContent = w; c.querySelector(":scope > .amb-thumb__foot").textContent = f; lg.parentElement.appendChild(c); });
+      });
       const g = await page.evaluate(() => {
         const rgba = (c) => { const m = (c || "").match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number), k = /^color\(srgb/.test(c) ? 255 : 1; return [v[0] * k, v[1] * k, v[2] * k, v.length > 3 ? v[3] : 1]; };
         const over = (a, b) => [0, 1, 2].map((j) => a[j] * a[3] + b[j] * (1 - a[3])).concat(1);
@@ -5720,11 +5728,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         if (Math.abs(x.shape.dx) > 0.5 || Math.abs(x.shape.dy) > 0.5) bad.push(`${T}: the shape stands ${x.shape.dx.toFixed(1)} and ${x.shape.dy.toFixed(1)}px off the thumb's middle`);
         if (!c) { bad.push(`${T}: no word`); continue; }
         [["word", c], ["figure", f]].forEach(([w, p]) => { if (!p) return; if (p.px !== (lg ? 12 : 9)) bad.push(`${T}: the ${w} is ${p.px}px, not ${lg ? 12 : 9}`); if (p.lh !== p.px + "px") bad.push(`${T}: the ${w}'s line is ${p.lh}, not its size`); if (p.ws !== "nowrap") bad.push(`${T}: the ${w} may wrap (${p.ws})`); if (p.ratio < 4.5) bad.push(`${T}: the ${w} reads ${p.ratio.toFixed(2)}:1 on the ring's surface`); });
-        /* the pixels: three shots of the thumb, each with what is not read made invisible through the CSSOM, then put back */
+        /* the pixels: four shots of the thumb (the word, the figure, the shape, the ring), each with what is not read made invisible through the CSSOM, then
+           put back; each line is read from its own shot, so a long word that runs past the middle is still the word's */
         const loc = page.locator(`[data-el-audit="${x.i}"]`);
         const shot = async (keep) => {
           await page.evaluate(([i, keep]) => { const t = document.querySelector(`[data-el-audit="${i}"]`);
-            for (const e of t.children) e.style.visibility = (e.matches(".amb-thumb__shape") ? keep === "shape" : keep === "words") ? "" : "hidden";
+            for (const e of t.children) e.style.visibility = (e.matches(".amb-thumb__shape") ? keep === "shape" : e.matches(".amb-thumb__corner") ? keep === "word" : keep === "figure") ? "" : "hidden";
             t.style.borderColor = keep === "ring" ? "" : "transparent";
             /* what stands round the thumb (a mini bar's glass, a row's ground) is covered by an outline in the ring's own surface, which follows
                the rounded corners, so only the thumb's own drawing differs from its ground */
@@ -5732,12 +5741,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           const png = floodPng(await loc.screenshot({ type: "png", animations: "disabled" }));
           return png;
         };
-        const W = await shot("words"), S = await shot("shape"), Rg = await shot("ring");
+        const W = await shot("word"), Fg = await shot("figure"), S = await shot("shape"), Rg = await shot("ring");
         await page.evaluate((i) => { const t = document.querySelector(`[data-el-audit="${i}"]`); for (const e of t.children) e.style.visibility = ""; t.style.borderColor = ""; t.style.outline = ""; t.style.outlineOffset = ""; }, x.i);
-        const ground = W.at(W.w / 2, W.h / 2), inked = (p, X, Y) => { const v = p.at(X, Y); return Math.abs(v[0] - ground[0]) + Math.abs(v[1] - ground[1]) + Math.abs(v[2] - ground[2]) > 60; };
+        const ground = W.at(W.w / 2, W.h / 2), inked = (p, X, Y) => { const v = p.at(X, Y); return Math.abs(v[0] - ground[0]) + Math.abs(v[1] - ground[1]) + Math.abs(v[2] - ground[2]) > 24; };   /* 8 a channel: an edge's faint antialiasing counts as ink */
         const pts = (p) => { const o = []; for (let Y = 0; Y < p.h; Y++) for (let X = 0; X < p.w; X++) if (inked(p, X, Y)) o.push([X, Y]); return o; };
-        const ink = pts(W), shape = pts(S), ring = pts(Rg), half = W.w / 2;
-        const word = ink.filter(([X, Y]) => X + Y < W.w), fig = ink.filter(([X, Y]) => X + Y >= W.w);
+        const word = pts(W), fig = f ? pts(Fg) : [], shape = pts(S), ring = pts(Rg), half = W.w / 2;
         if (!word.length) { bad.push(`${T}: no inked pixel of the word`); continue; }
         if (f && !fig.length) bad.push(`${T}: no inked pixel of the figure`);
         if (!shape.length || !ring.length) { bad.push(`${T}: the shape or the ring drew nothing`); continue; }
