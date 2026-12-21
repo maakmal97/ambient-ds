@@ -7913,9 +7913,11 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.72's file and attach menu", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.72's file and attach menu ---- */
-/* ---- 0.7.73's voice note ---- a voice note in a thread (theirs playable, theirs sealed, mine Seen and playing, mine no longer kept), a
-   voice ready in the box, the circle that records in Send's place and the recording line, read in the shooting browser at 320 and 390 by
-   touch and 1180 by mouse, light and dark, and at 390 with the text at 200%. Each note: its bubble as wide as 15rem and its 30px of
+/* ---- 0.7.73's voice note ---- a voice note in a thread (theirs playable, theirs sealed, mine Seen and playing, mine no longer kept, mine
+   not sent and playable, drawn as theirs on the well), a voice ready in the box, the circle that records in Send's place and the recording
+   line, read in the shooting browser at 320 and 390 by touch and 1180 by mouse, light and dark, and at 390 and 320 with the text at 200%.
+   Each play circle and bar that opens, focused after a key: a 2px solid ring, the accent's ink inside my line and the accent elsewhere, 3:1
+   on its bubble. The recording's words, read by a range, inside the time's box. Each note: its bubble as wide as 15rem and its 30px of
    padding and edge, or the line's room where that is less, at its line's side; the circle that plays it 44px and round, the accent in
    theirs and the accent's ink in mine, 3:1 on its bubble, its glyph the other colour at 3:1 on it, taken by a tap at its middle, a tap
    there leaving the line shut; a note the page cannot play holds its glyph in a 44px round tile on the surface, 24px and centred, the ink
@@ -7931,7 +7933,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    CanvasText. */
 {
   const bad = [], seen = [];
-  const views = [[320, 844, true, "light"], [320, 844, true, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"], [1180, 820, false, "light"], [1180, 820, false, "dark"], [390, 844, true, "light", true]];
+  const views = [[320, 844, true, "light"], [320, 844, true, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"], [1180, 820, false, "light"], [1180, 820, false, "dark"], [390, 844, true, "light", true], [320, 844, true, "light", true]];
   for (const [width, height, touch, scheme, big] of views) {
     const K = `${width} by ${height} ${scheme}${big ? " 200% text" : ""}`;
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
@@ -7953,7 +7955,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           const room = Math.min(0.85 * (th.clientWidth - parseFloat(ts.paddingLeft) - parseFloat(ts.paddingRight)), 32 * root);
           const edges = [th.getBoundingClientRect().left + th.clientLeft + parseFloat(ts.paddingLeft), th.getBoundingClientRect().left + th.clientLeft + th.clientWidth - parseFloat(ts.paddingRight)];
           const lb = box(lead), hit = document.elementFromPoint(lb.l + lb.w / 2, lb.t + lb.h / 2), trcs = track ? getComputedStyle(track) : null, ncs = getComputedStyle(len);
-          return { i, mine: msg.classList.contains("amb-msg--mine"), play, opens: bar.tagName === "BUTTON", id: bar.getAttribute("aria-controls"), root, room, edges, t: box(t), v: box(v), lead: lb, leadRad: lcs.borderTopLeftRadius, leadBg: lcs.backgroundColor, bubble: tcs.backgroundColor, tColor: tcs.color,
+          return { i, mine: msg.classList.contains("amb-msg--mine"), err: msg.classList.contains("is-error"), play, opens: bar.tagName === "BUTTON", id: bar.getAttribute("aria-controls"), root, room, edges, t: box(t), v: box(v), lead: lb, leadRad: lcs.borderTopLeftRadius, leadBg: lcs.backgroundColor, bubble: tcs.backgroundColor, tColor: tcs.color,
             leadOn: play ? ratio(lcs.backgroundColor, tcs.backgroundColor) : 0, glyphOn: ratio(play ? gcs.color : gcs.stroke, play ? lcs.backgroundColor : gcs.backgroundColor), glyphColor: play ? gcs.color : gcs.stroke, hit: hit === lead || lead.contains(hit),
             accent: tok(t, "var(--amb-accent)"), onAccent: tok(t, "var(--amb-on-accent)"), surf: tok(t, "var(--amb-surface)", "backgroundColor"), ink: tok(t, "var(--amb-ink)"), ink2: tok(t, "var(--amb-ink-2)"), lineField: tok(t, "var(--amb-line-field)"), foot: parseFloat(tok(t, "var(--amb-text-footnote)", "fontSize")),
             u: { w: gb.width - (play ? 0 : gp[0] + gp[1]), h: gb.height - (play ? 0 : gp[2] + gp[3]), dx: play ? 0 : gp[0] - gp[1], dy: play ? 0 : gp[2] - gp[3] }, tileBg: play ? "" : gcs.backgroundColor, tileRad: play ? "" : gcs.borderTopLeftRadius,
@@ -7961,16 +7963,17 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
             len: box(len), lt: (() => { const r = document.createRange(); r.selectNodeContents(len); const b = r.getBoundingClientRect(); return { t: b.top, b: b.bottom }; })(), lenCut: len.scrollWidth > len.clientWidth + 0.5, lenPx: parseFloat(ncs.fontSize), lenColor: ncs.color, lenOn: ratio(ncs.color, tcs.backgroundColor) };
         });
       });
-      if (notes.length !== 4 || !notes.some((n) => n.mine && n.play && n.trValue > 0) || notes.filter((n) => !n.play).length !== 2 || !notes.some((n) => n.opens)) bad.push(`${K}: ${notes.length} voice notes, not the stage's four (theirs playable, theirs sealed, mine playing, mine no longer kept)`);
+      if (notes.length !== 5 || !notes.some((n) => n.mine && n.play && n.trValue > 0) || notes.filter((n) => !n.play).length !== 2 || !notes.some((n) => n.opens) || !notes.some((n) => n.err && n.play && n.opens)) bad.push(`${K}: ${notes.length} voice notes, not the stage's five (theirs playable, theirs sealed, mine playing, mine no longer kept, mine not sent)`);
       for (const n of notes) {
-        const N = `${K} note ${n.i + 1}${n.mine ? " (mine)" : ""}`, want = Math.min(15 * n.root + 30, n.room);
+        /* a line of mine not sent stands on the well, as theirs does, and draws its note as theirs (the review's M1) */
+        const N = `${K} note ${n.i + 1}${n.mine ? (n.err ? " (mine, not sent)" : " (mine)") : ""}`, want = Math.min(15 * n.root + 30, n.room), lit = n.mine && !n.err;
         seen.push(`${N}: bubble ${n.t.w.toFixed(1)}px, ${n.play ? "circle" : "tile"} ${n.lead.w.toFixed(1)}, bar ${n.bar.w.toFixed(1)} by ${n.bar.h.toFixed(1)}${n.track ? `, track ${n.track.h.toFixed(1)}px at ${n.trOn.toFixed(2)}:1` : ""}, length ${n.lenPx}px at ${n.lenOn.toFixed(2)}:1`);
         if (Math.abs(n.t.w - want) > 1) bad.push(`${N}: its bubble is ${n.t.w.toFixed(1)}px wide, not ${want.toFixed(1)} (15rem and 30px, or the line's room)`);
         if (n.mine ? Math.abs(n.t.r - n.edges[1]) > 1 : Math.abs(n.t.l - n.edges[0]) > 1) bad.push(`${N}: its bubble is not at its line's side`);
         if (Math.abs(n.lead.w - 44) > 0.5 || Math.abs(n.lead.h - 44) > 0.5 || (n.play ? n.leadRad : n.tileRad) !== "50%") bad.push(`${N}: its ${n.play ? "circle" : "tile"} is ${n.lead.w.toFixed(1)} by ${n.lead.h.toFixed(1)}px with a radius of ${n.play ? n.leadRad : n.tileRad}, not a 44px circle`);
         if (Math.abs(n.lead.l - n.v.l) > 0.5) bad.push(`${N}: its ${n.play ? "circle" : "tile"} stands ${(n.lead.l - n.v.l).toFixed(1)}px in from the note's start`);
         if (n.play) {
-          if (n.leadBg !== (n.mine ? n.onAccent : n.accent) || n.glyphColor !== (n.mine ? n.accent : n.onAccent)) bad.push(`${N}: its circle is ${n.leadBg} with its glyph ${n.glyphColor}, not ${n.mine ? "the accent's ink with the accent" : "the accent with the accent's ink"}`);
+          if (n.leadBg !== (lit ? n.onAccent : n.accent) || n.glyphColor !== (lit ? n.accent : n.onAccent)) bad.push(`${N}: its circle is ${n.leadBg} with its glyph ${n.glyphColor}, not ${lit ? "the accent's ink with the accent" : "the accent with the accent's ink"}`);
           if (n.leadOn < 3) bad.push(`${N}: its circle is ${n.leadOn.toFixed(2)}:1 on its bubble, under 3:1`);
           if (n.glyphOn < 3) bad.push(`${N}: its circle's glyph is ${n.glyphOn.toFixed(2)}:1 on it, under 3:1`);
           if (!n.hit) bad.push(`${N}: a tap at its circle's middle lands on something else`);
@@ -7988,12 +7991,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         if (Math.abs((n.bar.t + n.bar.h / 2) - (n.lead.t + n.lead.h / 2)) > 1.5) bad.push(`${N}: its bar stands ${((n.bar.t + n.bar.h / 2) - (n.lead.t + n.lead.h / 2)).toFixed(1)}px off its ${n.play ? "circle" : "tile"}'s middle`);
         if (n.track) {
           if (Math.abs(n.track.h - 8) > 0.5 || Math.abs(n.track.l - n.bar.l) > 0.5 || Math.abs(n.track.r - n.bar.r) > 0.5) bad.push(`${N}: its track is ${n.track.w.toFixed(1)} by ${n.track.h.toFixed(1)}px, not 8px tall across its bar`);
-          if (n.trBorder[0] !== "1px" || n.trBorder[1] !== "solid" || n.trBorder[2] !== (n.mine ? n.onAccent : n.lineField)) bad.push(`${N}: its track's edge is ${n.trBorder.join(" ")}, not 1px solid ${n.mine ? "the accent's ink" : "the field's line"}`);
+          if (n.trBorder[0] !== "1px" || n.trBorder[1] !== "solid" || n.trBorder[2] !== (lit ? n.onAccent : n.lineField)) bad.push(`${N}: its track's edge is ${n.trBorder.join(" ")}, not 1px solid ${lit ? "the accent's ink" : "the field's line"}`);
           if (n.trOn < 3) bad.push(`${N}: its track's edge is ${n.trOn.toFixed(2)}:1 on its bubble, under 3:1`);
         }
         if (n.lenCut) bad.push(`${N}: its words are cut`);
         if (Math.abs(n.lenPx - n.foot) > 0.1) bad.push(`${N}: its words are ${n.lenPx}px, not the footnote's ${n.foot}`);
-        if (n.mine ? n.lenColor !== n.tColor : n.lenColor !== n.ink2) bad.push(`${N}: its words are ${n.lenColor}, not ${n.mine ? "the line's own ink" : "ink-2"}`);
+        if (lit ? n.lenColor !== n.tColor : n.lenColor !== n.ink2) bad.push(`${N}: its words are ${n.lenColor}, not ${lit ? "the line's own ink" : "ink-2"}`);
         if (n.lenOn < 4.5) bad.push(`${N}: its words are ${n.lenOn.toFixed(2)}:1 on its bubble`);
       }
       /* the played part of the note that plays, read as pixels: the accent's ink a fifth of the way across, the bubble four fifths across */
@@ -8026,6 +8029,32 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const e = await page.evaluate((id) => ({ open: document.querySelector(`[aria-controls="${id}"]`).getAttribute("aria-expanded"), shown: document.getElementById(id).checkVisibility() }), n.id);
         if (e.open !== "false" || e.shown) bad.push(`${K} note ${n.i + 1}: Escape leaves its line ${e.open === "true" ? "open" : "shut"} and its acts ${e.shown ? "shown" : "hidden"}`);
       }
+      /* a keyboard's ring on each play circle and each bar that opens: 2px solid, the accent's ink inside my line and the accent in theirs
+         and in mine not sent, 3:1 on the bubble it stands on (the review's H1: the accent ring read 1:1 on my accent bubble) */
+      await page.keyboard.press("Shift");
+      const rings = await page.evaluate(() => {
+        const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        const tok = (el, v) => { const i = document.createElement("i"); i.style.color = v; el.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
+        const out = [];
+        [...document.querySelectorAll(".amb-msg__voice")].forEach((v, i) => {
+          const t = v.parentElement, msg = t.parentElement, lit = msg.classList.contains("amb-msg--mine") && !msg.classList.contains("is-error"), bg = getComputedStyle(t).backgroundColor;
+          for (const el of [v.querySelector(".amb-msg__play"), v.querySelector("button.amb-msg__voice-bar")].filter(Boolean)) {
+            el.focus(); const cs = getComputedStyle(el);
+            out.push({ i, what: el.classList.contains("amb-msg__play") ? "play circle" : "bar", lit, visible: el.matches(":focus-visible"), style: cs.outlineStyle, width: cs.outlineWidth, color: cs.outlineColor, want: tok(t, lit ? "var(--amb-on-accent)" : "var(--amb-accent)"), on: ratio(cs.outlineColor, bg) });
+            el.blur();
+          }
+        });
+        return out;
+      });
+      if (rings.length < 4) bad.push(`${K}: ${rings.length} rings read, not every play circle and bar`);
+      for (const r of rings) {
+        const R = `${K} note ${r.i + 1}'s ${r.what}`;
+        if (!r.visible) { bad.push(`${R}: takes the focus with no ring shown`); continue; }
+        if (r.style !== "solid" || r.width !== "2px" || r.color !== r.want) bad.push(`${R}: its ring is ${r.width} ${r.style} ${r.color}, not 2px solid ${r.lit ? "the accent's ink" : "the accent"}`);
+        if (r.on < 3) bad.push(`${R}: its ring is ${r.on.toFixed(2)}:1 on its bubble, under 3:1`);
+      }
+      seen.push(`${K}: rings ${rings.map((r) => r.on.toFixed(2)).join(", ")}`);
       /* the boxes: a voice ready, the circle that records in Send's place, a box recording */
       const bx = await page.evaluate(() => {
         const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
@@ -8037,7 +8066,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           const drawn = (e) => !!e && e.checkVisibility();
           const out = { inner, send: drawn(send) ? box(send) : null, mic: drawn(mic) ? box(mic) : null, others: kids.filter((k) => k !== rec && drawn(k)).map((k) => k.className || k.tagName) };
           if (rp) { const words = rp.parentElement.querySelector(".amb-compose__ref-text"); out.rp = box(rp); out.rpFirst = rp.parentElement.firstElementChild === rp; out.words = box(words); }
-          if (drawn(rec)) { const [bin, tm, stop] = rec.children, tcs = getComputedStyle(tm); out.rec = box(rec); out.bin = box(bin); out.tm = box(tm); out.stop = box(stop); out.tmWeight = parseInt(tcs.fontWeight, 10); out.tmCut = tm.scrollWidth > tm.clientWidth + 0.5; }
+          if (drawn(rec)) { const [bin, tm, stop] = rec.children, tcs = getComputedStyle(tm), rg = document.createRange(); rg.selectNodeContents(tm); const words = [...rg.getClientRects()]; out.rec = box(rec); out.bin = box(bin); out.tm = box(tm); out.stop = box(stop); out.tmWeight = parseInt(tcs.fontWeight, 10); out.tmCut = tm.scrollWidth > tm.clientWidth + 0.5; out.tmWords = { l: Math.min(...words.map((w) => w.left)), r: Math.max(...words.map((w) => w.right)) }; }
           return out;
         });
       });
@@ -8056,6 +8085,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
           if (Math.abs(recb.bin.w - 44) > 0.5 || Math.abs(recb.bin.l - recb.rec.l) > 0.5) bad.push(`${K}: the recording line's bin is ${recb.bin.w.toFixed(1)}px, ${(recb.bin.l - recb.rec.l).toFixed(1)}px in`);
           if (!ready.send || Math.abs(recb.stop.w - ready.send.w) > 0.5 || Math.abs(recb.stop.r - recb.rec.r) > 0.5) bad.push(`${K}: the recording line's stop is ${recb.stop.w.toFixed(1)}px, ${(recb.rec.r - recb.stop.r).toFixed(1)}px short of its end, not Send's large circle at its end`);
           if (recb.tm.l < recb.bin.r || recb.tm.r > recb.stop.l || recb.tmWeight < 600 || recb.tmCut) bad.push(`${K}: the recording's time stands from ${recb.tm.l.toFixed(1)} to ${recb.tm.r.toFixed(1)}, weight ${recb.tmWeight}${recb.tmCut ? ", cut" : ""}`);
+          /* its words, read by a range, inside the time's own box (the review's M2: at 320 with 200% text "Recording" ran under the stop) */
+          if (recb.tmWords.l < recb.tm.l - 0.5 || recb.tmWords.r > recb.tm.r + 0.5) bad.push(`${K}: the recording's words run from ${recb.tmWords.l.toFixed(1)} to ${recb.tmWords.r.toFixed(1)}px, past its box from ${recb.tm.l.toFixed(1)} to ${recb.tm.r.toFixed(1)}`);
         }
         seen.push(`${K}: ready circle ${ready.rp ? ready.rp.w.toFixed(1) : "-"}px, record circle ${empty.mic ? empty.mic.w.toFixed(1) : "-"}px, recording line ${recb.rec ? recb.rec.w.toFixed(1) : "-"}px`);
       }

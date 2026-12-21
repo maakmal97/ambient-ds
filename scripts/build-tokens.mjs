@@ -302,6 +302,7 @@ function measure(m, sh) {
   add("line-field (a voice note's bar in their line)", m.edge, "well", m.g.well, E);
   add("ink (a voice note's played part in their line)", m.ink, "well", m.g.well, E);
   add("on-accent (a voice note's bar and played part in my line)", sh.onAccent, "accent", m.accent, E);
+  add("on-accent (a focus ring inside my line: a voice note's circle and bar)", sh.onAccent, "accent", m.accent, E);
   /* 0.7.60, a thread that says its days and a line that answers another: in their line a quote's words, its who and its bar
      on the well; in mine the quote takes the accent's one ink, words and bar; a day and the box's reply line, its words and its
      bar, on every ground a thread and its box stand on */

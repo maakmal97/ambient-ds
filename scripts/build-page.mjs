@@ -1894,11 +1894,12 @@ for (const c of find(top, is("amb-compose"))) {
     if (!recording && boolOn(mic, "hidden") === boolOn(s, "hidden")) { bad(mic, `the circle that records and Send both ${boolOn(mic, "hidden") ? "hidden" : "shown"} in a box that is not recording: one shows at a time. ` + MIC_FIX); continue; }
   }
   if (rec) {
-    const rk = els(rec), [bin, tm, halt] = rk;
+    /* the review's L1: the bin and the stop are the recording's only ways out, so neither waits hidden, dimmed or out of the tab order */
+    const rk = els(rec), [bin, tm, halt] = rk, live = (b) => !["tabindex", "aria-hidden", "role"].some((a) => hasAttr(b, a)) && !boolOn(b, "disabled") && !boolOn(b, "hidden");
     if (rec.tag !== "div" || rec.cls.length !== 1 || rk.length !== 3 || loose(rec) || ck0[ck0.indexOf(field[0]) + 1] !== rec || ["role", "aria-label", "aria-hidden"].some((a) => hasAttr(rec, a))) { bad(rec, REC_FIX); continue; }
-    if (!circleOk(bin) || bin.cls.length !== 1 || glyphOf(els(bin)[0]) !== "#amb-trash" || !/\b(throw|away|discard|delete|cancel)\b/i.test(attr(bin, "aria-label"))) { bad(bin, 'the first circle of a recording line throws the recording away: <button type="button" class="amb-circle" aria-label="Throw the recording away"> holding #amb-trash. ' + REC_FIX); continue; }
-    if (tm.tag !== "span" || tm.cls.length !== 1 || !tm.cls.includes("amb-compose__rec-time") || attr(tm, "role") !== "timer" || els(tm).length || !LEN.test(said(tm)) || hasAttr(tm, "aria-hidden")) { bad(tm, `${open(tm)} in a recording line: its time is <span class="amb-compose__rec-time" role="timer">Recording 0:07</span>, a word and the time so far, read by a reader who asks. ` + REC_FIX); continue; }
-    if (!circleOk(halt) || halt.cls.length !== 2 || !halt.cls.includes("amb-circle--lg") || glyphOf(els(halt)[0]) !== "#amb-stop" || !/\bstop\b/i.test(attr(halt, "aria-label"))) { bad(halt, 'the last circle of a recording line stops it: <button type="button" class="amb-circle amb-circle--lg" aria-label="Stop recording"> holding #amb-stop, where Send stood. ' + REC_FIX); continue; }
+    if (!circleOk(bin) || !live(bin) || bin.cls.length !== 1 || glyphOf(els(bin)[0]) !== "#amb-trash" || !/\b(throw|away|discard|delete|cancel)\b/i.test(attr(bin, "aria-label"))) { bad(bin, 'the first circle of a recording line throws the recording away: <button type="button" class="amb-circle" aria-label="Throw the recording away"> holding #amb-trash. ' + REC_FIX); continue; }
+    if (tm.tag !== "span" || tm.cls.length !== 1 || !tm.cls.includes("amb-compose__rec-time") || attr(tm, "role") !== "timer" || els(tm).length || !LEN.test(said(tm)) || hasAttr(tm, "aria-hidden") || hasAttr(tm, "aria-live")) { bad(tm, `${open(tm)} in a recording line: its time is <span class="amb-compose__rec-time" role="timer">Recording 0:07</span>, a word and the time so far, read by a reader who asks. ` + REC_FIX); continue; }
+    if (!circleOk(halt) || !live(halt) || halt.cls.length !== 2 || !halt.cls.includes("amb-circle--lg") || glyphOf(els(halt)[0]) !== "#amb-stop" || !/\bstop\b/i.test(attr(halt, "aria-label"))) { bad(halt, 'the last circle of a recording line stops it: <button type="button" class="amb-circle amb-circle--lg" aria-label="Stop recording"> holding #amb-stop, where Send stood. ' + REC_FIX); continue; }
     if (recording) {
       const shown = ck0.find((n) => n !== rec && !n.cls.includes("amb-thread__jump") && !n.cls.includes("amb-compose__ref") && !boolOn(n, "hidden"));
       if (shown) { bad(shown, `${open(shown)} shown while the box records: the recording line takes the box, and every other part waits hidden (the way down and a reply line aside). ` + REC_FIX); continue; }
@@ -1922,6 +1923,8 @@ for (const c of find(top, is("amb-compose"))) {
   const vstrays = find(ref, is("amb-compose__ref-play")).filter((n) => n !== rplay);
   if (vstrays.length) { bad(vstrays[0], VOICE_READY_FIX); continue; }
   if (rplay && playFault(rplay, "amb-compose__ref-play")) { bad(rplay, VOICE_READY_FIX); continue; }
+  /* the review's L1: a note ready is something to send, so Send shows and the circle that records waits hidden, and the box records no second note */
+  if (rplay && mic && (recording || !boolOn(mic, "hidden"))) { bad(recording ? rec : mic, `a voice note ready to send in a box that ${recording ? "records another" : "shows the circle that records"}: a note ready is something to send, so Send shows and the circle that records waits hidden until it is sent or taken away. ` + MIC_FIX); continue; }
   if (rplay && rt && rt.cls.includes("amb-compose__ref-text") && !LEN.test(said(rt))) { bad(rt, `a voice note ready to send with words that say "${said(rt)}": they say how long it is, <b>Voice note, 0:42</b> ready to send`); continue; }
   /* 0.7.72: a file ready to send, its tile first in the reply line, its name in the words */
   const fstrays = find(ref, is("amb-compose__ref-file")).filter((n) => n !== rfile);

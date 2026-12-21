@@ -1816,6 +1816,12 @@
       "min": 3
      },
      {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
+      "bg": "accent",
+      "ratio": 6.05,
+      "min": 3
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 7.68,
@@ -5450,6 +5456,12 @@
      },
      {
       "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 9.08,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
       "ratio": 9.08,
       "min": 3
@@ -9102,6 +9114,12 @@
       "min": 3
      },
      {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
+      "bg": "accent",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 8.53,
@@ -12736,6 +12754,12 @@
      },
      {
       "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 8.85,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
       "ratio": 8.85,
       "min": 3
@@ -16388,6 +16412,12 @@
       "min": 3
      },
      {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
+      "bg": "accent",
+      "ratio": 6.17,
+      "min": 3
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 7.87,
@@ -20022,6 +20052,12 @@
      },
      {
       "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 8.89,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
       "ratio": 8.89,
       "min": 3
@@ -23674,6 +23710,12 @@
       "min": 3
      },
      {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
+      "bg": "accent",
+      "ratio": 6.01,
+      "min": 3
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 7.65,
@@ -27308,6 +27350,12 @@
      },
      {
       "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 9.12,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
       "ratio": 9.12,
       "min": 3
@@ -31225,6 +31273,13 @@
      },
      {
       "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.05,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
       "ratio": 6.05,
       "min": 3,
@@ -35406,6 +35461,13 @@
       "minute": 2
      },
      {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
+      "bg": "accent",
+      "ratio": 8.87,
+      "min": 3,
+      "minute": 2
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 11.21,
@@ -39573,6 +39635,13 @@
      },
      {
       "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.05,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
       "ratio": 6.05,
       "min": 3,
@@ -43754,6 +43823,13 @@
       "minute": 59
      },
      {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
+      "bg": "accent",
+      "ratio": 8.83,
+      "min": 3,
+      "minute": 59
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 11.21,
@@ -47914,6 +47990,13 @@
      },
      {
       "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.17,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
       "ratio": 6.17,
       "min": 3,
@@ -52082,6 +52165,13 @@
      },
      {
       "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 8.81,
+      "min": 3,
+      "minute": 3
+     },
+     {
+      "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
       "ratio": 8.81,
       "min": 3,
