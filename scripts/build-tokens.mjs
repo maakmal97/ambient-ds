@@ -293,6 +293,16 @@ function measure(m, sh) {
   add("on-accent (my line in a thread)", sh.onAccent, "accent", m.accent, T);
   add("ink (their line in a thread)", m.ink, "well", m.g.well, T);
   add("neg (a line not sent, its edge)", sh.neg, "well", m.g.well, E);
+  /* 0.7.73, a voice note: the play circle is the accent on their well, its glyph the accent's ink, and in my line the accent's ink on the
+     accent, its glyph the accent; the bar's edge is the field's line and its played part the ink in theirs, both the accent's ink in mine */
+  add("accent (a voice note's play circle in their line)", m.accent, "well", m.g.well, E);
+  add("on-accent (the play glyph on its circle in their line)", sh.onAccent, "accent (the play circle)", m.accent, T);
+  add("on-accent (a voice note's play circle in my line)", sh.onAccent, "accent", m.accent, E);
+  add("accent (the play glyph on its circle in my line)", m.accent, "on-accent (the play circle in my line)", sh.onAccent, T);
+  add("line-field (a voice note's bar in their line)", m.edge, "well", m.g.well, E);
+  add("ink (a voice note's played part in their line)", m.ink, "well", m.g.well, E);
+  add("on-accent (a voice note's bar and played part in my line)", sh.onAccent, "accent", m.accent, E);
+  add("on-accent (a focus ring inside my line: a voice note's circle and bar)", sh.onAccent, "accent", m.accent, E);
   /* 0.7.60, a thread that says its days and a line that answers another: in their line a quote's words, its who and its bar
      on the well; in mine the quote takes the accent's one ink, words and bar; a day and the box's reply line, its words and its
      bar, on every ground a thread and its box stand on */

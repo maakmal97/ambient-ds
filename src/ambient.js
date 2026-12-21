@@ -37,7 +37,8 @@
  *                           aria-expanded and the hidden of the acts it names (.amb-msg__acts), shutting any other line of that
  *                           thread first, and fires amb:line (bubbles; detail.open), so an app that draws its lines again can open
  *                           the same line; Escape shuts an open line, before the sheet it stands in, and gives the focus back to
- *                           its words. One line of a thread is open at a time
+ *                           its words. One line of a thread is open at a time. A voice note's bar (.amb-msg__voice-bar[aria-controls],
+ *                           0.7.73) opens its line's acts the same way; the circle beside it that plays it is the app's
  *   .amb-menu-at            a control and the menu it opens, 0.7.68: a tap or a click on the button that names the menu (aria-controls)
  *                           turns its aria-expanded and the menu's hidden, under the button or over it where the room under is short
  *                           (data-amb-up), toward the start where it would leave the screen (data-amb-flip); an act or a choice in it
@@ -241,7 +242,7 @@
     if ((el = t.closest(".amb-menu-at > [aria-controls]"))) { menuTurn(el); return; }
     if ((el = t.closest(".amb-menu-at > .amb-menu .amb-menu__item"))) { var mbox = el.closest(".amb-menu-at"); menuShut(mbox, mbox.contains(document.activeElement)); }
     if ((el = t.closest(".amb-msg [data-amb-to]")) && msgTo(el)) return;
-    if ((el = t.closest(".amb-msg__text[aria-controls]"))) { msgActs(el); return; }
+    if ((el = t.closest(".amb-msg__text[aria-controls], .amb-msg__voice-bar[aria-controls]"))) { msgActs(el); return; }
 
     if ((el = t.closest("[data-amb-open]"))) {
       openSheet(document.getElementById(el.getAttribute("data-amb-open")));
@@ -743,6 +744,8 @@
 
   /* ---- a line of a thread that opens its acts (0.7.60): its words are a button naming the acts under it. One line of a
      thread is open at a time; the app keeps which by amb:line, since it draws its lines again as they change ---- */
+  /* 0.7.73: a voice note's bar (its length, beside the circle that plays it) opens its line's acts as a line's words do */
+  var MSG_OPEN = '.amb-msg__text[aria-controls][aria-expanded="true"], .amb-msg__voice-bar[aria-controls][aria-expanded="true"]';
   function msgActs(btn, open) {
     var acts = document.getElementById(btn.getAttribute("aria-controls"));
     if (!acts) return;
@@ -755,13 +758,13 @@
     btn.dispatchEvent(new CustomEvent("amb:line", { bubbles: true, detail: { open: on } }));
   }
   function shutMsgs(scope, but) {
-    var open = (scope || document).querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]');
+    var open = (scope || document).querySelectorAll(MSG_OPEN);
     for (var i = 0; i < open.length; i++) if (open[i] !== but) msgActs(open[i], false);
   }
   /* 0.7.68: a tap anywhere but an open line shuts it, as it shuts a menu: its acts float over the thread now, so a tap beside them is a
      tap away from them */
   function shutMsgsBut(keep, from) {
-    var open = document.querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]');
+    var open = document.querySelectorAll(MSG_OPEN);
     for (var i = 0; i < open.length; i++) if ((!keep || !keep.contains(open[i])) && sameLayer(open[i], from)) msgActs(open[i], false);
   }
   /* a tap shuts only what stands in its own layer: a tap in a sheet leaves a line or a menu behind it open, since an act there may have
@@ -936,7 +939,7 @@
     if (box && to && !box.contains(to)) menuShut(box, false);
     /* a line's acts too (the review's re-check M2: Tab past its last row left it open over the next line's words), but not for a sheet one
        of its acts opened, which gives the focus back to it */
-    var li = e.target && e.target.closest ? e.target.closest(".amb-msg") : null, words = li && li.querySelector('.amb-msg__text[aria-expanded="true"]');
+    var li = e.target && e.target.closest ? e.target.closest(".amb-msg") : null, words = li && li.querySelector(MSG_OPEN);
     if (!words || !to || li.contains(to)) return;
     var dlg = to.closest && to.closest("dialog[open]");
     if (dlg && !dlg.contains(li)) return;
@@ -960,9 +963,9 @@
   function msgTo(el) {
     var to = document.getElementById(el.getAttribute("data-amb-to") || ""), from = el.closest(".amb-msg"), th = from && from.closest(".amb-thread");
     if (!to || to === from || !to.classList.contains("amb-msg") || !th || to.closest(".amb-thread") !== th || !to.getClientRects().length) return false;
-    var open = from.querySelector('.amb-msg__text[aria-controls][aria-expanded="true"]'), words = to.querySelector(".amb-msg__text");
+    var open = from.querySelector(MSG_OPEN), words = to.querySelector("button.amb-msg__text, button.amb-msg__voice-bar");
     if (open) msgActs(open, false);
-    if (words && words.nodeName === "BUTTON") words.focus({ preventScroll: true });
+    if (words) words.focus({ preventScroll: true });
     else { to.setAttribute("tabindex", "-1"); to.focus({ preventScroll: true }); }
     to.scrollIntoView({ block: "center" });
     if (flashed) flashed.classList.remove("is-flash");
@@ -980,7 +983,7 @@
   var msgEsc = false;
   window.addEventListener("keydown", function (e) {
     if (e.key !== "Escape" || e.defaultPrevented) return;
-    var open = document.querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]'), top = host(), mine = false;
+    var open = document.querySelectorAll(MSG_OPEN), top = host(), mine = false;
     if (!open.length) return;
     var at = e.target && e.target.closest ? e.target.closest(".amb-msg") : null;
     for (var i = 0; i < open.length; i++) {
