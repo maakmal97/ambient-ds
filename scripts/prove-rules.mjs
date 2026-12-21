@@ -60,6 +60,18 @@ const ALBUM = (n, cell = AP69) => `<span class="amb-msg__pics">${Array.from({ le
 const SHEET69 = (n) => Array.from({ length: n }, (_, i) => `<img class="amb-sheet__pic" src="./photo-${i + 1}.jpg" alt="Photo ${i + 1} of ${n} from Harbour Mart, 14:20">`).join("");
 const RP69 = (i, n) => `<img class="amb-compose__ref-pic" src="./photo-${i}.jpg" alt="Photo ${i} of ${n}">`;
 const READY69 = (n, words = n + " photos") => `<p class="amb-compose__ref"><span class="amb-compose__ref-pics">${Array.from({ length: n }, (_, i) => RP69(i + 1, n)).join("")}</span><span class="amb-compose__ref-text"><b>${words}</b> ready to send</span><button type="button" class="amb-circle" aria-label="Take the photos away"><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></p>`;
+/* 0.7.72: a file in a line, a file ready in the box, and the box's one circle that opens a menu of what it attaches */
+const FILE72 = (g = "doc", name = "Invoice ORD 0418.pdf", meta = "PDF, 2.4 MB") => `<span class="amb-msg__file"><svg class="amb-icon" aria-hidden="true"><use href="#amb-${g}"/></svg><span class="amb-msg__file-name">${name}</span><span class="amb-msg__file-meta">${meta}</span></span>`;
+const ROW72 = (g, w, c = "") => `<button type="button" class="amb-menu__item${c}">${g ? `<svg class="amb-icon" aria-hidden="true"><use href="#amb-${g}"/></svg>` : ""}${w}</button>`;
+const ATTACH72 = (rows = [["image", "Photos"], ["doc", "PDF"]], label = "Attach", glyph = "plus") => `<div class="amb-menu-at"><button type="button" class="amb-circle amb-compose__add" aria-label="${label}" aria-expanded="false" aria-controls="attach-72"><svg class="amb-icon" aria-hidden="true"><use href="#amb-${glyph}"/></svg></button><div class="amb-menu" id="attach-72" hidden>${rows.map(([g, w, c]) => ROW72(g, w, c)).join("")}</div></div>`;
+const RFILE72 = '<svg class="amb-icon amb-compose__ref-file" aria-hidden="true"><use href="#amb-doc"/></svg>';
+const READYF72 = (tile = RFILE72, after = "") => `<p class="amb-compose__ref">${tile}<span class="amb-compose__ref-text"><b>Receipt 0418.pdf</b> ready to send</span>${after}<button type="button" class="amb-circle" aria-label="Take the file away"><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></p>`;
+const OPEN72 = ROW72("doc", "Open"), ACTS72 = (n) => new RegExp('(id="work-acts-' + n + '" hidden><span class="amb-react"[\\s\\S]*?</span>)');
+/* a file in the sealed photo's line (theirs, its acts Reply and Copy), Open first in its acts: the review of 21 Dec 2026, M2 */
+const F72 = (file = FILE72(), row = OPEN72) => [NOPIC, file, ACTS72(5), "$1" + row];
+const NOTLI72 = '<li class="amb-msg amb-msg--mine is-error"><p class="amb-msg__text">Can you take the delivery on Tuesday morning?</p><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:19">14:19</time><span class="amb-msg__state">Not sent</span><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing was sent: this is a specimen">Send again</button></p></li>';
+const NOTOPEN72 = (rows) => '<li class="amb-msg amb-msg--mine is-error"><button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="nf-72">' + FILE72() + '</button><p class="amb-msg__meta"><span>You</span><time datetime="2026-11-14T14:19">14:19</time><span class="amb-msg__state">Not sent</span></p><div class="amb-msg__acts amb-menu" id="nf-72" hidden>' + rows + ROW72("trash", "Delete", " amb-menu__item--danger") + '</div></li>';
+const MINE72 = /The desk lead says yes to 120 bags at MYR 41\.20\./, NOTSENT72 = "Can you take the delivery on Tuesday morning?";
 const J64 = (...ab) => T60(LI2, LI2ID, Q3, Q3TO, /(<div class="amb-msg__acts amb-menu" id="work-acts-3" hidden><span class="amb-react"[\s\S]*?<\/span>)/, "$1" + GOTO, '</ol>\n<form class="amb-compose">', "</ol>\n" + TYPING + '\n<form class="amb-compose">', ...ab);
 /* what may stand between the hero and the panes, for both: the filters, or a notice, in a stack of their own */
 const filters = /<div class="amb-segment amb-segment--wrap"[\s\S]*?<\/div>/.exec(work)[0], PANES = '<div class="amb-split amb-split--panes">';
@@ -1510,6 +1522,90 @@ const CASES = [
   ["thread 70: photos ready, one from another origin", T60(REF60, READY69(3).replace("./photo-2.jpg", "https://example.com/p.jpg")), "a file of the page's own origin"],
   ["thread 70: photos ready outside a reply line", T60('<form class="amb-compose">', '<p><span class="amb-compose__ref-pics">' + RP69(1, 2) + RP69(2, 2) + '</span></p>\n<form class="amb-compose">'), "outside its part: photos ready to send stand only"],
   ["thread 70: photos ready nested in the reply line's words", T60(REF60, REF60.replace('<span class="amb-compose__ref-text">', '<span class="amb-compose__ref-text"><span class="amb-compose__ref-pics">' + RP69(1, 2) + RP69(2, 2) + '</span>')), "several photos ready to send stand first"],
+  /* 0.7.72: a file in a thread */
+  ["thread 72: a file of theirs, as it stands", T60(...F72()), null],
+  ["thread 72: a file sealed, as it stands", T60(NOPIC, FILE72("lock", "Delivery note 0418.pdf", "Sealed. Unlock to open.")), null],
+  ["thread 72: a file no longer kept, as it stands", T60(NOPIC, FILE72("doc", "Price list 2026.pdf", "No longer kept")), null],
+  ["thread 72: a file in words that open its acts, as it stands", T60(/(aria-controls="work-acts-1">)[^<]*/, "$1" + FILE72(), ACTS72(1), "$1" + OPEN72), null],
+  ["thread 72: a file whose name is 120 letters, as it stands", T60(...F72(FILE72("doc", "a".repeat(116) + ".pdf"))), null],
+  ["thread 72: a file with words beside it", T60(NOPIC, FILE72() + " Here it is"), "a file is a line of its own"],
+  ["thread 72: two files in one line", T60(NOPIC, FILE72() + FILE72()), "a file is a line of its own"],
+  ["thread 72: a file beside a photo", T60(NOPIC, FILE72() + PIC), "a file is a line of its own"],
+  ["thread 72: a file held in a span", T60(NOPIC, "<span>" + FILE72() + "</span>"), "a file is a line of its own"],
+  ["thread 72: a file that is a div", T60(NOPIC, FILE72().replace('<span class="amb-msg__file">', '<div class="amb-msg__file">').replace(/<\/span>$/, "</div>")), "a file is a line of its own"],
+  ["thread 72: a file that is also a chip", T60(NOPIC, FILE72().replace('class="amb-msg__file"', 'class="amb-msg__file amb-chip"')), "a file is a line of its own"],
+  ["thread 72: a file with no second line", T60(NOPIC, FILE72().replace(/<span class="amb-msg__file-meta">[^<]*<\/span>/, "")), "a file is a line of its own"],
+  ["thread 72: a file with words loose in it", T60(NOPIC, FILE72().replace('<span class="amb-msg__file-name">', 'File <span class="amb-msg__file-name">')), "a file is a line of its own"],
+  ["thread 72: a file whose name and second line are swapped", T60(NOPIC, FILE72().replace(/(<span class="amb-msg__file-name">[^<]*<\/span>)(<span class="amb-msg__file-meta">[^<]*<\/span>)/, "$2$1")), "a file is a line of its own"],
+  ["thread 72: a file whose name holds an element", T60(NOPIC, FILE72("doc", "<b>Invoice</b>.pdf")), "a file is a line of its own"],
+  ["thread 72: a file with an empty name", T60(NOPIC, FILE72("doc", "")), "a file is a line of its own"],
+  ["thread 72: a file whose name is also a chip", T60(NOPIC, FILE72().replace('class="amb-msg__file-name"', 'class="amb-msg__file-name amb-chip"')), "a file is a line of its own"],
+  ["thread 72: a file whose second line is empty", T60(NOPIC, FILE72("doc", "Invoice ORD 0418.pdf", "")), "a file is a line of its own"],
+  ["thread 72: a file with a photo's glyph", T60(NOPIC, FILE72("image")), "first in a file: its glyph is a document"],
+  ["thread 72: a file whose glyph is heard", T60(NOPIC, FILE72().replace(' aria-hidden="true"', "")), "first in a file: its glyph is a document"],
+  ["thread 72: a file whose glyph is a span", T60(NOPIC, FILE72().replace('<svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg>', '<span class="amb-icon" aria-hidden="true">PDF</span>')), "first in a file: its glyph is a document"],
+  ["thread 72: a file whose name is 121 letters", T60(NOPIC, FILE72("doc", "a".repeat(117) + ".pdf")), "a file's name of 121 letters: 120 at most"],
+  ["thread 72: a file whose second line is 41 letters", T60(NOPIC, FILE72("doc", "Invoice ORD 0418.pdf", "PDF, 2.4 MB, " + "a".repeat(28))), "a file's second line of 41 letters: 40 at most"],
+  ["thread 72: a file whose second line is 40 letters, as it stands", T60(...F72(FILE72("doc", "Invoice ORD 0418.pdf", "PDF, 2.4 MB, " + "a".repeat(27)))), null],
+  ["thread 72: a file drawn with a lock and its size", T60(NOPIC, FILE72("lock")), "a file drawn with a lock whose second line does not say it is sealed"],
+  ["thread 72: a file said to be sealed with no lock", T60(NOPIC, FILE72("doc", "Delivery note 0418.pdf", "Sealed. Unlock to open.")), "a file said to be sealed with no lock"],
+  ["thread 72: a file that takes the focus", T60(NOPIC, FILE72().replace('<span class="amb-msg__file">', '<span class="amb-msg__file" tabindex="0">')), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file that opens a sheet", T60(NOPIC, FILE72().replace('<span class="amb-msg__file">', '<span class="amb-msg__file" data-amb-open="sheet-x">')), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file that jumps to a line", T60(NOPIC, FILE72().replace('<span class="amb-msg__file">', '<span class="amb-msg__file" data-amb-to="line-2">')), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file hidden", T60(NOPIC, FILE72().replace('<span class="amb-msg__file">', '<span class="amb-msg__file" aria-hidden="true">')), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file with hidden", T60(NOPIC, FILE72().replace('<span class="amb-msg__file">', '<span class="amb-msg__file" hidden>')), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file whose name is hidden", T60(NOPIC, FILE72().replace('<span class="amb-msg__file-name">', '<span class="amb-msg__file-name" aria-hidden="true">')), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file whose second line has a role", T60(NOPIC, FILE72().replace('<span class="amb-msg__file-meta">', '<span class="amb-msg__file-meta" role="note">')), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file whose glyph takes the focus", T60(NOPIC, FILE72().replace('<svg class="amb-icon" aria-hidden="true">', '<svg class="amb-icon" aria-hidden="true" tabindex="0">')), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file whose name is bold", T60(NOPIC, FILE72().replace(/<span class="amb-msg__file-name">([^<]*)<\/span>/, '<b class="amb-msg__file-name">$1</b>')), "a file is a line of its own"],
+  ["thread 72: a file the page can open with no Open in its acts", T60(NOPIC, FILE72()), "a file the page can open with no Open in its line's acts"],
+  ["thread 72: a file of mine Seen with no Open in its acts", T60(/(aria-controls="work-acts-1">)[^<]*/, "$1" + FILE72()), "a file the page can open with no Open in its line's acts"],
+  ["thread 72: a file of mine not sent whose acts hold Send again then Open, as it stands", T60(NOTLI72, NOTOPEN72(ROW72("send", "Send again") + OPEN72)), null],
+  ["thread 72: a file of mine not sent whose Open stands before Send again", T60(NOTLI72, NOTOPEN72(OPEN72 + ROW72("send", "Send again"))), "Open not straight after Send again in a file's acts"],
+  ["thread 72: a file the page can open in a line of mine Sent whose words open nothing", T60(MINE72, FILE72()), "a file the page can open with no Open in its line's acts"],
+  ["thread 72: a file of mine still sending, as it stands", T60(MINE72, FILE72(), /<svg class="amb-icon" aria-hidden="true"><use href="#amb-check"\/><\/svg>Sent(<\/span><\/p><\/li>)/, "Sending$1"), null],
+  ["thread 72: a file of mine not sent, Send again in its meta, as it stands", T60(NOTSENT72, FILE72()), null],
+  ["thread 72: a file whose Open stands after Reply", T60(NOPIC, FILE72(), /(id="work-acts-5"[\s\S]*?Copy<\/button>)/, "$1" + OPEN72), "Open not first in a file's acts"],
+  ["thread 72: a file whose Open has another glyph", T60(...F72(FILE72(), ROW72("eye", "Open"))), "Open with another glyph in a file's acts"],
+  ["thread 72: a file sealed with Open in its acts", T60(...F72(FILE72("lock", "Delivery note 0418.pdf", "Sealed. Unlock to open."))), "Open in the acts of a file the page cannot open (it is sealed)"],
+  ["thread 72: a file no longer kept with Open in its acts", T60(...F72(FILE72("doc", "Price list 2026.pdf", "No longer kept"))), "Open in the acts of a file the page cannot open (it is no longer kept)"],
+  ["thread 72: a file named apart", T60(...F72(FILE72().replace('<span class="amb-msg__file">', '<span class="amb-msg__file" aria-label="Photo">'))), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file whose name is labelled by another", T60(...F72(FILE72().replace('<span class="amb-msg__file-name">', '<span class="amb-msg__file-name" aria-labelledby="x">'))), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file whose second line is described by another", T60(...F72(FILE72().replace('<span class="amb-msg__file-meta">', '<span class="amb-msg__file-meta" aria-describedby="x">'))), "written as a stop of its own, named apart or hidden"],
+  ["thread 72: a file outside a line", T60('<form class="amb-compose">', '<p>' + FILE72() + '</p>\n<form class="amb-compose">'), "outside its part: a file stands only alone in a line's words"],
+  ["thread 72: a file's name outside a file", T60('<form class="amb-compose">', '<p><span class="amb-msg__file-name">Invoice.pdf</span></p>\n<form class="amb-compose">'), "outside its part: a file's name stands only in a file"],
+  ["thread 72: a file's second line outside a file", T60('<form class="amb-compose">', '<p><span class="amb-msg__file-meta">PDF, 2.4 MB</span></p>\n<form class="amb-compose">'), "outside its part: what a file is and its size stand only in a file"],
+  /* 0.7.72: a file ready to send */
+  ["thread 72: a file ready to send, as it stands", T60(REF60, READYF72()), null],
+  ["thread 72: a file ready whose tile is heard", T60(REF60, READYF72(RFILE72.replace(' aria-hidden="true"', ""))), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready with a photo's glyph", T60(REF60, READYF72(RFILE72.replace("#amb-doc", "#amb-image"))), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready whose tile is a span", T60(REF60, READYF72('<span class="amb-icon amb-compose__ref-file" aria-hidden="true"></span>')), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready whose tile is also a chip", T60(REF60, READYF72(RFILE72.replace("amb-compose__ref-file", "amb-compose__ref-file amb-chip"))), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready whose tile is no glyph", T60(REF60, READYF72(RFILE72.replace('class="amb-icon amb-compose__ref-file"', 'class="amb-compose__ref-file amb-chip"'))), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready whose tile holds two uses", T60(REF60, READYF72(RFILE72.replace("</svg>", '<use href="#amb-doc"/></svg>'))), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready whose tile is not first", T60(REF60, READYF72("", RFILE72)), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready beside a photo ready", T60(REF60, READYF72(REFPIC + RFILE72)), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready whose tile is a span holding the glyph", T60(REF60, READYF72('<span class="amb-icon amb-compose__ref-file" aria-hidden="true"><use href="#amb-doc"/></span>')), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready whose tile holds an image named as the glyph", T60(REF60, READYF72(RFILE72.replace('<use href="#amb-doc"/>', '<image href="#amb-doc"/>'))), "a file ready to send stands first in the box's reply line as its tile"],
+  ["thread 72: a file ready outside a reply line", T60('<form class="amb-compose">', '<p>' + RFILE72 + '</p>\n<form class="amb-compose">'), "outside its part: a file ready to send stands only"],
+  /* 0.7.72: the box's one circle opens a menu of what it attaches */
+  ["thread 72: a box that attaches from a menu, as it stands", T60(ADD, ATTACH72()), null],
+  ["thread 72: a box that attaches from a menu of four, as it stands", T60(ADD, ATTACH72([["image", "Photos"], ["doc", "PDF"], ["image", "Camera"], ["upload", "From the order"]])), null],
+  ["thread 72: a box that attaches from a menu with a file ready, as it stands", T60(ADD, ATTACH72(), REF60, READYF72()), null],
+  ["thread 72: an attach circle named Add", T60(ADD, ATTACH72(undefined, "Add")), "opens what it attaches from one circle straight before its textarea"],
+  ["thread 72: an attach circle with a photo's glyph", T60(ADD, ATTACH72(undefined, "Attach", "image")), "opens what it attaches from one circle straight before its textarea"],
+  ["thread 72: an attach circle with words in it", T60(ADD, ATTACH72().replace("</svg></button>", "</svg>Attach</button>")), "opens what it attaches from one circle straight before its textarea"],
+  ["thread 72: an attach circle holding two glyphs", T60(ADD, ATTACH72().replace("</svg></button>", '</svg><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg></button>')), "opens what it attaches from one circle straight before its textarea"],
+  ["thread 72: an attach circle that is no circle", T60(ADD, ATTACH72().replace('class="amb-circle amb-compose__add"', 'class="amb-compose__add"')), "opens what it attaches from one circle straight before its textarea"],
+  ["thread 72: an attach circle after the field", T60(ADD + FIELD62, FIELD62 + ATTACH72()), "opens what it attaches from one circle straight before its textarea"],
+  ["thread 72: an attach circle and a circle that adds a photo", T60(ADD, ATTACH72() + ADD), "opens what it attaches from one circle straight before its textarea"],
+  ["thread 72: an attach menu held in a div of the box", T60(ADD, "<div>" + ATTACH72() + "</div>"), "opens what it attaches from one circle straight before its textarea"],
+  ["thread 72: an attach menu of one row", T60(ADD, ATTACH72([["image", "Photos"]])), "a menu of what a box attaches holding 1 row"],
+  ["thread 72: an attach menu of five rows", T60(ADD, ATTACH72([["image", "Photos"], ["doc", "PDF"], ["image", "Camera"], ["upload", "From the order"], ["copy", "From the clipboard"]])), "a menu of what a box attaches holding 5 rows"],
+  ["thread 72: an attach menu with a row that takes something away", T60(ADD, ATTACH72([["image", "Photos"], ["trash", "Clear", " amb-menu__item--danger"]])), "one that takes something away"],
+  ["thread 72: an attach menu whose rows have no glyph", T60(ADD, ATTACH72([["", "Photos"], ["", "PDF"]])), "one with no glyph"],
+  ["thread 72: an attach menu written open with its circle shut", T60(ADD, ATTACH72().replace(' id="attach-72" hidden', ' id="attach-72"')), "a menu shown under a button that says it is shut"],
+  ["thread 72: an attach menu whose button is not the attach circle", T60(ADD, ATTACH72().replace('class="amb-circle amb-compose__add"', 'class="amb-circle"')), "a box to write in is"],
   ["a code as a number", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="number"'), "drops a code's first zero"],
   ["a code with a maxlength", work.replace('amb-input--code" id="otp-sheet" type="text"', 'amb-input--code" id="otp-sheet" type="text" maxlength="6"'), "cut short"],
   ["a stepper with no max", work.replace(' max="140"', ""), "a min, a max"],

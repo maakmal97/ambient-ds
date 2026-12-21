@@ -775,7 +775,8 @@
      thread for its acts): under it, or over it where the room under it is short and the room over it is not (to the foot of what scrolls
      it, less a dock, a pinned foot or a box to write in standing under it, and from the head of that room, less a thread's pinned head or
      an app bar over it); where neither side holds it, what scrolls it moves until it does (a menu the page draws open moves nothing); turned
-     toward the other side where it would leave the screen at its side. Nothing here sets a size or a style ---- */
+     toward the other side where it would leave the screen at its side; one opened from a box to write in stands over it where it can.
+     Nothing here sets a size or a style ---- */
   function menuPlace(at, menu, still) {
     if (!menu || menu.hidden) return;
     menu.removeAttribute("data-amb-up");
@@ -784,7 +785,10 @@
     /* a menu drawn open where its control stands out of sight has no room on the screen to read: it reads its own place instead */
     if (still && (g.a.bottom <= g.top || g.a.top >= g.lim)) g = menuFlow(at);
     var below = g.lim - g.a.bottom, above = g.a.top - g.top;
-    if (below < need && above > below) menu.setAttribute("data-amb-up", "");
+    /* 0.7.72: a menu opened from a box to write in (what the box attaches) stands over it where the room over holds it: the box is the foot
+       of a conversation, and under it the menu would cover the page's foot or run past the dock (Telegram's place) */
+    var inBox = !!at.closest(".amb-compose");
+    if (inBox ? above >= need || (below < need && above > below) : below < need && above > below) menu.setAttribute("data-amb-up", "");
     if (!still && below < need && above < need) menuInto(at, menu);
     var right = document.documentElement.clientWidth;
     m = menu.getBoundingClientRect();
