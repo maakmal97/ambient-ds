@@ -6330,7 +6330,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
         const bx = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cy: (r.top + r.bottom) / 2 }; };
         const pic = document.querySelector("img.amb-compose__ref-pic"); pic.scrollIntoView({ block: "center" });
         const ref = pic.parentElement, txt = bx(ref.querySelector(".amb-compose__ref-text")), pr = bx(pic), h = document.elementFromPoint(pr.l + 1, pr.t + 1);
-        const adds = [...document.querySelectorAll(".amb-compose__add")].map((a) => {
+        /* the circle that opens a menu of what a box attaches (0.7.72) is read by its own audit */
+        const adds = [...document.querySelectorAll(".amb-compose__add")].filter((a) => !a.parentElement.classList.contains("amb-menu-at")).map((a) => {
           a.scrollIntoView({ block: "center" });
           const b = bx(a), f = a.nextElementSibling, hit = document.elementFromPoint(b.l + b.w / 2, b.t + b.h / 2);
           return { b, field: f && f.matches("textarea.amb-input") ? bx(f) : null, hit: !!hit && (hit === a || a.contains(hit)), href: (a.querySelector("use") || { getAttribute: () => "" }).getAttribute("href") };
@@ -7753,6 +7754,165 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.71's lede in a split", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.71's lede in a split ---- */
+
+/* ---- 0.7.72's file and attach menu ---- a file in a thread (theirs, theirs sealed, mine Seen with a long name, mine no longer kept), a file
+   ready in the box and the box's one circle that opens a menu of what it attaches, read in the shooting browser at 320 and 390 by touch
+   and 1180 by mouse, light and dark, and at 390 with the text at 200%. Each file: its glyph a 44px round tile on the surface at the file's
+   start, the glyph 24px and centred in it, in the ink at 4.5:1 on the tile; its name and its second line from one left edge 12px after
+   the tile, the name over the second line, the pair centred on the tile; the name bold, one line where it fits, three lines at most and
+   cut by an ellipsis after them (line-clamp) where it is longer (the bubble then as wide as 15rem and its 30px of padding and edge, or
+   the line's room where that is less), never cut sideways, its end inside the bubble's content; the second line (a copy of the sealed one
+   says 40 letters) never cut, wrapping where it is longer than its room (the review of 21 Dec 2026, M1), the footnote size, at 4.5:1 on
+   the bubble, ink-2 in theirs and the line's own ink in mine; each bubble at its line's side; a tap on a file whose words open its acts opens them, Open its first
+   row, the menu inside the window (to the specimen stage's 1px border, the room a line's acts at 200% text leave there since 0.7.68).
+   The box: the circle 44px or more each way, straight before the field on its row; a tap opens its menu over the circle (data-amb-up),
+   4px above it, inside the window, every row 44px tall and taken by a tap at its middle, a glyph before its words; Escape shuts it and
+   gives the focus back to the circle; a row's tap shuts it. A file ready to send: the tile 44px and round, first in the reply line, its
+   words 8px after it and centred on it. Nothing scrolls sideways. Under forced colours, light and dark, each tile CanvasText on Canvas
+   with a 1px edge. */
+{
+  const bad = [], seen = [];
+  const views = [[320, 844, true, "light"], [320, 844, true, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"], [1180, 820, false, "light"], [1180, 820, false, "dark"], [390, 844, true, "light", true]];
+  for (const [width, height, touch, scheme, big] of views) {
+    const K = `${width} by ${height} ${scheme}${big ? " 200% text" : ""}`;
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      await page.evaluate((big) => { const t = document.getElementById("top"); if (t) t.style.scrollBehavior = "auto"; document.documentElement.style.scrollBehavior = "auto"; if (big) document.documentElement.style.fontSize = "200%"; }, !!big);
+      await page.waitForTimeout(big ? 150 : 50);
+      /* (1) each file in its line, and a copy of the sealed one whose second line is 40 letters, cut at every width */
+      await page.evaluate(() => { const li = document.querySelectorAll(".amb-msg__file")[1].closest(".amb-msg"), c = li.cloneNode(true); c.querySelector(".amb-msg__file-meta").textContent = "Sealed. Unlock to open it on this phone."; li.after(c); });
+      const files = await page.evaluate(() => {
+        const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const textBox = (e) => { const r = document.createRange(); r.selectNodeContents(e.firstChild); const tops = new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))); return { n: tops.size, ...box({ getBoundingClientRect: () => r.getBoundingClientRect() }) }; };
+        const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const probe = document.createElement("i"); probe.style.color = "var(--amb-ink-2)"; probe.style.fontSize = "var(--amb-text-footnote)"; probe.style.outlineColor = "var(--amb-ink)";
+        const shell = document.querySelector(".amb-msg__file").closest(".amb-thread"); shell.append(probe);
+        const ink2 = getComputedStyle(probe).color, foot = parseFloat(getComputedStyle(probe).fontSize), ink = getComputedStyle(probe).outlineColor; probe.remove();
+        return [...document.querySelectorAll(".amb-msg__file")].map((f, i) => {
+          f.scrollIntoView({ block: "center" });
+          const t = f.parentElement, msg = t.parentElement, th = msg.closest(".amb-thread"), ts = getComputedStyle(th), g = f.querySelector(":scope > svg"), nm = f.querySelector(".amb-msg__file-name"), mt = f.querySelector(".amb-msg__file-meta");
+          const tcs = getComputedStyle(t), gcs = getComputedStyle(g), ncs = getComputedStyle(nm), mcs = getComputedStyle(mt);
+          const pad = parseFloat(tcs.paddingLeft) + parseFloat(tcs.paddingRight) + parseFloat(tcs.borderLeftWidth) + parseFloat(tcs.borderRightWidth);
+          const room = Math.min(0.85 * (th.clientWidth - parseFloat(ts.paddingLeft) - parseFloat(ts.paddingRight)), 32 * root);
+          const edges = [th.getBoundingClientRect().left + th.clientLeft + parseFloat(ts.paddingLeft), th.getBoundingClientRect().left + th.clientLeft + th.clientWidth - parseFloat(ts.paddingRight)];
+          const gp = ["Left", "Right", "Top", "Bottom"].map((k) => parseFloat(gcs["padding" + k])), gb = g.getBoundingClientRect();
+          const surface = document.createElement("i"); surface.style.background = "var(--amb-surface)"; f.append(surface); const surf = getComputedStyle(surface).backgroundColor; surface.remove();
+          return { i, mine: msg.classList.contains("amb-msg--mine"), button: t.tagName === "BUTTON", id: t.getAttribute("aria-controls"), t: box(t), pad, room, root, edges, maxW: parseFloat(tcs.maxWidth), f: box(f),
+            g: box(g), gRad: gcs.borderTopLeftRadius, gBg: gcs.backgroundColor, surf, gInk: ratio(gcs.color, gcs.backgroundColor), gStroke: gcs.stroke, gColor: gcs.color, u: { w: gb.width - gp[0] - gp[1], h: gb.height - gp[2] - gp[3], dx: gp[0] - gp[1], dy: gp[2] - gp[3] },
+            n: box(nm), nText: textBox(nm), nCut: nm.scrollHeight > nm.clientHeight + 0.5, nSide: nm.scrollWidth > nm.clientWidth + 0.5, nClamp: ncs.webkitLineClamp, nDisplay: ncs.display, nFlow: ncs.overflowY, mCut: mt.scrollWidth > mt.clientWidth + 0.5 || mt.scrollHeight > mt.clientHeight + 0.5, nWeight: parseInt(ncs.fontWeight, 10), nLine: parseFloat(ncs.lineHeight) || parseFloat(ncs.fontSize) * 1.4,
+            m: box(mt), mText: textBox(mt), mPx: parseFloat(mcs.fontSize), mInk: ratio(mcs.color, tcs.backgroundColor), mColor: mcs.color, tColor: tcs.color, ink2, ink, foot, nName: nm.textContent };
+        });
+      });
+      if (files.length < 5 || !files.some((f) => f.mine) || !files.some((f) => f.button) || !files.some((f) => f.nCut) || (width >= 390 && !big && !files.some((f) => !f.nCut && f.nText.n === 1)) || !files.some((f) => f.mText.n > 1)) bad.push(`${K}: ${files.length} files, not 5 or more with one of mine, one that opens its acts, one whose name is cut, one whose name is one line (from 390 at 100% text) and one whose second line wraps`);
+      for (const f of files) {
+        const F = `${K} file ${f.i + 1}${f.mine ? " (mine)" : ""}`, contentR = f.t.r - f.pad / 2;
+        seen.push(`${F}: bubble ${f.t.w.toFixed(1)}px, tile ${f.g.w.toFixed(1)}, name ${f.n.w.toFixed(1)} by ${f.n.h.toFixed(1)}${f.nCut ? " cut" : ""}, second line ${f.mText.n} line${f.mText.n === 1 ? "" : "s"}, ${f.mPx}px at ${f.mInk.toFixed(2)}:1`);
+        if (Math.abs(f.g.w - 44) > 0.5 || Math.abs(f.g.h - 44) > 0.5 || f.gRad !== "50%") bad.push(`${F}: its tile is ${f.g.w.toFixed(1)} by ${f.g.h.toFixed(1)}px with a radius of ${f.gRad}, not a 44px circle`);
+        if (f.gBg !== f.surf) bad.push(`${F}: its tile is ${f.gBg}, not the surface ${f.surf}`);
+        if (Math.abs(f.u.w - 24) > 0.5 || Math.abs(f.u.h - 24) > 0.5 || f.u.dx || f.u.dy) bad.push(`${F}: its glyph is drawn ${f.u.w.toFixed(1)} by ${f.u.h.toFixed(1)}px${f.u.dx || f.u.dy ? ", not centred in its tile" : ""}, not 24px in the middle`);
+        if (f.gStroke !== f.ink || f.gInk < 4.5) bad.push(`${F}: its glyph is ${f.gStroke} at ${f.gInk.toFixed(2)}:1 on its tile, not the ink ${f.ink} at 4.5:1`);
+        if (Math.abs(f.g.l - f.f.l) > 0.5) bad.push(`${F}: its tile stands ${(f.g.l - f.f.l).toFixed(1)}px in from the file's start`);
+        if (Math.abs(f.n.l - (f.g.r + 12)) > 0.75 || Math.abs(f.m.l - f.n.l) > 0.5) bad.push(`${F}: its name starts ${(f.n.l - f.g.r).toFixed(1)}px and its second line ${(f.m.l - f.g.r).toFixed(1)}px after the tile, not 12`);
+        if (!["-webkit-box", "flow-root"].includes(f.nDisplay) || f.nClamp !== "3") bad.push(`${F}: its name is display ${f.nDisplay} with a line clamp of ${f.nClamp}, not cut after three lines`);
+        if (f.n.h > 3 * f.nLine + 0.5 || (!f.nCut && f.nText.n > 3)) bad.push(`${F}: its name takes ${(f.n.h / f.nLine).toFixed(2)} lines, more than three`);
+        if (f.nSide) bad.push(`${F}: its name is cut sideways`);
+        /* a clamped name's lines past the third are laid out and drawn over the second line unless the name clips them (seen at 320) */
+        if (f.nCut && !["hidden", "clip"].includes(f.nFlow)) bad.push(`${F}: its name is cut with overflow ${f.nFlow}, so its lines past the third are drawn over its second line`);
+        if (f.mCut) bad.push(`${F}: its second line is cut, not whole`);
+        if (f.n.b > f.m.t + 0.5) bad.push(`${F}: its name's foot ${f.n.b.toFixed(1)} stands under its second line's top ${f.m.t.toFixed(1)}`);
+        const pairMid = (f.n.t + f.m.b) / 2, tileMid = f.g.t + f.g.h / 2;
+        if (Math.abs(pairMid - tileMid) > 2) bad.push(`${F}: its name and second line stand ${(pairMid - tileMid).toFixed(1)}px off the tile's middle`);
+        if (f.nWeight < 600) bad.push(`${F}: its name's weight is ${f.nWeight}, not 600`);
+        if (f.n.r > contentR + 0.5 || f.m.r > contentR + 0.5) bad.push(`${F}: its name or second line runs ${Math.max(f.n.r, f.m.r) - contentR}px past its bubble's content`);
+        const want = Math.min(15 * f.root + 30, f.room);
+        if (f.nCut || f.n.h > 1.5 * f.nLine) { if (Math.abs(f.t.w - want) > 1) bad.push(`${F}: its name ${f.nCut ? "is cut" : "wraps"} in a bubble ${f.t.w.toFixed(1)}px wide, not ${want.toFixed(1)} (15rem and 30px, or the line's room)`); }
+        else if (f.t.w > want + 0.5) bad.push(`${F}: its bubble is ${f.t.w.toFixed(1)}px wide, past ${want.toFixed(1)}`);
+        if (Math.abs(f.mPx - f.foot) > 0.1) bad.push(`${F}: its second line is ${f.mPx}px, not the footnote's ${f.foot}`);
+        if (f.mInk < 4.5) bad.push(`${F}: its second line is ${f.mInk.toFixed(2)}:1 on its bubble`);
+        if (f.mine ? f.mColor !== f.tColor : f.mColor !== f.ink2) bad.push(`${F}: its second line is ${f.mColor}, not ${f.mine ? "the line's own ink " + f.tColor : "ink-2 " + f.ink2}`);
+        if (f.mine ? Math.abs(f.t.r - f.edges[1]) > 1 : Math.abs(f.t.l - f.edges[0]) > 1) bad.push(`${F}: its bubble is not at its line's side`);
+      }
+      /* a tap on a file whose words open its acts opens them, Open its first row */
+      for (const f of files.filter((x) => x.button)) {
+        await page.evaluate((id) => document.querySelector(`[aria-controls="${id}"]`).scrollIntoView({ block: "center" }), f.id);
+        const at = await page.evaluate((id) => { const r = document.querySelector(`[aria-controls="${id}"] .amb-msg__file-name`).getBoundingClientRect(); return { x: r.left + Math.min(20, r.width / 2), y: r.top + r.height / 2 }; }, f.id);
+        if (touch) await page.touchscreen.tap(at.x, at.y); else await page.mouse.click(at.x, at.y);
+        await page.waitForTimeout(80);
+        const o = await page.evaluate((id) => { const b = document.querySelector(`[aria-controls="${id}"]`), m = document.getElementById(id), rows = [...m.querySelectorAll(":scope > .amb-menu__item")]; const r = m.getBoundingClientRect(); return { open: b.getAttribute("aria-expanded"), shown: m.checkVisibility(), first: rows[0] ? rows[0].textContent.trim() : "", l: r.left, r: r.right, vw: document.documentElement.clientWidth }; }, f.id);
+        if (o.open !== "true" || !o.shown || o.first !== "Open") bad.push(`${K} file ${f.i + 1}: a tap on its name leaves it ${o.open === "true" ? "open" : "shut"}, its acts ${o.shown ? "shown" : "hidden"}, the first row "${o.first}", not Open`);
+        if (o.l < -1.5 || o.r > o.vw + 1.5) bad.push(`${K} file ${f.i + 1}: its acts stand from ${o.l.toFixed(1)} to ${o.r.toFixed(1)}px, past the window of ${o.vw}px`);
+        await page.keyboard.press("Escape"); await page.waitForTimeout(50);
+      }
+      /* (2) the box: the attach circle, its menu, and a file ready to send */
+      const box0 = await page.evaluate(() => {
+        const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const menu = document.getElementById("attach-menu"), at = menu.parentElement, c = at.querySelector(":scope > .amb-compose__add"), form = at.parentElement, field = form.querySelector(":scope > textarea");
+        form.scrollIntoView({ block: "center" });
+        const ref = form.querySelector(".amb-compose__ref"), tile = ref.querySelector(":scope > .amb-compose__ref-file"), words = ref.querySelector(".amb-compose__ref-text"), tcs = getComputedStyle(tile);
+        const surf = document.createElement("i"); surf.style.background = "var(--amb-surface)"; ref.append(surf); const surface = getComputedStyle(surf).backgroundColor; surf.remove();
+        return { c: box(c), field: box(field), next: at.nextElementSibling === field, tile: box(tile), tRad: tcs.borderTopLeftRadius, tBg: tcs.backgroundColor, surface, first: ref.firstElementChild === tile, words: box(words), ref: box(ref), sideways: document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth };
+      });
+      if (box0.c.w < 44 || box0.c.h < 44) bad.push(`${K}: the attach circle is ${box0.c.w.toFixed(1)} by ${box0.c.h.toFixed(1)}px`);
+      if (!box0.next || box0.c.r > box0.field.l || Math.abs(box0.c.b - box0.field.b) > 3) bad.push(`${K}: the attach circle does not stand straight before the field on its row (circle ${box0.c.l.toFixed(1)} to ${box0.c.r.toFixed(1)}, foot ${box0.c.b.toFixed(1)}; field from ${box0.field.l.toFixed(1)}, foot ${box0.field.b.toFixed(1)})`);
+      if (Math.abs(box0.tile.w - 44) > 0.5 || Math.abs(box0.tile.h - 44) > 0.5 || box0.tRad !== "50%" || box0.tBg !== box0.surface || !box0.first) bad.push(`${K}: the file ready to send is ${box0.tile.w.toFixed(1)} by ${box0.tile.h.toFixed(1)}px, radius ${box0.tRad}, ${box0.tBg}${box0.first ? "" : ", not first in the reply line"}`);
+      if (Math.abs(box0.words.l - (box0.tile.r + 8)) > 0.75 || Math.abs((box0.words.t + box0.words.b) / 2 - (box0.tile.t + box0.tile.b) / 2) > 1.5) bad.push(`${K}: the ready file's words stand ${(box0.words.l - box0.tile.r).toFixed(1)}px after its tile and ${((box0.words.t + box0.words.b) / 2 - (box0.tile.t + box0.tile.b) / 2).toFixed(1)}px off its middle`);
+      seen.push(`${K}: attach circle ${box0.c.w.toFixed(1)}px before the field, ready tile ${box0.tile.w.toFixed(1)}px`);
+      const cAt = { x: box0.c.l + box0.c.w / 2, y: box0.c.t + box0.c.h / 2 };
+      if (touch) await page.touchscreen.tap(cAt.x, cAt.y); else await page.mouse.click(cAt.x, cAt.y);
+      await page.waitForTimeout(120);
+      const mo = await page.evaluate(() => {
+        const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const menu = document.getElementById("attach-menu"), c = menu.previousElementSibling, rows = [...menu.children];
+        return { open: c.getAttribute("aria-expanded"), shown: menu.checkVisibility(), up: menu.hasAttribute("data-amb-up"), m: box(menu), c: box(menu.parentElement) /* the circle's own box, which its pressed shrink does not move */, vw: document.documentElement.clientWidth, vh: innerHeight,
+          rows: rows.map((r) => { const b = box(r), hit = document.elementFromPoint(b.l + b.w / 2, b.t + b.h / 2), g = r.querySelector("svg"); return { w: r.textContent.trim(), h: b.h, hit: hit === r || r.contains(hit), glyph: !!g && g.getBoundingClientRect().right <= [...r.childNodes].reduce((x, n) => { if (n.nodeType !== 3 || !n.textContent.trim()) return x; const q = document.createRange(); q.selectNodeContents(n); return Math.min(x, q.getBoundingClientRect().left); }, Infinity) }; }) };
+      });
+      if (mo.open !== "true" || !mo.shown) bad.push(`${K}: a tap on the attach circle leaves it ${mo.open === "true" ? "open" : "shut"} and its menu ${mo.shown ? "shown" : "hidden"}`);
+      else {
+        if (!mo.up || Math.abs(mo.c.t - mo.m.b - 4) > 0.75) bad.push(`${K}: the attach menu stands ${mo.up ? "" : "under its circle, "}${(mo.c.t - mo.m.b).toFixed(1)}px over it, not 4px over it`);
+        if (mo.m.t < 0 || mo.m.l < 0 || mo.m.r > mo.vw + 0.5 || mo.m.b > mo.vh) bad.push(`${K}: the attach menu stands outside the window (${mo.m.l.toFixed(1)}, ${mo.m.t.toFixed(1)} to ${mo.m.r.toFixed(1)}, ${mo.m.b.toFixed(1)})`);
+        if (mo.rows.length !== 2) bad.push(`${K}: the attach menu holds ${mo.rows.length} rows`);
+        for (const r of mo.rows) { if (r.h < 44 - 0.5 || !r.hit || !r.glyph) bad.push(`${K}: the attach menu's ${r.w} row is ${r.h.toFixed(1)}px tall, ${r.hit ? "" : "not "}taken by a tap at its middle, ${r.glyph ? "" : "no "}glyph before its words`); }
+        await page.keyboard.press("Escape"); await page.waitForTimeout(60);
+        const es = await page.evaluate(() => { const menu = document.getElementById("attach-menu"), c = menu.previousElementSibling; return { open: c.getAttribute("aria-expanded"), shown: menu.checkVisibility(), focus: document.activeElement === c }; });
+        if (es.open !== "false" || es.shown || !es.focus) bad.push(`${K}: Escape leaves the attach menu ${es.shown ? "shown" : "shut"}${es.focus ? "" : ", the focus away from its circle"}`);
+        if (touch) await page.touchscreen.tap(cAt.x, cAt.y); else await page.mouse.click(cAt.x, cAt.y);
+        await page.waitForTimeout(120);
+        const rAt = await page.evaluate(() => { const r = document.getElementById("attach-menu").children[1].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        if (touch) await page.touchscreen.tap(rAt.x, rAt.y); else await page.mouse.click(rAt.x, rAt.y);
+        await page.waitForTimeout(120);
+        const rs = await page.evaluate(() => { const menu = document.getElementById("attach-menu"); return { open: menu.previousElementSibling.getAttribute("aria-expanded"), shown: menu.checkVisibility() }; });
+        if (rs.open !== "false" || rs.shown) bad.push(`${K}: a tap on the attach menu's PDF row leaves it ${rs.shown ? "shown" : "shut"}`);
+      }
+      const side = await page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth);
+      if (side > 0) bad.push(`${K}: the page scrolls ${side}px sideways`);
+      for (const s of said) bad.push(`${K}: ${s}`);
+    } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  /* forced colours, light and dark (the review's L1): each tile, in a line and in the box, takes the palette's text on its ground with its
+     1px edge, since Chromium keeps an svg's own colours there */
+  for (const scheme of ["light", "dark"]) {
+    const K = `390 forced colours ${scheme}`, context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, forcedColors: "active" }), page = await context.newPage();
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(200);
+      const fc = await page.evaluate(() => { const probe = document.createElement("i"); probe.style.color = "CanvasText"; probe.style.background = "Canvas"; document.body.append(probe); const want = getComputedStyle(probe); const w = [want.color, want.backgroundColor]; probe.remove();
+        return { w, tiles: [...document.querySelectorAll(".amb-msg__file > svg, .amb-compose__ref-file")].map((g) => { const cs = getComputedStyle(g); return [cs.color, cs.backgroundColor, cs.outlineStyle, cs.outlineWidth]; }) }; });
+      if (!fc.tiles.length) bad.push(`${K}: no tile read`);
+      fc.tiles.forEach((t, i) => { if (t[0] !== fc.w[0] || t[1] !== fc.w[1] || t[2] !== "solid" || t[3] !== "1px") bad.push(`${K} tile ${i + 1}: ${t[0]} on ${t[1]}, its edge ${t[2]} ${t[3]}, not CanvasText ${fc.w[0]} on Canvas ${fc.w[1]} in a 1px edge`); });
+      seen.push(`${K}: ${fc.tiles.length} tiles, CanvasText on Canvas`);
+    } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  if (!ok) failed++;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.72's file and attach menu: a file in a line, a file ready in the box and the box's one circle and its menu, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  audits.push({ what: "0.7.72's file and attach menu", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.72's file and attach menu ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });

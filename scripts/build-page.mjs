@@ -1543,7 +1543,11 @@ const altTwin = (imgs) => imgs.find((p, i) => imgs.slice(0, i).some((q) => attr(
 const picFault = (n) => !(attr(n, "alt") || "").trim() || hasAttr(n, "aria-hidden") || hasAttr(n, "role") || hasAttr(n, "hidden") ? "a photo carries its name in a plain alt (who sent it and when, as Photo from Harbour Mart, 14:20) and is never hidden: hidden, aria-hidden or a role takes its line's name away"
   : !hasAttr(n, "src") || !(attr(n, "src") || "").trim() || /^([a-z][a-z0-9+.-]*:|[\/\\]{2})/i.test((attr(n, "src") || "").trim()) || hasAttr(n, "srcset") ? "a photo's src is a file of the page's own origin (./photo.jpg), and it has no srcset: a page under default-src 'none' loads no other, and an app that shows a decrypted photo adds blob: to its own img-src"
   : hasAttr(n, "width") !== hasAttr(n, "height") || ["width", "height"].some((a) => hasAttr(n, a) && !/^[1-9]\d*$/.test(attr(n, a) || "")) ? "a photo's width and height are its own pixels, both whole numbers, or neither" : "";
-const ADD_FIX = 'a box that takes a photo holds <button type="button" class="amb-circle amb-compose__add" aria-label="Add a photo"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg></button> straight before its textarea, once';
+const ADD_FIX = 'a box that takes a photo holds <button type="button" class="amb-circle amb-compose__add" aria-label="Add a photo"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg></button> straight before its textarea, once (a box that attaches a file too opens a menu from one circle there, 0.7.72)';
+const ATTACH_FIX = 'a box that attaches more than a photo opens what it attaches from one circle straight before its textarea: <div class="amb-menu-at"><button type="button" class="amb-circle amb-compose__add" aria-label="Attach" aria-expanded="false" aria-controls="attach-menu"><svg class="amb-icon" aria-hidden="true"><use href="#amb-plus"/></svg></button><div class="amb-menu" id="attach-menu" hidden><button type="button" class="amb-menu__item"><svg class="amb-icon" aria-hidden="true"><use href="#amb-image"/></svg>Photos</button><button type="button" class="amb-menu__item"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg>PDF</button></div></div>, two to four rows, each with its glyph, once';
+const OPEN_FIX = 'a file the page can open is opened from its line\'s acts: its words open them (<button type="button" class="amb-msg__text" aria-expanded="false" aria-controls="its-acts">), and Open stands first in them after the reactions (after Send again in a line not sent), <button type="button" class="amb-menu__item"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg>Open</button>';
+const FILE_FIX = 'a file is a line of its own, alone in its words: <span class="amb-msg__file"><svg class="amb-icon" aria-hidden="true"><use href="#amb-doc"/></svg><span class="amb-msg__file-name">Invoice ORD 0418.pdf</span><span class="amb-msg__file-meta">PDF, 2.4 MB</span></span>, its glyph (#amb-lock while it is sealed), its name, then what it is and its size, or its state where the page cannot open it (Sealed. Unlock to open.); its acts open it';
+const FILE_READY_FIX = 'a file ready to send stands first in the box\'s reply line as its tile: <p class="amb-compose__ref"><svg class="amb-icon amb-compose__ref-file" aria-hidden="true"><use href="#amb-doc"/></svg><span class="amb-compose__ref-text"><b>Receipt 0418.pdf</b> ready to send</span><button type="button" class="amb-circle" aria-label="Take the file away">...</button></p>';
 /* the review of 0.7.61: a meta is who, Edited where the line was edited, its time, then a line of mine's state and, not sent, its Send again;
    nothing else, so a Seen, a Sent or a sign of typing never stands in it outside the state */
 const META_FIX = 'a line\'s meta is who, then its time: <span>Harbour Mart</span><time datetime="2026-11-14T14:12">14:12</time>; a line edited says so between the two (<span>You</span><span>Edited</span><time datetime="2026-11-14T14:16">14:16</time>), and a line of mine ends with its state and, not sent, <button type="button" class="amb-pill amb-pill--sm amb-pill--quiet">Send again</button>';
@@ -1652,6 +1656,28 @@ for (const th of find(top, is("amb-thread"))) {
       const twin = altTwin(ak.filter((pc) => pc.tag === "img"));
       if (twin) { bad(twin, `two photos of one album with the alt "${attr(twin, "alt")}": each alt says which photo it is, Photo 1 of 3 and Photo 2 of 3, so a reader hears them apart`); break; }
     }
+    /* 0.7.72: a file, alone in a line's words: its glyph (a document, or a lock while it is sealed), its name on one line, then what it is and its
+       size or its state; never a stop of its own, since the line's words are its one tap and its acts open it */
+    const files = find(text, is("amb-msg__file"));
+    if (files.length) {
+      const fl = files[0], fk = els(fl), [g, nm, mt] = fk, fg = glyphOf(g);
+      if (els(text).length !== 1 || els(text)[0] !== fl || loose(text) || fl.tag !== "span" || fl.cls.length !== 1 || fk.length !== 3 || loose(fl)) { bad(fl, FILE_FIX); break; }
+      if (fg !== "#amb-doc" && fg !== "#amb-lock") { bad(g, `${open(g)} first in a file: its glyph is a document, or a lock while it is sealed, hidden from a reader who hears its name. ` + FILE_FIX); break; }
+      const part = (n, c) => n.tag === "span" && n.cls.length === 1 && n.cls.includes(c) && !els(n).length && !!said(n);
+      if (!part(nm, "amb-msg__file-name") || !part(mt, "amb-msg__file-meta")) { bad(fl, FILE_FIX); break; }
+      if (said(nm).length > 120) { bad(nm, `a file's name of ${said(nm).length} letters: 120 at most (an app cuts a longer one before it draws it), and the line cuts it where its bubble ends`); break; }
+      if (said(mt).length > 40) { bad(mt, `a file's second line of ${said(mt).length} letters: 40 at most, what it is and its size (PDF, 2.4 MB) or its state (Sealed. Unlock to open.)`); break; }
+      if ((fg === "#amb-lock") !== /\bseal/i.test(said(mt))) { bad(mt, fg === "#amb-lock" ? "a file drawn with a lock whose second line does not say it is sealed: the lock and the words agree, Sealed. Unlock to open." : "a file said to be sealed with no lock: its glyph is #amb-lock while it is sealed"); break; }
+      /* a name of its own (aria-label and its kin) would replace the file's words as the line's name (the review of 21 Dec 2026, M2) */
+      const stop = [fl, ...fk].find((n) => ["tabindex", "data-amb-open", "data-amb-to", "hidden", "role", "aria-label", "aria-labelledby", "aria-describedby"].some((a) => hasAttr(n, a)) || (n !== g && hasAttr(n, "aria-hidden")));
+      if (stop) { bad(stop, `${open(stop)} in a file written as a stop of its own, named apart or hidden: the line's words are its one tap (its acts open it), and a file is said whole by its own words. ` + FILE_FIX); break; }
+      /* the review of 21 Dec 2026 (M2): a file the page can open is opened from its line's acts, by Open first after the reactions (after Send again in a
+         line not sent); a sealed file, or one no longer kept, has none; a line still sending opens nothing yet */
+      const shut = fg === "#amb-lock" || /\bno longer kept\b/i.test(said(mt)), rows = acts0 ? els(acts0).filter((n) => n.cls.includes("amb-menu__item")) : [], openRow = rows.find((n) => said(n) === "Open");
+      if (openRow && shut) { bad(openRow, `Open in the acts of a file the page cannot open (${fg === "#amb-lock" ? "it is sealed" : "it is no longer kept"}): Open stands only where the file opens`); break; }
+      if (openRow && (openRow !== rows[againAct.length ? 1 : 0] || glyphOf(els(openRow)[0]) !== "#amb-doc")) { bad(openRow, `Open ${openRow !== rows[againAct.length ? 1 : 0] ? (againAct.length ? "not straight after Send again" : "not first") : "with another glyph"} in a file's acts: ` + OPEN_FIX); break; }
+      if (!openRow && !shut && (!mine || word === "Sent" || word === "Seen")) { bad(text, "a file the page can open with no Open in its line's acts: " + OPEN_FIX); break; }
+    }
     const pics = albums.length ? [] : find(text, is("amb-msg__pic"));
     if (pics.length) {
       const pc = pics[0], none = pc.cls.includes("amb-msg__pic--none"), pk = els(pc), svg = pk[0], use = svg ? els(svg)[0] : null;
@@ -1707,7 +1733,7 @@ for (const th of find(top, is("amb-thread"))) {
   }
   if (days && !since) bad(kids[kids.length - 1], "a thread ends on a day with no line under it: a day stands over the lines it holds");
 }
-for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands only in a thread, between its lines"], ["amb-msg__quote", "amb-msg__text", "a quote stands only first in a line's words"], ["amb-msg__quote-who", "amb-msg__quote", "a quote's who stands only in a quote"], ["amb-msg__quote-text", "amb-msg__quote", "a quote's words stand only in a quote"], ["amb-msg__acts", "amb-msg", "a line's acts stand only in a line of a thread, after its meta"], ["amb-msg__text", "amb-msg", "a line's words stand only in a line of a thread"], ["amb-compose__ref", "amb-compose", "a reply line stands only in a box to write in, first"], ["amb-compose__ref-text", "amb-compose__ref", "a reply line's words stand only in a reply line"], ["amb-msg__rx", "amb-msg", "the reactions to a line stand only in a line of a thread, after its meta"], ["amb-react", "amb-msg__acts", "a row of reactions stands only first in a line's acts"], ["amb-react__opt", "amb-react", "a reaction to choose stands only in a row of reactions"], ["amb-msg__pic", "amb-msg__text", "a photo stands only in a line's words"], ["amb-sheet__pic", "amb-sheet__body", "a photo seen large stands only in a sheet's body"], ["amb-compose__add", "amb-compose", "the circle that adds a photo stands only in a box to write in"], ["amb-compose__ref-pic", "amb-compose__ref", "a photo ready to send stands only first in the box's reply line"], ["amb-msg__pics", "amb-msg__text", "an album stands only alone in a line's words"], ["amb-compose__ref-pics", "amb-compose__ref", "photos ready to send stand only first in the box's reply line"]])
+for (const [c, inside, what] of [["amb-thread__day", "amb-thread", "a day stands only in a thread, between its lines"], ["amb-msg__quote", "amb-msg__text", "a quote stands only first in a line's words"], ["amb-msg__quote-who", "amb-msg__quote", "a quote's who stands only in a quote"], ["amb-msg__quote-text", "amb-msg__quote", "a quote's words stand only in a quote"], ["amb-msg__acts", "amb-msg", "a line's acts stand only in a line of a thread, after its meta"], ["amb-msg__text", "amb-msg", "a line's words stand only in a line of a thread"], ["amb-compose__ref", "amb-compose", "a reply line stands only in a box to write in, first"], ["amb-compose__ref-text", "amb-compose__ref", "a reply line's words stand only in a reply line"], ["amb-msg__rx", "amb-msg", "the reactions to a line stand only in a line of a thread, after its meta"], ["amb-react", "amb-msg__acts", "a row of reactions stands only first in a line's acts"], ["amb-react__opt", "amb-react", "a reaction to choose stands only in a row of reactions"], ["amb-msg__pic", "amb-msg__text", "a photo stands only in a line's words"], ["amb-sheet__pic", "amb-sheet__body", "a photo seen large stands only in a sheet's body"], ["amb-compose__add", "amb-compose", "the circle that adds a photo stands only in a box to write in"], ["amb-compose__ref-pic", "amb-compose__ref", "a photo ready to send stands only first in the box's reply line"], ["amb-msg__pics", "amb-msg__text", "an album stands only alone in a line's words"], ["amb-compose__ref-pics", "amb-compose__ref", "photos ready to send stand only first in the box's reply line"], ["amb-msg__file", "amb-msg__text", "a file stands only alone in a line's words"], ["amb-msg__file-name", "amb-msg__file", "a file's name stands only in a file"], ["amb-msg__file-meta", "amb-msg__file", "what a file is and its size stand only in a file"], ["amb-compose__ref-file", "amb-compose__ref", "a file ready to send stands only first in the box's reply line"]])
   for (const n of find(top, is(c))) if (!within(n, inside)) bad(n, `${open(n)} outside its part: ${what}`);
 for (const n of find(top, is("is-seen"))) if (!n.cls.includes("amb-msg__state")) bad(n, `${open(n)}: is-seen is a line's state, Seen, and stands only on <span class="amb-msg__state is-seen">`);
 /* 0.7.65: data-amb-to stands on a line's quote and on the act Go to quote, nowhere else; is-flash is ambient.js's mark for 1.2 s and never written; the typing
@@ -1814,7 +1840,7 @@ for (const p of find(top, is("amb-sheet__pic"))) {
 for (const n of find(top, is("amb-msg__pic--none"))) if (!n.cls.includes("amb-msg__pic")) bad(n, PIC_FIX);
 for (const c of find(top, is("amb-compose"))) {
   const inRef = (n) => !!within(n, "amb-compose__ref"), adds = find(c, is("amb-compose__add"));
-  const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button" && !inRef(n) && !n.cls.includes("amb-compose__add") && !n.cls.includes("amb-thread__jump"));
+  const field = find(c, (n) => n.tag === "textarea"), send = find(c, (n) => n.tag === "button" && !inRef(n) && !n.cls.includes("amb-compose__add") && !n.cls.includes("amb-thread__jump") && !within(n, "amb-menu"));
   if (field.length !== 1 || !attr(field[0], "aria-label") || send.length !== 1 || !attr(send[0], "aria-label")) { bad(c, 'a box to write in is <form class="amb-compose"> holding one <textarea class="amb-input" rows="1" aria-label="A message to whom"> and one <button type="button" class="amb-circle amb-circle--lg" aria-label="Send">'); continue; }
   const jumps = find(c, is("amb-thread__jump")), jmp = jumps[0];
   if (jumps.length > 1 || (jmp && els(c)[0] !== jmp)) { bad(jumps[1] || jmp, JUMP_FIX); continue; }
@@ -1824,14 +1850,26 @@ for (const c of find(top, is("amb-compose"))) {
     if (n && !new RegExp("(^|\\D)" + said(n).replace("+", "") + "(\\D|$)").test(label)) { bad(jmp, `the way down shows ${said(n)} and its name "${label}" does not say it: the count is hidden from a reader, who hears it in the name`); continue; }
   }
   if (adds.length) {
-    const a = adds[0], ck = els(c), au = els(a)[0] && els(a)[0].tag === "svg" ? els(els(a)[0])[0] : null;
-    if (adds.length > 1) { bad(adds[1], ADD_FIX); continue; }
-    if (attr(a, "type") !== "button" || !a.cls.includes("amb-circle") || !/\bphoto\b/i.test(attr(a, "aria-label") || "") || els(a).length !== 1 || loose(a) || !au || attr(au, "href") !== "#amb-image" || ck[ck.indexOf(field[0]) - 1] !== a) { bad(a, ADD_FIX); continue; }
+    const a = adds[0], ck = els(c), au = els(a)[0] && els(a)[0].tag === "svg" ? els(els(a)[0])[0] : null, at = a.parent && a.parent.cls.includes("amb-menu-at") ? a.parent : null;
+    if (adds.length > 1) { bad(adds[1], at ? ATTACH_FIX : ADD_FIX); continue; }
+    /* 0.7.72: a box that attaches a file as well as a photo opens a menu of them from the one circle (Telegram's place), over the box */
+    if (at) {
+      const menu = els(at)[1], rows = menu ? els(menu) : [];
+      if (ck[ck.indexOf(field[0]) - 1] !== at || attr(a, "type") !== "button" || !a.cls.includes("amb-circle") || !/\battach\b/i.test(attr(a, "aria-label") || "") || els(a).length !== 1 || loose(a) || !au || attr(au, "href") !== "#amb-plus") { bad(a, ATTACH_FIX); continue; }
+      if (rows.length < 2 || rows.length > 4 || rows.some((r) => !els(r).length || r.cls.includes("amb-menu__item--danger"))) { bad(menu || at, `a menu of what a box attaches holding ${rows.length} row${rows.length === 1 ? "" : "s"}${rows.some((r) => r.cls.includes("amb-menu__item--danger")) ? ", one that takes something away" : rows.some((r) => !els(r).length) ? ", one with no glyph" : ""}: a box that attaches a photo alone holds the circle that adds it (Add a photo), and the menu holds two to four rows, each with its glyph. ` + ATTACH_FIX); continue; }
+    } else if (attr(a, "type") !== "button" || !a.cls.includes("amb-circle") || !/\bphoto\b/i.test(attr(a, "aria-label") || "") || els(a).length !== 1 || loose(a) || !au || attr(au, "href") !== "#amb-image" || ck[ck.indexOf(field[0]) - 1] !== a) { bad(a, ADD_FIX); continue; }
   }
   if (find(c, is("amb-compose__ref")).length > 1) { bad(c, "two reply lines in one box: a message answers one line"); continue; }
   const ref = find(c, is("amb-compose__ref"))[0];
   if (!ref) continue;
-  const rk0 = els(ref), rpic = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pic") ? rk0[0] : null, rpics = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pics") ? rk0[0] : null, rk = rpic || rpics ? rk0.slice(1) : rk0, rt = rk[0], x = rk[1];
+  const rk0 = els(ref), rpic = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pic") ? rk0[0] : null, rpics = rk0[0] && rk0[0].cls.includes("amb-compose__ref-pics") ? rk0[0] : null, rfile = rk0[0] && rk0[0].cls.includes("amb-compose__ref-file") ? rk0[0] : null, rk = rpic || rpics || rfile ? rk0.slice(1) : rk0, rt = rk[0], x = rk[1];
+  /* 0.7.72: a file ready to send, its tile first in the reply line, its name in the words */
+  const fstrays = find(ref, is("amb-compose__ref-file")).filter((n) => n !== rfile);
+  if (fstrays.length) { bad(fstrays[0], FILE_READY_FIX); continue; }
+  if (rfile) {
+    const fu = els(rfile)[0];
+    if (rfile.tag !== "svg" || rfile.cls.length !== 2 || !rfile.cls.includes("amb-icon") || attr(rfile, "aria-hidden") !== "true" || els(rfile).length !== 1 || fu.tag !== "use" || attr(fu, "href") !== "#amb-doc") { bad(rfile, FILE_READY_FIX); continue; }
+  }
   /* 0.7.70: several photos ready to send, two to ten in a row of their own first in the reply line, the count said in its words */
   const strays = find(ref, is("amb-compose__ref-pics")).filter((n) => n !== rpics);
   if (strays.length) { bad(strays[0], READY_FIX); continue; }

@@ -1862,6 +1862,26 @@ img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; m
 .amb-compose__ref:has(> .amb-compose__ref-pics) { flex-wrap: wrap; }
 .amb-compose__ref:has(> .amb-compose__ref-pics) > .amb-compose__ref-text { flex-basis: 0; }
 .amb-compose__ref-pics { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 4px; }
+/* 0.7.72 (Salt's chat, step 5: a file in a thread). A file is a line of its own: a document's glyph in a round tile of the surface, 44px,
+   then its name, three lines at most and cut by an ellipsis after them, and under it what it is and its size ("PDF, 2.4 MB") or its state
+   ("Sealed. Unlock to open."), whole however it wraps, in the quote's second ink (the line's own ink in mine). The bubble is as wide as its
+   name up to 15rem and its padding and edge (30px). On one line each, the review of 21 Dec 2026 (M1) measured every name cut at 320 and
+   the state read "Sealed. Unlock to o..." there, and at 200% text even "PDF, 2.4 MB": so the name wraps before it is cut (three lines keep
+   "Invoice ORD 0418.pdf" whole at 200% text in a 390px phone, where two cut its number), and the second line is never cut. A file ready to send stands first in the box's reply line as the same tile.
+   The box may open what it attaches from one circle: a menu of a photo and a file (.amb-menu-at before the field), Telegram's place, over
+   the box (ambient.js). Found on the way, a menu's least width gives way to its room: at 200% text 12rem was 384px, wider than a phone's
+   shell, and a menu opened at the box's start ran 27px past a 390px window; its least width is now the shell less 64px where that is less,
+   so a short menu whose control stands 16px further in than the shell's edge keeps inside the window (12rem wherever the shell is 256px or
+   more at 100%); a menu as wide as its most (a line's acts at 200% text) is still the shell less 32px, as 0.7.68 drew it */
+.amb-msg__text:has(> .amb-msg__file) { max-width: calc(15rem + 30px); }
+.amb-msg__file { display: grid; grid-template-columns: var(--amb-tap) 1fr; column-gap: var(--amb-space-3); align-items: center; }
+.amb-msg__file > .amb-icon, .amb-compose__ref-file { width: var(--amb-tap); height: var(--amb-tap); padding: 10px; border-radius: 50%; background: var(--amb-surface); color: var(--amb-ink); }
+.amb-msg__file > .amb-icon { grid-row: 1 / span 2; }
+.amb-msg__file-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-weight: 600; }
+.amb-msg__file-meta { font-size: var(--amb-text-footnote); color: var(--amb-ink-2); }
+.amb-msg--mine .amb-msg__file-meta { color: inherit; }
+/* forced colours: an svg keeps its own colours there (Chromium's preserve-parent-color), so the tile takes the palette's (the review's L1) */
+@media (forced-colors: active) { .amb-msg__file > .amb-icon, .amb-compose__ref-file { color: CanvasText; background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; } }
 /* 0.7.65 (Salt's chat, step 5: a sign that someone is typing and a quote that takes you to the line it answers; the owner's "Proceed"
    of 20 Dec 2026). The typing line stands straight after its thread, at their side: the word Typing in the second ink, and no dots
    that move (a state is a word, and motion would need a still form under reduced motion). It is a live region the page keeps, empty
@@ -1882,7 +1902,7 @@ img.amb-msg__pic { display: block; width: auto; height: auto; max-width: 100%; m
    it where the room under is short (data-amb-up), moves what scrolls it where neither side holds it, turns it toward its other side where
    it would leave the screen (data-amb-flip), and shuts it on a choice, a tap elsewhere, Escape or the focus leaving it ---- */
 .amb-menu-at { position: relative; display: inline-flex; max-width: 100%; }
-.amb-menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); inset-inline-start: 0; display: grid; gap: 2px; width: max-content; min-width: 12rem; max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
+.amb-menu { position: absolute; z-index: 20; top: calc(100% + var(--amb-space-1)); inset-inline-start: 0; display: grid; gap: 2px; width: max-content; min-width: min(12rem, calc(100cqi - 4 * var(--amb-space-4))); max-width: min(20rem, calc(100cqi - 2 * var(--amb-space-4))); padding: var(--amb-space-1); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-raised); box-shadow: var(--amb-shadow-card); }
 .amb-menu[data-amb-up] { top: auto; bottom: calc(100% + var(--amb-space-1)); }
 .amb-menu[data-amb-flip] { inset-inline-start: auto; inset-inline-end: 0; }
 .amb-msg--mine > .amb-menu[data-amb-flip], .amb-thread__ends .amb-menu[data-amb-flip] { inset-inline-start: 0; }
