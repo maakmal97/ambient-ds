@@ -7709,6 +7709,51 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 }
 /* ---- end of 0.7.70's album and photos ready ---- */
 
+/* ---- 0.7.71's lede in a split ---- a lede in the first column of a split (Salt Counter's Home: To pay now over its lines), built in the
+   page at 960, 1180 and 1440 by mouse and 390 by touch: from 960px, where the split is two columns, the figure is the large size (34px) and a
+   14-character sum is one line inside its column; under 960px, one column, it is sized from the shell as any lede's; and a lede outside a
+   split keeps the shell's size at every width. */
+{
+  const bad = [], seen = [];
+  const views = [[390, true], [960, false], [1180, false], [1440, false]];
+  for (const [width, touch] of views) {
+    const K = `${width}px`;
+    const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const shell = document.createElement("div"); shell.className = "amb amb-shell"; shell.setAttribute("data-mood", "lagoon");
+        shell.innerHTML = '<main class="amb-screen"><div class="amb-lede" id="t71out"><p class="amb-lede__label">Sales</p><p class="amb-lede__figure">MYR 123,456.00</p></div>'
+          + '<div class="amb-split"><div class="amb-stack"><div class="amb-lede" id="t71in"><p class="amb-lede__label">To pay now</p><p class="amb-lede__figure">MYR 123,456.00</p></div></div><div class="amb-stack"><p>Other</p></div></div></main>';
+        document.body.textContent = ""; document.body.appendChild(shell);
+        const one = (id) => { const f = document.querySelector("#" + id + " .amb-lede__figure"), cs = getComputedStyle(f), g = document.createRange(); g.selectNodeContents(f);
+          const st = f.closest(".amb-stack"), box = (st || f.parentNode).getBoundingClientRect(), fr = f.getBoundingClientRect();
+          return { size: parseFloat(cs.fontSize), lines: new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size, inside: fr.right <= box.right + 0.5 && fr.left >= box.left - 0.5, col: Math.round(box.width) }; };
+        const sp = document.querySelector(".amb-split"), cols = getComputedStyle(sp).gridTemplateColumns.split(" ").length, two = getComputedStyle(sp).display === "grid" && cols === 2;
+        return { shellW: shell.getBoundingClientRect().width, two, inn: one("t71in"), out: one("t71out"), sideways: document.documentElement.scrollWidth > innerWidth };
+      });
+      seen.push(`${K}: two ${r.two}, in ${r.inn.size}px ${r.inn.lines} line(s) in ${r.inn.col}px, out ${r.out.size}px`);
+      const shellSize = Math.min(48, Math.max(28, r.shellW / 10));
+      if (said.length) bad.push(`${K}: ${said[0]}`);
+      if (r.two !== (width >= 960)) bad.push(`${K}: the split is ${r.two ? "two columns" : "one column"}`);
+      if (Math.abs(r.out.size - shellSize) > 0.6) bad.push(`${K}: a lede outside a split is ${r.out.size}px, not the shell's ${shellSize.toFixed(1)}px`);
+      if (width >= 960) {
+        if (Math.abs(r.inn.size - 34) > 0.6) bad.push(`${K}: the figure in a split's column is ${r.inn.size}px, not 34px`);
+        if (r.inn.lines !== 1) bad.push(`${K}: a 14-character figure in a split's column takes ${r.inn.lines} lines`);
+      } else if (Math.abs(r.inn.size - shellSize) > 0.6) bad.push(`${K}: in one column the figure is ${r.inn.size}px, not the shell's ${shellSize.toFixed(1)}px`);
+      if (!r.inn.inside) bad.push(`${K}: the figure runs out of its column`);
+      if (r.sideways) bad.push(`${K}: the page scrolls sideways`);
+    } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.71's lede in a split: the figure is the large size in a column and one line, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  audits.push({ what: "0.7.71's lede in a split", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.71's lede in a split ---- */
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

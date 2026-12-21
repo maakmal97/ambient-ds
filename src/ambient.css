@@ -2737,6 +2737,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-shell--rail > .amb-screen { --amb-inset-l: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap) + var(--amb-safe-left)); padding-bottom: calc(var(--amb-space-6) + var(--amb-safe-bottom)); scroll-padding-bottom: 0; }
   .amb-shell--rail > .amb-appbar { left: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap)); }
   .amb-split { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; gap: var(--amb-space-6); }
+  /* 0.7.71: a lede in a split's column. The figure is sized from the shell (10cqi), and from 960px a column is a third of it, so a sum of 12
+     characters broke in two at 48px (Salt Counter's Home, 264px of column at 960 and 330 at 1180): there it is the large size, 34px */
+  .amb-split > .amb-stack .amb-lede__figure { font-size: var(--amb-text-large); }
 }
 
 /* ---- Large text: a shell narrower than twenty of the reader's own ems (a phone from about 125%
