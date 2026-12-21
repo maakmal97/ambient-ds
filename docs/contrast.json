@@ -1,5 +1,5 @@
 {
- "version": "0.7.72",
+ "version": "0.7.73",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -1771,6 +1771,48 @@
       "fg": "neg (a line not sent, its edge)",
       "bg": "well",
       "ratio": 5.65,
+      "min": 3
+     },
+     {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 5.08,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 6.05,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 6.05,
+      "min": 3
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 6.05,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 3.29,
+      "min": 3
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 12.5,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.05,
       "min": 3
      },
      {
@@ -5368,6 +5410,48 @@
       "fg": "neg (a line not sent, its edge)",
       "bg": "well",
       "ratio": 7.45,
+      "min": 3
+     },
+     {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 7.43,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 9.08,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 9.08,
+      "min": 3
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 9.08,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 15.47,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 9.08,
       "min": 3
      },
      {
@@ -8976,6 +9060,48 @@
       "min": 3
      },
      {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 5.62,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 6.73,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 6.73,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 3.34,
+      "min": 3
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 14.62,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.73,
+      "min": 3
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 8.53,
@@ -12570,6 +12696,48 @@
       "fg": "neg (a line not sent, its edge)",
       "bg": "well",
       "ratio": 7.6,
+      "min": 3
+     },
+     {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 7.38,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 8.85,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 8.85,
+      "min": 3
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 8.85,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 5,
+      "min": 3
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 15.8,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 8.85,
       "min": 3
      },
      {
@@ -16178,6 +16346,48 @@
       "min": 3
      },
      {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 5.16,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 6.17,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 6.17,
+      "min": 3
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 6.17,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 3.3,
+      "min": 3
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 15.67,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.17,
+      "min": 3
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 7.87,
@@ -19772,6 +19982,48 @@
       "fg": "neg (a line not sent, its edge)",
       "bg": "well",
       "ratio": 7.55,
+      "min": 3
+     },
+     {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 7.37,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 8.89,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 8.89,
+      "min": 3
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 8.89,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 15.69,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 8.89,
       "min": 3
      },
      {
@@ -23380,6 +23632,48 @@
       "min": 3
      },
      {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 6.01,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 6.01,
+      "min": 3
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 6.01,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 3.31,
+      "min": 3
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 11.9,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.01,
+      "min": 3
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 7.65,
@@ -26974,6 +27268,48 @@
       "fg": "neg (a line not sent, its edge)",
       "bg": "well",
       "ratio": 7.49,
+      "min": 3
+     },
+     {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 7.49,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 9.12,
+      "min": 3
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 9.12,
+      "min": 4.5
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 15.56,
+      "min": 3
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 9.12,
       "min": 3
      },
      {
@@ -30844,6 +31180,55 @@
       "ratio": 5.63,
       "min": 3,
       "minute": 0
+     },
+     {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 5.08,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 6.05,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 6.05,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 6.05,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 3.29,
+      "min": 3,
+      "minute": 41
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 12.5,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.05,
+      "min": 3,
+      "minute": 60
      },
      {
       "fg": "ink-2 (a quote in their line)",
@@ -34972,6 +35357,55 @@
       "minute": 59
      },
      {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 7.35,
+      "min": 3,
+      "minute": 2
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 8.87,
+      "min": 4.5,
+      "minute": 2
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 8.87,
+      "min": 3,
+      "minute": 2
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 8.87,
+      "min": 4.5,
+      "minute": 2
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 4.97,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 15.47,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 8.87,
+      "min": 3,
+      "minute": 2
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 11.21,
@@ -39094,6 +39528,55 @@
       "ratio": 5.62,
       "min": 3,
       "minute": 41
+     },
+     {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 5.08,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 6.05,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 6.05,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 6.05,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 3.29,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 12.5,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.05,
+      "min": 3,
+      "minute": 0
      },
      {
       "fg": "ink-2 (a quote in their line)",
@@ -43222,6 +43705,55 @@
       "minute": 0
      },
      {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 7.38,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 8.83,
+      "min": 4.5,
+      "minute": 59
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 8.83,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 8.83,
+      "min": 4.5,
+      "minute": 59
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 4.99,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 15.47,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 8.83,
+      "min": 3,
+      "minute": 59
+     },
+     {
       "fg": "ink-2 (a quote in their line)",
       "bg": "well",
       "ratio": 11.21,
@@ -47337,6 +47869,55 @@
       "ratio": 5.62,
       "min": 3,
       "minute": 0
+     },
+     {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 5.16,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 6.17,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 6.17,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 6.17,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 3.3,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 14.62,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 6.17,
+      "min": 3,
+      "minute": 60
      },
      {
       "fg": "ink-2 (a quote in their line)",
@@ -51456,6 +52037,55 @@
       "ratio": 7.55,
       "min": 3,
       "minute": 60
+     },
+     {
+      "fg": "accent (a voice note's play circle in their line)",
+      "bg": "well",
+      "ratio": 7.36,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "on-accent (the play glyph on its circle in their line)",
+      "bg": "accent (the play circle)",
+      "ratio": 8.81,
+      "min": 4.5,
+      "minute": 3
+     },
+     {
+      "fg": "on-accent (a voice note's play circle in my line)",
+      "bg": "accent",
+      "ratio": 8.81,
+      "min": 3,
+      "minute": 3
+     },
+     {
+      "fg": "accent (the play glyph on its circle in my line)",
+      "bg": "on-accent (the play circle in my line)",
+      "ratio": 8.81,
+      "min": 4.5,
+      "minute": 3
+     },
+     {
+      "fg": "line-field (a voice note's bar in their line)",
+      "bg": "well",
+      "ratio": 4.97,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "ink (a voice note's played part in their line)",
+      "bg": "well",
+      "ratio": 15.69,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "on-accent (a voice note's bar and played part in my line)",
+      "bg": "accent",
+      "ratio": 8.81,
+      "min": 3,
+      "minute": 3
      },
      {
       "fg": "ink-2 (a quote in their line)",
