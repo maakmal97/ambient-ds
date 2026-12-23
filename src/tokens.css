@@ -501,6 +501,7 @@
   --amb-rim-dim: var(--amb-on-light, rgba(18, 22, 38, 0.3)) var(--amb-on-dark, rgba(255, 255, 255, 0.08));
   --amb-rim-end: var(--amb-on-light, rgba(18, 22, 38, 0.12)) var(--amb-on-dark, rgba(255, 255, 255, 0.3));
   --amb-rim-edge: var(--amb-on-light, rgba(18, 22, 38, 0.2)) var(--amb-on-dark, rgba(0, 0, 0, 0.22));
+  --amb-shadow-rim: var(--amb-on-light, 0 0 0 0.5px rgba(18, 22, 38, 0.2), inset 0 -6px 10px -8px rgba(255, 255, 255, 0.9)) var(--amb-on-dark, 0 0 0 0.5px rgba(0, 0, 0, 0.22), inset 0 -8px 12px -10px rgba(255, 255, 255, 0.28));
   --amb-shadow-glass: var(--amb-on-light, 0 0 0 0.5px rgba(18, 22, 38, 0.2), inset 0 -6px 10px -8px rgba(255, 255, 255, 0.9), 0 8px 20px -10px rgba(18, 22, 38, 0.22)) var(--amb-on-dark, 0 0 0 0.5px rgba(0, 0, 0, 0.22), inset 0 -8px 12px -10px rgba(255, 255, 255, 0.28), 0 8px 20px -10px rgba(0, 0, 0, 0.35));
   --amb-shadow-dock: var(--amb-on-light, 0 0 0 0.5px rgba(18, 22, 38, 0.2), inset 0 -6px 10px -8px rgba(255, 255, 255, 0.9), 0 10px 30px -8px rgba(18, 22, 38, 0.24)) var(--amb-on-dark, 0 0 0 0.5px rgba(0, 0, 0, 0.22), inset 0 -8px 12px -10px rgba(255, 255, 255, 0.28), 0 12px 32px -6px rgba(0, 0, 0, 0.5));
   color-scheme: var(--amb-on-light, light) var(--amb-on-dark, dark);

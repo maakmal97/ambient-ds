@@ -614,6 +614,7 @@ const modeVals = (sh) => ({
   "shadow-float": sh.css.float, "shadow-card": sh.css.card, "glass-circle": rgba(sh.circle, sh.circle[3]),
   "glass-clear": rgba(sh.clear, sh.clear[3]), "glass-word": rgba(sh.word, sh.word[3]), "glass-float": rgba(sh.float, sh.float[3]),
   "rim-lit": sh.css.lit, "rim-dim": sh.css.dim, "rim-end": sh.css.end, "rim-edge": sh.css.edge,
+  "shadow-rim": ["0 0 0 0.5px " + sh.css.edge, sh.css.glow].join(", "),
   "shadow-glass": ["0 0 0 0.5px " + sh.css.edge, sh.css.glow, sh.css.drop].join(", "), "shadow-dock": ["0 0 0 0.5px " + sh.css.edge, sh.css.glow, sh.css.float].join(", "),
 });
 const rule = (sels, lines) => `${sels.join(",\n")} {\n${lines.join("\n")}\n}`;

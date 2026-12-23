@@ -2767,7 +2767,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    Beside a rail (below) nothing passes under the dock, so the rail keeps the frosted capsule and its labels as they were. ---- */
 /* the rim: one gradient drawn as a ring by its mask, so no markup carries it and no fill hides it. It stands on the border's own line,
    which goes clear under it; the ring is for the eye and takes no tap */
-:where(.amb-appbar, .amb-mesh) :where(.amb-circle), :where(.amb-chip--glass, .amb-glyph, .amb-pill--bar, .amb-tabbar, .amb-mini, .amb-savebar) { position: relative; }
+:where(.amb-appbar, .amb-mesh) :where(.amb-circle), :where(.amb-chip--glass, .amb-glyph, .amb-pill--bar, .amb-tabbar, .amb-mini, .amb-savebar, .amb-thread__jump) { position: relative; }
 :is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump, .amb-chip.amb-chip--glass, .amb-glyph, .amb-pill.amb-pill--bar, .amb-tabbar, .amb-mini, .amb-savebar, .amb-toast { border-color: transparent; }
 :is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain)::before, .amb-thread__jump::before, .amb-chip--glass::before, .amb-glyph::before, .amb-pill--bar::before, .amb-tabbar::before, .amb-mini::before, .amb-savebar::before, .amb-toast::before {
   content: "";
@@ -2783,26 +2783,31 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 }
 .amb-glyph::before { padding: 1.75px; }
 /* the ring round it, the light caught at its foot and the shadow it casts, in one token each for a small part and for the dock */
-:is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump, .amb-glyph, .amb-pill.amb-pill--bar { box-shadow: var(--amb-shadow-glass); }
+/* the app bar's own cast none: the owner's fix of 16 Nov 2026 (R25, below) for a work screen, kept on every screen */
+.amb-mesh .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump, .amb-glyph { box-shadow: var(--amb-shadow-glass); }
+.amb-appbar .amb-circle:not(.amb-circle--plain), .amb-pill.amb-pill--bar { box-shadow: var(--amb-shadow-rim); }
 .amb-chip.amb-chip--glass { box-shadow: 0 0 0 0.5px var(--amb-rim-edge); }
 .amb-tabbar, .amb-mini, .amb-savebar, .amb-toast { box-shadow: var(--amb-shadow-dock); }
 /* the dock on a phone: ink labels, and the current tab on its lens, edged by a hairline so the place one is in is a shape and not a colour alone */
-.amb-tabbar > .amb-tab { min-height: var(--amb-pill-h); color: var(--amb-ink); }
-.amb-tabbar > .amb-tab[aria-current="page"] { border-radius: var(--amb-radius-pill); background: var(--amb-glass-lens); box-shadow: inset 0 0 0 1px var(--amb-rim-end); color: var(--amb-accent); }
+.amb-tabbar > .amb-tab { min-height: var(--amb-pill-h); border-radius: var(--amb-radius-pill); color: var(--amb-ink); }
+.amb-tabbar > .amb-tab[aria-current="page"] { background: var(--amb-glass-lens); box-shadow: inset 0 0 0 1px var(--amb-rim-end); color: var(--amb-accent); }
 .amb-mini :is(.amb-mini__sub, .amb-circle--plain) { color: var(--amb-ink); }
 .amb-mini .amb-eq > i { background: var(--amb-ink); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .amb-mesh :is(.amb-circle:not(.amb-circle--plain, .amb-appbar *), .amb-glyph) { background: var(--amb-glass-clear); -webkit-backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); }
   .amb-mesh .amb-chip--glass:not(.amb-chip--pos, .amb-chip--neg, .amb-chip--warn) { background: var(--amb-glass-word); -webkit-backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); }
-  .amb-appbar:not(:has(.amb-pill--bar:not([hidden]))) .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump { background: var(--amb-glass-float); -webkit-backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); }
+  .amb-circle.amb-thread__jump { background: var(--amb-glass-float); -webkit-backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); }
+  .amb-appbar:not(:has(.amb-pill--bar:not([hidden]))) .amb-circle:not(.amb-circle--plain) { background: var(--amb-glass-float); -webkit-backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); }
   .amb-tabbar { background: var(--amb-glass-dock); -webkit-backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); }
   .amb-mini { background: var(--amb-glass-perch); -webkit-backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); }
 }
 /* a person who asks for less transparency, or for more contrast, gets the solid grounds. This comes after the glass and never as a "not" round
    it: Safari does not know prefers-reduced-transparency, an unknown feature makes a whole "not (...)" false, and an iPhone would have
-   drawn no clear glass at all. The contrast feature is the one of the two that an iPhone does answer */
+   drawn no clear glass at all. The contrast feature is the one of the two that an iPhone does answer. The rule that asks :has() stands alone,
+   here and above: a browser that does not know it drops that rule and no other */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .amb-mesh :is(.amb-circle:not(.amb-circle--plain, .amb-appbar *), .amb-glyph), .amb-mesh .amb-chip--glass:not(.amb-chip--pos, .amb-chip--neg, .amb-chip--warn), .amb-appbar:not(:has(.amb-pill--bar:not([hidden]))) .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-mesh :is(.amb-circle:not(.amb-circle--plain, .amb-appbar *), .amb-glyph), .amb-mesh .amb-chip--glass:not(.amb-chip--pos, .amb-chip--neg, .amb-chip--warn), .amb-circle.amb-thread__jump { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-appbar:not(:has(.amb-pill--bar:not([hidden]))) .amb-circle:not(.amb-circle--plain) { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .amb-tabbar { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .amb-mini { background: var(--amb-solid-mini); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -2867,9 +2872,11 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
     .amb-shell--rail > .amb-dock > .amb-tabbar { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
     .amb-shell--rail > .amb-dock > .amb-mini { background: var(--amb-solid-mini); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
-  .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab { min-height: var(--amb-tap); color: var(--amb-ink-2); }
+  .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab { min-height: var(--amb-tap); border-radius: var(--amb-radius-md); color: var(--amb-ink-2); }
   .amb-shell--rail > .amb-dock > .amb-mini :is(.amb-mini__sub, .amb-circle--plain) { color: var(--amb-ink-2); }
-  .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab[aria-current="page"] { border-radius: var(--amb-radius-md); background: none; box-shadow: none; color: var(--amb-accent); }
+  .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab[aria-current="page"] { background: none; box-shadow: none; color: var(--amb-accent); }
+  @media (hover: hover) { .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab[aria-current="page"]:hover { background: var(--amb-hover); } }
+  .amb-shell--rail > .amb-dock > :is(.amb-tabbar, .amb-mini) :focus-visible { outline-color: var(--amb-accent); }
   .amb-shell--rail > .amb-dock .amb-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--amb-space-3); padding: 0 var(--amb-space-3); font-size: var(--amb-text-subhead); }
   .amb-shell--rail > .amb-screen { --amb-inset-l: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap) + var(--amb-safe-left)); padding-bottom: calc(var(--amb-space-6) + var(--amb-safe-bottom)); scroll-padding-bottom: 0; }
   .amb-shell--rail > .amb-appbar { left: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap)); }

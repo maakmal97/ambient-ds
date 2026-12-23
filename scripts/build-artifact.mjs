@@ -246,7 +246,7 @@ for (const m of TOKENS.matchAll(/^\s*--amb-([a-z0-9-]+):\s*var\(--amb-on-light, 
       colours.push({ name: `${mood}-${name}`, value: { light: l, dark: d }, usage: `${usage || "A colour of the mood."} In CSS: \`var(--amb-${name})\` under \`data-mood="${mood}"\`.` });
     }
   } else if (isColour(light) && isColour(dark)) colours.push({ name, value: { light, dark }, usage: `${usage || "The same in every mood."} In CSS: \`var(--amb-${name})\`.` });
-  else if (/^shadow-/.test(name)) shadows.push({ name, value: { light, dark }, usage: ({ "shadow-float": "Under what floats and is a ground: a sheet, a code's frame.", "shadow-glass": "Under a small part of clear glass: its edge, the light at its foot and its drop.", "shadow-dock": "Under the dock, the mini bar, the save bar and a toast: their edge, the light at their foot and their drop." }[name] || "Under a plate, a pane and a tile.") + ` In CSS: \`var(--amb-${name})\`.` });
+  else if (/^shadow-/.test(name)) shadows.push({ name, value: { light, dark }, usage: ({ "shadow-float": "Under what floats and is a ground: a sheet, a code's frame.", "shadow-rim": "On the app bar's circles and its call: their edge and the light at their foot, with no drop.", "shadow-glass": "Under a small part of clear glass: its edge, the light at its foot and its drop.", "shadow-dock": "Under the dock, the mini bar, the save bar and a toast: their edge, the light at their foot and their drop." }[name] || "Under a plate, a pane and a tile.") + ` In CSS: \`var(--amb-${name})\`.` });
   else skipped.push(name);
 }
 for (const t of scale.filter((x) => /^qr-/.test(x.name))) colours.push({ name: t.name, value: { light: t.value, dark: t.value }, usage: `${COLOUR_USE[t.name]} In CSS: \`var(--amb-${t.name})\`.` });

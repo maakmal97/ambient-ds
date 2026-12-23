@@ -8131,9 +8131,9 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    (d) What stands on the glass still reads, on pixels: with the words and glyphs made clear, white, the ink, then the mesh is put under the
    dock, the mini bar and the app bar, and the worst pixel under each word is 4.5:1 to it, under each glyph 3:1.
    (e) Each tab is a tap wide and tall or more, taken at its middle; a key's focus ring in the dock and the mini bar is the ink; a pointer
-   over the current tab leaves its lens.
+   over the current tab leaves its lens; every tab is a pill, so a pointer's fill and the lens are one shape.
    (f) Under less transparency, and under more contrast, each is the solid ground with no blur; under forced colours, and in print, no rim is
-   drawn. Beside a rail (1180) the dock is the frosted capsule and the mini bar the mini glass, no rim, no lens, the labels in ink-2, and the
+   drawn. Beside a rail (1180) the dock is the frosted capsule and the mini bar the mini glass, no rim, no lens, the labels in ink-2, its tabs' own corners, a focus ring in the accent and a pointer's fill on the current tab, and the
    working shell's bar draws neither rim nor clear glass. */
 {
   const bad = [], seen = [];
@@ -8194,6 +8194,8 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       if (out[".amb-tab[aria-current]"][0].ink !== tok.accent) bad.push(`${K}: the current tab is not in the accent`);
       /* (e) */
       const dock = await page.evaluate(() => [...document.querySelectorAll(".amb-tab")].map((t) => { const r = t.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { w: r.width, h: r.height, hit: !!h && t.contains(h), ink: getComputedStyle(t).color }; }));
+      const shapes = await page.evaluate(() => [...document.querySelectorAll(".amb-tab")].map((t) => getComputedStyle(t).borderTopLeftRadius));
+      if (new Set(shapes).size !== 1 || shapes[0] !== "999px") bad.push(`${K}: the dock's tabs are not one shape (${shapes.join(", ")})`);
       dock.forEach((t, i) => { if (t.w < 44 || t.h < 44 || !t.hit) bad.push(`${K}: tab ${i + 1} is ${t.w.toFixed(1)} by ${t.h.toFixed(1)}px${t.hit ? "" : " and takes no tap at its middle"}`); if (i && t.ink !== tok.ink) bad.push(`${K}: tab ${i + 1} is ${t.ink}, not the ink`); });
       await page.keyboard.press("Tab");
       for (const q of [".amb-tab:nth-child(2)", ".amb-mini .amb-circle"]) { const ring = await page.evaluate((q) => { const e = document.querySelector(q); e.focus(); const c = getComputedStyle(e); return [c.outlineStyle, c.outlineColor]; }, q); if (ring[0] !== "solid" || ring[1] !== tok.ink) bad.push(`${K}: the focus ring on ${q} is ${ring.join(" ")}, not the ink`); }
@@ -8276,6 +8278,12 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       if (!/^rgba\(.*, 0\)$/.test(r.out[".amb-tab[aria-current]"][0].bg)) bad.push(`${K}: the current tab stands on a lens`);
       if (r.out[".amb-tab:nth-child(2)"][0].ink !== r.tok["ink-2"]) bad.push(`${K}: a tab at rest is ${r.out[".amb-tab:nth-child(2)"][0].ink}, not ink-2`);
       if (!/^rgba\(.*, 0\)$/.test(r.out["#t74word"][0].bg)) bad.push(`${K}: the working shell's chip has a ground`);
+      if (r.out[".amb-tab:nth-child(2)"][0].radius !== "14px") bad.push(`${K}: a rail's tab has corners of ${r.out[".amb-tab:nth-child(2)"][0].radius}`);
+      await page.keyboard.press("Tab");
+      const ring = await page.evaluate(() => { const e = document.querySelector(".amb-tab:nth-child(2)"); e.focus(); const c = getComputedStyle(e).outlineColor; e.blur(); return c; });
+      if (ring !== r.tok.accent) bad.push(`${K}: a rail's focus ring is ${ring}, not the accent`);
+      await page.hover(".amb-tab[aria-current]"); await page.waitForTimeout(250);
+      if (/^rgba\(.*, 0\)$/.test(await page.evaluate(() => getComputedStyle(document.querySelector(".amb-tab[aria-current]")).backgroundColor))) bad.push(`${K}: a pointer over the rail's current tab fills nothing`);
     } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
     await context.close();
   }
