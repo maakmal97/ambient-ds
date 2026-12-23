@@ -74,7 +74,7 @@ html, body { height: 100%; }
 .spec-box--pill { border-radius: var(--amb-radius-pill); }
 /* each glass laid on the mesh at rest, so it can be seen without opening anything */
 .spec-glass { position: static; width: auto; max-width: none; margin: 0; opacity: 1; transform: none; pointer-events: auto; }
-.spec-glass.amb-tabbar, .spec-glass.amb-mini { min-width: 150px; padding-inline: var(--amb-space-4); font-size: var(--amb-text-footnote); font-weight: 600; }
+.spec-glass.amb-tabbar, .spec-glass.amb-mini, .spec-glass.amb-savebar { min-width: 150px; padding-inline: var(--amb-space-4); font-size: var(--amb-text-footnote); font-weight: 600; }
 
 /* a screen, stood in a frame the size of a phone */
 .spec-frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 390px)); justify-content: center; gap: var(--amb-space-7) var(--amb-space-6); padding-inline: var(--amb-space-4); }

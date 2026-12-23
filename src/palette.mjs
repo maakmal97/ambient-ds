@@ -155,9 +155,20 @@ export const HOVER = { light: [18, 22, 38, 0.06], dark: [10, 11, 18, 0.24] };
    its text holds over the furthest thing that can pass under it: the pill on a light page, the
    white field of a payment code on a dark one. */
 export const GLASS = {
-  light: { capsule: 0.78, mini: 0.88, sheet: 0.94, circle: 0.6, tile: 0.6 },
-  dark: { capsule: 0.8, mini: 0.86, sheet: 0.94, circle: 0.4, tile: 0.5 },
+  light: { capsule: 0.78, mini: 0.88, sheet: 0.94, circle: 0.6, tile: 0.6, clear: 0.34, word: 0.28, float: 0.42, dock: 0.48, perch: 0.48, lens: 0.72 },
+  dark: { capsule: 0.8, mini: 0.86, sheet: 0.94, circle: 0.4, tile: 0.5, clear: 0.16, word: 0.2, float: 0.44, dock: 0.85, perch: 0.86, lens: 0.6 },
 };
+/* 0.7.74, the owner's pick of 23 Dec 2026 ("Clear glass for Ambient", after the Salt apps' icons: a thin white fill over the
+   whole mesh, an edge lit from the top left, one bold white mark). Six materials beside the frosted ones, each clear only as
+   far as what stands on it allows:
+   clear   white, on the mesh, under a glyph and never a word (in dark a word would fall to 3.4:1 on it);
+   word    a chip's ground on the mesh: white in light, a thin scrim in dark, so its words keep the ink's 4.5:1;
+   float   a circle anything may pass under, holding a glyph: 3:1 over the furthest thing;
+   dock    the tab bar: its labels are the ink alone, which is what lets it clear in light. In dark the furthest thing is a
+           code's white field, and a fill thin enough to see is no clearer to the eye, so it keeps the capsule's;
+   perch   the mini bar over it, the same in light, the mood's raised pane in dark;
+   lens    the patch the current tab stands on, laid over the dock, so the accent keeps its 4.5:1 there. In dark it is the dock's own well: a white
+           patch cannot hold the accent over a payment code (solved: 0 to 0.01), so the stylesheet gives the patch a hairline in both modes. */
 /* GLASS.tile (0.7.52): a tile, a strip or a verdict on a page's wash is glass of its own, white in light and the mood's
    raised pane in dark (the circle's scrim, made for a small button over the mesh, drew large tiles darker than the base).
    The build makes it more solid until everything written on it holds over any blend of the wash. */

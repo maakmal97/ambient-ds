@@ -41,7 +41,7 @@
 .amb :focus-visible { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
 /* over the mesh the ring is the ink, the one colour measured against every stop: a hero's, a cover's and a section break's
    mesh, and a slide's head on its flood (0.7.53) */
-.amb-mesh :focus-visible, .amb-appbar :focus-visible, .amb-slide--break > .amb-slide__face :focus-visible, .amb-slide__head :focus-visible { outline-color: var(--amb-ink); }
+.amb-mesh :focus-visible, .amb-appbar :focus-visible, .amb-tabbar :focus-visible, .amb-mini :focus-visible, .amb-slide--break > .amb-slide__face :focus-visible, .amb-slide__head :focus-visible { outline-color: var(--amb-ink); }
 .amb-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .amb-num { font-variant-numeric: tabular-nums; }
 .amb-pos { color: var(--amb-pos); }
@@ -2685,7 +2685,8 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-top: 1px solid var(--amb-rim);
+  /* 0.7.74: a sheet keeps its ground; its top edge alone is the lit rim's own end, a step clearer than a glass rim was */
+  border-top: 1px solid var(--amb-rim-end);
   border-radius: var(--amb-radius-xl) var(--amb-radius-xl) 0 0;
   background: var(--amb-solid-sheet);
   box-shadow: var(--amb-shadow-float);
@@ -2745,11 +2746,73 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-circle:not(.amb-circle--plain), .amb-chip--glass, .amb-glyph, .amb-pill.amb-pill--bar { background: var(--amb-glass-circle); -webkit-backdrop-filter: blur(var(--amb-blur-circle)); backdrop-filter: blur(var(--amb-blur-circle)); }
   .amb-sheet { background: var(--amb-glass-sheet); -webkit-backdrop-filter: blur(var(--amb-blur-sheet)) saturate(160%); backdrop-filter: blur(var(--amb-blur-sheet)) saturate(160%); }
 }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .amb-tabbar, .amb-savebar { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .amb-mini, .amb-toast { background: var(--amb-solid-mini); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .amb-circle:not(.amb-circle--plain), .amb-chip--glass, .amb-glyph, .amb-pill.amb-pill--bar { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .amb-sheet { background: var(--amb-solid-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---- 0.7.74, clear glass and a lit rim: the owner's pick of 23 Dec 2026 on "Clear glass for Ambient", after the Salt apps' icons
+   (a thin white fill over the whole mesh, an edge lit from the top left, one bold white mark). It is for what floats or stands on
+   the mesh and for nothing else: a circle in a row, a field's stepper, a thread's box and a sheet's close stand on a ground, so
+   they keep the frosted circle, and a sheet, a pane, a list and a table keep their ground. Each fill is solved in
+   scripts/build-tokens.mjs for what stands on it (GLASS in src/palette.mjs), in every mood and mode and every minute of the hour:
+     clear   a glyph on the mesh (a hero's circles, its glyph);      word    a chip's words on the mesh;
+     float   a circle over whatever scrolls (the app bar's, a thread's way down);
+     dock    the tab bar on a phone, its labels in the ink alone;    perch   the mini bar over it;
+     lens    the patch the current tab stands on, where the accent holds.
+   What carries words that must be read over anything, or asks for an action, stays frosted and takes the rim alone: a save bar, a
+   toast, a call and a chip in the app bar. A chip toned by a state keeps the frosted circle too: only the ink reads on the mesh.
+   Beside a rail (below) nothing passes under the dock, so the rail keeps the frosted capsule and its labels as they were. ---- */
+/* the rim: one gradient drawn as a ring by its mask, so no markup carries it and no fill hides it. It stands on the border's own line,
+   which goes clear under it; the ring is for the eye and takes no tap */
+:where(.amb-appbar, .amb-mesh) :where(.amb-circle), :where(.amb-chip--glass, .amb-glyph, .amb-pill--bar, .amb-tabbar, .amb-mini, .amb-savebar) { position: relative; }
+:is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump, .amb-chip.amb-chip--glass, .amb-glyph, .amb-pill.amb-pill--bar, .amb-tabbar, .amb-mini, .amb-savebar, .amb-toast { border-color: transparent; }
+:is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain)::before, .amb-thread__jump::before, .amb-chip--glass::before, .amb-glyph::before, .amb-pill--bar::before, .amb-tabbar::before, .amb-mini::before, .amb-savebar::before, .amb-toast::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--amb-rim-lit) 0%, var(--amb-rim-dim) 42%, var(--amb-rim-dim) 66%, var(--amb-rim-end) 100%);
+  -webkit-mask: linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(currentColor 0 0) content-box exclude, linear-gradient(currentColor 0 0);
+  pointer-events: none;
+}
+.amb-glyph::before { padding: 1.75px; }
+/* the ring round it, the light caught at its foot and the shadow it casts, in one token each for a small part and for the dock */
+:is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump, .amb-glyph, .amb-pill.amb-pill--bar { box-shadow: var(--amb-shadow-glass); }
+.amb-chip.amb-chip--glass { box-shadow: 0 0 0 0.5px var(--amb-rim-edge); }
+.amb-tabbar, .amb-mini, .amb-savebar, .amb-toast { box-shadow: var(--amb-shadow-dock); }
+/* the dock on a phone: ink labels, and the current tab on its lens, edged by a hairline so the place one is in is a shape and not a colour alone */
+.amb-tabbar > .amb-tab { min-height: var(--amb-pill-h); color: var(--amb-ink); }
+.amb-tabbar > .amb-tab[aria-current="page"] { border-radius: var(--amb-radius-pill); background: var(--amb-glass-lens); box-shadow: inset 0 0 0 1px var(--amb-rim-end); color: var(--amb-accent); }
+.amb-mini :is(.amb-mini__sub, .amb-circle--plain) { color: var(--amb-ink); }
+.amb-mini .amb-eq > i { background: var(--amb-ink); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .amb-mesh :is(.amb-circle:not(.amb-circle--plain, .amb-appbar *), .amb-glyph) { background: var(--amb-glass-clear); -webkit-backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); }
+  .amb-mesh .amb-chip--glass:not(.amb-chip--pos, .amb-chip--neg, .amb-chip--warn) { background: var(--amb-glass-word); -webkit-backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); backdrop-filter: blur(var(--amb-blur-clear)) saturate(150%); }
+  .amb-appbar:not(:has(.amb-pill--bar:not([hidden]))) .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump { background: var(--amb-glass-float); -webkit-backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); backdrop-filter: blur(var(--amb-blur-float)) saturate(170%); }
+  .amb-tabbar { background: var(--amb-glass-dock); -webkit-backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); }
+  .amb-mini { background: var(--amb-glass-perch); -webkit-backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); backdrop-filter: blur(var(--amb-blur-dock)) saturate(180%); }
+}
+/* a person who asks for less transparency, or for more contrast, gets the solid grounds. This comes after the glass and never as a "not" round
+   it: Safari does not know prefers-reduced-transparency, an unknown feature makes a whole "not (...)" false, and an iPhone would have
+   drawn no clear glass at all. The contrast feature is the one of the two that an iPhone does answer */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .amb-mesh :is(.amb-circle:not(.amb-circle--plain, .amb-appbar *), .amb-glyph), .amb-mesh .amb-chip--glass:not(.amb-chip--pos, .amb-chip--neg, .amb-chip--warn), .amb-appbar:not(:has(.amb-pill--bar:not([hidden]))) .amb-circle:not(.amb-circle--plain), .amb-circle.amb-thread__jump { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-tabbar { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-mini { background: var(--amb-solid-mini); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* under forced colours the system's palette draws every edge, and in print a masked ring would be drawn as a picture: both keep the plain rim */
+@media (forced-colors: active) {
+  :is(.amb-appbar, .amb-mesh) .amb-circle:not(.amb-circle--plain)::before, .amb-thread__jump::before, .amb-chip--glass::before, .amb-glyph::before, .amb-pill--bar::before, .amb-tabbar::before, .amb-mini::before, .amb-savebar::before, .amb-toast::before { content: none; }
+}
+@media print {
+  .amb-mesh .amb-circle:not(.amb-circle--plain)::before, .amb-chip--glass::before, .amb-glyph::before { content: none; }
+  .amb-mesh .amb-circle:not(.amb-circle--plain), .amb-chip.amb-chip--glass, .amb-glyph { border-color: var(--amb-rim); box-shadow: none; }
 }
 
 /* ---- A pointer, where there is one ---- */
@@ -2758,7 +2821,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-explain__btn:hover > .amb-icon { color: var(--amb-ink); }
   th:not([aria-sort]) > .amb-sort:hover { --amb-sort-mark: var(--amb-ink-2); }
   a.amb-row:hover .amb-row__title, button.amb-row:hover .amb-row__title, .amb-row__main:hover .amb-row__title, button.amb-plate__row:hover .amb-plate__value { color: var(--amb-accent); }
-  .amb-action:hover, .amb-tab:hover, .amb-contents__link:hover { background: var(--amb-hover); }
+  .amb-action:hover, .amb-tab:not([aria-current="page"]):hover, .amb-contents__link:hover { background: var(--amb-hover); }
   .amb-pill:hover:not(:disabled):not([aria-disabled="true"]) { opacity: .88; }
 }
 
@@ -2766,7 +2829,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
    A sheet stands after the shell, outside every container, so this reads the window, which the sheet fills. The
    card is 480px at most, 440px inside, so what it holds still stands as it does on a phone (a table stacks) */
 @media (min-width: 720px) {
-  .amb-sheet { --amb-sheet-end: var(--amb-space-5); inset: 0; height: fit-content; max-width: 480px; max-height: calc(100dvh - 2 * var(--amb-space-6)); margin: auto; padding-block: var(--amb-space-5); border: 1px solid var(--amb-rim); border-radius: var(--amb-radius-xl); transform: translateY(12px) scale(.98); }
+  .amb-sheet { --amb-sheet-end: var(--amb-space-5); inset: 0; height: fit-content; max-width: 480px; max-height: calc(100dvh - 2 * var(--amb-space-6)); margin: auto; padding-block: var(--amb-space-5); border: 1px solid var(--amb-rim); border-top-color: var(--amb-rim-end); border-radius: var(--amb-radius-xl); transform: translateY(12px) scale(.98); }
   .amb-sheet--full { height: min(720px, calc(100dvh - 2 * var(--amb-space-8))); }
   @starting-style { .amb-sheet[open] { opacity: 0; transform: translateY(12px) scale(.98); } }
 }
@@ -2792,6 +2855,21 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-shell--rail > .amb-dock > .amb-tabbar { order: -1; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; padding: var(--amb-space-3) var(--amb-space-2); border-radius: var(--amb-radius-lg); }
   .amb-shell--rail > .amb-dock > .amb-mini { margin-top: auto; border-radius: var(--amb-radius-lg); }
   .amb-shell--rail > .amb-dock .amb-eq { display: none; }
+  /* 0.7.74: nothing passes under a rail, so it keeps the frosted capsule, its quiet labels and the plain accent of the tab one is on; its rim is
+     the plain one, since a light from the corner of a bar this tall reads as a stripe */
+  .amb-shell--rail > .amb-dock > :is(.amb-tabbar, .amb-mini, .amb-savebar) { border-color: var(--amb-rim); box-shadow: inset 0 1px 0 var(--amb-sheen), var(--amb-shadow-float); }
+  .amb-shell--rail > .amb-dock > :is(.amb-tabbar, .amb-mini, .amb-savebar)::before { content: none; }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .amb-shell--rail > .amb-dock > .amb-tabbar { background: var(--amb-glass-capsule); -webkit-backdrop-filter: blur(var(--amb-blur-capsule)) saturate(180%); backdrop-filter: blur(var(--amb-blur-capsule)) saturate(180%); }
+    .amb-shell--rail > .amb-dock > .amb-mini { background: var(--amb-glass-mini); -webkit-backdrop-filter: blur(var(--amb-blur-mini)) saturate(190%); backdrop-filter: blur(var(--amb-blur-mini)) saturate(190%); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .amb-shell--rail > .amb-dock > .amb-tabbar { background: var(--amb-solid-capsule); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .amb-shell--rail > .amb-dock > .amb-mini { background: var(--amb-solid-mini); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab { min-height: var(--amb-tap); color: var(--amb-ink-2); }
+  .amb-shell--rail > .amb-dock > .amb-mini :is(.amb-mini__sub, .amb-circle--plain) { color: var(--amb-ink-2); }
+  .amb-shell--rail > .amb-dock > .amb-tabbar > .amb-tab[aria-current="page"] { border-radius: var(--amb-radius-md); background: none; box-shadow: none; color: var(--amb-accent); }
   .amb-shell--rail > .amb-dock .amb-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--amb-space-3); padding: 0 var(--amb-space-3); font-size: var(--amb-text-subhead); }
   .amb-shell--rail > .amb-screen { --amb-inset-l: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap) + var(--amb-safe-left)); padding-bottom: calc(var(--amb-space-6) + var(--amb-safe-bottom)); scroll-padding-bottom: 0; }
   .amb-shell--rail > .amb-appbar { left: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap)); }
@@ -3151,7 +3229,16 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .amb-shell--work .amb-hero--compact > .amb-cluster > .amb-pill { min-height: var(--amb-tap); }
   /* 0.7.23: the bar's status chip is a dot and its word, no ground, so it is no fourth button; a pill that carries aria-pressed is an indicator,
      a step under the bar's one move, pressed while its view is open, and edged in the negative ink while it carries a negative count */
-  .amb-shell--work .amb-hero--compact > .amb-chip--glass { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .amb-shell--work .amb-hero--compact > .amb-chip--glass { border-color: transparent; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* 0.7.74: the bar draws no mesh, so nothing in it is clear glass: its chip has no edge at all, and its circles are the frosted ones with the plain rim */
+  .amb-shell--work .amb-hero--compact > .amb-chip--glass::before, .amb-shell--work .amb-hero--compact .amb-circle:not(.amb-circle--plain)::before { content: none; }
+  .amb-shell--work .amb-hero--compact .amb-circle:not(.amb-circle--plain) { border-color: var(--amb-rim); box-shadow: none; }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .amb-shell--work .amb-hero--compact .amb-circle:not(.amb-circle--plain) { background: var(--amb-glass-circle); -webkit-backdrop-filter: blur(var(--amb-blur-circle)); backdrop-filter: blur(var(--amb-blur-circle)); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .amb-shell--work .amb-hero--compact .amb-circle:not(.amb-circle--plain) { background: var(--amb-solid-circle); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
   .amb-shell--work .amb-hero--compact > .amb-cluster > .amb-pill[aria-pressed] { font-weight: 500; color: var(--amb-ink-2); }
   .amb-shell--work .amb-hero--compact > .amb-cluster > .amb-pill[aria-pressed]:has(> .amb-chip--neg:not([hidden])) { border-color: var(--amb-neg); color: var(--amb-ink); }
   .amb-shell--work .amb-hero--compact > .amb-cluster > .amb-pill[aria-pressed="true"] { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); color: var(--amb-ink); }

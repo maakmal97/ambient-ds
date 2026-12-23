@@ -1,5 +1,5 @@
 {
- "version": "0.7.73",
+ "version": "0.7.74",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -58,7 +58,13 @@
      "mini": 0.88,
      "sheet": 0.94,
      "circle": 0.6,
-     "tile": 0.6
+     "tile": 0.6,
+     "clear": 0.34,
+     "word": 0.46,
+     "float": 0.42,
+     "dock": 0.49,
+     "perch": 0.49,
+     "lens": 0.72
     },
     "lowestText": 4.55,
     "lowestEdge": 3.1,
@@ -1675,6 +1681,54 @@
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 5.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 7.11,
+      "min": 3
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 8.23,
+      "min": 4.5
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 7.63,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.56,
       "min": 4.5
      },
      {
@@ -3703,10 +3757,16 @@
      "mini": 0.86,
      "sheet": 0.94,
      "circle": 0.57,
-     "tile": 0.5
+     "tile": 0.5,
+     "clear": 0.16,
+     "word": 0.2,
+     "float": 0.45,
+     "dock": 0.85,
+     "perch": 0.86,
+     "lens": 0.6
     },
     "lowestText": 4.55,
-    "lowestEdge": 3.1,
+    "lowestEdge": 3.08,
     "pairs": [
      {
       "fg": "ink",
@@ -5320,6 +5380,54 @@
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 8.37,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.56,
+      "min": 3
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.32,
+      "min": 4.5
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.08,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 9.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.46,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 11.16,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.25,
       "min": 4.5
      },
      {
@@ -7356,10 +7464,16 @@
      "mini": 0.88,
      "sheet": 0.94,
      "circle": 0.6,
-     "tile": 0.6
+     "tile": 0.6,
+     "clear": 0.34,
+     "word": 0.46,
+     "float": 0.42,
+     "dock": 0.48,
+     "perch": 0.48,
+     "lens": 0.72
     },
     "lowestText": 4.56,
-    "lowestEdge": 3.1,
+    "lowestEdge": 3.02,
     "pairs": [
      {
       "fg": "ink",
@@ -8973,6 +9087,54 @@
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 4.63,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.67,
+      "min": 3
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 7.91,
+      "min": 4.5
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.02,
+      "min": 3
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.87,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 7.31,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.93,
       "min": 4.5
      },
      {
@@ -11001,10 +11163,16 @@
      "mini": 0.86,
      "sheet": 0.94,
      "circle": 0.57,
-     "tile": 0.5
+     "tile": 0.5,
+     "clear": 0.16,
+     "word": 0.2,
+     "float": 0.45,
+     "dock": 0.85,
+     "perch": 0.86,
+     "lens": 0.6
     },
     "lowestText": 4.54,
-    "lowestEdge": 3.09,
+    "lowestEdge": 3.08,
     "pairs": [
      {
       "fg": "ink",
@@ -12618,6 +12786,54 @@
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 8.59,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.46,
+      "min": 3
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.29,
+      "min": 4.5
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.08,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 10.05,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 11.28,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.27,
       "min": 4.5
      },
      {
@@ -14654,9 +14870,15 @@
      "mini": 0.88,
      "sheet": 0.94,
      "circle": 0.6,
-     "tile": 0.6
+     "tile": 0.6,
+     "clear": 0.34,
+     "word": 0.46,
+     "float": 0.42,
+     "dock": 0.48,
+     "perch": 0.48,
+     "lens": 0.73
     },
-    "lowestText": 4.56,
+    "lowestText": 4.55,
     "lowestEdge": 3.1,
     "pairs": [
      {
@@ -16271,6 +16493,54 @@
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 5.02,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 7.61,
+      "min": 3
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 9.07,
+      "min": 4.5
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.24,
+      "min": 3
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.98,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.87,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.87,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 8.38,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.55,
       "min": 4.5
      },
      {
@@ -18299,7 +18569,13 @@
      "mini": 0.86,
      "sheet": 0.94,
      "circle": 0.57,
-     "tile": 0.5
+     "tile": 0.5,
+     "clear": 0.16,
+     "word": 0.2,
+     "float": 0.45,
+     "dock": 0.85,
+     "perch": 0.86,
+     "lens": 0.6
     },
     "lowestText": 4.55,
     "lowestEdge": 3.06,
@@ -19916,6 +20192,54 @@
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 8.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.49,
+      "min": 3
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.27,
+      "min": 4.5
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.08,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 9.81,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 11.24,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.2,
       "min": 4.5
      },
      {
@@ -21952,7 +22276,13 @@
      "mini": 0.88,
      "sheet": 0.94,
      "circle": 0.6,
-     "tile": 0.6
+     "tile": 0.6,
+     "clear": 0.34,
+     "word": 0.46,
+     "float": 0.42,
+     "dock": 0.49,
+     "perch": 0.49,
+     "lens": 0.72
     },
     "lowestText": 4.52,
     "lowestEdge": 3.1,
@@ -23569,6 +23899,54 @@
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 5.48,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 7.11,
+      "min": 3
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 8.17,
+      "min": 4.5
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.86,
+      "min": 3
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.78,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 7.56,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.58,
       "min": 4.5
      },
      {
@@ -25597,7 +25975,13 @@
      "mini": 0.86,
      "sheet": 0.94,
      "circle": 0.57,
-     "tile": 0.5
+     "tile": 0.5,
+     "clear": 0.16,
+     "word": 0.2,
+     "float": 0.45,
+     "dock": 0.85,
+     "perch": 0.86,
+     "lens": 0.6
     },
     "lowestText": 4.55,
     "lowestEdge": 3.08,
@@ -27214,6 +27598,54 @@
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 8.3,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.41,
+      "min": 3
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.26,
+      "min": 4.5
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.08,
+      "min": 3
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 9.64,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.39,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 11,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.27,
       "min": 4.5
      },
      {
@@ -31118,6 +31550,62 @@
       "minute": 0
      },
      {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 7.11,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 8.23,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.24,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.75,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.6,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.6,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 7.63,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.58,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
       "fg": "on-pill",
       "bg": "pill",
       "ratio": 14.9,
@@ -33414,7 +33902,7 @@
      "wash-3": "#003967"
     },
     "lowestText": 4.53,
-    "lowestEdge": 3.06,
+    "lowestEdge": 3.05,
     "pairs": [
      {
       "fg": "ink",
@@ -35298,6 +35786,62 @@
       "ratio": 8.37,
       "min": 4.5,
       "minute": 56
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.39,
+      "min": 3,
+      "minute": 12
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.17,
+      "min": 4.5,
+      "minute": 21
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.05,
+      "min": 3,
+      "minute": 20
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.08,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 9.7,
+      "min": 4.5,
+      "minute": 58
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.46,
+      "min": 4.5,
+      "minute": 58
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 11.12,
+      "min": 4.5,
+      "minute": 20
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.18,
+      "min": 4.5,
+      "minute": 2
      },
      {
       "fg": "on-pill",
@@ -37594,7 +38138,7 @@
      "wash-3": "#ffe8c9"
     },
     "lowestText": 4.55,
-    "lowestEdge": 3.09,
+    "lowestEdge": 3.02,
     "pairs": [
      {
       "fg": "ink",
@@ -39478,6 +40022,62 @@
       "ratio": 4.91,
       "min": 4.5,
       "minute": 60
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.67,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 7.91,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.02,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.75,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.6,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.6,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 7.42,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.56,
+      "min": 4.5,
+      "minute": 0
      },
      {
       "fg": "on-pill",
@@ -43662,6 +44262,62 @@
       "minute": 1
      },
      {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.41,
+      "min": 3,
+      "minute": 11
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.24,
+      "min": 4.5,
+      "minute": 21
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.09,
+      "min": 3,
+      "minute": 7
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.08,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 9.7,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.46,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 11.16,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.24,
+      "min": 4.5,
+      "minute": 1
+     },
+     {
       "fg": "on-pill",
       "bg": "pill",
       "ratio": 13.73,
@@ -45948,8 +46604,8 @@
      "wash-2": "#ffe7d0",
      "wash-3": "#f7e6f1"
     },
-    "lowestText": 4.56,
-    "lowestEdge": 3.09,
+    "lowestText": 4.55,
+    "lowestEdge": 3.02,
     "pairs": [
      {
       "fg": "ink",
@@ -47833,6 +48489,62 @@
       "ratio": 4.91,
       "min": 4.5,
       "minute": 0
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.67,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 7.91,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.02,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.87,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.7,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.7,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 7.31,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 4.55,
+      "min": 4.5,
+      "minute": 60
      },
      {
       "fg": "on-pill",
@@ -52008,6 +52720,62 @@
       "ratio": 8.56,
       "min": 4.5,
       "minute": 13
+     },
+     {
+      "fg": "ink (a glyph on clear glass)",
+      "bg": "clear glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.42,
+      "min": 3,
+      "minute": 17
+     },
+     {
+      "fg": "ink (a chip's words)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 6.23,
+      "min": 4.5,
+      "minute": 45
+     },
+     {
+      "fg": "pos (a glass chip's live dot)",
+      "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
+      "ratio": 3.08,
+      "min": 3,
+      "minute": 17
+     },
+     {
+      "fg": "ink (a glyph on a floating circle)",
+      "bg": "float glass on anything that can pass under it (6341 sampled)",
+      "ratio": 3.08,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a tab's label, a focus ring in the dock)",
+      "bg": "dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 9.81,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink (the mini bar's lines and glyph)",
+      "bg": "perch glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.53,
+      "min": 4.5,
+      "minute": 58
+     },
+     {
+      "fg": "ink (a tab under a pointer)",
+      "bg": "hover on dock or perch glass on a mesh or a ground (12680 sampled)",
+      "ratio": 11.24,
+      "min": 4.5,
+      "minute": 59
+     },
+     {
+      "fg": "accent (the current tab)",
+      "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
+      "ratio": 6.19,
+      "min": 4.5,
+      "minute": 58
      },
      {
       "fg": "on-pill",

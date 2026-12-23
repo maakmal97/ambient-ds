@@ -8119,6 +8119,173 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 }
 /* ---- end of 0.7.73's voice note ---- */
 
+/* ---- 0.7.74's clear glass ---- what floats or stands on the mesh, on a screen the audit builds (a hero with a glyph, a plain glass chip, a
+   chip toned by a state and a cluster of two circles; an app bar of two circles; a mini bar with its live bars, a tab bar of four; a thread's
+   box with its way down; a save bar and a toast), read in the four moods, light and dark, at 390 by touch.
+   (a) Each fill is its own token's: clear on a hero's circles and glyph, word on its plain chip, float on the bar's circles and the way down,
+   dock and perch, and the lens under the current tab with its hairline; the toned chip, a chip and a call in the app bar and a circle beside
+   that call keep the frosted circle, the box's own circles too, the save bar the capsule and the toast the mini glass.
+   (b) Each of those that floats or stands on the mesh, and no other circle, draws the lit rim: a ::before 1px outside it, masked to its
+   edge, taking no tap, its host's own border clear, its corners the host's.
+   (c) The rim is lit from the top left, read as pixels on the glyph in dark: its top left is lighter than its top right by 24 of 255 or more.
+   (d) What stands on the glass still reads, on pixels: with the words and glyphs made clear, white, the ink, then the mesh is put under the
+   dock, the mini bar and the app bar, and the worst pixel under each word is 4.5:1 to it, under each glyph 3:1.
+   (e) Each tab is a tap wide and tall or more, taken at its middle; a key's focus ring in the dock and the mini bar is the ink; a pointer
+   over the current tab leaves its lens.
+   (f) Under less transparency, and under more contrast, each is the solid ground with no blur; under forced colours, and in print, no rim is
+   drawn. Beside a rail (1180) the dock is the frosted capsule and the mini bar the mini glass, no rim, no lens, the labels in ink-2, and the
+   working shell's bar draws neither rim nor clear glass. */
+{
+  const bad = [], seen = [];
+  const SCREEN = '<div class="amb-appbar"><button type="button" class="amb-circle" aria-label="Back"><svg class="amb-icon" aria-hidden="true"><use href="#amb-back"/></svg></button><button type="button" class="amb-circle" aria-label="Share"><svg class="amb-icon" aria-hidden="true"><use href="#amb-share"/></svg></button></div>'
+    + '<main class="amb-screen amb-screen--docked"><header class="amb-hero amb-mesh"><span class="amb-glyph"><svg class="amb-icon amb-icon--lg" aria-hidden="true"><use href="#amb-lock"/></svg></span><span class="amb-chip amb-chip--glass" id="t74word"><span class="amb-chip__dot"></span>Six accounts</span><span class="amb-chip amb-chip--glass amb-chip--warn" id="t74tone">Held</span><h1 class="amb-hero__title">Accounts</h1><p class="amb-hero__sub">Across three banks</p>'
+    + '<div class="amb-cluster"><button type="button" class="amb-circle amb-circle--lg" aria-label="Hide"><svg class="amb-icon" aria-hidden="true"><use href="#amb-eye"/></svg></button><button type="button" class="amb-pill">Add</button><button type="button" class="amb-circle amb-circle--lg" aria-label="More"><svg class="amb-icon" aria-hidden="true"><use href="#amb-plus"/></svg></button></div></header>'
+    + '<div class="amb-stack"><div id="t74tall"></div><form class="amb-compose"><button type="button" class="amb-circle amb-thread__jump" aria-label="Newest, 2 new lines"><svg class="amb-icon" aria-hidden="true"><use href="#amb-down"/></svg></button><textarea class="amb-input" aria-label="Write"></textarea><button type="button" class="amb-circle amb-circle--lg" id="t74send" aria-label="Send"><svg class="amb-icon" aria-hidden="true"><use href="#amb-up"/></svg></button></form></div></main>'
+    + '<div class="amb-dock"><div class="amb-savebar"><span class="amb-savebar__text">2 changes not saved</span><button type="button" class="amb-pill amb-pill--sm">Save</button></div><div class="amb-mini"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">S</span><span class="amb-mini__text"><span class="amb-mini__title">Sealing two</span><span class="amb-mini__sub">Meridian Bank</span></span><span class="amb-eq" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" class="amb-circle amb-circle--plain" aria-label="Stop"><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>'
+    + '<nav class="amb-tabbar" aria-label="Places">' + [["home", "Accounts"], ["card", "Cards"], ["doc", "Files"], ["search", "Search"]].map(([g, w], i) => `<button type="button" class="amb-tab"${i ? "" : ' aria-current="page"'}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${g}"/></svg><span>${w}</span></button>`).join("") + '</nav></div><div class="amb-toast is-open" role="status">Copied</div>';
+  const build = async (page, cls, mood) => {
+    await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(200);
+    await page.evaluate(([html, cls, mood]) => {
+      const sprite = document.querySelector("svg.amb-sprite, #amb-sprite, svg:has(> symbol)"), shell = document.createElement("div");
+      shell.className = "amb amb-shell" + cls; shell.setAttribute("data-mood", mood); shell.innerHTML = html;
+      document.body.textContent = ""; if (sprite) document.body.appendChild(sprite); document.body.appendChild(shell);
+      document.getElementById("t74tall").style.height = "1400px";
+    }, [SCREEN, cls, mood]);
+    await page.waitForTimeout(700);
+  };
+  /* every part's fill, blur, rim, border and corners, against the token each should be */
+  const FILLS = { ".amb-hero .amb-circle": "glass-clear", ".amb-glyph": "glass-clear", "#t74word": "glass-word", "#t74tone": "glass-circle", ".amb-appbar .amb-circle": "glass-float", ".amb-thread__jump": "glass-float", "#t74send": "glass-circle",
+    ".amb-tabbar": "glass-dock", ".amb-mini": "glass-perch", ".amb-tab[aria-current]": "glass-lens", ".amb-savebar": "glass-capsule", ".amb-toast": "glass-mini" };
+  const NORIM = ["#t74send", ".amb-mini .amb-circle", ".amb-tab[aria-current]"];
+  const read = (page, FILLS, NORIM) => page.evaluate(([FILLS, NORIM]) => {
+    const probe = document.createElement("i"), shell = document.querySelector(".amb-shell"); shell.appendChild(probe);
+    const token = (t) => { probe.style.background = `var(--amb-${t})`; return getComputedStyle(probe).backgroundColor; };
+    const out = {}, tok = Object.fromEntries(["glass-clear", "glass-word", "glass-float", "glass-dock", "glass-perch", "glass-lens", "glass-circle", "glass-capsule", "glass-mini", "solid-circle", "solid-capsule", "solid-mini", "ink", "ink-2", "accent", "rim-end"].map((t) => [t, token(t)]));
+    for (const q of [...Object.keys(FILLS), ...NORIM]) out[q] = [...document.querySelectorAll(q)].map((e) => {
+      const c = getComputedStyle(e), b = getComputedStyle(e, "::before");
+      return { bg: c.backgroundColor, blur: c.backdropFilter, border: c.borderTopColor, radius: c.borderTopLeftRadius, shadow: c.boxShadow, ink: c.color, rim: b.content !== "none" && b.content !== "normal", top: b.top, mask: b.maskComposite || b.webkitMaskComposite, tap: b.pointerEvents, corner: b.borderTopLeftRadius };
+    });
+    probe.remove();
+    return { out, tok };
+  }, [FILLS, NORIM]);
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const nums = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+  let lowText = 99, lowGlyph = 99;
+  for (const mood of ["lagoon", "flare", "dusk", "slate"]) for (const scheme of ["light", "dark"]) {
+    const K = `${mood} ${scheme}`, context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, hasTouch: true }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await build(page, "", mood);
+      const { out, tok } = await read(page, FILLS, NORIM);
+      for (const [q, t] of Object.entries(FILLS)) {
+        if (!out[q].length) bad.push(`${K}: no ${q}`);
+        for (const e of out[q]) {
+          if (e.bg !== tok[t]) bad.push(`${K}: ${q} is filled ${e.bg}, not --amb-${t} ${tok[t]}`);
+          if (q !== ".amb-tab[aria-current]" && !/blur/.test(e.blur)) bad.push(`${K}: ${q} blurs nothing behind it`);
+          if (NORIM.includes(q)) continue;
+          if (!e.rim || e.top !== "-1px" || !/exclude|xor/.test(e.mask) || e.tap !== "none" || e.corner !== e.radius) bad.push(`${K}: ${q}'s rim is not a masked ring on its edge that takes no tap (${JSON.stringify([e.rim, e.top, e.mask, e.tap, e.corner, e.radius])})`);
+          if (!/^rgba\(.*, 0\)$/.test(e.border)) bad.push(`${K}: ${q} draws a flat border ${e.border} beside its rim`);
+        }
+      }
+      for (const q of NORIM) for (const e of out[q]) if (e.rim) bad.push(`${K}: ${q} draws the lit rim`);
+      if (!out[".amb-tab[aria-current]"][0].shadow.includes(tok["rim-end"])) bad.push(`${K}: the current tab's lens has no hairline`);
+      if (out[".amb-tab[aria-current]"][0].ink !== tok.accent) bad.push(`${K}: the current tab is not in the accent`);
+      /* (e) */
+      const dock = await page.evaluate(() => [...document.querySelectorAll(".amb-tab")].map((t) => { const r = t.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { w: r.width, h: r.height, hit: !!h && t.contains(h), ink: getComputedStyle(t).color }; }));
+      dock.forEach((t, i) => { if (t.w < 44 || t.h < 44 || !t.hit) bad.push(`${K}: tab ${i + 1} is ${t.w.toFixed(1)} by ${t.h.toFixed(1)}px${t.hit ? "" : " and takes no tap at its middle"}`); if (i && t.ink !== tok.ink) bad.push(`${K}: tab ${i + 1} is ${t.ink}, not the ink`); });
+      await page.keyboard.press("Tab");
+      for (const q of [".amb-tab:nth-child(2)", ".amb-mini .amb-circle"]) { const ring = await page.evaluate((q) => { const e = document.querySelector(q); e.focus(); const c = getComputedStyle(e); return [c.outlineStyle, c.outlineColor]; }, q); if (ring[0] !== "solid" || ring[1] !== tok.ink) bad.push(`${K}: the focus ring on ${q} is ${ring.join(" ")}, not the ink`); }
+      await page.evaluate(() => document.activeElement.blur());
+      /* (c) */
+      if (scheme === "dark") {
+        const g = await page.evaluate(() => { const r = document.querySelector(".amb-glyph").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width }; }), png = floodPng(await page.screenshot({ type: "png", clip: { x: g.x - 2, y: g.y - 2, width: g.w + 4, height: g.w + 4 } }));
+        const peak = (deg) => { let top = 0; for (let d = -1.5; d <= 1; d += 0.25) { const R = g.w / 2 + d, a = deg * Math.PI / 180, x = Math.round((g.w / 2 + 2 + R * Math.cos(a)) * 2), y = Math.round((g.w / 2 + 2 + R * Math.sin(a)) * 2), p = png.at(x, y); top = Math.max(top, (p[0] + p[1] + p[2]) / 3); } return top; };
+        const lit = peak(-135), dim = peak(-45); seen.push(`${K}: rim ${lit.toFixed(0)} at the top left, ${dim.toFixed(0)} at the top right`);
+        if (lit - dim < 24) bad.push(`${K}: the rim is not lit from the top left (${lit.toFixed(0)} against ${dim.toFixed(0)})`);
+      }
+      /* (d) */
+      const spots = await page.evaluate(() => { const o = [], put = (sel, kind) => document.querySelectorAll(sel).forEach((e) => { const r = e.getBoundingClientRect(); if (r.width) o.push({ sel, kind, ink: getComputedStyle(e).color, x: r.x, y: r.y, w: r.width, h: r.height }); });
+        put(".amb-tab > span", "text"); put(".amb-tab > .amb-icon", "glyph"); put(".amb-mini__title", "text"); put(".amb-mini__sub", "text"); put(".amb-mini .amb-circle > .amb-icon", "glyph"); put(".amb-appbar .amb-icon", "glyph"); return o; });
+      for (const under of ["white", "ink", "mesh"]) {
+        await page.evaluate((under) => { let u = document.getElementById("t74under"); if (!u) { u = document.createElement("div"); u.id = "t74under"; document.querySelector(".amb-screen").after(u); u.style.position = "absolute"; u.style.inset = "0"; }
+          u.className = under === "mesh" ? "amb-mesh" : ""; u.style.background = under === "mesh" ? "" : under === "ink" ? "var(--amb-ink)" : "#fff";
+          for (const e of document.querySelectorAll(".amb-tab > *, .amb-mini__text, .amb-mini .amb-icon, .amb-eq, .amb-appbar .amb-icon, .amb-toast, .amb-savebar")) e.style.visibility = "hidden"; }, under);
+        await page.waitForTimeout(80);
+        const png = floodPng(await page.screenshot({ type: "png" }));
+        for (const s of spots) { let low = 99; const ink = nums(s.ink);
+          for (let y = Math.ceil(s.y * 2); y < (s.y + s.h) * 2; y += 2) for (let x = Math.ceil(s.x * 2); x < (s.x + s.w) * 2; x += 2) low = Math.min(low, contrast(ink, png.at(x, y)));
+          if (s.kind === "text") lowText = Math.min(lowText, low); else lowGlyph = Math.min(lowGlyph, low);
+          if (low < (s.kind === "text" ? 4.5 : 3)) bad.push(`${K} over ${under}: ${s.sel} reads ${low.toFixed(2)}:1`); }
+      }
+      for (const s of said) bad.push(`${K}: ${s}`);
+    } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  /* (a) again: beside a call the bar's circle matches it, and a chip in the bar is frosted; and (e)'s pointer */
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "dark" }), page = await context.newPage();
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await build(page, "", "lagoon");
+      const before = await page.evaluate(() => getComputedStyle(document.querySelector(".amb-tab[aria-current]")).backgroundColor);
+      await page.hover(".amb-tab[aria-current]"); await page.waitForTimeout(250);
+      const after = await page.evaluate(() => getComputedStyle(document.querySelector(".amb-tab[aria-current]")).backgroundColor);
+      if (before !== after) bad.push(`a pointer over the current tab takes its lens (${before} to ${after})`);
+      await page.evaluate(() => { document.querySelector(".amb-appbar").innerHTML = '<span class="amb-chip amb-chip--glass" id="t74barchip">Signed in</span><div class="amb-appbar__group"><button type="button" class="amb-pill amb-pill--bar">Turn on</button><button type="button" class="amb-circle" aria-label="Notifications, off"></button></div>'; });
+      const r = await read(page, { "#t74barchip": 1, ".amb-pill--bar": 1, ".amb-appbar .amb-circle": 1 }, []);
+      for (const [q, es] of Object.entries(r.out)) for (const e of es) { if (e.bg !== r.tok["glass-circle"]) bad.push(`${q} in a bar with a call is ${e.bg}, not the frosted circle`); if (!e.rim) bad.push(`${q} in a bar with a call has no lit rim`); }
+    } catch (e) { bad.push("a bar with a call: " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  /* (f) */
+  const SOLID = { ".amb-hero .amb-circle": "solid-circle", ".amb-glyph": "solid-circle", "#t74word": "solid-circle", ".amb-appbar .amb-circle": "solid-circle", ".amb-thread__jump": "solid-circle", ".amb-tabbar": "solid-capsule", ".amb-mini": "solid-mini" };
+  for (const [width, cls] of [[390, ""], [1180, " amb-shell--rail"]]) for (const [name, value] of [["prefers-reduced-transparency", "reduce"], ["prefers-contrast", "more"]]) {
+    const K = `${width} with ${name}: ${value}`, context = await browser.newContext({ viewport: { width, height: 844 }, colorScheme: "light" }), page = await context.newPage();
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      const cdp = await context.newCDPSession(page); await cdp.send("Emulation.setEmulatedMedia", { features: [{ name, value }] });
+      await build(page, cls, "dusk"); await cdp.send("Emulation.setEmulatedMedia", { features: [{ name, value }] }); await page.waitForTimeout(100);
+      if (!(await page.evaluate(([n, v]) => matchMedia(`(${n}: ${v})`).matches, [name, value]))) { bad.push(`${K}: not emulated`); continue; }
+      const r = await read(page, SOLID, []);
+      for (const [q, t] of Object.entries(SOLID)) for (const e of r.out[q]) if (e.bg !== r.tok[t] || e.blur !== "none") bad.push(`${K}: ${q} is ${e.bg} with ${e.blur}, not --amb-${t} with no blur`);
+    } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  for (const [K, media] of [["forced colours", { forcedColors: "active" }], ["print", { media: "print" }]]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await context.newPage();
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await build(page, "", "flare"); await page.emulateMedia(media); await page.waitForTimeout(100);
+      const r = await read(page, FILLS, NORIM), only = K === "print" ? [".amb-hero .amb-circle", ".amb-glyph", "#t74word", "#t74tone"] : Object.keys(FILLS);
+      for (const q of only) for (const e of r.out[q]) { if (e.rim) bad.push(`${K}: ${q} still draws the lit rim`); if (q !== ".amb-tab[aria-current]" && /^rgba\(.*, 0\)$/.test(e.border)) bad.push(`${K}: ${q} has no edge (${e.border})`); }
+    } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  for (const scheme of ["light", "dark"]) {
+    const K = `beside a rail, ${scheme}`, context = await browser.newContext({ viewport: { width: 1180, height: 820 }, colorScheme: scheme }), page = await context.newPage();
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await build(page, " amb-shell--rail amb-shell--work", "lagoon");
+      await page.evaluate(() => document.querySelector(".amb-hero").classList.add("amb-hero--compact")); await page.waitForTimeout(400);
+      const r = await read(page, { ".amb-tabbar": 1, ".amb-mini": 1, ".amb-savebar": 1, ".amb-tab[aria-current]": 1, ".amb-tab:nth-child(2)": 1, ".amb-hero .amb-circle": 1, "#t74word": 1 }, []);
+      const want = { ".amb-tabbar": "glass-capsule", ".amb-mini": "glass-mini", ".amb-savebar": "glass-capsule", ".amb-hero .amb-circle": "glass-circle" };
+      for (const [q, t] of Object.entries(want)) for (const e of r.out[q]) if (e.bg !== r.tok[t]) bad.push(`${K}: ${q} is ${e.bg}, not --amb-${t}`);
+      for (const [q, es] of Object.entries(r.out)) for (const e of es) if (e.rim) bad.push(`${K}: ${q} draws the lit rim`);
+      if (!/^rgba\(.*, 0\)$/.test(r.out[".amb-tab[aria-current]"][0].bg)) bad.push(`${K}: the current tab stands on a lens`);
+      if (r.out[".amb-tab:nth-child(2)"][0].ink !== r.tok["ink-2"]) bad.push(`${K}: a tab at rest is ${r.out[".amb-tab:nth-child(2)"][0].ink}, not ink-2`);
+      if (!/^rgba\(.*, 0\)$/.test(r.out["#t74word"][0].bg)) bad.push(`${K}: the working shell's chip has a ground`);
+    } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  if (!ok) failed++;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.74's clear glass: each part its own glass and the lit rim, in 4 moods and both modes, words ${lowText.toFixed(2)}:1 and glyphs ${lowGlyph.toFixed(2)}:1 at the least over white, the ink and the mesh, solid when asked, frosted beside a rail${ok ? "" : "\n        " + bad.slice(0, 24).join("\n        ")}`);
+  audits.push({ what: "0.7.74's clear glass", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.74's clear glass ---- */
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

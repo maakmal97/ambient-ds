@@ -479,7 +479,9 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 - Space is on a 4px grid, `--amb-space-1` (4px) to `--amb-space-8` (48px). Gaps come from `.amb-stack` and the screen: add no margin of your own.
 - Radii: `--amb-radius-thumb` 8px, `--amb-radius-sm` 10px, `--amb-radius-md` 14px (fields, notices), `--amb-radius-lg` 22px (plates, panes, a code's frame), `--amb-radius-xl` 32px (a sheet's top), `--amb-radius-pill` (capsules).
 - Every control measures at least 44px by 44px (`--amb-tap`). A row's thumb is 56px.
-- Glass is four materials, each a fill behind a blur: the tab bar and save bar, the mini bar, a sheet, a circle. Use the part; never write `backdrop-filter`.
+- Glass is on the part: use the part's class and write nothing more. Never write `backdrop-filter`, a `--amb-glass-*` colour, a `--amb-rim-*` colour or a gradient edge.
+- Clear glass, with a rim lit from the top left, is only for what floats or stands on the mesh: the dock's tab bar, the mini bar, the app bar's circles, and a hero's circles, glyph and chip. A list, a table, a form, a plate, a pane and a sheet are never clear glass.
+- On clear glass only the ink reads. The one exception is the current tab, whose own patch holds the accent. Never colour a word, an icon or a figure in the dock, the mini bar or the app bar.
 - Motion has two tiers: `--amb-dur` (300ms) moves a surface, `--amb-dur-fast` (140ms) answers a finger. Only transform and opacity move, and both tiers become nothing under reduced motion.
 - A shell answers to its own width, not the window's: from 720px a sheet becomes a card; from 960px `amb-shell--rail` stands the dock up as a rail, `.amb-split` sets two columns, and `amb-split--panes` lets them scroll apart; from 1080px `amb-shell--page` holds an app to one page width. Never write a media query.
 

@@ -116,10 +116,14 @@ function shared(mode, moods, circleA) {
   return { mode, dark, circle, onAccent, pos: solve(STATUS.pos), neg: solve(STATUS.neg), warn: solve(STATUS.warn),
     css: dark
       ? { line: "rgba(255, 255, 255, 0.14)", rim: "rgba(255, 255, 255, 0.14)", sheen: "rgba(255, 255, 255, 0.08)",
-          scrim: "rgba(10, 11, 18, 0.55)", float: "0 12px 32px -6px rgba(0, 0, 0, 0.5)", card: "0 8px 22px -12px rgba(0, 0, 0, 0.5)" }
+          scrim: "rgba(10, 11, 18, 0.55)", float: "0 12px 32px -6px rgba(0, 0, 0, 0.5)", card: "0 8px 22px -12px rgba(0, 0, 0, 0.5)",
+          lit: "rgba(255, 255, 255, 0.78)", dim: "rgba(255, 255, 255, 0.08)", end: "rgba(255, 255, 255, 0.3)", edge: "rgba(0, 0, 0, 0.22)",
+          glow: "inset 0 -8px 12px -10px rgba(255, 255, 255, 0.28)", drop: "0 8px 20px -10px rgba(0, 0, 0, 0.35)" }
       : { line: "rgba(18, 22, 38, 0.12)", rim: "rgba(18, 22, 38, 0.08)", sheen: "rgba(255, 255, 255, 0.85)",
           scrim: "rgba(18, 22, 38, 0.34)", float: "0 10px 30px -8px rgba(18, 22, 38, 0.24)",
-          card: "0 1px 2px rgba(18, 22, 38, 0.05), 0 8px 22px -12px rgba(18, 22, 38, 0.18)" } };
+          card: "0 1px 2px rgba(18, 22, 38, 0.05), 0 8px 22px -12px rgba(18, 22, 38, 0.18)",
+          lit: "rgba(255, 255, 255, 1)", dim: "rgba(18, 22, 38, 0.3)", end: "rgba(18, 22, 38, 0.12)", edge: "rgba(18, 22, 38, 0.2)",
+          glow: "inset 0 -6px 10px -8px rgba(255, 255, 255, 0.9)", drop: "0 8px 20px -10px rgba(18, 22, 38, 0.22)" } };
 }
 
 /* ---- a map's water: the mood's land is its surface, and water is MAP's blue a step darker, as far as
@@ -174,6 +178,36 @@ function tile(m, sh) {
   }
 }
 const WASH = ["wash-1", "wash-2", "wash-3"];
+
+/* ---- 0.7.74, clear glass (GLASS in src/palette.mjs says what each is for). What can lie behind each: a part on the mesh has the
+   mesh over whatever the mesh fades into (the base, a surface, either wash); a part that floats has any of that, the grounds, and the
+   furthest thing that can pass under a glass. ---- */
+const meshed = (m) => [[m.g.base], [m.g.surface], [m.g.surface, ...m.wash], [m.g.base, ...m.wash]].flatMap((g) => blends([...g, ...m.stops]));
+const passing = (m) => [...meshed(m), m.g.base, m.g.surface, m.g.raised, m.g.well, m.under[1]];
+const hundredth = (a, by) => Math.round((a + by) * 100) / 100;
+/* made more solid (or, for the clear fill, less white in dark, where white under a white glyph costs it) a hundredth at a time until it holds */
+function until(what, start, by, holds) {
+  for (let a = start; a >= 0 && a <= 1; a = hundredth(a, by)) if (holds(a)) return a;
+  throw new Error(`${what}: no clear glass holds what stands on it`);
+}
+/* the three every mood shares: solved over every mood of the mode at once */
+function clearShared(mode, moods, sh) {
+  const G = GLASS[mode], dark = mode === "dark", T = TARGET.floorText + 0.02, E = TARGET.floorEdge + 0.02, scrim = [12, 14, 24];
+  const mesh = moods.map((m) => [m, meshed(m)]), pass = moods.map((m) => [m, passing(m)]);
+  const clear = until(mode + " clear", G.clear, dark ? -0.01 : 0.01, (a) => mesh.every(([m, gr]) => worst(m.ink, gr.map((c) => over([...WHITE, a], c))) >= E));
+  const word = until(mode + " word", G.word, 0.01, (a) => mesh.every(([m, gr]) => { const lit = gr.map((c) => over([...(dark ? scrim : WHITE), a], c)); return worst(m.ink, lit) >= T && worst(sh.pos, lit) >= E; }));
+  const float = until(mode + " float", G.float, 0.01, (a) => pass.every(([m, gr]) => worst(m.ink, gr.map((c) => over([...(dark ? scrim : WHITE), a], c))) >= E));
+  return { clear: [...WHITE, clear], word: [...(dark ? scrim : WHITE), word], float: [...(dark ? scrim : WHITE), float] };
+}
+/* the dock's three, a mood's own: the ink on the dock and its perch, and through a pointer's fill; the accent on the lens over the dock */
+function clearDock(m) {
+  const G = GLASS[m.mode], T = TARGET.floorText + 0.02, gr = passing(m), shade = (c) => over(HOVER[m.mode], c), still = gr.slice(0, -1);
+  const tint = m.dark ? m.g.well : WHITE, perched = m.dark ? m.g.raised : WHITE;
+  const bar = (what, c, from) => [...c, until(`${m.key} ${m.mode} ${what}`, from, 0.01, (a) => worst(m.ink, gr.map((x) => over([...c, a], x))) >= T && worst(m.ink, still.map((x) => shade(over([...c, a], x)))) >= T)];
+  const dock = bar("dock", tint, G.dock), perch = bar("perch", perched, G.perch);
+  const lens = [...tint, until(`${m.key} ${m.mode} lens`, G.lens, 0.01, (a) => worst(m.accent, gr.map((x) => over([...tint, a], over(dock, x)))) >= T)];
+  return { dock, perch, lens };
+}
 
 /* What is written on each glass, and so must hold over whatever passes under it. */
 const written = (m, sh) => ({ capsule: [["ink", m.ink], ["ink-2", m.ink2], ["accent", m.accent]], mini: [["ink", m.ink], ["ink-2", m.ink2]],
@@ -275,6 +309,22 @@ function measure(m, sh) {
      once (a pointer on the current tab while the pill passes under a light capsule), about 4.1:1 for
      as long as both last. */
   for (const [n, c] of m.hovered) { add("ink", m.ink, n, c, T); add("ink-2", m.ink2, n, c, T); add("accent", m.accent, n, c, T); add("neg", sh.neg, n, c, T); add("warn", sh.warn, n, c, T); }
+  /* 0.7.74, clear glass: what stands on each, over everything that can lie behind it (meshed() and passing() above). A glyph is an edge,
+     a word is text; a chip's live dot is the colour of a gain, an edge on the word's glass; on the dock and its perch only the ink is
+     written (a tab's label, the mini bar's two lines and its glyph, a focus ring), through a pointer's fill too; and the accent, the
+     current tab, stands on the lens laid over the dock. The furthest thing under a dock and a pointer at once is not measured, as on the
+     capsule above */
+  const mb = meshed(m), pb = passing(m), low = (c, gr) => Math.floor(worst(c, gr) * 100) / 100, on = (gl, gr) => gr.map((c) => over(gl, c));
+  const MESHED = `any blend of the mesh over a ground or a wash (${mb.length} sampled)`, PASSING = `anything that can pass under it (${pb.length} sampled)`;
+  pairs.push({ fg: "ink (a glyph on clear glass)", bg: "clear glass on " + MESHED, ratio: low(m.ink, on(sh.clear, mb)), min: E });
+  pairs.push({ fg: "ink (a chip's words)", bg: "word glass on " + MESHED, ratio: low(m.ink, on(sh.word, mb)), min: T });
+  pairs.push({ fg: "pos (a glass chip's live dot)", bg: "word glass on " + MESHED, ratio: low(sh.pos, on(sh.word, mb)), min: E });
+  pairs.push({ fg: "ink (a glyph on a floating circle)", bg: "float glass on " + PASSING, ratio: low(m.ink, on(sh.float, pb)), min: E });
+  const docked = on(m.glass.dock, pb), perched = on(m.glass.perch, pb), shadeOver = (gl) => on(gl, pb.slice(0, -1)).map((c) => over(HOVER[m.mode], c));
+  pairs.push({ fg: "ink (a tab's label, a focus ring in the dock)", bg: "dock glass on " + PASSING, ratio: low(m.ink, docked), min: T });
+  pairs.push({ fg: "ink (the mini bar's lines and glyph)", bg: "perch glass on " + PASSING, ratio: low(m.ink, perched), min: T });
+  pairs.push({ fg: "ink (a tab under a pointer)", bg: `hover on dock or perch glass on a mesh or a ground (${2 * (pb.length - 1)} sampled)`, ratio: low(m.ink, [...shadeOver(m.glass.dock), ...shadeOver(m.glass.perch)]), min: T });
+  pairs.push({ fg: "accent (the current tab)", bg: "the lens on dock glass on " + PASSING, ratio: low(m.accent, on(m.glass.lens, docked)), min: T });
   add("on-pill", m.onPill, "pill", m.pill, T);
   add("on-accent", sh.onAccent, "accent", m.accent, T);
   add("on-accent (the danger pill)", sh.onAccent, "neg (the danger pill)", sh.neg, T);
@@ -462,7 +512,7 @@ const TURNS = [["dusk", "lagoon"], ["lagoon", "flare"], ["flare", "dusk"]];
    Lagoon, minute 33) */
 const OKLAB = { light: new Set(STOPS), dark: new Set([...STOPS, "accent"]) };
 const GROUNDS = new Set(["base", "surface", "raised", "well", ...STOPS, ...["wash-1", "wash-2", "wash-3"],
-  "glass-capsule", "glass-mini", "glass-sheet", "glass-tile", "solid-capsule", "solid-mini", "solid-sheet", "solid-circle"]);
+  "glass-capsule", "glass-mini", "glass-sheet", "glass-tile", "glass-dock", "glass-perch", "glass-lens", "solid-capsule", "solid-mini", "solid-sheet", "solid-circle"]);
 /* the turn's share at a minute, as the CSS writes it (to four places of a per cent), and the two legs of a turn that goes
    by a way-point: the first leg (--amb-turn-a) is min(2t, 100%), the second (--amb-turn-b) max(2t - 100%, 0%) */
 const share = (n) => Number(((n * 100) / 60).toFixed(4));
@@ -499,7 +549,7 @@ function between(a, b, n, half, via = {}) {
   const at = (k) => (half.has(k) ? (n < 30 ? 0 : 1) : share(n) / 100);
   const mix = (k, x, y) => (via[k] ? labVia(x, via[k], y, n) : (OKLAB[a.mode].has(k) ? labMix : lerp)(x, y, at(k)));
   const g = Object.fromEntries(["base", "surface", "raised", "well"].map((k) => [k, mix(k, a.g[k], b.g[k])]));
-  const glass = Object.fromEntries(["capsule", "mini", "sheet", "tile"].map((k) => [k, [...mix("glass-" + k, a.glass[k], b.glass[k]), Math.max(a.glass[k][3], b.glass[k][3])]]));
+  const glass = Object.fromEntries(["capsule", "mini", "sheet", "tile", "dock", "perch", "lens"].map((k) => [k, [...mix("glass-" + k, a.glass[k], b.glass[k]), Math.max(a.glass[k][3], b.glass[k][3])]]));
   const solid = Object.fromEntries(["capsule", "mini", "sheet"].map((k) => [k, mix("solid-" + k, a.solid[k], b.solid[k])]));
   const stops = a.stops.map((c, i) => mix(STOPS[i], c, b.stops[i]));
   const pill = mix("pill", a.pill, b.pill);
@@ -551,6 +601,7 @@ const moodVals = (m) => ({
   pill: hex(m.pill), "on-pill": hex(m.onPill),
   "glass-capsule": rgba(m.glass.capsule, m.glass.capsule[3]), "glass-mini": rgba(m.glass.mini, m.glass.mini[3]),
   "glass-sheet": rgba(m.glass.sheet, m.glass.sheet[3]), "glass-tile": rgba(m.glass.tile, m.glass.tile[3]),
+  "glass-dock": rgba(m.glass.dock, m.glass.dock[3]), "glass-perch": rgba(m.glass.perch, m.glass.perch[3]), "glass-lens": rgba(m.glass.lens, m.glass.lens[3]),
   "solid-capsule": hex(m.solid.capsule), "solid-mini": hex(m.solid.mini), "solid-sheet": hex(m.solid.sheet),
   "solid-circle": hex(m.dark ? m.g.well : WHITE),
   ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])),
@@ -561,6 +612,9 @@ const modeVals = (sh) => ({
   "on-accent": hex(sh.onAccent), pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn),
   line: sh.css.line, rim: sh.css.rim, sheen: sh.css.sheen, scrim: sh.css.scrim, hover: rgba(HOVER[sh.mode], HOVER[sh.mode][3]),
   "shadow-float": sh.css.float, "shadow-card": sh.css.card, "glass-circle": rgba(sh.circle, sh.circle[3]),
+  "glass-clear": rgba(sh.clear, sh.clear[3]), "glass-word": rgba(sh.word, sh.word[3]), "glass-float": rgba(sh.float, sh.float[3]),
+  "rim-lit": sh.css.lit, "rim-dim": sh.css.dim, "rim-end": sh.css.end, "rim-edge": sh.css.edge,
+  "shadow-glass": ["0 0 0 0.5px " + sh.css.edge, sh.css.glow, sh.css.drop].join(", "), "shadow-dock": ["0 0 0 0.5px " + sh.css.edge, sh.css.glow, sh.css.float].join(", "),
 });
 const rule = (sels, lines) => `${sels.join(",\n")} {\n${lines.join("\n")}\n}`;
 
@@ -603,6 +657,8 @@ function build() {
     for (const m of moods) m.water = water(m, sh);
     for (const m of moods) m.wash = wash(m, sh);
     for (const m of moods) m.glass.tile = tile(m, sh);
+    Object.assign(sh, clearShared(mode, moods, sh));
+    for (const m of moods) Object.assign(m.glass, clearDock(m));
     for (const m of moods) {
       const { pairs, hues, eyes, inky } = measure(m, sh);
       (report.moods[m.key] ||= { name: MOODS[m.key].name, was: MOODS[m.key].was, saltqr: MOODS[m.key].saltqr, vault: MOODS[m.key].vault, seeds: MOODS[m.key].seeds })[mode] = {
@@ -613,7 +669,8 @@ function build() {
           pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn), pill: hex(m.pill), "on-pill": hex(m.onPill),
           ...Object.fromEntries(m.series.map((c, i) => ["series-" + (i + 1), hex(c)])), water: hex(m.water),
           ...Object.fromEntries(m.kinds.map((c, i) => ["kind-" + (i + 1), hex(c)])) },
-        glass: { capsule: m.glass.capsule[3], mini: m.glass.mini[3], sheet: m.glass.sheet[3], circle: sh.circle[3], tile: m.glass.tile[3] },
+        glass: { capsule: m.glass.capsule[3], mini: m.glass.mini[3], sheet: m.glass.sheet[3], circle: sh.circle[3], tile: m.glass.tile[3],
+          clear: sh.clear[3], word: sh.word[3], float: sh.float[3], dock: m.glass.dock[3], perch: m.glass.perch[3], lens: m.glass.lens[3] },
         lowestText: Math.min(...pairs.filter((p) => p.min === TARGET.floorText).map((p) => p.ratio)),
         lowestEdge: Math.min(...pairs.filter((p) => p.min === TARGET.floorEdge).map((p) => p.ratio)),
         pairs,

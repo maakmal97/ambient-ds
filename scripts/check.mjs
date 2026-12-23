@@ -42,6 +42,7 @@ for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css
   ok(name + " names no colour: every one is a token", !/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(css), (css.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []).slice(0, 4).join(" "));
   ok(name + " uses dvh, never vh", !/[\d.]v[hw]\b/.test(css));
   ok(name + " never scrolls sideways, but inside a sliding segment (0.7.32) or a wide table's frame (0.7.38)", !/overflow-x:\s*(auto|scroll)/.test(css.replace(/\.amb-segment--slide \{[^}]*\}/, "").replace(/\.amb-wide \{[^}]*\}/, "")));
+  ok(name + " never writes a media query as a not round a feature Safari does not know (the whole query is then false there: 0.7.74)", !/@media[^{]*\bnot\s*\([^{]*prefers-reduced-transparency/.test(css));
   ok(name + " puts no blur filter on a layer (glass is backdrop-filter)", !/(?<!backdrop-)filter:\s*blur/.test(css));
   ok(name + " draws no scrollbar back", !/scrollbar-(width|color|gutter)|::-webkit-scrollbar/.test(css));
   /* 0.7.34: a mark's letter is sized on its shape's 24 grid, not in screen px, so it is left out here and measured as drawn, below */

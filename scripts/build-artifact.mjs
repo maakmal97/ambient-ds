@@ -215,7 +215,11 @@ const COLOUR_USE = {
   "mesh-1": "First stop of the mood's mesh. Only the ink reads on it.", "mesh-2": "Second stop of the mood's mesh. Only the ink reads on it.", "mesh-3": "Third stop of the mood's mesh. Only the ink reads on it.",
   ink: "Text and icons on every ground, and the only ink on the mesh.", "ink-2": "Second lines and labels on base, surface, raised and well. Never on the mesh.", "ink-3": "Hints and times on base, surface and raised. Never on the mesh.",
   "line-field": "A field's edge and any line that carries meaning: 3:1 on base and surface.", pill: "The pill's fill.", "on-pill": "Text and icons on the pill.",
-  "glass-capsule": "The tab bar and the save bar: this fill behind a blur.", "glass-mini": "The mini bar: this fill behind a blur.", "glass-sheet": "A sheet: this fill behind a blur.", "glass-circle": "A circle button on the mesh: this fill behind a blur.",
+  "glass-capsule": "The tab bar and the save bar: this fill behind a blur.", "glass-mini": "The mini bar: this fill behind a blur.", "glass-sheet": "A sheet: this fill behind a blur.", "glass-clear": "A circle button or a glyph on the mesh, under a glyph in the ink: this fill behind a blur. Never under a word.", "glass-word": "A chip on the mesh: this fill behind a blur, under a word or two in the ink.",
+  "glass-float": "The app bar's circles, over whatever scrolls: this fill behind a blur, under a glyph in the ink.", "glass-dock": "The tab bar on a phone: this fill behind a blur, under words in the ink.", "glass-perch": "The mini bar on a phone: this fill behind a blur, under words in the ink.",
+  "glass-lens": "The patch the current tab stands on, over the tab bar's glass, where the accent holds.",
+  "rim-lit": "The lit corner of a clear glass rim, at the top left.", "rim-dim": "The unlit middle of a clear glass rim.", "rim-end": "The far corner of a clear glass rim, and the top edge of a sheet.", "rim-edge": "The half pixel round a clear glass rim that parts it from what is behind.",
+  "glass-circle": "A circle button on the mesh: this fill behind a blur.",
   "solid-capsule": "The tab bar and the save bar where a blur cannot be drawn.", "solid-mini": "The mini bar where a blur cannot be drawn.", "solid-sheet": "A sheet where a blur cannot be drawn.", "solid-circle": "A circle button where a blur cannot be drawn.",
   accent: "The mood's own accent (Lagoon a teal-cyan, Flare a rose, Dusk a violet, Slate a blue), following the hour with the mood: links, the current tab, focus rings and the accent pill, on base, surface and glass. Kept apart from pos, neg and warn. Never on the mesh.", "on-accent": "Text on the accent pill.",
   "series-1": "A chart's first series, the strongest: a bar, a line, a piece of a share bar, a legend's key, a calendar's mark. On base, surface and well; never text, never a state.", "series-2": "A chart's second series. On base, surface and well; never text, never a state.",
@@ -242,7 +246,7 @@ for (const m of TOKENS.matchAll(/^\s*--amb-([a-z0-9-]+):\s*var\(--amb-on-light, 
       colours.push({ name: `${mood}-${name}`, value: { light: l, dark: d }, usage: `${usage || "A colour of the mood."} In CSS: \`var(--amb-${name})\` under \`data-mood="${mood}"\`.` });
     }
   } else if (isColour(light) && isColour(dark)) colours.push({ name, value: { light, dark }, usage: `${usage || "The same in every mood."} In CSS: \`var(--amb-${name})\`.` });
-  else if (/^shadow-/.test(name)) shadows.push({ name, value: { light, dark }, usage: (name === "shadow-float" ? "Under glass that floats: the dock, a toast, a sheet." : "Under a plate, a pane and a tile.") + ` In CSS: \`var(--amb-${name})\`.` });
+  else if (/^shadow-/.test(name)) shadows.push({ name, value: { light, dark }, usage: ({ "shadow-float": "Under what floats and is a ground: a sheet, a code's frame.", "shadow-glass": "Under a small part of clear glass: its edge, the light at its foot and its drop.", "shadow-dock": "Under the dock, the mini bar, the save bar and a toast: their edge, the light at their foot and their drop." }[name] || "Under a plate, a pane and a tile.") + ` In CSS: \`var(--amb-${name})\`.` });
   else skipped.push(name);
 }
 for (const t of scale.filter((x) => /^qr-/.test(x.name))) colours.push({ name: t.name, value: { light: t.value, dark: t.value }, usage: `${COLOUR_USE[t.name]} In CSS: \`var(--amb-${t.name})\`.` });

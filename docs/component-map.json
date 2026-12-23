@@ -1,8 +1,8 @@
 [
 {"id":1,"name":"Fluid Mesh Gradient Background","decision":"kept","now":".amb-mesh","why":"Painted as gradients, not blurred discs, so nothing re-blurs a layer the size of the screen. The stops are solved so the ink reads on every blend of them."},
-{"id":2,"name":"Surface Material: Heavy Chromatic Glass","decision":"kept","now":"--amb-glass-capsule","why":"The tab bar and the save bar. Solid where the browser cannot blur, or the person asks for less transparency."},
-{"id":3,"name":"Surface Material: Elevated Bar Glass","decision":"kept","now":"--amb-glass-mini","why":"The mini bar and the toast."},
-{"id":4,"name":"Surface Material: Circular Control Glass","decision":"kept","now":".amb-circle, --amb-glass-circle","why":"Every round control on the mesh."},
+{"id":2,"name":"Surface Material: Heavy Chromatic Glass","decision":"kept","now":"--amb-glass-dock, --amb-glass-capsule","why":"The tab bar, clear on a phone and frosted beside a rail; the save bar, frosted. Solid where the browser cannot blur, or the person asks for less transparency."},
+{"id":3,"name":"Surface Material: Elevated Bar Glass","decision":"kept","now":"--amb-glass-perch, --amb-glass-mini","why":"The mini bar, clear on a phone; the toast, frosted."},
+{"id":4,"name":"Surface Material: Circular Control Glass","decision":"kept","now":".amb-circle, --amb-glass-clear, --amb-glass-float, --amb-glass-circle","why":"Every round control: clear on the mesh and in the app bar, frosted on a ground."},
 {"id":5,"name":"Primary Typography: Hero Display Bold","decision":"kept","now":".amb-hero__title","why":"28px bold on a phone and 34px from 720px, in the system's own face. Tabular figures, so a balance does not shift as it changes."},
 {"id":6,"name":"Personalised Attribution Subtitle","decision":"kept","now":".amb-hero__sub","why":"17px. The words are the app's own; Salt QR's build refuses the owner's name, so the specimen carries none."},
 {"id":7,"name":"Secondary Typography: List Title Medium","decision":"merged","now":".amb-row__title","why":"A row's title is the only place it is used. 16px medium, two lines before it cuts."},

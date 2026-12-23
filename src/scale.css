@@ -77,6 +77,9 @@
   --amb-blur-mini: 36px;
   --amb-blur-circle: 18px;
   --amb-blur-sheet: 28px;
+  --amb-blur-clear: 10px;
+  --amb-blur-float: 12px;
+  --amb-blur-dock: 18px;
 
   /* The field behind a payment code and a plain code's ink: the same in both modes, so a code
      always scans. The system frames a code and never draws, rounds or covers one. */
