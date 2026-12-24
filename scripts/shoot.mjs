@@ -7833,6 +7833,45 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 }
 /* ---- end of 0.7.77's dropped trail and link row ---- */
 
+/* ---- 0.7.78's lede with actions and lone mark ---- under a lede's actions the next block stands 16px down, as under a lede without them, in a
+   screen and in a stack's place; and in a shell of 300px (under 20rem, where a row's trail drops under its words) a trail that is the open mark
+   alone stays at the row's end, level with the words, while one with a figure still drops. Read at 300 and 390px, light and dark. */
+{
+  const bad = [], seen = [];
+  for (const scheme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width: 800, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const mark = '<svg class="amb-icon amb-row__more" aria-hidden="true"><use href="#amb-chevron"/></svg>', row = (thumb, fig) => `<li><button type="button" class="amb-row">${thumb ? '<span class="amb-thumb" aria-hidden="true">HM</span>' : ""}<span class="amb-row__text"><span class="amb-row__title">Harbour Mart, the whole of its account</span><span class="amb-row__sub">Paid by the week</span></span><span class="amb-row__trail">${fig ? `<span class="amb-row__amount">${fig}</span>` : ""}${mark}</span></button></li>`;
+        const lede = (acts) => `<div class="amb-lede"><p class="amb-lede__label">Owed to you</p><p class="amb-lede__figure">MYR 345.00</p>${acts ? '<p class="amb-lede__acts"><button type="button" class="amb-pill">Remind</button></p>' : ""}</div><h2 class="amb-section amb-section--quiet">Who</h2><ul class="amb-list amb-list--card">${row(true)}${row(false)}${row(true, "MYR 90.00")}</ul>`;
+        const frame = (id, w, acts) => `<div class="amb-frame w${w}" id="${id}"><div class="amb-shell" data-mood="lagoon"><main class="amb-screen">${lede(acts)}</main></div></div>`;
+        document.body.innerHTML = '<div class="amb" id="hold">' + frame("a300", 300, 1) + frame("b300", 300, 0) + frame("a390", 390, 1) + frame("b390", 390, 0) + "</div>";
+        const cut = new CSSStyleSheet(); cut.replaceSync(".w300 { width: 302px; } .w390 { width: 392px; } #hold .amb-shell { height: 600px; }"); document.adoptedStyleSheets = [cut];
+        const R = (e) => e.getBoundingClientRect(), gap = (id) => { const l = document.querySelector("#" + id + " .amb-lede"); return R(l.nextElementSibling).top - R(l.lastElementChild).bottom; };
+        const rows = (id) => [...document.querySelectorAll("#" + id + " .amb-row")].map((x) => { const t = R(x.querySelector(".amb-row__text")), m = R(x.querySelector(".amb-row__more")), b = R(x), p = parseFloat(getComputedStyle(x).paddingRight); return { under: m.top >= t.bottom - 1, end: b.right - p - m.right, mid: (m.top + m.bottom) / 2 - (t.top + t.bottom) / 2, room: m.left - t.right, side: x.scrollWidth - x.clientWidth }; });
+        return { gap: Object.fromEntries(["a300", "b300", "a390", "b390"].map((k) => [k, gap(k)])), small: rows("a300"), wide: rows("a390") };
+      });
+      if (said.length) bad.push(`${scheme}: ${said[0]}`);
+      for (const w of ["300", "390"]) if (Math.abs(r.gap["a" + w] - r.gap["b" + w]) > 0.6) bad.push(`${scheme}: ${w}px: the head stands ${r.gap["a" + w].toFixed(1)}px under a lede's actions and ${r.gap["b" + w].toFixed(1)} under a lede without them`);
+      r.small.forEach((x, i) => { if (i < 2 ? x.under : !x.under) bad.push(`${scheme}: 300px row ${i}: the mark ${x.under ? "dropped under" : "stayed beside"} the words`); });
+      r.wide.forEach((x, i) => { if (x.under) bad.push(`${scheme}: 390px row ${i}: the mark dropped under the words`); });
+      [...r.small.slice(0, 2), ...r.wide].forEach((x, i) => { if (Math.abs(x.end) > 1 || Math.abs(x.mid) > 1) bad.push(`${scheme}: row ${i}: the mark stands ${x.end.toFixed(1)}px short of the row's end and ${x.mid.toFixed(1)}px off the words' middle`); });
+      r.small.slice(0, 2).forEach((x, i) => { if (x.room > 16.5) bad.push(`${scheme}: 300px row ${i}: ${x.room.toFixed(1)}px stand empty between the words and the mark`); });
+      [...r.small, ...r.wide].forEach((x, i) => { if (x.side > 0) bad.push(`${scheme}: row ${i} runs ${x.side}px over`); });
+      seen.push(`${scheme}: ${JSON.stringify(r.gap)}`);
+    } catch (e) { bad.push(`${scheme}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.78's lede with actions and lone mark: one gap under a lede with or without actions, a lone mark at the row's end${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.78's lede with actions and lone mark", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.78's lede with actions and lone mark ---- */
+
 /* ---- 0.7.72's file and attach menu ---- a file in a thread (theirs, theirs sealed, mine Seen with a long name, mine no longer kept), a file
    ready in the box and the box's one circle that opens a menu of what it attaches, read in the shooting browser at 320 and 390 by touch
    and 1180 by mouse, light and dark, and at 390 with the text at 200%. Each file: its glyph a 44px round tile on the surface at the file's
