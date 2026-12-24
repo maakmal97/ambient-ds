@@ -377,7 +377,16 @@ const L66 = (...ab) => { let s = LEAD66; for (let i = 0; i < ab.length; i += 2) 
 const KICK66 = '<p class="amb-hero__kicker">Open until 17:00</p>', LINE66 = '<p class="amb-lede__line">1 bill is due. 1 account is low.</p>', ACTS66 = /<p class="amb-lede__acts">[\s\S]*?<\/p>/.exec(LEAD66)[0];
 const PAY66 = '<button type="button" class="amb-pill">Pay Harbour Mart</button>', APP66 = '<button type="button" class="amb-pill amb-pill--quiet">Approve</button>', MORE66 = '<svg class="amb-icon amb-row__more" aria-hidden="true"><use href="#amb-chevron"/></svg>';
 const HEAD66 = '<h2 class="amb-section amb-section--quiet">To do</h2>', FIG66 = '<p class="amb-lede__figure">MYR 152.00</p>', LAB66 = '<p class="amb-lede__label">To pay now</p>';
+/* 0.7.76: a lede under a place's segment, and the count of a tab bar's tabs */
+const SEG76 = '<div class="amb-stack"><div class="amb-segment" role="group" aria-label="Part of Money"><button type="button" class="amb-segment__opt" value="owed" aria-pressed="true">Owed</button><button type="button" class="amb-segment__opt" value="year" aria-pressed="false">This year</button></div></div>';
+const TAB76 = (n) => '<button type="button" class="amb-tab" value="t' + n + '"><svg class="amb-icon" aria-hidden="true"><use href="#amb-home"/></svg><span>Place ' + n + '</span></button>';
+const TABS76 = (n, shell) => { const nav = /<nav class="amb-tabbar"[^>]*>/.exec(work)[0], first = TAB76(1).replace('class="amb-tab"', 'class="amb-tab" aria-current="page"'); let s = work.replace(/<nav class="amb-tabbar"[\s\S]*?<\/nav>/, nav + first + Array.from({ length: n - 1 }, (_, i) => TAB76(i + 2)).join("") + "</nav>"); s = s.replace(/class="amb-shell[^"]*"/, (c) => { const base = c.slice(7, -1).split(" ").filter((x) => x !== "amb-shell--work"); return 'class="' + base.concat(shell ? ["amb-shell--work"] : []).join(" ") + '"'; }); return s; };
 const CASES = [
+  ["tabs 76: a lede under the segment that chooses the place's part, as it stands", L66('<div class="amb-lede">', SEG76 + '<div class="amb-lede">'), null],
+  ["tabs 76: five tabs, as they stand", TABS76(5, false), null],
+  ["tabs 76: six tabs in a working shell, as they stand", TABS76(6, true), null],
+  ["tabs 76: six tabs in a shell that is no working shell", TABS76(6, false), "a tab bar of 6 tabs"],
+  ["tabs 76: seven tabs in a working shell", TABS76(7, true), "a tab bar of 7 tabs"],
   ["a fold of rows in a record", FOLDED, null],
   ["a fold without amb-disclose", FOLDED.replace('class="amb-disclose amb-disclose--fold"', 'class="amb-disclose--fold"'), "a fold is"],
   ["a fold on a paper", paper.replace('<div class="amb-stack">', '<div class="amb-stack">' + FOLD12), "a row that opens on a paper"],
