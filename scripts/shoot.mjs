@@ -7795,6 +7795,44 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 }
 /* ---- end of 0.7.76's room round a lede ---- */
 
+/* ---- 0.7.77's dropped trail and link row ---- a row whose trail holds a figure over a longer or a shorter word, in a shell of 300px (under
+   20rem, where the trail drops under the words) and one of 390px: dropped, the two stand on the words' own left edge; beside them, they end
+   on one right edge as before. And a menu row that is a link is drawn as the button beside it: no underline, the same ink. */
+{
+  const bad = [], seen = [];
+  for (const scheme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width: 800, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const row = (thumb, fig, word) => `<li><button type="button" class="amb-row">${thumb ? '<span class="amb-thumb" aria-hidden="true">HM</span>' : ""}<span class="amb-row__text"><span class="amb-row__title">Harbour Mart</span></span><span class="amb-row__trail"><span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">${fig}</span><span class="amb-row__sub">${word}</span></span><svg class="amb-icon amb-row__more" aria-hidden="true"><use href="#amb-chevron"/></svg></span></button></li>`;
+        const frame = (w) => `<div class="amb-frame" id="f${w}"><div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><ul class="amb-list amb-list--card">${row(true, "MYR 1,900.00", "Buy")}${row(true, "36", "Collect today")}${row(false, "MYR 1,900.00", "Buy")}</ul></main></div></div>`;
+        document.body.innerHTML = '<div class="amb" id="hold">' + frame(300) + frame(390) + '<div class="amb-menu-at"><button type="button" class="amb-circle" aria-label="More" aria-expanded="true" aria-controls="m77">M</button><div class="amb-menu" id="m77"><button type="button" class="amb-menu__item">Pin</button><a class="amb-menu__item" href="#x">Approve</a></div></div></div>';
+        const cut = new CSSStyleSheet(); cut.replaceSync("#f300 { width: 302px; } #f390 { width: 392px; } #hold .amb-shell { height: 400px; }"); document.adoptedStyleSheets = [cut];
+        const T = (e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return [b.left, b.right, b.top]; };
+        const rows = (id) => [...document.querySelectorAll(id + " .amb-row")].map((x) => ({ title: T(x.querySelector(".amb-row__title")), fig: T(x.querySelector(".amb-row__amount")), word: T(x.querySelector(".amb-row__trail .amb-row__sub")) }));
+        const [b, a] = document.querySelectorAll(".amb-menu__item"), cs = getComputedStyle(a), cb = getComputedStyle(b);
+        return { small: rows("#f300"), wide: rows("#f390"), line: cs.textDecorationLine, same: cs.color === cb.color && cs.fontWeight === cb.fontWeight, wS: document.querySelector("#f300 .amb-shell").clientWidth, wW: document.querySelector("#f390 .amb-shell").clientWidth };
+      });
+      if (said.length) bad.push(`${scheme}: ${said[0]}`);
+      if (r.wS !== 300 || r.wW !== 390) bad.push(`${scheme}: the shells are ${r.wS} and ${r.wW}px, not 300 and 390`);
+      r.small.forEach((x, i) => { if (x.fig[2] <= x.title[2] + 4) bad.push(`${scheme}: 300px row ${i}: the trail has not dropped, so nothing is read`); if (Math.abs(x.fig[0] - x.title[0]) > 1 || Math.abs(x.word[0] - x.title[0]) > 1) bad.push(`${scheme}: 300px row ${i}: words at ${x.title[0].toFixed(1)}, figure at ${x.fig[0].toFixed(1)}, its word at ${x.word[0].toFixed(1)}`); });
+      r.wide.forEach((x, i) => { if (Math.abs(x.fig[1] - x.word[1]) > 1) bad.push(`${scheme}: 390px row ${i}: the figure ends at ${x.fig[1].toFixed(1)}, its word at ${x.word[1].toFixed(1)}`); });
+      if (r.line !== "none") bad.push(`${scheme}: a link row is underlined (${r.line})`);
+      if (!r.same) bad.push(`${scheme}: a link row is not drawn as the button beside it`);
+      seen.push(`${scheme}: ${JSON.stringify(r.small.map((x) => [x.title[0], x.fig[0], x.word[0]].map(Math.round)))}`);
+    } catch (e) { bad.push(`${scheme}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.77's dropped trail and link row: the figure and its word on the words' edge, a link row with no underline${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.77's dropped trail and link row", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.77's dropped trail and link row ---- */
+
 /* ---- 0.7.72's file and attach menu ---- a file in a thread (theirs, theirs sealed, mine Seen with a long name, mine no longer kept), a file
    ready in the box and the box's one circle that opens a menu of what it attaches, read in the shooting browser at 320 and 390 by touch
    and 1180 by mouse, light and dark, and at 390 with the text at 200%. Each file: its glyph a 44px round tile on the surface at the file's
