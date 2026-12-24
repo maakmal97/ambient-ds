@@ -2440,6 +2440,20 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
     .amb-split--panes > .amb-stack > .amb-foot::after { content: none; }
   }
 }
+/* The version (0.7.75): which build the app is, the quietest line a screen has, at its foot on the right. The app writes one
+   attribute on its screen, data-amb-version="v2.0.0", and the stylesheet draws it in the room the screen already keeps under its
+   last part, so it takes no height, stands on no part and is no part's last child: a foot, a place and panes are as they were. A
+   screen shorter than the window holds it at the window's foot; a longer one shows it at the end of the scroll. It is
+   sent to the window's foot and stops at the screen's own padding, so it clears a dock, a rail's gap and a phone's safe area alike. */
+.amb-screen[data-amb-version]::after { content: attr(data-amb-version); position: sticky; z-index: 2; top: 100dvh; display: block; height: 0; padding-inline: var(--amb-space-4); font-size: var(--amb-text-caption); font-weight: 500; line-height: var(--amb-space-6); letter-spacing: 0; text-align: end; font-variant-numeric: tabular-nums; color: var(--amb-ink-3); pointer-events: none; }
+@container amb (min-width: 960px) {
+  @media (min-height: 640px) {
+    /* panes run to the screen's foot and scroll apart, so it stands in the corner of the last one, in the room each keeps under its
+       last part, on the base, which hides what scrolls under it */
+    .amb-screen[data-amb-version]:is(:has(> .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])), :where(:has(> .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]))))::after { position: absolute; top: auto; right: var(--amb-inset-r); bottom: var(--amb-safe-bottom); height: auto; padding-inline: var(--amb-space-5) var(--amb-space-4); background: linear-gradient(to right, transparent, var(--amb-base) var(--amb-space-5)); }
+  }
+}
+@media print { .amb-screen[data-amb-version]::after { content: none; } }
 /* on paper the panes are one column that runs on and the foot stays where it stands, with no fade */
 @media print {
   .amb-screen:is(:has(> .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])), :where(:has(> .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden]), > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-place:not([hidden]) > .amb-split--panes:not([hidden])))) { display: block; overflow: visible; }

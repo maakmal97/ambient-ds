@@ -123,6 +123,16 @@ for (const n of HOURLY) {
   else if (mood === "slate") bad(n, `data-amb-hour on ${open(n)} written data-mood="slate": slate is the system at rest and never turns. Take data-amb-hour off, or write the mood the page shows with no script (lagoon, flare or dusk) and let the hour turn it`);
 }
 
+/* ---- the version (0.7.75): one attribute on a screen, three figures after a v ---- */
+{
+  const FIX = 'the app\'s version stands on its screen and the stylesheet draws it at the foot, on the right: <main class="amb-screen" data-amb-version="v2.0.0">';
+  for (const n of find(top, (x) => /(?:^|\s)data-amb-version(?=[\s=/]|$)/.test(x.attrs))) {
+    const v = attr(n, "data-amb-version");
+    if (!n.cls.includes("amb-screen")) bad(n, `data-amb-version on ${open(n)}: ${FIX}`);
+    else if (!/^v\d{1,3}(?:\.\d{1,3}){2}$/.test(v || "")) bad(n, `data-amb-version="${v || ""}": it is a v and three figures, major, minor and fix, with no words. ${FIX}`);
+  }
+}
+
 /* ---- evidence: one of four words, and a source in one format ---- */
 const CLAIMS = { verified: "Verified", estimate: "Estimate", assumption: "Assumption", unverified: "Unverified" };
 for (const n of find(top, is("amb-claim"))) {
