@@ -1162,6 +1162,13 @@ const CASES = [
   ["thread: a photo seen large outside a sheet", T60('<form class="amb-compose">', '<p><img class="amb-sheet__pic" src="./photo.jpg" alt="Photo from Harbour Mart"></p>\n<form class="amb-compose">'), "outside its part: a photo seen large"],
   ["thread: a photo seen large with no alt", T60('<form class="amb-compose">', '<p><img class="amb-sheet__pic" src="./photo.jpg"></p>\n<form class="amb-compose">'), "a photo seen large is"],
   /* 0.7.66: a screen that leads with one thing */
+  ["version: on the screen, as it stands", L66('<main class="amb-screen"', '<main class="amb-screen" data-amb-version="v2.0.0"'), null],
+  ["version: three figures of two digits, as it stands", L66('<main class="amb-screen"', '<main class="amb-screen" data-amb-version="v12.10.31"'), null],
+  ["version: on the shell", L66('<div class="amb-shell"', '<div class="amb-shell" data-amb-version="v2.0.0"'), "the app's version stands on its screen"],
+  ["version: with no v", L66('<main class="amb-screen"', '<main class="amb-screen" data-amb-version="2.0.0"'), "it is a v and three figures"],
+  ["version: two figures", L66('<main class="amb-screen"', '<main class="amb-screen" data-amb-version="v2.0"'), "it is a v and three figures"],
+  ["version: a word after it", L66('<main class="amb-screen"', '<main class="amb-screen" data-amb-version="v2.0.0 beta"'), "it is a v and three figures"],
+  ["version: written bare", L66('<main class="amb-screen"', '<main class="amb-screen" data-amb-version'), "it is a v and three figures"],
   ["lead: a lead hero, a lede with two actions, a quiet head and a list on a card whose row opens, as it stands", L66(), null],
   ["lead: a lead hero with no kicker, as it stands", L66(KICK66, ""), null],
   ["lead: a lede of a label and a figure alone, as it stands", L66(LINE66, "", ACTS66, ""), null],

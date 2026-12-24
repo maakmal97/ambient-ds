@@ -1808,7 +1808,7 @@ const html = `<!DOCTYPE html>
 ${SPRITE}
 <div class="amb-shell amb-shell--rail" id="page" data-mood="lagoon">
 <div class="amb-appbar"><span></span><button type="button" class="amb-circle" id="theme" aria-label="Switch between light and dark">${ic("moon")}</button></div>
-<main class="amb-screen amb-screen--docked spec-page" id="top">
+<main class="amb-screen amb-screen--docked spec-page" id="top" data-amb-version="v${VERSION}">
 <header class="amb-hero amb-mesh">
 <span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version ${VERSION}</span>
 <h1 class="amb-hero__title">Ambient</h1>

@@ -8296,6 +8296,80 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   audits.push({ what: "0.7.74's clear glass", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.74's clear glass ---- */
+/* ---- 0.7.75's version ---- one attribute on a screen, data-amb-version, drawn by the stylesheet at the screen's foot on the right. Read as
+   pixels, since no box can be asked of an ::after: each view is shot with the attribute and without it, and what differs is the mark. Nine
+   views, light and dark: the work screen at 390 by touch (a dock and a foot), at 1180 by 820 (panes that scroll apart) and at 1180 by 600 (a
+   rail, one scroll), the report at 390 and 1180 (no dock), the report and the work screen cut to their heroes (shorter than the window), and
+   the work screen's second pane filled with the ink, which scrolls under the corner and is hidden there by the base.
+   (a) The mark alone differs: it ends 16px from the screen's end, no taller than its line, over the dock or in the last 24px of the
+   window, and nothing else on the screen has moved. (b) 12px, 500, ink-3 at 4.5:1 or more on what is drawn under it. (c) On a screen
+   longer than the window nothing of it shows before the end of the scroll. (d) It takes no height: the scroll is as long without it.
+   (e) A tap where it stands reaches what is under it. (f) Print draws none. */
+{
+  const bad = [], seen = [], SITE = URL;
+  const views = [["work", 390, 844, true], ["work", 1180, 820, false], ["work", 1180, 600, false], ["report", 390, 844, true], ["report", 1180, 820, false], ["short", 390, 844, true], ["workshort", 390, 844, true], ["workshort", 1180, 820, false], ["dark", 1180, 820, false]];
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  let low = 99;
+  for (const [name, width, height, touch] of views) for (const scheme of ["light", "dark"]) {
+    const K = `${name} ${width} by ${height} ${scheme}`, want = (ok, what) => { if (!ok) bad.push(`${K}: ${what}`); };
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: touch, reducedMotion: "reduce" }), page = await context.newPage();
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await page.goto(SITE + (name === "short" ? "report" : name === "workshort" || name === "dark" ? "work" : name) + ".html", { waitUntil: "load" }); await page.waitForTimeout(250);
+      const set = (v, end) => page.evaluate(([v, end, short, dark]) => {
+        const s = document.querySelector(".amb-shell > .amb-screen"); s.style.scrollBehavior = "auto";
+        if (short) for (const k of [...s.children].slice(1)) k.remove();
+        if (dark) { const p = s.querySelector(".amb-split--panes > .amb-stack:last-child"); p.textContent = ""; const f = document.createElement("div"); f.style.cssText = "height:3000px;background:var(--amb-ink)"; p.appendChild(f); }
+        if (v) s.setAttribute("data-amb-version", v); else s.removeAttribute("data-amb-version");
+        s.scrollTop = end ? s.scrollHeight : 0;
+        const c = getComputedStyle(s, "::after"), dock = document.querySelector(".amb-dock"), d = dock && dock.getBoundingClientRect(), pr = document.createElement("i"); pr.style.color = "var(--amb-ink-3)"; s.parentNode.appendChild(pr);
+        const ink3 = getComputedStyle(pr).color; pr.remove();
+        return { sh: s.scrollHeight, ch: s.clientHeight, right: s.getBoundingClientRect().right, content: c.content, fs: c.fontSize, fw: c.fontWeight, color: c.color, ink3, taps: c.pointerEvents, dock: d && d.width > d.height ? d.top : null };
+      }, [v, end, name.endsWith("short"), name === "dark"]);
+      const none = await set("", true), plain = floodPng(await page.screenshot()), on = await set("v2.0.0", true), drawn = floodPng(await page.screenshot());
+      let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, inked = null, far = 0;
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const p = plain.at(x, y), q = drawn.at(x, y), d = Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]);
+        if (d < 24) continue;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        if (d > far) { far = d; inked = [x, y]; }
+      }
+      seen.push({ view: K, box: [x0, y0, x1, y1], ...on });
+      want(on.content === '"v2.0.0"', `its words are ${on.content}`);
+      want(on.sh === none.sh, `the scroll is ${on.sh}px long with it and ${none.sh} without`);
+      if (x1 < 0) { bad.push(`${K}: nothing is drawn at the end of the scroll`); continue; }
+      if (name === "dark") {
+        const base = await page.evaluate(() => { const i = document.createElement("i"); i.style.color = "var(--amb-base)"; document.querySelector(".amb-shell").appendChild(i); const c = getComputedStyle(i).color; i.remove(); return c.match(/[\d.]+/g).slice(0, 3).map(Number); });
+        const under = plain.at(on.right - 30, height - 4), over = drawn.at(on.right - 30, height - 4);
+        want(under.some((v, i) => Math.abs(v - base[i]) > 60), "the ink does not scroll under the corner, so nothing is proved");
+        want(over.every((v, i) => Math.abs(v - base[i]) <= 2), `over a pane that scrolls under it, it stands on ${over}, not the base (${base})`);
+        await context.close(); continue;
+      }
+      const foot = on.dock === null ? height : on.dock;
+      want(Math.abs(on.right - 16 - x1 - 1) <= 1.5, `it ends ${(on.right - x1 - 1).toFixed(1)}px from the screen's end, not 16`);
+      want(x1 - x0 <= 48 && y1 - y0 <= 14, `what differs is ${x1 - x0 + 1} by ${y1 - y0 + 1}px: something beside the mark moved`);
+      want(y0 >= foot - 24 && y1 < foot, `it stands from ${y0} to ${y1}, not in the 24px over ${foot}`);
+      want(on.fs === "12px" && on.fw === "500" && on.color === on.ink3, `it is ${on.fs} at ${on.fw} in ${on.color}, not 12px at 500 in ink-3 (${on.ink3})`);
+      const g = plain.at(x0 - 3, Math.round((y0 + y1) / 2)), ink = on.color.match(/[\d.]+/g).slice(0, 3).map(Number), A = lum(g), B = lum(ink), c = (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05);
+      low = Math.min(low, c); want(c >= 4.5, `it reads ${c.toFixed(2)}:1 on what is under it`);
+      want(on.taps === "none", `it takes taps (${on.taps})`);
+      if (on.sh > on.ch + 40) {
+        await set("", false); const top0 = floodPng(await page.screenshot()); await set("v2.0.0", false); const top1 = floodPng(await page.screenshot()); let moved = 0;
+        for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const p = top0.at(x, y), q = top1.at(x, y); if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) >= 24) moved++; }
+        want(!moved, `${moved} pixels of it show before the end of the scroll`);
+      }
+      await page.emulateMedia({ media: "print" });
+      const print = await page.evaluate(() => getComputedStyle(document.querySelector(".amb-shell > .amb-screen"), "::after").content);
+      want(print === "none", `print draws ${print}`);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.75's version: at the foot of a screen on the right, 9 views in both modes, ${low.toFixed(2)}:1 at the least, nothing moved${ok ? "" : "\n        " + bad.slice(0, 20).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.75's version", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.75's version ---- */
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
