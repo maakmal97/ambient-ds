@@ -7754,9 +7754,46 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
   }
   const ok = !bad.length;
   console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.71's lede in a split: the figure is the large size in a column and one line, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  if (!ok) failed++;
   audits.push({ what: "0.7.71's lede in a split", seen, pass: ok, bad });
 }
 /* ---- end of 0.7.71's lede in a split ---- */
+
+/* ---- 0.7.76's room round a lede ---- a lede under the segment that chooses a place's part, over a stack, in a screen and in a place of a
+   screen, read at 320 and 390 by touch and 1180 by mouse: 16px between the segment's stack and the label and between the lede's foot and
+   the stack after it, as between any two blocks of a screen; straight under the hero it stands where it did; nothing sideways. */
+{
+  const bad = [], seen = [];
+  const views = [[320, true], [390, true], [1180, false]];
+  for (const [width, touch] of views) {
+    const K = `${width}px`;
+    const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, hasTouch: touch }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const hero = '<header class="amb-hero amb-hero--lead amb-mesh"><h1 class="amb-hero__title">Money</h1></header>', seg = '<div class="amb-stack"><div class="amb-segment" role="group" aria-label="Part"><button type="button" class="amb-segment__opt" aria-pressed="true">Owed</button><button type="button" class="amb-segment__opt" aria-pressed="false">Year</button></div></div>';
+        const lede = '<div class="amb-lede"><p class="amb-lede__label">Owed to you</p><p class="amb-lede__figure">MYR 345.00</p></div>', after = '<div class="amb-stack"><p>After</p></div>';
+        const build = (inner) => { const s = document.createElement("div"); s.className = "amb amb-shell"; s.setAttribute("data-mood", "lagoon"); s.innerHTML = '<main class="amb-screen">' + inner + "</main>"; document.body.textContent = ""; document.body.appendChild(s);
+          const l = s.querySelector(".amb-lede"), R = (e) => e.getBoundingClientRect(), p = l.previousElementSibling, n = l.nextElementSibling;
+          return { over: R(l).top - R(p).bottom, under: R(n).top - R(l).bottom, sideways: document.documentElement.scrollWidth > innerWidth }; };
+        return { screen: build(hero + seg + lede + after), place: build('<div class="amb-place">' + hero + seg + lede + after + "</div>"), hero: build(hero + lede + after) };
+      });
+      seen.push(`${K}: ${["screen", "place", "hero"].map((k) => `${k} ${r[k].over.toFixed(1)} over, ${r[k].under.toFixed(1)} under`).join("; ")}`);
+      if (said.length) bad.push(`${K}: ${said[0]}`);
+      for (const k of ["screen", "place"]) if (Math.abs(r[k].over - 16) > 0.6) bad.push(`${K}: a lede under a segment in a ${k} stands ${r[k].over.toFixed(1)}px under it, not 16`);
+      for (const k of ["screen", "place", "hero"]) { if (Math.abs(r[k].under - 16) > 0.6) bad.push(`${K}: a stack stands ${r[k].under.toFixed(1)}px under a lede (${k}), not 16`); if (r[k].sideways) bad.push(`${K}: ${k} scrolls sideways`); }
+      if (Math.abs(r.hero.over) > 0.6) bad.push(`${K}: a lede straight under its hero moved ${r.hero.over.toFixed(1)}px`);
+    } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.76's room round a lede: 16px over it and under it, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.76's room round a lede", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.76's room round a lede ---- */
 
 /* ---- 0.7.72's file and attach menu ---- a file in a thread (theirs, theirs sealed, mine Seen with a long name, mine no longer kept), a file
    ready in the box and the box's one circle that opens a menu of what it attaches, read in the shooting browser at 320 and 390 by touch

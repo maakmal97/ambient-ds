@@ -2384,6 +2384,11 @@ for (const n of find(top, is("amb-thumb--ring"))) {
     bad(n, 'a ringed thumb holding a code: its 2px ring would eat into the code\'s frame, and a payment code is drawn by the app in <figure class="amb-codeframe">, its <div class="amb-codeframe__field"> and nothing over or round it. Take the ring (and the kind) off the thumb, or show the code in its frame');
 }
 
+/* 0.7.76: a tab bar holds five tabs, six in a working shell (the owner's answer of 24 Dec 2026 for Salt Desk: "Six tabs stay") */
+for (const b of find(top, is("amb-tabbar"))) {
+  const n = els(b).filter(is("amb-tab")).length, sh = within(b, "amb-shell"), most = sh && sh.cls.includes("amb-shell--work") ? 6 : 5;
+  if (n > most) bad(b, `a tab bar of ${n} tabs: two to five, six at most in a working shell (amb-shell--work). Put the places used least behind a row of another place`);
+}
 /* ---- 0.7.2, the Salt apps' move: a tab's count, a thumb that holds the app's own mark, a rating, a stepper
    that walks a list. The week is read with the charts (weekOf, above) ---- */
 for (const c of find(top, is("amb-tab__count"))) {
