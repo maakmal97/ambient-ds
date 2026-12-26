@@ -38,7 +38,8 @@
  *                           thread first, and fires amb:line (bubbles; detail.open), so an app that draws its lines again can open
  *                           the same line; Escape shuts an open line, before the sheet it stands in, and gives the focus back to
  *                           its words. One line of a thread is open at a time. A voice note's bar (.amb-msg__voice-bar[aria-controls],
- *                           0.7.73) opens its line's acts the same way; the circle beside it that plays it is the app's
+ *                           0.7.73) opens its line's acts the same way; the circle beside it that plays it is the app's. So does the
+ *                           button last in words that hold a link (.amb-msg__open[aria-controls], 0.7.81); the links are the browser's own
  *   .amb-menu-at            a control and the menu it opens, 0.7.68: a tap or a click on the button that names the menu (aria-controls)
  *                           turns its aria-expanded and the menu's hidden, under the button or over it where the room under is short
  *                           (data-amb-up), toward the start where it would leave the screen (data-amb-flip); an act or a choice in it
@@ -242,7 +243,7 @@
     if ((el = t.closest(".amb-menu-at > [aria-controls]"))) { menuTurn(el); return; }
     if ((el = t.closest(".amb-menu-at > .amb-menu .amb-menu__item"))) { var mbox = el.closest(".amb-menu-at"); menuShut(mbox, mbox.contains(document.activeElement)); }
     if ((el = t.closest(".amb-msg [data-amb-to]")) && msgTo(el)) return;
-    if ((el = t.closest(".amb-msg__text[aria-controls], .amb-msg__voice-bar[aria-controls]"))) { msgActs(el); return; }
+    if ((el = t.closest(MSG_WORDS))) { msgActs(el); return; }
 
     if ((el = t.closest("[data-amb-open]"))) {
       openSheet(document.getElementById(el.getAttribute("data-amb-open")));
@@ -745,7 +746,9 @@
   /* ---- a line of a thread that opens its acts (0.7.60): its words are a button naming the acts under it. One line of a
      thread is open at a time; the app keeps which by amb:line, since it draws its lines again as they change ---- */
   /* 0.7.73: a voice note's bar (its length, beside the circle that plays it) opens its line's acts as a line's words do */
-  var MSG_OPEN = '.amb-msg__text[aria-controls][aria-expanded="true"], .amb-msg__voice-bar[aria-controls][aria-expanded="true"]';
+  /* 0.7.81: a line whose words hold a link keeps them a paragraph, and a button last in it (.amb-msg__open) opens the acts the same way */
+  var MSG_WORDS = ".amb-msg__text[aria-controls], .amb-msg__voice-bar[aria-controls], .amb-msg__open[aria-controls]";
+  var MSG_OPEN = MSG_WORDS.replace(/\[aria-controls\]/g, '[aria-controls][aria-expanded="true"]');
   function msgActs(btn, open) {
     var acts = document.getElementById(btn.getAttribute("aria-controls"));
     if (!acts) return;
@@ -963,7 +966,7 @@
   function msgTo(el) {
     var to = document.getElementById(el.getAttribute("data-amb-to") || ""), from = el.closest(".amb-msg"), th = from && from.closest(".amb-thread");
     if (!to || to === from || !to.classList.contains("amb-msg") || !th || to.closest(".amb-thread") !== th || !to.getClientRects().length) return false;
-    var open = from.querySelector(MSG_OPEN), words = to.querySelector("button.amb-msg__text, button.amb-msg__voice-bar");
+    var open = from.querySelector(MSG_OPEN), words = to.querySelector("button.amb-msg__text, button.amb-msg__voice-bar, button.amb-msg__open");
     if (open) msgActs(open, false);
     if (words) words.focus({ preventScroll: true });
     else { to.setAttribute("tabindex", "-1"); to.focus({ preventScroll: true }); }
