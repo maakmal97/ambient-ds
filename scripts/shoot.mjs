@@ -8775,7 +8775,7 @@ if (look("0.7.85's charts")) {
 
 /* ---- 0.7.86's reading parts ---- at 390 by touch and 1180 by mouse, light and dark. An evidence word's level: the mark filled as far as the
    words say, read as pixels inside its ring (each quarter within 12 in the hundred), its words level with the basis they open. A link in a
-   sentence: 44px tall and hit 20px over and under its middle, no taller a paragraph for it, underlined in the accent. A note's call: 44px each
+   sentence: 44px tall and hit 20px over and under its words, no taller a paragraph for it, underlined in the accent. A note's call: 44px each
    way, hit, on the line of the word it follows, no taller a paragraph; a tap brings its note into view and marks it, and the note's way back
    brings the call back. A quotation: its marks drawn and its words large. A picture: 16:9 as its file is, inside its place, the same room
    before its file comes. Nothing sideways. */
@@ -8801,7 +8801,7 @@ if (look("0.7.86's reading parts")) {
       const a = document.querySelector(".amb-prose .amb-link"), c = document.querySelector("a.amb-call"), p = a.closest("p"), box = (e) => { const r = e.getClientRects()[0]; return { l: r.left, t: r.top, w: r.width, h: r.height }; }, hit = (e, dx, dy) => { const r = e.getClientRects()[0], at = document.elementFromPoint(r.left + r.width / 2 + dx, r.top + r.height / 2 + dy); return !!at && e.contains(at); };
       const plain = p.cloneNode(true); plain.querySelectorAll("a").forEach((x) => { if (x.classList.contains("amb-call")) x.remove(); else x.className = ""; }); p.after(plain); const bare = plain.getBoundingClientRect().height; plain.remove();
       const before = document.createRange(); before.setStart(c.previousSibling, c.previousSibling.length - 1); before.setEnd(c.previousSibling, c.previousSibling.length);
-      return { link: box(a), hits: [hit(a, 0, -20), hit(a, 0, 20)], call: box(c), callHits: [hit(c, 0, -20), hit(c, 0, 20), hit(c, -20, 0), hit(c, 20, 0)], tall: p.getBoundingClientRect().height, bare, gap: before.getBoundingClientRect().top - (box(c).t + 15), near: box(c).l + 19 - before.getBoundingClientRect().right, line: getComputedStyle(a).textDecorationLine, ink: getComputedStyle(a).color, accent: (() => { const d = document.createElement("i"); d.style.color = "var(--amb-accent)"; p.append(d); const v = getComputedStyle(d).color; d.remove(); return v; })() };
+      return { link: box(a), hits: [-20, 20].map((dy) => [-0.4, 0, 0.4].some((k) => hit(a, k * box(a).w, dy)))   /* a call on the line beside it keeps its own 44px of the strip they share */, call: box(c), callHits: [hit(c, 0, -20), hit(c, 0, 20), hit(c, -20, 0), hit(c, 20, 0)], tall: p.getBoundingClientRect().height, bare, gap: before.getBoundingClientRect().top - (box(c).t + 15), near: box(c).l + 19 - before.getBoundingClientRect().right, line: getComputedStyle(a).textDecorationLine, ink: getComputedStyle(a).color, accent: (() => { const d = document.createElement("i"); d.style.color = "var(--amb-accent)"; p.append(d); const v = getComputedStyle(d).color; d.remove(); return v; })() };
     });
     need(`the link is ${words.link.h.toFixed(1)}px tall, hit ${words.hits}`, words.link.h >= 43.5 && words.hits.every(Boolean));
     need(`the link is ${words.line} in ${words.ink}`, words.line === "underline" && words.ink === words.accent);
