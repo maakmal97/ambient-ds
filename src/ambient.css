@@ -1277,7 +1277,8 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-link:focus-visible { outline-offset: -8px; }
 /* 0.7.86: a footnote's call, a small figure over the line whose tap is 44px each way by padding and takes no room in the sentence (in the line's own text, so it never falls on the next line alone); on a sheet of paper it
    is a plain <sup>, since nothing there is pressed. Its notes stand last in the document, numbered by the list, each with a way back */
-.amb-call { position: relative; z-index: 1; top: -.4em; margin-inline: -18px; padding: 15px 19px; font-size: var(--amb-text-caption); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--amb-accent); text-decoration: none; }
+/* over a link's tap on the next line, being the smaller of the two */
+.amb-call { position: relative; z-index: 2; top: -.4em; margin-inline: -18px; padding: 15px 19px; font-size: var(--amb-text-caption); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--amb-accent); text-decoration: none; }
 sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: inherit; }
 .amb-call:focus-visible { outline-offset: -10px; }
 .amb-notes { display: grid; gap: var(--amb-space-2); max-width: calc(70ch + 2 * var(--amb-space-4)); margin: 0; padding: var(--amb-space-4) var(--amb-space-4) 0; border-top: 1px solid var(--amb-line); list-style: none; counter-reset: amb-note; font-size: var(--amb-text-footnote); line-height: 1.5; color: var(--amb-ink-2); }

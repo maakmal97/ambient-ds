@@ -310,7 +310,7 @@ const levels = `<div class="amb-stack">${[["estimate", 100, "Two quotations agre
 <div class="amb-tiles">${docTile("New roof", figure("84,000.00"), "Labour and materials", "muted", `${sure("estimate", 75)} One quotation, 12 Nov 2026.`)}${docTile("Rent lost", figure("6,000.00"), "Two months closed", "muted", `${sure("assumption", 50)} Two months, as last time.`)}</div>`;
 const call = (n) => `<a class="amb-call" href="#note-${n}" id="call-${n}" aria-label="Note ${n}">${n}</a>`;
 const note = (n, t) => `<li id="note-${n}"><span>${t}</span><a class="amb-notes__back" href="#call-${n}" aria-label="Back to note ${n} in the text"><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-back"/></svg></a></li>`;
-const reading = `<div class="amb-prose"><p>The yard floods at the top of the spring tide, about nine days a year.${call(1)} The harbour office publishes <a class="amb-link" href="https://harbour.example/tides">the year's tide table</a> each December, and the days that matter are marked in it.</p>
+const reading = `<div class="amb-prose"><p>The yard floods at the top of the spring tide, about nine days a year.${call(1)} The harbour office publishes <a class="amb-link" href="./stay.html">a brief for visiting boats</a> each December, and the days that matter are marked in it.</p>
 <p>Raising the sill by 30 cm keeps the water out on all but the highest of them.${call(2)} The work is set out in <a class="amb-link" href="./plan.html">the plan for the reserve</a>.</p></div>`;
 const notesList = `<ol class="amb-notes" aria-label="Notes">
 ${note(1, `Counted from the gauge at the slipway, 2019 to 2025. The least was six days and the most was thirteen.`)}
