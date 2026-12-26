@@ -47,7 +47,9 @@ const strip = (h) => h.replace(/ data-spec-reveal="[^"]*"/g, "").replace(/ data-
 /* as a model should copy it: no demonstration hooks, and an empty canvas the app draws on */
 const clean = (h) => strip(h).replace(/ data-spec-toast="[^"]*"/g, "").replace(/<canvas class="spec-code" role="img" aria-label="[^"]*">/g, '<canvas role="img" aria-label="Payment code">');
 /* as the preview runs it: a button that shows a toast still does, and a code is a specimen pattern */
-const live = (h) => strip(h).replace(/data-spec-toast=/g, "data-demo-toast=").replace(/<canvas class="spec-code"/g, "<canvas data-specimen");
+const live = (h) => strip(h).replace(/data-spec-toast=/g, "data-demo-toast=").replace(/<canvas class="spec-code"/g, "<canvas data-specimen")
+  /* a preview has no file beside it: the picture's own is carried in the page (0.7.87) */
+  .replace(/src="\.\/(sill\.svg)"/g, (_, f) => `src="data:image/svg+xml;base64,${Buffer.from(read("specimen", f)).toString("base64")}"`);
 const BLOCK = new Set(["fieldset", "legend", "div", "ul", "li", "button", "label", "header", "main", "nav", "form", "p", "table", "thead", "tbody", "tr", "td", "th", "dialog", "figure", "figcaption", "h1", "h2", "h3", "input", "progress", "canvas", "a", "section", "nav", "ol", "caption", "tfoot", "g", "rect", "polyline", "details", "summary"]);
 const VOID = new Set(["input", "br", "img"]);
 function pretty(html) {
