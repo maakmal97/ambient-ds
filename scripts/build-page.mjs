@@ -140,10 +140,26 @@ for (const n of find(top, () => true)) {
 }
 
 /* ---- evidence: one of four words, and a source in one format ---- */
+const LEVELS = ["0", "25", "50", "75", "100"], LEVEL_IS = '<span class="amb-claim amb-claim--estimate amb-claim--75">Estimate <span class="amb-claim__level">75% confident</span></span>, one of 0, 25, 50, 75 and 100';
 const CLAIMS = { verified: "Verified", estimate: "Estimate", assumption: "Assumption", unverified: "Unverified" };
 for (const n of find(top, is("amb-claim"))) {
   const kind = Object.keys(CLAIMS).filter((k) => n.cls.includes("amb-claim--" + k));
-  if (kind.length !== 1 || said(n) !== CLAIMS[kind[0]]) bad(n, `an evidence word reads "${said(n)}": it is one of Verified, Estimate, Assumption, Unverified, written <span class="amb-claim amb-claim--verified">Verified</span> with the class and the word the same`);
+  /* 0.7.86: an Estimate or an Assumption may say how sure it is, one of five levels, straight after its word (the owner's rule of 11 Dec 2026) */
+  const lv = els(n), at = lv[0], cls = LEVELS.filter((v) => n.cls.includes("amb-claim--" + v)), word = said(n, "amb-claim__level");
+  if (at || cls.length) {
+    const pc = at ? (/^(\d+)% confident$/.exec(said(at)) || [])[1] : undefined;
+    if (lv.length !== 1 || at.tag !== "span" || at.cls.join(" ") !== "amb-claim__level" || find(at, () => true).length || !LEVELS.includes(pc) || n.kids[n.kids.length - 1] !== at || !/\s$/.test(body.slice(n.at, at.at))) bad(n, `an evidence word's level reads "${at ? said(at) : ""}": ${LEVEL_IS}`);
+    else if (cls.length !== 1 || cls[0] !== pc) bad(n, `an evidence word that says ${pc}% confident with ${cls.length ? "amb-claim--" + cls.join(" and amb-claim--") : "no class for it"}: the mark is filled by the class, so the two say the same: ${LEVEL_IS}`);
+    if (!["estimate", "assumption"].includes(kind[0])) bad(n, `a level on ${CLAIMS[kind[0]] || "an evidence word"}: Verified is certain and Unverified is not known, so only an Estimate or an Assumption carries one`);
+  }
+  if (kind.length !== 1 || word !== CLAIMS[kind[0]]) bad(n, `an evidence word reads "${word}": it is one of Verified, Estimate, Assumption, Unverified, written <span class="amb-claim amb-claim--verified">Verified</span> with the class and the word the same`);
+}
+{
+  /* a page says how sure it is of all of them or of none, and one that says it holds no claim nobody has checked */
+  const all = find(top, is("amb-claim")), sure = all.filter((n) => find(n, is("amb-claim__level")).length), bareClaim = all.find((n) => !sure.includes(n) && /amb-claim--(estimate|assumption)/.test(n.cls.join(" "))), loose = all.find(is("amb-claim--unverified"));
+  if (sure.length && bareClaim) bad(bareClaim, `${said(bareClaim)} with no level on a page where others carry one: every Estimate and every Assumption says how sure it is, or none does. ${LEVEL_IS}`);
+  if (sure.length && loose) bad(loose, "Unverified on a page that says how sure it is: there, what nobody has checked comes off the page, or it is an Assumption with its level (0% confident at the least)");
+  for (const n of find(top, is("amb-claim__level"))) if (!n.parent.cls.includes("amb-claim")) bad(n, "a level outside an evidence word: " + LEVEL_IS);
 }
 const CITE = new RegExp("^[^,]+, (?:" + DAY + '|undated), ".+"( \\(#[\\w-]+\\))?$');
 for (const n of find(top, is("amb-claim"))) {
@@ -484,16 +500,70 @@ const MARKS = { ins: "amb-new", mark: "amb-changed", del: "amb-removed" };
 const marked = find(top, (n) => n.tag in MARKS || Object.values(MARKS).some((c) => n.cls.includes(c)));
 for (const n of marked) if (!(n.tag in MARKS) || !n.cls.includes(MARKS[n.tag])) bad(n, 'a change mark is <ins class="amb-new"> for new words, <mark class="amb-changed"> for changed ones and <del class="amb-removed"> for removed ones, and nothing else');
 if (marked.length && !find(top, is("amb-notice")).length) bad(marked[0], "change marks and no notice: say once, in an .amb-notice, which version they are measured against and what each mark means");
-for (const a of find(top, (n) => n.tag === "a")) if (!a.cls.some((c) => c.startsWith("amb-"))) bad(a, 'a bare link: a link inside a sentence is a control under 44px. Make it a row (<a class="amb-row">) or a quiet pill (<a class="amb-pill amb-pill--quiet amb-pill--sm">), or name the source in a <cite class="amb-cite">');
+for (const a of find(top, (n) => n.tag === "a")) if (!a.cls.some((c) => c.startsWith("amb-"))) bad(a, 'a bare link: under 44px and in no colour of the system. Inside a sentence it is <a class="amb-link" href="https://...">two words or more</a>; on its own a row (<a class="amb-row">) or a quiet pill (<a class="amb-pill amb-pill--quiet amb-pill--sm">); a source is a <cite class="amb-cite">');
 
 /* ---- data: a chart's drawing agrees with its figures, and the figures stand beside it as text ---- */
-const num = (t) => (/^-?[\d,]*\.?\d+$/.test((t = String(t).trim())) ? parseFloat(t.replace(/,/g, "")) : NaN);
+const num = (t) => (/^-?[\d,]*\.?\d+$/.test((t = String(t).trim().replace(/^\u2212/, "-"))) ? parseFloat(t.replace(/,/g, "")) : NaN);   /* a loss is written with the true minus or a hyphen */
 const near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
 const show = (n) => String(+(+n).toFixed(4));
 const SERIES = ["amb-series-1", "amb-series-2", "amb-series-3", "amb-series-4"];
 const seriesOf = (n) => SERIES.findIndex((c) => n.cls.includes(c));
 const within = (n, c) => { for (let p = n.parent; p && p !== top; p = p.parent) if (p.cls.includes(c)) return p; return null; };
 const words = (n, c) => { const x = find(n, is(c))[0]; return x ? said(x) : ""; };
+/* 0.7.86: what a page that is read may hold in its sentences: a link and a footnote's call; and beside them, a quotation and a picture */
+const READING = ["amb-prose", "amb-basis", "amb-notes", "amb-finding__text", "amb-step__text", "amb-disclose__text", "amb-figure__caption", "amb-blurb"];
+const inWords = (n) => { for (let p = n.parent; p && p !== top; p = p.parent) if (READING.some((c) => p.cls.includes(c))) return p; return null; };
+for (const a of find(top, is("amb-link"))) {
+  const href = attr(a, "href") || "", w = said(a), beside = a.parent.kids.some((k) => k !== a && !k.tag && k.text.trim()) || els(a.parent).some((k) => k !== a && said(k));
+  if (a.tag !== "a" || !/^(https:\/\/[^\s/]|mailto:[^\s@]+@|#[\w-]|\.{0,2}\/)/.test(href)) bad(a, `a link in a sentence that goes ${href ? `to "${href}"` : "nowhere"}: <a class="amb-link" href="https://...">, or a part of the page (#its-id), a page beside it (./plan.html) or an address to write to (mailto:)`);
+  else if (href[0] === "#" && !find(top, (x) => attr(x, "id") === href.slice(1)).length) bad(a, `a link to ${href}, and nothing on the page has that id`);
+  if (find(a, (x) => !["strong", "em", "code", "wbr"].includes(x.tag)).length || !w) bad(a, "a link in a sentence holds its words alone: no glyph and no picture");
+  else if (/^(here|click here|this|link|this link|more|read more)$/i.test(w) || w.length < 5 || /^https?:/.test(w)) bad(a, `a link in a sentence reads "${w}": its words say where it goes, five letters or more (the harbour's tide table), never "here" and never the bare address`);
+  if (!inWords(a) || !beside) bad(a, "a link in a sentence that stands outside one: amb-link goes among the words of a paragraph, a basis, a note or a caption. On its own a link is a row or a quiet pill");
+  else if (within(a, "amb-slide") || within(a, "amb-paper")) bad(a, `a link on a ${within(a, "amb-slide") ? "slide" : "paper"}: nothing there is pressed. Name the source in a <cite class="amb-cite">`);
+}
+const CALL_IS = '<a class="amb-call" href="#note-1" id="call-1" aria-label="Note 1">1</a>', NOTE_IS = '<li id="note-1"><span>The words of the note.</span><a class="amb-notes__back" href="#call-1" aria-label="Back to note 1 in the text"><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-back"/></svg></a></li>';
+{
+  const calls = find(top, is("amb-call")), lists = find(top, is("amb-notes")), list = lists[0], items = list ? els(list) : [];
+  if (lists.length > 1) bad(lists[1], "two lists of notes: a page has one, the last thing in the document's body");
+  if (list && (list.tag !== "ol" || !list.parent.cls.includes("amb-doc__body") || els(list.parent)[els(list.parent).length - 1] !== list || attr(list, "aria-label") === undefined)) bad(list, 'the notes are <ol class="amb-notes" aria-label="Notes">, the last thing straight in <div class="amb-doc__body">: after the last </section> and before the </div> that closes the body');
+  if (calls.length && !list) bad(calls[0], 'a note called and no notes: the document\'s body ends with <ol class="amb-notes" aria-label="Notes">' + NOTE_IS + "</ol>");
+  calls.forEach((c, i) => {
+    const n = String(i + 1), sheet = !!within(c, "amb-paper");
+    if (sheet ? c.tag !== "sup" || said(c) !== n || attr(c, "href") !== undefined : c.tag !== "a" || said(c) !== n || attr(c, "href") !== "#note-" + n || attr(c, "id") !== "call-" + n || attr(c, "aria-label") !== "Note " + n) bad(c, `the page's ${i ? "call " + n : "first call"} to a note reads "${said(c)}": notes are numbered in the order they are called, each called once: ${sheet ? `on a paper, where nothing is pressed, <sup class="amb-call">${n}</sup>` : CALL_IS.replace(/1/g, n)}`);
+    if (!inWords(c)) bad(c, "a note called outside a sentence: a call stands straight after the words it is about, in a paragraph, a basis or a finding. Never in a heading, a tile's figure or a table of figures");
+    if (/\s$/.test(body.slice(0, c.at))) bad(c, "a space before a note's call: it stands straight after the word or the full stop it follows, or it falls on the next line alone");
+  });
+  items.forEach((li, i) => {
+    const n = String(i + 1), k = els(li), sheet = !!within(li, "amb-paper"), back = k[1], use = back && find(back, (x) => x.tag === "use")[0];
+    if (li.tag !== "li" || attr(li, "id") !== "note-" + n || !k[0] || k[0].tag !== "span" || !said(k[0]) || li.kids.some((x) => !x.tag && x.text.trim()) || (sheet ? k.length !== 1 : k.length !== 2 || back.tag !== "a" || !back.cls.includes("amb-notes__back") || attr(back, "href") !== "#call-" + n || !attr(back, "aria-label") || !use || attr(use, "href") !== "#amb-back")) bad(li, `note ${n} is ${sheet ? `<li id="note-${n}"><span>The words of the note.</span></li>, with no way back on a paper` : NOTE_IS.replace(/note-1|call-1|note 1/g, (m) => m.slice(0, -1) + n)}`);
+    if (i >= calls.length) bad(li, `note ${n} and nothing calls it: every note is called once, in the order of the list`);
+  });
+  if (list && calls.length > items.length) bad(calls[items.length], `a call to note ${items.length + 1} and the list holds ${items.length}`);
+  for (const b of find(top, is("amb-notes__back"))) if (!within(b, "amb-notes")) bad(b, "a way back outside the notes: " + NOTE_IS);
+}
+const QUOTE_IS = '<figure class="amb-quote"><blockquote class="amb-quote__words">The words, exactly as said</blockquote><figcaption class="amb-quote__who">Name, who they are, 12 Nov 2026</figcaption></figure>';
+for (const q of find(top, is("amb-quote"))) {
+  const k = els(q), w = k[0] ? said(k[0]) : "";
+  if (q.tag !== "figure" || k.length !== 2 || k[0].tag !== "blockquote" || !k[0].cls.includes("amb-quote__words") || k[1].tag !== "figcaption" || !k[1].cls.includes("amb-quote__who") || !w || !said(k[1])) { bad(q, "a quotation is " + QUOTE_IS); continue; }
+  if (w.length > 240) bad(k[0], `a quotation of ${w.length} letters: 240 at most, the sentence that matters. The rest is told in the prose`);
+  if (/^["\u201c\u2018']|["\u201d]$/.test(w)) bad(k[0], "a quotation written with its marks: the stylesheet draws them, so write the words alone");
+  if (find(q, (x) => x.tag === "a" || x.tag === "button").length) bad(q, "a control in a quotation: " + QUOTE_IS);
+  if (!q.parent.cls.includes("amb-stack") || within(q, "amb-slide")) bad(q, "a quotation stands in an <div class=\"amb-stack\"> of a document or a paper, never on a slide, whose title makes its point");
+  const sec = within(q, "amb-sec") || within(q, "amb-doc__body"); if (sec && find(sec, is("amb-quote"))[1] === q) bad(q, "a second quotation in one section: one stands out, two are a list. Tell the other in the prose");
+}
+for (const n of find(top, (x) => x.cls.some((c) => c === "amb-quote__words" || c === "amb-quote__who"))) if (!n.parent.cls.includes("amb-quote")) bad(n, "a quotation's words outside one: " + QUOTE_IS);
+const FIGURE_IS = '<figure class="amb-figure"><img class="amb-figure__img" src="./yard.jpg" width="1600" height="900" alt="What the picture shows, for a reader who cannot see it"><figcaption class="amb-figure__caption">What to notice in it.</figcaption></figure>';
+for (const f of find(top, is("amb-figure"))) {
+  const k = els(f), im = k[0], cap = k[1], src = im ? (attr(im, "src") || "").trim() : "", alt = im ? (attr(im, "alt") || "").trim() : "";
+  if (f.tag !== "figure" || k.length !== 2 || im.tag !== "img" || im.cls.join(" ") !== "amb-figure__img" || cap.tag !== "figcaption" || !cap.cls.includes("amb-figure__caption") || !said(cap)) { bad(f, "a picture with its caption is " + FIGURE_IS); continue; }
+  if (!src || /^(\w+:|\/\/|\\)/.test(src) && !/^data:image\/(png|jpeg|webp|avif|svg\+xml)[;,]/.test(src) || attr(im, "srcset") !== undefined) bad(im, `a picture from "${src.slice(0, 60)}": it is a file beside the page (./yard.jpg), or, for a page that is one file, data:image/jpeg;base64,... Nothing comes from another origin, and there is no srcset`);
+  if (!/^[1-9]\d*$/.test(attr(im, "width") || "") || !/^[1-9]\d*$/.test(attr(im, "height") || "")) bad(im, "a picture with no size: width and height are its own pixels (width=\"1600\" height=\"900\"), so the page keeps its room before it loads");
+  if (alt.length < 8) bad(im, `a picture whose alt reads "${alt}": it says what the picture shows, in a sentence, for a reader who cannot see it`);
+  else if (alt.toLowerCase().replace(/\W+$/, "") === said(cap).toLowerCase().replace(/\W+$/, "")) bad(im, "a picture whose alt and caption are the same words: a reader hears them twice. The alt says what is in the picture, the caption what to notice");
+  if (!f.parent.cls.includes("amb-stack") && !f.parent.cls.includes("amb-slide__body")) bad(f, 'a picture with its caption stands in a <div class="amb-stack"> or straight in a slide\'s body');
+}
+for (const n of find(top, (x) => x.cls.some((c) => c === "amb-figure__img" || c === "amb-figure__caption"))) if (!n.parent.cls.includes("amb-figure")) bad(n, "a part of a picture outside it: " + FIGURE_IS);
 const box = (svg) => (attr(svg, "viewBox") || "").trim().split(/\s+/).map(Number);
 /* a figure a reader sees carries its comma and its column's decimal places; a length an SVG reads carries neither comma nor unit */
 const bare = (t) => /\d{4}/.test(String(t).trim().split(".")[0]);
@@ -686,11 +756,24 @@ for (const f of find(top, is("amb-chart"))) {
     if (!fig || fig.tag !== "details" || !table || !els(fig).some((n) => n.tag === "summary" && said(n))) { bad(f, 'a chart with no figures as text: after the plot (and the legend) comes <details class="amb-chart__figures"><summary>The figures</summary><table class="amb-table">, a line for each point and a column for each series. Write <details class="amb-chart__figures" open> to show the table from the start'); continue; }
     if (!scale || !axis || !svg || svg.tag !== "svg") { bad(plot, 'a plot holds three things, in this order: <ol class="amb-chart__scale">, <svg class="amb-chart__marks"> and <ol class="amb-chart__axis">'); continue; }
     const names = find(table, (n) => n.tag === "th" && n.parent.parent.tag === "thead").map((h) => said(h, "amb-explain__line")).slice(1), rows = find(table, (n) => n.tag === "tr" && n.parent.tag === "tbody");
-    const N = rows.length, vals = rows.map((tr) => els(tr).slice(1).map((td) => num(said(td)))), point = (i) => said(els(rows[i])[0]);
-    if (names.length < 1 || names.length > 4 || N < 2 || N > 12 || vals.some((r) => r.length !== names.length || r.some(isNaN)) || rows.some((tr) => els(tr)[0].tag !== "th")) { bad(table, 'a chart\'s figures are a table of 2 to 12 lines and 1 to 4 series: each line is <th scope="row"> its point, then one <td class="is-num"> for each series, holding the number alone (412.6). The unit is in the chart\'s title'); continue; }
+    const N = rows.length, point = (i) => said(els(rows[i])[0]), stacked = plot.cls.includes("amb-chart__plot--stacked"), signed = plot.cls.includes("amb-chart__plot--signed");
+    /* 0.7.85: a line's missing figure is the words No figure in its cell, and the line breaks there; bars that stack end the table with their Total */
+    const drawsLine = find(svg, (n) => n.tag === "polyline" && !n.cls.includes("amb-chart__ref")).length > 0, NONE = "No figure", none = (td) => said(td) === NONE;
+    const cellsOf = (tr) => els(tr).slice(1), gapped = rows.some((tr) => cellsOf(tr).some(none));
+    if (stacked) {
+      const sum = names.length > 2 && names[names.length - 1] === "Total";
+      if (!sum || names.length > 4 || drawsLine) { bad(plot, `bars that stack${drawsLine ? " are bars and never lines" : `: two or three series, then one last column headed Total (it has ${names.join(", ") || "none"})`}. The pieces of each bar are the series in the table's order, the first on zero, and the Total is what the whole bar is as tall as`); continue; }
+      const wrongSum = rows.find((tr) => { const v = cellsOf(tr).map((td) => num(said(td))); return !v.some(isNaN) && !near(v[v.length - 1], v.slice(0, -1).reduce((s, x) => s + x, 0)); });
+      if (wrongSum) { const v = cellsOf(wrongSum).map((td) => num(said(td))); bad(wrongSum, `${said(els(wrongSum)[0])}'s Total reads ${show(v[v.length - 1])} and its pieces add up to ${show(v.slice(0, -1).reduce((s, x) => s + x, 0))}`); continue; }
+      names.pop();
+    }
+    const vals = rows.map((tr) => cellsOf(tr).slice(0, names.length).map((td) => (none(td) && drawsLine ? null : num(said(td)))));
+    if (gapped && !drawsLine) { bad(plot, `"${NONE}" beside bars: a gap is a line's. A bar chart leaves the point out, or draws two charts`); continue; }
+    if (gapped && names.some((_, k) => vals.filter((r) => r[k] !== null).length < 2)) { bad(table, `a series with fewer than two figures: a line needs two at least. Leave the series out, or say its one figure in words`); continue; }
+    if (names.length < 1 || names.length > 4 || N < 2 || N > 12 || vals.some((r) => r.length !== names.length || r.some((v) => v !== null && isNaN(v))) || rows.some((tr) => cellsOf(tr).length !== names.length + (stacked ? 1 : 0)) || rows.some((tr) => els(tr)[0].tag !== "th")) { bad(table, 'a chart\'s figures are a table of 2 to 12 lines and 1 to 4 series: each line is <th scope="row"> its point, then one <td class="is-num"> for each series, holding the number alone (412.6). The unit is in the chart\'s title'); continue; }
     const plain = rows.flatMap((tr) => els(tr).slice(1)).find((td) => bare(said(td)));
     if (plain) uncommaed(plain, said(plain));
-    names.forEach((nm, k) => { if (new Set(rows.map((tr) => places(said(els(tr)[k + 1])))).size > 1) bad(table, `the figures for ${nm} are written to different numbers of decimal places: every figure of one column takes the same (12,490.80 and 9,105.00, never 9,105)`); });
+    names.forEach((nm, k) => { if (new Set(rows.filter((tr) => !none(els(tr)[k + 1])).map((tr) => places(said(els(tr)[k + 1])))).size > 1) bad(table, `the figures for ${nm} are written to different numbers of decimal places: every figure of one column takes the same (12,490.80 and 9,105.00, never 9,105)`); });
     const steps = els(scale).map((li) => said(li)), ticks = steps.map(num), topV = ticks[0], floor = ticks[ticks.length - 1], foot = steps[steps.length - 1];
     if (ticks.length < 3 || ticks.length > 6 || ticks.some(isNaN) || !(topV > floor) || ticks.some((t, i) => i && !near(ticks[i - 1] - t, (topV - floor) / (ticks.length - 1))) || steps.some((s) => s.length > 6)) { bad(scale, `the scale reads [${steps.join(", ")}]: three to six figures in equal steps, from the top of the axis down to its foot (500, 400, 300, 200, 100, 0), each six characters at most (15,000). Shorten larger numbers with the unit (MYR '000, MYR m)`); continue; }
     if (steps.some(bare)) { uncommaed(scale, steps.find(bare)); continue; }
@@ -702,24 +785,44 @@ for (const f of find(top, is("amb-chart"))) {
     if (find(svg, (n) => !["g", "rect", "polyline"].includes(n.tag)).length) bad(svg, "only <g>, <rect> and <polyline> stand in a chart's drawing: no text, path, line or circle. Words stand outside it, in the scale, the axis, the legend and the table");
     if (els(axis).length !== N || els(axis).some((li) => !said(li) || said(li).length > (N > 8 ? 3 : 4))) bad(axis, `the axis has ${els(axis).length} labels for ${N} points: one <li> for each line of the table, four characters at most (May, Q3, 2027), and three when there are more than eight points (Jan, W9). The table carries the point's full name`);
     if (!rects.length === !lines.length) { bad(svg, 'a plot draws bars (<rect>) or lines (<polyline>), and one kind only: a series of lines across bars is not in the system. Draw two charts, or, for a target the bars are held against, one <polyline class="amb-chart__ref">'); continue; }
-    if (floor !== 0 && rects.length) bad(scale, `bars on an axis that starts at ${foot}: a bar is read by its length, so the scale of a bar chart ends at 0`);
-    else if (floor !== 0 && !said(cap).includes("starts at " + foot)) bad(cap, `the axis starts at ${foot} and the chart does not say so: put <span class="amb-chart__note">The axis starts at ${foot}, not zero.</span> inside the title`);
+    /* 0.7.85: bars either side of zero: the scale runs on below it, one of its steps is 0 and carries the axis's own line */
+    const below = rects.length > 0 && floor < 0, zeroAt = ticks.findIndex((t) => t === 0), zeroLis = els(scale).filter(is("amb-chart__zero")), lost = vals.flat().some((v) => v < 0);
+    if (signed && !below) bad(plot, "amb-chart__plot--signed on a chart with nothing under zero: it is for bars whose scale runs below 0. Take the class off");
+    else if (below && !lost) bad(scale, `a scale that runs down to ${foot} with no figure under zero: end it at 0`);
+    else if (below && (topV <= 0 || zeroAt < 0)) bad(scale, `the scale reads [${steps.join(", ")}] and holds no 0: bars either side of zero stand on a line at 0, so 0 is one of the scale's equal steps (40, 20, 0, ${"\u2212"}20)`);
+    else if (below && !signed) bad(plot, 'bars under zero: the plot is <div class="amb-chart__plot amb-chart__plot--signed">, so the line at 0 is drawn as the axis and the foot as one more line of the scale');
+    if (zeroLis.length !== (below && zeroAt >= 0 ? 1 : 0) || (zeroLis[0] && said(zeroLis[0]) !== "0")) bad(scale, below ? 'the scale\'s 0 is <li class="amb-chart__zero">0</li>, once: it draws the line the bars stand on' : "amb-chart__zero on a scale that ends at 0: its foot is that line already, so take the class off");
+    if (below && stacked) bad(plot, "bars that stack and a figure under zero: pieces of a whole are never less than nothing. Draw the series side by side, or two charts");
+    if (floor > 0 && rects.length) bad(scale, `bars on an axis that starts at ${foot}: a bar is read by its length, so the scale of a bar chart ends at 0`);
+    else if (floor !== 0 && !below && !said(cap).includes("starts at " + foot)) bad(cap, `the axis starts at ${foot} and the chart does not say so: put <span class="amb-chart__note">The axis starts at ${foot}, not zero.</span> inside the title`);
     if ((floor !== 0 && !rects.length) !== plot.cls.includes("amb-chart__plot--raised") && !(rects.length && floor !== 0)) bad(plot, floor !== 0 ? `the axis starts at ${foot}, so the plot is <div class="amb-chart__plot amb-chart__plot--raised">: its foot is then drawn as one more line of the scale and not as zero` : "amb-chart__plot--raised on an axis that starts at 0: take the class off. It is for a line chart whose scale ends above zero");
-    const off = vals.flat().find((v) => v > topV || v < floor);
+    const off = (stacked ? vals.map((r) => r.reduce((s, x) => s + x, 0)) : vals.flat()).find((v) => v !== null && (v > topV || v < floor));
     if (off !== undefined) bad(scale, `the figure ${off} is off the scale, which runs from ${foot} to ${steps[0]}: raise the top of the axis`);
     if (rects.length) {
-      const B = { 1: { at: [0.2], w: 0.6 }, 2: { at: [0.14, 0.52], w: 0.34 } }[names.length], seen = new Set();
+      const B = stacked ? { at: names.map(() => 0.2), w: 0.6 } : { 1: { at: [0.2], w: 0.6 }, 2: { at: [0.14, 0.52], w: 0.34 } }[names.length], seen = new Set();
+      /* where a bar starts: on zero, or on the piece under it; one under zero hangs from it, so it starts at its own figure */
+      const foots = (i, s) => (stacked ? vals[i].slice(0, s).reduce((t, x) => t + x, 0) : Math.min(0, vals[i][s]));
+      const barOf = (i, s) => `<rect class="${SERIES[s]}" x="${show(i + B.at[s])}" y="${show(foots(i, s))}" width="${B.w}" height="${show(Math.abs(vals[i][s]))}"/>`;
       if (!B) { bad(svg, `bars for ${names.length} series: a bar chart has one series, or two side by side. Three or four series are lines, or a table`); continue; }
       for (const r of rects) {
         const s = seriesOf(r), x = a(r, "x"), i = Math.floor(x + 1e-9), v = (vals[i] || [])[s];
         if (v === undefined || s >= names.length) { bad(r, `a bar that belongs to no figure (class="${r.cls.join(" ")}" x="${attr(r, "x")}"): there are ${N} points and ${names.length} series, so a bar's class is ${SERIES.slice(0, names.length).join(" or ")} and its x lies between 0 and ${N}. A colour that is not a series is not the system's`); break; }
-        if (a(r, "y") !== 0) { bad(r, `a bar that does not stand on zero (y="${attr(r, "y")}"): every bar is y="0" and its height is its figure, so the bar for ${point(i)}, ${names[s]} is <rect class="${SERIES[s]}" x="${show(i + B.at[s])}" y="0" width="${B.w}" height="${v}"/>`); break; }
-        if (!near(a(r, "height"), v) || !near(x, i + B.at[s]) || !near(a(r, "width"), B.w)) { bad(r, `the bar for ${point(i)}, ${names[s]} is drawn x="${attr(r, "x")}" width="${attr(r, "width")}" height="${attr(r, "height")}" and its figure is ${v}: write <rect class="${SERIES[s]}" x="${show(i + B.at[s])}" y="0" width="${B.w}" height="${v}"/>`); break; }
+        if (!near(a(r, "y"), foots(i, s))) { bad(r, stacked ? `a piece that does not stand on the one under it (y="${attr(r, "y")}"): the piece for ${point(i)}, ${names[s]} is ${barOf(i, s)}` : v < 0 ? `a bar that does not hang from zero (y="${attr(r, "y")}"): under zero a bar's y is its figure and its height the same figure with no sign, so the bar for ${point(i)}, ${names[s]} is ${barOf(i, s)}` : `a bar that does not stand on zero (y="${attr(r, "y")}"): every bar is y="0" and its height is its figure, so the bar for ${point(i)}, ${names[s]} is ${barOf(i, s)}`); break; }
+        if (stacked && v === 0) { bad(r, `a piece drawn for a figure of 0 (${point(i)}, ${names[s]}): a piece of nothing is not drawn. Take the <rect> out`); break; }
+        if (!near(a(r, "height"), Math.abs(v)) || !near(x, i + B.at[s]) || !near(a(r, "width"), B.w)) { bad(r, `the bar for ${point(i)}, ${names[s]} is drawn x="${attr(r, "x")}" width="${attr(r, "width")}" height="${attr(r, "height")}" and its figure is ${v}: write ${barOf(i, s)}`); break; }
         seen.add(i + ":" + s);
       }
-      if (seen.size === rects.length && rects.length !== N * names.length) bad(svg, `${rects.length} bars for ${N} points of ${names.length} series: one <rect> for each figure in the table`);
+      if (seen.size === rects.length && rects.length !== N * names.length - (stacked ? vals.flat().filter((v) => v === 0).length : 0)) bad(svg, `${rects.length} bars for ${N} points of ${names.length} series: one <rect> for each figure in the table`);
     } else {
-      if (lines.length !== names.length) bad(svg, `${lines.length} lines for ${names.length} series: one <polyline> for each column of figures, in the columns' order`);
+      /* 0.7.85: a series with a gap is drawn in runs, one <polyline> a run, breaking at each point with no figure; a figure alone between two
+         gaps is its point written twice, which draws a dot */
+      const runs = names.flatMap((nm, k) => { const out = []; let run = null; vals.forEach((r, i) => { if (r[k] === null) run = null; else { if (!run) out.push(run = { k, nm, at: [] }); run.at.push(i); } }); return out; });
+      const drawn = (r) => `<polyline class="${SERIES[r.k]}${r.at.length === 1 ? " amb-chart__dot" : ""}" points="${(r.at.length === 1 ? [r.at[0], r.at[0]] : r.at).map((i) => `${i + 0.5},${vals[i][r.k]}`).join(" ")}"/>`;
+      if (gapped) {
+        const at = runs.findIndex((r, i) => { const pl = lines[i], want = r.at.length === 1 ? [r.at[0], r.at[0]] : r.at, pts = pl ? (attr(pl, "points") || "").trim().split(/\s+/).map((p) => p.split(",").map(Number)) : []; return !pl || seriesOf(pl) !== r.k || pl.cls.includes("amb-chart__dot") !== (r.at.length === 1) || pts.length !== want.length || pts.some((p, j) => p.length !== 2 || !near(p[0], want[j] + 0.5) || !near(p[1], vals[want[j]][r.k])); });
+        if (at >= 0 || lines.length !== runs.length) bad(lines[at] || svg, `a line with a gap is drawn in runs, breaking where the table says ${NONE}, so nothing joins two figures across it: write ${runs.map(drawn).join("")}. A figure alone between two gaps is its point twice, a dot`);
+      } else if (lines.some(is("amb-chart__dot"))) bad(lines.find(is("amb-chart__dot")), `a dot on a line with no gap: amb-chart__dot is for a figure alone between two points that say ${NONE}`);
+      else if (lines.length !== names.length) bad(svg, `${lines.length} lines for ${names.length} series: one <polyline> for each column of figures, in the columns' order`);
       else lines.forEach((pl, k) => {
         const pts = (attr(pl, "points") || "").trim().split(/\s+/).map((p) => p.split(",").map(Number));
         if (seriesOf(pl) !== k || pts.length !== N || pts.some((p, i) => p.length !== 2 || !near(p[0], i + 0.5) || !near(p[1], vals[i][k]))) bad(pl, `the line for ${names[k]} does not follow its figures: write <polyline class="${SERIES[k]}" points="${vals.map((r, i) => `${i + 0.5},${r[k]}`).join(" ")}"/>. One point for each line of the table: x is half way along its place (0.5, 1.5, 2.5) and y is the figure itself`);
@@ -747,7 +850,7 @@ for (const f of find(top, is("amb-chart"))) {
       if (refs.length > 1) bad(refs[1], "two reference lines: a chart holds one target. Draw a second chart, or say the second figure in words");
       else if (!rects.length) bad(R, "a reference line (amb-chart__ref) is for bars: on a line chart a target is a series of its own, the same figure at every point");
       else if (seriesOf(R) >= 0) bad(R, "a reference line takes no series class: it is <polyline class=\"amb-chart__ref\">, drawn in the ink, so it never reads as one more series");
-      else if (pts.length !== 2 || pts.some((p) => p.length !== 2 || isNaN(p[1])) || pts[0][0] !== 0 || pts[1][0] !== N || pts[0][1] !== pts[1][1] || !(rv > floor && rv <= topV)) bad(R, `the reference line is drawn points="${attr(R, "points")}": it runs level across the whole drawing at its figure, points="0,V ${N},V", with V above ${foot} and at most ${steps[0]}`);
+      else if (pts.length !== 2 || pts.some((p) => p.length !== 2 || isNaN(p[1])) || pts[0][0] !== 0 || pts[1][0] !== N || pts[0][1] !== pts[1][1] || !(rv > Math.max(0, floor) && rv <= topV)) bad(R, `the reference line is drawn points="${attr(R, "points")}": it runs level across the whole drawing at its figure, points="0,V ${N},V", with V above ${floor < 0 ? 0 : foot} and at most ${steps[0]}`);
       else if (els(g)[0] !== R) bad(R, "the reference line is the first mark in the <g>, so the bars stand in front of it and none is hidden behind the line");
     }
     const items = leg ? els(leg) : [], keyOf = (li) => find(li, is("amb-legend__key"))[0], isRef = (li) => !!(keyOf(li) && keyOf(li).cls.includes("amb-chart__ref"));
@@ -844,7 +947,7 @@ if (!dashes.length && (docs.length || secs.length || lede)) {
   if (doc) {
     const kids = els(doc), bodyEl = kids.find(is("amb-doc__body")), nav = kids.find(is("amb-contents"));
     if (!bodyEl || kids.some((k) => k !== bodyEl && k !== nav) || (nav && kids[0] !== nav)) bad(doc, 'inside .amb-doc stand only <nav class="amb-contents"> (first, when there is one) and <div class="amb-doc__body">');
-    const IN_BODY = ["amb-sec", "amb-tiles", "amb-blurb", "amb-prose", "amb-list", "amb-stack"], IN_SEC = ["amb-section", "amb-blurb", "amb-prose", "amb-tiles", "amb-list", "amb-stack"];
+    const IN_BODY = ["amb-sec", "amb-tiles", "amb-blurb", "amb-prose", "amb-list", "amb-stack", "amb-notes"], IN_SEC = ["amb-section", "amb-blurb", "amb-prose", "amb-tiles", "amb-list", "amb-stack"];
     const dot = (list) => list.map((c) => "." + c).join(", ");
     if (bodyEl) for (const k of els(bodyEl)) if (!IN_BODY.some((c) => k.cls.includes(c))) bad(k, `${open(k)} stands straight in the document's body: only ${dot(IN_BODY)} do. Put it inside <div class="amb-stack">, or in a section`);
     if (!secs.length) bad(doc, 'a document with no section: its body holds <section class="amb-sec" id="..."> blocks, each one job under one heading');
@@ -864,6 +967,44 @@ if (!dashes.length && (docs.length || secs.length || lede)) {
     for (const t of find(doc, is("amb-tile"))) if (!t.parent.cls.includes("amb-tiles--strip") && !find(t, is("amb-basis")).length) { bad(t, 'a figure with no basis: in a document every tile ends with <span class="amb-basis">what the figure rests on, in one line</span>'); break; }
   }
 }
+/* ---- 0.7.87: a table on a slide. A slide cannot grow in print and grows past 16:9 on a screen, and what makes it grow is most often a table's
+   long cell. An even table's columns are known (a figure 7rem, a day 7.5rem, a share its part, the rest what is left), so its lines can be
+   counted by letters, as a diagram's names are, and a table taller than the slide's body is refused before anybody sees it. The sums are the
+   face's own: 864px of body, 420 beside another part; words at 15px, about 7.6px a letter, 21px a line; a line of the table 21px more ---- */
+const t0 = (head) => els(head).find(is("amb-slide__title")) || { kids: [] };
+const COL = /^amb-col-(\d+)$/, SHARES = ["20", "30", "40", "50", "60"], colShare = (th) => { const c = th.cls.map((x) => COL.exec(x)).find(Boolean); return c ? +c[1] : 0; };
+function slideTable(t, n, { two, shared, title }) {
+  const heads = colHeads(t), rows = find(t, (x) => x.tag === "tr" && ["tbody", "tfoot"].includes(x.parent.tag)), room = two ? 420 : 864;
+  const long = rows.flatMap((r) => els(r)).map((c) => said(c)).sort((a, b) => b.length - a.length)[0] || "";
+  if (!t.cls.includes("amb-table--even")) {
+    if (heads.length > 2 && long.length > 40) warn(t, `slide ${n}'s table lets its longest cell set every column (it holds ${long.length} letters), so a change of words moves them all and can push the slide past 16:9: add amb-table--even amb-table--stack to the table, and a share to its long column's head, <th scope="col" class="amb-col-40">`);
+    return;
+  }
+  const px = heads.map((h, i) => (h.cls.includes("is-num") ? 112 + (i && heads[i - 1].cls.includes("is-num") ? 16 : 0) : h.cls.includes("is-day") ? 120 + (i && heads[i - 1].cls.includes("is-num") ? 16 : 0) : colShare(h) ? (room * colShare(h)) / 100 : 0));
+  const left = room - px.reduce((s, x) => s + x, 0), loose = px.filter((x) => !x).length, w = px.map((x) => x || left / loose);
+  if ((loose && left / loose < 60) || left < -1) { bad(t, `slide ${n}'s table asks for more than its ${room}px: ${heads.map((h, i) => `${said(h)} ${Math.round(px[i]) || "the rest"}`).join(", ")}. Give its words smaller shares, or show fewer columns`); return; }
+  /* a word goes down whole, so a line is about a twelfth less than its letters would fill */
+  const deep = (c, i, size) => Math.max(1, Math.ceil((said(c).length * size * 0.507 * (said(c).length * size * 0.507 > w[i] - 12 ? 1.08 : 1)) / Math.max(20, w[i] - 12)));
+  let worst = 0, cell = null, high = 0;
+  for (const r of rows) { let d = 1, i = 0; for (const c of els(r)) { const s = Number(attr(c, "colspan")) || 1, l = c.cls.includes("is-num") ? 1 : s > 1 ? 1 : deep(c, i, 15); if (l > d) d = l; if (l > worst) { worst = l; cell = c; } i += s; } high += d * 21 + 21; }
+  const top = Math.max(1, ...heads.map((h, i) => Math.ceil((said(h).length * 12 * 0.66) / Math.max(20, w[i] - 12)))) * 17 + 17, cap = els(t).some((x) => x.tag === "caption") ? 28 : 0;
+  const next = t.parent.kids.filter((x) => x.tag), basis = next.slice(next.indexOf(t) + 1).filter(is("amb-basis")).reduce((s, b) => s + 12 + 19 * Math.ceil((said(b).length * 6.7) / room), 0);
+  /* the body is 378px under a title of one line and 34 less for each more (a title's line holds about 62 letters); another part over or under
+     the table takes a third of it */
+  const body = (378 - 34 * (Math.ceil(title.length / 62) - 1)) * (shared && !two ? 0.66 : 1), all = Math.round(high + top + cap + basis);
+  const at = cell ? els(cell.parent).indexOf(cell) : -1, wider = at >= 0 && SHARES.find((s) => +s > Math.max(colShare(heads[at]), (w[at] / room) * 100));
+  if (all > body + 10) bad(cell || t, `slide ${n}'s table stands about ${all}px tall and its place is ${Math.round(body)}px, so the slide grows past 16:9 and prints on two pages. Its deepest cell reads "${said(cell || t).slice(0, 40)}..." on ${worst} lines${at >= 0 ? `, where its column holds about ${Math.floor((w[at] - 12) / 7.9)} letters a line` : ""}: shorten the longest cells${wider ? `, give that column a larger share (amb-col-${wider})` : ""}, or show fewer lines`);
+}
+for (const n of find(top, (x) => x.cls.some((c) => COL.test(c)))) {
+  const t = tableOf(n), v = n.cls.map((c) => COL.exec(c)).filter(Boolean);
+  if (n.tag !== "th" || !n.parent.parent || n.parent.parent.tag !== "thead" || !t || !t.cls.includes("amb-table--even")) bad(n, `${v[0][0]} on ${n.tag === "th" ? "a head of a table that is not amb-table--even" : open(n)}: a share is a column's, written on its head in the first row of an even table, <th scope="col" class="amb-col-40">`);
+  else if (v.length > 1 || !SHARES.includes(v[0][1])) bad(n, `a share of ${v.map((x) => x[1]).join(" and ")}: a column of words takes 20, 30, 40, 50 or 60 in the hundred, one of them`);
+  else if (n.cls.includes("is-num") || n.cls.includes("is-day")) bad(n, "a share on a column of figures or days: those keep a width of their own (7rem and 7.5rem). Give the share to a column of words");
+  else if (colHeads(t)[0] !== undefined && colHeads(t).find((h) => colShare(h)) === n) {
+    const hs = colHeads(t), sum = hs.reduce((s, h) => s + colShare(h), 0), words = hs.filter((h) => !h.cls.includes("is-num") && !h.cls.includes("is-day"));
+    if (sum > 100 || (sum > 80 && hs.length > words.length) || words.every((h) => colShare(h))) bad(t, `a table whose shares come to ${sum} in the hundred${words.every((h) => colShare(h)) ? " with no column of words left to take the rest" : ""}: leave one column of words without a share (the first, which names each line, is the usual one), and room for its figures`);
+  }
+}
 /* ---- a deck: one shell, one deck, the cover first, then slides that each make one point ---- */
 const decks = find(top, is("amb-deck")), papers = find(top, is("amb-paper")), covers = find(top, is("amb-hero--cover")), shells = count(/class="[^"]*\bamb-shell\b/g);
 for (const s of find(top, is("amb-slide"))) if (!s.parent.cls.includes("amb-deck")) { bad(s, 'a slide outside a deck: every <section class="amb-slide"> stands in the page\'s one <div class="amb-deck">, a deck of one slide included'); break; }
@@ -872,9 +1013,20 @@ if (decks.length) {
   if (decks.length > 1 || docs.length || dashes.length || papers.length || secs.length) wrong.push('a page is a deck, a document, a dashboard or a paper, and one only: a deck is one <div class="amb-deck"> and holds no amb-doc, amb-sec, amb-dash or amb-paper');
   if (frames || shells !== 1 || !deck.parent.cls.includes("amb-screen")) wrong.push('a deck is one .amb-shell with no .amb-frame and no board: <div class="amb-deck"> stands straight in the screen');
   if (/data-amb-toast\b/.test(body) && !/data-amb-copy\b/.test(body)) wrong.push("a toast and nothing that shows one: a deck carries the toast only when something on it copies (data-amb-copy). Take the toast out");
-  els(deck).forEach((s, i) => {
+  /* 0.7.87: what is said over a slide stands straight after it, shut, in paragraphs alone */
+  const SAID_IS = '<details class="amb-said"><summary>Notes</summary><p>What to say over the slide.</p></details>, straight after its slide';
+  const inDeck = els(deck);
+  inDeck.forEach((d, i) => {
+    if (!d.cls.includes("amb-said")) return;
+    const k = els(d), before = inDeck[i - 1];
+    if (!before || !before.cls.includes("amb-slide")) bad(d, `${before ? "a second set of notes after one slide" : "notes before the first slide"}: ${SAID_IS}, one for a slide`);
+    else if (d.tag !== "details" || !k[0] || k[0].tag !== "summary" || said(k[0]) !== "Notes" || k.length < 2 || k.slice(1).some((p) => p.tag !== "p" || !said(p) || find(p, (x) => !["strong", "em", "code"].includes(x.tag)).length) || d.kids.some((x) => !x.tag && x.text.trim())) bad(d, "a slide's notes are " + SAID_IS);
+    else if (/(^|\s)open(\s|=|$)/.test(d.attrs)) bad(d, "a slide's notes written open: they are shut until the speaker opens them (a tap, or N for all), so a deck on a wall shows its slides alone. Take open off");
+    else if (said(d).length > 1205) bad(d, `a slide's notes of ${said(d).length - 5} letters: 1,200 at most, about a minute and a half said aloud. The rest is another slide`);
+  });
+  inDeck.filter((x) => !x.cls.includes("amb-said")).forEach((s, i) => {
     const n = i + 1, kids = els(s), face = kids[0], cover = s.cls.includes("amb-slide--cover"), brk = s.cls.includes("amb-slide--break");
-    if (s.tag !== "section" || !s.cls.includes("amb-slide")) { bad(s, `${open(s)} stands straight in the deck: only <section class="amb-slide"> does`); return; }
+    if (s.tag !== "section" || !s.cls.includes("amb-slide")) { bad(s, `${open(s)} stands straight in the deck: only <section class="amb-slide"> does, and after one its notes, <details class="amb-said">`); return; }
     if (kids.length !== 1 || face.tag !== "div" || !face.cls.includes("amb-slide__face")) { bad(s, `slide ${n} holds one thing, its face: <section class="amb-slide"><div class="amb-slide__face">, and everything else goes inside the face`); return; }
     if (cover !== (i === 0) || (cover && brk)) bad(s, i ? `slide ${n} is a second cover: a deck has one cover, its first slide` : 'the first slide is not the cover: a deck opens with <section class="amb-slide amb-slide--cover">, which holds the page\'s <h1 class="amb-hero__title">');
     if (face.cls.includes("amb-mesh") !== cover) bad(face, cover ? 'the cover\'s face takes the mesh: <div class="amb-slide__face amb-mesh">' : `slide ${n} takes amb-mesh: only the cover's face does. The stylesheet draws every other slide's flood itself (behind a slide's head, across a section break), so take the class out: on the mesh nothing but the ink reads, and a slide's body holds other inks`);
@@ -905,6 +1057,7 @@ if (decks.length) {
     if (tiles > (shared ? 3 : 4)) bad(main, `slide ${n} holds ${tiles} tiles${shared ? " and another part: three tiles at most beside a verdict or another part, four when they have the slide to themselves" : ": four at most on a slide"}`);
     if (findings > 3) bad(main, `slide ${n} holds ${findings} findings: three at most on a slide, the most severe. The rest is the next slide, or stays in the paper`);
     else if (items > (shared ? 4 : 5)) bad(main, `slide ${n} lists ${items} things: ${shared ? "four at most beside another part, five when the list has the slide to itself" : "five at most on a slide"} (steps, rows or points). The rest is the next slide`);
+    for (const t of find(main, (x) => x.tag === "table" && x.cls.includes("amb-table") && !within(x, "amb-chart__figures"))) slideTable(t, n, { two, shared, title: said(t0(head)) });
     const shown = find(main, (x) => x.cls.includes("amb-chart__figures") && /(^|\s)open\b/.test(x.attrs))[0];
     if (shown) bad(shown, `slide ${n} shows a chart's table of figures open: on a slide it stays shut, <details class="amb-chart__figures">, or the slide outgrows its frame`);
     const bare = find(main, is("amb-tile")).find((x) => !find(x, is("amb-basis")).length);

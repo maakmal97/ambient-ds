@@ -176,7 +176,7 @@ a headline that states the finding (`.amb-hero--doc`), then `.amb-doc` holding t
 the body's sections (`.amb-sec`). The builder holds a document to more: a heading and an id on
 every section, contents level with the sections, a basis under every figure, the unit in a
 financial table's heading and never in a cell, an evidence word that is one of the four, a
-source in one format, no link inside a sentence. An app may use the document parts too (they
+source in one format, no bare link inside a sentence. An app may use the document parts too (they
 are plain classes in `ambient.css`), but nothing checks them there.
 
 From 0.3 a page may hold charts, and a page of figures that is watched is a dashboard: the same

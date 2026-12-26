@@ -3,6 +3,45 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.87, decks: what is said over a slide, and columns that hold (27 Dec 2026 MYT)
+
+- **Notes.** `<details class="amb-said"><summary>Notes</summary><p>...</p></details>` straight after its slide: shut, never printed, 1,200 letters
+  at most. A tap opens one; N opens and shuts them all and the slide on show does not move.
+- **Held columns.** An even table on a slide may give a column of words its share, `amb-col-20` to `-60`, on the head. The builder then knows
+  every column's width, counts the lines by letters and refuses a table too tall for its slide, naming the deepest cell. Held against 60 tables
+  of random words drawn in Chromium: the estimate is 1% off at the middle, 7% under and 11% over at the ends; all 16 that ran past 16:9 were
+  refused and one that fitted was. A table of three columns or more with a cell over 40 letters and no held columns is warned of, not refused, so
+  a deck already built still builds.
+- **Read by Haiku**, given only the built guide: a report (stacked and signed bars, a quotation, a note, a link, levels) in three builds and a deck
+  of five slides in five, each slide 16:9 as drawn. What stopped it was put right: the refusal of a tall table now says how many letters its
+  column holds and names a larger share only where there is one; the notes' says where the body closes; the guide's table of a document's parts
+  names the new charts, and FiguresTable says how to write a figure nobody has.
+- The finished deck has eight slides (a table of held columns is new), two with notes; it prints eight pages.
+- Proved: 25 cases, the look "0.7.87's deck parts" (390 by touch, 1180), 29 breaks, one not caught there: the fixed layout itself, which 0.7.47's look holds.
+
+## 0.7.86, documents: links, notes, a quotation, a picture, and how sure a figure is (27 Dec 2026 MYT)
+
+- **How sure.** An Estimate or an Assumption may say `75% confident` after its word (0, 25, 50, 75 or 100, the owner's rule of 11 Dec 2026), its
+  mark filled as far. All on a page or none; on a page of levels nothing is Unverified, and Verified carries none.
+- **A link in a sentence**, `amb-link`: 44px tall by padding that moves no line. This lifts the old rule against one. Its words say where it goes.
+- **Notes**, `amb-call` and `amb-notes`: numbered in the order they are called, each with a way back; on a paper a plain `<sup>`.
+- **A quotation** (`amb-quote`, 240 letters, one a section, never on a slide) and **a picture with its caption** (`amb-figure`: its own shape, its
+  size written, its alt not its caption).
+- Proved: 70 cases, the look "0.7.86's reading parts" (390 by touch, 1180, light and dark, pixels and taps), 61 breaks.
+
+## 0.7.85, charts: bars that stack, bars under zero, a line with a gap (27 Dec 2026 MYT)
+
+- **Bars that stack** (`amb-chart__plot--stacked`): two or three pieces, the table ending in a Total the builder adds up.
+- **Bars either side of zero** (`amb-chart__plot--signed`): the scale's own 0 (`amb-chart__zero`) is the line they stand on. No colour says which way.
+- **A line with a gap**: the cell says `No figure` and the line is drawn in runs; a figure alone is a dot (`amb-chart__dot`).
+- **No donut, on purpose.** A share bar already shows a whole and its pieces, and a length is read truer than an angle (CLAUDE.md section 5: never a
+  second part for one job).
+- Proved: 38 cases, the look "0.7.85's charts" (pixels at 390 and 1180, light and dark), 33 breaks; one was not caught and its clause was rewritten.
+- **Mended.** 0.7.84 put the button over a message 1px outside its bubble, which turned the 0.7.81 look red, and its pull request said wrongly that
+  no look had newly failed: the two logs were compared before the run had ended. The bubble is a tap tall instead. Two looks had crashed since
+  0.7.79 on specimens it added (a mini bar with no thumb, a split with no foot), so the hour, the washes and the element thumb had gone unread:
+  they read again and hold.
+
 ## 0.7.84, repairs, and a lighter repo (27 Dec 2026 MYT)
 
 - **Records.** `MEMORY.md` was 288 KB, read into every session; it now holds current facts only and its old text is whole in
@@ -28,7 +67,7 @@ before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
   registered as a length first (`--amb-cq`), and both are right in WebKit, Firefox and Chromium.
 - **Firefox and WebKit, read for the first time.** `scripts/engines.mjs` puts all ten specimen pages through the page's own audit in Firefox
   (1180 and 500px, light and dark, and forced colours) and WebKitGTK (1180 and 450px, light): 70 pages, all pass. It found the fault above
-  and a message's opener 43px tall in WebKit (now 45). WebKitGTK is Safari's engine, not Safari: no iPhone has been tried.
+  and a message's opener 43px tall in WebKit. WebKitGTK is Safari's engine, not Safari: no iPhone has been tried.
 - The page's audit no longer counts the element thumb's 9px words, rule 5's own exception, as a fault.
 - Proved: `prove --only 84` (7 cases, 5 refused), the group cases, five kinds of page for the ground, the look "0.7.84's repairs"; 11 breaks,
   each seen to fail. Not proved by a break: the clipped mix (the two sums differ by 2 a channel, the look's own reading).

@@ -5404,6 +5404,7 @@ if (look("0.7.52: every page on its mood, and the mood that follows the hour (ru
         const cs = (e, x) => getComputedStyle(e, x), out = {}, wait = () => new Promise((f) => setTimeout(f, 150));
         for (const f of document.querySelectorAll(".spec-frame--wash")) {
           const sh = f.querySelector(".amb-shell"), sc = sh.querySelector(".amb-screen"), foot = sc.querySelector(".amb-foot"), hero = sc.querySelector(":scope > .amb-hero"), probe = document.createElement("i");
+          if (!foot) continue;   /* a split with nothing open has no record and no foot (0.7.79) */
           probe.style.backgroundColor = "Canvas"; probe.style.color = "var(--amb-glass-capsule)"; foot.append(probe); const canvas = cs(probe).backgroundColor, glass = cs(probe).color; probe.remove();
           const b = cs(foot, "::before"), a = cs(foot, "::after"), inPane = !!foot.closest(".amb-split--panes");
           const o = out[f.classList.contains("spec-frame--wide") ? "work" : "phone"] = { width: Math.round(sh.getBoundingClientRect().width), flood: cs(hero, "::after").content, canvas, glass, blurs: CSS.supports("backdrop-filter", "blur(1px)") || CSS.supports("-webkit-backdrop-filter", "blur(1px)"),
@@ -5447,7 +5448,7 @@ if (look("0.7.52: every page on its mood, and the mood that follows the hour (ru
           needPanes(at + `: the ledger's head pinned at the pane's top (${h.gap}px off), z-index ${h.z}, on the surface (${h.ground} against ${h.surface}), no row above it (${h.above})`, h.scrolled && h.sticky && Math.abs(h.gap) <= 1 && h.z === "1" && h.ground === h.surface && h.above === 0);
         }
       }
-      if (forced === "none") await page.locator(".spec-frame--wash").nth(width >= 960 ? 0 : 1).screenshot({ path: resolve(SHOTS, `${width}-wash-${width >= 960 ? "work" : "phone"}${scheme === "dark" ? "-dark" : ""}.jpg`), type: "jpeg", quality: 80 });
+      if (forced === "none") await page.locator(".spec-frame--wash:has(.amb-foot)").nth(width >= 960 ? 0 : 1).screenshot({ path: resolve(SHOTS, `${width}-wash-${width >= 960 ? "work" : "phone"}${scheme === "dark" ? "-dark" : ""}.jpg`), type: "jpeg", quality: 80 });
       need(K + ": no page error", !errs.length);
       await context.close();
     }
@@ -5748,7 +5749,7 @@ if (look("0.7.63's element thumb")) {
       }
       /* a shell whose dock's mini bar holds an element keeps 10px more room under its screen: a 44px thumb swapped for an element, read and put back */
       const foot = await page.evaluate(() => {
-        const m = [...document.querySelectorAll(".amb-shell > .amb-dock > .amb-mini")].find((x) => !x.hidden), el = document.querySelector(".amb-mini > .amb-thumb--element");
+        const m = [...document.querySelectorAll(".amb-shell > .amb-dock > .amb-mini")].find((x) => !x.hidden && x.querySelector(":scope > .amb-thumb")), el = document.querySelector(".amb-mini > .amb-thumb--element");   /* a mini bar may hold a pill and no thumb (0.7.79) */
         if (!m || !el) return null;
         const sh = m.parentElement.parentElement, probe = document.createElement("div"); probe.style.height = "var(--amb-foot-mini)"; sh.appendChild(probe);
         const t = m.querySelector(":scope > .amb-thumb"), before = probe.getBoundingClientRect().height, e = el.cloneNode(true); t.replaceWith(e);
@@ -8722,6 +8723,160 @@ if (look("0.7.84's repairs")) {
   console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.84's repairs: a page's own ground past its end, steps that carry on, group heads over their columns, one search a callback${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
   if (bad.length) failed++;
   audits.push({ what: "0.7.84's repairs", pass: !bad.length, bad });
+}
+
+/* ---- 0.7.85's charts ---- the three charts of the Parts, as pixels, at 390 and 1180, light and dark. Stacked: each piece as tall as its
+   figure on the scale (1px), starting where the one under it ends, in its series' colour at its middle, a hair of the ground between two.
+   Signed: the line at 0 is the axis's own (line-field), the foot's is one more of the scale, every bar above 0 ends on that line and every
+   one under it starts there. Gap: nothing of the first series is drawn in the columns that say No figure, and the figure alone is a dot of
+   its colour 8px wide or more. Nothing sideways. */
+if (look("0.7.85's charts")) {
+  const bad = [], seen = [];
+  for (const width of [390, 1180]) for (const scheme of ["light", "dark"]) {
+    const K = `${width} ${scheme}`, { context, page } = await open(width, 1000, 2, { colorScheme: scheme });
+    const read = async (title, f) => {
+      const fig = page.locator("figure.amb-chart", { hasText: title }).first();
+      await fig.evaluate((n) => { const t = document.getElementById("top"); t.style.scrollBehavior = "auto"; t.scrollTop += n.getBoundingClientRect().top - 90; });
+      await page.waitForTimeout(150);
+      const png = floodPng(await page.screenshot()), at = (x, y) => png.at(Math.round(x * 2), Math.round(y * 2)).slice(0, 3);
+      return { at, ...(await fig.evaluate(f)) };
+    };
+    const HEAD = `(fig) => { const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, probe = (v) => { const d = document.createElement("i"); d.style.color = v; fig.append(d); const c = getComputedStyle(d).color.match(/[\\d.]+/g).slice(0, 3).map(Number); d.remove(); return c; };
+      const svg = fig.querySelector(".amb-chart__marks"), lis = [...fig.querySelectorAll(".amb-chart__scale > li")], cells = [...fig.querySelectorAll("tbody tr")].map((r) => [...r.cells].slice(1).map((c) => c.textContent));
+      return { svg: box(svg), vb: svg.viewBox.baseVal.height, n: svg.viewBox.baseVal.width, cells, ticks: lis.map((l) => ({ say: l.textContent, line: getComputedStyle(l, "::after").borderTopColor })), rects: [...svg.querySelectorAll("rect")].map((r) => ({ ...box(r), s: +/series-(\\d)/.exec(r.getAttribute("class"))[1], i: Math.floor(r.x.baseVal.value + 1e-6), v: r.height.baseVal.value, y: r.y.baseVal.value })),
+        s: [1, 2, 3].map((k) => probe("var(--amb-series-" + k + ")")), ground: probe("var(--amb-base)"), field: probe("var(--amb-line-field)"), line: probe("var(--amb-line)"), wide: document.documentElement.scrollWidth > innerWidth || fig.scrollWidth > fig.clientWidth + 1 }; }`;
+    const near = (a, b, d = 6) => a.every((v, i) => Math.abs(v - b[i]) <= d), rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number), run = eval(HEAD);
+    const st = await read("Orders by channel", run), one = st.svg.h / st.vb;
+    if (st.rects.length !== 17) bad.push(`${K} stacked: ${st.rects.length} pieces, not 17`);
+    for (let i = 0; i < 6; i++) { let foot = st.svg.b; for (const r of st.rects.filter((q) => q.i === i)) {
+      if (Math.abs(r.b - foot) > 1 || Math.abs(r.h - r.v * one) > 1) bad.push(`${K} stacked: month ${i + 1}'s piece ${r.s} stands ${r.t.toFixed(1)} to ${r.b.toFixed(1)}, the one under it ends at ${foot.toFixed(1)}`);
+      const c = st.at((r.l + r.r) / 2, (r.t + r.b) / 2); if (!near(c, st.s[r.s - 1])) bad.push(`${K} stacked: month ${i + 1}'s piece ${r.s} is drawn ${c}, not ${st.s[r.s - 1]}`);
+      const hair = st.at((r.l + r.r) / 2, r.t); if (!near(hair, st.ground, 40)) bad.push(`${K} stacked: no hair of the ground over month ${i + 1}'s piece ${r.s}: ${hair}`);
+      foot = r.t;
+    } }
+    const sg = await read("Net cash by month", run), zero = sg.ticks.findIndex((t) => t.say === "0"), zy = sg.svg.t + sg.svg.h * (40 / 60);
+    if (!near(rgb(sg.ticks[zero].line), sg.field, 1)) bad.push(`${K} signed: the line at 0 is ${sg.ticks[zero].line}`);
+    if (near(rgb(sg.ticks[3].line), sg.field, 1)) bad.push(`${K} signed: the foot, under 0, is drawn as the axis`);
+    for (const r of sg.rects) if (Math.abs((r.y < 0 ? r.t : r.b) - zy) > 1) bad.push(`${K} signed: month ${r.i + 1}'s bar meets 0 at ${(r.y < 0 ? r.t : r.b).toFixed(1)}, not ${zy.toFixed(1)}`);
+    if (sg.rects.filter((r) => r.y < 0).length !== 2) bad.push(`${K} signed: not two bars under 0`);
+    const gp = await read("Cold room", run), col = gp.svg.w / gp.n;
+    const inks = (i) => { let n = 0; for (let x = gp.svg.l + col * i + 1; x < gp.svg.l + col * (i + 1) - 1; x += 0.5) for (let y = gp.svg.t; y < gp.svg.b; y += 0.5) if (near(gp.at(x, y), gp.s[0], 4)) n++; return n; };
+    for (const i of [4, 6]) if (inks(i)) bad.push(`${K} gap: ${inks(i)} pixels of the line in day ${i + 4}, which has no figure`);
+    if (inks(5) < 150) bad.push(`${K} gap: the figure alone draws ${inks(5)} pixels, not a dot`);
+    for (const [w, r] of [["stacked", st], ["signed", sg], ["gap", gp]]) if (r.wide) bad.push(`${K} ${w}: it runs sideways`);
+    for (const [w, t] of [["stacked", "Orders by channel"], ["signed", "Net cash by month"], ["gap", "Cold room"]]) if (scheme === "light" || width === 390) await page.locator("figure.amb-chart", { hasText: t }).first().screenshot({ path: resolve(SHOTS, `${width}-chart-${w}${scheme === "dark" ? "-dark" : ""}.jpg`), type: "jpeg", quality: 85 });
+    seen.push(K);
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.85's charts: bars that stack, bars either side of zero and a line with a gap, read as pixels in ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 14).join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.85's charts", seen, pass: !bad.length, bad });
+}
+
+/* ---- 0.7.86's reading parts ---- at 390 by touch and 1180 by mouse, light and dark. An evidence word's level: the mark filled as far as the
+   words say, read as pixels inside its ring (each quarter within 12 in the hundred), its words level with the basis they open. A link in a
+   sentence: 44px tall and hit 20px over and under its middle, no taller a paragraph for it, underlined in the accent. A note's call: 44px each
+   way, hit, on the line of the word it follows, no taller a paragraph; a tap brings its note into view and marks it, and the note's way back
+   brings the call back. A quotation: its marks drawn and its words large. A picture: 16:9 as its file is, inside its place, the same room
+   before its file comes. Nothing sideways. */
+if (look("0.7.86's reading parts")) {
+  const bad = [], seen = [];
+  for (const [width, touch] of [[390, true], [1180, false]]) for (const scheme of ["light", "dark"]) {
+    const K = `${width} ${scheme}`, { context, page } = await open(width, 1000, 2, { colorScheme: scheme, hasTouch: touch, isMobile: touch }), need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
+    const to = async (sel) => { await page.locator(sel).first().evaluate((n) => { const t = document.getElementById("top"); t.style.scrollBehavior = "auto"; t.scrollTop += n.getBoundingClientRect().top - 300; }); await page.waitForTimeout(120); };
+    await to(".amb-claim__level");
+    const png = floodPng(await page.screenshot());
+    const marks = await page.evaluate(() => [...document.querySelectorAll(".amb-stack > .amb-basis > .amb-claim:has(> .amb-claim__level)")].map((c) => { const r = c.getBoundingClientRect(), q = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getClientRects()[0]; }, rest = document.createRange(); rest.selectNode(c.nextSibling); const w = q(c.querySelector(".amb-claim__level")), t = rest.getClientRects()[0];
+      return { pc: +/--(\d+)$/.exec(c.className)[1], x: r.left + 7, y: (w.top + w.bottom) / 2, ink: getComputedStyle(c).color.match(/[\d.]+/g).slice(0, 3).map(Number), low: w.bottom - t.bottom }; }));
+    need(`five levels, ${marks.length} drawn`, marks.length === 5);
+    for (const m of marks) {
+      let on = 0, all = 0;
+      /* the ring's middle is found by the word's: the disc inside the ring is 10px across */
+      for (let dx = -4; dx <= 4; dx += 0.5) for (let dy = -4; dy <= 4; dy += 0.5) if (Math.hypot(dx, dy) <= 4) { all++; const p = png.at(Math.round((m.x + dx) * 2), Math.round((m.y + dy) * 2)); if (m.ink.every((v, j) => Math.abs(v - p[j]) < 40)) on++; }
+      need(`${m.pc}% confident fills ${Math.round((100 * on) / all)}% of its mark`, Math.abs((100 * on) / all - m.pc) <= 12);
+      need(`the level's words stand ${m.low.toFixed(1)}px off their basis's line`, Math.abs(m.low) <= 2.5);
+    }
+    await to(".amb-prose .amb-link");
+    const words = await page.evaluate(() => {
+      const a = document.querySelector(".amb-prose .amb-link"), c = document.querySelector("a.amb-call"), p = a.closest("p"), box = (e) => { const r = e.getClientRects()[0]; return { l: r.left, t: r.top, w: r.width, h: r.height }; }, hit = (e, dx, dy) => { const r = e.getClientRects()[0], at = document.elementFromPoint(r.left + r.width / 2 + dx, r.top + r.height / 2 + dy); return !!at && e.contains(at); };
+      const plain = p.cloneNode(true); plain.querySelectorAll("a").forEach((x) => { if (x.classList.contains("amb-call")) x.remove(); else x.className = ""; }); p.after(plain); const bare = plain.getBoundingClientRect().height; plain.remove();
+      const before = document.createRange(); before.setStart(c.previousSibling, c.previousSibling.length - 1); before.setEnd(c.previousSibling, c.previousSibling.length);
+      return { link: box(a), hits: [hit(a, 0, -20), hit(a, 0, 20)], call: box(c), callHits: [hit(c, 0, -20), hit(c, 0, 20), hit(c, -20, 0), hit(c, 20, 0)], tall: p.getBoundingClientRect().height, bare, gap: before.getBoundingClientRect().top - (box(c).t + 15), near: box(c).l + 19 - before.getBoundingClientRect().right, line: getComputedStyle(a).textDecorationLine, ink: getComputedStyle(a).color, accent: (() => { const d = document.createElement("i"); d.style.color = "var(--amb-accent)"; p.append(d); const v = getComputedStyle(d).color; d.remove(); return v; })() };
+    });
+    need(`the link is ${words.link.h.toFixed(1)}px tall, hit ${words.hits}`, words.link.h >= 43.5 && words.hits.every(Boolean));
+    need(`the link is ${words.line} in ${words.ink}`, words.line === "underline" && words.ink === words.accent);
+    need(`a call is ${words.call.w.toFixed(1)} by ${words.call.h.toFixed(1)}px, hit ${words.callHits}`, words.call.w >= 43.5 && words.call.h >= 43.5 && words.callHits.every(Boolean));
+    need(`the paragraph is ${words.tall.toFixed(1)}px and ${words.bare.toFixed(1)}px without its link and call`, Math.abs(words.tall - words.bare) <= 0.5);
+    need(`the call's figure stands ${words.near.toFixed(1)}px after the word it follows`, words.near >= -1 && words.near <= 4);
+    need(`the call stands ${words.gap.toFixed(1)}px from the line of the word it follows`, Math.abs(words.gap) <= 8);
+    /* a tall gap put between the text and its notes, so that going to one is a journey */
+    await page.evaluate(() => { const d = document.createElement("div"); d.style.height = "2400px"; document.querySelector(".amb-notes").before(d); });
+    const inView = (sel) => page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }, sel), press = (sel) => (touch ? page.locator(sel).first().tap({ timeout: 4000 }) : page.locator(sel).first().click({ timeout: 4000 }));
+    need("the note is out of view before its call is pressed", !(await inView("#note-1")));
+    await press("#call-1"); await page.waitForTimeout(900);
+    need("a call brings its note into view", await inView("#note-1"));
+    need("the note called is marked", await page.evaluate(() => { const c = getComputedStyle(document.getElementById("note-1")); return c.outlineStyle === "solid" && parseFloat(c.outlineWidth) === 2; }));
+    await press("#note-1 .amb-notes__back"); await page.waitForTimeout(900);
+    need("the way back brings the call into view", await inView("#call-1"));
+    const rest = await page.evaluate(() => { const q = document.querySelector(".amb-quote__words"), im = document.querySelector(".amb-figure__img"), r = im.getBoundingClientRect(), b = document.querySelector(".amb-notes__back").getBoundingClientRect(); return { marks: getComputedStyle(q, "::before").content + getComputedStyle(q, "::after").content, size: parseFloat(getComputedStyle(q).fontSize), w: r.width, h: r.height, room: im.parentElement.getBoundingClientRect().width, came: im.naturalWidth, back: [b.width, b.height], wide: document.querySelector(".amb-screen").scrollWidth > document.querySelector(".amb-screen").clientWidth }; });
+    need(`the quotation's marks are ${rest.marks} at ${rest.size}px`, rest.marks === "open-quoteclose-quote" && rest.size >= 20);
+    need(`the picture is ${rest.w.toFixed(1)} by ${rest.h.toFixed(1)}`, rest.came === 1600 && Math.abs((rest.w - 2) * 9 / 16 - (rest.h - 2)) <= 1.5 && rest.w <= rest.room + 0.5);
+    need(`a note's way back is ${rest.back}`, rest.back.every((v) => v >= 43.5));
+    need("the page runs sideways", !rest.wide);
+    await context.close();
+    const c2 = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: scheme }), p2 = await c2.newPage();
+    await p2.route("**/sill.svg", () => {}); await p2.goto(URL, { waitUntil: "domcontentloaded" }); await p2.waitForTimeout(800);
+    const h2 = await p2.evaluate(() => document.querySelector(".amb-figure__img").getBoundingClientRect().height);
+    need(`a picture not yet come keeps ${h2.toFixed(1)}px of ${rest.h.toFixed(1)}`, Math.abs(h2 - rest.h) <= 1.5);
+    await c2.close();
+    seen.push(K);
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.86's reading parts: levels, links, notes, a quotation and a picture, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.86's reading parts", seen, pass: !bad.length, bad });
+}
+
+/* ---- 0.7.87's deck parts ---- the finished deck at 390 by touch and 1180 by mouse. Notes: shut as the page opens, as wide as their slide and
+   nearer to it than to the next, their head 44px; a tap opens one set; N opens every set and shuts them again, the slide on show moving no
+   pixel; typed in a field it does nothing; in print none is drawn. Held columns: each stands at its share (1px) and a cell given four times the
+   words moves no column. */
+if (look("0.7.87's deck parts")) {
+  const bad = [];
+  for (const [width, touch] of [[390, true], [1180, false]]) {
+    const { context, page } = await open(width, 900, 1, { hasTouch: touch, isMobile: touch }, URL + "deck.html"), need = (what, ok) => { if (!ok) bad.push(width + ": " + what); };
+    const read = () => page.evaluate(() => [...document.querySelectorAll(".amb-said")].map((d) => { const r = d.getBoundingClientRect(), a = d.previousElementSibling.getBoundingClientRect(), b = d.nextElementSibling.getBoundingClientRect(), h = d.querySelector("summary").getBoundingClientRect(); return { open: d.open, w: r.width - a.width, over: r.top - a.bottom, under: b.top - r.bottom, head: h.height, said: d.querySelector("p").checkVisibility() }; }));
+    const shut = await read();
+    need(`${shut.length} sets of notes, shut: ${shut.map((d) => !d.open && !d.said)}`, shut.length === 2 && shut.every((d) => !d.open && !d.said));
+    for (const d of shut) need(`notes ${d.w.toFixed(1)}px wider than their slide, ${d.over.toFixed(1)}px under it, ${d.under.toFixed(1)}px over the next, a head of ${d.head.toFixed(1)}px`, Math.abs(d.w) <= 0.5 && d.over >= 0 && d.over < d.under && d.head >= 43.5);
+    const head = page.locator(".amb-said > summary").first();
+    await head.scrollIntoViewIfNeeded(); if (touch) await head.tap(); else await head.click();
+    await page.waitForTimeout(200);
+    const one = await read(); need("a tap opens its own notes alone", one[0].open && one[0].said && !one[1].open);
+    await page.evaluate(() => { document.querySelector(".amb-said").open = false; document.activeElement.blur(); const sc = document.querySelector(".amb-screen"); sc.style.overflowAnchor = "none";   /* as WebKit, which holds no place of its own when what stands above grows */
+      document.querySelectorAll(".amb-slide")[5].scrollIntoView({ block: "center", behavior: "instant" }); });
+    const at = () => page.evaluate(() => document.querySelectorAll(".amb-slide")[5].getBoundingClientRect().top), was = await at();
+    await page.keyboard.press("n"); await page.waitForTimeout(150);
+    need(`N opens every set, the slide on show moved ${(await at()) - was}px`, (await read()).every((d) => d.open) && Math.abs((await at()) - was) <= 1);
+    await page.keyboard.press("n"); await page.waitForTimeout(150);
+    need(`N shuts them, the slide on show moved ${(await at()) - was}px`, (await read()).every((d) => !d.open) && Math.abs((await at()) - was) <= 1);
+    await page.evaluate(() => { const f = document.createElement("input"); f.id = "typed"; document.querySelector(".amb-deck").after(f); f.focus({ preventScroll: true }); });
+    await page.keyboard.press("n");
+    need("N typed in a field opens nothing", (await read()).every((d) => !d.open));
+    if (width === 1180) {
+      const cols = () => page.evaluate(() => { const t = document.querySelector(".amb-slide .amb-table--even"), r = t.getBoundingClientRect(); return [...t.tHead.rows[0].cells].map((c) => { const b = c.getBoundingClientRect(); return [(b.left - r.left) / r.width, b.width / r.width]; }); });
+      const c = await cols();
+      need(`the columns stand at ${c.map((x) => x[1].toFixed(3))}`, Math.abs(c[1][1] - 0.2) < 0.002 && Math.abs(c[2][1] - 0.5) < 0.002 && Math.abs(c[0][1] - 0.3) < 0.002);
+      await page.evaluate(() => { for (const d of [0, 2]) { const x = document.querySelector(".amb-slide .amb-table--even").tBodies[0].rows[1].cells[d]; x.textContent = (x.textContent + " ").repeat(4); } });
+      const c2 = await cols(); need("a longer cell moves a column", c.every((x, j) => Math.abs(x[0] - c2[j][0]) < 0.0005));
+    }
+    await page.evaluate(() => document.querySelectorAll(".amb-said").forEach((d) => { d.open = true; }));
+    await page.emulateMedia({ media: "print" });
+    need("notes are drawn in print", await page.evaluate(() => [...document.querySelectorAll(".amb-said")].every((d) => !d.checkVisibility())));
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.87's deck parts: what is said under a slide, and columns that hold${bad.length ? "\n        " + bad.slice(0, 14).join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.87's deck parts", pass: !bad.length, bad });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */

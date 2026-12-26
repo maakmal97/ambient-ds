@@ -23,7 +23,7 @@ const lines = [], one = async (m, i) => {
   const dir = resolve(WORK, String(i)), file = resolve(dir, m.file);
   cpSync(ROOT, dir, { recursive: true, filter: (f) => ![".git", "node_modules", "shots"].includes(basename(f)) });
   const src = readFileSync(file, "utf8"), n = src.split(m.find).length - 1;
-  if (n !== 1) { green++; lines[i] = `  FAIL  ${m.name}: its text stands ${n} times in ${m.file}, not once`; return; }
+  if (n !== 1) { green++; lines[i] = `  FAIL  ${m.name}: its text stands ${n} times in ${m.file}, not once`; console.log(lines[i]); return; }
   writeFileSync(file, src.replace(m.find, () => m.put));
   let r;
   if (m.run === "build" || /^src\/(palette|scale|icons)|^scripts\/(build-tokens|build-specimen|colour)/.test(m.file)) {
@@ -39,11 +39,11 @@ const lines = [], one = async (m, i) => {
   const red = !r.ok && (!m.says || r.out.includes(m.says)), why = r.out.split("\n").filter((l) => /FAIL|Error|^ {8}\S/.test(l)).map((l) => l.trim()).join(" / ").slice(0, 260);
   if (!red) green++;
   lines[i] = `  ${red ? "red  " : "GREEN"} ${m.name}${red ? ": " + why : r.ok ? " passes its proof" : " fails, but not by the words it should: " + why}`;
+  console.log(lines[i]);
   if (existsSync(dir)) rmSync(dir, { recursive: true });
 };
 const queue = LIST.map((m, i) => [m, i]);
 await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await one(...queue.shift()); }));
 rmSync(WORK, { recursive: true });
-for (const l of lines) console.log(l);
 console.log(green ? `  FAIL  ${green} of ${LIST.length} breaks were not caught` : `  ok    ${LIST.length} breaks, each caught alone`);
 process.exit(green ? 1 : 0);

@@ -304,6 +304,20 @@ ${docTile("Cost of moving", figure(f2(L.costs * 1000)), "Break fee and legal cos
 <div class="amb-stack">${evidenceTable}
 ${[["verified", "Checked against a document."], ["estimate", "Worked out from figures that are."], ["assumption", "Taken as given."], ["unverified", "Said, and not yet checked."]].map(([w, t]) => `<p class="amb-basis">${claim(w)} ${t}</p>`).join("")}</div>`;
 
+/* 0.7.86: how sure each is, a link in a sentence, a note, a quotation, and a picture with its caption */
+const sure = (w, pc) => `<span class="amb-claim amb-claim--${w} amb-claim--${pc}">${w[0].toUpperCase() + w.slice(1)} <span class="amb-claim__level">${pc}% confident</span></span>`;
+const levels = `<div class="amb-stack">${[["estimate", 100, "Two quotations agree to the ringgit."], ["estimate", 75, "One quotation, a month old."], ["assumption", 50, "Last year's figure, carried forward."], ["assumption", 25, "A rule of thumb in the trade."], ["assumption", 0, "A placeholder until the surveyor reports."]].map(([w, pc, t]) => `<p class="amb-basis">${sure(w, pc)} ${t}</p>`).join("")}</div>
+<div class="amb-tiles">${docTile("New roof", figure("84,000.00"), "Labour and materials", "muted", `${sure("estimate", 75)} One quotation, 12 Nov 2026.`)}${docTile("Rent lost", figure("6,000.00"), "Two months closed", "muted", `${sure("assumption", 50)} Two months, as last time.`)}</div>`;
+const call = (n) => `<a class="amb-call" href="#note-${n}" id="call-${n}" aria-label="Note ${n}">${n}</a>`;
+const note = (n, t) => `<li id="note-${n}"><span>${t}</span><a class="amb-notes__back" href="#call-${n}" aria-label="Back to note ${n} in the text"><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-back"/></svg></a></li>`;
+const reading = `<div class="amb-prose"><p>The yard floods at the top of the spring tide, about nine days a year.${call(1)} The harbour office publishes <a class="amb-link" href="https://harbour.example/tides">the year's tide table</a> each December, and the days that matter are marked in it.</p>
+<p>Raising the sill by 30 cm keeps the water out on all but the highest of them.${call(2)} The work is set out in <a class="amb-link" href="./plan.html">the plan for the reserve</a>.</p></div>`;
+const notesList = `<ol class="amb-notes" aria-label="Notes">
+${note(1, `Counted from the gauge at the slipway, 2019 to 2025. The least was six days and the most was thirteen.`)}
+${note(2, `At 30 cm two days in seven years would still have reached the door, both in 2021.`)}
+</ol>`;
+const quotation = `<div class="amb-stack"><figure class="amb-quote"><blockquote class="amb-quote__words">We lose a morning every time, and nobody has ever written down what the morning costs</blockquote><figcaption class="amb-quote__who">Yard manager, Harbour Mart, 04 Dec 2026</figcaption></figure></div>`;
+const pictured = `<div class="amb-stack"><figure class="amb-figure"><img class="amb-figure__img" src="./sill.svg" width="1600" height="900" alt="A doorway seen from the side: the sea at high water reaches the old sill and stands below the new one"><figcaption class="amb-figure__caption"><b>The sill, before and after.</b> High water on 21 Mar 2025 stood 12 cm over the old sill and would stand 18 cm under the new one.</figcaption></figure></div>`;
 /* a document, whole: what stands inside its screen */
 const contents = (links) => `<nav class="amb-contents" aria-label="Contents"><p class="amb-contents__title">Contents</p><ol class="amb-contents__list">${links.map(([id, t]) => `<li><a class="amb-contents__link" href="#${id}">${t}</a></li>`).join("")}</ol></nav>`;
 const sec = (id, title, note, body) => `<section class="amb-sec" id="${id}"><h2 class="amb-section">${title}${note ? ` <span class="amb-section__note">${note}</span>` : ""}</h2>\n${body}\n</section>`;
@@ -321,28 +335,43 @@ const BAR = { 1: { at: [0.2], w: 0.6 }, 2: { at: [0.14, 0.52], w: 0.34 } };
 /* c: what, note, top and floor of the axis, steps between them, short and long labels, head (the
    table's first heading), series [{ name, values }], fmt, lines (else bars), open, basis, prov.
    0.7.39, bars of one series only: focus { points, name, rest } keeps those points in colour and puts the
-   rest out of focus, values writes each bar's figure beside it, ref { value, name } draws a target line. */
+   rest out of focus, values writes each bar's figure beside it, ref { value, name } draws a target line.
+   0.7.85: stacked puts two or three series of bars on one another, with a last column of totals; a floor under zero with bars draws them
+   either side of a line at 0; a null in a line's values is No figure, and the line breaks there. */
+const minus = (t) => String(t).replace(/^-/, "\u2212");
 const DIM = " amb-chart__dim";
 function chart(c) {
-  const n = c.short.length, floor = c.floor || 0, fmt = c.fmt || f1, cell = (s, i) => (c.prov && c.prov[0] === s && c.prov[1] === i ? `<span class="amb-prov">${fmt(c.series[s].values[i])}</span>` : fmt(c.series[s].values[i]));
-  const scale = Array.from({ length: c.steps + 1 }, (_, i) => (c.scaleFmt || f0)(c.top - (i * (c.top - floor)) / c.steps));
+  const n = c.short.length, floor = c.floor || 0, signed = floor < 0 && !c.lines, own = c.fmt || f1, fmt = (v) => (v === null ? "No figure" : minus(own(v))), sum = (i, k) => +c.series.slice(0, k).reduce((t, s) => t + s.values[i], 0).toFixed(4);
+  const runs = (s) => s.values.reduce((out, v, i) => { if (v !== null) { if (i && s.values[i - 1] !== null) out[out.length - 1].push(i); else out.push([i]); } return out; }, []).map((r) => (r.length === 1 ? [r[0], r[0]] : r));
+  const cell = (s, i) => (c.prov && c.prov[0] === s && c.prov[1] === i ? `<span class="amb-prov">${fmt(c.series[s].values[i])}</span>` : fmt(c.series[s].values[i]));
+  const scale = Array.from({ length: c.steps + 1 }, (_, i) => minus((c.scaleFmt || f0)(c.top - (i * (c.top - floor)) / c.steps)));
   const dim = (i) => (c.focus && !c.focus.points.includes(i) ? DIM : "");
   const marks = c.lines
-    ? c.series.map((s, k) => `<polyline class="amb-series-${k + 1}" points="${s.values.map((v, i) => `${i + 0.5},${v}`).join(" ")}"/>`).join("")
-    : (c.ref ? `<polyline class="amb-chart__ref" points="0,${c.ref.value} ${n},${c.ref.value}"/>` : "") + c.short.map((_, i) => c.series.map((s, k) => `<rect class="amb-series-${k + 1}${dim(i)}" x="${+(i + BAR[c.series.length].at[k]).toFixed(2)}" y="0" width="${BAR[c.series.length].w}" height="${s.values[i]}"/>`).join("")).join("");
+    ? c.series.map((s, k) => runs(s).map((r) => `<polyline class="amb-series-${k + 1}${r[0] === r[1] ? " amb-chart__dot" : ""}" points="${r.map((i) => `${i + 0.5},${s.values[i]}`).join(" ")}"/>`).join("")).join("")
+    : (c.ref ? `<polyline class="amb-chart__ref" points="0,${c.ref.value} ${n},${c.ref.value}"/>` : "") + c.short.map((_, i) => c.series.map((s, k) => (c.stacked ? (s.values[i] ? `<rect class="amb-series-${k + 1}" x="${i}.2" y="${sum(i, k)}" width="0.6" height="${s.values[i]}"/>` : "") : `<rect class="amb-series-${k + 1}${dim(i)}" x="${+(i + BAR[c.series.length].at[k]).toFixed(2)}" y="${Math.min(0, s.values[i])}" width="${BAR[c.series.length].w}" height="${Math.abs(s.values[i])}"/>`)).join("")).join("");
   const values = c.values ? `\n<ol class="amb-chart__values" aria-hidden="true">${c.series[0].values.map((v, i) => `<li${dim(i) ? ` class="${dim(i).trim()}"` : ""}>${fmt(v)}</li>`).join("")}</ol>` : "";
   const keys = [...(c.focus ? [`<li><span class="amb-legend__key amb-series-1"></span><span class="amb-legend__name">${c.focus.name}</span></li>`, `<li><span class="amb-legend__key amb-series-1${DIM}"></span><span class="amb-legend__name">${c.focus.rest}</span></li>`]
     : c.series.length > 1 || c.ref ? c.series.map((s, i) => `<li><span class="amb-legend__key amb-series-${i + 1}"></span><span class="amb-legend__name">${s.name}</span></li>`) : []),
     ...(c.ref ? [`<li><span class="amb-legend__key amb-chart__ref"></span><span class="amb-legend__name">${c.ref.name}</span></li>`] : [])];
   return `<figure class="amb-chart">${chartTitle(c.what, c.note)}
-<div class="amb-chart__plot${floor ? " amb-chart__plot--raised" : ""}"><ol class="amb-chart__scale" aria-hidden="true">${scale.map((v) => `<li>${v}</li>`).join("")}</ol>
+<div class="amb-chart__plot${signed ? " amb-chart__plot--signed" : floor ? " amb-chart__plot--raised" : c.stacked ? " amb-chart__plot--stacked" : ""}"><ol class="amb-chart__scale" aria-hidden="true">${scale.map((v) => `<li${signed && v === "0" ? ' class="amb-chart__zero"' : ""}>${v}</li>`).join("")}</ol>
 <svg class="amb-chart__marks" viewBox="0 0 ${n} ${+(c.top - floor).toFixed(4)}" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0 ${c.top}) scale(1 -1)">${marks}</g></svg>${values}
 <ol class="amb-chart__axis" aria-hidden="true">${c.short.map((l) => `<li>${l}</li>`).join("")}</ol></div>
-${keys.length ? `<ul class="amb-legend${c.lines ? " amb-legend--lines" : ""}">${keys.join("")}</ul>\n` : ""}<details class="amb-chart__figures"${c.open ? " open" : ""}><summary>The figures</summary><table class="amb-table"><thead><tr><th scope="col">${c.head}</th>${c.series.map((s) => `<th scope="col" class="is-num">${s.name}</th>`).join("")}</tr></thead><tbody>
-${c.long.map((l, i) => `<tr><th scope="row">${l}</th>${c.series.map((_, s) => `<td class="is-num">${cell(s, i)}</td>`).join("")}</tr>`).join("\n")}
+${keys.length ? `<ul class="amb-legend${c.lines ? " amb-legend--lines" : ""}">${keys.join("")}</ul>\n` : ""}<details class="amb-chart__figures"${c.open ? " open" : ""}><summary>The figures</summary><table class="amb-table"><thead><tr><th scope="col">${c.head}</th>${c.series.map((s) => `<th scope="col" class="is-num">${s.name}</th>`).join("")}${c.stacked ? '<th scope="col" class="is-num">Total</th>' : ""}</tr></thead><tbody>
+${c.long.map((l, i) => `<tr><th scope="row">${l}</th>${c.series.map((_, s) => `<td class="is-num">${cell(s, i)}</td>`).join("")}${c.stacked ? `<td class="is-num">${fmt(sum(i, c.series.length))}</td>` : ""}</tr>`).join("\n")}
 </tbody></table></details>
 <p class="amb-basis">${c.basis}</p></figure>`;
 }
+/* 0.7.85: the three forms a chart gained, each on figures of its own */
+const MON6 = [["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], ["July 2026", "August 2026", "September 2026", "October 2026", "November 2026", "December 2026"]];
+const stackedChart = chart({ what: "Orders by channel, number", note: "July to December 2026", top: 500, steps: 5, short: MON6[0], long: MON6[1], head: "Month", stacked: true, fmt: f0,
+  series: [{ name: "Shop", values: [180, 175, 190, 205, 210, 240] }, { name: "Delivery", values: [60, 72, 95, 110, 128, 150] }, { name: "Wholesale", values: [40, 0, 45, 38, 52, 60] }],
+  basis: `${claim("verified")} Counted from the order book on 31 Dec 2026. No wholesale order was taken in August.` });
+const signedChart = chart({ what: "Net cash by month, MYR '000", note: "What came in less what went out", top: 40, floor: -20, steps: 3, short: MON6[0], long: MON6[1], head: "Month", values: true,
+  series: [{ name: "Net cash", values: [18.4, 6.2, -12.5, -4, 22.8, 31.6] }], basis: `${claim("verified")} Bank statements to 31 Dec 2026. September paid the year's insurance.` });
+const gapChart = chart({ what: "Cold room at 06:00, \u00b0C", note: "4 to 13 December 2026", top: 6, steps: 3, short: ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].map((d) => d), long: ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].map((d) => d.padStart(2, "0") + " Dec 2026"), head: "Day", lines: true,
+  series: [{ name: "Front room", values: [3.1, 3.2, 3.0, null, null, 3.6, null, 3.4, 3.2, 3.1] }, { name: "Back room", values: [4.2, 4.1, 4.3, 4.4, 4.2, 4.6, 4.5, 4.3, 4.2, 4.1] }],
+  basis: `${claim("verified")} The rooms' own log, read on 13 Dec 2026. The front room's sensor was off on 7, 8 and 10 December.` });
 /* a share bar: its pieces are as long as their figures, each starting where the one before ends */
 function share(c) {
   const total = +c.pieces.reduce((s, p) => s + p[1], 0).toFixed(4), fmt = c.fmt || f1;
@@ -464,12 +493,23 @@ ${step("now", "The break fee is confirmed in writing", "Juniper Finance is asked
 ${step("", "The board decides", "20 Nov 2026, on this deck and the paper behind it.", "Next")}
 ${step("", "The loan moves", "Facility signed and the old loan settled on 01 Dec 2026.", "To come")}
 </ol>`;
+/* 0.7.87: a table of words whose columns are held (a share on each long one's head), and what is said over a slide, under it and shut */
+const heldRow = (what, w, src) => `<tr><th scope="row">${what}</th><td data-label="Standing">${claim(w)}</td><td data-label="What it rests on">${src}</td></tr>`;
+const slideHeld = `<table class="amb-table amb-table--stack amb-table--even"><caption>What the saving stands on</caption>
+<thead><tr><th scope="col">Figure</th><th scope="col" class="amb-col-20">Standing</th><th scope="col" class="amb-col-50">What it rests on</th></tr></thead><tbody>
+${heldRow(`The rate, ${L.after.toFixed(2)}% p.a.`, "verified", 'The offer letter of 03 Nov 2026, fixed for five years and open for acceptance until the end of the year')}
+${heldRow("The break fee, 1.0%", "verified", "Clause 9.2 of the facility agreement, 14 Mar 2024. The lender has said by telephone that it may waive half")}
+${heldRow("Legal costs", "estimate", "One quotation of 30 Oct 2026. A second is due before the board meets")}
+${heldRow("Cash for the debt", "assumption", "The 2027 budget, approved on 20 Oct 2026")}
+</tbody></table>`;
+const notesFor = (...ps) => `\n<details class="amb-said"><summary>Notes</summary>${ps.map((p) => `<p>${p}</p>`).join("")}</details>`;
 /* the cover and the proposal take the deck's mood from the shell (Dusk); each part takes one of its own, on its break and its slides */
 const deckSlides = (h) => [slideCover(h),
-  slide("The proposal", `The move saves ${myr(L.net)} after its costs are paid`, `${slideVerdict}\n${slideTiles}`),
+  slide("The proposal", `The move saves ${myr(L.net)} after its costs are paid`, `${slideVerdict}\n${slideTiles}`) + notesFor("Start with the condition, not the saving: the board has been told twice that the fee may be waived, and nobody has it in writing.", "If asked about the covenant, say it is on the slide after next."),
   slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt.", "lagoon"),
-  slide("The figures", "Interest falls most while the balance is highest", interestChart(false), false, "lagoon"),
+  slide("The figures", "Interest falls most while the balance is highest", interestChart(false), false, "lagoon") + notesFor("Point at 2027. A third of the whole saving comes in the first year, which is why waiting until the summer costs money."),
   slide("The figures", "Cover for the debt improves, and a covenant arrives", `<div class="amb-stack">${slideCompare}</div>\n${slideNotice}`, true, "lagoon"),
+  slide("The figures", "Two of the four figures are on paper already", slideHeld, false, "lagoon"),
   slideBreak("Part 2 of 2", "What happens next", "One condition before the board decides, and the dates that follow.", "flare"),
   slide("What happens next", "The board decides on 20 Nov 2026, once the fee is confirmed", deckSteps, false, "flare")];
 const deck = (slides) => `<div class="amb-deck">\n${slides.join("\n")}\n</div>`;
@@ -1460,7 +1500,7 @@ ${pane("half", `East and Port fell short of their MYR ${f0(S.target * 1000)} tar
 ${pane("half", "Customers pay a week sooner than in May", dsoChart(false))}
 ${ratesStrip}
 </div>` },
-  { file: "deck", name: "DocDeck", kind: "deck", title: "A deck", attrs: 'data-mood="dusk"', says: "Seven slides: a cover on the mood's mesh, a verdict over three figures, two section breaks, a chart, a table beside a notice, and the steps that follow. Every slide is on its mood: each head stands on the mood's flood over its wash, each break on the whole mesh, and each part takes a mood of its own. Each slide scales with its frame, and prints on a page of its own shape.",
+  { file: "deck", name: "DocDeck", kind: "deck", title: "A deck", attrs: 'data-mood="dusk"', says: "Eight slides, two with what is said over them: a cover on the mood's mesh, a verdict over three figures, two section breaks, a chart, a table beside a notice, a table of words whose columns are held, and the steps that follow. Every slide is on its mood: each head stands on the mood's flood over its wash, each break on the whole mesh, and each part takes a mood of its own. Each slide scales with its frame, and prints on a page of its own shape.",
     body: deck(deckSlides("h1")) },
   { file: "paper", name: "DocPaper", kind: "paper", title: "A printed paper", attrs: 'data-mood="dusk"', says: "A cover, then one sheet as wide as A4 that grows with what it holds: a running head, contents, four figures, and five sections, one of which asks for a page of its own. In print it flows over A4 pages, the head repeats and each page is numbered.",
     body: paper(true) },
@@ -1579,6 +1619,15 @@ ${more("Financial table", `<!-- a column of words after a column of figures stan
 ${part("Compare", "Before and after for a few measures. What was steps back, what is now stands forward, and each move is said in words.", `<div class="amb-stack">${compareTable}</div>`, "spec-stage--col")}
 ${part("Verdict", "The judgement as a word on a line of its own, over one line that reads it. One a page.", `<div class="amb-stack">${verdict}</div>`, "spec-stage--col")}
 ${part("Findings", "Each finding with its severity as a word, most severe first, then what was found and what it rests on.", `<div class="amb-stack">${findings}</div>`, "spec-stage--col")}
+${part("How sure a figure is", "An Estimate or an Assumption may say how sure it is: 0, 25, 50, 75 or 100% confident, in words after its own, its mark filled as far. A page says it of all of them or of none, and one that does holds nothing Unverified.", levels, "spec-stage--col")}
+${part("Links and notes", "A link inside a sentence, underlined, its tap 44px high though the line is not. A note's call is a small figure after the words it is about; the notes stand last in the document, each with a way back to where it was called.", `<div class="amb-doc__body">
+<section class="amb-sec" id="tides"><h2 class="amb-section">The tides</h2>
+${reading}
+</section>
+${notesList}
+</div>`, "spec-stage--col")}
+${part("Quotation", "Somebody's own words, large, with who said them and when. One a section, one sentence that matters.", quotation, "spec-stage--col")}
+${part("Picture with a caption", "A picture in its own shape, never cut, and what to notice in it. Its alt says what it shows to a reader who cannot see it; its width and height keep its room before it loads.", pictured, "spec-stage--col")}
 ${part("Steps", "A sequence with one stage in hand. Done is filled, now is ringed, what is to come is hollow, and each says so in a word.", `<div class="amb-stack">${steps}</div>`, "spec-stage--col")}
 ${more("Steps", `<div class="amb-stack">${stepsOn}</div>`, "spec-stage--col")}
 ${part("Timeline", "The same list, dated: each event with its date, oldest first.", `<div class="amb-stack">${timeline}</div>`, "spec-stage--col")}
@@ -1588,6 +1637,9 @@ ${part("Change marks", "On a draft only: the words that are new, that changed, a
 <p class="spec-note">What a dashboard or an analysis is built from. A chart is drawn in the page with no library: an SVG in the data's own units, so a bar's height is its figure, with its figures as a table beside it. The series take the mood chosen above. The finished dashboard under Screens shows the parts together.</p>
 ${part("Bars", "Figures side by side, from a true zero: one series, or two to compare. What is measured and its unit above, the scale's own lines behind, the figures one tap away, the basis beneath.", `<div class="amb-stack">${barsChart(true)}</div>`, "spec-stage--col")}
 ${part("Bars with a point", "One series of bars made to say one thing: the bars that carry the point in colour and the rest out of focus, each bar's figure written beside it, and a target line drawn behind the bars. The legend names what is in focus, what is not, and the target with its figure.", `<div class="amb-stack">${branchChart}</div>`, "spec-stage--col")}
+${part("Bars that stack", "A whole and its pieces, month by month: two or three series on one another, the first on zero, with a hair of the ground between two pieces. The whole is read by its height and the first piece by its own; the others are read from the table, which ends with each month's total.", `<div class="amb-stack">${stackedChart}</div>`, "spec-stage--col")}
+${part("Bars either side of zero", "Figures that can be a loss: the scale runs on below its 0, which carries the line every bar stands on or hangs from. The side a bar takes says which way it went, and its figure carries a minus; no colour does.", `<div class="amb-stack">${signedChart}</div>`, "spec-stage--col")}
+${part("Line with a gap", "Where a figure is missing the line stops and starts again, so nothing is drawn that nobody measured. The table says No figure, a figure alone between two gaps is a dot, and the basis says why.", `<div class="amb-stack">${gapChart}</div>`, "spec-stage--col")}
 ${part("Lines", "A figure over time, up to four series, each with its own make of line as well as its colour. The axis starts at zero unless the note under the title says where it starts.", `<div class="amb-stack">${ratesChart}
 ${fxChart}</div>`, "spec-stage--col")}
 ${part("Share bar", "One whole in two to four pieces, each as long as its figure, largest first and everything else last. Its legend is its table: the name, the figure and the share.", `<div class="amb-stack">${shareChart}</div>`, "spec-stage--col")}
@@ -1600,6 +1652,7 @@ ${part("Large and provisional figure", "The one number the page is about leads i
 ${part("Slide", "The 16:9 face: which part of the deck it belongs to, a title that says what the slide shows, one part or two in the body, and a running foot that counts the slides. The head stands on the mood's flood, which fades into the mood's wash the body stands on, its tiles and verdict on glass. It scales with its frame and grows before it cuts.", deck([slide("The proposal", `The move saves ${myr(L.net)} after its costs are paid`, `${slideVerdict}
 ${slideTiles}`), slide("The figures", "Cover for the debt improves, and a covenant arrives", `<div class="amb-stack">${slideCompare}</div>
 ${slideNotice}`, true)]), "spec-stage--col")}
+${part("Notes under a slide", "What the speaker says over a slide, straight after it in the deck: shut, so a deck on a wall shows its slides alone. A tap opens one; N opens and shuts them all, and the slide on show stays where it is. Never printed.", `<div class="amb-deck">${slide("The figures", "Two of the four figures are on paper already", slideHeld)}${notesFor("Say which two before anybody asks. The second quotation will move the third line and nothing else.")}</div>`, "spec-stage--col")}
 ${part("Cover slide", "The deck's title block, low on the mood's mesh: a chip, the finding as the title, what follows from it, and whose deck it is. The same four lines as a document's headline.", deck([slideCover("h3")]), "spec-stage--col")}
 ${part("Section break", "A slide that only says which part begins: a short bar, the part, its name, and a line on what it holds, on the whole of the mood's mesh.", deck([slideBreak("Part 1 of 2", "The figures", "What the loan costs now, what it would cost, and what the move does to the cover for the debt.")]), "spec-stage--col")}
 ${part("Paper", "One sheet as wide as A4 that grows with what it holds and is never cut. Its running head is written once and repeats on every printed page; the page marks are drawn in print. The headline's mesh fades into the sheet.", paper(false, true, "h3"), "spec-stage--col")}

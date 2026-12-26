@@ -27,6 +27,16 @@ const PARTS = {
     const st = q(".amb-steps[start]");
     if (st && cs(st).counterReset !== "amb-step " + (st.getAttribute("start") - 1)) out.push("steps that carry on count from " + cs(st).counterReset);
     const wide = q(".amb-wide");
+    const link = q(".amb-prose .amb-link"), call = q("a.amb-call"), h = (e) => Math.min(e.getClientRects()[0].height, 99);
+    if (link && (h(link) < 43.5 || h(call) < 43.5)) out.push("a link is " + h(link) + "px tall and a note's call " + h(call));
+    const pic = q(".amb-figure__img"), r = pic && pic.getBoundingClientRect();
+    if (pic && Math.abs((r.width - 2) * 9 / 16 - (r.height - 2)) > 1.5) out.push("a picture of 16:9 is " + r.width + " by " + r.height);
+    for (const f of document.querySelectorAll(".amb-chart__plot--stacked .amb-chart__marks, .amb-chart__plot--signed .amb-chart__marks")) {
+      const box = f.getBoundingClientRect(), one = box.height / f.viewBox.baseVal.height;
+      for (const b of f.querySelectorAll("rect")) { const d = b.getBoundingClientRect().height - b.height.baseVal.value * one; if (Math.abs(d) > 2.5) { out.push("a bar is " + d.toFixed(1) + "px off its figure"); break; } }
+    }
+    const even = q(".amb-slide .amb-table--even"), c = even && [...even.tHead.rows[0].cells].map((x) => x.getBoundingClientRect().width / even.getBoundingClientRect().width);
+    if (even && document.documentElement.clientWidth > 1100 && Math.abs(c[2] - 0.5) > 0.01) out.push("a column held at 50% is " + c[2]);
     if (wide && !(wide.scrollWidth > wide.clientWidth || wide.clientWidth > 700)) out.push("a wide table neither fits nor scrolls");
     return out;
   },

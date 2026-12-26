@@ -59,7 +59,8 @@ function pretty(html) {
     const m = /^<(\/?)([a-zA-Z0-9]+)/.exec(t);
     /* a space between two inline elements is a word space: an evidence word and its source stay two words */
     if (!m) { if (t.trim()) out += t.replace(/\s*\n\s*/g, ""); else if (!t.includes("\n") && !/\s$/.test(out)) out += " "; continue; }
-    const tag = m[2].toLowerCase(), block = BLOCK.has(tag) || t.startsWith('<svg class="amb-chart');
+    /* a link and a note's call stand in the sentence they are part of (0.7.86) */
+    const tag = m[2].toLowerCase(), block = (BLOCK.has(tag) && !/class="amb-(link|call)"/.test(t)) || t.startsWith('<svg class="amb-chart');
     if (m[1]) {
       const top = stack.pop();
       if (top && top.block) { depth--; out += (top.kids ? "\n" + "  ".repeat(depth) : "") + t; } else out += t;
@@ -310,7 +311,8 @@ mkdirSync(proof, { recursive: true });
 const copied = [...readme.matchAll(/```html\n([\s\S]*?)```/g)].map((m, i) => ["guide-" + (i + 1), m[1]]);
 for (const [path, text] of Object.entries(files)) if (/components\/(Screen\w+|Board|Doc\w+|Work\w+)\/README\.md$/.test(path)) copied.push([path.split("/")[2], /```html\n([\s\S]*?)```/.exec(text)[1]]);
 /* and each part of a document and each part for data, stood in a section of the smallest document there can be */
-for (const c of COMPONENTS) if ((c.group === "Documents" || c.group === "Data") && c.part) copied.push([c.name, `<div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-hero--doc amb-mesh"><h1 class="amb-hero__title">A headline that states the finding</h1></header><div class="amb-doc"><div class="amb-doc__body"><section class="amb-sec" id="part"><h2 class="amb-section">Section</h2>\n${/\`\`\`html\n([\s\S]*?)\`\`\`/.exec(files[`project/components/${c.name}/README.md`])[1]}</section></div></div></main></div>`]);
+const whole = (h, inner) => (/^\s*<div class="amb-doc__body">/.test(inner) ? h.replace(/<div class="amb-doc__body"><section[\s\S]*<\/section><\/div>/, () => inner) : h);   /* a part that shows a document's whole body (Links) is that body */
+for (const c of COMPONENTS) if ((c.group === "Documents" || c.group === "Data") && c.part) copied.push([c.name, whole(`<div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-hero--doc amb-mesh"><h1 class="amb-hero__title">A headline that states the finding</h1></header><div class="amb-doc"><div class="amb-doc__body"><section class="amb-sec" id="part"><h2 class="amb-section">Section</h2>\n${/\`\`\`html\n([\s\S]*?)\`\`\`/.exec(files[`project/components/${c.name}/README.md`])[1]}</section></div></div></main></div>`, /```html\n([\s\S]*?)```/.exec(files[`project/components/${c.name}/README.md`])[1])]);
 /* and each part of a deck or a paper: a slide in a deck that opens with a cover, a sheet in a shell */
 for (const c of COMPONENTS) if (c.group === "Decks and print" && c.part) {
   let m = /```html\n([\s\S]*?)```/.exec(files[`project/components/${c.name}/README.md`])[1];

@@ -1218,6 +1218,20 @@
     slides[Math.max(0, Math.min(slides.length - 1, at + by))].scrollIntoView({ block: "center" });
   });
 
+  /* 0.7.87: N opens every slide's notes, or shuts them all where any is open, and the slide on show stays where it is */
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "n" && e.key !== "N") || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.target && e.target.closest && e.target.closest("input, select, textarea, dialog, [contenteditable]")) return;
+    var said = document.querySelectorAll(".amb-deck > .amb-said"), slides = document.querySelectorAll(".amb-deck > .amb-slide"), any = document.querySelector(".amb-deck > .amb-said[open]");
+    if (!said.length) return;
+    var here = null, best = Infinity;
+    for (var i = 0; i < slides.length; i++) { var r = slides[i].getBoundingClientRect(), off = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); if (off < best) { best = off; here = slides[i]; } }
+    var was = here ? here.getBoundingClientRect().top : 0, sc = here ? vScroller(here) : null;
+    for (var j = 0; j < said.length; j++) said[j].open = !any;
+    if (sc) jumpTo(sc, sc.scrollTop + here.getBoundingClientRect().top - was);
+    say(any ? "Notes shut" : "Notes open");
+  });
+
   /* ---- a file dragged over a drop zone ---- */
   /* a stepper's field and its two ends; a control at an end says so, and is still there to find. A field
      with data-amb-values walks that list, and its ends are the list's first and last */

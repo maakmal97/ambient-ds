@@ -15,6 +15,7 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
   after a release that moves a colour or a turn it must be run there; `npm run propagate` does not reach it.
 - The weekly `tooling-review` page builds from this checkout every Monday at 08:30 MYT, so `main` must always build a document.
 - A page whose markup carries `scope="colgroup"` heads (0.7.43 to 0.7.83) still draws; the builder asks for `scope="col"` since 0.7.84.
+- A slide's table with a cell over 40 letters and no held columns warns (0.7.87), so that decks already built still build.
 - Two tables that share their heads warn and do not refuse (0.7.47). Owed: a refusal once the older pages carry `amb-table--even`.
 
 ## Decisions (the owner's)
@@ -44,17 +45,16 @@ Each is a gap to close here or a thing left out on purpose; never a reason to dr
 - In a work screen: one box a digit for a code, a swipe on a row, a box that attaches files only, a list that loads more as it scrolls, a
   third pane or a divider to drag, a bar of several actions at a foot, a seventh kind, a find field with a filter beside it, a swipe to
   close a sheet (so no grabber), a date picker or a select of its own drawing, dragging itself (`.amb-handle` fires `amb:move`).
-- In a chart: a pie or a donut (a share bar does the job, and a length is read truer than an angle), stacked bars, a negative bar, a gap
-  in a line, a series of lines across bars, a second scale, text inside a drawing, more than twelve points or four series (two for bars),
+- In a chart: a pie or a donut (a share bar does the job, and a length is read truer than an angle), more than three pieces in a
+  bar, a series of lines across bars, a second scale, text inside a drawing, more than twelve points or four series (two for bars),
   ranked bars beyond meter rows, hover.
-- In a document: a link inside a sentence, a footnote, a figure with a caption, a pull quote, a table of more than six columns.
-- In a deck: a speaker's notes, a slide built up point by point, a strip of slides, a slide that scrolls, a face other than 16:9, held
-  table columns (one long cell squeezes the others and can push a slide past its face; the builder cannot measure it).
+- In a document: a table of more than six columns; a picture beside its text; two pictures as one.
+- In a deck: a slide built up point by point, a strip of slides, a slide that scrolls, a face other than 16:9, a print of the slides with
+  what is said over them. The builder counts a slide's table by its letters; nothing else on a slide is measured.
 - On a paper: a page number in the contents, a size other than A4 upright, a first page with a different head, a page mark in a browser
   other than Edge and Chrome, anything that opens.
 - In a place: a picture of a map, a label on the drawing, a scale bar, more than twelve places, a second route, a map that moves.
 - In a system explained: a road on a slant or crossing, a word on a road, more than four lanes, eight boxes or ten roads, a flow that branches.
-- A confidence level on an evidence word: written as plain text after it today.
 - An icon beyond those in `src/icons.svg`. A layout of its own from 720 to 959px: a tablet held upright keeps the phone's dock.
 - A status whose flag drops its words by measure under 480px (today by width: `.amb-status__word`).
 - Only said in the guide, not checked: that a path's legs add up to the route, that marks stand where places are, that a code says what
