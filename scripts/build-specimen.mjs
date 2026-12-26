@@ -94,7 +94,7 @@ ${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => moo
 ${part("The hour", "A page stands on its mood: a document, a dashboard, a place and the ground round a paper on the mood's wash, its headline on the mood's flood fading into it, its tiles glass; an app's screen asks for the same with amb-screen--wash. A shell that carries data-amb-hour beside its data-mood follows the hour, as Salt QR does: Dusk turns to Lagoon at 05:00, Lagoon to Flare at 16:00 and Flare to Dusk at 19:00, each blended over an hour. src/hour.js reads the clock and sets data-amb-now (the mood at rest, or the two in a blend) and data-amb-turn (the minute into the blend) on the page's root; the stylesheet does the rest, so print and a page with no script keep the mood written, and Slate never turns. The three washes of the day, side by side, each with a tile of glass on it:",
   `<div class="spec-grid">${[["lagoon", "Lagoon", "05:00 to 16:00", "From Dusk over the hour from 05:00"], ["flare", "Flare", "16:00 to 19:00", "From Lagoon over the hour from 16:00"], ["dusk", "Dusk", "19:00 to 05:00", "From Flare over the hour from 19:00"]]
     .map(([k, name, when, turn]) => `<div class="spec-stage spec-stage--mesh amb-screen--wash" data-mood="${k}"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">${name}</span><span class="amb-tile__figure">${when}</span><span class="amb-tile__delta amb-muted">${turn}</span></div></div></div>`).join("\n")}</div>`, "spec-stage--col")}
-${part("The accent", "Each mood has its own accent: Lagoon a teal at its own hue, Flare a rose, Dusk a violet, and Slate the blue that was every mood's before 0.7.53. Each keeps its seed's hue and moves in lightness only as far as it reads as text on its mood's grounds, so it turns with the hour like the rest, and it is held apart from pos, neg and warn by lightness or, where they share one, by hue, for normal vision, a deuteranope and a protanope. The ink on an accent is one a mode. What wears it, in each mood and mode:",
+${part("The accent", "Each mood has its own accent: Lagoon a teal at its own hue, Flare an orchid, Dusk a violet, and Slate the blue that was every mood's before 0.7.53. Each keeps its seed's hue and moves in lightness only as far as it reads as text on its mood's grounds, so it turns with the hour like the rest, and it is held apart from pos, neg and warn by lightness or, where they share one, by hue, for normal vision, a deuteranope and a protanope. The ink on an accent is one a mode. What wears it, in each mood and mode:",
   `<div class="spec-grid">\n${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => accentPanel(k, mode))).join("\n")}\n</div>`, "spec-stage--col")}
 </div>
 </section>`;
@@ -273,6 +273,15 @@ ${step("", "Set the standing transfer", `${m2(R.each)} on the first of each mont
 ${step("", "Review at the half-way mark", `After four transfers the reserve should stand at ${m2(R.held + R.float + 4 * R.each)}.`, "Then")}
 ${step("", "Close the plan", "Stop the standing transfer once the target is held, and say so here.", "Last")}
 </ol>`;
+/* the same job in two lists: what is left stands open, and what comes later waits in a fold and carries the numbers on (0.7.84) */
+const stepsOn = `<ol class="amb-steps">
+${step("done", "Book the room", "The small hall, for the first Saturday of the month.", "Done", "pos")}
+${step("now", "Send the invitations", "Forty names, by post and by message.", "Now", "warn")}
+</ol>
+<details class="amb-disclose amb-disclose--fold" open><summary class="amb-disclose__head"><h3 class="amb-disclose__title">After the replies</h3><span class="amb-chip">2</span><svg class="amb-icon amb-icon--sm amb-disclose__mark" aria-hidden="true"><use href="#amb-chevron"/></svg></summary><div class="amb-disclose__body"><ol class="amb-steps" start="3">
+${step("", "Order the food", "By the count of replies, with six more places.", "Next")}
+${step("", "Set the tables", "Eight tables of six, on the morning.", "Last")}
+</ol></div></details>`;
 const timeline = `<ol class="amb-steps amb-steps--dated">
 ${step("done", "Target agreed", `${m2(R.target)}, six months of outgoings.`, "Done", "pos", "05 Nov 2026")}
 ${step("now", "Wallet float moved", `${m2(R.float)} reaches Harbour Savings; the reserve stands at ${m2(R.held + R.float)}.`, "Now", "warn", "14 Nov 2026")}
@@ -901,7 +910,7 @@ const statementGroups = `<!-- column groups: a first head row names the groups o
 </div>
 <div class="amb-wide" role="region" aria-labelledby="stmt-cap" tabindex="0"><table class="amb-table amb-table--wide amb-table--figures"><caption id="stmt-cap">Shop statement by period, 2026</caption>
 <thead>
-<tr><td></td>${GGROUPS.map(({ g, n }) => `<th scope="colgroup" colspan="${n}" data-amb-group="${g}" data-amb-group-start>${GNAMES[g]}</th>`).join("")}</tr>
+<tr><td></td>${GGROUPS.map(({ g, n }) => `<th scope="col" colspan="${n}" data-amb-group="${g}" data-amb-group-start>${GNAMES[g]}</th>`).join("")}</tr>
 <tr><th scope="col">Line, ${UNIT}</th>${GCOLS.map((c) => `<th scope="col" class="is-num" data-amb-group="${c.g}"${c.start ? " data-amb-group-start" : ""}>${c.label}</th>`).join("")}</tr>
 </thead>
 <tbody>
@@ -1571,6 +1580,7 @@ ${part("Compare", "Before and after for a few measures. What was steps back, wha
 ${part("Verdict", "The judgement as a word on a line of its own, over one line that reads it. One a page.", `<div class="amb-stack">${verdict}</div>`, "spec-stage--col")}
 ${part("Findings", "Each finding with its severity as a word, most severe first, then what was found and what it rests on.", `<div class="amb-stack">${findings}</div>`, "spec-stage--col")}
 ${part("Steps", "A sequence with one stage in hand. Done is filled, now is ringed, what is to come is hollow, and each says so in a word.", `<div class="amb-stack">${steps}</div>`, "spec-stage--col")}
+${more("Steps", `<div class="amb-stack">${stepsOn}</div>`, "spec-stage--col")}
 ${part("Timeline", "The same list, dated: each event with its date, oldest first.", `<div class="amb-stack">${timeline}</div>`, "spec-stage--col")}
 ${part("Action register", "Who does what, by when, and where it stands. On a phone each action leads its own short stack.", `<div class="amb-stack">${register}</div>`, "spec-stage--col")}
 ${part("Change marks", "On a draft only: the words that are new, that changed, and that were removed, each with a form of its own and a notice that says what they are measured against.", `<div class="amb-stack">${marks}</div>`, "spec-stage--col")}
@@ -1882,8 +1892,10 @@ ${sheets}
 
 writeFileSync(resolve(ROOT, "specimen", "index.html"), html, "utf8");
 /* each document as a page of its own: one shell, the system linked as files, under the same policy */
+/* <html> takes the shell's mood, theme and hour, as build-page.mjs writes it, so a pull past the page's end shows its own ground (0.7.84) */
+const groundOf = (d) => { const a = d.whole ? /<div class="amb-shell[^"]*"([^>]*)>/.exec(d.body)[1] : " " + d.attrs; return (a.match(/\sdata-(?:mood|theme|amb-hour)(?:="[^"]*")?/g) || []).join(""); };
 for (const d of DOCS) writeFileSync(resolve(ROOT, "specimen", d.file + ".html"), `<!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB"${groundOf(d)}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

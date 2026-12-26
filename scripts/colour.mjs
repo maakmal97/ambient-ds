@@ -107,6 +107,9 @@ export function srgb(o) {
   return v.map((x) => Math.round(Math.min(255, Math.max(0, toGam(Math.min(1, Math.max(0, x)))))));
 }
 
+/** OKLCH as a browser draws a mix of two colours: a channel past the screen's end is held at its end (clipped). */
+export const drawn = (o) => linearOf(o).map((x) => Math.round(Math.min(255, Math.max(0, toGam(Math.min(1, Math.max(0, x)))))));
+
 /** The colour at another lightness: same hue, chroma kept or capped. */
 export const atL = (c, l, maxC = Infinity) => {
   const o = oklch(c);

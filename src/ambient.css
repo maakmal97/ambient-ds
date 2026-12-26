@@ -1149,7 +1149,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 .amb-wide .amb-explain__line { max-width: min(18rem, calc(100cqi - var(--amb-wide-pin) - var(--amb-space-4))); }
 /* ---- 0.7.43: column groups in a wide statement (G23; his answer of 24 Nov 2026, "Yes, extend A3", for Salt Desk's Financials). A wide table of
    figures may keep its columns in groups (months, quarters, halves, then the year). A first head row names them over their columns: an
-   empty corner, then one <th scope="colgroup" colspan="N"> for each group. Every cell that starts a group, in both head rows, the lines
+   empty corner, then one <th scope="col" colspan="N"> for each group. Every cell that starts a group, in both head rows, the lines
    and the foot, carries data-amb-group-start, and every cell of a group data-amb-group="its name". A group starts under a 1px rule in
    --amb-line-field at its left, with 12px of room after it, and its name stands at its start in the head's own type. The app chooses which
    group shows (it sets hidden on every cell of a group it stands down and on its head), so the rule is drawn at each start after the first
@@ -1157,9 +1157,9 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    stand down. Both head rows are pinned, the second under the first (the first has one set height), and the corner stands over both. A
    statement's group row (G19) keeps its name at the pinned column's edge as the frame scrolls sideways ---- */
 .amb-table--wide { --amb-group-h: calc(1.5 * var(--amb-text-caption) + 2 * var(--amb-space-2)); }
-.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > :is(th, td) { height: var(--amb-group-h); box-sizing: border-box; border-bottom: 0; }
-.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) > td { top: 0; }
-.amb-table--wide > thead > tr:has(> th[scope="colgroup"]) + tr > th { top: var(--amb-group-h); }
+.amb-table--wide > thead > tr:has(> th[data-amb-group][colspan]) > :is(th, td) { height: var(--amb-group-h); box-sizing: border-box; border-bottom: 0; }
+.amb-table--wide > thead > tr:has(> th[data-amb-group][colspan]) > td { top: 0; }
+.amb-table--wide > thead > tr:has(> th[data-amb-group][colspan]) + tr > th { top: var(--amb-group-h); }
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start] { padding-left: var(--amb-space-3); }
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > :has(+ [data-amb-group-start]) { padding-right: var(--amb-space-3); }
 .amb-table--wide > :is(thead, tbody, tfoot) > tr > [data-amb-group-start]:not([hidden]) ~ [data-amb-group-start]:not([hidden]) { border-left: 1px solid var(--amb-line-field); }
@@ -1296,6 +1296,15 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
    (the strongest mark in light and in dark), what is to come is hollow; each says so in a word as
    well. Dated, the same list is a timeline. */
 .amb-steps { margin: 0; padding: 0; list-style: none; counter-reset: amb-step; }
+/* 0.7.84: a list that carries on from one before it (the later steps in a fold) starts where that one stopped, by the list's own start */
+.amb-steps[start="2"] { counter-reset: amb-step 1; }
+.amb-steps[start="3"] { counter-reset: amb-step 2; }
+.amb-steps[start="4"] { counter-reset: amb-step 3; }
+.amb-steps[start="5"] { counter-reset: amb-step 4; }
+.amb-steps[start="6"] { counter-reset: amb-step 5; }
+.amb-steps[start="7"] { counter-reset: amb-step 6; }
+.amb-steps[start="8"] { counter-reset: amb-step 7; }
+.amb-steps[start="9"] { counter-reset: amb-step 8; }
 .amb-step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 36rem) auto; justify-content: start; gap: 2px var(--amb-space-3); align-items: start; padding-bottom: var(--amb-space-5); counter-increment: amb-step; }
 .amb-step:last-child { padding-bottom: 0; }
 .amb-step > * { grid-column: 2; }
@@ -1513,6 +1522,10 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 }
 
 /* ---- Decks: a slide is a 16:9 face that scales with its frame ---- */
+/* 0.7.84: the width a scale is worked out from (a slide's face, a map's marks, a diagram's words), read first as a length of its own. The
+   newest WebKit (read in WebKitGTK 2.52) reads a container's unit wrongly inside atan2(): the slide kept its 960px in a wider frame, a
+   bare strip beside it. Registered as a length it is worked out before atan2() reads it, in every engine */
+@property --amb-cq { syntax: "<length>"; inherits: false; initial-value: 960px; }
 /* The face is drawn at 960 by 540. From a frame 960px wide it takes a zoom that CSS works out
    from the frame's own width, so everything on it (its type, tiles, a chart, a table) scales as
    one and no script sets a size. Zoom lays the face out again, where a transform would not: a
@@ -1601,7 +1614,7 @@ th:not([aria-sort]) > .amb-sort::after { content: ""; grid-area: 1 / 2; width: 1
 }
 @supports (zoom: tan(atan2(1px, 1px))) {
   @container amb-slide (min-width: 960px) {
-    .amb-slide__face { width: 960px; min-height: 540px; padding: var(--amb-space-7) var(--amb-space-8) var(--amb-space-5); zoom: tan(atan2(100cqi, 960px)); }
+    .amb-slide__face { width: 960px; min-height: 540px; padding: var(--amb-space-7) var(--amb-space-8) var(--amb-space-5); --amb-cq: 100cqi; zoom: tan(atan2(var(--amb-cq, 100cqi), 960px)); }
     .amb-slide__face:has(> .amb-slide__body)::before { margin: calc(-1 * var(--amb-space-7)) calc(-1 * var(--amb-space-8)) 0; }
     .amb-slide__title { max-width: none; font-size: var(--amb-text-title1); }
     .amb-slide--cover > .amb-slide__face { padding-bottom: var(--amb-space-8); }
@@ -1966,7 +1979,8 @@ button.amb-msg__voice-bar { margin: 0; padding: 0; border: 0; border-radius: var
 .amb-msg__url:focus-visible { outline-offset: -8px; }
 .amb-msg--mine:not(.is-error) :is(.amb-msg__url, .amb-msg__card):focus-visible { outline-color: var(--amb-on-accent); }
 :where(button.amb-msg__open) { -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: manipulation; }
-button.amb-msg__open { position: absolute; inset: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; color: var(--amb-ink-2); }
+/* over the bubble's 1px edge too: inside it a line of one row is 43px in an engine that draws whole pixels of line (WebKit, 0.7.84) */
+button.amb-msg__open { position: absolute; inset: -1px; display: block; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; color: var(--amb-ink-2); }
 .amb-msg--mine:not(.is-error) .amb-msg__open { color: inherit; }
 .amb-msg__open > .amb-icon { position: absolute; top: 11px; inset-inline-end: 11px; width: 20px; height: 20px; }
 .amb-msg__text:has(> .amb-msg__open) > .amb-msg__quote[data-amb-to] { position: relative; z-index: 1; cursor: pointer; }
@@ -2248,7 +2262,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-map__street { stroke: var(--amb-line-field); stroke-width: 2; }
 /* the route is a line of dots, so it is told from a road by its form as well as its colour */
 .amb-map__route { stroke: var(--amb-accent); stroke-width: 6; stroke-dasharray: 0.1 10; }
-.amb-map__mark { transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, 100cqi))); }
+.amb-map__mark { --amb-cq: 100cqi; transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, var(--amb-cq, 100cqi)))); }
 .amb-map__mark > circle { fill: var(--amb-surface); stroke: var(--amb-ink); stroke-width: 2; }
 .amb-map__mark > text { fill: var(--amb-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central; }
 /* where you stay: the one solid mark, ringed in the land so it stands off a road under it */
@@ -2298,14 +2312,14 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 .amb-diagram__drawing { display: block; width: 100%; height: auto; }
 .amb-diagram__drawing text { dominant-baseline: central; }
 .amb-diagram__lane > rect { fill: var(--amb-well); rx: 10px; }
-.amb-diagram__lane > text { fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, 100cqi))), 12px, calc(13px * tan(atan2(320px, 100cqi)))); font-weight: 600; }
+.amb-diagram__lane > text { --amb-cq: 100cqi; fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, var(--amb-cq, 100cqi)))), 12px, calc(13px * tan(atan2(320px, var(--amb-cq, 100cqi))))); font-weight: 600; }
 .amb-diagram__box > rect { fill: var(--amb-surface); stroke: var(--amb-line-field); stroke-width: 1; vector-effect: non-scaling-stroke; rx: 8px; }
 .amb-diagram__name, .amb-diagram__line { text-anchor: middle; }
-.amb-diagram__name { fill: var(--amb-ink); font-size: clamp(calc(12px * tan(atan2(320px, 100cqi))), 13px, calc(15px * tan(atan2(320px, 100cqi)))); font-weight: 600; }
-.amb-diagram__line { fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, 100cqi))), 12px, calc(13px * tan(atan2(320px, 100cqi)))); }
+.amb-diagram__name { --amb-cq: 100cqi; fill: var(--amb-ink); font-size: clamp(calc(12px * tan(atan2(320px, var(--amb-cq, 100cqi)))), 13px, calc(15px * tan(atan2(320px, var(--amb-cq, 100cqi))))); font-weight: 600; }
+.amb-diagram__line { --amb-cq: 100cqi; fill: var(--amb-ink-2); font-size: clamp(calc(12px * tan(atan2(320px, var(--amb-cq, 100cqi)))), 12px, calc(13px * tan(atan2(320px, var(--amb-cq, 100cqi))))); }
 .amb-diagram__road > polyline { fill: none; stroke: var(--amb-ink-2); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .amb-diagram__head > path { fill: var(--amb-ink-2); }
-.amb-diagram__mark { transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, 100cqi))); }
+.amb-diagram__mark { --amb-cq: 100cqi; transform-box: fill-box; transform-origin: center; transform: scale(tan(atan2(320px, var(--amb-cq, 100cqi)))); }
 .amb-diagram__mark > circle { fill: var(--amb-surface); stroke: var(--amb-ink); stroke-width: 2; }
 .amb-diagram__mark > text { fill: var(--amb-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-anchor: middle; }
 .amb-diagram__road--locked .amb-diagram__mark > circle { fill: var(--amb-pill); stroke: var(--amb-pill); }

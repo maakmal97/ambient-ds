@@ -45,7 +45,9 @@
       seen.push(p);
       out.texts++;
       var size = parseFloat(getComputedStyle(p).fontSize);
-      if (size < 12) out.tiny.push(name(p) + " " + size + "px");
+      /* rule 5's one exception, the owner's answer of 20 Dec 2026: an element thumb's word and figure are 9px in the 56px thumb, hidden from a
+         reader, who hears the kind beside it */
+      if (size < 12 && !(size === 9 && p.matches(".amb-thumb--element > :is(.amb-thumb__corner, .amb-thumb__foot)") && p.closest("[aria-hidden='true']"))) out.tiny.push(name(p) + " " + size + "px");
     }
 
     if (document.documentElement.scrollWidth > innerWidth + 1) out.sideways.push("the page: " + document.documentElement.scrollWidth + " in " + innerWidth);

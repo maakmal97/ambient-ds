@@ -2,33 +2,78 @@
 /* shoot.mjs: the specimen in a real browser at the three widths, measured and kept.
  *
  *   node scripts/shoot.mjs [port]     the server must be running (npm run serve)
+ *   ... --only "thread"               only the looks whose name holds that word; --list names them all
+ *   ... --out <dir>                   its shots and audit.json there, never in docs/ (a machine whose faces are not the owner's)
+ *   ... --jobs 3                      how many looks run at once
  *
  * Writes docs/shots/<width>-<what>.jpg and docs/audit.json, and exits 1 if any width fails its
  * audit. It is a look for a person and a record for the next version, not part of the check:
  * it needs Playwright (a global install, found through NODE_PATH), which this repo does not
  * depend on. Nothing here reaches a consumer. */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { inflateSync } from "node:zlib";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SHOTS = resolve(ROOT, "docs", "shots");
-const URL = `http://localhost:${process.argv[2] || 4173}/specimen/`;
-const { chromium, webkit } = createRequire(import.meta.url)("playwright");
+const ARG = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : "");
+const OUT = ARG("--out") ? resolve(ARG("--out")) : resolve(ROOT, "docs"), SHOTS = resolve(OUT, "shots");
+const LOOK = ARG("--look"), PORT = /^\d+$/.test(process.argv[2] || "") ? process.argv[2] : 4173;
+const URL = `http://localhost:${PORT}/specimen/`;
+/* 0.7.84: the file is a row of looks, each a block behind look("its name"). With no --look this process only runs the others: every look in
+   a process of its own, --jobs of them at once (three on four cores), so the whole takes minutes and one that crashes takes no other with it.
+   A child (--look 7) opens the browser, runs that one block and writes what it read for the parent to join in the file's own order. */
+if (!LOOK) {
+  const NAMES = [...readFileSync(fileURLToPath(import.meta.url), "utf8").matchAll(/^if \(look\("([^"]+)"\)\) /gm)].map((m) => m[1]);
+  if (process.argv.includes("--list")) { NAMES.forEach((n, i) => console.log(`  ${String(i).padStart(3)}  ${n}`)); process.exit(0); }
+  const only = ARG("--only").toLowerCase(), want = NAMES.map((n, i) => i).filter((i) => !only || NAMES[i].toLowerCase().includes(only));
+  if (!want.length) { console.log(`  FAIL  no look's name holds "${only}": --list names them`); process.exit(1); }
+  try { await fetch(URL); } catch { console.log(`  FAIL  nothing is served on port ${PORT}: run "node scripts/serve.mjs ${PORT}" first`); process.exit(1); }
+  mkdirSync(SHOTS, { recursive: true });
+  if (!only) for (const f of readdirSync(SHOTS)) if (f.endsWith(".jpg")) rmSync(resolve(SHOTS, f));
+  const WORK = mkdtempSync(resolve(tmpdir(), "amb-shoot-")), jobs = +ARG("--jobs") || Math.max(1, Math.min(6, availableParallelism() - 1)), got = {}, notes = new Set(), t0 = Date.now();
+  const run = (i) => new Promise((done) => {
+    const f = resolve(WORK, i + ".json"), c = spawn(process.execPath, [fileURLToPath(import.meta.url), String(PORT), "--look", String(i), "--out", OUT, "--part", f], { stdio: ["ignore", "pipe", "pipe"] }), at = Date.now();
+    let said = "", err = "";
+    c.stdout.on("data", (d) => { said += d; }); c.stderr.on("data", (d) => { err += d; });
+    c.on("close", (code) => {
+      let r; try { r = JSON.parse(readFileSync(f, "utf8")); } catch { r = { failed: 1, audits: [{ what: NAMES[i], pass: false, bad: ["it crashed: " + err.trim().split("\n").slice(0, 6).join(" ").slice(0, 600)] }], notes: [] }; said += `  FAIL  ${NAMES[i]} crashed (exit ${code}): ${err.trim().slice(0, 900)}\n`; }
+      got[i] = r; (r.notes || []).forEach((n) => notes.add(n));
+      process.stdout.write(said.trimEnd() + `\n        ${NAMES[i]}, ${Math.round((Date.now() - at) / 1000)} s\n`); done();
+    });
+  });
+  /* the longest first (they stand early in the file), each worker taking the next */
+  const queue = want.slice();
+  await Promise.all(Array.from({ length: jobs }, async () => { while (queue.length) await run(queue.shift()); }));
+  rmSync(WORK, { recursive: true });
+  const audits = want.flatMap((i) => got[i].audits), failed = want.reduce((n, i) => n + got[i].failed, 0);
+  if (!only) writeFileSync(resolve(OUT, "audit.json"), JSON.stringify({ url: "/specimen/", audits }, null, 2) + "\n");
+  for (const n of notes) console.log("  note  " + n);
+  const mins = ((Date.now() - t0) / 60000).toFixed(1);
+  console.log(failed ? `  FAIL  ${failed} of ${audits.length} looks, ${mins} min` : `  ok    ${audits.length} audits at 390, 1180, 1440px, ${readdirSync(SHOTS).length} shots in ${SHOTS}, ${mins} min`);
+  process.exit(failed ? 1 : 0);
+}
+let looked = -1;
+const look = () => String(++looked) === LOOK;
+const { chromium: chromiumOwn, webkit: webkitOwn } = createRequire(import.meta.url)("playwright");
+/* a channel this machine lacks is stood in for by Playwright's own whole Chromium, and WebKit too where it does not launch, and the run's
+   last lines say so: such a look proves nothing about Edge or WebKit beyond what the markup asks */
+const notes = [];
+const standIn = (o, who) => { notes.push(`${who} is not on this machine: Chromium stood in for it, so nothing here is proved in ${who}`); const { channel, ...rest } = o || {}; return chromiumOwn.launch({ channel: "chromium", ...rest }); };
+const chromium = { launch: async (o) => { try { return await chromiumOwn.launch(o); } catch (e) { if (!o || !o.channel || !/not found|Executable/i.test(String(e))) throw e; return standIn(o, o.channel); } } };
+const webkit = { launch: async (o) => { try { return await webkitOwn.launch(o); } catch (e) { if (!/Executable/i.test(String(e))) throw e; return standIn(o, "WebKit"); } } };
 const SIZES = [[390, 844, 2], [1180, 820, 1], [1440, 900, 1]];
 const FRAMES = ["saltqr-list", "saltqr-code", "saltqr-transfer", "vault-lock", "vault-home", "vault-card", "vault-loans", "vault-statements", "vault-analysis", "payer-link", "admin-list", "vault-wide"];
 
 mkdirSync(SHOTS, { recursive: true });
-for (const f of readdirSync(SHOTS)) if (f.endsWith(".jpg")) rmSync(resolve(SHOTS, f));
 /* A whole browser where the PC has one. Playwright's own headless shell draws no blur behind
    glass, so its shots show the rows sharp through every bar; Edge and Chrome blur as a phone does. */
 let browser;
-for (const channel of ["msedge", "chrome", ""]) {
-  try { browser = await chromium.launch(channel ? { channel } : {}); console.log("  note  shooting with " + (channel || "Playwright's headless shell: glass will not blur in these shots")); break; } catch { /* the next one */ }
+for (const channel of ["msedge", "chrome", "chromium", ""]) {
+  try { browser = await chromiumOwn.launch(channel ? { channel } : {}); notes.push("shot with " + (channel || "Playwright's headless shell: glass will not blur in these shots")); break; } catch { /* the next one */ }
 }
 const audits = [];
 let failed = 0;
@@ -52,7 +97,7 @@ async function open(width, height, scale, more = {}, at = URL) {
   return { context, page, shot, audit };
 }
 
-for (const [width, height, scale] of SIZES) {
+if (look("the specimen at three widths")) for (const [width, height, scale] of SIZES) {
   const { context, page, shot, audit } = await open(width, height, scale);
   await audit("light");
   await shot("top");
@@ -100,7 +145,7 @@ for (const [width, height, scale] of SIZES) {
 }
 
 /* the two documents, the dashboard, the deck and the paper, each whole: the window is made as tall as the page, so nothing is left unmeasured */
-for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "stay", "system"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
+if (look("the two documents, the dashboard, the deck and the paper, each whole: the")) for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "stay", "system"]) for (const [width, height, scale] of SIZES) for (const scheme of ["light", "dark"]) {
   const { context, page, shot, audit } = await open(width, height, scale, { colorScheme: scheme }, URL + name + ".html");
   const tall = await page.evaluate(() => document.querySelector(".amb-screen").scrollHeight);
   await page.setViewportSize({ width, height: Math.min(tall, 12000) });
@@ -111,7 +156,7 @@ for (const name of ["report", "plan", "dashboard", "deck", "paper", "work", "sta
 }
 /* a deck: from a frame 960px wide every slide is 16:9 and scaled up, never down; on a phone none is
    scaled and each grows to what it holds; the arrow keys go from slide to slide */
-{
+if (look("a deck: from a frame 960px wide every slide is 16:9 and scaled up, never")) {
   const got = {};
   for (const [width, height] of [[390, 844], [1180, 820], [1440, 900]]) {
     const { context, page } = await open(width, height, 1, {}, URL + "deck.html");
@@ -177,7 +222,7 @@ const FLOOD = () => {
       slide: R(s), head: head ? R(head) : null, body: body ? R(body) : null, title: head && q(".amb-slide__title") ? R(q(".amb-slide__title")) : null };
   });
 };
-/* node-side: each face read against its pixels; row is the flood's grid rows wanted ("1 / auto" on a screen, "1 / 3" in print) */
+/* every slide on its mood (0.7.51) wanted ("1 / auto" on a screen, "1 / 3" in print) */
 const floodCheck = (K, slides, png, row, need) => {
   const rgb = (c) => (/rgba?\(([^)]*)\)/.exec(c) || [0, "0,0,0"])[1].split(/[ ,/]+/).filter(Boolean).slice(0, 3).map(Number), far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
   const stops = (img) => (img.match(/radial-gradient/g) || []).length;
@@ -208,7 +253,7 @@ const floodCheck = (K, slides, png, row, need) => {
     need(at + ": faded into the wash by the head's foot, no seam (2px above it against 3px under it, at each edge: " + seam.join(", ") + ")", seam.every((d) => d <= 4));
   });
 };
-{
+if (look("every slide on its mood (0.7.51)")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   for (const [kit, width, scheme] of [["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"], ["edge", 1440, "dark"], ["webkit", 390, "light"], ["webkit", 1180, "dark"]]) {
@@ -234,7 +279,7 @@ const floodCheck = (K, slides, png, row, need) => {
    320 by 240 frame, its number is 13px, and the key stands beside the map from the stay brief's
    wide body and under it on a phone. Read in the shooting browser and in WebKit, where the mark's
    scale (a ratio worked out from the map's own width) is the part a browser could read otherwise. */
-{
+if (look("a map: at every width each mark is drawn 24px across and stands where its")) {
   const got = {};
   const engines = [["edge", browser]];
   try { engines.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the map is read in the shooting browser alone"); }
@@ -265,7 +310,7 @@ const floodCheck = (K, slides, png, row, need) => {
    fade. In a shorter window, and on a phone, the screen scrolls as one; on a phone the foot meets the dock
    and its pill stands a dock's inset above it. Read in the shooting browser and in WebKit; the shooting
    browser keeps a shot of each width as it is left, both panes scrolled or the phone half way down. */
-{
+if (look("panes (0.7): from 960px wide and 640px tall the work screen holds still")) {
   const got = {};
   const engines = [["edge", browser]];
   try { engines.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the panes are read in the shooting browser alone"); }
@@ -326,7 +371,7 @@ const floodCheck = (K, slides, png, row, need) => {
    width less a side each way, the side the gutter or half of what passes the page's width; the rail stands a
    dock's inset in from the box, the split runs from the rail to the box's right edge, the bar's last circle
    a space in from it, the hero's ground still runs the whole width, and nothing scrolls sideways */
-{
+if (look("the page width (0.7.3): the work screen with amb-shell--page, from 1080px")) {
   const got = {};
   for (const [width, height] of [[1080, 820], [1180, 820], [1440, 900], [1920, 1080]]) {
     const context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage();
@@ -351,7 +396,7 @@ const floodCheck = (K, slides, png, row, need) => {
    hidden place: the screen holds still, the queue and the record scroll apart, and the record's foot stays at its
    pane's foot. With its foot taken out and a save bar over its tab bar: at 390 the bar stands a peek over the tab
    bar; at 1180 it stands at the screen's foot beside the rail, at the rail's inset, and the panes end above it */
-{
+if (look("places and a save bar (0.7.5), on the work screen. At 1180 the split moved")) {
   const got = {};
   {
     const context = await browser.newContext({ viewport: { width: 1180, height: 820 } }), page = await context.newPage();
@@ -396,7 +441,7 @@ const floodCheck = (K, slides, png, row, need) => {
 /* sheets, chips, filters and glyphs (0.7.6): a stacking table in a full sheet stacks, at 390 and at 1180, as the
    sheet answers to its own width; a kind chip on a pressed filter keeps 4.5:1, light and dark; seven filters at 1440
    take their row, uncapped; a choice that leads with glyphs keeps mark, glyph and words apart at 390 and at 320 */
-{
+if (look("sheets, chips, filters and glyphs (0.7.6): a stacking table in a full sheet")) {
   const got = {}, lum = (s) => { const [r, g, b] = s.match(/\d+(\.\d+)?/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (x, y) => { const [h, l] = [lum(x), lum(y)].sort((m, n) => n - m); return Math.round(((h + 0.05) / (l + 0.05)) * 100) / 100; };
   for (const [width, scheme] of [[360, "light"], [390, "light"], [1180, "light"], [1180, "dark"]]) {
@@ -448,7 +493,7 @@ const floodCheck = (K, slides, png, row, need) => {
    beside it at every step. At 1180 the screen holds still and the panes scroll apart, the foot at the record's foot; a
    hidden place in the middle of the chain, or a hidden split, leaves the screen scrolling as one. At 390 the foot's
    ground still runs under the dock with a hidden part after the split */
-{
+if (look("places three deep (0.7.8), on the work screen: the split at the end of a")) {
   const got = {};
   const nest = (how) => {
     const sc = document.querySelector(".amb-screen"), sp = sc.querySelector(":scope > .amb-split--panes");
@@ -487,7 +532,7 @@ const floodCheck = (K, slides, png, row, need) => {
    shadow, and a tile in a pane there keeps the card's), panes 14px apart; the cap (a moved screen marks its
    shell and is drawn from the bar's middle down, at rest the mark goes; panes under a hero mark nothing; with no hero
    the panes open a bar and 20px down and a moved pane marks it); the rail 24px above the foot and 20px from its column */
-{
+if (look("the work screen's look (0.7.9, 0.7.10), the owner's answers of 16 Nov 2026")) {
   const got = {};
   const look = () => { const sc = document.querySelector(".amb-screen"), st = sc.querySelector(".amb-stack"), task = sc.querySelector(".amb-task"), add = document.createElement("div");
     add.innerHTML = '<div class="amb-tile"><span class="amb-tile__label">Owed</span><span class="amb-tile__figure">3</span></div><div class="amb-plate"><div class="amb-plate__row"><span class="amb-plate__text"><span class="amb-plate__label">Ref</span><span class="amb-plate__value">INV-1</span></span></div></div><div class="amb-pane"><div class="amb-task"><div class="amb-task__head"><span class="amb-task__kind">To do</span><span class="amb-chip">Open</span></div><h3 class="amb-task__title">Inner</h3></div></div>';
@@ -588,7 +633,7 @@ const floodCheck = (K, slides, png, row, need) => {
 /* a pane's room (0.7.10): on a work screen with panes the queue's first card stands 20px from the rail, the room at
    each pane's outer side is 20px alone, and no card stands nearer the screen's edge than 20px, at 1180, 1440 and 1920,
    with the page's box and without */
-{
+if (look("a pane's room (0.7.10): on a work screen with panes the queue's first card")) {
   const got = {};
   for (const page of [false, true]) for (const width of [1180, 1440, 1920]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } }), pg = await context.newPage();
@@ -635,7 +680,7 @@ const floodCheck = (K, slides, png, row, need) => {
    circles; the tab bar and the save bar keep theirs on a phone, where they float over the page, and from 960px keep
    only their top highlight; the catalogue keeps its shadows, and from 0.7.52 a document's tiles, strips and verdicts on its
    wash are their own glass (--amb-glass-tile, read on each) with none, while a pane there and a tile in that pane keep the card's */
-{
+if (look("no drop shadow (0.7.10, R25): on a work screen no task, settings group")) {
   const got = {}, outer = (s) => s !== "none" && s.split(/,(?![^(]*\))/).some((x) => { if (/inset/.test(x)) return false; const n = (x.replace(/(rgba?|hsla?|oklch|color)\([^)]*\)/g, "").match(/-?[\d.]+px/g) || []).map(parseFloat); return n.slice(0, 3).some((v) => v !== 0); });
   for (const width of [390, 1180, 1440]) {
     const context = await browser.newContext({ viewport: { width, height: 860 } }), page = await context.newPage();
@@ -676,7 +721,7 @@ const floodCheck = (K, slides, png, row, need) => {
 }
 /* a fold (0.7.12): each head and each row in a body 44px or more; the open fold's chevron turned and the shut one's
    not; Enter opens the shut fold and Space shuts it; its mark reads 3:1 or more on its ground; light and dark */
-{
+if (look("a fold (0.7.12): each head and each row in a body 44px or more; the open")) {
   const got = {}, lum = (s) => { const [r, g, b] = s.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   for (const [width, scheme] of [[390, "light"], [390, "dark"], [1180, "light"]]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme }), page = await context.newPage();
@@ -709,7 +754,7 @@ const floodCheck = (K, slides, png, row, need) => {
    read in the order title, line, count; at 320 a long title with a count of three digits and a line of 80 letters wraps without pushing
    the count or the chevron off its row or the head wider than its place; a fold with no line draws as before, its count beside the
    chevron at the head's end with no margin of the page's own; no page error. A failing case is named */
-{
+if (look("0.7.41: a fold's line (G14), in the Parts' two folds (one open, one shut)")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -792,7 +837,7 @@ const floodCheck = (K, slides, png, row, need) => {
 
 /* a hidden save bar (0.7.13): with hidden on the bar the screen keeps no room for it (a pane reaches the foot from
    960px, the screen's own padding on a phone), and the room comes back once it shows */
-{
+if (look("a hidden save bar (0.7.13): with hidden on the bar the screen keeps no room")) {
   const got = {};
   for (const [width, height] of [[390, 844], [1180, 820]]) {
     const context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage();
@@ -825,7 +870,7 @@ const floodCheck = (K, slides, png, row, need) => {
    in the screen's padding, its scroll padding or the bleed, so the screen reads as with no mini: pinned, the foot sits
    on the tab bar, and at the scroll's end it stands as near the tab bar as it stands to a shown mini. A shown mini
    keeps what it had in 0.7.14, and a shown save bar's room does not move */
-{
+if (look("a hidden mini bar (0.7.14, 0.7.15): at 390, with a foot on the record, a")) {
   const { context, page } = await open(390, 844, 1, {}, URL + "work.html");
   const got = await page.evaluate(async () => {
     const wait = () => new Promise((f) => setTimeout(f, 150)), sc = document.querySelector(".amb-screen"), dock = document.querySelector(".amb-dock"), foot = document.querySelector(".amb-foot"), tab = dock.querySelector(".amb-tabbar");
@@ -864,7 +909,7 @@ const floodCheck = (K, slides, png, row, need) => {
 }
 /* the sheet as a card (0.7.7): at 390 it rises from the foot, the window's width; from 720px it is a card in the
    middle, 480px wide, clear of every edge, a full one min(720px, the window less 96px) tall, a short window too */
-{
+if (look("the sheet as a card (0.7.7): at 390 it rises from the foot, the window's")) {
   const got = {};
   for (const [width, height] of [[390, 844], [1180, 820], [1440, 900], [1180, 600]]) {
     const context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage();
@@ -888,7 +933,7 @@ const floodCheck = (K, slides, png, row, need) => {
    light, the shell is no longer a window, the sheet is a table whose head is a header group, and
    the floating parts are gone. A PDF of the paper and of the deck goes to a folder outside the
    repo, to be read page by page; this repo keeps one format of each page. */
-{
+if (look("print, read from the page as the printer lays it out, on a device held to")) {
   /* 0.7.51: and the deck again with its shell held dark (0.7.50's exception), which prints dark: every
      slide on a ground that is not white, one page a slide. In both decks the flood is read in print,
      as drawn (floodCheck, above): each head's flood spans the room above the head and the head */
@@ -922,7 +967,7 @@ const floodCheck = (K, slides, png, row, need) => {
 }
 /* a document's contents: beside the body from 960px, a link goes to its section and takes the
    focus there, and the link of the section on screen is the one marked */
-{
+if (look("a document's contents: beside the body from 960px, a link goes to its")) {
   const { context, page } = await open(1180, 820, 1, {}, URL + "plan.html");
   const got = await page.evaluate(async () => {
     const links = [...document.querySelectorAll(".amb-contents__link")], screen = document.querySelector(".amb-screen");
@@ -961,8 +1006,9 @@ const NESTS = [
 ];
 const solved = JSON.parse(readFileSync(resolve(ROOT, "docs", "contrast.json"), "utf8")).moods;
 const rgb = (h) => `rgb(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(", ")})`;
-let nestBad = 0;
-for (const device of ["light", "dark"]) {
+let nestBad = 0, nested = false;
+if (look("nesting: the nearest data-theme decides the mode and the nearest data-mood")) for (const device of ["light", "dark"]) {
+  nested = true;
   const { context, page } = await open(390, 844, 1, { colorScheme: device });
   for (const [, rootTheme, chain, mode, mood] of NESTS.filter((n) => n[0] === device)) {
     const got = await page.evaluate(([theme, links]) => {
@@ -987,13 +1033,15 @@ for (const device of ["light", "dark"]) {
   }
   await context.close();
 }
+if (nested) {
 console.log(`  ${nestBad ? "FAIL" : "ok  "}  nesting: ${NESTS.length - nestBad} of ${NESTS.length} ways to nest a theme and a mood come out as the nearest of each`);
 if (nestBad) failed++;
 audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
+}
 
 /* said aloud: with two sheets stacked the words go into the one on top (the earlier in the markup,
    opened second), and words still waiting when a sheet closes are said in what is left open */
-{
+if (look("said aloud: with two sheets stacked the words go into the one on top (the")) {
   const { context, page } = await open(390, 844, 1);
   const got = await page.evaluate(async () => {
     const wait = (n) => new Promise((r) => setTimeout(r, n));
@@ -1022,7 +1070,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 /* questions that open (0.7.4): each row a tap target at the group's row height, the chevron turned on the
    open one, Enter opening the next and closing the first (one name), Space closing it, the answer under its
    question inside the group, and with reduced motion the chevron's turn running 0s */
-{
+if (look("questions that open (0.7.4): each row a tap target at the group's row")) {
   const got = {};
   for (const motion of ["no-preference", "reduce"]) {
     const { context, page } = await open(390, 844, 2, { reducedMotion: motion });
@@ -1072,7 +1120,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    specimen's figure, a figure of MYR 12,670.00 and a figure of twenty-four characters (not at 360 and 100%, where a row beside its name holds
    a figure of sixteen at most: the name's own longest word would run into it): nothing spills out of the group, the list or a row, the value and
    the chevron are inside the row, the name's words are inside the name's box and the value is whole in its own box */
-{
+if (look("0.7.41: a row's second line under its value (G15), in the Parts' group of")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -1213,7 +1261,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    L1 (the review's): the group stops at 720px whatever the place's measure (1080px in the Parts' wide wrap: 1014px at 1440 was about 720px of empty row
    between a name and its figure), so at 1440 it is 720px and the place's own measure rules only where it is narrower; and the answer's list stands in
    prose's measure, 60ch at its own size, never the place's, so at 1180 and 1440 it is narrower than the paragraphs over it */
-{
+if (look("0.7.41: a row whose answer holds a list and pills (G13), in the Parts'")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   /* the open rows of the group as they are drawn now: the boxes of the group, its list, each answer's body, paragraphs, list and pills */
@@ -1307,7 +1355,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    do with a label that wraps (that field lifts, the controls do not); every control is 44px each way or more and a stepper's circles are the
    pill's height at every width; no page error. And (the review's M1) at each of the five: the Reset drawn from the first draw with
    aria-disabled="true", dimmed, whole once "false", and the row and every field where they were when it goes live and back. A failing case is named */
-{
+if (look("0.7.42: a row of fields with one action (G21), the Parts' Row of fields")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   const LONG = "Running costs, MYR a month, before any tax, any levy and any rent paid ahead of the month";
@@ -1431,7 +1479,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    leaves the field (held to 164, 192 and 320px, with a long label and a long figure); the head is the stepper row's width and the output ends where
    the row's right-hand circle ends; every circle is 44px each way or more; in the row, where the fields share a line, the stepper rows' and
    the figure field's bottoms are within 1px. A failing case is named */
-{
+if (look("0.7.43: a stepper that says its figure with its unit (G20), the Parts'")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   const MINUS = 0x2212;
@@ -1617,7 +1665,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    Clear live; every menu opened inside the window, a menu that would leave it at its end opened toward its start; Clear
    puts every pill back to All, fires one amb:change with detail.clear and dims itself; a tap on it dimmed does nothing;
    a choice made sets its pill and wakes Clear again */
-{
+if (look("0.7.37: filters that combine, at 390 by touch and at 1440 by mouse, light")) {
   const got = {};
   for (const [w, h, touch] of [[390, 844, true], [1440, 900, false]]) for (const scheme of ["light", "dark"]) {
     const { context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }), errs = [];
@@ -1720,7 +1768,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    that would leave the window at its end turns to its start; one with no room at either side spans its head row; one short
    of room under it opens upward, the page unmoved; the focus a key brings opens it and the focus leaving shuts it; no page
    error */
-{
+if (look("0.7.37: a head that explains itself (G3), at 390 by touch in Edge and in")) {
   const got = {}, lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   const wk = await webkit.launch();
@@ -1820,7 +1868,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    corner's line over the pinned column's cells. The frame takes the focus by Tab and the arrow keys scroll it (Edge). Under
    forced colours the pinned cells stay opaque and their end rule drawn; in print the table is drawn as it stands, nothing
    pinned, and fits an A4 sheet's width. No page error. A failing case is named */
-{
+if (look("0.7.38: a wide table (G1), the board of lots in Parts (six lines, a short")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   /* one frame, read where it stands and at the ends of its scroll; every box is the frame's own cells */
@@ -2123,7 +2171,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    Space sort, Tab sorts nothing; a pointer over an unsorted pair darkens it; in a wide table's frame a key's focus brings a head
    under the pinned column clear; print draws the word and the sorted mark alone; under forced colours the pair is drawn in the
    text's colour; the specimen's listener puts a lot A3 before A12 (1180 and 1440 in Edge); no page error. A failing case is named */
-{
+if (look("0.7.40: a sortable head (G2), the specimen's stacking table of four")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -2301,7 +2349,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    button's ::after) with the glyph hidden, and the lower one (the glyph) in the rows under the upper chevron's, where nothing else is drawn. Every
    read is the colour the system draws the button's word in, within 12 a channel, and 7:1 or more on the ground under it. No page error. A failing
    case is named */
-{
+if (look("0.7.40 (the review's M1): the sort mark under forced colours is drawn in")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const decode = (buf) => {
     let p = 8, w = 0, h = 0, ct = 0;
@@ -2376,7 +2424,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    offsetParent, the first head opened by a click at 1180 in Edge and by a tap at 390 in WebKit: no page error, its line drawn and its
    button expanded; and a wide table's line (the work screen's board at 1180, its Free head hung from its start, where the line has no
    room at its end and turns to its other side), made to read null too, still turns and stays inside its frame. A failing case is named */
-{
+if (look("0.7.38: an explained head opens where its line has no offset parent (a line")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   const mute = (loc) => loc.evaluate((root) => { for (const l of root.querySelectorAll(".amb-explain__line")) Object.defineProperty(l, "offsetParent", { get: () => null }); });
@@ -2427,7 +2475,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    (the wide table's audit holds that). What the vertical scroll still does is held too: in a window 330px tall the Units head's line, which has no room
    above it and too little below, opens downward and the screen scrolls up to bring the whole line in, clear of its scroll padding at the foot. No page error.
    A failing case is named */
-{
+if (look("0.7.40 (the review's L1): an explained head's line opens and shuts without")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   /* page-side: the ledger found by its mark, the screen that scrolls it, and the two sideways positions */
@@ -2528,7 +2576,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    rule is live (a table that does not stack has a sticky head), every head cell of the stacked table is static, and a tapped head's
    line spans the key (the head row's width, within 1px), hangs from it (its top the row's foot, 4px under, within 2px) and is no
    narrower than 100px nor taller than 120px (a line stuck to a cell drew 46px wide and 360px tall). A failing case is named */
-{
+if (look("0.7.40: a stacked table's head stands still, whatever a page sets (the")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   for (const kit of ["edge", "webkit"]) {
@@ -2590,7 +2638,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    the head made a column of figures, where only the start does; it stays inside the screen, below its head, over the cells. No page
    error. A failing case is named. G4_ENVS (a list of "390 edge", "1180 edge", "360 webkit" and the like) narrows a mutation run to
    the environments it needs */
-{
+if (look("0.7.40: a long table's head kept in view (G4). A long ledger of twelve")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   /* a PNG as Playwright writes it, as the thumb's audit reads one */
@@ -2899,7 +2947,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    at 390 the audit takes amb-table--stack off them, so each is read as a long table that fits a phone would stand there (the review's N1 and
    N2 of 0.7.40), and as they stand from 720px. A failing case is named. G4_ENVS narrows a mutation run to environments ("390 edge" and the
    like) and G4_PLACES to places ("parts", "plain", "work", "doc") */
-{
+if (look("0.7.40 (the review's H1): a control the keyboard takes to in a long table")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   const ENVS = [[390, 844, true, "edge"], [390, 844, true, "webkit"], [1180, 820, false, "edge"], [1180, 820, false, "webkit"]].filter(([w, , , k]) => !process.env.G4_ENVS || process.env.G4_ENVS.split(",").includes(w + " " + k));
@@ -3018,7 +3066,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    forced colours a phone's flag dot, its word gone, drawn apart from its ground; an end of three worded pills (its circles
    taken out) at 480 by touch; an end drawn again twice from a template at 560, read both times; the link, tapped, opens in
    its own tab. No page error. A failing case is named */
-{
+if (look("0.7.37: a status end of five (G11). What always holds, wherever it stands")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
   const read = (st) => st.evaluate((st) => {
     const R = (e) => e.getBoundingClientRect(), s = R(st), end = st.querySelector(".amb-status__end"), e = R(end), l = R(st.querySelector(".amb-status__live")), lab = st.querySelector(".amb-status__label"), seg = st.parentElement.querySelector(".amb-segment"), vw = document.documentElement.clientWidth;
@@ -3176,7 +3224,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    it back; with those counts a window narrowed until it goes and widened back gives it back; at the width where the word is drawn on one side and not the other (found by halving) the read is the same
    across three frames, and a window moved a pixel either side of it five times over reads the same each time, never
    swapping on and off as it is measured. No page error. A failing case is named */
-{
+if (look("0.7.38: the state's word comes back (G11 Low 1). The steps a status end")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
   const wk = await webkit.launch();
   for (const kit of ["edge", "webkit"]) {
@@ -3245,7 +3293,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    tree whole in both; at 1440, where the row fits without it, the label is whole and uncut; and for the label alone, text
    at 125% (the status out at 960, in the bar from 1180) and at 200% (out at 960 and 1180, in the bar from 1280 by the
    label's step) behaves as G11's audit has it. No page error. A failing case is named */
-{
+if (look("0.7.38: a long state label gives way before the status leaves the bar. The")) {
   const bad = [], got = {}, need = (name, cond) => { if (!cond) bad.push(name); }, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
   const STAMP = "24 Nov 2026 · updated 08:12 · v1565", LABEL = "24 Nov 2026 · updated 08:12 · stock counted · build v1565", WORDED = "Open · " + STAMP;
   const DESK = ["Today", "Money", "Stock", "Pricing", "Network", "Record"], wk = await webkit.launch();
@@ -3311,7 +3359,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 /* 0.7.36: the agenda's weeks are a list up to 819px of its own width and a grid of seven from 820 (the owner's answer of
    23 Nov 2026, amending his 720), and at 820 each day's chip holds its figure whole, MYR 12,670.00 put on the first,
    breaks a name only between words, keeps to its cell and stays a 44px target, light and dark */
-{
+if (look("0.7.36: the agenda's weeks are a list up to 819px of its own width and a")) {
   const got = {};
   for (const scheme of ["light", "dark"]) {
     const { context, page } = await open(1440, 900, 1, { colorScheme: scheme });
@@ -3345,7 +3393,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 
 /* 0.7.36: a part's preview in the Design System artifact takes the ground to its edges in dark, never the browser's
    near-black canvas round a margin (found on 22 Nov 2026, against the owner's rule that dark is a twilight grey) */
-{
+if (look("0.7.36: a part's preview in the Design System artifact takes the ground to")) {
   const dir = mkdtempSync(resolve(tmpdir(), "amb-cards-")), got = {};
   execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-artifact.mjs"), dir, "--local"], { stdio: "ignore" });
   for (const name of ["Approval", "ToDo", "Shell"]) {
@@ -3367,7 +3415,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    its intrinsic aspect not 1; and as drawn (the screenshot's pixels, decoded here) the middle of each of the four edges,
    3px in, is the picture's yellow, so no side of the picture is stretched into view and the thumb's ground shows nowhere,
    and the centre is the disc's dark blue, so the picture is drawn at all. A failing case is named */
-{
+if (look("0.7.38: a thumb's picture covers its shape (G24). The specimen's four")) {
   const bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, got = {};
   /* a PNG as Playwright writes it: 8 bits, RGB or RGBA, not interlaced */
   const decode = (buf) => {
@@ -3436,7 +3484,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    gutters and the room, and reaches that in the steps that cut the title; with the script refused it is exactly that wide. Then at
    1180 a circle hidden and shown again reads the status again: its marks change as the room does and equal a fresh read. A failing case
    is named. Dark moves nothing here */
-{
+if (look("0.7.38: the lifted status keeps the circles' room (L6). A working shell's")) {
   const bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, got = {}, settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
   /* a mark is the steps taken (the fewest that fit, the given back ones left out), in the chain's order: in the bar's row from state, words,
      title, flag, label; after "out" from words, state, flag */
@@ -3570,7 +3618,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    the body's child, the bar's padding is 56 and 108 (a hidden one's is 56 in a window 640px tall or more, 0 under it), the status stands in the bar's row and ends at the bar's content edge, its last control ends
    12px or more before the first circle with nothing of it under a circle, nothing of the bar stands under one, and the bar's title is 12px clear;
    the rule under min-height 640px, which stands outside the query too, keeps one circle's room for a circle hidden. A failing case is named */
-{
+if (look("0.7.38 (H1): a working shell at the top of a page keeps the circles' room")) {
   const bad = [], need = (name, cond) => { if (!cond) bad.push(name); }, got = {};
   const seed = await browser.newContext({ viewport: { width: 1280, height: 900 } }), sp = await seed.newPage();
   await sp.goto(URL, { waitUntil: "load" });
@@ -3622,7 +3670,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    so the class on the value itself would lose: the guide says to wrap). In Edge at 390 and 1440, light and dark: each word's computed colour is
    the --amb-warn its own place resolves (a probe inside it reads it), and it reads 4.5:1 or more on the ground drawn under it (the layers
    under it composed up to the first solid one). A failing case is named */
-{
+if (look("0.7.41: a warn tone for words (G16). `amb-warn` is the colour of the page's")) {
   const bad = [], got = {}, need = (name, cond) => { if (!cond) bad.push(name); };
   const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -3673,7 +3721,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    edge, each 44px each way or more and taking a hit at its middle; two pills share a line where they fit (8px apart) and wrap under each other
    (8px apart, from the same edge) where not; a status that speaks stands 8px under them and an empty one takes no room, so the notice ends
    14px under its last block. A failing case is named */
-{
+if (look("0.7.41: a notice that carries actions (G12). The specimen's notice (two")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   const ICON = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg>';
@@ -3743,7 +3791,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    its own) and its words stand whole inside the table. A plain line keeps weight 600 and 400. At 1180 in Edge, light: print keeps a group row with
    the line after it (break-after: avoid). No page error. A failing case is named. G19_ENVS (a list of "390 edge", "1180 edge", "1440 edge",
    "390 webkit") narrows a mutation run to the environments it needs */
-{
+if (look("0.7.42: subtotal and group rows in a figures table (G19), the Parts'")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   /* a PNG as Playwright writes it, as the long table's audit reads one */
@@ -3873,7 +3921,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    a cell of words. Where the table stacks (390) the words' cell takes no padding at its start and stands on the same edge as the figure's cell, as the
    line was; the plain table at 390 still opens the gap. The compare table and the wide table keep the padding they had (12px, 16px). No page error.
    A failing case is named. G22_ENVS (a list of "390 edge", "1180 edge", "1440 edge", "390 webkit") narrows a mutation run to the environments it needs */
-{
+if (look("0.7.42: a gap between a figure and the words after it, in every table")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   /* page-side: a plain table that never stacks, put in the cash lines' place: a word, a word, a figure, a second figure, then words */
@@ -3952,7 +4000,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    320 (the 20rem query's width) each is fit-only, at most 96px and no wider than its text. Its lanes are 6px tall, the goods lane over the paid, each
    lane's fill a colour of its own and at 3:1 on the track; the pace is aria-hidden and takes no tap; the row is 56px or more; and, in forced
    colours, the fills are the text colour and the highlight and the paid lane's edge is dashed. A failing case is named */
-{
+if (look("0.7.45: a pace (two lanes under a row's second line), in the Parts' four")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -4047,7 +4095,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    own edge (0, not the 68px inset) and its minimum height is 0; what trails it stands at the row's end beside the label and, where the row is narrow enough for the
    one-column form, under the label at the same edge; and the thumbed meter row beside it keeps its label past the thumb. No page error, nothing run over sideways. A
    failing case is named */
-{
+if (look("0.7.46: a meter row with no thumb (a Bill's Collected and Paid), in the")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"]];
   for (const [, w, scheme] of kits) {
@@ -4099,7 +4147,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    visible cells meet and fill the table), the year always shown, the table as wide as its columns or the frame, no scroll beyond it, and the first group shown without
    a rule of its own whichever it is. Nothing outside the frame scrolls sideways. No page error. A failing case is named. G23_ENVS (a list of "390 edge", "1180 edge",
    "1440 edge", "390 webkit") narrows a mutation run to the environments it needs */
-{
+if (look("0.7.43: column groups in a wide statement (G23), the Parts' shop statement")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   /* a PNG as Playwright writes it, as the G19 audit reads one */
@@ -4174,7 +4222,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
       canX, canY, scroll: [Math.round(f.scrollLeft), Math.round(f.scrollTop)], h1: hh1, h2: hh2, pinW, fr: { l: fr.left, t: fr.top },
       top1: [...h1.cells].filter((c) => c.getClientRects().length).map((c) => R(c).top - fr.top), top2: [...h2.cells].filter((c) => c.getClientRects().length).map((c) => R(c).top - fr.top), left: [R(corner).left - fr.left, R(line).left - fr.left],
       pins: [...t.querySelectorAll("tbody > tr > th, tfoot > tr > th")].filter((c) => c.getAttribute("scope") === "row").map((c) => R(c).left - fr.left),
-      over: { corner: at(fr.left + 10, fr.top + 5) === corner, line: at(fr.left + 10, fr.top + hh1 + 5) === line, group: gh === undefined ? null : !!gh && gh.getAttribute("scope") === "colgroup", col: x2 === null ? null : ch === c2,
+      over: { corner: at(fr.left + 10, fr.top + 5) === corner, line: at(fr.left + 10, fr.top + hh1 + 5) === line, group: gh === undefined ? null : !!gh && gh.getAttribute("scope") === "col" && gh.hasAttribute("colspan"), col: x2 === null ? null : ch === c2,
         below: below === null ? null : !!below && !!below.closest("tbody, tfoot"), pinBelow: !!pinBelow && !!pinBelow.closest("tbody, tfoot") },
       grounded: [corner, line, ...h1.cells, ...h2.cells].filter((c) => c.getClientRects().length).every((c) => cs(c).backgroundColor === ground), z: [cs(corner).zIndex, cs(line).zIndex, cs(h1.cells[1]).zIndex, cs(h2.cells[1]).zIndex], pos: [cs(corner).position, cs(line).position, cs(h1.cells[1]).position, cs(h2.cells[1]).position],
     };
@@ -4345,7 +4393,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    wide as each other. At every width: a day is one line in its cell (the review's finding 4: a date wraps in a narrower column; WebKit runs here on this laptop's faces, not Apple's, so it shows the engine holds a day on one line and says nothing of an iPhone's own faces), and a reference of a hundred characters with no break in it,
    put into the second table's first cell, moves nothing, is broken inside its own cell and runs the page over nowhere (finding 3: a fixed column breaks what it cannot hold).
    With amb-table--even taken off both, the columns do NOT line up where there are columns, so the audit can see what it asks for. A failing case is named */
-{
+if (look("0.7.47: tables that share their heads share their columns (the owner's word")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"], ["edge", 1440, "dark"], ["webkit", 1180, "light"]];
@@ -4416,7 +4464,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    before it, and a day column's 108px, its 7.5rem less its own 12px; tables with the same heads have each head's left edge and width the same within
    1px and every cell starts at its head's left edge; and "RM 999,999.00", written in a figure after a figure, is one line inside its cell's content
    box and 16px or more clear of the figure before it, as text. A failing case is named */
-{
+if (look("0.7.49 (a): a figure after a figure keeps its 7rem. Every even table on the")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   for (const [kit, w] of [["edge", 1180], ["edge", 1440], ["webkit", 1180]]) {
@@ -4473,7 +4521,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    cell), in Edge at 320 and 390 by touch and 1180 and 1440 by mouse, and in WebKit at 390 by touch and 1180, light: the line is 44px tall or more; a hit
    test 1px inside the top and the foot of the reference's box, at its middle, returns the reference, and the box stands inside its line; and where the
    table stands in columns the reference's words sit on the line's baseline, every other cell's first words within 1px of it. A failing case is named */
-{
+if (look("0.7.49 (b): a line holding a reference is the reference's 44px. Every bare")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   for (const [kit, w] of [["edge", 320], ["edge", 390], ["edge", 1180], ["edge", 1440], ["webkit", 390], ["webkit", 1180]]) {
@@ -4522,7 +4570,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    the room), stacks, and is cut nowhere: every cell's words inside the room, the table no wider than it, nothing it stands in scrolling or clipping
    sideways, the page not scrolling sideways; and, stacked, its label longer than 7.5rem wraps in its own column, its line taller than a line of words.
    As a control, at 1180 in Edge the room taken away stands the table in columns, past the column. A failing case is named */
-{
+if (look("0.7.49 (c): a figure keeps to one line in every table. In Edge at 390 by")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   const read = (page) => page.evaluate(() => {
@@ -4582,7 +4630,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    (aria-expanded true, its rows drawn, its chevron turned) and a click on it folds it again; Enter from the keyboard opens it too, and a key's focus shows a 2px ring;
    on paper a folded part prints whole, its rows drawn and its chevron left off; and, where the table stands in columns (an automatic layout, which fits them to the cells it draws), folding
    and opening a part moves no column: every head's left edge is where it was, to the pixel (the review's finding 12). A failing case is named */
-{
+if (look("0.7.47: a group that folds, in the Parts' register at 390 and 320 by touch")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["edge", 1180, "light"], ["edge", 1180, "dark"], ["edge", 1440, "light"]];
   const heads = (page) => page.evaluate(() => [...document.querySelectorAll(".amb-table--brief > thead th")].map((th) => th.getBoundingClientRect().left));
@@ -4655,7 +4703,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    and the one lead figure on the first line, the lead at the row's right edge and clear of the title, the title's second line under it, the words that say what they are
    (a day, a stage) in a line of their own under the title, the labelled figure under those, the bar last and the width of the row, no two cells overlapping, the whole
    inside the row, and a chip drawn as its dot and its word, no pill. A failing case is named */
-{
+if (look("0.7.47: a brief line, in the Parts' register at 320 and 390 by touch in")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const wk = await webkit.launch();
   const kits = [["edge", 320, "light"], ["edge", 390, "light"], ["edge", 390, "dark"], ["webkit", 390, "light"]];
@@ -4711,7 +4759,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    every line is drawn, no none line, and the counts as written are what All leaves. Then the
    observer: the row and the lots' Filters, each drawn again with a stale count and a hidden line shown, are read again (the count right,
    the line hidden), and drawn again once more, nothing in them or in what they narrow is written. A failing case is named */
-{
+if (look("0.7.57: filters that narrow by themselves, on the specimen's own page with")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const kits = [["edge", 390, "light"], ["webkit", 390, "light"], ["edge", 1440, "dark"]];
   const wk = await webkit.launch();
@@ -4995,7 +5043,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    a tap, with the order the head now says. On the steps table, a sort with the row's filters set keeps every hidden line hidden, already
    when amb:sort fires. A failing
    case is named */
-{
+if (look("0.7.57: a table that sorts itself (data-amb-sort=self), the specimen's")) {
   const got = {}, bad = [], need = (name, cond) => { if (!cond) bad.push(name); };
   const kits = [["edge", 390, "light"], ["webkit", 390, "light"], ["edge", 1180, "light"]];
   const wk = await webkit.launch();
@@ -5151,7 +5199,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    30 to 31 and back, timed to a forced style and layout and to the frame that draws it, the median printed. No page
    error. Each red by a mutation of a served copy (scripts kept out of the tree): the wash's radials, the flood's mask,
    the hour block in tokens.css, hour.js's turn, its reduced-motion rule, the block's screen query, and slate's exclusion */
-{
+if (look("0.7.52: every page on its mood, and the mood that follows the hour (rule")) {
   const C = await import(pathToFileURL(resolve(ROOT, "scripts", "colour.mjs")).href);
   const SOLVED = JSON.parse(readFileSync(resolve(ROOT, "docs", "contrast.json"), "utf8"));
   const tok = (mood, mode, k) => C.parse(SOLVED.moods[mood][mode].tokens[k]);
@@ -5495,7 +5543,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    Lane Ledger and State Running chosen, Clear live, the table's parts gone and its none line shown, one line of what waits left
    ("narrow"); the orders table sorted by Value ("self-sort"); and code in prose ("code"). The audit is that each part was found in the
    state it is shot in and its shot taken */
-{
+if (look("0.7.57: shots of its parts at 390 (by touch) and 1180, light and dark")) {
   const got = {}, bad = [];
   for (const [w, h, scale] of [[390, 844, 2], [1180, 820, 1]]) for (const scheme of ["light", "dark"]) {
     const K = `${w} ${scheme}`, touch = w < 500, sfx = scheme === "dark" ? "-dark" : "", taken = [];
@@ -5545,7 +5593,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    table: the second line under a line's name is a block in the second ink at weight 400 (the name in the ink), under the name when the
    table stacks; the head of the column of controls is 1px by 1px and its words name it; the short table's explained head opens its line
    whole, inside the window, at the top of what is drawn at its corners; nothing runs sideways. */
-{
+if (look("0.7.58: G25 a date with a step and Today, G26 a second line under a line's")) {
   const bad = [], seen = [], ymd = "(function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);})";
   const kits = [["shoot", browser]];
   try { kits.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: G25 to G28 are read in the shooting browser alone"); }
@@ -5639,7 +5687,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    three times for each thumb: the words alone (the shape hidden, the ring clear), the shape alone and the ring alone, so every inked pixel of the word
    and the figure is found a whole pixel or more clear of the shape and of the ring, the word in the top left quarter and the figure in the bottom right.
    In the shooting browser at 320 and 390 by touch and 1180 by mouse and in WebKit at 390, light and dark; the room beside an element as 0.7.59's. */
-{
+if (look("0.7.63's element thumb")) {
   const bad = [], seen = [];
   const kits = [["shoot", browser]];
   try { kits.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the element thumb is read in the shooting browser alone"); }
@@ -5798,7 +5846,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    (the review of 0.7.60): in a sheet it shuts the line and the sheet stays, a second shuts the sheet; a line on the page behind a sheet is
    left open, so the act that opened the sheet takes the focus back; a line not drawn takes no Escape; an app's listener on the thread
    reads the Escape prevented; a sheet still asked to shut after it is told no; a sheet that shuts takes its open lines with it. */
-{
+if (look("0.7.60's thread parts")) {
   const bad = [], seen = [];
   const kits = [["shoot", browser]];
   try { kits.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the thread's parts are read in the shooting browser alone"); }
@@ -6041,7 +6089,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    Since 0.7.68 the acts are a menu over the thread: the row of reactions is its first row, edge to edge (each row of it from the menu's
    start, and from its end where it holds more than one), Delete its last row, and an open line is shut before the next is tapped, since
    its menu may cover it. */
-{
+if (look("0.7.61's thread parts")) {
   const bad = [], seen = [], ticks = {};
   const views = [[320, true, "light", false], [320, true, "dark", false], [390, true, "light", false], [390, true, "dark", false], [1180, false, "light", false], [1180, false, "dark", false], [390, true, "light", true], [390, true, "dark", true], [390, true, "light", false, true]];
   for (const [width, touch, scheme, forced, big] of views) {
@@ -6226,7 +6274,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    button line opened by its View, the wide one and the tall one, theirs and mine), the sheet shows that photo (its alt), in its
    own shape, no wider than the sheet's body and no taller than 55% of the window, centred, with nothing under it, the sheet not
    scrolling, its corners the thumb's, its middle and its edge the picture's own colours and its corner not. */
-{
+if (look("0.7.62's photo parts")) {
   const bad = [], seen = [];
   const views = [[320, 844, true, "light"], [320, 844, true, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"], [1180, 820, false, "light"], [1180, 820, false, "dark"], [390, 844, true, "light", true], [320, 844, true, "light", true], [568, 320, true, "light"]];
   const BLUE = [42, 111, 151], YELLOW = [242, 193, 78], DISC = [31, 58, 95];
@@ -6413,7 +6461,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    and the end stands at the row's end, inside it. Where even the state, the time and the end do not fit (the 320 view's 254px row,
    and a 320px phone's 288px), the label gives way only once the who line has none left. A long username changes nothing but the who line. A status with no state (the
    Desk's) keeps its line at its own width, as before 0.7.64. */
-{
+if (look("0.7.64's customer status")) {
   const bad = [], seen = [];
   const views = [[320, true], [360, true], [390, true], [1180, false]];
   for (const [width, touch] of views) {
@@ -6501,7 +6549,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    A quote whose line is not there (no line of that id, a line hidden, a day, the quoting line itself, a line of another thread) opens its
    own line's acts as any tap on the words does, and marks nothing. Under forced colours the ring is Highlight. Since 0.7.68 the acts are
    a menu over the thread, so the line the Parts open in their markup is shut first: its menu would cover the quote under it. */
-{
+if (look("0.7.65's typing line and quote jump")) {
   const bad = [], seen = [], engines = [["edge", browser]];
   let wk = null;
   try { wk = await webkit.launch(); engines.push(["webkit", wk]); } catch { seen.push("WebKit did not launch: read in the shooting browser alone"); }
@@ -6655,7 +6703,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    the wider or the row's whole width, each 44px; the quiet head small in the second ink over its list; the list on a card of the
    surface with rounded corners, its rows 64px or more inside it, the figure a tenth of its shell's width held between 28 and 48px and a 14-character figure on one line, the card on the lede's own left edge, the lede held to the measure and its first action to 22rem, no hairline under the last, and each row's open mark a 16px chevron
    pointing on, last in the row, 3:1 on the card. Nothing sideways. */
-{
+if (look("0.7.66's lead screen")) {
   const bad = [], seen = [];
   const views = [[320, true, "light"], [390, true, "light"], [390, true, "dark"], [1180, false, "light"], [1180, false, "dark"]];
   for (const [width, touch, scheme] of views) {
@@ -6786,7 +6834,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    written as a paragraph as bold as a heading; the count in the caption's size, a circle with one figure (centred to 0.1px) and 6px in
    from its ends with three; and at 390, under an app's bare button rule (a face, a size, spacing, capitals, a margin, a padding, a
    colour, a ground and an edge, served as a stylesheet of the page's origin), a menu's rows and the answer line drawn as they were. */
-{
+if (look("0.7.68's menu, head and way down")) {
   const bad = [], seen = [], engines = [["edge", browser]];
   let wk = null;
   try { wk = await webkit.launch(); engines.push(["webkit", wk]); } catch { seen.push("WebKit did not launch: read in the shooting browser alone"); }
@@ -7393,7 +7441,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    and 390 by touch and 1180 by mouse, light and dark: the kicker's one control is the kicker's own ink, underlined, a 44px tap each way
    that is hit at its middle and 20px over and under it, and the hero and the kicker are no taller for it than the first Lead screen's,
    whose kicker is words alone; held in a working shell 1000px wide the kicker is not drawn, and at the frame's own width it is. */
-{
+if (look("0.7.69's kicker control")) {
   const bad = [], seen = [];
   const views = [[320, true, "light"], [390, true, "light"], [390, true, "dark"], [1180, false, "light"], [1180, false, "dark"]];
   for (const [width, touch, scheme] of views) {
@@ -7478,7 +7526,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    centred, the last reached by the sheet's own scroll. Ready to send, the photos stand in a row of their own first in the reply line,
    each 44px, 4px apart, from the line's start, the words and the circle on the line under them 8px down; ten of them wrap inside the
    reply line; nothing scrolls sideways. */
-{
+if (look("0.7.70's album and photos ready")) {
   const bad = [], seen = [];
   const views = [[320, 844, true, "light"], [320, 844, true, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"], [1180, 820, false, "light"], [1180, 820, false, "dark"], [390, 844, true, "light", true], [320, 844, true, "light", true]];
   const BLUE = [42, 111, 151], YELLOW = [242, 193, 78];
@@ -7717,7 +7765,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    page at 960, 1180 and 1440 by mouse and 390 by touch: from 960px, where the split is two columns, the figure is the large size (34px) and a
    14-character sum is one line inside its column; under 960px, one column, it is sized from the shell as any lede's; and a lede outside a
    split keeps the shell's size at every width. */
-{
+if (look("0.7.71's lede in a split")) {
   const bad = [], seen = [];
   const views = [[390, true], [960, false], [1180, false], [1440, false]];
   for (const [width, touch] of views) {
@@ -7762,7 +7810,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 /* ---- 0.7.76's room round a lede ---- a lede under the segment that chooses a place's part, over a stack, in a screen and in a place of a
    screen, read at 320 and 390 by touch and 1180 by mouse: 16px between the segment's stack and the label and between the lede's foot and
    the stack after it, as between any two blocks of a screen; straight under the hero it stands where it did; nothing sideways. */
-{
+if (look("0.7.76's room round a lede")) {
   const bad = [], seen = [];
   const views = [[320, true], [390, true], [1180, false]];
   for (const [width, touch] of views) {
@@ -7798,7 +7846,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 /* ---- 0.7.77's dropped trail and link row ---- a row whose trail holds a figure over a longer or a shorter word, in a shell of 300px (under
    20rem, where the trail drops under the words) and one of 390px: dropped, the two stand on the words' own left edge; beside them, they end
    on one right edge as before. And a menu row that is a link is drawn as the button beside it: no underline, the same ink. */
-{
+if (look("0.7.77's dropped trail and link row")) {
   const bad = [], seen = [];
   for (const scheme of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width: 800, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme }), page = await context.newPage(), said = [];
@@ -7836,7 +7884,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 /* ---- 0.7.78's lede with actions and lone mark ---- under a lede's actions the next block stands 16px down, as under a lede without them, in a
    screen and in a stack's place; and in a shell of 300px (under 20rem, where a row's trail drops under its words) a trail that is the open mark
    alone stays at the row's end, level with the words, while one with a figure still drops. Read at 300 and 390px, light and dark. */
-{
+if (look("0.7.78's lede with actions and lone mark")) {
   const bad = [], seen = [];
   for (const scheme of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width: 800, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme }), page = await context.newPage(), said = [];
@@ -7887,7 +7935,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    gives the focus back to the circle; a row's tap shuts it. A file ready to send: the tile 44px and round, first in the reply line, its
    words 8px after it and centred on it. Nothing scrolls sideways. Under forced colours, light and dark, each tile CanvasText on Canvas
    with a 1px edge. */
-{
+if (look("0.7.72's file and attach menu")) {
   const bad = [], seen = [];
   const views = [[320, 844, true, "light"], [320, 844, true, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"], [1180, 820, false, "light"], [1180, 820, false, "dark"], [390, 844, true, "light", true]];
   for (const [width, height, touch, scheme, big] of views) {
@@ -8048,7 +8096,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    box's end, the time between them 600 and whole, every other control not drawn. Nothing scrolls sideways. Under forced colours, light
    and dark, each play circle ButtonText on ButtonFace with its edge, each tile CanvasText on Canvas with a 1px edge, each track's edge
    CanvasText. */
-{
+if (look("0.7.73's voice note")) {
   const bad = [], seen = [];
   const views = [[320, 844, true, "light"], [320, 844, true, "dark"], [390, 844, true, "light"], [390, 844, true, "dark"], [1180, 820, false, "light"], [1180, 820, false, "dark"], [390, 844, true, "light", true], [320, 844, true, "light", true]];
   for (const [width, height, touch, scheme, big] of views) {
@@ -8252,7 +8300,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    (f) Under less transparency, and under more contrast, each is the solid ground with no blur; under forced colours, and in print, no rim is
    drawn. Beside a rail (1180) the dock is the frosted capsule and the mini bar the mini glass, no rim, no lens, the labels in ink-2, its tabs' own corners, a focus ring in the accent and a pointer's fill on the current tab, and the
    working shell's bar draws neither rim nor clear glass. */
-{
+if (look("0.7.74's clear glass")) {
   const bad = [], seen = [];
   const SCREEN = '<div class="amb-appbar"><button type="button" class="amb-circle" aria-label="Back"><svg class="amb-icon" aria-hidden="true"><use href="#amb-back"/></svg></button><button type="button" class="amb-circle" aria-label="Share"><svg class="amb-icon" aria-hidden="true"><use href="#amb-share"/></svg></button></div>'
     + '<main class="amb-screen amb-screen--docked"><header class="amb-hero amb-mesh"><span class="amb-glyph"><svg class="amb-icon amb-icon--lg" aria-hidden="true"><use href="#amb-lock"/></svg></span><span class="amb-chip amb-chip--glass" id="t74word"><span class="amb-chip__dot"></span>Six accounts</span><span class="amb-chip amb-chip--glass amb-chip--warn" id="t74tone">Held</span><h1 class="amb-hero__title">Accounts</h1><p class="amb-hero__sub">Across three banks</p>'
@@ -8419,7 +8467,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    window, and nothing else on the screen has moved. (b) 12px, 500, ink-3 at 4.5:1 or more on what is drawn under it. (c) On a screen
    longer than the window nothing of it shows before the end of the scroll. (d) It takes no height: the scroll is as long without it.
    (e) A tap where it stands reaches what is under it. (f) Print draws none. */
-{
+if (look("0.7.75's version")) {
   const bad = [], seen = [], SITE = URL;
   const views = [["work", 390, 844, true], ["work", 1180, 820, false], ["work", 1180, 600, false], ["report", 390, 844, true], ["report", 1180, 820, false], ["short", 390, 844, true], ["workshort", 390, 844, true], ["workshort", 1180, 820, false], ["dark", 1180, 820, false]];
   const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
@@ -8492,7 +8540,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    focus back to it. (c) A card stands inside its bubble by 15px each side, on the surface, a tap high or more, its picture 40 by 21 and to its edges, its title
    and words two lines at most and never cut sideways, its words 4.5:1, a tap on it landing on it. (d) A ring in my line is the accent's ink and in theirs the accent.
    (e) Nothing runs sideways. */
-{
+if (look("0.7.81's link in a thread")) {
   const bad = [], seen = [];
   for (const [width, height, touch, text] of [[320, 700, true, 1], [390, 844, true, 1], [1180, 820, false, 1], [390, 844, true, 2]]) for (const scheme of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: touch, reducedMotion: "reduce" }), page = await context.newPage(), K = `${width}px ${scheme}${text > 1 ? " at 200%" : ""}`, want = (ok, w) => { if (!ok) bad.push(K + ": " + w); };
@@ -8573,7 +8621,7 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
    middle and corners, is drawn in the second ink, and the field's words stop short of it. A tap with the field in focus shows the words and
    leaves the focus and the caret where they were, with no blur on the way (a blur puts a phone's keyboard down); a second tap hides them. A
    tap with the focus elsewhere gives the field no focus. The strike through the eye is drawn only while the words show. */
-{
+if (look("0.7.82: a secret that can be seen, on the specimen's part Secret that can")) {
   const bad = [], seen = [], kits = [["shoot", browser]];
   try { kits.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the secret's eye is read in the shooting browser alone"); }
   for (const [kit, br] of kits) for (const [width, touch] of kit === "webkit" ? [[390, true]] : [[320, true], [390, true], [1180, false]]) for (const scheme of ["light", "dark"]) {
@@ -8624,7 +8672,60 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 }
 /* ---- end of 0.7.82's secret that can be seen ---- */
 
+/* ---- 0.7.84's repairs ---- (a) A page of one shell shows its own ground past its end: <html> carries the shell's mood and the page's canvas
+   (the body's ground, which the browser draws past the end) is that mood's base, light and dark. (b) A list of steps that carries on says its
+   next number: its counter starts one under its start, so the first number drawn is the start. (c) A group head names its columns by scope col over a colspan, and no head asks for a colgroup the table has not. (d) A
+   page of many changes is searched for what narrows once a callback, not once a node. (e) A mix that leaves sRGB is measured as the
+   browser draws it, clipped: Dusk to Lagoon's second mesh stop at 05:46, in dark, read as a pixel. */
+if (look("0.7.84's repairs")) {
+  const bad = [];
+  for (const scheme of ["light", "dark"]) for (const [name, mood] of [["report", "dusk"], ["work", "flare"], ["system", "slate"], ["stay", "lagoon"]]) {
+    const { context, page } = await open(390, 844, 1, { colorScheme: scheme }, URL + name + ".html");
+    const g = await page.evaluate(() => ({ html: document.documentElement.dataset.mood, body: getComputedStyle(document.body).backgroundColor, shell: getComputedStyle(document.querySelector(".amb-shell")).getPropertyValue("--amb-base").trim() }));
+    const want = JSON.parse(readFileSync(resolve(ROOT, "docs", "contrast.json"), "utf8")).moods[mood][scheme].tokens.base, rgbOf = (h) => `rgb(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(", ")})`;
+    if (g.html !== mood || g.body !== rgbOf(want)) bad.push(`${name} ${scheme}: the page's ground is ${g.body} under ${g.html || "no mood"}, not ${mood}'s ${rgbOf(want)}`);
+    await context.close();
+  }
+  const { context, page } = await open(1180, 820, 1);
+  const s = await page.evaluate(async () => {
+    const list = document.querySelector('.amb-steps[start]'), out = { reset: getComputedStyle(list).counterReset, start: list.getAttribute("start") };
+    out.colgroup = document.querySelectorAll('th[scope="colgroup"]').length;
+    const heads = [...document.querySelectorAll(".amb-table--wide > thead > tr:first-child > th[data-amb-group]")];
+    out.heads = heads.length; out.over = heads.every((h) => h.getAttribute("scope") === "col" && h.colSpan === [...h.closest("thead").rows[1].cells].filter((c) => c.dataset.ambGroup === h.dataset.ambGroup).length);
+    out.pinned = heads.length ? getComputedStyle(heads[0]).height + " " + getComputedStyle(heads[0].closest("thead").rows[1].cells[0]).top : "";
+    let asked = 0; const own = document.querySelectorAll;
+    document.querySelectorAll = function (q) { if (q === "[data-amb-narrows]") asked++; return own.call(this, q); };
+    const box = document.createElement("div"); document.querySelector(".amb-screen").append(box);
+    for (let i = 0; i < 300; i++) box.append(document.createElement("p"));
+    await new Promise((ok) => setTimeout(ok, 100)); out.asked = asked; box.remove(); document.querySelectorAll = own;
+    return out;
+  });
+  if (s.reset !== `amb-step ${s.start - 1}`) bad.push(`a list of steps with start ${s.start} counts from ${s.reset}`);
+  if (s.colgroup || !s.heads || !s.over) bad.push(`group heads: ${s.colgroup} with scope colgroup, ${s.heads} over their columns, each spanning its group: ${s.over}`);
+  if (s.pinned.split(" ")[0] !== s.pinned.split(" ")[1]) bad.push(`the second head row is pinned at ${s.pinned.split(" ")[1]} under a group row ${s.pinned.split(" ")[0]} high`);
+  if (s.asked !== 1) bad.push(`300 nodes drawn at once searched the page for what narrows ${s.asked} times, not once`);
+  await context.close();
+  /* (e) */
+  const at46 = await open(390, 844, 1, { colorScheme: "dark" }, URL + "report.html");
+  await at46.page.evaluate(() => {
+    const sh = document.querySelector(".amb-shell"), d = document.createElement("div"), h = document.documentElement;
+    sh.setAttribute("data-amb-hour", ""); h.setAttribute("data-amb-now", "dusk lagoon"); h.setAttribute("data-amb-turn", "46");
+    d.id = "at46"; Object.assign(d.style, { position: "fixed", inset: "0", zIndex: "99", background: "var(--amb-mesh-2)" }); sh.append(d);
+  });
+  await at46.page.waitForTimeout(500);
+  const px = floodPng(await at46.page.screenshot()).at(200, 400).slice(0, 3), moods = JSON.parse(readFileSync(resolve(ROOT, "docs", "contrast.json"), "utf8"));
+  const { parse, oklch, drawn } = await import("./colour.mjs"), ok = (x) => { const o = oklch(parse(x)); return [o.l, o.c * Math.cos(o.h), o.c * Math.sin(o.h)]; }, to = (x, y, p) => x.map((v, i) => v + (y[i] - v) * p);
+  const mid = to(ok(moods.hour["dusk lagoon"].dark.via["mesh-2"]), ok(moods.moods.lagoon.dark.tokens["mesh-2"]), 92 / 60 - 1), lch = { l: mid[0], c: Math.hypot(mid[1], mid[2]), h: Math.atan2(mid[2], mid[1]) };
+  const off = (c) => Math.max(...px.map((v, i) => Math.abs(v - c[i])));
+  if (off(drawn(lch)) > 1) bad.push(`05:46's second mesh stop is drawn ${px} and measured ${drawn(lch)}`);
+  await at46.context.close();
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.84's repairs: a page's own ground past its end, steps that carry on, group heads over their columns, one search a callback${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.84's repairs", pass: !bad.length, bad });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
+if (look("reduced motion")) {
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");
 const m = audits[audits.length - 1].motion;
@@ -8632,8 +8733,8 @@ const stillOk = m.reduced && parseFloat(m.dur) === 0 && parseFloat(m.durFast) ==
 console.log(`  ${stillOk ? "ok  " : "FAIL"}  reduced motion: --amb-dur ${m.dur}, --amb-dur-fast ${m.durFast}, a pill's transition ${m.pillTransition}`);
 if (!stillOk) failed++;
 await still.context.close();
+}
 await browser.close();
 
-writeFileSync(resolve(ROOT, "docs", "audit.json"), JSON.stringify({ url: "/specimen/", audits }, null, 2) + "\n");
-console.log(failed ? `  FAIL  ${failed} of ${audits.length + 1} looks` : `  ok    ${audits.length} audits at ${SIZES.map((s) => s[0]).join(", ")}px, ${readdirSync(SHOTS).length} shots in docs/shots`);
+writeFileSync(ARG("--part"), JSON.stringify({ failed, audits, notes: [...new Set(notes)] }));
 process.exit(failed ? 1 : 0);

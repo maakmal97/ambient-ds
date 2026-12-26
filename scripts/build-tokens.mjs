@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MOODS, ACCENTS, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP, KINDS, TURN_VIA } from "../src/palette.mjs";
-import { parse, hex, rgba, ratio, over, oklch, srgb, atL, solveL, lum, de2000, seen, DICHROMATS } from "./colour.mjs";
+import { parse, hex, rgba, ratio, over, oklch, srgb, drawn, atL, solveL, lum, de2000, seen, DICHROMATS } from "./colour.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).version;
@@ -492,7 +492,7 @@ function measure(m, sh) {
   /* 0.7.53, the mood's accent must not read as a state either, for any of the three eyes: FLOORAPART from pos, neg and
      warn by lightness, or KINDS.mark apart in CIEDE2000 where that eye sees them share a lightness: the accent draws marks
      too (a toast's dot, a live bar, a link's underline, the route's dots), so it is held as far apart as a kind */
-  for (const eye of ["normal", ...DICHROMATS]) for (const [n, s] of [["pos", sh.pos], ["neg", sh.neg], ["warn", sh.warn]]) look(eye, "accent", m.accent, n + " (a state, beside the accent)", s, KINDS.mark);
+  for (const eye of ["normal", ...DICHROMATS]) for (const [n, s] of [["pos", sh.pos], ["neg", sh.neg], ["warn", sh.warn]]) look(eye, "accent", m.accent, n + " (a state, beside the accent)", s, n === "neg" ? ACCENTS.neg : KINDS.mark);
   /* one kind at most stands KINDS.ink from the grounds or further: past it a mark reads as the ink, near-black
      in light and near-white in dark, and two there read as one mark whatever their hues */
   const inky = m.kinds.map((c, i) => [i, worst(c, [m.g.base, m.g.surface, m.g.raised, m.g.well])]).filter(([, r]) => r >= KINDS.ink).map(([i]) => "kind-" + (i + 1));
@@ -523,7 +523,9 @@ const share = (n) => Number(((n * 100) / 60).toFixed(4));
 const legs = (n) => [Number(Math.min((n * 200) / 60, 100).toFixed(4)), Number(Math.max((n * 200) / 60 - 100, 0).toFixed(4))];
 const lerp = (a, b, p) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * p);
 const lab = (c) => { const o = oklch(c); return [o.l, o.c * Math.cos(o.h), o.c * Math.sin(o.h)]; };
-const fromLab = ([l, x, y]) => srgb({ l, c: Math.hypot(x, y), h: Math.atan2(y, x) });
+/* 0.7.84: a mix that leaves sRGB is drawn clipped, channel by channel, never with its chroma given up, so it is measured as drawn (Dusk to
+   Lagoon's second mesh stop, 05:33 to 05:58, was up to 20 a channel out and its contrast read 0.04 better than the screen) */
+const fromLab = ([l, x, y]) => drawn({ l, c: Math.hypot(x, y), h: Math.atan2(y, x) });
 const labMix = (a, b, p) => fromLab(lerp(lab(a), lab(b), p));
 /* color-mix(in oklab, color-mix(in oklab, FROM, VIA a), TO b): the inner mix stays in OKLab, as the browser keeps it */
 const labVia = (a, via, b, n) => { const [p, q] = legs(n).map((x) => x / 100); return fromLab(lerp(lerp(lab(a), lab(via), p), lab(b), q)); };
