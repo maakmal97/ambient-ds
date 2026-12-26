@@ -2058,6 +2058,7 @@ for (const s of find(top, is("amb-select"))) {
 {
   const PEEK = '<div class="amb-field"><label class="amb-field__label" for="pass">Passphrase</label><span class="amb-peek"><input class="amb-input" type="password" id="pass"><button type="button" class="amb-peek__eye" aria-pressed="false" aria-label="Show the passphrase"><svg class="amb-icon" aria-hidden="true"><use href="#amb-eye"/></svg></button></span></div>';
   for (const e of find(top, is("amb-peek__eye"))) if (!e.parent || !e.parent.cls.includes("amb-peek")) bad(e, `an eye outside its field: it stands inside the field it shows, ${PEEK}`);
+  for (const f of find(top, (x) => x.tag === "input" && attr(x, "type") === "password")) if (!f.parent || !f.parent.cls.includes("amb-peek")) bad(f, `a password field with no eye: a person cannot check what they typed. Every one is ${PEEK}`);
   for (const p of find(top, is("amb-peek"))) {
     const k = els(p), f = k[0], e = k[1], g = e ? els(e) : [], use = g[0] && els(g[0])[0];
     if (p.tag !== "span" || k.length !== 2 || !f || f.tag !== "input" || attr(f, "type") !== "password" || !f.cls.includes("amb-input") || !e.cls.includes("amb-peek__eye")) { bad(p, `a secret that can be seen is its password field, then its eye, and nothing else: ${PEEK}`); continue; }

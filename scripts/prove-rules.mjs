@@ -2624,6 +2624,7 @@ CASES.push(
   ["peek 82: disabled with its field", p82('type="password"', 'type="password" disabled', '<button type="button"', '<button type="button" disabled'), null],
   ["peek 82: an eye outside its field", r21(EYE82), "an eye outside its field"],
   ["peek 82: the eye before the field", p82(EYE82, "", '<span class="amb-peek">', '<span class="amb-peek">' + EYE82), "a secret that can be seen is its password field"],
+  ["peek 82: a password field on its own", p82('<span class="amb-peek">', "", EYE82 + "</span>", ""), "a password field with no eye"],
   ["peek 82: no eye", p82(EYE82, ""), "a secret that can be seen is its password field"],
   ["peek 82: a hint inside it", p82(EYE82, EYE82 + '<span class="amb-field__hint">Fifteen letters.</span>'), "a secret that can be seen is its password field"],
   ["peek 82: round a text field", p82('type="password"', 'type="text"'), "a secret that can be seen is its password field"],
