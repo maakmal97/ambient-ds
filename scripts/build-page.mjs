@@ -2053,6 +2053,22 @@ for (const s of find(top, is("amb-select"))) {
    .amb-field with its label tied to its one control: a figure field, a stepper or a select), then at most one small quiet pill, last. A
    field in the row carries no hint and no error (it would lift its control off its neighbours' line), no slider (its ends and hint
    would too), and the row holds no heading and no other part */
+/* 0.7.82: a secret that can be seen. The wrapper holds the password field, then its eye, and nothing else, and it stands outside its label:
+   a button inside a label is read out as part of the field's name */
+{
+  const PEEK = '<div class="amb-field"><label class="amb-field__label" for="pass">Passphrase</label><span class="amb-peek"><input class="amb-input" type="password" id="pass"><button type="button" class="amb-peek__eye" aria-pressed="false" aria-label="Show the passphrase"><svg class="amb-icon" aria-hidden="true"><use href="#amb-eye"/></svg></button></span></div>';
+  for (const e of find(top, is("amb-peek__eye"))) if (!e.parent || !e.parent.cls.includes("amb-peek")) bad(e, `an eye outside its field: it stands inside the field it shows, ${PEEK}`);
+  for (const p of find(top, is("amb-peek"))) {
+    const k = els(p), f = k[0], e = k[1], g = e ? els(e) : [], use = g[0] && els(g[0])[0];
+    if (p.tag !== "span" || k.length !== 2 || !f || f.tag !== "input" || attr(f, "type") !== "password" || !f.cls.includes("amb-input") || !e.cls.includes("amb-peek__eye")) { bad(p, `a secret that can be seen is its password field, then its eye, and nothing else: ${PEEK}`); continue; }
+    if (e.tag !== "button" || attr(e, "type") !== "button" || attr(e, "aria-pressed") !== "false" || !/^Show \S/.test(attr(e, "aria-label") || "") || said(e) || g.length !== 1 || g[0].tag !== "svg" || attr(g[0], "aria-hidden") !== "true" || !use || attr(use, "href") !== "#amb-eye")
+      bad(e, `a secret's eye is <button type="button"> with aria-pressed="false", a name that opens with Show and stays as it is, and the eye glyph alone (ambient.js turns aria-pressed and strikes the eye through): ${PEEK}`);
+    if (within(p, "amb-field") && within(p, "amb-field").tag === "label") bad(p, `a secret that can be seen inside a <label>: its eye would be read as part of the field's name. The field is a <div>: ${PEEK}`);
+    else if (!attr(f, "id") || !find(top, (x) => x.tag === "label" && attr(x, "for") === attr(f, "id")).length) bad(f, `a secret's field that no label names: ${PEEK}`);
+    const off = (x) => /(^|\s)disabled(\s|=|$)/.test(x.attrs || "");
+    if (off(f) !== off(e)) bad(p, "a secret's eye is not disabled with its field: both take disabled, or neither");
+  }
+}
 /* 0.7.58, G25: a date with a step and Today. The wrapper holds the date field and the three controls, in that order, and nothing else */
 {
   const DATE = '<span class="amb-date"><input class="amb-input" type="date" id="got-on" value="2026-11-10"><span class="amb-date__acts"><button type="button" class="amb-date__step" data-amb-day="-1" aria-label="A day earlier"><svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg></button><button type="button" class="amb-date__step" data-amb-day="1" aria-label="A day later"><svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg></button><button type="button" class="amb-date__today">Today</button></span></span>, under its own <label class="amb-field__label" for="got-on">';

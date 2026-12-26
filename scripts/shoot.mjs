@@ -8568,6 +8568,62 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 }
 /* ---- end of 0.7.81's link in a thread ---- */
 
+/* 0.7.82: a secret that can be seen, on the specimen's part "Secret that can be seen", at 320 and 390 by touch and 1180 by mouse, light and
+   dark, and in WebKit at 390 where it launches. The eye stands inside the field's right edge, 44px or more each way, takes its tap at its
+   middle and corners, is drawn in the second ink, and the field's words stop short of it. A tap with the field in focus shows the words and
+   leaves the focus and the caret where they were, with no blur on the way (a blur puts a phone's keyboard down); a second tap hides them. A
+   tap with the focus elsewhere gives the field no focus. The strike through the eye is drawn only while the words show. */
+{
+  const bad = [], seen = [], kits = [["shoot", browser]];
+  try { kits.push(["webkit", await webkit.launch()]); } catch { console.log("  note  WebKit did not launch: the secret's eye is read in the shooting browser alone"); }
+  for (const [kit, br] of kits) for (const [width, touch] of kit === "webkit" ? [[390, true]] : [[320, true], [390, true], [1180, false]]) for (const scheme of ["light", "dark"]) {
+    const K = `${kit} ${width} ${scheme}`, need = (what, ok) => { if (!ok) bad.push(`${K}: ${what}`); };
+    const context = await br.newContext({ viewport: { width, height: 844 }, colorScheme: scheme, hasTouch: touch, isMobile: touch && kit === "shoot" }), page = await context.newPage(), said = [];
+    page.on("pageerror", (e) => said.push(String(e)));
+    try {
+      await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(300);
+      const f = page.locator("#part-peek"), eye = page.locator("#part-peek + .amb-peek__eye"), press = () => touch ? eye.tap({ timeout: 4000 }) : eye.click({ timeout: 4000 });
+      await f.scrollIntoViewIfNeeded();
+      const look = () => page.evaluate(() => {
+        const f = document.getElementById("part-peek"), e = f.nextElementSibling, a = f.getBoundingClientRect(), r = e.getBoundingClientRect(), cs = getComputedStyle(f), st = getComputedStyle(e, "::after");
+        const hit = (x, y) => { const t = document.elementFromPoint(x, y); return !!t && t.closest("button") === e; }, p = document.createElement("span");
+        p.style.color = "var(--amb-ink-2)"; e.parentElement.appendChild(p); const ink2 = getComputedStyle(p).color; p.remove();
+        const g = e.querySelector("svg").getBoundingClientRect();
+        return { w: r.width, h: r.height, inside: r.left > a.left && r.right <= a.right + .5 && r.top >= a.top - .5 && r.bottom <= a.bottom + .5, end: a.right - r.right, hits: [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6]].every(([x, y]) => hit(x, y)),
+          words: a.right - parseFloat(cs.paddingRight) <= r.left + 1.5, mid: Math.abs((g.left + g.right) / 2 - (r.left + r.right) / 2) + Math.abs((g.top + g.bottom) / 2 - (r.top + r.bottom) / 2), ink: getComputedStyle(e).color === ink2, strike: st.content !== "none" && parseFloat(st.width) >= 20 && parseFloat(st.height) === 2 && st.transform !== "none",
+          type: f.type, on: e.getAttribute("aria-pressed"), name: e.getAttribute("aria-label"), at: document.activeElement === f, a: f.selectionStart, b: f.selectionEnd, value: f.value, blurs: window.__blurs, sideways: document.scrollingElement.scrollWidth > innerWidth };
+      });
+      await page.evaluate(() => { window.__blurs = 0; document.getElementById("part-peek").addEventListener("blur", () => window.__blurs++); });
+      const g0 = await look();
+      need(`the eye is ${g0.w.toFixed(1)} by ${g0.h.toFixed(1)}px, inside ${g0.inside}, ${g0.end}px from the field's end, takes its tap ${g0.hits}`, g0.w >= 44 && g0.h >= 44 && g0.inside && g0.end <= 1.5 && g0.hits);
+      need("the field's words run under the eye", g0.words);
+      need(`the glyph is ${g0.mid}px off the eye's middle, or not the second ink`, g0.mid < 1 && (touch ? g0.ink : true));
+      need("hidden, the eye is struck through or says it shows", !g0.strike && g0.on === "false" && g0.type === "password");
+      await press(); const g1 = await look();
+      need(`a tap with the focus elsewhere: ${g1.type}, pressed ${g1.on}, struck ${g1.strike}, focus given ${g1.at}`, g1.type === "text" && g1.on === "true" && g1.strike && !g1.at);
+      await press(); await f.focus(); await page.evaluate(() => { document.getElementById("part-peek").setSelectionRange(3, 7); window.__blurs = 0; });
+      await press(); const g2 = await look();
+      need(`shown while typing: ${g2.type}, focus kept ${g2.at}, ${g2.blurs} blurs, caret ${g2.a} to ${g2.b}`, g2.type === "text" && g2.at && g2.blurs === 0 && g2.a === 3 && g2.b === 7);
+      await page.keyboard.type("X"); await press(); const g3 = await look();
+      need(`hidden again while typing: ${g3.type}, pressed ${g3.on}, struck ${g3.strike}, focus kept ${g3.at}, ${g3.blurs} blurs, caret ${g3.a}, reads ${g3.value}`, g3.type === "password" && g3.on === "false" && !g3.strike && g3.at && g3.blurs === 0 && g3.a === 4 && g3.value === "harX lantern");
+      need("the eye's name moved", g0.name === "Show the passphrase" && g3.name === g0.name && g1.name === g0.name);
+      if (!touch) { await page.keyboard.press("Tab"); const ring = await page.evaluate(() => { const a = document.activeElement, cs = getComputedStyle(a); return { cls: a.className, off: cs.outlineOffset, style: cs.outlineStyle }; });
+        need(`the eye's focus ring ${JSON.stringify(ring)}`, ring.cls === "amb-peek__eye" && ring.off === "-4px" && ring.style === "solid"); await page.keyboard.press("Space"); need("Space on the eye shows nothing", (await look()).type === "text"); await page.keyboard.press("Space"); }
+      await page.evaluate(() => { const f = document.getElementById("part-peek"); f.disabled = true; f.nextElementSibling.click(); }); need("a disabled field was shown", (await look()).type === "password");
+      need("the page runs sideways", !g0.sideways);
+      if (said.length) bad.push(`${K}: ${said.join("; ")}`);
+      seen.push(K);
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  for (const [kit, br] of kits) if (kit === "webkit") await br.close();
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.82's secret that can be seen: the eye's place, tap and strike, the focus and the caret kept, ${seen.length} views${ok ? "" : "\n        " + bad.slice(0, 12).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.82's secret that can be seen", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.82's secret that can be seen ---- */
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

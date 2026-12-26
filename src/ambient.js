@@ -271,6 +271,7 @@
       to.scrollIntoView();
       return;
     }
+    if ((el = t.closest(".amb-peek__eye"))) { peek(el); return; }
     if ((el = t.closest(".amb-date__step, .amb-date__today"))) {
       var dbox = el.closest(".amb-date"), dfield = dbox && dbox.querySelector("input[type=date]");
       if (dfield && !dfield.disabled && !dfield.readOnly) dayTo(dfield, el.classList.contains("amb-date__today") ? null : (parseInt(el.getAttribute("data-amb-day"), 10) < 0 ? -1 : 1));
@@ -1246,6 +1247,19 @@
     field.dispatchEvent(new Event("change", { bubbles: true }));
     field.dispatchEvent(new CustomEvent("amb:change", { bubbles: true, detail: { value: field.value } }));
     say(field.hasAttribute("data-amb-unit") && field.getAttribute("aria-valuetext") || field.value);
+  }
+  /* a secret shown or hidden (.amb-peek). The press never takes the focus (a mousedown's default would), so the keyboard a phone has
+     up stays up; a field that has the focus keeps its caret where it was, and one that has not is not given it. */
+  document.addEventListener("mousedown", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".amb-peek__eye")) e.preventDefault();
+  });
+  function peek(eye) {
+    var box = eye.closest(".amb-peek"), f = box && box.querySelector("input");
+    if (!f || f.disabled) return;
+    var on = f.type === "password", at = document.activeElement === f, a = f.selectionStart, b = f.selectionEnd;
+    f.type = on ? "text" : "password";
+    eye.setAttribute("aria-pressed", on ? "true" : "false");
+    if (at) { if (document.activeElement !== f) f.focus(); try { f.setSelectionRange(a, b); } catch (err) { /* the caret goes where the browser puts it */ } }
   }
   /* a date field's day: by (-1 or 1) days from its own day, or from today where it has none; today itself when by is null.
      Today is the device's own day, never UTC's, and a day is counted on the calendar, so a clock change never skips one. */

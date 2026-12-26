@@ -753,6 +753,15 @@ export const COMPONENTS = [
     gives: "The label, the input's type and `autocomplete`, a hint, and the error sentence.",
   },
   {
+    name: "SecretField", group: "Forms", part: "Secret that can be seen", height: 200, subtitle: "An eye inside the field that keeps the keyboard up",
+    rules: [
+      "A password or a passphrase a person types takes an eye inside its field: `<div class=\"amb-field\"><label class=\"amb-field__label\" for=\"pass\">Passphrase</label><span class=\"amb-peek\"><input class=\"amb-input\" type=\"password\" id=\"pass\"><button type=\"button\" class=\"amb-peek__eye\" aria-pressed=\"false\" aria-label=\"Show the passphrase\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-eye\"/></svg></button></span></div>`. Never a Show button outside the field.",
+      "The field is a `<div>` and its label is tied by `for`: inside a `<label>` the eye would be read out as part of the field's name.",
+      "ambient.js does the rest: it shows and hides what was typed, turns `aria-pressed`, strikes the eye through while the secret shows, and keeps the focus and the caret in the field, so a phone's keyboard stays up. Add no listener of your own, and leave the eye's name as it is.",
+      "A hint or an error stands under the field, outside `amb-peek`. A field that is disabled takes `disabled` on its eye too.",
+    ],
+  },
+  {
     name: "DateField", group: "Forms", part: "Date with a step and Today", height: 160, subtitle: "a day, mostly today or yesterday",
     rules: [
       "A date that is mostly today or a day either side is `<div class=\"amb-field\"><label class=\"amb-field__label\" for=\"got-on\">Received on</label><span class=\"amb-date\"><input class=\"amb-input\" type=\"date\" id=\"got-on\" value=\"2026-11-10\"><span class=\"amb-date__acts\"><button type=\"button\" class=\"amb-date__step\" data-amb-day=\"-1\" aria-label=\"A day earlier\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></button><button type=\"button\" class=\"amb-date__step\" data-amb-day=\"1\" aria-label=\"A day later\"><svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-chevron\"/></svg></button><button type=\"button\" class=\"amb-date__today\">Today</button></span></span></div>`.",

@@ -2615,6 +2615,29 @@ const CASES = [
   ["is-live on the row", HR(LV(), '<li class="amb-row amb-row--meter">', '<li class="amb-row amb-row--meter is-live">'), "is-live on <li class=\"amb-row amb-row--meter is-live\">: it marks the ringed thumb"],
   ["is-live on the word", LV(RING("amb-thumb amb-thumb--ring amb-thumb--round amb-thumb--sm amb-kind-4"), '<span class="amb-pos is-live">Working</span>, counting the pocket'), "is-live on <span class=\"amb-pos is-live\">: it marks the ringed thumb"],
 ];
+/* 0.7.82: a secret that can be seen */
+const PEEK82 = cut(/<div class="amb-field"><label class="amb-field__label" for="part-peek">[\s\S]*?<\/button><\/span><\/div>/);
+const p82 = (...ab) => { let t = PEEK82; for (let i = 0; i < ab.length; i += 2) { const n = t.replace(ab[i], ab[i + 1]); if (n === t) throw new Error("not in the secret: " + ab[i]); t = n; } return r21(t); };
+const EYE82 = PEEK82.match(/<button[\s\S]*<\/button>/)[0], EYEFIX = "a secret's eye is <button";
+CASES.push(
+  ["peek 82: a secret that can be seen, as it stands", p82(), null],
+  ["peek 82: disabled with its field", p82('type="password"', 'type="password" disabled', '<button type="button"', '<button type="button" disabled'), null],
+  ["peek 82: an eye outside its field", r21(EYE82), "an eye outside its field"],
+  ["peek 82: the eye before the field", p82(EYE82, "", '<span class="amb-peek">', '<span class="amb-peek">' + EYE82), "a secret that can be seen is its password field"],
+  ["peek 82: no eye", p82(EYE82, ""), "a secret that can be seen is its password field"],
+  ["peek 82: a hint inside it", p82(EYE82, EYE82 + '<span class="amb-field__hint">Fifteen letters.</span>'), "a secret that can be seen is its password field"],
+  ["peek 82: round a text field", p82('type="password"', 'type="text"'), "a secret that can be seen is its password field"],
+  ["peek 82: an eye that submits", p82('<button type="button"', '<button type="submit"'), EYEFIX],
+  ["peek 82: an eye with no state", p82(' aria-pressed="false"', ""), EYEFIX],
+  ["peek 82: an eye written pressed", p82('aria-pressed="false"', 'aria-pressed="true"'), EYEFIX],
+  ["peek 82: an eye with no name", p82(' aria-label="Show the passphrase"', ""), EYEFIX],
+  ["peek 82: an eye named Hide", p82("Show the passphrase", "Hide the passphrase"), EYEFIX],
+  ["peek 82: an eye with words in it", p82("</svg></button>", "</svg>Show</button>"), EYEFIX],
+  ["peek 82: another glyph", p82("#amb-eye", "#amb-lock"), EYEFIX],
+  ["peek 82: in a label", p82('<div class="amb-field"><label class="amb-field__label" for="part-peek">Passphrase</label>', '<label class="amb-field"><span class="amb-field__label">Passphrase</span>', "</span></div>", "</span></label>"), "a secret that can be seen inside a <label>"],
+  ["peek 82: a label that names another field", p82('for="part-peek"', 'for="part-other"'), "a secret's field that no label names"],
+  ["peek 82: a field disabled and its eye not", p82('type="password"', 'type="password" disabled'), "a secret's eye is not disabled with its field"],
+);
 /* 0.7.58: G25 a date with a step and Today, G26 a second line under a line's name, G28 a column of controls heard by name */
 const DATE25 = cut(/<div class="amb-field"><label class="amb-field__label" for="part-date">[\s\S]*?<\/span><\/span><\/div>/);
 const d25 = (a, b) => { const t = DATE25.replace(a, b); if (t === DATE25 && a !== b) throw new Error("not in the date: " + a); return r21(t); };
