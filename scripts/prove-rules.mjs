@@ -2642,6 +2642,14 @@ CASES.push(
   ["a disabled date with open controls", d25('value="2026-11-10"', 'value="2026-11-10" disabled'), "a date whose controls are not disabled with its field"],
   ["a disabled date, its controls disabled with it", d25('value="2026-11-10"', 'value="2026-11-10" disabled').replace(/<button type="button" class="amb-date__(step|today)"/g, '<button type="button" disabled class="amb-date__$1"'), null],
   ["an open date with a control disabled", d25('<button type="button" class="amb-date__today">', '<button type="button" class="amb-date__today" disabled>'), "a date whose controls are not disabled with its field"],
+  ["mesh 80: a handler on an element", report.replace('<h1 class="amb-hero__title"', '<h1 onclick="go()" class="amb-hero__title"'), "onclick on <h1"],
+  ["mesh 80: a handler in capitals, after another attribute", report.replace('<h1 class="amb-hero__title"', '<h1 class="amb-hero__title" onLoad = "go()"'), "onLoad on <h1"],
+  ["mesh 80: words that name a handler inside an attribute", report.replace('<h1 class="amb-hero__title"', '<h1 aria-label="Set onclick=go() here" class="amb-hero__title"'), null],
+  ["mesh 80: an attribute that only ends in a handler's name", report.replace('<h1 class="amb-hero__title"', '<h1 data-onclick="go" class="amb-hero__title"'), null],
+  ["mesh 80: a warn chip in the hero", report.replace('class="amb-chip amb-chip--glass"', 'class="amb-chip amb-chip--glass amb-chip--warn"'), "a chip in a state's colour on the mesh"],
+  ["mesh 80: a gain's chip in the hero", report.replace('class="amb-chip amb-chip--glass"', 'class="amb-chip amb-chip--pos"'), "a chip in a state's colour on the mesh"],
+  ["mesh 80: a loss's chip on a deck's cover", deck.replace('class="amb-chip amb-chip--glass"', 'class="amb-chip amb-chip--glass amb-chip--neg"'), "a chip in a state's colour on the mesh"],
+  ["mesh 80: a warn chip on a section break", deck.replace(/(<section class="amb-slide amb-slide--break"[\s\S]*?<h2[^>]*>)/, '$1<span class="amb-chip amb-chip--warn">Late</span>'), "a chip in a state's colour on the mesh"],
   ["an empty column head with no scope", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', "<th></th>"), "an empty column head"],
 );
 let wrong = 0;
