@@ -1,5 +1,5 @@
 {
- "version": "0.7.83",
+ "version": "0.7.84",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -3665,7 +3665,7 @@
       "ratio": 1.11,
       "de": 53.8,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "normal",
@@ -3692,7 +3692,7 @@
       "ratio": 1.16,
       "de": 44.9,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "deuteranopia",
@@ -3719,7 +3719,7 @@
       "ratio": 1.78,
       "de": 39.6,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "protanopia",
@@ -7378,7 +7378,7 @@
       "ratio": 1,
       "de": 52.6,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "normal",
@@ -7405,7 +7405,7 @@
       "ratio": 1.17,
       "de": 41.2,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "deuteranopia",
@@ -7432,7 +7432,7 @@
       "ratio": 1.28,
       "de": 32.6,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "protanopia",
@@ -7476,7 +7476,7 @@
      "ink-2": "#513c38",
      "ink-3": "#735d58",
      "line-field": "#917a75",
-     "accent": "#ae0081",
+     "accent": "#923296",
      "on-accent": "#ffffff",
      "pos": "#006b24",
      "neg": "#bb0008",
@@ -7532,7 +7532,7 @@
      {
       "fg": "accent",
       "bg": "base",
-      "ratio": 6.2,
+      "ratio": 6.19,
       "min": 4.5
      },
      {
@@ -7604,7 +7604,7 @@
      {
       "fg": "accent",
       "bg": "well",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 4.5
      },
      {
@@ -7652,7 +7652,7 @@
      {
       "fg": "accent",
       "bg": "mini glass on base",
-      "ratio": 6.67,
+      "ratio": 6.66,
       "min": 4.5
      },
      {
@@ -7856,7 +7856,7 @@
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.17,
+      "ratio": 6.16,
       "min": 4.5
      },
      {
@@ -7970,13 +7970,13 @@
      {
       "fg": "accent",
       "bg": "wash-1 (a slide's ground)",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "circle glass on wash-1 (a tile on a slide)",
-      "ratio": 6.27,
+      "ratio": 6.26,
       "min": 4.5
      },
      {
@@ -8126,7 +8126,7 @@
      {
       "fg": "accent",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 5.63,
+      "ratio": 5.62,
       "min": 4.5
      },
      {
@@ -8444,7 +8444,7 @@
      {
       "fg": "accent",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 4.5
      },
      {
@@ -8594,7 +8594,7 @@
      {
       "fg": "accent",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 4.5
      },
      {
@@ -8762,7 +8762,7 @@
      {
       "fg": "accent (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 6.52,
+      "ratio": 6.51,
       "min": 3
      },
      {
@@ -8792,7 +8792,7 @@
      {
       "fg": "accent",
       "bg": "hover on any blend of a wash, or on the glass or a tile over it (825 sampled)",
-      "ratio": 4.99,
+      "ratio": 4.98,
       "min": 4.5
      },
      {
@@ -9020,7 +9020,7 @@
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 5.88,
+      "ratio": 5.87,
       "min": 4.5
      },
      {
@@ -9050,7 +9050,7 @@
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 4.69,
+      "ratio": 4.68,
       "min": 4.5
      },
      {
@@ -9200,13 +9200,13 @@
      {
       "fg": "accent (meter)",
       "bg": "well",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 3
      },
      {
       "fg": "accent (a mark on mini glass: a toast's dot, a live bar, a focus ring)",
       "bg": "mini glass on the pill",
-      "ratio": 5.23,
+      "ratio": 5.22,
       "min": 3
      },
      {
@@ -9272,13 +9272,13 @@
      {
       "fg": "accent (a voice note's play circle in their line)",
       "bg": "well",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 3
      },
      {
       "fg": "accent (a link in their line)",
       "bg": "well",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 4.5
      },
      {
@@ -9350,7 +9350,7 @@
      {
       "fg": "accent (a quote's bar in their line)",
       "bg": "well",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 3
      },
      {
@@ -9368,19 +9368,19 @@
      {
       "fg": "accent (the box's reply bar)",
       "bg": "base",
-      "ratio": 6.2,
+      "ratio": 6.19,
       "min": 3
      },
      {
       "fg": "accent (Seen, its word and ticks)",
       "bg": "base",
-      "ratio": 6.2,
+      "ratio": 6.19,
       "min": 4.5
      },
      {
       "fg": "accent (a chosen reaction's ring)",
       "bg": "base",
-      "ratio": 6.2,
+      "ratio": 6.19,
       "min": 3
      },
      {
@@ -9434,7 +9434,7 @@
      {
       "fg": "accent (a chosen reaction's ring, on its well)",
       "bg": "well",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 3
      },
      {
@@ -9488,7 +9488,7 @@
      {
       "fg": "accent (the route)",
       "bg": "water (a map's water)",
-      "ratio": 5.22,
+      "ratio": 5.21,
       "min": 3
      },
      {
@@ -9662,7 +9662,7 @@
      {
       "fg": "accent (today's edge)",
       "bg": "base",
-      "ratio": 6.2,
+      "ratio": 6.19,
       "min": 3
      },
      {
@@ -9752,7 +9752,7 @@
      {
       "fg": "accent (a rating's star, chosen)",
       "bg": "base",
-      "ratio": 6.2,
+      "ratio": 6.19,
       "min": 3
      },
      {
@@ -9788,7 +9788,7 @@
      {
       "fg": "accent (a rating's star, chosen)",
       "bg": "well (the day open in the record)",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 3
      },
      {
@@ -9800,7 +9800,7 @@
      {
       "fg": "accent (the name of the day open in the record)",
       "bg": "well (the day open in the record)",
-      "ratio": 5.62,
+      "ratio": 5.61,
       "min": 4.5
      },
      {
@@ -11096,7 +11096,7 @@
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1,
-      "de": 77.7,
+      "de": 74.9,
       "min": 1.3,
       "hue": 18
      },
@@ -11105,16 +11105,16 @@
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
       "ratio": 1,
-      "de": 31.3,
+      "de": 35.5,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "normal",
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1,
-      "de": 51,
+      "de": 52.1,
       "min": 1.3,
       "hue": 18
      },
@@ -11122,8 +11122,8 @@
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
-      "ratio": 1.2,
-      "de": 31.4,
+      "ratio": 1.12,
+      "de": 39.5,
       "min": 1.3,
       "hue": 18
      },
@@ -11131,44 +11131,44 @@
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
-      "ratio": 1.04,
-      "de": 37.9,
-      "min": 1.3,
-      "hue": 18
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "accent",
-      "bg": "warn (a state, beside the accent)",
-      "ratio": 1.09,
-      "de": 36.9,
-      "min": 1.3,
-      "hue": 18
-     },
-     {
-      "eye": "protanopia",
-      "fg": "accent",
-      "bg": "pos (a state, beside the accent)",
-      "ratio": 1.38,
-      "de": 45.8,
-      "min": 1.3,
-      "hue": 18
-     },
-     {
-      "eye": "protanopia",
-      "fg": "accent",
-      "bg": "neg (a state, beside the accent)",
-      "ratio": 1.13,
-      "de": 44.4,
-      "min": 1.3,
-      "hue": 18
-     },
-     {
-      "eye": "protanopia",
-      "fg": "accent",
-      "bg": "warn (a state, beside the accent)",
-      "ratio": 1.17,
+      "ratio": 1.12,
       "de": 46.9,
+      "min": 1.3,
+      "hue": 28
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "accent",
+      "bg": "warn (a state, beside the accent)",
+      "ratio": 1.02,
+      "de": 45.7,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "accent",
+      "bg": "pos (a state, beside the accent)",
+      "ratio": 1.19,
+      "de": 47.9,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "accent",
+      "bg": "neg (a state, beside the accent)",
+      "ratio": 1.3,
+      "de": 47.2,
+      "min": 1.3,
+      "hue": 28
+     },
+     {
+      "eye": "protanopia",
+      "fg": "accent",
+      "bg": "warn (a state, beside the accent)",
+      "ratio": 1.02,
+      "de": 49.3,
       "min": 1.3,
       "hue": 18
      }
@@ -11193,7 +11193,7 @@
      "ink-2": "#edd4ce",
      "ink-3": "#c4aca6",
      "line-field": "#a38c86",
-     "accent": "#ff8ad2",
+     "accent": "#f08df4",
      "on-accent": "#0b1020",
      "pos": "#30d158",
      "neg": "#ff988a",
@@ -11345,7 +11345,7 @@
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.24,
+      "ratio": 7.25,
       "min": 4.5
      },
      {
@@ -11687,7 +11687,7 @@
      {
       "fg": "accent",
       "bg": "wash-1 (a slide's ground)",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 4.5
      },
      {
@@ -12797,7 +12797,7 @@
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.06,
+      "ratio": 7.07,
       "min": 4.5
      },
      {
@@ -13415,7 +13415,7 @@
      {
       "fg": "accent (a tab's count)",
       "bg": "capsule glass on base (the tab bar)",
-      "ratio": 7.24,
+      "ratio": 7.25,
       "min": 3
      },
      {
@@ -13427,7 +13427,7 @@
      {
       "fg": "accent (the count of the tab one is on, on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 7.24,
+      "ratio": 7.25,
       "min": 4.5
      },
      {
@@ -14809,7 +14809,7 @@
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1.05,
-      "de": 81.9,
+      "de": 85.1,
       "min": 1.3,
       "hue": 18
      },
@@ -14818,16 +14818,16 @@
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
       "ratio": 1.02,
-      "de": 22.8,
+      "de": 28.8,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "normal",
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1.19,
-      "de": 55.7,
+      "de": 60.4,
       "min": 1.3,
       "hue": 18
      },
@@ -14835,8 +14835,8 @@
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
-      "ratio": 1.08,
-      "de": 33.9,
+      "ratio": 1.06,
+      "de": 45,
       "min": 1.3,
       "hue": 18
      },
@@ -14844,44 +14844,44 @@
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
-      "ratio": 1.03,
-      "de": 29,
+      "ratio": 1.06,
+      "de": 39.6,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "deuteranopia",
-      "fg": "accent",
-      "bg": "warn (a state, beside the accent)",
-      "ratio": 1.17,
-      "de": 40.9,
-      "min": 1.3,
-      "hue": 18
-     },
-     {
-      "eye": "protanopia",
-      "fg": "accent",
-      "bg": "pos (a state, beside the accent)",
-      "ratio": 1.3,
-      "de": 46.5,
-      "min": 1.3,
-      "hue": 18
-     },
-     {
-      "eye": "protanopia",
-      "fg": "accent",
-      "bg": "neg (a state, beside the accent)",
-      "ratio": 1.01,
-      "de": 31.3,
-      "min": 1.3,
-      "hue": 18
-     },
-     {
-      "eye": "protanopia",
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1.2,
-      "de": 49.1,
+      "de": 52.8,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "accent",
+      "bg": "pos (a state, beside the accent)",
+      "ratio": 1.24,
+      "de": 53.4,
+      "min": 1.3,
+      "hue": 18
+     },
+     {
+      "eye": "protanopia",
+      "fg": "accent",
+      "bg": "neg (a state, beside the accent)",
+      "ratio": 1.03,
+      "de": 37.4,
+      "min": 1.3,
+      "hue": 28
+     },
+     {
+      "eye": "protanopia",
+      "fg": "accent",
+      "bg": "warn (a state, beside the accent)",
+      "ratio": 1.14,
+      "de": 56.3,
       "min": 1.3,
       "hue": 18
      }
@@ -18549,7 +18549,7 @@
       "ratio": 1.09,
       "de": 41.9,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "normal",
@@ -18576,7 +18576,7 @@
       "ratio": 1.06,
       "de": 57.9,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "deuteranopia",
@@ -18603,7 +18603,7 @@
       "ratio": 1.69,
       "de": 55.1,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "protanopia",
@@ -22262,7 +22262,7 @@
       "ratio": 1.02,
       "de": 32.4,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "normal",
@@ -22289,7 +22289,7 @@
       "ratio": 1.11,
       "de": 42.9,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "deuteranopia",
@@ -22316,7 +22316,7 @@
       "ratio": 1.12,
       "de": 37.2,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "protanopia",
@@ -25991,7 +25991,7 @@
       "ratio": 1.11,
       "de": 46.7,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "normal",
@@ -26018,7 +26018,7 @@
       "ratio": 1.14,
       "de": 57.1,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "deuteranopia",
@@ -26045,7 +26045,7 @@
       "ratio": 1.86,
       "de": 51.9,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "protanopia",
@@ -29704,7 +29704,7 @@
       "ratio": 1,
       "de": 40.4,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "normal",
@@ -29731,7 +29731,7 @@
       "ratio": 1.14,
       "de": 43.6,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "deuteranopia",
@@ -29758,7 +29758,7 @@
       "ratio": 1.25,
       "de": 35.8,
       "min": 1.3,
-      "hue": 18
+      "hue": 28
      },
      {
       "eye": "protanopia",
@@ -33961,7 +33961,7 @@
       "ratio": 1,
       "de": 42.2,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 12
      },
      {
@@ -33991,7 +33991,7 @@
       "ratio": 1.06,
       "de": 57.9,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 0
      },
      {
@@ -34021,7 +34021,7 @@
       "ratio": 1.53,
       "de": 51,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 23
      },
      {
@@ -34066,8 +34066,8 @@
      "wash-2": "#003968",
      "wash-3": "#003967"
     },
-    "lowestText": 4.53,
-    "lowestEdge": 3.05,
+    "lowestText": 4.5,
+    "lowestEdge": 3.04,
     "pairs": [
      {
       "fg": "ink",
@@ -34429,16 +34429,16 @@
      {
       "fg": "ink",
       "bg": "mesh-2",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 4.5,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "pill",
       "bg": "mesh-2",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 3,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "ink",
@@ -34478,23 +34478,23 @@
      {
       "fg": "ink",
       "bg": "mesh-3",
-      "ratio": 4.62,
+      "ratio": 4.61,
       "min": 4.5,
-      "minute": 59
+      "minute": 55
      },
      {
       "fg": "pill",
       "bg": "mesh-3",
-      "ratio": 4.62,
+      "ratio": 4.61,
       "min": 3,
-      "minute": 59
+      "minute": 55
      },
      {
       "fg": "ink",
       "bg": "circle glass on mesh-3",
-      "ratio": 11.48,
+      "ratio": 11.46,
       "min": 4.5,
-      "minute": 56
+      "minute": 55
      },
      {
       "fg": "ink",
@@ -34527,16 +34527,16 @@
      {
       "fg": "ink",
       "bg": "any blend of the mesh (165 sampled)",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 4.5,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "ink",
       "bg": "any blend of a card's face (165 sampled)",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 4.5,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "ink",
@@ -34548,9 +34548,9 @@
      {
       "fg": "ink",
       "bg": "any blend of the mesh on a sheet of paper or a slide's head (165 sampled)",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 4.5,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "ink",
@@ -34737,16 +34737,16 @@
      {
       "fg": "ink",
       "bg": "any blend of the flood over wash-1 (165 sampled)",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 4.5,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "ink",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 11.53,
+      "ratio": 11.47,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "ink",
@@ -34758,9 +34758,9 @@
      {
       "fg": "ink-2",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 8.36,
+      "ratio": 8.31,
       "min": 4.5,
-      "minute": 9
+      "minute": 42
      },
      {
       "fg": "ink-2",
@@ -34772,9 +34772,9 @@
      {
       "fg": "ink-3",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 5.49,
+      "ratio": 5.45,
       "min": 4.5,
-      "minute": 47
+      "minute": 45
      },
      {
       "fg": "ink-3",
@@ -34786,9 +34786,9 @@
      {
       "fg": "accent",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 5.51,
+      "ratio": 5.46,
       "min": 4.5,
-      "minute": 0
+      "minute": 45
      },
      {
       "fg": "accent",
@@ -34800,9 +34800,9 @@
      {
       "fg": "pos",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 5.7,
+      "ratio": 5.67,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "pos",
@@ -34814,9 +34814,9 @@
      {
       "fg": "neg",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 5.55,
+      "ratio": 5.52,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "neg",
@@ -34828,9 +34828,9 @@
      {
       "fg": "warn",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 6.42,
+      "ratio": 6.39,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "warn",
@@ -34842,16 +34842,16 @@
      {
       "fg": "line-field",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 3.7,
+      "ratio": 3.68,
       "min": 3,
-      "minute": 9
+      "minute": 42
      },
      {
       "fg": "series-1",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 10.19,
+      "ratio": 10.14,
       "min": 3,
-      "minute": 11
+      "minute": 49
      },
      {
       "fg": "series-2",
@@ -34870,65 +34870,65 @@
      {
       "fg": "series-4",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 3.08,
+      "ratio": 3.07,
       "min": 3,
-      "minute": 9
+      "minute": 45
      },
      {
       "fg": "kind-1",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 5.38,
+      "ratio": 5.35,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "kind-2",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 3.71,
+      "ratio": 3.69,
       "min": 3,
-      "minute": 9
+      "minute": 45
      },
      {
       "fg": "kind-3",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 3.69,
+      "ratio": 3.68,
       "min": 3,
-      "minute": 9
+      "minute": 49
      },
      {
       "fg": "kind-4",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 7.77,
+      "ratio": 7.74,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "kind-5",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 7.75,
+      "ratio": 7.74,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "kind-6",
       "bg": "wash-2 (a slide's ground)",
-      "ratio": 11.24,
+      "ratio": 11.22,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "ink",
       "bg": "any blend of the flood over wash-2 (165 sampled)",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 4.5,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "ink",
       "bg": "wash-3 (a slide's ground)",
-      "ratio": 11.63,
+      "ratio": 11.58,
       "min": 4.5,
-      "minute": 51
+      "minute": 50
      },
      {
       "fg": "ink",
@@ -34954,9 +34954,9 @@
      {
       "fg": "ink-3",
       "bg": "wash-3 (a slide's ground)",
-      "ratio": 5.53,
+      "ratio": 5.51,
       "min": 4.5,
-      "minute": 3
+      "minute": 42
      },
      {
       "fg": "ink-3",
@@ -34982,9 +34982,9 @@
      {
       "fg": "pos",
       "bg": "wash-3 (a slide's ground)",
-      "ratio": 5.75,
+      "ratio": 5.73,
       "min": 4.5,
-      "minute": 51
+      "minute": 50
      },
      {
       "fg": "pos",
@@ -34996,9 +34996,9 @@
      {
       "fg": "neg",
       "bg": "wash-3 (a slide's ground)",
-      "ratio": 5.6,
+      "ratio": 5.57,
       "min": 4.5,
-      "minute": 51
+      "minute": 50
      },
      {
       "fg": "neg",
@@ -35010,9 +35010,9 @@
      {
       "fg": "warn",
       "bg": "wash-3 (a slide's ground)",
-      "ratio": 6.48,
+      "ratio": 6.45,
       "min": 4.5,
-      "minute": 51
+      "minute": 50
      },
      {
       "fg": "warn",
@@ -35101,23 +35101,23 @@
      {
       "fg": "ink",
       "bg": "any blend of the flood over wash-3 (165 sampled)",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 4.5,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "ink",
       "bg": "any blend of the flood over a slide's wash (3003 sampled)",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 4.5,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "ink",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 11.53,
+      "ratio": 11.47,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "ink",
@@ -35129,9 +35129,9 @@
      {
       "fg": "ink-2",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 8.36,
+      "ratio": 8.31,
       "min": 4.5,
-      "minute": 5
+      "minute": 42
      },
      {
       "fg": "ink-2",
@@ -35143,9 +35143,9 @@
      {
       "fg": "ink-3",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 5.49,
+      "ratio": 5.45,
       "min": 4.5,
-      "minute": 47
+      "minute": 45
      },
      {
       "fg": "ink-3",
@@ -35157,9 +35157,9 @@
      {
       "fg": "accent",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 5.49,
+      "ratio": 5.46,
       "min": 4.5,
-      "minute": 8
+      "minute": 45
      },
      {
       "fg": "accent",
@@ -35171,9 +35171,9 @@
      {
       "fg": "pos",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 5.7,
+      "ratio": 5.67,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "pos",
@@ -35185,9 +35185,9 @@
      {
       "fg": "neg",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 5.55,
+      "ratio": 5.52,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "neg",
@@ -35199,9 +35199,9 @@
      {
       "fg": "warn",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 6.42,
+      "ratio": 6.39,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "warn",
@@ -35213,16 +35213,16 @@
      {
       "fg": "line-field",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 3.7,
+      "ratio": 3.68,
       "min": 3,
-      "minute": 5
+      "minute": 42
      },
      {
       "fg": "series-1",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 10.19,
+      "ratio": 10.14,
       "min": 3,
-      "minute": 11
+      "minute": 49
      },
      {
       "fg": "series-2",
@@ -35241,58 +35241,58 @@
      {
       "fg": "series-4",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 3.08,
+      "ratio": 3.07,
       "min": 3,
-      "minute": 8
+      "minute": 45
      },
      {
       "fg": "kind-1",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 5.38,
+      "ratio": 5.35,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "kind-2",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 3.71,
+      "ratio": 3.69,
       "min": 3,
-      "minute": 8
+      "minute": 45
      },
      {
       "fg": "kind-3",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 3.69,
+      "ratio": 3.68,
       "min": 3,
-      "minute": 8
+      "minute": 49
      },
      {
       "fg": "kind-4",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 7.77,
+      "ratio": 7.74,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "kind-5",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 7.75,
+      "ratio": 7.74,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "kind-6",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 11.24,
+      "ratio": 11.22,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "ink",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 11.53,
+      "ratio": 11.47,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "ink",
@@ -35304,9 +35304,9 @@
      {
       "fg": "ink-2",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 8.36,
+      "ratio": 8.31,
       "min": 4.5,
-      "minute": 5
+      "minute": 42
      },
      {
       "fg": "ink-2",
@@ -35318,9 +35318,9 @@
      {
       "fg": "ink-3",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 5.49,
+      "ratio": 5.45,
       "min": 4.5,
-      "minute": 47
+      "minute": 45
      },
      {
       "fg": "ink-3",
@@ -35332,9 +35332,9 @@
      {
       "fg": "accent",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 5.49,
+      "ratio": 5.46,
       "min": 4.5,
-      "minute": 8
+      "minute": 45
      },
      {
       "fg": "accent",
@@ -35346,9 +35346,9 @@
      {
       "fg": "pos",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 5.7,
+      "ratio": 5.67,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "pos",
@@ -35360,9 +35360,9 @@
      {
       "fg": "neg",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 5.55,
+      "ratio": 5.52,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "neg",
@@ -35374,9 +35374,9 @@
      {
       "fg": "warn",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 6.42,
+      "ratio": 6.39,
       "min": 4.5,
-      "minute": 51
+      "minute": 45
      },
      {
       "fg": "warn",
@@ -35388,16 +35388,16 @@
      {
       "fg": "line-field",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 3.7,
+      "ratio": 3.68,
       "min": 3,
-      "minute": 5
+      "minute": 42
      },
      {
       "fg": "series-1",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 10.19,
+      "ratio": 10.14,
       "min": 3,
-      "minute": 11
+      "minute": 49
      },
      {
       "fg": "series-2",
@@ -35416,51 +35416,51 @@
      {
       "fg": "series-4",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 3.08,
+      "ratio": 3.07,
       "min": 3,
-      "minute": 8
+      "minute": 45
      },
      {
       "fg": "kind-1",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 5.38,
+      "ratio": 5.35,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "kind-2",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 3.71,
+      "ratio": 3.69,
       "min": 3,
-      "minute": 8
+      "minute": 45
      },
      {
       "fg": "kind-3",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 3.69,
+      "ratio": 3.68,
       "min": 3,
-      "minute": 8
+      "minute": 49
      },
      {
       "fg": "kind-4",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 7.77,
+      "ratio": 7.74,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "kind-5",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 7.75,
+      "ratio": 7.74,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "kind-6",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 11.24,
+      "ratio": 11.22,
       "min": 3,
-      "minute": 11
+      "minute": 45
      },
      {
       "fg": "ink",
@@ -35514,16 +35514,16 @@
      {
       "fg": "ink",
       "bg": "any blend of the flood over a page's wash (3003 sampled)",
-      "ratio": 4.53,
+      "ratio": 4.5,
       "min": 4.5,
-      "minute": 39
+      "minute": 40
      },
      {
       "fg": "ink (the accent pill's rim on the mesh)",
       "bg": "any blend of the mesh, or of the flood over a wash (6336 sampled)",
       "min": 3,
-      "ratio": 4.53,
-      "minute": 39
+      "ratio": 4.5,
+      "minute": 40
      },
      {
       "fg": "accent (a foot's pill)",
@@ -35943,14 +35943,14 @@
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 7.23,
       "min": 4.5,
-      "minute": 56
+      "minute": 55
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 8.37,
       "min": 4.5,
-      "minute": 56
+      "minute": 55
      },
      {
       "fg": "ink (a glyph on clear glass)",
@@ -35962,16 +35962,16 @@
      {
       "fg": "ink (a chip's words)",
       "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
-      "ratio": 6.17,
+      "ratio": 6.15,
       "min": 4.5,
-      "minute": 21
+      "minute": 40
      },
      {
       "fg": "pos (a glass chip's live dot)",
       "bg": "word glass on any blend of the mesh over a ground or a wash (6336 sampled)",
-      "ratio": 3.05,
+      "ratio": 3.04,
       "min": 3,
-      "minute": 20
+      "minute": 40
      },
      {
       "fg": "ink (a glyph on a floating circle)",
@@ -38216,7 +38216,7 @@
       "ratio": 1,
       "de": 37.2,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 30
      },
      {
@@ -38246,7 +38246,7 @@
       "ratio": 1.11,
       "de": 42.9,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 0
      },
      {
@@ -38276,7 +38276,7 @@
       "ratio": 1.12,
       "de": 37.2,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 0
      },
      {
@@ -40191,7 +40191,7 @@
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 4.9,
+      "ratio": 4.89,
       "min": 4.5,
       "minute": 60
      },
@@ -42465,49 +42465,49 @@
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1,
-      "de": 40.6,
+      "de": 41.6,
       "min": 1.3,
       "hue": 18,
-      "minute": 5
+      "minute": 10
      },
      {
       "eye": "normal",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
       "ratio": 1,
-      "de": 49.3,
+      "de": 47.9,
       "min": 1.3,
-      "hue": 18,
-      "minute": 5
+      "hue": 28,
+      "minute": 10
      },
      {
       "eye": "normal",
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1,
-      "de": 45.1,
+      "de": 42,
       "min": 1.3,
       "hue": 18,
-      "minute": 5
+      "minute": 11
      },
      {
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1,
-      "de": 38.8,
+      "de": 39.3,
       "min": 1.3,
       "hue": 18,
-      "minute": 4
+      "minute": 8
      },
      {
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
-      "ratio": 1.04,
-      "de": 37.9,
+      "ratio": 1.12,
+      "de": 46.9,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 60
      },
      {
@@ -42515,40 +42515,40 @@
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1,
-      "de": 39.5,
+      "de": 46.1,
       "min": 1.3,
       "hue": 18,
-      "minute": 56
+      "minute": 58
      },
      {
       "eye": "protanopia",
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1,
-      "de": 41.2,
+      "de": 42,
       "min": 1.3,
       "hue": 18,
-      "minute": 7
+      "minute": 13
      },
      {
       "eye": "protanopia",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
-      "ratio": 1,
-      "de": 47.1,
+      "ratio": 1.28,
+      "de": 46.7,
       "min": 1.3,
-      "hue": 18,
-      "minute": 40
+      "hue": 28,
+      "minute": 47
      },
      {
       "eye": "protanopia",
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1,
-      "de": 45.6,
+      "de": 47.6,
       "min": 1.3,
       "hue": 18,
-      "minute": 15
+      "minute": 34
      }
     ],
     "nearInk": []
@@ -42639,7 +42639,7 @@
       "bg": "surface",
       "ratio": 5.53,
       "min": 4.5,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "ink",
@@ -42695,7 +42695,7 @@
       "bg": "well",
       "ratio": 7.38,
       "min": 4.5,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "ink",
@@ -42721,7 +42721,7 @@
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.24,
+      "ratio": 7.25,
       "min": 4.5,
       "minute": 59
      },
@@ -42938,9 +42938,9 @@
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.32,
+      "ratio": 6.33,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "ink",
@@ -43120,16 +43120,16 @@
      {
       "fg": "accent",
       "bg": "wash-1 (a slide's ground)",
-      "ratio": 5.49,
+      "ratio": 5.48,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "accent",
       "bg": "circle glass on wash-1 (a tile on a slide)",
-      "ratio": 7.69,
+      "ratio": 7.71,
       "min": 4.5,
-      "minute": 17
+      "minute": 10
      },
      {
       "fg": "pos",
@@ -43304,14 +43304,14 @@
       "bg": "wash-2 (a slide's ground)",
       "ratio": 5.51,
       "min": 4.5,
-      "minute": 57
+      "minute": 58
      },
      {
       "fg": "accent",
       "bg": "circle glass on wash-2 (a tile on a slide)",
       "ratio": 7.65,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "pos",
@@ -43484,16 +43484,16 @@
      {
       "fg": "accent",
       "bg": "wash-3 (a slide's ground)",
-      "ratio": 5.48,
+      "ratio": 5.47,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "accent",
       "bg": "circle glass on wash-3 (a tile on a slide)",
-      "ratio": 7.73,
+      "ratio": 7.74,
       "min": 4.5,
-      "minute": 21
+      "minute": 13
      },
      {
       "fg": "pos",
@@ -43673,16 +43673,16 @@
      {
       "fg": "accent",
       "bg": "any blend of a slide's wash (165 sampled)",
-      "ratio": 5.48,
+      "ratio": 5.47,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "accent",
       "bg": "circle glass on any blend of a slide's wash (165 sampled)",
       "ratio": 7.65,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "pos",
@@ -43848,16 +43848,16 @@
      {
       "fg": "accent",
       "bg": "any blend of a page's wash over the base (165 sampled)",
-      "ratio": 5.48,
+      "ratio": 5.47,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "accent",
       "bg": "circle glass on any blend of a page's wash (165 sampled)",
       "ratio": 7.65,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "pos",
@@ -44002,9 +44002,9 @@
      {
       "fg": "accent",
       "bg": "tile glass on any blend of a page's wash (165 sampled)",
-      "ratio": 5.07,
+      "ratio": 5.08,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "pos",
@@ -44081,7 +44081,7 @@
       "bg": "hover on any blend of a wash, or on the glass or a tile over it (825 sampled)",
       "ratio": 6.09,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "neg",
@@ -44114,9 +44114,9 @@
      {
       "fg": "accent",
       "bg": "capsule glass on a code's white field",
-      "ratio": 4.65,
+      "ratio": 4.64,
       "min": 4.5,
-      "minute": 0
+      "minute": 1
      },
      {
       "fg": "ink",
@@ -44156,9 +44156,9 @@
      {
       "fg": "accent",
       "bg": "sheet glass on a code's white field",
-      "ratio": 4.64,
+      "ratio": 4.63,
       "min": 4.5,
-      "minute": 0
+      "minute": 1
      },
      {
       "fg": "neg",
@@ -44205,9 +44205,9 @@
      {
       "fg": "accent",
       "bg": "hover on base",
-      "ratio": 7.25,
+      "ratio": 7.26,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "neg",
@@ -44242,7 +44242,7 @@
       "bg": "hover on surface",
       "ratio": 6.48,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "neg",
@@ -44275,9 +44275,9 @@
      {
       "fg": "accent",
       "bg": "hover on raised",
-      "ratio": 5.68,
+      "ratio": 5.69,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "neg",
@@ -44310,9 +44310,9 @@
      {
       "fg": "accent",
       "bg": "hover on sheet glass",
-      "ratio": 6.52,
+      "ratio": 6.53,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "neg",
@@ -44345,9 +44345,9 @@
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 7.81,
+      "ratio": 7.82,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "neg",
@@ -44382,7 +44382,7 @@
       "bg": "hover on capsule glass on mesh-1",
       "ratio": 7.15,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "neg",
@@ -44415,9 +44415,9 @@
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.11,
+      "ratio": 7.12,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "neg",
@@ -44536,7 +44536,7 @@
       "bg": "accent",
       "ratio": 8.83,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "on-accent (the danger pill)",
@@ -44557,7 +44557,7 @@
       "bg": "well",
       "ratio": 7.38,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "accent (a mark on mini glass: a toast's dot, a live bar, a focus ring)",
@@ -44606,7 +44606,7 @@
       "bg": "surface",
       "ratio": 5.53,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "line-field (an option, a filter, a stepper's field)",
@@ -44620,7 +44620,7 @@
       "bg": "accent",
       "ratio": 8.83,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "ink (their line in a thread)",
@@ -44641,14 +44641,14 @@
       "bg": "well",
       "ratio": 7.38,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "accent (a link in their line)",
       "bg": "well",
       "ratio": 7.38,
       "min": 4.5,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "ink (a link's card)",
@@ -44669,21 +44669,21 @@
       "bg": "accent (the play circle)",
       "ratio": 8.83,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "on-accent (a voice note's play circle in my line)",
       "bg": "accent",
       "ratio": 8.83,
       "min": 3,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "accent (the play glyph on its circle in my line)",
       "bg": "on-accent (the play circle in my line)",
       "ratio": 8.83,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "line-field (a voice note's bar in their line)",
@@ -44704,14 +44704,14 @@
       "bg": "accent",
       "ratio": 8.83,
       "min": 3,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
       "ratio": 8.83,
       "min": 3,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "ink-2 (a quote in their line)",
@@ -44732,14 +44732,14 @@
       "bg": "well",
       "ratio": 7.38,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "on-accent (a quote in my line, its words and bar)",
       "bg": "accent",
       "ratio": 8.83,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "ink-2 (a day in a thread, the box's reply line)",
@@ -44781,21 +44781,21 @@
       "bg": "surface",
       "ratio": 5.53,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "accent (Seen, its word and ticks)",
       "bg": "surface",
       "ratio": 5.53,
       "min": 4.5,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "accent (a chosen reaction's ring)",
       "bg": "surface",
       "ratio": 5.53,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "ink-2 (a day in a thread, the box's reply line)",
@@ -44830,7 +44830,7 @@
       "bg": "well",
       "ratio": 7.38,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "ink-2 (a filter's count)",
@@ -44865,7 +44865,7 @@
       "bg": "surface (a map's land)",
       "ratio": 5.53,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "ink (a place's ring)",
@@ -44893,7 +44893,7 @@
       "bg": "water (a map's water)",
       "ratio": 7.22,
       "min": 3,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "ink (a place's ring)",
@@ -45124,19 +45124,19 @@
       "bg": "surface",
       "ratio": 5.53,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
       "ratio": 8.83,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "accent (a tab's count)",
       "bg": "capsule glass on base (the tab bar)",
-      "ratio": 7.24,
+      "ratio": 7.25,
       "min": 3,
       "minute": 59
      },
@@ -45150,7 +45150,7 @@
      {
       "fg": "accent (the count of the tab one is on, on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 7.24,
+      "ratio": 7.25,
       "min": 4.5,
       "minute": 59
      },
@@ -45222,7 +45222,7 @@
       "bg": "surface",
       "ratio": 5.53,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "line-field (a rating's star, not chosen)",
@@ -45243,7 +45243,7 @@
       "bg": "well (the day open in the record)",
       "ratio": 7.38,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "line-field (a rating's star, not chosen)",
@@ -45257,7 +45257,7 @@
       "bg": "well (the day open in the record)",
       "ratio": 7.38,
       "min": 4.5,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "line-field (a sortable head's quiet mark)",
@@ -46720,7 +46720,7 @@
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1.02,
-      "de": 45.8,
+      "de": 46.1,
       "min": 1.3,
       "hue": 18,
       "minute": 2
@@ -46732,7 +46732,7 @@
       "ratio": 1,
       "de": 52.6,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 0
      },
      {
@@ -46740,7 +46740,7 @@
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1.15,
-      "de": 52.3,
+      "de": 52.6,
       "min": 1.3,
       "hue": 18,
       "minute": 2
@@ -46750,27 +46750,27 @@
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1,
-      "de": 43.6,
+      "de": 46,
       "min": 1.3,
       "hue": 18,
-      "minute": 18
+      "minute": 21
      },
      {
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
-      "ratio": 1.03,
-      "de": 29.5,
+      "ratio": 1.06,
+      "de": 39.8,
       "min": 1.3,
-      "hue": 18,
-      "minute": 58
+      "hue": 28,
+      "minute": 56
      },
      {
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
-      "ratio": 1.17,
-      "de": 40.9,
+      "ratio": 1.2,
+      "de": 52.8,
       "min": 1.3,
       "hue": 18,
       "minute": 60
@@ -46789,21 +46789,21 @@
       "eye": "protanopia",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
-      "ratio": 1,
-      "de": 31.3,
+      "ratio": 1.03,
+      "de": 37.3,
       "min": 1.3,
-      "hue": 18,
-      "minute": 56
+      "hue": 28,
+      "minute": 59
      },
      {
       "eye": "protanopia",
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1,
-      "de": 49.1,
+      "de": 52.1,
       "min": 1.3,
       "hue": 18,
-      "minute": 20
+      "minute": 23
      }
     ],
     "nearInk": []
@@ -50974,7 +50974,7 @@
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1,
-      "de": 77.7,
+      "de": 74.9,
       "min": 1.3,
       "hue": 18,
       "minute": 0
@@ -50984,9 +50984,9 @@
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
       "ratio": 1,
-      "de": 31.3,
+      "de": 35.5,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 0
      },
      {
@@ -50994,7 +50994,7 @@
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1,
-      "de": 51,
+      "de": 52.1,
       "min": 1.3,
       "hue": 18,
       "minute": 0
@@ -51003,18 +51003,8 @@
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
-      "ratio": 1.1,
-      "de": 43,
-      "min": 1.3,
-      "hue": 18,
-      "minute": 28
-     },
-     {
-      "eye": "deuteranopia",
-      "fg": "accent",
-      "bg": "neg (a state, beside the accent)",
-      "ratio": 1.04,
-      "de": 37.9,
+      "ratio": 1.12,
+      "de": 39.5,
       "min": 1.3,
       "hue": 18,
       "minute": 0
@@ -51022,31 +51012,41 @@
      {
       "eye": "deuteranopia",
       "fg": "accent",
+      "bg": "neg (a state, beside the accent)",
+      "ratio": 1.06,
+      "de": 57.7,
+      "min": 1.3,
+      "hue": 28,
+      "minute": 59
+     },
+     {
+      "eye": "deuteranopia",
+      "fg": "accent",
       "bg": "warn (a state, beside the accent)",
-      "ratio": 1,
-      "de": 49.2,
+      "ratio": 1.02,
+      "de": 45.7,
       "min": 1.3,
       "hue": 18,
-      "minute": 27
+      "minute": 0
      },
      {
       "eye": "protanopia",
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1,
-      "de": 54.2,
+      "de": 53.1,
       "min": 1.3,
       "hue": 18,
-      "minute": 51
+      "minute": 42
      },
      {
       "eye": "protanopia",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
-      "ratio": 1.13,
-      "de": 44.4,
+      "ratio": 1.3,
+      "de": 47.2,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 0
      },
      {
@@ -51054,10 +51054,10 @@
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1,
-      "de": 53.7,
+      "de": 50,
       "min": 1.3,
       "hue": 18,
-      "minute": 32
+      "minute": 5
      }
     ],
     "nearInk": []
@@ -51139,9 +51139,9 @@
      {
       "fg": "accent",
       "bg": "surface",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "ink",
@@ -51197,7 +51197,7 @@
       "bg": "well",
       "ratio": 7.36,
       "min": 4.5,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "ink",
@@ -51279,9 +51279,9 @@
      {
       "fg": "accent",
       "bg": "sheet glass on base",
-      "ratio": 5.56,
+      "ratio": 5.57,
       "min": 4.5,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "pos",
@@ -51491,7 +51491,7 @@
       "bg": "capsule glass on mesh-2",
       "ratio": 6.29,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "ink",
@@ -51538,9 +51538,9 @@
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.37,
+      "ratio": 6.38,
       "min": 4.5,
-      "minute": 5
+      "minute": 8
      },
      {
       "fg": "ink",
@@ -51622,7 +51622,7 @@
      {
       "fg": "accent",
       "bg": "wash-1 (a slide's ground)",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 4.5,
       "minute": 0
      },
@@ -51631,7 +51631,7 @@
       "bg": "circle glass on wash-1 (a tile on a slide)",
       "ratio": 7.68,
       "min": 4.5,
-      "minute": 58
+      "minute": 60
      },
      {
       "fg": "pos",
@@ -52184,7 +52184,7 @@
       "bg": "circle glass on any blend of a slide's wash (165 sampled)",
       "ratio": 7.61,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "pos",
@@ -52581,7 +52581,7 @@
      {
       "fg": "accent",
       "bg": "hover on any blend of a wash, or on the glass or a tile over it (825 sampled)",
-      "ratio": 6.09,
+      "ratio": 6.08,
       "min": 4.5,
       "minute": 1
      },
@@ -52618,7 +52618,7 @@
       "bg": "capsule glass on a code's white field",
       "ratio": 4.6,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "ink",
@@ -52660,7 +52660,7 @@
       "bg": "sheet glass on a code's white field",
       "ratio": 4.59,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "neg",
@@ -52742,9 +52742,9 @@
      {
       "fg": "accent",
       "bg": "hover on surface",
-      "ratio": 6.43,
+      "ratio": 6.44,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "neg",
@@ -52779,7 +52779,7 @@
       "bg": "hover on raised",
       "ratio": 5.66,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "neg",
@@ -52812,9 +52812,9 @@
      {
       "fg": "accent",
       "bg": "hover on sheet glass",
-      "ratio": 6.48,
+      "ratio": 6.49,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "neg",
@@ -52847,9 +52847,9 @@
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 7.78,
+      "ratio": 7.79,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "neg",
@@ -52882,9 +52882,9 @@
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.13,
+      "ratio": 7.14,
       "min": 4.5,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "neg",
@@ -52919,7 +52919,7 @@
       "bg": "hover on capsule glass on mesh-2",
       "ratio": 7.07,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "neg",
@@ -52954,7 +52954,7 @@
       "bg": "hover on capsule glass on mesh-3",
       "ratio": 7.17,
       "min": 4.5,
-      "minute": 7
+      "minute": 26
      },
      {
       "fg": "neg",
@@ -53022,9 +53022,9 @@
      {
       "fg": "accent (the current tab)",
       "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 6.19,
+      "ratio": 6.2,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "on-pill",
@@ -53036,9 +53036,9 @@
      {
       "fg": "on-accent",
       "bg": "accent",
-      "ratio": 8.81,
+      "ratio": 8.82,
       "min": 4.5,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "on-accent (the danger pill)",
@@ -53059,7 +53059,7 @@
       "bg": "well",
       "ratio": 7.36,
       "min": 3,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "accent (a mark on mini glass: a toast's dot, a live bar, a focus ring)",
@@ -53106,9 +53106,9 @@
      {
       "fg": "accent (a chosen option's edge and mark)",
       "bg": "surface",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 3,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "line-field (an option, a filter, a stepper's field)",
@@ -53120,9 +53120,9 @@
      {
       "fg": "on-accent (my line in a thread)",
       "bg": "accent",
-      "ratio": 8.81,
+      "ratio": 8.82,
       "min": 4.5,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "ink (their line in a thread)",
@@ -53143,14 +53143,14 @@
       "bg": "well",
       "ratio": 7.36,
       "min": 3,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "accent (a link in their line)",
       "bg": "well",
       "ratio": 7.36,
       "min": 4.5,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "ink (a link's card)",
@@ -53169,23 +53169,23 @@
      {
       "fg": "on-accent (the play glyph on its circle in their line)",
       "bg": "accent (the play circle)",
-      "ratio": 8.81,
+      "ratio": 8.82,
       "min": 4.5,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "on-accent (a voice note's play circle in my line)",
       "bg": "accent",
-      "ratio": 8.81,
+      "ratio": 8.82,
       "min": 3,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "accent (the play glyph on its circle in my line)",
       "bg": "on-accent (the play circle in my line)",
-      "ratio": 8.81,
+      "ratio": 8.82,
       "min": 4.5,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "line-field (a voice note's bar in their line)",
@@ -53204,16 +53204,16 @@
      {
       "fg": "on-accent (a voice note's bar and played part in my line)",
       "bg": "accent",
-      "ratio": 8.81,
+      "ratio": 8.82,
       "min": 3,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "on-accent (a focus ring inside my line: a voice note's circle and bar)",
       "bg": "accent",
-      "ratio": 8.81,
+      "ratio": 8.82,
       "min": 3,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "ink-2 (a quote in their line)",
@@ -53234,14 +53234,14 @@
       "bg": "well",
       "ratio": 7.36,
       "min": 3,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "on-accent (a quote in my line, its words and bar)",
       "bg": "accent",
-      "ratio": 8.81,
+      "ratio": 8.82,
       "min": 4.5,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "ink-2 (a day in a thread, the box's reply line)",
@@ -53281,23 +53281,23 @@
      {
       "fg": "accent (the box's reply bar)",
       "bg": "surface",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 3,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "accent (Seen, its word and ticks)",
       "bg": "surface",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "accent (a chosen reaction's ring)",
       "bg": "surface",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 3,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "ink-2 (a day in a thread, the box's reply line)",
@@ -53309,30 +53309,30 @@
      {
       "fg": "accent (the box's reply bar)",
       "bg": "sheet glass on base",
-      "ratio": 5.56,
+      "ratio": 5.57,
       "min": 3,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "accent (Seen, its word and ticks)",
       "bg": "sheet glass on base",
-      "ratio": 5.56,
+      "ratio": 5.57,
       "min": 4.5,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "accent (a chosen reaction's ring)",
       "bg": "sheet glass on base",
-      "ratio": 5.56,
+      "ratio": 5.57,
       "min": 3,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "accent (a chosen reaction's ring, on its well)",
       "bg": "well",
       "ratio": 7.36,
       "min": 3,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "ink-2 (a filter's count)",
@@ -53365,9 +53365,9 @@
      {
       "fg": "accent (the route)",
       "bg": "surface (a map's land)",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 3,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "ink (a place's ring)",
@@ -53395,7 +53395,7 @@
       "bg": "water (a map's water)",
       "ratio": 7.21,
       "min": 3,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "ink (a place's ring)",
@@ -53624,16 +53624,16 @@
      {
       "fg": "accent (today's edge)",
       "bg": "surface",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 3,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "on-accent (a tab's count)",
       "bg": "accent (a tab's count)",
-      "ratio": 8.81,
+      "ratio": 8.82,
       "min": 4.5,
-      "minute": 3
+      "minute": 1
      },
      {
       "fg": "accent (a tab's count)",
@@ -53722,9 +53722,9 @@
      {
       "fg": "accent (a rating's star, chosen)",
       "bg": "surface",
-      "ratio": 5.5,
+      "ratio": 5.51,
       "min": 3,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "line-field (a rating's star, not chosen)",
@@ -53745,7 +53745,7 @@
       "bg": "well (the day open in the record)",
       "ratio": 7.36,
       "min": 3,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "line-field (a rating's star, not chosen)",
@@ -53759,7 +53759,7 @@
       "bg": "well (the day open in the record)",
       "ratio": 7.36,
       "min": 4.5,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "line-field (a sortable head's quiet mark)",
@@ -55221,20 +55221,20 @@
       "eye": "normal",
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
-      "ratio": 1.04,
-      "de": 51.5,
+      "ratio": 1.05,
+      "de": 85.1,
       "min": 1.3,
       "hue": 18,
-      "minute": 52
+      "minute": 0
      },
      {
       "eye": "normal",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
       "ratio": 1.02,
-      "de": 22.8,
+      "de": 28.8,
       "min": 1.3,
-      "hue": 18,
+      "hue": 28,
       "minute": 0
      },
      {
@@ -55242,37 +55242,37 @@
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1.18,
-      "de": 56,
+      "de": 60.2,
       "min": 1.3,
       "hue": 18,
-      "minute": 8
+      "minute": 2
      },
      {
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1.01,
-      "de": 47.5,
+      "de": 47.9,
       "min": 1.3,
       "hue": 18,
-      "minute": 54
+      "minute": 50
      },
      {
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
-      "ratio": 1.03,
-      "de": 29,
+      "ratio": 1.05,
+      "de": 39.6,
       "min": 1.3,
-      "hue": 18,
-      "minute": 0
+      "hue": 28,
+      "minute": 2
      },
      {
       "eye": "deuteranopia",
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
-      "ratio": 1.17,
-      "de": 40.9,
+      "ratio": 1.2,
+      "de": 52.8,
       "min": 1.3,
       "hue": 18,
       "minute": 0
@@ -55282,7 +55282,7 @@
       "fg": "accent",
       "bg": "pos (a state, beside the accent)",
       "ratio": 1.14,
-      "de": 53.1,
+      "de": 53,
       "min": 1.3,
       "hue": 18,
       "minute": 55
@@ -55291,18 +55291,18 @@
       "eye": "protanopia",
       "fg": "accent",
       "bg": "neg (a state, beside the accent)",
-      "ratio": 1,
-      "de": 31.7,
+      "ratio": 1.03,
+      "de": 37.4,
       "min": 1.3,
-      "hue": 18,
-      "minute": 2
+      "hue": 28,
+      "minute": 0
      },
      {
       "eye": "protanopia",
       "fg": "accent",
       "bg": "warn (a state, beside the accent)",
       "ratio": 1.05,
-      "de": 56,
+      "de": 55.9,
       "min": 1.3,
       "hue": 18,
       "minute": 55

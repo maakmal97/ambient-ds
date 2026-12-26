@@ -3,9 +3,9 @@
  * a time, and expects the refusal that names the fault. A rule that stops refusing, or a finished document that stops passing, fails the run.
  *   node scripts/prove-rules.mjs   (after npm run build)
  *   node scripts/prove-rules.mjs --only sort   only the cases whose name holds that word: to prove one part's refusals alone (0.7.40) */
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), WORK = mkdtempSync(resolve(tmpdir(), "amb-prove-"));
@@ -319,7 +319,7 @@ const GS = (spec = [["months", 6], ["quarters", 4], ["halves", 2], ["year", 1]])
   const m = (c) => ` data-amb-group="${c.g}"${c.i ? "" : " data-amb-group-start"}`, cells = (v) => cols.map((c) => `<td class="is-num"${m(c)}>${v}</td>`).join("");
   return `<div class="amb-wide" role="region" aria-labelledby="gs-cap" tabindex="0"><table class="amb-table amb-table--wide amb-table--figures"><caption id="gs-cap">A statement</caption>
 <thead>
-<tr><td></td>${spec.map(([g, n]) => `<th scope="colgroup" colspan="${n}" data-amb-group="${g}" data-amb-group-start>${g}</th>`).join("")}</tr>
+<tr><td></td>${spec.map(([g, n]) => `<th scope="col" colspan="${n}" data-amb-group="${g}" data-amb-group-start>${g}</th>`).join("")}</tr>
 <tr><th scope="col">Line, MYR '000</th>${cols.map((c) => `<th scope="col" class="is-num"${m(c)}>${c.w}</th>`).join("")}</tr>
 </thead>
 <tbody>
@@ -622,7 +622,7 @@ const CASES = [
   ["a table that sorts itself, a subtotal's figure labelled apart from its head", SF('colspan="3">Oil in all</th><td data-label="Value"', 'colspan="3">Oil in all</th><td data-label="Sum"'), 'a cell under the Value head is labelled "Sum"'],
   /* 0.7.57, the review's 8: a table that sorts itself reads a figure only under an is-num head, and its columns from one head row */
   ["a table that sorts itself, its figures under a head with no is-num", SF('<th scope="col" class="is-num"><button type="button" class="amb-sort" data-amb-sort="value">', '<th scope="col"><button type="button" class="amb-sort" data-amb-sort="value">'), 'holds figures ("RM 1,250.00") under a head with no is-num'],
-  ["a table that sorts itself, its head in two rows", SF("<thead><tr>", '<thead><tr><th scope="colgroup" colspan="4">Orders</th></tr><tr>'), "a table that sorts itself with 2 head rows"],
+  ["a table that sorts itself, its head in two rows", SF("<thead><tr>", '<thead><tr><th scope="col" colspan="4">Orders</th></tr><tr>'), "a table that sorts itself with 2 head rows"],
   /* 0.7.57, the review's 3 and 9: filters that narrow by themselves */
   ["a row that narrows by itself, as the specimen has it", inDoc(NROW), null],
   ["a Filters that narrows by itself, a book with nothing in it dimmed at 0, as the specimen has it", inDoc(NSEG), null],
@@ -2403,7 +2403,7 @@ const CASES = [
   ["a wide statement in column groups whose frame has no basis straight after it", GSB('</table></div>\n<p class="amb-basis">', '</table></div>\n<p class="amb-prose">'), "straight after the frame's </div>"],
   ["a wide statement in column groups with no unit in its corner head or its columns", GSB("<th scope=\"col\">Line, MYR '000</th>", '<th scope="col">Line</th>'), "a figure with no unit"],
   ["group marks on a table that is not wide", T19('<td data-label="October, MYR \'000" class="is-num">160.7</td>', '<td data-label="October, MYR \'000" class="is-num" data-amb-group="months">160.7</td>'), "column groups on a table that is not wide"],
-  ["a group head row in a table that is not wide", T19("<thead><tr>", '<thead><tr><td></td><th scope="colgroup" colspan="2">Months</th></tr><tr>'), "a group head row in a table with no column groups, and no wide frame"],
+  ["a group head row in a table that is not wide", T19("<thead><tr>", '<thead><tr><td></td><th scope="col" colspan="2">Months</th></tr><tr>'), "a group head row in a table with no column groups, and no wide frame"],
   ["a group mark outside any table", treed('<div data-amb-group="months">Months</div>'), "data-amb-group outside a table"],
   ["a group mark on a span in a cell", GSB('<td class="is-num" data-amb-group="months" data-amb-group-start>4.0</td>', '<td class="is-num" data-amb-group="months" data-amb-group-start><span data-amb-group="months">4.0</span></td>'), "data-amb-group on a <span>"],
   ["a group start on a row", GSB('<tr><th scope="row">Revenue</th>', '<tr data-amb-group-start><th scope="row">Revenue</th>'), "data-amb-group-start on a <tr>"],
@@ -2433,18 +2433,19 @@ const CASES = [
   ["a group head row whose corner carries a group mark", GSB(GSROW1, '<tr><td data-amb-group="months"></td>'), "does not open with the empty corner"],
   ["a group head row whose corner holds an empty element", GSB(GSROW1, "<tr><td><span></span></td>"), "does not open with the empty corner"],
   ["a group head row whose corner spans two columns", GSB(GSROW1, '<tr><td colspan="2"></td>'), "does not open with the empty corner"],
-  ["a group head that is a plain heading", GSB('<th scope="colgroup" colspan="6" data-amb-group="months"', '<th scope="col" colspan="6" data-amb-group="months"'), 'a group head that is not <th scope="colgroup">'],
-  ["a group head that is a cell", GSB('<th scope="colgroup" colspan="6" data-amb-group="months" data-amb-group-start>months</th>', '<td colspan="6" data-amb-group="months" data-amb-group-start>months</td>'), 'a group head that is not <th scope="colgroup">'],
+  ["a group head of a column group the table has not", GSB('<th scope="col" colspan="6" data-amb-group="months"', '<th scope="colgroup" colspan="6" data-amb-group="months"'), 'a group head that is not <th scope="col"> (scope="colgroup" is valid only'],
+  ["a group head with no scope", GSB('<th scope="col" colspan="6" data-amb-group="months"', '<th colspan="6" data-amb-group="months"'), 'a group head that is not <th scope="col">'],
+  ["a group head that is a cell", GSB('<th scope="col" colspan="6" data-amb-group="months" data-amb-group-start>months</th>', '<td colspan="6" data-amb-group="months" data-amb-group-start>months</td>'), 'a group head that is not <th scope="col">'],
   ["a group head with no name", GSB(GSMON, GSMON.replace(">months<", "><")), "a group head with no name"],
   ["a group head with no data-amb-group", GSB(GSMON, GSMON.replace(' data-amb-group="months"', "")), "a group head without data-amb-group:"],
   ["a group head with no data-amb-group-start", GSB(GSMON, GSMON.replace(" data-amb-group-start", "")), "a group head without data-amb-group-start:"],
-  ["a colgroup head whose colspan is under its group", GSB('colspan="6" data-amb-group="months"', 'colspan="5" data-amb-group="months"'), "a colgroup head whose colspan reads 5"],
-  ["a colgroup head whose colspan is over its group", GSB('colspan="2" data-amb-group="halves"', 'colspan="3" data-amb-group="halves"'), "a colgroup head whose colspan reads 3"],
-  ["a colgroup head with no colspan", GSB('colspan="6" data-amb-group="months"', 'data-amb-group="months"'), "a colgroup head whose colspan reads nothing"],
-  ["a group head row whose groups are out of the columns' order", GSB(/<th scope="colgroup" colspan="4"[^\n]*?quarters<\/th>/.exec(GSBASE)[0] + /<th scope="colgroup" colspan="2"[^\n]*?halves<\/th>/.exec(GSBASE)[0], /<th scope="colgroup" colspan="2"[^\n]*?halves<\/th>/.exec(GSBASE)[0] + /<th scope="colgroup" colspan="4"[^\n]*?quarters<\/th>/.exec(GSBASE)[0]), "a group head row whose groups are not in the columns' order"],
-  ["a group head row that leaves a group out", GSB(/<th scope="colgroup" colspan="1"[^\n]*?year<\/th>/.exec(GSBASE)[0], ""), "a group head row whose groups are not in the columns' order"],
-  ["a group head row that names a group twice", GSB(/<th scope="colgroup" colspan="1"[^\n]*?year<\/th>/.exec(GSBASE)[0], '<th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>year</th><th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>year</th>'), "a group head row whose groups are not in the columns' order"],
-  ["a group head outside the group head row", GSB('<tr><th scope="col">Line, MYR \'000</th>', '<tr><th scope="colgroup" colspan="1" data-amb-group="year" data-amb-group-start>year</th><th scope="col">Line, MYR \'000</th>'), "a group head outside the group head row"],
+  ["a group head whose colspan is under its group", GSB('colspan="6" data-amb-group="months"', 'colspan="5" data-amb-group="months"'), "a group head whose colspan reads 5"],
+  ["a group head whose colspan is over its group", GSB('colspan="2" data-amb-group="halves"', 'colspan="3" data-amb-group="halves"'), "a group head whose colspan reads 3"],
+  ["a group head with no colspan", GSB('colspan="6" data-amb-group="months"', 'data-amb-group="months"'), "a group head whose colspan reads nothing"],
+  ["a group head row whose groups are out of the columns' order", GSB(/<th scope="col" colspan="4"[^\n]*?quarters<\/th>/.exec(GSBASE)[0] + /<th scope="col" colspan="2"[^\n]*?halves<\/th>/.exec(GSBASE)[0], /<th scope="col" colspan="2"[^\n]*?halves<\/th>/.exec(GSBASE)[0] + /<th scope="col" colspan="4"[^\n]*?quarters<\/th>/.exec(GSBASE)[0]), "a group head row whose groups are not in the columns' order"],
+  ["a group head row that leaves a group out", GSB(/<th scope="col" colspan="1"[^\n]*?year<\/th>/.exec(GSBASE)[0], ""), "a group head row whose groups are not in the columns' order"],
+  ["a group head row that names a group twice", GSB(/<th scope="col" colspan="1"[^\n]*?year<\/th>/.exec(GSBASE)[0], '<th scope="col" colspan="1" data-amb-group="year" data-amb-group-start>year</th><th scope="col" colspan="1" data-amb-group="year" data-amb-group-start>year</th>'), "a group head row whose groups are not in the columns' order"],
+  ["a group head outside the group head row", GSB('<tr><th scope="col">Line, MYR \'000</th>', '<tr><th scope="col" colspan="1" data-amb-group="year" data-amb-group-start>year</th><th scope="col">Line, MYR \'000</th>'), "a group head outside the group head row"],
   ["column groups with no group head row", treed(GSBASE.replace(GSHEAD1, "")), "column groups with no group head row naming them"],
   ["a head of three rows over column groups", GSB("</thead>", "<tr><th scope=\"col\">Line</th></tr></thead>"), "a head of 3 rows"],
   ["a group head row over columns that carry no groups", treed(GSBASE.replace(/(<\/tr>\n)([\s\S]*)/, (m, a, rest) => a + rest.replace(MARKS, ""))), "a group head row in a table with no column groups: its columns carry no data-amb-group"],
@@ -2732,22 +2733,36 @@ CASES.push(
   ["mesh 80: a gain's chip in the hero", report.replace('class="amb-chip amb-chip--glass"', 'class="amb-chip amb-chip--pos"'), "a chip in a state's colour on the mesh"],
   ["mesh 80: a loss's chip on a deck's cover", deck.replace('class="amb-chip amb-chip--glass"', 'class="amb-chip amb-chip--glass amb-chip--neg"'), "a chip in a state's colour on the mesh"],
   ["mesh 80: a warn chip on a section break", deck.replace(/(<section class="amb-slide amb-slide--break"[\s\S]*?<h2[^>]*>)/, '$1<span class="amb-chip amb-chip--warn">Late</span>'), "a chip in a state's colour on the mesh"],
+  ...(() => { const S = (a) => plan.replace(/(<ol class="amb-steps">[\s\S]*?<\/ol>)/, (m) => m + `<ol class="amb-steps"${a}><li class="amb-step"><span class="amb-step__title">Tell the family</span></li></ol>`); return [
+    ["start 84: steps that carry on where the list before them ends", S(' start="6"'), null],
+    ["start 84: a second list of its own", S(""), null],
+    ["start 84: steps that carry on at the wrong number", S(' start="4"'), "the list before them ends at 5"],
+    ["start 84: a start with no number", S(' start=""'), "the list before them ends at 5"],
+    ["start 84: a third list that carries on past nine", S(' start="6"').replace('Tell the family</span></li>', (m) => m + '<li class="amb-step"><span class="amb-step__title">One more</span></li>'.repeat(4) + '</ol><ol class="amb-steps" start="11"><li class="amb-step"><span class="amb-step__title">Too far</span></li>'), "nine at most in all"],
+    ["start 84: a start on the first list", plan.replace('<ol class="amb-steps">', '<ol class="amb-steps" start="2">'), "with no steps before them"],
+    ["start 84: a start on a timeline", plan.replace('<ol class="amb-steps amb-steps--dated">', '<ol class="amb-steps amb-steps--dated" start="2">'), "a start on a timeline"],
+  ]; })(),
   ["an empty column head with no scope", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', "<th></th>"), "an empty column head"],
 );
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
 const STANDING = RUN.filter((c) => c[2] === null).length, WARNED = RUN.filter((c) => c[2] && c[2].startsWith("WARN ")).length;
-for (const [name, html, expect, absent] of RUN) {
-  const f = resolve(WORK, "case.body.html");
+/* 0.7.84: the cases build side by side, one builder a core, each with files of its own; what they say is printed in the cases' order */
+const said = [], one = async ([name, html, expect, absent], at) => {
+  const f = resolve(WORK, at + ".body.html");
   writeFileSync(f, html, "utf8");
   let out = "", ok = true;
-  try { out = execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, resolve(WORK, "case.html"), "Case"], { encoding: "utf8" }); } catch (e) { ok = false; out = e.stdout; }
+  await new Promise((done) => execFile(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, resolve(WORK, at + ".html"), "Case"], { encoding: "utf8", maxBuffer: 1 << 26 }, (e, stdout) => { ok = !e; out = stdout; done(); }));
+  rmSync(f); rmSync(resolve(WORK, at + ".html"), { force: true });
   const fails = out.split("\n").filter((l) => l.includes("FAIL") && !l.includes("to put right"));
   const warns = out.split("\n").filter((l) => l.includes("WARN") && !l.includes("that a later version"));
   const good = expect === null ? ok && !warns.length : expect.startsWith("WARN ") ? ok && warns.some((l) => l.includes(expect.slice(5))) && (!absent || !warns.some((l) => l.includes(absent))) : !ok && fails.some((l) => l.includes(expect)) && (!absent || !fails.some((l) => l.includes(absent))) && ![report, plan, dash, deck, paper, work, stay, sys].includes(html);
   if (!good) wrong++;
-  if (!good || process.argv.includes("--all")) console.log(`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" + (warns.length ? ", " + warns.length + " warning(s): " + warns.map((l) => l.replace("  WARN  ", "").slice(0, 150)).join(" || ") : "") : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
-}
+  if (!good || process.argv.includes("--all")) said[at] = (`  ${good ? "ok   " : "FAIL "} ${name}: ${ok ? "built" + (warns.length ? ", " + warns.length + " warning(s): " + warns.map((l) => l.replace("  WARN  ", "").slice(0, 150)).join(" || ") : "") : fails.length + " refusal(s): " + fails.map((l) => l.replace("  FAIL  ", "").slice(0, 150)).join(" || ")}`);
+};
+const queue = RUN.map((c, i) => [c, i]);
+await Promise.all(Array.from({ length: Math.max(1, availableParallelism()) }, async () => { while (queue.length) await one(...queue.shift()); }));
+for (const line of said) if (line) console.log(line);
 /* 0.7.57: a page built for the Artifact tool opens with the doctype the tool knows a page by, and still has no html, head or body */
 if (!ONLY || "artifact".includes(ONLY)) {
   const f = resolve(WORK, "case.body.html"), out = resolve(WORK, "artifact.html");
@@ -2756,6 +2771,20 @@ if (!ONLY || "artifact".includes(ONLY)) {
   const page = readFileSync(out, "utf8"), good = page.startsWith("<!DOCTYPE html>\n") && !/<(html|head|body)\b/i.test(page.replace(/<(style|script)>[\s\S]*?<\/\1>/g, ""));
   if (!good) wrong++;
   console.log(`  ${good ? "ok   " : "FAIL "} a page built with --artifact opens with <!DOCTYPE html> and has no html, head or body: it opens "${page.slice(0, 24).replace(/\n/g, " ")}"`);
+}
+/* 0.7.84: a page of one shell carries that shell's mood on <html> (by a line of script where the Artifact tool owns it), a page held dark its
+   theme too, and a board of frames neither */
+if (!ONLY || "ground 84".includes(ONLY)) {
+  const make = (name, html, ...more) => { const f = resolve(WORK, "ground.body.html"), out = resolve(WORK, "ground.html"); writeFileSync(f, html, "utf8"); execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, out, "Case", ...more], { encoding: "utf8" }); return readFileSync(out, "utf8"); };
+  const frame = (h) => `<div class="amb-frame"><div class="amb-shell" data-mood="flare"><main class="amb-screen"><header class="amb-hero amb-mesh"><${h} class="amb-hero__title">Accounts</${h}></header></main></div></div>`;
+  const saw = [["a document", make("doc", report).includes('<html lang="en-GB" data-mood="dusk">')],
+    ["a deck held dark", /<html lang="en-GB" data-mood="dusk" data-theme="dark">/.test(make("dark", deck.replace('data-mood="dusk"', 'data-mood="dusk" data-theme="dark"')))],
+    ["an artifact", (() => { const p = make("art", report, "--artifact"); return p.includes('r.setAttribute("data-mood", "dusk");') && p.includes("html { background: var(--amb-base); }"); })()],
+    ["a page that turns", /<html lang="en-GB" data-mood="dusk" data-amb-hour>/.test(make("hour", report.replace('data-mood="dusk"', 'data-mood="dusk" data-amb-hour')))],
+    ["a frame alone", make("frame", frame("h1")).includes('<html lang="en-GB">')]];
+  const off = saw.filter((x) => !x[1]).map((x) => x[0]);
+  if (off.length) wrong++;
+  console.log(`  ${off.length ? "FAIL " : "ok   "} a page's own ground on <html>, ${saw.length} kinds of page${off.length ? ": wrong on " + off.join(", ") : ""}`);
 }
 rmSync(WORK, { recursive: true });
 console.log(wrong ? `  FAIL  ${wrong} of ${RUN.length} cases did not go as expected` : `  ok    ${RUN.length} cases: the ${STANDING} pages that stand build, ${WARNED ? WARNED + " build and warn by name, " : ""}and each of ${RUN.length - STANDING - WARNED} faults is refused by name`);

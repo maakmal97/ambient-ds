@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+/* mutate.mjs: a refusal or a look is trusted only once it has been seen to fail (CLAUDE.md section 2). Takes a list of single breaks, makes
+ * each alone on a copy of this repo (never here), runs the one proof meant to catch it and expects that proof to fail.
+ *
+ *   node scripts/mutate.mjs <list.json> [--jobs 3]
+ *
+ * The list: [{ "name": "the start is not read", "file": "scripts/build-page.mjs", "find": "exact text, once", "put": "what goes there",
+ *   "run": "prove" with "only": "start 84", or "run": "shoot" with "only": "0.7.84's repairs", or "run": "build",
+ *   "says": "words the failure must hold" (optional) }]
+ * A shoot is served from the copy on a port of its own. A break in src/palette.mjs or a generator is rebuilt first. Exit 1 if any break
+ * passes its proof: the proof does not read what it says it does, or the line it broke does nothing and can go. */
+import { execFile, spawn } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
+import { basename, dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), at = process.argv.indexOf("--jobs");
+const LIST = JSON.parse(readFileSync(resolve(process.argv[2]), "utf8")), JOBS = at > 0 ? +process.argv[at + 1] : Math.max(1, availableParallelism() - 1);
+const WORK = mkdtempSync(resolve(tmpdir(), "amb-mutate-"));
+const run = (cwd, ...args) => new Promise((done) => execFile(process.execPath, args, { cwd, encoding: "utf8", maxBuffer: 1 << 26 }, (e, out, err) => done({ ok: !e, out: out + err })));
+let green = 0;
+const lines = [], one = async (m, i) => {
+  const dir = resolve(WORK, String(i)), file = resolve(dir, m.file);
+  cpSync(ROOT, dir, { recursive: true, filter: (f) => ![".git", "node_modules", "shots"].includes(basename(f)) });
+  const src = readFileSync(file, "utf8"), n = src.split(m.find).length - 1;
+  if (n !== 1) { green++; lines[i] = `  FAIL  ${m.name}: its text stands ${n} times in ${m.file}, not once`; return; }
+  writeFileSync(file, src.replace(m.find, () => m.put));
+  let r;
+  if (m.run === "build" || /^src\/(palette|scale|icons)|^scripts\/(build-tokens|build-specimen|colour)/.test(m.file)) {
+    r = await run(dir, "scripts/build-tokens.mjs"); if (r.ok) { const s = await run(dir, "scripts/build-specimen.mjs"); r = { ok: s.ok, out: r.out + s.out }; }
+  }
+  if (m.run === "prove" && (!r || r.ok)) r = await run(dir, "scripts/prove-rules.mjs", "--only", m.only);
+  if (m.run === "shoot" && (!r || r.ok)) {
+    const port = 4300 + i, server = spawn(process.execPath, ["scripts/serve.mjs", String(port)], { cwd: dir, stdio: "ignore" });
+    await new Promise((ok) => setTimeout(ok, 600));
+    r = await run(dir, "scripts/shoot.mjs", String(port), "--only", m.only, "--jobs", "1", "--out", resolve(dir, "out"));
+    server.kill();
+  }
+  const red = !r.ok && (!m.says || r.out.includes(m.says)), why = r.out.split("\n").filter((l) => /FAIL|Error|^ {8}\S/.test(l)).map((l) => l.trim()).join(" / ").slice(0, 260);
+  if (!red) green++;
+  lines[i] = `  ${red ? "red  " : "GREEN"} ${m.name}${red ? ": " + why : r.ok ? " passes its proof" : " fails, but not by the words it should: " + why}`;
+  if (existsSync(dir)) rmSync(dir, { recursive: true });
+};
+const queue = LIST.map((m, i) => [m, i]);
+await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await one(...queue.shift()); }));
+rmSync(WORK, { recursive: true });
+for (const l of lines) console.log(l);
+console.log(green ? `  FAIL  ${green} of ${LIST.length} breaks were not caught` : `  ok    ${LIST.length} breaks, each caught alone`);
+process.exit(green ? 1 : 0);

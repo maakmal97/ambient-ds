@@ -57,8 +57,10 @@ here first and pulled, never typed into an app.
 ## 2. The loop
 
 1. Edit `src/` (and `scripts/build-specimen.mjs` so the specimen shows the change).
-2. `npm run build`, then `npm run check`. Both must pass.
-3. `npm run serve` in the background, then `npm run shoot`. Read the shots that changed.
+2. `npm run build`, then `npm run check`, then `npm run prove`. All must pass.
+3. `npm run serve` in the background, then `npm run shoot`. Read the shots that changed. Both take `--only "a word of its name"`; in a
+   container whose faces are not the owner's, `--out <a scratch folder>` keeps the shots out of `docs/`.
+   A new refusal or look is trusted once `node scripts/mutate.mjs <list>` has seen it fail.
 4. Raise the version in `package.json` (the token file's first line follows it) and rebuild.
 5. Commit on `main`, push, then `npm run propagate` for the apps that have moved on.
    The standing yes to commit on `main` and push is granted in root `CLAUDE.md` section 7 (his yes of
@@ -111,7 +113,8 @@ or Skye Renewables (`docs/audits/`, `docs/plan/`):
 
 ## 7. Records
 
-Current facts are in `MEMORY.md`. A page for the owner to read is HTML, and this repo's page is the
+Current facts are in `MEMORY.md`, which is read into every session: keep it under 20 KB. What a version changed, how it was proved and
+what was not goes in `docs/HISTORY.md`, newest first; the older record is whole in `docs/HISTORY-to-0.7.83.md`. A page for the owner to read is HTML, and this repo's page is the
 specimen.
 
 @MEMORY.md

@@ -48,7 +48,8 @@ export const MOODS = {
    focus ring, the accent pill, a switch that is on, a meter's fill and a sparkline. Each seed keeps its hue
    and chroma, and the build moves its lightness in each mode only as far as it reads as text on that mood's
    own grounds (darker on a light page, brighter on a dark one), so the hour mixes it with the rest. Lagoon's
-   is a teal at its mid's hue (226 in OKLCH), Flare's a rose (344), Dusk's a violet (300); Slate keeps System
+   is a teal at its mid's hue (226 in OKLCH), Flare's an orchid (326; a rose at 344
+   until 0.7.84, which in dark read in the tone of neg beside "Overdue"), Dusk's a violet (300); Slate keeps System
    Blue, the reference's active state and the one accent before 0.7.53. An accent must not read as a state:
    it stands TARGET.floorApart from pos, neg and warn by lightness, or KINDS.mark (18) apart from one in
    CIEDE2000 where they share a lightness, for normal vision, a deuteranope and a protanope, at rest and at
@@ -57,7 +58,10 @@ export const MOODS = {
    kind is. Its distance from the series, the kinds and the other moods' accents is printed, never held. On
    the mesh it is not measured: a filled pill there takes the ink's rim, and no link stands there. */
 export const ACCENTS = {
-  seeds: { lagoon: "#00a1cd", flare: "#e849b3", dusk: "#a96aff", slate: "#0a84ff" },
+  seeds: { lagoon: "#00a1cd", flare: "#c766cb", dusk: "#a96aff", slate: "#0a84ff" },
+  /* how far an accent stands from neg in CIEDE2000, for every eye, whatever their lightness (0.7.84): further than KINDS.mark, since the two
+     are set as words side by side (a tab and "Overdue"), where the rose stood at 22.8 */
+  neg: 28,
 };
 
 /* Money in, money out, watch this. Solved per mode like the accent. */
