@@ -719,6 +719,8 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
    secret shows, so its state is a shape and never a colour alone. ---- */
 .amb-peek { position: relative; display: block; width: 100%; min-width: 0; }
 .amb-peek > .amb-input { padding-right: calc(var(--amb-pill-h) + 2px); }
+/* Edge draws an eye of its own in a password field: here it would be a second one */
+.amb-peek > .amb-input::-ms-reveal { display: none; }
 .amb-peek__eye { -webkit-appearance: none; appearance: none; position: absolute; top: 1px; right: 1px; bottom: 1px; display: grid; place-items: center; width: var(--amb-pill-h); min-height: var(--amb-tap); margin: 0; padding: 0; border: 0; border-radius: var(--amb-radius-md); background: none; color: var(--amb-ink-2); cursor: pointer; touch-action: manipulation; }
 .amb-peek__eye[aria-pressed="true"]::after { content: ""; position: absolute; width: 24px; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
 .amb-peek__eye:focus-visible { outline: 2px solid var(--amb-accent); outline-offset: -4px; }
