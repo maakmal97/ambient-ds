@@ -19,6 +19,11 @@ before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 - The finished deck has eight slides (a table of held columns is new), two with notes; it prints eight pages.
 - Proved: 25 cases, the look "0.7.87's deck parts" (390 by touch, 1180), 29 breaks, one not caught there: the fixed layout itself, which 0.7.47's look holds.
 
+- The whole of it, for 0.7.85 to 0.7.87: build, check, 2,383 cases, the ten pages in Firefox and WebKitGTK, and the shoot in a cloud container:
+  152 looks, 8 of them red with the same words as on 0.7.83 there (the explained head, the wide table, the state's word, the agenda at 820px, the
+  status end, the long state label, the pace, the 7rem figure). All eight measure how wide words fall, and that container's face is not the
+  owner's, but nobody has shown that is the cause of each: run them on his machine. Not run: Edge, Safari itself, a real phone, a screen reader.
+
 ## 0.7.86, documents: links, notes, a quotation, a picture, and how sure a figure is (27 Dec 2026 MYT)
 
 - **How sure.** An Estimate or an Assumption may say `75% confident` after its word (0, 25, 50, 75 or 100, the owner's rule of 11 Dec 2026), its
