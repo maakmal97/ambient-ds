@@ -1,5 +1,5 @@
 {
- "version": "0.7.80",
+ "version": "0.7.81",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -1832,6 +1832,24 @@
       "bg": "well",
       "ratio": 5.08,
       "min": 3
+     },
+     {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 5.08,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 9.15,
+      "min": 4.5
      },
      {
       "fg": "on-accent (the play glyph on its circle in their line)",
@@ -5531,6 +5549,24 @@
       "bg": "well",
       "ratio": 7.43,
       "min": 3
+     },
+     {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 7.43,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 11.58,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 8.43,
+      "min": 4.5
      },
      {
       "fg": "on-accent (the play glyph on its circle in their line)",
@@ -9240,6 +9276,24 @@
       "min": 3
      },
      {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 5.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 17.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 10.22,
+      "min": 4.5
+     },
+     {
       "fg": "on-accent (the play glyph on its circle in their line)",
       "bg": "accent (the play circle)",
       "ratio": 6.73,
@@ -12937,6 +12991,24 @@
       "bg": "well",
       "ratio": 7.38,
       "min": 3
+     },
+     {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 7.38,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 11.84,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 8.4,
+      "min": 4.5
      },
      {
       "fg": "on-accent (the play glyph on its circle in their line)",
@@ -16646,6 +16718,24 @@
       "min": 3
      },
      {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 5.16,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 18.75,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 9.42,
+      "min": 4.5
+     },
+     {
       "fg": "on-accent (the play glyph on its circle in their line)",
       "bg": "accent (the play circle)",
       "ratio": 6.17,
@@ -20343,6 +20433,24 @@
       "bg": "well",
       "ratio": 7.37,
       "min": 3
+     },
+     {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 7.37,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 11.73,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 8.38,
+      "min": 4.5
      },
      {
       "fg": "on-accent (the play glyph on its circle in their line)",
@@ -24052,6 +24160,24 @@
       "min": 3
      },
      {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 5.04,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 14.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 9.13,
+      "min": 4.5
+     },
+     {
       "fg": "on-accent (the play glyph on its circle in their line)",
       "bg": "accent (the play circle)",
       "ratio": 6.01,
@@ -27749,6 +27875,24 @@
       "bg": "well",
       "ratio": 7.49,
       "min": 3
+     },
+     {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 7.49,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 11.57,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 8.47,
+      "min": 4.5
      },
      {
       "fg": "on-accent (the play glyph on its circle in their line)",
@@ -31723,6 +31867,27 @@
       "ratio": 5.08,
       "min": 3,
       "minute": 60
+     },
+     {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 5.08,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 14.9,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 9.15,
+      "min": 4.5,
+      "minute": 59
      },
      {
       "fg": "on-accent (the play glyph on its circle in their line)",
@@ -35963,6 +36128,27 @@
       "minute": 2
      },
      {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 7.35,
+      "min": 4.5,
+      "minute": 2
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 11.58,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 8.38,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
       "fg": "on-accent (the play glyph on its circle in their line)",
       "bg": "accent (the play circle)",
       "ratio": 8.87,
@@ -40196,6 +40382,27 @@
       "bg": "well",
       "ratio": 5.08,
       "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 5.08,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 14.9,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 9.15,
+      "min": 4.5,
       "minute": 0
      },
      {
@@ -44437,6 +44644,27 @@
       "minute": 59
      },
      {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 7.38,
+      "min": 4.5,
+      "minute": 59
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 11.58,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 8.4,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
       "fg": "on-accent (the play glyph on its circle in their line)",
       "bg": "accent (the play circle)",
       "ratio": 8.83,
@@ -48663,6 +48891,27 @@
       "bg": "well",
       "ratio": 5.16,
       "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 5.16,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 17.53,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 9.42,
+      "min": 4.5,
       "minute": 60
      },
      {
@@ -52895,6 +53144,27 @@
       "ratio": 7.36,
       "min": 3,
       "minute": 58
+     },
+     {
+      "fg": "accent (a link in their line)",
+      "bg": "well",
+      "ratio": 7.36,
+      "min": 4.5,
+      "minute": 58
+     },
+     {
+      "fg": "ink (a link's card)",
+      "bg": "surface",
+      "ratio": 11.73,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2 (a link's card, and its line's menu glyph)",
+      "bg": "surface",
+      "ratio": 8.38,
+      "min": 4.5,
+      "minute": 60
      },
      {
       "fg": "on-accent (the play glyph on its circle in their line)",

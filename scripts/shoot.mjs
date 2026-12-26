@@ -8485,6 +8485,89 @@ audits.push({ what: "nesting", cases: NESTS.length, wrong: nestBad });
 }
 /* ---- end of 0.7.75's version ---- */
 
+/* ---- 0.7.81's link in a thread ---- the specimen's thread of links, at 320 and 390 by touch and 1180 by mouse, light and dark, and at 390 with 200% text.
+   (a) Each line of a link's tap is 44px high and the bubble no taller for it; it is underlined, the accent in their line and the line's ink in mine,
+   4.5:1 on its bubble, and is what a tap at its middle lands on. (b) The button of a line with acts covers its bubble, its glyph in a gutter of 44px
+   that no link reaches, so a tap there opens the menu in a line that is a link and nothing else; a tap on the words does too, and Escape gives the
+   focus back to it. (c) A card stands inside its bubble by 15px each side, on the surface, a tap high or more, its picture 40 by 21 and to its edges, its title
+   and words two lines at most and never cut sideways, its words 4.5:1, a tap on it landing on it. (d) A ring in my line is the accent's ink and in theirs the accent.
+   (e) Nothing runs sideways. */
+{
+  const bad = [], seen = [];
+  for (const [width, height, touch, text] of [[320, 700, true, 1], [390, 844, true, 1], [1180, 820, false, 1], [390, 844, true, 2]]) for (const scheme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: touch, reducedMotion: "reduce" }), page = await context.newPage(), K = `${width}px ${scheme}${text > 1 ? " at 200%" : ""}`, want = (ok, w) => { if (!ok) bad.push(K + ": " + w); };
+    page.on("pageerror", (e) => bad.push(K + ": " + String(e)));
+    try {
+      if (process.env.AMB_SWAP_CSS) await page.route("**/src/ambient.css", (r) => r.fulfill({ path: process.env.AMB_SWAP_CSS, contentType: "text/css" }));
+      if (process.env.AMB_SWAP_JS) await page.route("**/src/ambient.js", (r) => r.fulfill({ path: process.env.AMB_SWAP_JS, contentType: "text/javascript" }));
+      await page.goto(URL, { waitUntil: "load" });
+      const list = page.locator('ol[aria-label="Links with Harbour Mart"]').first();
+      await list.evaluate((o, big) => { document.getElementById("top").style.scrollBehavior = "auto"; if (big) document.documentElement.style.fontSize = "200%"; o.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }); }, text > 1);
+      await page.waitForTimeout(250);
+      const r = await list.evaluate((o) => {
+        const top = document.getElementById("top"), C = getComputedStyle, R = (e) => e.getBoundingClientRect(), num = (s) => (s.match(/[\d.]+/g) || []).map(Number), out = [];
+        const lum = (c) => { const [x, y, z] = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * x + 0.7152 * y + 0.0722 * z; }, ratio = (p, q) => { const [a, b] = [lum(num(p)), lum(num(q))].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); };
+        const token = (n, at) => { const i = document.createElement("i"); i.style.setProperty("color", `var(${n})`); at.append(i); const v = C(i).color; i.remove(); return v; };
+        const see = (e, y) => { top.scrollTop += R(e).top + (y || 0) - 260; }, at = (x, y) => document.elementFromPoint(x, y);
+        [...o.querySelectorAll(":scope > .amb-msg")].forEach((m, i) => {
+          const w = m.querySelector(".amb-msg__text"), op = m.querySelector(".amb-msg__open"), card = m.querySelector(".amb-msg__card"), mine = m.classList.contains("amb-msg--mine"), ground = C(w).backgroundColor, L = [];
+          see(w);
+          const b = R(w), bare = w.cloneNode(true); bare.querySelectorAll(".amb-msg__url").forEach((u) => { u.style.setProperty("padding", "0"); }); m.append(bare); const flat = R(bare).height; bare.remove();
+          for (const u of m.querySelectorAll(".amb-msg__url")) for (const q of u.getClientRects()) {
+            const g = document.createRange(); g.selectNodeContents(u);
+            see(u); const now = [...u.getClientRects()].find((z) => Math.abs(z.width - q.width) < 0.5) || u.getClientRects()[0], hit = at(now.left + Math.min(8, now.width / 2), now.top + now.height / 2);
+            L.push({ h: q.height, color: C(u).color, line: C(u).textDecorationLine, ratio: ratio(C(u).color, ground), hit: hit === u, right: b.right - q.right });
+          }
+          let ob = null, cb = null;
+          if (op) { see(w); const p = R(op), t = R(w), g = R(op.firstElementChild), hit = at(t.right - 22, t.top + 22); ob = { in: [p.left - t.left, p.top - t.top, t.right - p.right, t.bottom - p.bottom].map((v) => +v.toFixed(1)), glyph: [t.right - g.right, g.top - t.top, g.width], hit: !!hit && hit.closest(".amb-msg__open") === op, ratio: ratio(C(op).color, ground) }; }
+          if (card) { see(card); const q = R(card), t = R(w), im = card.querySelector("img"), ir = im && R(im), hit = at(q.left + 20, q.bottom - 14); cb = { l: q.left - t.left, r: t.right - q.right, h: q.height, ground: C(card).backgroundColor, want: token("--amb-surface", w), ink: C(card).color, inkWant: token("--amb-ink", o), w: t.width, room: Math.min(R(m.parentElement).width * 0.85, 18 * parseFloat(C(document.documentElement).fontSize) + 30), pic: ir ? { ok: im.naturalWidth > 0, w: ir.width - q.width, l: ir.left - q.left, t: ir.top - q.top, shape: ir.width / ir.height } : null, hit: !!hit && hit.closest(".amb-msg__card") === card, gap: q.top - t.top,
+            parts: [...card.querySelectorAll("span")].map((s) => ({ c: s.className, lines: Math.round(R(s).height / parseFloat(C(s).lineHeight)), over: s.scrollWidth - s.clientWidth, out: R(s).right - q.right, ratio: ratio(C(s).color, C(card).backgroundColor), px: parseFloat(C(s).fontSize) })) }; }
+          out.push({ mine, L, ob, cb, tall: b.height - flat, want: mine ? C(w).color : token("--amb-accent", w), side: w.scrollWidth - w.clientWidth, out: R(m).right - R(o).right });
+        });
+        return { out, side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      want(r.out.length === 4, `${r.out.length} lines`); want(r.side <= 0, `the page runs ${r.side}px sideways`);
+      r.out.forEach((m, i) => {
+        const N = "line " + (i + 1) + " ";
+        want(m.side <= 0 && m.out < 1, N + `runs ${m.side}px or ${m.out.toFixed(1)}px sideways`); want(Math.abs(m.tall) < 0.5, N + `is ${m.tall.toFixed(1)}px taller for its links' taps`);
+        want(m.L.length > 0, N + "holds no link");
+        for (const u of m.L) { want(u.h >= 43.5, N + `a link's tap is ${u.h}px high`); want(u.color === m.want, N + `a link is ${u.color}, not ${m.want}`); want(u.line.includes("underline"), N + "a link has no underline"); want(u.ratio >= 4.5, N + `a link reads ${u.ratio.toFixed(2)}:1`); want(u.hit, N + "a tap on a link lands elsewhere"); if (m.ob) want(u.right >= 43.5, N + `a link runs into the gutter, ${u.right.toFixed(1)}px from the end`); }
+        want(!!m.ob === i < 3, N + "has or lacks its button");
+        if (m.ob) { want(m.ob.in.every((v) => Math.abs(v - 1) < 0.6), N + `its button covers it but for ${m.ob.in}`); want(m.ob.glyph[0] > 8 && m.ob.glyph[0] < 16 && m.ob.glyph[1] > 8 && m.ob.glyph[1] < 16 && m.ob.glyph[2] === 20, N + `its glyph stands at ${m.ob.glyph}`); want(m.ob.hit, N + "a tap in the gutter misses the button"); want(m.ob.ratio >= 3, N + `its glyph reads ${m.ob.ratio.toFixed(2)}:1`); }
+        want(!!m.cb === (i === 0 || i === 2), N + "has or lacks its card");
+        if (m.cb) {
+          const c = m.cb; want(Math.abs(c.l - 15) < 0.6 && Math.abs(c.r - 15) < 0.6, N + `its card stands ${c.l.toFixed(1)}px and ${c.r.toFixed(1)}px in`); want(c.h >= 44, N + `its card is ${c.h}px high`); want(c.ground === c.want, N + `its card's ground is ${c.ground}`); want(c.ink === c.inkWant, N + `its card's title is ${c.ink}`); want(Math.abs(c.w - c.room) < 1, N + `its bubble is ${c.w.toFixed(1)}px wide, not ${c.room.toFixed(1)}`); want(c.hit, N + "a tap on its card lands elsewhere"); want(c.gap >= 44, N + `its card leaves ${c.gap.toFixed(1)}px to the button's glyph`);
+          want(!!c.pic === (i === 0), N + "its card has or lacks its picture");
+          if (c.pic) want(c.pic.ok && Math.abs(c.pic.w + 2) < 0.6 && Math.abs(c.pic.l - 1) < 0.6 && Math.abs(c.pic.t - 1) < 0.6 && Math.abs(c.pic.shape - 40 / 21) < 0.03, N + `its card's picture ${JSON.stringify(c.pic)}`);
+          for (const p of c.parts) { want(p.lines <= 2 && p.over <= 0 && p.out < 0, N + `${p.c} takes ${p.lines} lines, ${p.over}px over`); want(p.ratio >= 4.5 && p.px >= 12, N + `${p.c} reads ${p.ratio.toFixed(2)}:1 at ${p.px}px`); }
+        }
+      });
+      /* the menu: from the gutter of the line that is a link alone, from the first line's words, and Escape */
+      for (const [i, x, y] of [[1, "end", 22], [0, 20, 20]]) {
+        const op = list.locator(".amb-msg__open").nth(i);
+        await op.evaluate((e) => { document.getElementById("top").scrollTop += e.getBoundingClientRect().top - 300; });
+        const b = await op.boundingBox(), px = x === "end" ? b.x + b.width - 22 : b.x + x;
+        if (touch) await page.touchscreen.tap(px, b.y + y); else await page.mouse.click(px, b.y + y);
+        await page.waitForTimeout(80);
+        const m = await op.evaluate((e) => ({ on: e.getAttribute("aria-expanded"), shown: document.getElementById(e.getAttribute("aria-controls")).getClientRects().length > 0, open: document.querySelectorAll('.amb-msg__open[aria-expanded="true"]').length }));
+        want(m.on === "true" && m.shown && m.open === 1, `a tap ${x === "end" ? "in the gutter" : "on the words"} left the menu ${JSON.stringify(m)}`);
+      }
+      await list.locator(".amb-msg__open").first().evaluate((e) => document.getElementById(e.getAttribute("aria-controls")).querySelector(".amb-menu__item").focus());
+      await page.keyboard.press("Escape");
+      want(await list.locator(".amb-msg__open").first().evaluate((e) => e.getAttribute("aria-expanded") === "false" && document.activeElement === e), "Escape left the menu open or the focus elsewhere");
+      const rings = await list.evaluate((o) => [0, 2].flatMap((i) => { const m = o.querySelectorAll(":scope > .amb-msg")[i], C = getComputedStyle, i2 = document.createElement("i"); i2.style.setProperty("color", "var(--amb-accent)"); m.append(i2); const acc = C(i2).color; i2.remove(); return [...m.querySelectorAll(".amb-msg__url, .amb-msg__card")].map((e) => { e.focus({ focusVisible: true }); return { i, w: C(e).outlineWidth, ok: C(e).outlineColor === (i ? C(m.querySelector(".amb-msg__text")).color : acc), c: C(e).outlineColor }; }); }));
+      for (const g of rings) want(g.w === "2px" && g.ok, `line ${g.i + 1} a focus ring of ${g.w} in ${g.c}`);
+      seen.push(K + ": " + r.out.reduce((a, m) => a + m.L.length, 0) + " lines of links, the least " + Math.min(...r.out.flatMap((m) => m.L.map((u) => u.ratio))).toFixed(2) + ":1");
+    } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
+    await context.close();
+  }
+  const ok = !bad.length;
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.81's link in a thread: taps, colours, the card, the menu's gutter, 8 views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  if (!ok) failed++;
+  audits.push({ what: "0.7.81's link in a thread", seen, pass: ok, bad });
+}
+/* ---- end of 0.7.81's link in a thread ---- */
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
 await still.audit("reduced motion");

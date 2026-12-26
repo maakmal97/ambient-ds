@@ -346,6 +346,10 @@ function measure(m, sh) {
   /* 0.7.73, a voice note: the play circle is the accent on their well, its glyph the accent's ink, and in my line the accent's ink on the
      accent, its glyph the accent; the bar's edge is the field's line and its played part the ink in theirs, both the accent's ink in mine */
   add("accent (a voice note's play circle in their line)", m.accent, "well", m.g.well, E);
+  /* 0.7.81, a link in a line: the accent on their well (a line of mine takes the accent's ink, measured above), and its card's words on the surface */
+  add("accent (a link in their line)", m.accent, "well", m.g.well, T);
+  add("ink (a link's card)", m.ink, "surface", m.g.surface, T);
+  add("ink-2 (a link's card, and its line's menu glyph)", m.ink2, "surface", m.g.surface, T);
   add("on-accent (the play glyph on its circle in their line)", sh.onAccent, "accent (the play circle)", m.accent, T);
   add("on-accent (a voice note's play circle in my line)", sh.onAccent, "accent", m.accent, E);
   add("accent (the play glyph on its circle in my line)", m.accent, "on-accent (the play circle in my line)", sh.onAccent, T);
