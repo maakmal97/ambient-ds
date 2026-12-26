@@ -135,9 +135,13 @@ D3. Give each section one job, and build it from the part that does that job. Re
 | Put a decision to the reader, or record one taken: the options, what each brings, the one in force | `Choice` | an `.amb-stack` |
 | Say how far each figure can be trusted, and its source | `Evidence` | where the figure is |
 | Show what changed since the last draft | `ChangeMarks` | an `.amb-stack` |
+| Say how sure each Estimate and Assumption is, from 0 to 100% | `Confidence` | where its evidence word is |
+| Link to a page from a sentence, or put what a careful reader wants in a note | `Links` | a sentence; the notes last in the body |
+| Give somebody's own words | `Quote` | an `.amb-stack` |
+| Show a picture and say what to notice in it | `Figure` | an `.amb-stack` |
 | Say a caveat the page needs said | `Notice` | an `.amb-stack` |
 | Give three or four figures at the head of the page | `Tiles`, each ending with a basis | the body or a section, directly |
-| Show figures as a drawing: side by side, over time, as shares of a whole, by day | `Bars`, `Lines`, `ShareBar`, `Calendar` (see "A page of data") | an `.amb-stack` |
+| Show figures as a drawing: side by side, a whole and its pieces over time, some under zero, over time, over time with readings missing, as shares of a whole, by day | `Bars`, `BarsStacked`, `BarsSigned`, `Lines`, `LineGap`, `ShareBar`, `Calendar` (see "A page of data") | an `.amb-stack` |
 | Explain, in sentences | `Prose` | a section, directly |
 
 Order a report's sections as its reader needs them: the verdict, the figures, the findings, the evidence, and the action register last. An action with no day fixed stays out of the register, whose `Due` is a whole date: say it in a sentence.
@@ -151,7 +155,7 @@ D4. Hold to these rules. The builder refuses a body that breaks one, and names t
 5. An evidence word is one of four, written exactly so: `<span class="amb-claim amb-claim--verified">Verified</span>`, `<span class="amb-claim amb-claim--estimate">Estimate</span>`, `<span class="amb-claim amb-claim--assumption">Assumption</span>`, `<span class="amb-claim amb-claim--unverified">Unverified</span>`.
 6. In a financial table the unit is in the heading, after a comma, and never in a cell: the heading is `Interest, MYR '000` and the cell is `732.0`. The table has a `<caption>`, a `scope` on every `<th>`, a `data-label` on every `<td>`, and six columns at most (a statement in column groups inside a wide frame is the one exception: `WideTable`).
 7. A source is `<cite class="amb-cite">` in one format: `Name, DD Mon YYYY, "Subject" (#id)`. A source that carries no date has the word `undated` in the date's place (`Kite Leasing, undated, "Quotation" (#021)`): never make a date up. Each filing number stands in brackets of its own: `(#021) and (#022)`, never `(#021, #022)` and never `#021` loose.
-8. No link inside a sentence. A link is a row (`<a class="amb-row">`) or a quiet pill.
+8. A link in a sentence is `<a class="amb-link" href="https://...">where it goes, in words</a>`, never a bare `<a>` and never `here`. On its own a link is a row (`<a class="amb-row">`) or a quiet pill. A note is called and written as the `Links` page says.
 9. A state is a word in an `.amb-chip`, one or two words: a finding's severity is `High`, `Medium` or `Low`; a step that is done or in hand says `Done` or `Now`; a verdict is `Proceed`, `Conditional` (go ahead once a condition is met), `Hold` or `Decline`; an action is `Overdue`, `Due`, `Open`, `Watch` or `Done`. One word has one look everywhere on the page: copy the chip's class with its word from the part's page.
 10. An evidence word opens its basis, a space follows it, and a basis has one: `<p class="amb-basis"><span class="amb-claim amb-claim--estimate">Estimate</span> Sales held flat through 2027.</p>`. What stands differently gets a basis of its own, or a finding.
 11. Write each source whole at least once (rule 7). Anywhere else its number alone is enough: `(#014)`. Where nothing is filed, the cell under `Source` reads `None filed`, and that line is an `Assumption` or `Unverified`, never `Verified`.
@@ -187,7 +191,10 @@ K3. Pick each part by what the reader must see. Read the part's page before you 
 | Two to twelve figures side by side, or each against last year's | `Bars` |
 | One series against one fixed target, or a few bars that carry the point | `Bars` of one series with any of: a target line, bars out of focus, the values beside the bars (K4 step 7) |
 | A figure against a budget that differs point by point | `Bars` with two series: the figure, then the budget. Say the gap in words in a tile |
+| A whole and its two or three pieces, at each of several points | `BarsStacked` |
+| Figures of which some are under zero (a loss, a fall) | `BarsSigned` |
 | How a figure moved over time, for one to four series | `Lines` |
+| The same, where some figures are missing | `LineGap` |
 | What a whole is made of, in two to four pieces | `ShareBar`. Given five or more pieces: the three largest and then the rest added up as `Everything else`, or all of them as meter rows (`Row`) |
 | On which days of a month something happened, and how much | `Calendar` |
 | Several rates and how each moved | `RatesStrip` |
@@ -213,7 +220,7 @@ K5. Hold to these rules. The builder refuses a body that breaks one, and names t
 
 1. A chart is `<figure class="amb-chart">` and opens with `<figcaption class="amb-chart__title">`: what is measured, a comma, the unit (`Sales by month, MYR '000`). The period goes in `<span class="amb-chart__note">` inside the title.
 2. Every chart carries its figures as text: bars and lines in `<details class="amb-chart__figures">`, a share bar in its legend, a calendar in each day's `<span class="amb-vh">`.
-3. Every bar is `y="0"` and its scale ends at `0`. A line's scale may end above zero only when the title says so in these words: `<span class="amb-chart__note">The axis starts at 4.40, not zero.</span>`, and the plot is then `<div class="amb-chart__plot amb-chart__plot--raised">`.
+3. Every bar is `y="0"` and its scale ends at `0`, but in `BarsStacked` (a piece starts where the one under it ends) and `BarsSigned` (a bar under zero hangs from it). A line's scale may end above zero only when the title says so in these words: `<span class="amb-chart__note">The axis starts at 4.40, not zero.</span>`, and the plot is then `<div class="amb-chart__plot amb-chart__plot--raised">`.
 4. A colour is a class: `amb-series-1` to `amb-series-4`, in the legend's order. Never `fill`, `stroke`, a colour, `amb-pos` or `amb-neg` on a mark. A series colour never means good or bad: say that in words.
 5. Only `<g>`, `<rect>` and `<polyline>` stand in a drawing. No text in it: a bar's value goes in `amb-chart__values` (K4 step 7). No second scale, never bars and a series of lines together; the one line allowed across bars is a target, `amb-chart__ref`.
 6. On a dashboard and in a document, every chart ends with `<p class="amb-basis">` and every tile with `<span class="amb-basis">`. A rates strip has one basis for all its tiles, as its last child, and every move in it is `amb-muted`. Given no source for a figure, the basis opens with `Unverified` and says that no source was given.
@@ -300,7 +307,7 @@ A slide scales itself. Its face is drawn at 960 by 540 and, from a frame 960px w
 
 S1. Start from the finished deck, never from nothing. Read `project/components/DocDeck/README.md` and copy its markup into `body.html`.
 
-S2. Keep this skeleton. A deck is one shell with no frame, no headline outside the slides, no app bar, no dock and no toast. Its screen holds one `<div class="amb-deck">`; the deck holds only `<section class="amb-slide">`; every slide holds one `<div class="amb-slide__face">`. The first slide is the cover, and its title is the page's one `<h1>`. Every other slide's title is an `<h2>`.
+S2. Keep this skeleton. A deck is one shell with no frame, no headline outside the slides, no app bar, no dock and no toast. Its screen holds one `<div class="amb-deck">`; the deck holds only `<section class="amb-slide">` and, straight after a slide that has them, what is said over it (`<details class="amb-said">`, the `Deck` page); every slide holds one `<div class="amb-slide__face">`. The first slide is the cover, and its title is the page's one `<h1>`. Every other slide's title is an `<h2>`.
 
 ```html
 {{DECK_SKELETON}}
@@ -322,6 +329,8 @@ S4. Put one part in a slide's body, or two. Two stand one over the other; `<div 
 | Up to four figures | `Tiles`, each ending with its basis | four tiles alone; three under a verdict or beside another part |
 | Figures side by side, over time, or as shares | `Bars`, `Lines`, `ShareBar` | one chart, or two side by side; the table of figures stays shut |
 | Exact figures | `FiguresTable` or `Compare`, with its basis, both inside one `<div class="amb-stack">` | six lines, the total counted; five beside another part |
+| A table of words, or any cell over 40 letters | `Table` with `amb-table--even`, and a share on each long column's head (`amb-col-50`): the `Slide` page | six lines, and the builder counts how tall it stands |
+| A picture | `Figure` | one, beside or over one other part |
 | A sequence, or points | `Steps`, or a list in `Prose` | five alone; four beside another part |
 | What was found | `Findings` | three, the most severe |
 | A caveat | `Notice` | beside or under one other part |
@@ -567,7 +576,7 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 
 ## 12. Not in the system
 
-Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px; a link inside a sentence. Of a place: a map tile or a picture of a map; a word or a label on the drawing; a scale bar or a compass; more than twelve places, or a second route, on one map; a map that moves, zooms or shows where the reader is; a frame of another shape than 4:3. Of a deck: a speaker's notes; a slide built up point by point; a strip of small slides to choose from; a slide that scrolls; a face of another shape than 16:9. Of a paper: a footnote; a page number in the contents; a size other than A4 upright; a first page with a different head; a page mark in a browser other than Edge and Chrome. Of a diagram: a road on a slant, roads that cross, a word on a road, more than four lanes, eight boxes or ten roads on one drawing, a key's value (name it, never give it). And of charts: a pie or a donut; stacked bars; a negative bar; bars and a line in one plot; a second scale; a gap in a line; a value written on a mark; more than twelve points or four series; anything that shows on hover. Of work: one box a digit for a code; a swipe on a row; a file sent in a thread; a list that loads more as it scrolls; a third pane, a divider to drag between panes, or a pane that opens and shuts; a bar of several actions at a record's foot. Of kinds: a seventh kind; a kind on words or a fill, or as any rule or border but a thumb's ring; a legend that says what each hue means, but the legend of a chart whose lines are kinds (section 4, the owner's A11).
+Ask before you need one of these; do not draw it: tap to pay and NFC; a scanner; a drawn keypad; dragging a row (the handle is drawn and answers the arrow keys; the app moves the row); a swipe to close a sheet; a layout of its own between 720px and 959px. Of a place: a map tile or a picture of a map; a word or a label on the drawing; a scale bar or a compass; more than twelve places, or a second route, on one map; a map that moves, zooms or shows where the reader is; a frame of another shape than 4:3. Of a deck: a slide built up point by point; a strip of small slides to choose from; a slide that scrolls; a face of another shape than 16:9. Of a paper: a page number in the contents; a size other than A4 upright; a first page with a different head; a page mark in a browser other than Edge and Chrome. Of a diagram: a road on a slant, roads that cross, a word on a road, more than four lanes, eight boxes or ten roads on one drawing, a key's value (name it, never give it). And of charts: a pie or a donut (a share bar shows a whole and its pieces); more than three pieces in a bar; bars and a line in one plot; a second scale; a value written on a mark; more than twelve points or four series; anything that shows on hover. Of work: one box a digit for a code; a swipe on a row; a list that loads more as it scrolls; a third pane, a divider to drag between panes, or a pane that opens and shuts; a bar of several actions at a record's foot. Of kinds: a seventh kind; a kind on words or a fill, or as any rule or border but a thumb's ring; a legend that says what each hue means, but the legend of a chart whose lines are kinds (section 4, the owner's A11).
 
 Three things have a stand-in. Use it, and say in your reply that you did:
 
