@@ -133,6 +133,12 @@ for (const n of HOURLY) {
   }
 }
 
+/* ---- rule 1: no handler attribute (0.7.80). The page's own policy would refuse it, so the control would be drawn and do nothing ---- */
+for (const n of find(top, () => true)) {
+  const on = /(?:^|\s)(on[a-z]+)\s*=/i.exec(n.attrs.replace(/=\s*(?:"[^"]*"|'[^']*')/g, "= "));
+  if (on) bad(n, `${on[1]} on ${open(n)}: an attribute that runs a script is refused by the page's own policy, so it would do nothing. Take it off, give the element an id and listen for it in a <script> after the shell`);
+}
+
 /* ---- evidence: one of four words, and a source in one format ---- */
 const CLAIMS = { verified: "Verified", estimate: "Estimate", assumption: "Assumption", unverified: "Unverified" };
 for (const n of find(top, is("amb-claim"))) {
@@ -2516,6 +2522,9 @@ for (const n of find(top, is("amb-lead"))) for (let p = n.parent; p && p !== top
 const MESHED = ["amb-hero", "amb-mesh", "amb-slide--cover", "amb-slide--break", "amb-slide__head"];
 for (const n of find(top, (x) => x.cls.includes("amb-ref") || (x.tag === "a" && !x.cls.includes("amb-pill") && !x.cls.includes("amb-circle"))))
   for (let p = n.parent; p && p !== top; p = p.parent) if (MESHED.some((c) => p.cls.includes(c))) { bad(n, 'a link on the mesh: a hero, a cover, a section break and a slide\'s head stand on the mood\'s mesh, where only the ink is measured and a link\'s accent is not. Put the link in the page below the hero, or make it a pill, <a class="amb-pill" href="#terms">Read the terms</a>'); break; }
+/* a chip in a state's colour on the mesh (0.7.80): the mesh holds the ink alone (rule 4), and warn there reads 4.29:1 in light Flare and 4.48 in light Dusk */
+for (const c of find(top, (x) => x.cls.includes("amb-chip") && ["amb-chip--pos", "amb-chip--neg", "amb-chip--warn"].some((t) => x.cls.includes(t))))
+  for (let p = c.parent; p && p !== top; p = p.parent) if (MESHED.some((k) => p.cls.includes(k))) { bad(c, `a chip in a state's colour on the mesh, where only the ink reads. Write it <span class="amb-chip amb-chip--glass">Late</span>, its word carrying the state, or stand it on the screen under the hero`); break; }
 /* a lead inside a head (0.7.41, the review's L3): the head holds the place's parts and its status; the lead is its own sentence after it */
 for (const n of find(top, is("amb-lead"))) for (let p = n.parent; p && p !== top; p = p.parent) if (p.cls.includes("amb-head")) { bad(n, 'a lead inside the head: the head holds the place\'s parts and its status, and the lead is its own sentence after it, <div class="amb-head">...</div> then <p class="amb-lead">Three things wait on you today.</p>'); break; }
 /* a place's head (0.7.41, G18): between the hero and the split, in this order, each at most once: the head, then the lead, then what overPanes allows.
