@@ -3,6 +3,40 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.94, one edge on every phone, and nothing cut in larger text (28 Dec 2026 MYT)
+
+Found in Stay Ledger the day it went live, at the widths of iPhones and with the phone's text made larger. Each stood here, in the parts every app
+draws, so each is mended here.
+
+- **A control alone on its line ends where the rows under it end.** A lede's act, a to-do's, a stepper and its head stopped at 22rem, which is flush
+  on a phone of 384px and 6 to 56px short of the list on an iPhone of 390 to 440. One token now, `--amb-lone` in `src/scale.css`: all of a line up to
+  28rem, and 22rem of a longer one, so a tablet and a laptop keep what they had. A bank card's 360px had the same fault from 393px, and has the same
+  mend in its own pixels.
+- **A filter in larger text.** Its menu was never narrower than 14rem, so at 200% it was 448px on any phone (at 150% too on one of 320px), and its
+  counts, with the end of every choice, were off the screen. It gives way to its room now. A choice longer than its line goes on under itself, in the
+  pill and in the menu, and is never cut; until now the pill ran past the page with a long one, at any size of text. The pill's kind and its choice
+  are parted by a word's space: 4px did not part them at twice the size, and "City All" read as one word.
+- **A save bar says its words whole.** They were held to one line and cut: from 125% text on the smallest phones, from 150% on the rest, and at 200%
+  beside a longer act none were left. The words and the act each go on to a second line, the act stands under the words where a word of each no
+  longer fits side by side, and the bar grows upward on corners that stay as they are. What follows the words stands at the bar's end, a pair of acts
+  as one act does, and a name with nowhere to part goes on under itself. The room a page keeps under itself is two lines of the
+  reader's own text (`--amb-save-h`), three in a shell under thirteen of their ems; it is the tab bar's height, as before, until about 140%. A bar
+  that has the dock alone keeps it too. A bar that needs more than that stands over the end of the page by the rest for as long as it shows.
+- **A toast** keeps its corners from its third line on: with ends round however tall, they cut into its first and last lines.
+- **A lede's figure** of more than about eight digits broke in its middle on a phone of 320px at 200%: there it is a size smaller. This and the
+  filter's pill were the two parts `MEMORY.md` noted as not holding, and Stay Ledger drew them in its own `app.css`; that block goes with its pull.
+  In a split's column it broke from 150%: it grows to 45px there, the most at which twelve characters stand whole in the narrowest column (264px).
+- **What a consumer sees change**, with its own markup as it was. At the ordinary size of text: on phones wider than 384px a lone act and a stepper,
+  and from 393px a bank card, end on the list's edge (at 440px 56px and 48px further on); a filter's long choice wraps instead of leaving the page or
+  ending in dots; a toast of three lines or more has corners of 31px. All else is for larger text. Salt Admin's bar for ticked approvals has a group of two acts of its own: at
+  200% the group now stands under the words, which were cut, at the bar's end.
+- Proved, in Chromium in the owner's face, with three looks more. One edge: 66 columns, from 320px to 700px by touch, a tablet and panes at 960,
+  1180 and 1440, at 100, 125 and 200%. The filter: five choices, one of sixty letters with no space, alone and in a row, and four menus opened, on four phones
+  and a laptop at 100, 150 and 200%. The save bar and the toast: 384 views, over the tab bar, alone and beside the rail, at four sizes of text; each
+  line's ink is held against the shape it stands in. 47 breaks, each caught alone by `scripts/mutate.mjs`: eight passed at first, two more once the bar's
+  look had been widened, and the looks now read what those broke. One showed a line that did nothing, which was taken out.
+- Left as it was: a mini bar's words are one line and are cut, which no app draws yet. Not proved: on a phone itself.
+
 ## 0.7.93, the height a person sees, a year of nights, and a name that is never cut (27 Dec 2026 MYT)
 
 Stay Ledger, the owner's record of stays, is moving to Ambient. These are the gaps that move met; two of the faults stood in Money Vault as well.
