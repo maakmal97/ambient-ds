@@ -277,6 +277,7 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | Ask for one of six or more | `Select` |
 | Ask for one of two to five, each with what it costs or brings | `Choice` |
 | Show and change how one record behaves | `Settings` |
+| Let a person choose how the app looks: one of the four moods, and Light, Dark or System | `ThemeChoice` |
 | Say a thing the screen needs said, with one or two ways to act on it (open a kept draft, or throw it away) | `Notice` with its small pills: the screen's one notice |
 | Keep the record's one main action in view, and let the queue and the record scroll apart | `Foot` |
 | Tell apart a few kinds of thing (the books a desk sells) by hue | `Kinds`: section 4 |

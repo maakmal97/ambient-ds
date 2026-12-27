@@ -8879,6 +8879,42 @@ if (look("0.7.87's deck parts")) {
   audits.push({ what: "0.7.87's deck parts", pass: !bad.length, bad });
 }
 
+/* ---- 0.7.88's choice of a mood ---- the specimen's part at 390 by touch and 1180 by mouse, light and dark, and under forced colours. Four tiles,
+   two to a row on a phone and four on a wide page, each 44px or more and drawn in its own mood in the page's mode; the name read as pixels on
+   its mesh; the one chosen told by an edge in the page's accent and by a tick, and by a tap or an arrow key it moves, and one stands chosen. */
+if (look("0.7.88's choice of a mood")) {
+  const bad = [];
+  for (const [width, touch, scheme, forced] of [[390, true, "light", "none"], [390, true, "dark", "none"], [1180, false, "light", "none"], [1180, false, "dark", "none"], [390, true, "light", "active"]]) {
+    const { context, page } = await open(width, 900, 1, { hasTouch: touch, isMobile: touch, colorScheme: scheme, forcedColors: forced }), at = `${width} ${scheme}${forced === "active" ? " forced" : ""}`, need = (what, ok) => { if (!ok) bad.push(at + ": " + what); };
+    await page.locator(".amb-looks").first().scrollIntoViewIfNeeded();
+    const read = () => page.evaluate(() => {
+      const f = document.querySelector(".amb-looks"), root = getComputedStyle(f.closest(".amb-shell") || document.documentElement), px = (c) => { const x = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); x.canvas.width = x.canvas.height = 1; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].join(); };
+      return { accent: px(getComputedStyle(f).getPropertyValue("--amb-accent")), wide: f.scrollWidth - f.clientWidth, tiles: [...f.querySelectorAll(".amb-look")].map((l) => {
+        const r = l.getBoundingClientRect(), c = l.querySelector(".amb-look__face"), s = getComputedStyle(c), i = l.querySelector("input"), n = document.createElement("i"); n.setAttribute("data-mood", i.value); f.closest("[data-mood]").append(n); const own = getComputedStyle(n), out = { v: i.value, on: i.checked, x: r.left, y: r.top, w: r.width, h: r.height, edge: px(getComputedStyle(l).borderTopColor), ring: getComputedStyle(l).outlineStyle + " " + getComputedStyle(l).outlineWidth, tick: getComputedStyle(c.querySelector("svg")).visibility, mesh: ["--amb-mesh-1", "--amb-mesh-2", "--amb-mesh-3", "--amb-base"].map((k) => px(s.getPropertyValue(k))).join(" "), own: ["--amb-mesh-1", "--amb-mesh-2", "--amb-mesh-3", "--amb-base"].map((k) => px(own.getPropertyValue(k))).join(" "), painted: s.backgroundImage !== "none" && px(s.backgroundColor) === px(s.getPropertyValue("--amb-base")), ink: px(s.color) === px(s.getPropertyValue("--amb-ink")), size: parseFloat(s.fontSize) }; n.remove(); return out; }) };
+    });
+    const a = await read(), rows = new Set(a.tiles.map((t) => Math.round(t.y))).size, on = (r) => r.tiles.filter((t) => t.on).map((t) => t.v).join();
+    need(`tiles ${a.tiles.map((t) => t.v)}`, a.tiles.map((t) => t.v).join() === "lagoon,flare,dusk,slate");
+    need(`${rows} rows`, rows === (width === 390 ? 2 : 1));
+    need(`runs ${a.wide}px past its width`, a.wide <= 0);
+    for (const t of a.tiles) {
+      need(`${t.v} is ${t.w.toFixed(0)} by ${t.h.toFixed(0)}, its name ${t.size}px`, t.w >= 44 && t.h >= 44 && t.size >= 12);
+      if (forced === "none") need(`${t.v} is not drawn in its own mood`, t.mesh === t.own && t.painted && t.ink);
+    }
+    if (forced === "none") need("two tiles draw one mesh", new Set(a.tiles.map((t) => t.mesh)).size === 4);
+    const told = (r, how) => { for (const t of r.tiles) { need(`${how}: ${t.v}'s tick is ${t.tick}`, (t.tick === "visible") === t.on); if (forced === "none") need(`${how}: ${t.v}'s edge ${t.on ? "is not" : "is"} the page's accent`, (t.edge === r.accent) === t.on); else need(`${how}: ${t.v}'s ring ${t.ring}`, t.ring.startsWith("solid") === t.on); } };
+    need(`chosen at first: ${on(a)}`, on(a) === "lagoon"); told(a, "at first");
+    const dusk = page.locator(".amb-looks").first().locator(".amb-look").nth(2);
+    if (touch) await dusk.tap(); else await dusk.click();
+    await page.waitForTimeout(350); const b = await read(); need(`chosen by a tap: ${on(b)}`, on(b) === "dusk"); told(b, "after a tap");
+    if (!touch) { await page.keyboard.press("ArrowRight"); await page.waitForTimeout(350); const c = await read(); need(`chosen by an arrow: ${on(c)}`, on(c) === "slate"); need(`the focus on it is ${c.tiles[3].ring}`, c.tiles[3].ring === "solid 2px"); }
+    if (forced === "none") { const f = page.locator(".amb-looks").first(); await f.screenshot({ path: resolve(SHOTS, `${width}-choice-of-a-mood-${scheme}.jpg`), type: "jpeg", quality: 90 }); }
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.88's choice of a mood: four tiles, each in its own, one chosen${bad.length ? "\n        " + bad.slice(0, 14).join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.88's choice of a mood", pass: !bad.length, bad });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 if (look("reduced motion")) {
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });

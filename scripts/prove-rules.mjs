@@ -2906,6 +2906,26 @@ CASES.push(
       ["deck 87: shares of more than the whole", H("amb-col-20", "amb-col-60"), "shares come to 110"],
     ];
   })(),
+  /* 0.7.88: the choice of a mood, in the work screen's open record */
+  ...(() => {
+    const TILE = (v, w, on = "") => `<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="theme" value="${v}"${on}><span class="amb-look__face amb-mesh" data-mood="${v}">${w}<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-check"/></svg></span></label>`;
+    const LOOKS = '<fieldset class="amb-looks"><legend class="amb-field__label">Theme</legend>' + TILE("lagoon", "Lagoon", " checked") + TILE("flare", "Flare") + TILE("dusk", "Dusk") + TILE("slate", "Slate") + "</fieldset>";
+    const L = (...ab) => { let t = LOOKS; for (let i = 0; i < ab.length; i += 2) { if (!t.includes(ab[i])) throw new Error("not in the choice of mood: " + ab[i]); t = t.replace(ab[i], () => ab[i + 1]); } return work.replace(foot, t + foot); };
+    return [
+      ["mood 88: the four moods to choose from", L(), null],
+      ["mood 88: a tile that shows one mood and gives another", L('data-mood="flare"', 'data-mood="dusk"'), 'whose radio gives "flare" shows the mood "dusk"'],
+      ["mood 88: a tile that shows the page's own mood", L(' data-mood="slate"', ""), 'whose radio gives "slate" shows the mood "of the page"'],
+      ["mood 88: three moods", L(TILE("slate", "Slate"), ""), "once each and in this order"],
+      ["mood 88: a mood twice", L(TILE("slate", "Slate"), TILE("dusk", "Dusk")), "once each and in this order"],
+      ["mood 88: none chosen", L(" checked", ""), "a choice of mood with none chosen"],
+      ["mood 88: two chosen", L('value="dusk"', 'value="dusk" checked'), "a choice of mood with 2 chosen"],
+      ["mood 88: radios of two names", L('name="theme" value="dusk"', 'name="look" value="dusk"'), "carry different names"],
+      ["mood 88: a mood on the label", L('<label class="amb-look">', '<label class="amb-look" data-mood="lagoon">'), "on the tile's label"],
+      ["mood 88: no legend", L('<legend class="amb-field__label">Theme</legend>', ""), "a choice of mood is"],
+      ["mood 88: a tile with no tick", L('<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-check"/></svg>', ""), "a choice of mood holds four tiles"],
+      ["mood 88: a tile that names no mood", L(">Lagoon<", "><"), "a choice of mood holds four tiles"],
+    ];
+  })(),
   ["an empty column head with no scope", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', "<th></th>"), "an empty column head"],
 );
 let wrong = 0;
