@@ -36,7 +36,8 @@
  * time that ages and what a page keeps (0.7.54), data-amb-age off a <time>, written other than bare or plain, with a datetime that has
  * no offset or with no words, data-amb-stale with no age or outside 1 to 1440, and data-amb-keep on anything but a <details> or a sheet,
  * with a value, with no id or with an id another element carries, and is-live off a ringed thumb, or on one in a row whose second line
- * says nothing in amb-pos, or outside a row and a sheet's head; and, for the
+ * says nothing in amb-pos, or outside a row and a sheet's head; and a tag or an attribute spelled so that a rule could miss it, anything
+ * loaded from or sent to another origin, and a tag that brings in another page, a player or a head of its own; and, for the
  * hour (rule 14), data-amb-hour on anything but a shell, with no data-mood beside it, or beside slate. A body that carries
  * data-amb-hour gets src/hour.js inline in its head, so the first frame is in the hour's mood; any other body gets neither
  * the script nor the hour's block of tokens.css.
@@ -55,7 +56,58 @@ const [bodyPath, outPath, title] = args.filter((a) => !a.startsWith("--"));
 if (!bodyPath || !outPath || !title) { console.log('usage: node scripts/build-page.mjs <body.html> <out.html> "<Title>" [--artifact]'); process.exit(2); }
 const read = (...p) => readFileSync(resolve(...p), "utf8").replace(/\r\n/g, "\n");
 const CSS = read(ROOT, "src", "tokens.css").trimEnd() + "\n" + read(ROOT, "src", "ambient.css"), JS = read(ROOT, "src", "ambient.js"), HOUR = read(ROOT, "src", "hour.js"), SPRITE = read(ROOT, "src", "icons.svg").trim();
-const body = read(bodyPath);
+const source = read(bodyPath);
+/* ---- the body as a browser reads it. Every rule below reads this copy, never the file: a comment is blank, a tag's name and an
+   attribute's are in small letters, a value stands in double quotes. Each character keeps its place, so a line's number is the file's.
+   What a rule could still miss by its spelling (capitals, no quotes, no space before it, a slash before it) is kept in ODD and refused,
+   so a rule that looks for class="..." finds every class there is ---- */
+const PIECES = [], ODD = [], SCRIPTS = [];
+/* the names SVG writes with a capital inside them: the browser knows them so */
+const CAMEL = new Set(["linearGradient", "radialGradient", "clipPath", "textPath", "viewBox", "preserveAspectRatio", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "gradientUnits", "gradientTransform", "patternUnits", "patternContentUnits", "patternTransform", "clipPathUnits", "maskUnits", "maskContentUnits", "spreadMethod", "startOffset", "textLength", "lengthAdjust", "pathLength"]);
+const small = (name) => (CAMEL.has(name) ? name : name.toLowerCase());
+const body = (() => {
+  const from = (re, i) => { re.lastIndex = i; return re.exec(source); };
+  const TEXT = /[^<]+/y, COMMENT = /<!--(?:-?>|[\s\S]*?--!?>)/y, CLOSE = /<\/([a-zA-Z][^\t\n\f\r />]*)([^>]*)>/y, OPEN = /<([a-zA-Z][^\t\n\f\r />]*)/y, GAP = /[\t\n\f\r /]*/y;
+  const ATTR = /(=?[^\t\n\f\r />=]*)(?:([\t\n\f\r ]*=[\t\n\f\r ]*)(?:"([^"]*)"|'([^']*)'|([^\t\n\f\r >]*)))?/y;
+  let out = "", i = 0, m;
+  while (i < source.length) {
+    if ((m = from(TEXT, i))) { PIECES.push({ text: m[0] }); out += m[0]; i += m[0].length; continue; }
+    if ((m = from(COMMENT, i))) { out += m[0].replace(/[^\n]/g, " "); i += m[0].length; continue; }
+    if ((m = from(CLOSE, i))) {
+      const tag = small(m[1]);
+      if (tag !== m[1] || m[2].trim()) ODD.push({ at: i, what: `${m[0]} closes an element: write it </${tag}>, in small letters and with nothing after the name` });
+      PIECES.push({ close: tag.toLowerCase() }); out += `</${tag}${m[2]}>`; i += m[0].length; continue;
+    }
+    if (!(m = from(OPEN, i))) {
+      if (/[!?/]/.test(source[i + 1] || "")) ODD.push({ at: i, what: source.startsWith("<!--", i) ? "a comment that never closes, so the browser reads no more of the page: end it with -->" : `"${source.slice(i, i + 12)}" opens nothing a page has: a comment is <!-- words -->, and a less-than sign in words is &lt;` });
+      out += "<"; i++; continue;
+    }
+    const tag = small(m[1]), at = i, names = new Map(), written = new Map(), odd = [];
+    let read = "", p = i + m[0].length, closed = false;
+    while (!closed) {
+      const gap = from(GAP, p)[0]; p += gap.length; read += gap;
+      if (source[p] === ">") { closed = true; p++; break; }
+      if (p >= source.length) break;
+      const a = from(ATTR, p), [all, name, eq = "", dbl, sgl, none] = a, key = small(name), value = dbl ?? sgl ?? none;
+      if (none !== undefined && /^["']/.test(none)) break;
+      if (!/^[\t\n\f\r ]+$/.test(gap) || key !== name || !/^[a-z][a-zA-Z0-9:._-]*$/.test(key) || none !== undefined || (eq && eq !== "=")) odd.push([key, `${all.slice(0, 60)} on <${tag}>${gap.includes("/") ? ", after a slash" : ""}: an attribute is written ${/^[a-z][a-zA-Z0-9:._-]*$/.test(key) ? key : "name"}="value", in small letters, its value in quotes, with a space before it and no slash`]);
+      if (!names.has(key.toLowerCase())) { names.set(key.toLowerCase(), value); written.set(key.toLowerCase(), name); }
+      read += key + eq + (none !== undefined || value === undefined ? value || "" : `"${value.replace(/"/g, "'")}"`); p += all.length;
+    }
+    if (!closed) { ODD.push({ at, what: `<${m[1]} never closes: a quote or its > is missing, so the browser takes what follows for part of it` }); out += source.slice(i); break; }
+    if (tag !== m[1] || (!CAMEL.has(tag) && !/^[a-z][a-z0-9-]*$/.test(tag))) ODD.push({ at, tag, what: `<${m[1]}> is not how a tag is written: its name is in small letters, <${tag.replace(/[^a-zA-Z0-9-][\s\S]*/, "")}>, with a space before its first attribute` });
+    for (const [name, what] of odd) ODD.push({ at, tag, name, what });
+    PIECES.push({ tag: tag.toLowerCase(), attrs: read, names, written, at }); out += `<${tag}${read}>`; i = p;
+    /* what stands in a script or a style element is no markup, whatever signs it holds */
+    if (tag === "script" || tag === "style") {
+      const end = source.slice(i).search(new RegExp(`</${tag}[\\t\\n\\f\\r />]`, "i")), text = end < 0 ? source.slice(i) : source.slice(i, i + end);
+      if (end < 0) ODD.push({ at, what: `<${tag}> never closes: end it with </${tag}>` });
+      if (tag === "script") SCRIPTS.push({ at: i, text });
+      PIECES.push({ text }); out += text; i += text.length;
+    }
+  }
+  return out;
+})();
 
 /* ---- the rules a page can be read for ---- */
 const known = new Set([...read(ROOT, "src", "ambient.css").match(/\.amb-[a-zA-Z0-9_-]+/g)].map((c) => c.slice(1)).concat(["amb", "is-off", "is-error", "is-num", "is-day", "is-on", "is-over", "is-copied", "is-done", "is-now", "is-slow", "is-past", "is-today", "is-live", "is-seen", "is-flash"]));
@@ -63,19 +115,20 @@ const icons = new Set([...SPRITE.matchAll(/id="amb-([a-z-]+)"/g)].map((m) => m[1
 const wrong = [];
 const line = (i) => body.slice(0, i).split("\n").length;
 for (const m of body.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/).filter(Boolean)) if (!known.has(c)) wrong.push(`line ${line(m.index)}: the class "${c}" is not in Ambient`);
-for (const m of body.matchAll(/\sstyle\s*=/g)) wrong.push(`line ${line(m.index)}: a style attribute`);
-for (const m of body.matchAll(/<style[\s>]/g)) wrong.push(`line ${line(m.index)}: a style element (a page adds no CSS of its own)`);
+/* in the page itself both are read off the tree, below; here, in the markup a script writes */
+for (const s of SCRIPTS) for (const m of s.text.matchAll(/\sstyle\s*=|<style[\s>]/gi)) wrong.push(`line ${line(s.at + m.index)}: ${m[0][0] === "<" ? "a style element" : "a style attribute"} written by a script: the page adds no CSS of its own, so the script sets a class`);
 /* a source's filing number, (#014), is no colour: nothing in a body can use one written that way. Nor is a character written by its
    number, &#160;, a filing number: the & before it says so */
 for (const m of body.matchAll(/(?<![(&])#[0-9a-fA-F]{3,8}\b(?![^<]*<\/use>)|rgba?\(|hsla?\(|oklch\(/g)) if (!/^#amb-/.test(body.slice(m.index, m.index + 5))) wrong.push(/^#\d+$/.test(m[0]) ? `line ${line(m.index)}: a filing number written loose (${m[0]}): each stands in brackets of its own, (${m[0]}), so two read (#021) and (#022), never (#021, #022)` : `line ${line(m.index)}: a colour written out (${m[0]})`);
 for (const m of body.matchAll(/href="#amb-([a-z-]+)"/g)) if (!icons.has(m[1])) wrong.push(`line ${line(m.index)}: no icon called "${m[1]}"`);
 for (const m of body.matchAll(/<button\b([^>]*)>\s*<svg\b[^>]*>\s*<use[^>]*\/>\s*<\/svg>\s*<\/button>/g)) if (!/aria-label="[^"]+"/.test(m[1])) wrong.push(`line ${line(m.index)}: a button that holds only an icon has no aria-label`);
 for (const m of body.matchAll(/<svg class="amb-icon[^"]*"(?![^>]*aria-hidden="true")/g)) wrong.push(`line ${line(m.index)}: an icon without aria-hidden="true"`);
-for (const m of body.matchAll(new RegExp("[" + String.fromCharCode(0x2013, 0x2014) + "]", "g"))) wrong.push(`line ${line(m.index)}: an en or em dash`);
+/* a dash is one in a comment too, so these two read the file itself */
+for (const m of source.matchAll(new RegExp("[" + String.fromCharCode(0x2013, 0x2014) + "]", "g"))) wrong.push(`line ${line(m.index)}: an en or em dash`);
 /* a dash by its name or its number is the same dash to whoever reads the page */
-for (const m of body.matchAll(/&(?:[mn]dash;|#0*821[12](?![0-9])|#[xX]0*201[34](?![0-9a-fA-F]))/g)) wrong.push(`line ${line(m.index)}: an en or em dash, written by its name or its number (${m[0]}): write a comma, a colon or the word "to"`);
+for (const m of source.matchAll(/&(?:[mn]dash;|#0*821[12](?![0-9])|#[xX]0*201[34](?![0-9a-fA-F]))/g)) wrong.push(`line ${line(m.index)}: an en or em dash, written by its name or its number (${m[0]}): write a comma, a colon or the word "to"`);
 for (const m of body.matchAll(/<(html|head|body)\b/g)) wrong.push(`line ${line(m.index)}: a <${m[1]}> tag (write only what stands inside the page)`);
-for (const m of body.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) if (!/class="[^"]*\bamb-/.test(m[2]) && !/type="hidden"/.test(m[2])) wrong.push(`line ${line(m.index)}: a bare <${m[1]}> (a field's control carries amb-input, a switch amb-switch, a file input amb-vh inside .amb-drop)`);
+for (const m of body.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) if (!/\sclass="[^"]*\bamb-/.test(m[2]) && !/type="hidden"/.test(m[2])) wrong.push(`line ${line(m.index)}: a bare <${m[1]}> (a field's control carries amb-input, a switch amb-switch, a file input amb-vh inside .amb-drop)`);
 const count = (re) => (body.match(re) || []).length;
 const h1 = count(/<h1\b/g), frames = count(/class="amb-frame[ "]/g);
 if (h1 !== 1) wrong.push(`${h1} h1 headings: a page has one. On a board it is .amb-board__title and each screen's .amb-hero__title is an h2; on a page of one screen, and in a document, it is the .amb-hero__title`);
@@ -91,17 +144,16 @@ for (const m of body.matchAll(/<div class="amb-shell[^"]*"(?![^>]*data-mood=)/g)
 for (const m of body.matchAll(/\sdata-mood="([^"]*)"/g)) if (!["lagoon", "flare", "dusk", "slate"].includes(m[1])) wrong.push(`line ${line(m.index)}: no mood called "${m[1]}": data-mood is lagoon, flare, dusk or slate`);
 for (const m of body.matchAll(/\sdata-theme="([^"]*)"/g)) if (!["light", "dark"].includes(m[1])) wrong.push(`line ${line(m.index)}: no theme called "${m[1]}": data-theme is light or dark, and a page with none follows the device`);
 /* ---- the page as a tree, for the rules that turn on what stands inside what ---- */
-const VOID = new Set(["input", "br", "img", "hr", "use", "polyline", "polygon", "path", "circle", "rect", "line", "col", "wbr"]);
+const VOID = new Set(["input", "br", "img", "hr", "use", "polyline", "polygon", "path", "circle", "rect", "line", "col", "wbr", "link", "meta", "base", "embed", "frame", "source", "track", "area"]);
 const top = { tag: "#top", attrs: "", cls: [], kids: [] };
 {
   let at = top;
-  for (const m of body.matchAll(/<!--[\s\S]*?-->|<\/([a-zA-Z0-9]+)\s*>|<([a-zA-Z0-9]+)((?:"[^"]*"|[^>"])*)>|[^<]+/g)) {
-    if (m[0].startsWith("<!--")) continue;
-    if (m[1]) { let up = at; while (up !== top && up.tag !== m[1].toLowerCase()) up = up.parent; if (up !== top) at = up.parent; continue; }
-    if (!m[2]) { at.kids.push({ text: m[0] }); continue; }
-    const n = { tag: m[2].toLowerCase(), attrs: m[3], cls: (/\bclass="([^"]*)"/.exec(m[3]) || ["", ""])[1].split(/\s+/).filter(Boolean), kids: [], parent: at, at: m.index };
+  for (const x of PIECES) {
+    if (x.close) { let up = at; while (up !== top && up.tag !== x.close) up = up.parent; if (up !== top) at = up.parent; continue; }
+    if (!x.tag) { at.kids.push({ text: x.text }); continue; }
+    const n = { tag: x.tag, attrs: x.attrs, names: x.names, written: x.written, cls: (x.names.get("class") || "").split(/\s+/).filter(Boolean), kids: [], parent: at, at: x.at };
     at.kids.push(n);
-    if (!VOID.has(n.tag) && !/\/\s*$/.test(m[3])) at = n;
+    if (!VOID.has(n.tag) && !/\/\s*$/.test(x.attrs)) at = n;
   }
 }
 const find = (n, test, out = []) => { for (const k of n.kids) if (k.tag) { if (test(k)) out.push(k); find(k, test, out); } return out; };
@@ -142,10 +194,30 @@ for (const n of HOURLY) {
   }
 }
 
-/* ---- rule 1: no handler attribute (0.7.80). The page's own policy would refuse it, so the control would be drawn and do nothing ---- */
+/* ---- rule 1: no style, no handler (0.7.80), nothing from another origin, and no colour in an attribute. The page's own policy would refuse
+   each, so the part would be drawn and do nothing. A link's address may go anywhere: it is opened by a person, not loaded by the page ---- */
+const OTHER_PAGE = "a page shows no other page and no player. Say what it is and link to it: <a class=\"amb-link\" href=\"https://...\">Its name</a>", HEAD = "the builder writes the page's head, its styles and its icon. Take it out";
+const MOVES = "the stylesheet moves things and nothing else does. Take it out";
+const NO_TAG = { link: HEAD, meta: HEAD, base: HEAD, iframe: OTHER_PAGE, frame: OTHER_PAGE, object: OTHER_PAGE, embed: OTHER_PAGE, audio: OTHER_PAGE, video: OTHER_PAGE, source: 'a picture is one <img> with one src, "./photo.jpg" or data:image/...', font: "words take their size, face and colour from a class. Take it out and keep its words", animate: MOVES, set: MOVES, animatetransform: MOVES, animatemotion: MOVES };
+const LOADS = ["src", "srcset", "poster", "background", "action", "formaction", "ping", "href", "xlink:href"], PAINTS = ["filter", "mask", "clip-path", "cursor", "marker", "marker-start", "marker-mid", "marker-end"], COLOURS = ["fill", "stroke", "color", "bgcolor", "stop-color", "flood-color", "lighting-color"];
+/* an address as the browser reads it: a character written by its number or its name is that character, a tab or a line break inside is nothing */
+const address = (v) => v.replace(/&#(?:x([0-9a-f]+)|(\d+));?/gi, (all, hex, ten) => { const c = hex ? parseInt(hex, 16) : +ten; return c < 0x110000 ? String.fromCodePoint(c) : all; })
+  .replace(/&(colon|sol|bsol|Tab|NewLine);/g, (all, w) => ({ colon: ":", sol: "/", bsol: "\\", Tab: "", NewLine: "" })[w]).replace(/[\t\n\r]/g, "").replace(/^[\0-\x20]+/, "");
+const AWAY = /^(?:[\\/]{2}|\\|(?!data:image\/)[a-z][a-z0-9+.-]*:)/i;
+/* a srcset names several, each after a comma or a space; a picture in the page holds commas of its own */
+const away = (name, v) => (name === "srcset" ? address(v.replace(/[\t\n\r]/g, " ")).replace(/data:image\/\S*/gi, "").split(/[\s,]+/) : [address(v)]).find((x) => AWAY.test(x));
+for (const o of ODD) if (!(o.tag in NO_TAG) && !(o.name && /^(?:style$|on)/i.test(o.name))) wrong.push(`line ${line(o.at)}: ${o.what}`);
 for (const n of find(top, () => true)) {
-  const on = /(?:^|\s)(on[a-z]+)\s*=/i.exec(n.attrs.replace(/=\s*(?:"[^"]*"|'[^']*')/g, "= "));
-  if (on) bad(n, `${on[1]} on ${open(n)}: an attribute that runs a script is refused by the page's own policy, so it would do nothing. Take it off, give the element an id and listen for it in a <script> after the shell`);
+  if (n.tag === "style") bad(n, "a style element (a page adds no CSS of its own)");
+  if (n.tag in NO_TAG) { bad(n, `a <${n.tag}>: ${NO_TAG[n.tag]}`); continue; }
+  for (const [name, v = ""] of n.names) {
+    if (name === "style") bad(n, `a style attribute on ${open(n)}: a part takes its look from its class. Take it off`);
+    else if (/^on/.test(name)) bad(n, `${n.written.get(name)} on ${open(n)}: an attribute that runs a script is refused by the page's own policy, so it would do nothing. Take it off, give the element an id and listen for it in a <script> after the shell`);
+    else if (COLOURS.includes(name)) bad(n, `a ${name} written on a <${n.tag}>: a mark takes its colour from its class and never from an attribute. The series are amb-series-1 to amb-series-4, in the order of the legend`);
+    else if (PAINTS.includes(name) && /url\(\s*["']?(?!["']?\s*#)/i.test(address(v))) bad(n, `${name} on ${open(n)} points outside the page: it names a part of the same drawing, url(#its-id)`);
+    else if (n.tag === "a" && /href$/.test(name)) { if (/^(?:javascript|vbscript|data):/i.test(address(v))) bad(n, `a link to "${v.slice(0, 40)}": a link goes to an address. What runs something is a <button>, listened for in a <script> after the shell`); }
+    else if (LOADS.includes(name) && away(name, v)) bad(n, `${name}="${v.slice(0, 60)}" on <${n.tag}>: nothing on a page loads from or sends to another origin. ${n.tag === "script" ? "Write the script itself inside the page" : ["action", "formaction"].includes(name) ? "Take it off and listen for the press in a <script> after the shell" : 'A picture is a file beside the page ("./photo.jpg") or stands in it (data:image/...), and an address is given as a link, <a class="amb-link" href="https://...">Its name</a>'}`);
+  }
 }
 
 /* ---- evidence: one of four words, and a source in one format ---- */
@@ -157,7 +229,7 @@ for (const n of find(top, is("amb-claim"))) {
   const lv = els(n), at = lv[0], cls = LEVELS.filter((v) => n.cls.includes("amb-claim--" + v)), word = said(n, "amb-claim__level");
   if (at || cls.length) {
     const pc = at ? (/^(\d+)% confident$/.exec(said(at)) || [])[1] : undefined;
-    if (lv.length !== 1 || at.tag !== "span" || at.cls.join(" ") !== "amb-claim__level" || find(at, () => true).length || !LEVELS.includes(pc) || n.kids[n.kids.length - 1] !== at || !/\s$/.test(body.slice(n.at, at.at))) bad(n, `an evidence word's level reads "${at ? said(at) : ""}": ${LEVEL_IS}`);
+    if (lv.length !== 1 || at.tag !== "span" || at.cls.join(" ") !== "amb-claim__level" || find(at, () => true).length || !LEVELS.includes(pc) || n.kids[n.kids.length - 1] !== at || !/\s$/.test(source.slice(n.at, at.at))) bad(n, `an evidence word's level reads "${at ? said(at) : ""}": ${LEVEL_IS}`);
     else if (cls.length !== 1 || cls[0] !== pc) bad(n, `an evidence word that says ${pc}% confident with ${cls.length ? "amb-claim--" + cls.join(" and amb-claim--") : "no class for it"}: the mark is filled by the class, so the two say the same: ${LEVEL_IS}`);
     if (!["estimate", "assumption"].includes(kind[0])) bad(n, `a level on ${CLAIMS[kind[0]] || "an evidence word"}: Verified is certain and Unverified is not known, so only an Estimate or an Assumption carries one`);
   }
@@ -541,7 +613,7 @@ const CALL_IS = '<a class="amb-call" href="#note-1" id="call-1" aria-label="Note
     const n = String(i + 1), sheet = !!within(c, "amb-paper");
     if (sheet ? c.tag !== "sup" || said(c) !== n || attr(c, "href") !== undefined : c.tag !== "a" || said(c) !== n || attr(c, "href") !== "#note-" + n || attr(c, "id") !== "call-" + n || attr(c, "aria-label") !== "Note " + n) bad(c, `the page's ${i ? "call " + n : "first call"} to a note reads "${said(c)}": notes are numbered in the order they are called, each called once: ${sheet ? `on a paper, where nothing is pressed, <sup class="amb-call">${n}</sup>` : CALL_IS.replace(/1/g, n)}`);
     if (!inWords(c)) bad(c, "a note called outside a sentence: a call stands straight after the words it is about, in a paragraph, a basis or a finding. Never in a heading, a tile's figure or a table of figures");
-    if (/\s$/.test(body.slice(0, c.at))) bad(c, "a space before a note's call: it stands straight after the word or the full stop it follows, or it falls on the next line alone");
+    if (/\s$/.test(source.slice(0, c.at))) bad(c, "a space before a note's call: it stands straight after the word or the full stop it follows, or it falls on the next line alone");
   });
   items.forEach((li, i) => {
     const n = String(i + 1), k = els(li), sheet = !!within(li, "amb-paper"), back = k[1], use = back && find(back, (x) => x.tag === "use")[0];
@@ -747,7 +819,6 @@ function placeMap(f, kids, map) {
   const back = far.findIndex((x, i) => i && x[1] < far[i - 1][1]);
   if (stay && back > 0) bad(key, `place ${far[back][0]} is ${far[back][1].toLocaleString("en-GB")} m away and place ${far[back - 1][0]} before it ${far[back - 1][1].toLocaleString("en-GB")} m: the places are numbered nearest first, so the key reads outwards from the stay. Number them again, on the map and in the key`);
 }
-for (const m of body.matchAll(/<(svg|g|rect|polyline|polygon|path|line|circle|text)\b[^>]*?\s(fill|stroke|color)\s*=/g)) wrong.push(`line ${line(m.index)}: a ${m[2]} written on a <${m[1]}>: a mark takes its colour from its class and never from an attribute. The series are amb-series-1 to amb-series-4, in the order of the legend`);
 for (const f of find(top, is("amb-chart"))) {
   const kids = els(f), cap = kids[0], plot = kids.find(is("amb-chart__plot")), shareBar = kids.find(is("amb-chart__share")), cal = kids.find(is("amb-cal")), leg = kids.find(is("amb-legend"));
   if (f.tag !== "figure" || !cap || cap.tag !== "figcaption" || !cap.cls.includes("amb-chart__title") || !said(cap, "amb-chart__note")) { bad(f, 'a chart with no title: a chart is <figure class="amb-chart"> and opens with <figcaption class="amb-chart__title">What is measured, its unit</figcaption>'); continue; }
@@ -2941,7 +3012,7 @@ if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " +
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 /* 0.7.89: each link's words in their own layer, where the body has not written it (src/ambient.css, .amb-link) */
 const LINK_WORDS = /(<a\b(?=[^>]*\sclass=(["'])(?:[^"']*\s)?amb-(?:link|msg__url)(?:\s[^"']*)?\2)[^>]*>)([\s\S]*?)(<\/a>)/g;
-const inner = `${SPRITE}\n${body.trim().replace(LINK_WORDS, (all, from, q, w, to) => (/^\s*<span>[\s\S]*<\/span>\s*$/.test(w) ? all : from + "<span>" + w + "</span>" + to))}`;
+const inner = `${SPRITE}\n${source.trim().replace(LINK_WORDS, (all, from, q, w, to) => (/^\s*<span>[\s\S]*<\/span>\s*$/.test(w) ? all : from + "<span>" + w + "</span>" + to))}`;
 /* 0.7.84: the page's own ground, seen where a phone pulls the page past its end: a page of one shell takes that shell's mood, its theme where
    it holds one and its hour, on <html> (before, every page showed Lagoon's ground there). A board of frames keeps the default ground it is
    drawn on. A page for the Artifact tool has no html of its own to write on, so a line of script sets the same attributes on the host's */

@@ -3,6 +3,30 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## After 0.7.90, no version: the builder reads a page as a browser does (27 Dec 2026 MYT)
+
+Nothing a page or an app draws has changed, so no version was raised and no app has anything to pull. The next version's entry takes this in.
+The owner's word of 27 Dec 2026: "Complete the high severity findings in new sessions". Three of the seven were in `scripts/build-page.mjs`.
+
+- **The cause.** The builder's rules looked for markup by one spelling (`class="..."`, ` style=`), so the same markup spelled another way built, and
+  a comment was read as markup. It now reads the body once as a browser does, tag by tag, and every rule reads that copy: comments blank, names in
+  small letters, values in double quotes, a script's own text no markup. A line's number is still the file's.
+- **Refused now, each naming its fix.** A style or a handler in capitals, with no space before it, after a slash or with no quotes; a class the system
+  has not got however it is quoted; a tag, an attribute or a closing tag in capitals; an attribute with no quotes, after a slash or run into the
+  last; a tag, a comment or a script that never closes; `<!` or `<?` that opens no comment.
+- **Another origin (rule 1).** Any address that loads or sends (`src`, `srcset`, `poster`, `background`, `action`, `formaction`, `ping`, and `href` on
+  all but a link) with a scheme other than `data:image/`, with `//` or with a backslash, a character by its number read as that character. The tags
+  `link`, `meta`, `base`, `iframe`, `frame`, `object`, `embed`, `audio`, `video` and `source`, and a drawing's own `set` and `animate`, whatever they
+  hold. A link may go to any address and may not run a script.
+- **Colour.** `<font>`, and `bgcolor`, `color`, `fill`, `stroke` and their like on any element; before, only on eight of a drawing's.
+- **Builds now, and did not.** A comment that holds an old class name or a colour; the word "style" before an equals sign in a sentence. A dash in a
+  comment is still refused (rule 11). An attribute in single quotes still builds, and what it says is now read.
+- Proved: 81 new cases (`--only spelling`, `--only "another origin"`, `--only "colour by"`), and 73 breaks of the builder each caught alone by
+  `scripts/mutate.mjs`. The 410 bodies that built before (the prover's, the artifact's and the seven plans here and in `salt-command`) were each built
+  by both builders, and the finished pages are the same to the byte.
+- Not read: what a page's own script does (an `import`, a `fetch`, an address it sets). The builder reads a script's text for a style, a class, a
+  colour and a dash alone.
+
 ## After 0.7.90, no version: the tools say what is wrong, and the builder's first rules are proved (27 Dec 2026 MYT)
 
 Nothing a page or an app draws has changed, so no version was raised and no app has anything to pull. The next version's entry takes this in.
