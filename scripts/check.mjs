@@ -103,7 +103,7 @@ ok("every type token is 12px or more", SIZES.length >= 11 && SIZES.every((m) => 
   /* a keyboard that covers a page shrinks the visual viewport alone: a script that sized a part by it would undo the two tokens */
   const follows = readdirSync(resolve(ROOT, "src")).filter((f) => /visualViewport|--amb-(?:h|under)\b.*setProperty|setProperty\([^)]*--amb-(?:h|under)\b/.test(read("src", f)));
   ok("nothing in src reads the visual viewport or sets --amb-h by script: a keyboard moves neither the height nor what stands on it", !follows.length, follows.join(", "));
-  const loose = [...ambient.matchAll(/([^{}]+)\{([^{}]*position:\s*fixed[^{}]*)\}/g)].filter((m) => !m[2].includes("var(--amb-under)") && m[1].trim() !== ".amb-toast[popover]").map((m) => m[1].trim());
+  const loose = [...ambient.matchAll(/([^{}]+)\{([^{}]*position\s*:\s*fixed[^{}]*)\}/gi)].filter((m) => !/(?:bottom|inset[\w-]*)\s*:[^;]*var\(\s*--amb-under\b/i.test(m[2]) && m[1].trim() !== ".amb-toast[popover]").map((m) => m[1].trim());
   ok("what is fixed to the window stands on --amb-under (the toast alone, which comes from the top, does not)", !loose.length, loose.join(", "));
   ok("a sheet stands on --amb-under at both widths, since it is fixed to the window's foot", /\.amb-sheet \{ position: fixed; inset: auto 0 var\(--amb-under\) 0;/.test(ambient.replace(/\s+/g, " ")) && /\.amb-sheet \{ --amb-sheet-end: var\(--amb-space-5\); inset: 0 0 var\(--amb-under\) 0;/.test(ambient));
 }

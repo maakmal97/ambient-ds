@@ -9660,10 +9660,10 @@ if (look("0.7.93's sum in a setting")) {
   audits.push({ what: "0.7.93's sum in a setting", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.93's long names in a list ---- the same eighteen rows twice, ordinary and long (amb-row--long): a name of forty letters and a short one,
-   with a figure, a figure and its word, nothing but the open mark, no second line, one short word, no open mark, and each size of thumb; in a shell 320 and 384
+/* ---- 0.7.93's long names in a list ---- the same nineteen rows twice, ordinary and long (amb-row--long): a name of forty letters and a short one,
+   with a figure, a figure and its word, nothing but the open mark, no second line, one short word, no open mark, and each size of thumb; in a shell 320, 360 and 384
    wide by touch, 390 with the text at 150%, held to a pane of 280, 300 and 440 (at 150% too), in a list 720 wide, and 384 in forced colours. No
-   name in the long list is cut, in views where the ordinary list cuts some. From 20 of the reader's ems a name runs from the thumb to the open mark; its words and
+   name in the long list is cut, nor its words, in views where the ordinary list cuts some. From 20 of the reader's ems a name runs from the thumb to the open mark; its words and
    its figure stand on one baseline where they share a line, and the figure ends where the name's line does; a figure's word is always under it, whole, its end
    at the figure's, so the figures of a list stand in one place; the thumb and the open mark stand on the row's middle, at its two ends, 8px of the row over a thumb; nothing in a row runs over
    another thing or out of the row; a row of one figure whose name is one line is 72px at most (88 round a 72px thumb); and a row that trails nothing but its
@@ -9674,18 +9674,18 @@ if (look("0.7.93's long names in a list")) {
   const bad = [], seen = [], mark = '<svg class="amb-icon amb-row__more" aria-hidden="true"><use href="#amb-chevron"/></svg>', LONG = "Lantern Quarter Residences at Canal Side";
   const sum = (f) => `<span class="amb-row__amount"><span class="amb-unit">MYR</span> ${f}</span>`, two = (f, word) => `<span class="amb-row__trail amb-row__trail--stack">${sum(f)}<span class="amb-row__sub">${word}</span></span>`;
   const ROWS = [["", LONG, "Outside town, 2 nights", sum("1,250.00")], ["", "Quay Rooms", "Riverside, 3 nights", sum("900.00")], ["", LONG, "Riverside, 12 nights", two("1,250.00", "to pay"), "now"], ["", "The Old Customs House by the Harbour Steps", "Lakeside, with breakfast, 4 nights", two("12,450.00", "paid in points and cash")], ["", LONG, "", sum("1,250.00")], ["", LONG, "Outside town, 2 nights", ""],
-    ["amb-thumb", LONG, "Outside town, 2 nights", sum("1,250.00")], ["amb-thumb", "Quay Rooms", "Riverside, 3 nights", two("900.00", "to pay")], ["amb-thumb amb-thumb--md", LONG, "Outside town, 2 nights", two("1,250.00", "to pay")], ["amb-thumb amb-thumb--sm", LONG, "Hillside, 1 night", sum("410.00")], ["amb-thumb amb-thumb--lg", LONG, "Riverside, 1 night", sum("300.00")], ["", LONG, "Outside town, 2 nights", sum("1,250.00"), "still"], ["", LONG, "", "", "alone"], ["", "Quay Rooms", "Riverside, 3 nights", two("900.00", "14 Dec 2026"), "straight"], ["", "Quay Rooms", "Riverside, 3 nights", two("900.00", "paid in points and in cash at the desk in May")], ["amb-thumb amb-thumb--lg", "Quay Rooms", "Paid", sum("1,250.00")],
+    ["amb-thumb", LONG, "Outside town, 2 nights", sum("1,250.00")], ["amb-thumb", "Quay Rooms", "Riverside, 3 nights", two("900.00", "to pay")], ["amb-thumb amb-thumb--md", LONG, "Outside town, 2 nights", two("1,250.00", "to pay")], ["amb-thumb amb-thumb--sm", LONG, "Hillside, 1 night", sum("410.00")], ["amb-thumb amb-thumb--lg", LONG, "Riverside, 1 night", sum("300.00")], ["", LONG, "Outside town, 2 nights", sum("1,250.00"), "still"], ["", LONG, "", "", "alone"], ["", "Quay Rooms", "Riverside, 3 nights", two("900.00", "14 Dec 2026"), "straight"], ["", "Quay Rooms", "Riverside, 3 nights", two("900.00", "paid in points and in cash at the desk in May")], ["amb-thumb amb-thumb--lg", "Quay Rooms", "Paid", sum("1,250.00")], ["amb-thumb", "Quay Rooms", "Lakeside, with breakfast, 4 nights", sum("2,480.00")],
     ["amb-thumb", "Quay Rooms", "Riverside, 3 nights", sum("900.00"), "bare"], ["amb-thumb amb-thumb--lg", "Quay Rooms", "Riverside, 1 night", sum("300.00"), "bare"]]; /* the last two in a list on no card */
   const list = (c) => ["amb-list amb-list--card", "amb-list"].map((k, n) => `<ul class="${k}">${ROWS.filter((o) => (o[4] === "bare") === !!n).map(([t, name, sub, trail, is]) => { const at = `class="amb-row${c}"${is === "now" ? ' aria-current="true"' : ""}`, inside = `${t ? `<span class="${t}" aria-hidden="true">LQ</span>` : ""}<span class="amb-row__text"><span class="amb-row__title">${name}</span>${sub ? `<span class="amb-row__sub">${sub}</span>` : ""}</span>${is === "straight" ? trail : is === "still" ? `<span class="amb-row__trail">${trail}</span>` : trail || is === "alone" ? `<span class="amb-row__trail">${trail}${mark}</span>` : mark}`; return is === "still" || is === "straight" ? `<li ${at}>${inside}</li>` : `<li><button type="button" ${at}>${inside}</button></li>`; }).join("")}</ul>`).join("");
   const READ = () => {
     const box = (q) => ({ l: q.left, t: q.top, r: q.right, b: q.bottom }), R = (e) => (e ? box(e.getBoundingClientRect()) : null), words = (e) => { if (!e) return null; const g = document.createRange(); g.selectNodeContents(e); const q = [...g.getClientRects()].filter((x) => x.width > 0.5); return { l: Math.min(...q.map((x) => x.left)), t: Math.min(...q.map((x) => x.top)), r: Math.max(...q.map((x) => x.right)), b: Math.max(...q.map((x) => x.bottom)) }; };
     const base = (e) => { if (!e) return null; const m = document.createElement("span"); m.style.display = "inline-block"; e.prepend(m); const y = m.getBoundingClientRect().bottom; m.remove(); return y; }, whole = (e) => { if (!e) return 0; const c = e.cloneNode(true); Object.assign(c.style, { position: "absolute", width: "max-content", maxWidth: "none", whiteSpace: "nowrap" }); e.parentNode.append(c); const n = c.getBoundingClientRect().width; c.remove(); return n; };
     const read = (row) => { const q = (s) => row.querySelector(s), name = q(".amb-row__title"), sub = q(".amb-row__text > .amb-row__sub"), sum = q(".amb-row__amount"), word = q(".amb-row__trail--stack > .amb-row__sub");
-      return { say: name.textContent.slice(0, 14) + (q(".amb-thumb") ? ` by a thumb of ${q(".amb-thumb").offsetWidth}` : "") + (word ? ` ${word.textContent}` : ""), cut: name.scrollHeight - name.clientHeight, lines: Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight)), subLines: sub ? Math.round(sub.getBoundingClientRect().height / parseFloat(getComputedStyle(sub).lineHeight)) : 0, sumLines: sum ? sum.getBoundingClientRect().height / parseFloat(getComputedStyle(sum).lineHeight) : 1, row: R(row), side: row.hasAttribute("aria-current") ? 8 : 0, over: row.scrollWidth - row.clientWidth,
+      return { say: name.textContent.slice(0, 14) + (q(".amb-thumb") ? ` by a thumb of ${q(".amb-thumb").offsetWidth}` : "") + (word ? ` ${word.textContent}` : ""), cut: name.scrollHeight - name.clientHeight, subCut: sub ? sub.scrollHeight - sub.clientHeight : 0, lines: Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight)), subLines: sub ? Math.round(sub.getBoundingClientRect().height / parseFloat(getComputedStyle(sub).lineHeight)) : 0, sumLines: sum ? sum.getBoundingClientRect().height / parseFloat(getComputedStyle(sum).lineHeight) : 1, row: R(row), side: row.hasAttribute("aria-current") ? 8 : 0, over: row.scrollWidth - row.clientWidth,
         name: R(name), parts: Object.entries({ thumb: R(q(".amb-thumb")), name: words(name), words: words(sub), figure: words(sum), "figure's word": words(word), "open mark": R(q(".amb-row__more")) }).filter(([, b]) => b), sub: R(sub), sum: R(sum), word: R(word), thumb: R(q(".amb-thumb")), mark: R(q(".amb-row__more")), base: [base(sub), base(sum), base(word), base(name)], whole: [whole(sub), whole(sum), whole(word)] }; };
     return { under: document.querySelector(".amb-shell").clientWidth <= 20 * parseFloat(getComputedStyle(document.documentElement).fontSize), plain: [...document.querySelectorAll("#plain .amb-row")].map(read), long: [...document.querySelectorAll("#long .amb-row")].map(read), wide: document.scrollingElement.scrollWidth - innerWidth };
   };
-  for (const [w, held, more, name] of [[320, 0, {}, ""], [384, 0, {}, ""], [390, 0, { text: "150%" }, " at 150%"], [1180, 280, {}, ""], [1180, 300, {}, ""], [1180, 440, {}, ""], [1180, 440, { text: "150%" }, " at 150%"], [1180, 720, {}, ""], [384, 0, { forcedColors: "active" }, " in forced colours"]]) {
+  for (const [w, held, more, name] of [[320, 0, {}, ""], [360, 0, {}, ""], [384, 0, {}, ""], [390, 0, { text: "150%" }, " at 150%"], [1180, 280, {}, ""], [1180, 300, {}, ""], [1180, 440, {}, ""], [1180, 440, { text: "150%" }, " at 150%"], [1180, 720, {}, ""], [384, 0, { forcedColors: "active" }, " in forced colours"]]) {
     const K = (held ? `a pane of ${held}` : String(w)) + name, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, { text, ...as } = more, { context, page } = await blank93(w, 900, 2, { hasTouch: w < 720, isMobile: w < 720, reducedMotion: "reduce", ...as });
     await app93(page, "", null, `<main class="amb-screen">${hero93("Stays", "Sunday 27 December")}<div class="amb-stack" id="plain">${list("")}</div><div class="amb-stack" id="long">${list(" amb-row--long")}</div></main>`);
     if (text) await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, text);
@@ -9700,6 +9700,7 @@ if (look("0.7.93's long names in a list")) {
     r.long.forEach((q, i) => {
       const o = r.plain[i], S = `${i + 1}, ${q.say}`, mid = (b) => (b.t + b.b) / 2, L = q.row.l + q.side, E = q.row.r - q.side;
       need(`${S}: ${q.cut}px of the name is cut, ${q.lines} lines of it shown`, q.cut <= 0.5 && q.lines <= 3);
+      need(`${S}: ${q.subCut}px of its words are cut, ${q.subLines} lines of them shown`, q.subCut <= 0.5 && q.subLines <= 3);
       need(`${S}: the figure stands on ${q.sumLines.toFixed(1)} lines`, q.sumLines < 1.5);
       need(`${S}: the row is ${q.over}px wider than it is`, q.over <= 0);
       for (const [n, a] of q.parts) { need(`${S}: the ${n} runs out of its row, ${[a.l - q.row.l, a.t - q.row.t, q.row.r - a.r, q.row.b - a.b].map((x) => x.toFixed(1))}px inside it`, a.l >= q.row.l - 0.5 && a.r <= q.row.r + 0.5 && a.t >= q.row.t - 0.5 && a.b <= q.row.b + 0.5); for (const [m, b] of q.parts) if (m > n) need(`${S}: the ${n} and the ${m} stand on each other`, !(a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 2.5 && b.t < a.b - 2.5)); }
@@ -9749,7 +9750,7 @@ if (look("0.7.93's long names in a list")) {
     for (const [t, n] of cut) if (n > 0.5) bad.push(`the specimen at ${w}: ${n}px of ${t} is cut`);
     await own.scrollIntoViewIfNeeded(); await own.screenshot({ path: resolve(SHOTS, `${w}-specimen-long-names-${scheme}.jpg`), type: "jpeg", quality: 90 }); seen.push(`the specimen at ${w}`);
   } await context.close(); }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's long names in a list: no name cut, its words and its figure on the line under it, a figure's word under the figure, the thumb and the open mark on the row's middle, read across where the list is alone, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's long names in a list: no name cut, nor its words, those and its figure on the line under it, a figure's word under the figure, the thumb and the open mark on the row's middle, read across where the list is alone, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
   audits.push({ what: "0.7.93's long names in a list", seen, pass: !bad.length, bad });
 }
@@ -9955,16 +9956,19 @@ if (look("0.7.93's large text")) {
 /* ---- 0.7.93's phone zoomed ---- a phone held upright whose reader has zoomed in: 384 by 780 at 165% is a window of 233 by 473, as short as a phone held
    sideways. Its lead hero keeps the upright shape: the kicker over the title, every word of both inside the window and clear of the circles, in a plain
    shell and a working one, under each of the bars above that holds no way back. Its tabs, five and six, stand inside their bar, none over the next, each hit from
-   edge to edge, and the page is no wider than its window. At 320 by 400, a phone with its keyboard open, the title and its kicker still share one line. */
+   edge to edge, and the page is no wider than its window. So does a low window at 300 by 460, and, for a reader whose text is larger, half of a split screen, 360 by
+   380, 384 by 390 and 320 by 470, and a phone held sideways and zoomed to twice, 390 by 180. At the ordinary size 320 by 400, a phone with its keyboard open or half
+   of a split screen, keeps the title and its kicker on one line, and so does a phone held sideways and zoomed, 473 by 218, at 200% text too. */
 if (look("0.7.93's phone zoomed")) {
   const bad = [], seen = [], TABS = [["home", "Today"], ["inbox", "Orders"], ["card", "Money"], ["calendar", "Plan"], ["map", "Places"], ["settings", "Settings"]];
   const dock = (n) => `<div class="amb-dock"><nav class="amb-tabbar" aria-label="Places">${TABS.slice(0, n).map(([i, l], k) => `<button type="button" class="amb-tab"${k === 1 ? ' aria-current="page"' : ""}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${i}"/></svg><span>${l}</span></button>`).join("")}</nav></div>`;
-  for (const [w, h] of [[233, 473], [320, 400]]) {
+  for (const [w, h, text, one] of [[233, 473], [300, 460], [320, 400, "", true], [360, 380, "200%"], [384, 390, "200%"], [320, 470, "150%"], [390, 180, "200%"], [473, 218, "", true], [473, 218, "200%", true]]) {
     const { context, page } = await blank93(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
     for (const shell of ["", "amb-shell--rail amb-shell--work"]) for (const [name, bar, atStart] of BARS93) for (const n of [5, 6]) {
-      if (atStart || (w === 320 && n === 6)) continue;
-      const K = `${w}x${h}, ${shell ? "working" : "plain"}, ${name}, ${n} tabs`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
+      if (atStart || (w !== 233 && n === 6)) continue;
+      const K = `${w}x${h}${text ? " at " + text : ""}, ${shell ? "working" : "plain"}, ${name}, ${n} tabs`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
       await app93(page, shell, bar, `<main class="amb-screen amb-screen--docked">${hero93("Changed or deleted", "Sunday 27 December")}<div class="amb-stack">${list93(12)}</div></main>${dock(n)}`);
+      if (text) { await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, text); await page.waitForTimeout(60); }
       const r = await page.evaluate(() => {
         const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }, lines = (s) => { const g = document.createRange(); g.selectNodeContents(document.querySelector(s)); return [...g.getClientRects()].filter((q) => q.width > 1).map((q) => ({ l: q.left, t: q.top, r: q.right, b: q.bottom })); };
         const tabs = [...document.querySelectorAll(".amb-tab")], hit = (e) => { const q = R(e), y = (q.t + q.b) / 2; return [q.l + 1, (q.l + q.r) / 2, q.r - 1].every((x) => e.contains(document.elementFromPoint(x, y))); };
@@ -9973,20 +9977,54 @@ if (look("0.7.93's phone zoomed")) {
       const words = [...r.title, ...r.kicker], under = words.filter((q) => r.circles.some((c) => q.r > c.l && q.l < c.r && q.b > c.t && q.t < c.b)).length, last = r.tabs[r.tabs.length - 1];
       need(`the words of the hero run from ${Math.min(...words.map((q) => q.l)).toFixed(1)} to ${Math.max(...words.map((q) => q.r)).toFixed(1)}`, words.every((q) => q.l >= 15.4 && q.r <= w - 15.4));
       need(`${under} lines of the hero stand under a circle`, under === 0);
-      if (w === 233) need(`the title starts at ${r.title[0].t.toFixed(1)}, beside its kicker, which ends at ${r.kicker[r.kicker.length - 1].b.toFixed(1)}`, r.kicker.every((k) => k.b <= r.title[0].t + 1));
+      if (!one) need(`the title starts at ${r.title[0].t.toFixed(1)}, beside its kicker, which ends at ${r.kicker[r.kicker.length - 1].b.toFixed(1)}`, r.kicker.every((k) => k.b <= r.title[0].t + 1));
       else need(`the kicker starts at ${r.kicker[0].l.toFixed(1)}, under or over the title, which ends at ${Math.max(...r.title.map((q) => q.r)).toFixed(1)}`, r.kicker.every((k) => r.title.every((t) => k.l >= t.r)));
       need(`the tabs run from ${r.tabs[0].l.toFixed(1)} to ${last.r.toFixed(1)} in a bar from ${r.bar.l.toFixed(1)} to ${r.bar.r.toFixed(1)}`, r.tabs[0].l >= r.bar.l && last.r <= r.bar.r);
       need("a tab stands over the next", r.tabs.every((q, i) => !i || q.l >= r.tabs[i - 1].r - 0.5));
       need(`${r.hits.filter((x) => !x).length} tabs are not hit from edge to edge`, r.hits.every(Boolean));
       need(`the page is ${r.page}px wide`, r.page <= r.wide);
-      if (name === "two circles" && n === 5) await page.screenshot({ path: resolve(SHOTS, `${w}x${h}-zoomed-${shell ? "work" : "plain"}.jpg`), type: "jpeg", quality: 88 });
+      if (name === "two circles" && n === 5) await page.screenshot({ path: resolve(SHOTS, `${w}x${h}-zoomed-${shell ? "work" : "plain"}${text ? "-" + parseInt(text) : ""}.jpg`), type: "jpeg", quality: 88 });
       seen.push(K);
     }
     await context.close();
   }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's phone zoomed: a phone upright at 165% keeps its kicker over its title, both whole and clear of the circles, and five or six tabs inside their bar, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's phone zoomed: a phone upright at 165%, and half of a split screen at a larger text, keep the kicker over the title, both whole and clear of the circles, and five or six tabs inside their bar, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
   audits.push({ what: "0.7.93's phone zoomed", seen, pass: !bad.length, bad });
+}
+
+/* ---- 0.7.93's tabs beside a mini bar ---- a phone held sideways, 720 to 915 wide, its mini bar beside four tabs of short names, five and six, in a plain shell and a
+   working one, the reader's text at 100 to 250%: every tab is a tap wide at the least and hit from edge to edge, its word 8px from the next, the two bars stand on one line
+   inside the window, neither over the other, and the mini keeps some of its words. */
+if (look("0.7.93's tabs beside a mini bar")) {
+  const bad = [], seen = [], TABS = [["home", "Home"], ["inbox", "Orders"], ["bell", "Chat"], ["settings", "Account"], ["card", "Stock"], ["calendar", "Plan"]];
+  const dock = (n) => `<div class="amb-dock"><div class="amb-mini"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">HM</span><span class="amb-mini__text"><span class="amb-mini__title">Harbour Mart</span><span class="amb-mini__sub">To collect at 14:00</span></span><button type="button" class="amb-pill amb-pill--sm">Open</button></div><nav class="amb-tabbar" aria-label="Places">${TABS.slice(0, n).map(([i, l], k) => `<button type="button" class="amb-tab"${k === 1 ? ' aria-current="page"' : ""}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${i}"/></svg><span>${l}</span></button>`).join("")}</nav></div>`;
+  for (const [w, h] of [[720, 360], [780, 360], [844, 390], [915, 412]]) {
+    const { context, page } = await blank93(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+    for (const shell of ["", "amb-shell--rail amb-shell--work"]) for (const n of [4, 5, 6]) {
+      await app93(page, shell, BARS93[1][1], `<main class="amb-screen amb-screen--docked">${hero93("Orders", "Sunday 27 December")}<div class="amb-stack">${list93(12)}</div></main>${dock(n)}`);
+      for (const text of [100, 125, 150, 200, 250]) {
+        const K = `${w}x${h} at ${text}%, ${shell ? "working" : "plain"}, ${n} tabs`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
+        await page.evaluate((t) => { document.documentElement.style.fontSize = t + "%"; }, text); await page.waitForTimeout(40);
+        const r = await page.evaluate(() => {
+          const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width }; }, tabs = [...document.querySelectorAll(".amb-tab")];
+          const hit = (e) => { const q = R(e), y = (q.t + q.b) / 2; return [q.l + 1, (q.l + q.r) / 2, q.r - 1].every((x) => e.contains(document.elementFromPoint(x, y))); };
+          return { bar: R(document.querySelector(".amb-tabbar")), mini: R(document.querySelector(".amb-mini")), words: R(document.querySelector(".amb-mini__text")).w, tabs: tabs.map((t) => [t.textContent, R(t)]), hits: tabs.map(hit), said: tabs.map((t) => t.querySelector("span")).filter((s) => s.offsetWidth > 1).map((s) => { const g = document.createRange(); g.selectNodeContents(s); return R(g); }) };
+        });
+        for (const [name, q] of r.tabs) need(`${name} is ${q.w.toFixed(1)}px wide`, q.w >= 43.9);
+        need(`${r.hits.filter((x) => !x).length} tabs are not hit from edge to edge`, r.hits.every(Boolean));
+        need(`the tabs run from ${r.bar.l.toFixed(1)} to ${r.bar.r.toFixed(1)}, the mini from ${r.mini.l.toFixed(1)} to ${r.mini.r.toFixed(1)}`, Math.min(r.bar.l, r.mini.l) >= 0 && Math.max(r.bar.r, r.mini.r) <= w && (r.bar.r <= r.mini.l || r.mini.r <= r.bar.l) && r.bar.t < r.mini.b && r.mini.t < r.bar.b);
+        r.said.forEach((q, i) => { if (i) need(`${TABS[i][1]} starts ${(q.l - r.said[i - 1].r).toFixed(1)}px after ${TABS[i - 1][1]}`, q.l - r.said[i - 1].r >= 7.9); });
+        need(`the mini's words have ${r.words.toFixed(1)}px`, r.words >= 44);
+        if (n === 5 && w === 780 && text !== 125) await page.screenshot({ path: resolve(SHOTS, `${w}x${h}-tabs-beside-mini-${shell ? "work" : "plain"}-${text}.jpg`), type: "jpeg", quality: 88 });
+        seen.push(K);
+      }
+    }
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's tabs beside a mini bar: every tab a tap wide at the least at any size of text and its word clear of the next, the two bars on one line and neither over the other, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.93's tabs beside a mini bar", seen, pass: !bad.length, bad });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */

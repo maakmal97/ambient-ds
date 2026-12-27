@@ -1429,13 +1429,14 @@ for (const c of find(top, is("amb-agenda"))) {
       if (!!dot !== !!kinds.length) bad(b, `the chip ${name} has ${dot ? "a dot and no kind: the kind colours the dot, so its class goes on the chip" : "a kind and no dot: the kind colours the dot, so the chip opens with it"}, ${AG_KINDED(kinds[0] || "amb-kind-5", "Lakeside")}`);
       else if (kinds.length === 1) {
         const word = fig ? spoken(fig).split(",")[0].trim() : "", was = hues.get(kinds[0]), other = [...hues].find(([h, w]) => h !== kinds[0] && w === word);
-        if (!word || /^(?:\d+ (?:nights?|days?)|[+-]?[A-Z]{3}\s[\d.]+)$/.test(word)) bad(b, `the chip ${name} says its kind by hue alone: its second line opens with the word the hue stands for, ${AG_KINDED(kinds[0], "Lakeside")}`);
+        /* a sum is one on the whole line: USJ 9 is an area, and its nights follow it */
+        if (!word || /^\d+ (?:nights?|days?)$/.test(word) || /^[+-]?[A-Z]{3}\s[\d.,]+$/.test(spoken(fig))) bad(b, `the chip ${name} says its kind by hue alone: its second line opens with the word the hue stands for, ${AG_KINDED(kinds[0], "Lakeside")}`);
         else if (was && was !== word) bad(fig, `${kinds[0]} is ${was} on one chip and ${word} on another: the second line of a chip with a kind opens with the kind's own word, then a comma, and a kind has one word on every chip`);
         else if (other) bad(fig, `${word} is ${other[0]} on one chip and ${kinds[0]} on another: a thing is of one kind, the one its place in the app's own list gives it`);
         else hues.set(kinds[0], word);
       }
       figured.push(!!fig);
-      if (fig && !moneyOk(fig)) bad(fig, MONEY_FIX(fig));
+      if (fig && !moneyOk(fig) && !(kinds.length && /^(?!MYR)[A-Z]{3}(?: \d{1,2})?, /.test(spoken(fig)))) bad(fig, MONEY_FIX(fig));
       const key = name.toLowerCase(), twin = seen.get(key);
       if (twin && !(twin.kind && kinds.length && twin.where === "on a day" && twin.list !== list)) bad(b, `${name} stands twice on one agenda: a name sits in one place, on its rail or on its day, and two of one name are told apart in the name (${name}, Port Street). A stay that carries its kind may stand again on another day`);
       seen.set(key, { kind: kinds.length > 0, where, list });

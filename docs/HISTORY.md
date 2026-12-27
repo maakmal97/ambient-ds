@@ -24,9 +24,9 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
 - **Six icons**: `amb-bed`, `amb-map`, `amb-calendar`, `amb-help`, `amb-locate`, `amb-settings`.
 - **A list whose names are long** (gap J, `amb-row--long` beside `amb-row`). Beside an amount and a chevron a phone left a name 140px, so one past
   two lines, 20 letters or so beside a thumb, was cut, and a row is found by its name. The name now has the line to itself, three lines at most at
-  every width, and what trails stands at the end of the line under it, on the words' baseline: a figure, its date or its word always under it, so
-  the figures of a list stand in one place. What trails takes a line of its own only where the words would have less than 6rem. Alone in its panes
-  from 960px the row reads across, the name on two fifths of its line. The children and their order are the ordinary row's.
+  every width, its words have three too, and what trails stands at the end of the line under it, on the words' baseline: a figure, its date or its
+  word always under it, so the figures of a list stand in one place. What trails takes a line of its own only where the words would have less than
+  6rem. Alone in its panes from 960px the row reads across, the name on two fifths of its line. The children and their order are the ordinary row's.
 - **Six faults, by the letters they were found under.** F: a sliding segment in a pane that is full closed to 6px, since a row left to itself gives
   way to what scrolls; a pane's rows are as tall as what they hold. G: held sideways, a lead hero's kicker ran under the app bar's circles; the hero
   keeps the room of the circles that show, at either end. H: from 960px a way back stood over the title; the bar keeps its start as it keeps its end.
@@ -47,9 +47,11 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
   between its words: a count of two figures stood one over the other and read as two, beside a long name at the ordinary size as well; and a row that
   opens stacks its value under its name. A figure dropped under its row's words wraps where the line does not hold it, and no longer pushes the page.
   A thumb's words stop at 16px, as the thumb stops at 56px.
-- **A phone upright, zoomed.** At 165% a phone of 384 by 780 has a window of 233 by 473, as short as a phone held sideways, and a lead hero took that
-  layout: its title was cut at the start, and five tabs ran past their bar. The layout is for a window of 320px and over now, which keeps it under an
-  open keyboard, and tabs give way under a tap's width before they leave the bar.
+- **A phone upright, zoomed, and half of a split screen.** At 165% a phone of 384 by 780 has a window of 233 by 473, as short as a phone held sideways,
+  and a lead hero took that layout: its title was cut at the start, and five tabs ran past their bar. Half of a split screen at a larger text did the
+  same: at 200% "Settings" began 30px past the edge of 360 by 380. The layout is for a window of 320px and over now, and of 18 of the reader's own ems
+  or 440px, which keeps it under an open keyboard and in half of a split screen at the ordinary size. Tabs give way under a tap's width before they
+  leave the bar; beside a mini bar they keep a tap each, and their words, which ran into each other at 150%, stand 8px apart.
 - Two things more came with them. Held sideways the title's line is a tap tall beside a circle (the hero 60px, not 40): 40px ended above the bar's
   foot, which `ambient.js` reads as a hero that has gone under the bar, so title and kicker were cut away at rest. And a way back that an app hides,
   not takes out, no longer lets the bar's other end slide to the start.
@@ -58,40 +60,45 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
 - **What a consumer sees change**, with its own markup as it was. On an Android phone every shell and sheet end on the glass; on an iPhone and a
   desktop their boxes are the same to the pixel. On a phone held sideways a lead hero and its kicker stand clear of the bar's circles, 60px tall
   beside one, and a lone title at the start. From 960px a title stands 12px after a way back. A sliding segment in a full pane has its height again,
-  so what is under it stands lower. A sum with an `amb-unit` in a settings row stays on one line, and under its name in a shell of 20rem or less. The
-  figures of a legend with no shares stand at the line's end (no app draws one yet). In forced colours nothing shows through what floats. On a phone
-  zoomed past about 162% a lead hero keeps its upright shape. At a larger text the six parts above are drawn as they say, and at the ordinary size
-  nothing of them moves but a count that was split and a kicker that ran under a circle. In a sheet with a foot the focus rests higher. A sliding
-  segment's pressed part is never left cut, and one short word with no count is 4px wider. A suite that reads `100dvh` in the shell's rule reads
-  `--amb-h` now: three tests of Salt Command's do (`admin-bar-foot`, `admin-frame`, `page-width`).
+  so what is under it stands lower. A sum with an `amb-unit` in a settings row stays on one line, and under its name in a shell of 20rem or less.
+  The figures of a legend with no shares stand at the line's end (no app draws one yet). In forced colours nothing shows through what floats. On a
+  phone zoomed past about 162%, and in half of a split screen at a larger text, a lead hero keeps its upright shape. At a larger text the six parts
+  above are drawn as they say, and at the ordinary size nothing of them moves but a count that was split and a kicker that ran under a circle. In a
+  sheet with a foot the focus rests higher. A sliding segment's pressed part is never left cut, and one short word with no count is 4px wider. A
+  suite that reads `100dvh` in the shell's rule reads `--amb-h` now: three tests of Salt Command's do (`admin-bar-foot`, `admin-frame`,
+  `page-width`).
 - **On top of 0.7.92**, with both sides whole. Two things did not sit together. Its check reads for a size with no floor, and refused a thumb's words:
   they are 12 to 16px now. And its list of each app's icon file had no line for Stay Ledger, so a run of `scripts/propagate.mjs` would have stopped
   there with three apps pulled: it has one, and the check reads that every consumer does.
-- Proved, in Chromium in the owner's face (`scripts/face.mjs`), on the two together: the build, 237 checks (10 new), 2,627 cases of the prover (75
-  new) and all 107 looks in one run, fourteen of them new. The line that leaves a form still under its foot's focus went in after 61 of them, so the
-  nine of those that read a sheet, or were being drawn, were drawn again; and a line of the long row's that did nothing came out after it, with the
-  two floors that stood for it alone, its 11 pictures the same to the byte. The height in ten windows: told 56px more than is seen, in a browser older
-  than the units, under a keyboard that resizes the page with a sheet's field in hand, and on two desktops and an iPhone, where the shell, the dock or
-  rail and every sheet stand as they do with `100dvh` written out. The year read as pixels in 10 views, in light, dark, forced colours and print. 48
-  views held sideways, 112 with a way back, 198 of a kicker beside the circles at three sizes of text, 15 of long names in lists from 280px to 1,440,
-  30 of a lede's act and 30 of an agenda, settings and a list, at five sizes of text, and 42 of a phone zoomed. A long form gone through with Tab and
-  back at 320 by 640, at 384 by 780 and at 150% text, over a foot of one pill, of two, of a pill and words, and of what a save could not do. 213
-  breaks, each caught alone by `scripts/mutate.mjs`: ten of them passed at first, and the looks now read what those broke, while a line whose break
-  changed nothing was taken out. And 56 of 0.7.92's, written again from its lines, each caught too.
+- **Read again by two that had not made it**, before it went up: what putting the two versions together had added. Six things stood, each tried by a
+  third reader or by its own case, and each is mended above or here: the hero in half of a split screen, the tabs beside a mini bar, a long row's
+  words cut at 360px, an area of three capitals (USJ 9) refused as a sum, a check that a part's height named the space under the glass and so passed
+  for standing on it, and a line of the guide that sent a screen with a way back to a title two circles cover from about nine letters: it sends it
+  to the hero whose title stands under them. The first mend offered for the hero asked for the window's shape; it made half of a split screen taller
+  for everybody, so the one taken asks for the room in the reader's own text.
+- Proved, in Chromium in the owner's face (`scripts/face.mjs`), on the two together: the build, 237 checks (10 new), 2,632 cases of the prover (80
+  new) and all 108 looks in one run, fifteen of them new. The height in ten windows: told 56px more than is seen, in a browser older than the units,
+  under a keyboard that resizes the page with a sheet's field in hand, and on two desktops and an iPhone, where the shell, the dock or rail and every
+  sheet stand as they do with `100dvh` written out. The year read as pixels in 10 views, in light, dark, forced colours and print. 48
+  views held sideways, 112 with a way back, 198 of a kicker beside the circles at three sizes of text, 16 of long names in lists from 280px to 1,440,
+  30 of a lede's act and 30 of an agenda, settings and a list, at five sizes of text, 140 of a phone zoomed or in half of a split screen, and 120 of
+  tabs beside a mini bar. A long form gone through with Tab and back at 320 by 640, at 384 by 780 and at 150% text, over a foot of one pill, of two, of
+  a pill and words, and of what a save could not do. 228 breaks, each caught alone by `scripts/mutate.mjs`: ten of them passed at first, and the looks
+  now read what those broke, while a line whose break changed nothing was taken out. And 56 of 0.7.92's, written again from its lines, each caught too.
 - Against 0.7.91's own stylesheets, at 1440 by 900, at 1180 by 820 and on an iPhone either way up, `--amb-h` is the window to the pixel and no box of
   a shell, a dock, a rail or a sheet moved; and in 22 windows a lede at the ordinary size of text is the same picture to the byte. The lines for a
   larger text move nothing drawn on the specimen at the ordinary size, in its 8 pages at 8 widths: one box alone is narrower, a lede's figure's, its
   words where they were. Pulled by their own tools into copies of the apps, before 0.7.92 stood under it: Money Vault and Money QR build and pass
   their suites (104 tests and 179 checks in the browser; 391), and Salt Command builds, its sections that read Ambient green but for the three
   tests above.
-- **Read by Haiku**, given only the built guide: two screens, each built at the first go with no refusal. One held a year of nights with its key, long
+- **Read by Haiku**, given only the built guide: three screens, each built at the first go with no refusal. One held a year of nights with its key, long
   names beside amounts and a sum in a settings card; the other a week by place and a form whose save had failed. The year, its key, `amb-row--long`
   and the reason in the sheet's foot were drawn right. A month with two nights in each of two places left it to guess, so the page Year now says what
-  a tie reads, and two cases hold the builder to it. The week it drew as rows with ringed thumbs: the agenda whose names carry kinds it did not
-  choose, so that line is still untried on it.
+  a tie reads, and two cases hold the builder to it. The week it drew as rows with ringed thumbs, and did not choose the agenda. The third, on the
+  words as they stand now, asked for a screen with a way back and two circles, two weeks of stays in their kinds (one place twice, one area USJ 9) and
+  a list of long names: the agenda, its kinds in words, the long rows and a title clear of the circles were all drawn right.
 - Not proved: on an Android phone, where the owner has confirmed Stay Ledger's own mend of 27 Dec 2026, the same two lines; in Edge and in Safari, but
-  for what GitHub's run draws in them; and, on Haiku, the guide's line on an agenda's kinds and the words changed after it had read them (the pages
-  LeadScreen, Row, PlaceHead and Agenda).
+  for what GitHub's run draws in them.
 - Left as they were. On a page whose own document scrolls, in an Android tab with its toolbar slid away, a sheet stands a toolbar's height over the
   window's foot. A call in a bar (`amb-pill--bar`) is wider than a circle and its room is not kept. On a phone upright a way back stands over a lead
   hero's kicker, and a title of more than about 14 letters with no kicker over it runs under two circles. A to-do's acts start from 7rem each, so of

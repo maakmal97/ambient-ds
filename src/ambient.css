@@ -186,9 +186,10 @@
    ambient.js reads as a hero that has passed under the bar, so the title was cut away at rest, and a circle stood over the next part's first words.
    A title with no kicker, or one that is hidden, starts where the others do: the row is laid out from its end, so alone it stood there.
    And a window under 320px wide is no phone held sideways: it is one held upright whose reader has zoomed in (384 by 780 at 165% is 233 by 473),
-   where the title and its kicker in one line stood past the window's edge */
+   where the title and its kicker in one line stood past the window's edge. They did in half of a split screen at a larger text too (360 by 380 at
+   200%): under 18 of the reader's own ems the hero keeps its upright shape, but from 440px, where the line has its room at any size */
 @media (max-height: 479.98px) and (min-width: 320px) {
-  @container amb (max-width: 959.98px) {
+  @container amb (max-width: 959.98px) and ((min-width: 18rem) or (min-width: 440px)) {
     .amb-hero--lead { flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: var(--amb-space-4); padding: calc(var(--amb-safe-top) + var(--amb-space-2)) calc(var(--amb-inset-r, 0px) + var(--amb-space-4) + var(--amb-bar-room, 0px)) var(--amb-space-2) calc(var(--amb-inset-l, 0px) + var(--amb-space-4) + var(--amb-bar-start, 0px)); }
     .amb-hero--lead > .amb-hero__kicker { max-width: none; }
     .amb-hero--lead > .amb-hero__title { margin: 0; margin-inline-end: auto; font-size: var(--amb-text-title2); line-height: max(1.1em, min(var(--amb-tap), 99 * (var(--amb-bar-start, 0px) + var(--amb-bar-room, 0px)))); }
@@ -418,9 +419,10 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
    amount and a chevron a phone left a name 140px, so one past two lines, 20 letters or so, was cut. Here the name has the whole line from the thumb
    to the chevron, three of them at most, and the line under it holds the words at its start and what trails at its end, on one baseline: a figure,
    its word always under it, so the figures of a list stand in one place whatever each has room for. As the room goes the words break, then, where
-   they would have less than 6rem, what trails takes a line of its own. The thumb and the chevron stand in the row's padding, centred on every line.
+   they would have less than 6rem, what trails takes a line of its own; they have three lines too, for the end of them was cut at 360px beside a
+   thumb. The thumb and the chevron stand in the row's padding, centred on every line.
    In a shell under 20rem the row is the ordinary one, whose trail drops already */
-.amb-row--long > .amb-row__text > .amb-row__title { -webkit-line-clamp: 3; }
+.amb-row--long > .amb-row__text > :is(.amb-row__title, .amb-row__sub) { -webkit-line-clamp: 3; }
 @container amb (min-width: 20.01rem) {
   .amb-row.amb-row--long { --amb-row-side: 0px; --amb-row-lead: 0px; --amb-row-mark: 0px; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 2px var(--amb-space-3); padding-inline: calc(var(--amb-row-side) + var(--amb-row-lead)) calc(var(--amb-row-side) + var(--amb-row-mark)); }
   .amb-row.amb-row--long[aria-current="true"] { --amb-row-side: 8px; }
@@ -2860,6 +2862,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-shell > .amb-dock:has(> .amb-mini:not([hidden])) { flex-direction: row; align-items: center; width: min(calc(100% - 2 * var(--amb-dock-inset)), 860px); }
   .amb-dock > .amb-mini:not([hidden]) { flex: 0 1 22rem; order: 1; }
   .amb-dock > .amb-mini:not([hidden]) ~ .amb-tabbar { flex: 1 1 0; }
+  /* a part of the bar's width counts as nothing while the bar's own least width is worked out, and here the mini takes all it can (0.7.93): so a tap
+     each, said outright, and 8px between two words, which at a larger text ran into each other */
+  .amb-dock > .amb-mini:not([hidden]) ~ .amb-tabbar > .amb-tab { min-width: var(--amb-tap); padding-inline: var(--amb-space-1); }
   .amb-shell:has(> .amb-dock > .amb-mini:not([hidden])) {
     --amb-foot-mini: 0px;
   }
