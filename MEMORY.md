@@ -7,9 +7,8 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 
 - Version: `package.json`. One line a version: `git log --oneline`. Proofs and what each left unproved: `docs/HISTORY.md`.
 - Ambient is the owner's main design system (his word, 12 Nov 2026), taking over from Afif Studio and Salt Commodities. Every app has moved.
-  Left of the plan (`docs/plan/consolidation.body.html`, evidence in `docs/audits/`): deleting Afif Studio, on his typed yes at that
-  moment, and retiring salt-ds. The sealed statement pages of `salt-command` read nothing of it, but its gate, its GitHub run and
-  every pull of Ambient still read `design/salt-ds.css` (read there 27 Dec 2026).
+  The plan is carried out (`docs/plan/consolidation.body.html`, evidence in `docs/audits/`): Afif Studio was deleted on 28 Dec 2026, on
+  his typed yes, and nothing reads salt-ds since the same day. Its repository is kept as the record, to be archived by his own tap.
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb (CLAUDE.md section 6). Its own
   `project/design-system.json`, `lastChange`, names the commit it was built from: diff against that.
 - Consumers pull for themselves, each by its own tool and lock file: Salt Command (Salt Desk, Salt Admin, Salt Counter), Money QR
@@ -29,7 +28,7 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 - Moods follow the rails, then the account kinds: Lagoon, Flare, Dusk; and Slate for the system at rest. A card may keep its dark face in
   a light page (`data-theme="dark"` on `.amb-card`).
 - Money QR's thumb stays 56px. An element thumb's word and figure are 9px in it ("Yes, tiny at 9px", 20 Dec 2026).
-- The consolidation: Afif Studio is removed only after the move, on his typed yes at that moment. Skye Renewables stays and is
+- The consolidation: Afif Studio is deleted and Salt Commodities retired (28 Dec 2026). Skye Renewables stays and is
   maintained; Ambient learns its craft and never takes its brand. The best of each is taken, adjusted to Ambient's rules.
 - On Salt Admin, Salt Desk and Salt Counter each person chooses the mood and the mode, asked once and kept (his word of 27 Dec 2026), by name on every
   surface. The heat of the market no longer colours a screen: staff screens say it in a word. Heat is never good or bad.
