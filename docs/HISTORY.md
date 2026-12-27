@@ -3,7 +3,7 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
-## 0.7.92, the height a person sees, a year of nights, and a name that is never cut (27 Dec 2026 MYT)
+## 0.7.93, the height a person sees, a year of nights, and a name that is never cut (27 Dec 2026 MYT)
 
 Stay Ledger, the owner's record of stays, is moving to Ambient. These are the gaps that move met; two of the faults stood in Money Vault as well.
 

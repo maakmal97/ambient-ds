@@ -71,7 +71,7 @@ runs each app's own `--pull` and build against this checkout and prints what mov
 nothing: each app commits, versions and ships by its own `CLAUDE.md`. An app whose tool does not
 name `ambient-ds` is skipped and named.
 
-A version may change a part an app draws already, with the app's own markup as it was. 0.7.92 does: the height of the shell and of a
+A version may change a part an app draws already, with the app's own markup as it was. 0.7.93 does: the height of the shell and of a
 sheet, the hero's line on a phone held sideways, a title beside a way back from 960px, the rows of a pane, a sum in a settings row, the
 figures of a legend, the ground of what floats in forced colours, where the focus rests in a sheet with a foot, the parts of a sliding
 segment, and at a larger text a lead hero's kicker, a lede's act, an agenda's dates, a setting's value, a figure dropped under its row and
@@ -99,7 +99,7 @@ kept for the sealed statement pages alone.
 - `<body class="amb">`, and one `.amb-shell` the height of the screen. `.amb-screen` scrolls
   inside it; `.amb-appbar`, `.amb-dock` and a toast float over it.
 - The height of the screen is `var(--amb-h)`, never `100dvh`: an app installed from Chrome on Android can be told that `100dvh` is a
-  toolbar taller than what a person sees (0.7.92). An app that sizes a thing of its own to the window reads `--amb-h`, and one that fixes a
+  toolbar taller than what a person sees (0.7.93). An app that sizes a thing of its own to the window reads `--amb-h`, and one that fixes a
   thing of its own to the window's foot adds `var(--amb-under)` to its `bottom`, as a sheet does. A keyboard that covers the page moves
   neither: it shrinks the visual viewport alone, and nothing is sized by that.
 - A mood is `data-mood="lagoon|flare|dusk|slate"` on the shell, or on any part (a thumb, a card).

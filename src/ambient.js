@@ -1008,7 +1008,7 @@
   document.addEventListener("close", function (e) { var d = e.target; if (d && d.nodeName === "DIALOG") shutMsgs(d); }, true);
 
   /* ---- a sliding segment (0.7.32): the pressed part is brought into view inside the segment, never by scrolling the
-     page, and the ends that are cut are marked for their fade. Nothing here sets a size or a style. 0.7.92: and the part the keyboard
+     page, and the ends that are cut are marked for their fade. Nothing here sets a size or a style. 0.7.93: and the part the keyboard
      takes the focus to, which a browser leaves cut where a sliver of it shows. Never a press's focus: that comes as the pointer goes
      down, and a part that slid from under it would lose the press. A browser may then snap to the part beside it, which cut either
      by as much as 15px again: a part that is not clear after that goes to the middle, its own snapping point ---- */

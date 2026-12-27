@@ -41,7 +41,7 @@ const ambient = strip(read("src", "ambient.css")), tokens = read("src", "tokens.
 for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
   ok(name + " names no colour: every one is a token", !/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(css), (css.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []).slice(0, 4).join(" "));
   ok(name + " uses dvh, never vh", !/[\d.]v[hw]\b/.test(css));
-  /* 0.7.92: 100dvh can be a toolbar taller than the glass, so only scale.css knows the window's units and a part reads its two tokens */
+  /* 0.7.93: 100dvh can be a toolbar taller than the glass, so only scale.css knows the window's units and a part reads its two tokens */
   ok(name + " takes the window's height from --amb-h, never 100dvh, 100svh or 100lvh", !/\b100[dsl]vh\b/.test(css));
   ok(name + " never scrolls sideways, but inside a sliding segment (0.7.32) or a wide table's frame (0.7.38)", !/overflow-x:\s*(auto|scroll)/.test(css.replace(/\.amb-segment--slide \{[^}]*\}/, "").replace(/\.amb-wide \{[^}]*\}/, "")));
   ok(name + " never writes a media query as a not round a feature Safari does not know (the whole query is then false there: 0.7.74)", !/@media[^{]*\bnot\s*\([^{]*prefers-reduced-transparency/.test(css));
@@ -75,7 +75,7 @@ for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css
     frame.length === 1 && /max-height: calc\(/.test(frame[0]) && !wide.some((b) => /(^|[\s;])height:|overscroll-behavior/.test(b)));
 }
 {
-  /* 0.7.92: the height of the glass. The first :root is the iPhone's; every other browser is told again, and one that knows neither unit keeps 100% */
+  /* 0.7.93: the height of the glass. The first :root is the iPhone's; every other browser is told again, and one that knows neither unit keeps 100% */
   const css = strip(tokens).replace(/\s+/g, " "), at = (s) => css.indexOf(s);
   const first = at("--amb-h: 100dvh; --amb-under: 0px;"), rest = at("@supports not (-webkit-touch-callout: none) { :root { --amb-h: 100svh; --amb-under: calc(100dvh - 100svh); } }"), old = at("@supports not (height: 100svh) { :root { --amb-h: 100%; --amb-under: 0px; } }");
   ok("tokens.css gives the height a person sees: 100dvh on an iPhone, 100svh everywhere else with what lies under it, 100% where neither unit is known, in that order",
@@ -178,7 +178,7 @@ if (existsSync(master)) {
   ok("the guide, the README and the contract name every app that carries Ambient, and its pull tool", apps.length >= 3 && !missing.length, missing.join(", ") || apps.length + " apps read");
   const steps = apps.flatMap((a) => a.build.map((s) => s.join(" ")).filter((s) => !(told["docs/CONTRACT.md"].split("\n").find((l) => l.startsWith("| ") && l.includes("`" + a.name + "`")) || "").includes("`" + s + "`")).map((s) => a.name + ": " + s));
   ok("the contract's table gives each app's build as propagate.mjs runs it", !steps.length, steps.join(", "));
-  /* 0.7.92: an app that is a folder of a repository, and not a repository of its own: each page says which folder of which */
+  /* 0.7.93: an app that is a folder of a repository, and not a repository of its own: each page says which folder of which */
   const lodged = apps.filter((a) => a.at).flatMap((a) => { const [repo, ...folder] = a.at.split("/"); return ["artifact/README.md", "README.md", "docs/CONTRACT.md"].filter((f) => !told[f].split("\n").some((l) => l.includes("`" + a.name + "`") && l.includes("`" + repo + "`") && l.includes("`" + folder.join("/") + "`"))).map((f) => `${f}: ${a.name}`); });
   ok("the guide, the README and the contract say where an app stands that is a folder of a repository", !lodged.length, lodged.join(", "));
   /* the script: its head lists what it answers to; what it writes itself is not a page's to write */

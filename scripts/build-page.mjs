@@ -1308,7 +1308,7 @@ for (const r of find(top, is("amb-row--meter"))) {
   else if (k[k.length - 1] !== ms[0]) bad(ms[0], "the meter of a meter row that is not its last child: it runs under the text and what trails it, so it stands last");
   else if (th > 0) bad(k[th], "a thumb that is not the first child of a meter row: it leads (a meter row may also stand with no thumb at all)");
 }
-/* 0.7.92: a row whose name is long (amb-row--long beside amb-row) holds what an ordinary row does, in the same order: its text, then what trails it.
+/* 0.7.93: a row whose name is long (amb-row--long beside amb-row) holds what an ordinary row does, in the same order: its text, then what trails it.
    Its lines are laid from those two, so a meter, a main button or a control at its end belongs to an ordinary row; and a list is of one form */
 for (const r of find(top, is("amb-row--long"))) {
   const own = els(r), part = (x) => ["amb-thumb", "amb-row__text", "amb-row__trail", "amb-row__more"].some((c) => x.cls.includes(c));
@@ -1399,7 +1399,7 @@ for (const t of find(top, is("amb-tree"))) {
 const AG_DOWS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], AG_MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const AG_CHIPS = '<ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-kite-grocers"><span class="amb-agenda__name">Kite Grocers</span><span class="amb-agenda__figure">MYR 410.00</span></button></li></ul>';
 const agSheetIds = new Set(find(top, (n) => n.tag === "dialog" && n.cls.includes("amb-sheet")).map((d) => attr(d, "id")));
-/* 0.7.92: a name may open with the dot of its kind, as a chip does; the hue is never alone, so its second line opens with the kind's word, one word a kind */
+/* 0.7.93: a name may open with the dot of its kind, as a chip does; the hue is never alone, so its second line opens with the kind's word, one word a kind */
 const AG_KIND = /^amb-kind-[1-6]$/, AG_KINDED = (k, word) => `<button type="button" class="amb-agenda__chip ${k}" data-amb-open="stay-lake-lodge"><span class="amb-chip__dot"></span><span class="amb-agenda__name">Lake Lodge</span><span class="amb-agenda__figure">${word}, 4 nights</span></button>`;
 for (const c of find(top, is("amb-agenda"))) {
   const seen = new Set(), figured = [], hues = new Map();
@@ -2566,7 +2566,7 @@ for (const s of find(top, is("amb-setting__sub"))) {
   else if (said(s).split(" ").length > 3) bad(s, `a sub line of ${said(s).split(" ").length} words: one to three words (measured, thin, no sample); what it means goes in the row's answer`);
   else if (/\d/.test(said(s))) bad(s, "a figure in a sub line: the figure is the row's value, and the sub line is a word about it");
 }
-/* 0.7.92: a sum whose unit stands in a span of its own (amb-unit) is held whole on its line the same way, so it is as short */
+/* 0.7.93: a sum whose unit stands in a span of its own (amb-unit) is held whole on its line the same way, so it is as short */
 for (const v of find(top, is("amb-setting__value"))) {
   if (!find(v, is("amb-unit")).length || find(v, is("amb-setting__sub")).length) continue;
   const raw = (n) => (n.text !== undefined ? n.text : n.kids.map(raw).join("")), fig = raw(v).replace(/&nbsp;|&#160;/g, " ").replace(/&#?\w+;/g, "#").replace(/\s+/g, " ").trim();
@@ -2703,7 +2703,7 @@ const KIND = /^amb-kind-[1-6]$/;
 const ofYear = (leg) => { const sib = leg ? els(leg.parent) : [], y = sib[sib.indexOf(leg) - 1]; return !!y && y.cls.includes("amb-year"); };
 for (const n of find(top, (x) => x.cls.some((c) => KIND.test(c)))) {
   const kinds = n.cls.filter((c) => KIND.test(c)), k = kinds[0], chip = n.cls.includes("amb-chip"), thumb = n.cls.includes("amb-thumb");
-  /* 0.7.92: a stretch of nights, the swatch of the key under its year (both read with the year, below), and a name on an agenda (read with it, above) */
+  /* 0.7.93: a stretch of nights, the swatch of the key under its year (both read with the year, below), and a name on an agenda (read with it, above) */
   const night = n.tag === "rect" && n.parent.cls.includes("amb-year__nights") && !n.cls.includes("amb-year__track"), swatch = n.cls.includes("amb-legend__key") && ofYear(within(n, "amb-legend"));
   if (!chip && !thumb && !night && !swatch && !n.cls.includes("amb-agenda__chip")) { bad(n, `${k} on ${open(n)}: a kind is a mark's colour, never text's. It goes on a chip, where it colours the dot and the words stay in the ink, <span class="amb-chip ${k}"><span class="amb-chip__dot"></span>Oil</span>, or on a ringed thumb, <span class="amb-thumb amb-thumb--ring ${k}" aria-hidden="true">OI</span>; and on a name of an agenda that opens with its dot, a stretch of a year's nights, and the swatch of the key straight under that year. Nowhere else, a chart and its legend among them`); continue; }
   if (kinds.length > 1) { bad(n, `two kinds on one mark (${kinds.join(", ")}): a thing is of one kind, the one its place in the app's own list gives it`); continue; }
@@ -3038,7 +3038,7 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
     if (!find(row, is("amb-row__sub")).some((s) => find(s, is("amb-pos")).some((p) => said(p)))) bad(n, `a live ring in a row whose second line says nothing in amb-pos: its breath is never the only sign, so the second line leads with the word, ${SAYS}`);
   }
 }
-/* ---- 0.7.92: a year of nights. Read as a week is, each strip against its words: a stretch stands inside its month and over no other, the figure at
+/* ---- 0.7.93: a year of nights. Read as a week is, each strip against its words: a stretch stands inside its month and over no other, the figure at
    the end is the nights drawn, and a hue is never alone: what a reader hears says where most of a month's nights were, and the key straight after
    the year names every kind drawn, with its nights. A listing and no chart, so it stands in no figure and its stretches may carry a kind ---- */
 {

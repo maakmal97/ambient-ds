@@ -466,7 +466,7 @@ function measure(m, sh) {
     m.kinds.forEach((d, j) => { if (j > i && rungOf(i) !== rungOf(j)) add("kind-" + (i + 1), c, "kind-" + (j + 1) + " (on another rung)", d, TARGET.floorApart); });
   });
   add("kind-1", m.kinds[0], "line-field (the line that carries meaning)", m.edge, TARGET.floorApart);
-  /* 0.7.92, a year of nights: each stretch in its place's kind on the strip's track, the well, and on the surface the track turns to in the month
+  /* 0.7.93, a year of nights: each stretch in its place's kind on the strip's track, the well, and on the surface the track turns to in the month
      open beside it; the swatch of its key, and an agenda's name whose dot is its kind, on every ground a year, its key and a chip stand on, a
      sheet's solid among them; with no kinds a stretch is the first series; and the track's edge, which shows where each month ends */
   m.kinds.forEach((c, i) => {

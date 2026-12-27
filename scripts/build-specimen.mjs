@@ -141,7 +141,7 @@ const accountRow = (a) => `<li><button type="button" class="amb-row" data-amb-op
 const controlRow = (a) => `<li class="amb-row"><button type="button" class="amb-row__main" data-amb-open="sheet-actions">${thumb(a.t, a.mood)}${text(a.name, badge + a.tag + ", " + a.amount)}</button><span class="amb-row__trail">${circle("more", "More for " + a.name, "amb-circle--plain", 'data-amb-open="sheet-actions"')}</span></li>`;
 /* a row that measures something: the meter is the row's last child, so it runs under the text and the amount alike */
 const meterRow = (thumbHtml, name, sub, trail, max, value, label, mod = "") => `<li class="amb-row amb-row--meter">${thumbHtml}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${money(trail)}</span></span><progress class="amb-meter${mod ? " " + mod : ""}" max="${max}" value="${value}" aria-label="${label}"></progress></li>`;
-/* 0.7.92: rows whose names are long: the same children in the same order, one class more */
+/* 0.7.93: rows whose names are long: the same children in the same order, one class more */
 const longRow = ([name, sub, amount, word]) => `<li><button type="button" class="amb-row amb-row--long" data-amb-open="sheet-actions">${text(name, sub)}${amount ? `<span class="amb-row__trail">${word ? `<span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">${money(amount)}</span><span class="amb-row__sub">${word}</span></span>` : `<span class="amb-row__amount">${money(amount)}</span>`}${ic("chevron", "amb-row__more")}</span>` : ic("chevron", "amb-row__more")}</button></li>`;
 const LONG_ROWS = [["Lantern Quarter Residences at Canal Side", "Outside town, 2 nights", "MYR 1,250.00", "02 Jan 2027"], ["The Old Customs House by the Harbour Steps", "Lakeside, with breakfast, 4 nights", "MYR 2,480.00", "27 Dec 2026"], ["Quay Rooms", "Riverside, 3 nights", "MYR 900.00", "14 Dec 2026"], ["Hillside Garden Rooms and Long Stay Suites", "Hillside, asked for, no price yet"]];
 const longList = `<ul class="amb-list amb-list--card">${LONG_ROWS.map(longRow).join("")}</ul>`;
@@ -412,7 +412,7 @@ ${weeks.map((w) => `<tr>${w.map((d) => (d ? `<td>${d[0]}${calMark(calLevel(d[1])
 <ul class="amb-legend">${CAL_LEVELS.map(([, words], l) => `<li>${calMark(l)}<span class="amb-legend__name">${words}</span></li>`).join("")}</ul>
 <p class="amb-basis">${c.basis}</p></figure>`;
 }
-/* 0.7.92: a year of nights, a listing whose stretches carry the kind of their place. A month's stretches are [the day of its first night, how
+/* 0.7.93: a year of nights, a listing whose stretches carry the kind of their place. A month's stretches are [the day of its first night, how
    many nights, the place, or nothing]; a stay that runs over a month's end is a stretch in each. The key says each kind in words, with its nights */
 const YEAR = {
   year: 2026, places: ["Riverside", "Old Town", "Harbour", "Hillside", "Lakeside"],
@@ -663,7 +663,7 @@ const AG = {
 };
 const AG_DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], AG_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const agId = (n) => "due-" + n.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-/* 0.7.92: a third thing in a name is its kind, whose dot the chip opens with */
+/* 0.7.93: a third thing in a name is its kind, whose dot the chip opens with */
 const agChip = ([n, f, k]) => `<li><button type="button" class="amb-agenda__chip${k ? " amb-kind-" + k : ""}" data-amb-open="${agId(n)}">${k ? '<span class="amb-chip__dot"></span>' : ""}<span class="amb-agenda__name">${n}</span><span class="amb-agenda__figure">${f}</span></button></li>`;
 const agDay = (i, at = AG) => {
   const d = new Date(at.start + i * 864e5), iso = d.toISOString().slice(0, 10), names = at.days[i];
@@ -685,7 +685,7 @@ const agSheet = ([n, f], what) => `<dialog class="amb-sheet" id="${agId(n)}" ari
 <div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">${what}</span><span class="amb-tile__figure">${f}</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
 <p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
 </dialog>`;
-/* 0.7.92: a calendar of stays, each on the day it begins, its name opening with the dot of its area's kind and its second line with the area's word:
+/* 0.7.93: a calendar of stays, each on the day it begins, its name opening with the dot of its area's kind and its second line with the area's word:
    three weeks from Monday 02 Nov 2026, the November of the year of nights in the parts for data, and no today, since all three are booked ahead */
 const STAYS = { start: Date.UTC(2026, 10, 2), days: { 4: [["Old Mill House", "Old Town, 2 nights", 2, "08 Nov"]], 11: [["Lake Lodge", "Lakeside, 4 nights", 5, "17 Nov"]], 15: [["River House", "Riverside, 3 nights", 1, "20 Nov"]] } };
 const stayAgenda = `<div class="amb-agenda">
@@ -856,7 +856,7 @@ ${otpField("otp-sheet")}
 <button type="button" class="amb-pill amb-pill--block" data-amb-close>Approve</button>
 </div>
 </dialog>`;
-/* 0.7.92: a form in a sheet, longer than a phone is tall: its answer stands in the sheet's foot, and so does what a save could not do, over it */
+/* 0.7.93: a form in a sheet, longer than a phone is tall: its answer stands in the sheet's foot, and so does what a save could not do, over it */
 const formSheet = `<dialog class="amb-sheet" id="sheet-form" aria-labelledby="sheet-form-title">
 <div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-form-title">Order 0418</h2>${circle("close", "Close", "", "data-amb-close")}</div>
 <div class="amb-sheet__body">

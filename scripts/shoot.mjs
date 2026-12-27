@@ -8995,7 +8995,7 @@ if (look("0.7.89's links' own words")) {
   audits.push({ what: "0.7.89's links' own words", pass: !bad.length, bad });
 }
 
-/* 0.7.92: the height of the glass. An app installed from Chrome on Android can be told that 100dvh is a toolbar (56px) taller than the screen a
+/* 0.7.93: the height of the glass. An app installed from Chrome on Android can be told that 100dvh is a toolbar (56px) taller than the screen a
    person sees, and its dock then stood under the phone's foot. Chromium here is told no such thing, so the stylesheets are served with one of the
    two units written out: 100dvh as the window and a toolbar more (as Stay Ledger's own test does it), or, which is the phone itself, a window of
    900 whose 100svh is the 844 a person sees. Everything at the foot is then read against that glass: the dock, a sheet, a card, the rail, and the
@@ -9004,7 +9004,7 @@ if (look("0.7.89's links' own words")) {
    resized by it (interactive-widget) is a window of 600, 544 of them seen, with the caret in a sheet's field: the field stays in sight, in the
    sheet as it is and in one longer than the glass. Last, a desktop and an iPhone, whose two units are one: --amb-h is the window to the pixel,
    --amb-under nothing, and the shell, the dock or the rail, every sheet and the picture are what 100dvh and 0 written out give */
-if (look("0.7.92's height of the glass")) {
+if (look("0.7.93's height of the glass")) {
   const bad = [], seen = [], SITE = URL;
   const VIEWS = [
     { what: "told 56px more", width: 390, height: 844, glass: 844, swap: [["100dvh", "900px"]] },
@@ -9069,7 +9069,7 @@ if (look("0.7.92's height of the glass")) {
     } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
     await context.close();
   }
-  /* where the two units are one, nothing moves: read as it is served, then with what stood here before 0.7.92 written out */
+  /* where the two units are one, nothing moves: read as it is served, then with what stood here before 0.7.93 written out */
   const SAME = [{ what: "a desktop", width: 1440, height: 900 }, { what: "a small desktop", width: 1180, height: 820 }, { what: "an iPhone", width: 390, height: 844, swap: [["not (-webkit-touch-callout: none)", "not (color: red)"]] }];
   for (const v of SAME) for (const name of ["work", "report"]) {
     const K = `${name}, ${v.what}, ${v.width} by ${v.height}`, need = (what, ok) => { if (!ok) bad.push(`${K}: ${what}`); }, got = [];
@@ -9100,56 +9100,56 @@ if (look("0.7.92's height of the glass")) {
     await context.close();
   }
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.92's height of the glass: the dock, a sheet, its field and the version on it in ${VIEWS.length} windows, one 56px taller than what is seen; ${SAME.length} where nothing moves${ok ? "" : "\n        " + bad.slice(0, 20).join("\n        ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.93's height of the glass: the dock, a sheet, its field and the version on it in ${VIEWS.length} windows, one 56px taller than what is seen; ${SAME.length} where nothing moves${ok ? "" : "\n        " + bad.slice(0, 20).join("\n        ")}`);
   if (!ok) failed++;
-  audits.push({ what: "0.7.92's height of the glass", seen, pass: ok, bad });
+  audits.push({ what: "0.7.93's height of the glass", seen, pass: ok, bad });
 }
 
-/* 0.7.92: an app's own page, for the looks under it: a shell that is the body's only child, under the specimen's sheets, its script and its
+/* 0.7.93: an app's own page, for the looks under it: a shell that is the body's only child, under the specimen's sheets, its script and its
    policy, served from a route. (A frame of the specimen is a shell inside another, and none is as short as a phone held sideways; and the whole
    specimen takes seconds to open and to picture, which this does not.) A part of the specimen is lifted out of its file. A bar is named by
    what it shows: [what it is, the markup, how many circles it shows at its start, and at its end] */
-const SPRITE92 = readFileSync(resolve(ROOT, "src", "icons.svg"), "utf8").trim(), PARTS92 = readFileSync(resolve(ROOT, "specimen", "index.html"), "utf8");
-const round92 = (i, say, more = "", in_ = "") => `<button type="button" class="amb-circle" aria-label="${say}"${more}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${i}"/></svg>${in_}</button>`;
-const both92 = (...c) => `<div class="amb-appbar__group">${c.join("")}</div>`;
-const BARS92 = [
+const SPRITE93 = readFileSync(resolve(ROOT, "src", "icons.svg"), "utf8").trim(), PARTS93 = readFileSync(resolve(ROOT, "specimen", "index.html"), "utf8");
+const round93 = (i, say, more = "", in_ = "") => `<button type="button" class="amb-circle" aria-label="${say}"${more}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${i}"/></svg>${in_}</button>`;
+const both93 = (...c) => `<div class="amb-appbar__group">${c.join("")}</div>`;
+const BARS93 = [
   ["no bar", null, 0, 0],
-  ["one circle", "<span></span>" + both92(round92("more", "More")), 0, 1],
-  ["one bare circle that says two things", "<span></span>" + round92("bell", "Alerts", "", '<span class="amb-vh">, 2 new</span>'), 0, 1],
-  ["two circles", "<span></span>" + both92(round92("more", "More"), round92("lock", "Lock")), 0, 2],
-  ["two circles, the first hidden", "<span></span>" + both92(round92("bell", "Alerts", " hidden"), round92("more", "More")), 0, 1],
-  ["two circles, both hidden", "<span></span>" + both92(round92("bell", "Alerts", " hidden"), round92("more", "More", " hidden")), 0, 0],
-  ["a way back", round92("back", "Back") + "<span></span>", 1, 0],
-  ["a way back alone in its bar", round92("back", "Back"), 1, 0],
-  ["a way back and one circle", round92("back", "Back") + both92(round92("more", "More")), 1, 1],
-  ["a way back and two circles", round92("back", "Back") + both92(round92("more", "More"), round92("lock", "Lock")), 1, 2],
-  ["a way back that is hidden", round92("back", "Back", " hidden") + both92(round92("more", "More")), 0, 1],
-  ["a way back in a group of two", both92(round92("back", "Back"), round92("home", "Home")) + both92(round92("more", "More")), 2, 1],
+  ["one circle", "<span></span>" + both93(round93("more", "More")), 0, 1],
+  ["one bare circle that says two things", "<span></span>" + round93("bell", "Alerts", "", '<span class="amb-vh">, 2 new</span>'), 0, 1],
+  ["two circles", "<span></span>" + both93(round93("more", "More"), round93("lock", "Lock")), 0, 2],
+  ["two circles, the first hidden", "<span></span>" + both93(round93("bell", "Alerts", " hidden"), round93("more", "More")), 0, 1],
+  ["two circles, both hidden", "<span></span>" + both93(round93("bell", "Alerts", " hidden"), round93("more", "More", " hidden")), 0, 0],
+  ["a way back", round93("back", "Back") + "<span></span>", 1, 0],
+  ["a way back alone in its bar", round93("back", "Back"), 1, 0],
+  ["a way back and one circle", round93("back", "Back") + both93(round93("more", "More")), 1, 1],
+  ["a way back and two circles", round93("back", "Back") + both93(round93("more", "More"), round93("lock", "Lock")), 1, 2],
+  ["a way back that is hidden", round93("back", "Back", " hidden") + both93(round93("more", "More")), 0, 1],
+  ["a way back in a group of two", both93(round93("back", "Back"), round93("home", "Home")) + both93(round93("more", "More")), 2, 1],
 ];
-const FEW92 = BARS92.filter(([name]) => ["no bar", "two circles", "a way back and one circle", "a way back in a group of two"].includes(name));
-const room92 = (n) => (n ? n * 44 + (n - 1) * 8 + 12 : 0);
-const blank92 = (w, h, dpr, more) => open(w, h, dpr, more, "about:blank");
-const app92 = async (page, shell, bar, inside) => {
-  await page.route("**/specimen/app-92.html", (r) => r.fulfill({ status: 200, contentType: "text/html", headers: { "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:" }, body: `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>An app</title><link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/ambient.css"></head><body class="amb">${SPRITE92}<div class="amb-shell${shell ? " " + shell : ""}" data-mood="lagoon">${bar === null ? "" : `<div class="amb-appbar">${bar}</div>`}${inside}</div><script src="../src/ambient.js"></script></body></html>` }));
-  await page.goto(URL + "app-92.html", { waitUntil: "load" }); await page.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(f, 20)))));
+const FEW93 = BARS93.filter(([name]) => ["no bar", "two circles", "a way back and one circle", "a way back in a group of two"].includes(name));
+const room93 = (n) => (n ? n * 44 + (n - 1) * 8 + 12 : 0);
+const blank93 = (w, h, dpr, more) => open(w, h, dpr, more, "about:blank");
+const app93 = async (page, shell, bar, inside) => {
+  await page.route("**/specimen/app-93.html", (r) => r.fulfill({ status: 200, contentType: "text/html", headers: { "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:" }, body: `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>An app</title><link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/ambient.css"></head><body class="amb">${SPRITE93}<div class="amb-shell${shell ? " " + shell : ""}" data-mood="lagoon">${bar === null ? "" : `<div class="amb-appbar">${bar}</div>`}${inside}</div><script src="../src/ambient.js"></script></body></html>` }));
+  await page.goto(URL + "app-93.html", { waitUntil: "load" }); await page.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(f, 20)))));
 };
-const hero92 = (title, kicker, off = "") => `<header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh">${kicker ? `<p class="amb-hero__kicker"${off}>${kicker}</p>` : ""}<h1 class="amb-hero__title">${title}</h1></header>`;
-const dock92 = `<div class="amb-dock"><nav class="amb-tabbar" aria-label="Places">${[["home", "Today"], ["inbox", "Orders"], ["card", "Money"]].map(([i, l], n) => `<button type="button" class="amb-tab"${n === 1 ? ' aria-current="page"' : ""}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${i}"/></svg><span>${l}</span></button>`).join("")}</nav></div>`;
-const slide92 = `<div class="amb-segment amb-segment--slide" role="group" aria-label="Which orders">${[["All", 38], ["To collect", 12], ["To deliver", 9], ["Waiting", 7], ["Done", 6], ["Late", 3], ["Returned", 1]].map(([l, n], i) => `<button type="button" class="amb-segment__opt" aria-pressed="${i === 0}">${l} <span class="amb-segment__count">${n}</span></button>`).join("")}</div>`;
-const list92 = (n) => `<ul class="amb-list amb-list--card">${Array.from({ length: n }, (_, i) => `<li><button type="button" class="amb-row"><span class="amb-row__text"><span class="amb-row__title">Order 04${10 + i}</span><span class="amb-row__sub">Harbour Mart, to collect on Friday</span></span><span class="amb-row__trail"><span class="amb-row__amount">${(i + 1) * 45}.00</span></span></button></li>`).join("")}</ul>`;
+const hero93 = (title, kicker, off = "") => `<header class="amb-hero amb-hero--compact amb-hero--title amb-hero--lead amb-mesh">${kicker ? `<p class="amb-hero__kicker"${off}>${kicker}</p>` : ""}<h1 class="amb-hero__title">${title}</h1></header>`;
+const dock93 = `<div class="amb-dock"><nav class="amb-tabbar" aria-label="Places">${[["home", "Today"], ["inbox", "Orders"], ["card", "Money"]].map(([i, l], n) => `<button type="button" class="amb-tab"${n === 1 ? ' aria-current="page"' : ""}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${i}"/></svg><span>${l}</span></button>`).join("")}</nav></div>`;
+const slide93 = `<div class="amb-segment amb-segment--slide" role="group" aria-label="Which orders">${[["All", 38], ["To collect", 12], ["To deliver", 9], ["Waiting", 7], ["Done", 6], ["Late", 3], ["Returned", 1]].map(([l, n], i) => `<button type="button" class="amb-segment__opt" aria-pressed="${i === 0}">${l} <span class="amb-segment__count">${n}</span></button>`).join("")}</div>`;
+const list93 = (n) => `<ul class="amb-list amb-list--card">${Array.from({ length: n }, (_, i) => `<li><button type="button" class="amb-row"><span class="amb-row__text"><span class="amb-row__title">Order 04${10 + i}</span><span class="amb-row__sub">Harbour Mart, to collect on Friday</span></span><span class="amb-row__trail"><span class="amb-row__amount">${(i + 1) * 45}.00</span></span></button></li>`).join("")}</ul>`;
 
-/* ---- 0.7.92's year of nights ---- the specimen's two years, the first in five kinds with its key and the second in none with May open, at 320 and
+/* ---- 0.7.93's year of nights ---- the specimen's two years, the first in five kinds with its key and the second in none with May open, at 320 and
    390 by touch and 1180 by mouse, light and dark, and at 390 with the text at 200%. Boxes: twelve rows, each 44px or more by a hit test at its
    head and its foot, no word cut or off its own column, every count and the key's figures ending on one line, nothing sideways. Pixels: each
    track as long as its month on a strip of 31 days (so February ends at 28), edged in the 3:1 line, the ground beyond it; each stretch from its
    first night to its last in its kind's own colour, a hair of the track between two that meet; the key's swatch the same colour; the open month's
    name in the accent and its track on the surface; the focus ring whole, 3px outside the row. Under forced colours the stretches and the key are
    the text's and the open month is outlined; in print the kinds stay, no row is parted. */
-if (look("0.7.92's year of nights")) {
+if (look("0.7.93's year of nights")) {
   const bad = [], seen = [];
   const VIEWS = [320, 390, 1180].flatMap((w) => ["light", "dark"].map((s) => ({ w, s, dpr: { 320: 2, 390: 3, 1180: 1 }[w], plain: w === 390 && s === "light" || w === 1180 && s === "dark" }))).concat([{ w: 390, s: "light", dpr: 2, text: "200%" }, { w: 390, s: "light", dpr: 2, forced: "active", plain: true }, { w: 390, s: "dark", dpr: 2, forced: "active" }, { w: 1180, s: "dark", dpr: 1, media: "print" }]);
-  const YEARS = PARTS92.match(/<ol class="amb-year"[\s\S]*?<\/ol>(?:\s*<ul class="amb-legend">[\s\S]*?<\/ul>)?/g);
-  for (const dpr of [3, 2, 1]) { const touch = dpr > 1, { context, page } = await blank92(390, 1000, dpr, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app92(page, "", null, `<main class="amb-screen" id="top">${hero92("The year", "Every night of it")}${YEARS.map((y) => `<div class="amb-stack">${y}</div>`).join("")}</main>`); for (const v of VIEWS.filter((o) => o.dpr === dpr)) {
+  const YEARS = PARTS93.match(/<ol class="amb-year"[\s\S]*?<\/ol>(?:\s*<ul class="amb-legend">[\s\S]*?<\/ul>)?/g);
+  for (const dpr of [3, 2, 1]) { const touch = dpr > 1, { context, page } = await blank93(390, 1000, dpr, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app93(page, "", null, `<main class="amb-screen" id="top">${hero93("The year", "Every night of it")}${YEARS.map((y) => `<div class="amb-stack">${y}</div>`).join("")}</main>`); for (const v of VIEWS.filter((o) => o.dpr === dpr)) {
     const K = `${v.w} ${v.s}${v.text ? " at " + v.text : ""}${v.forced ? " forced colours" : ""}${v.media ? " in print" : ""}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
     await page.setViewportSize({ width: v.w, height: v.text ? 2000 : 1000 }); await page.emulateMedia({ colorScheme: v.s, forcedColors: v.forced || "none", media: v.media || "screen" });
     await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, v.text || "");
@@ -9228,20 +9228,20 @@ if (look("0.7.92's year of nights")) {
     }
     seen.push(K);
   } await context.close(); }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's year of nights: every month as long as it is, every stretch on its nights in its kind, its key, its rows and its ring, read as pixels in ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's year of nights: every month as long as it is, every stretch on its nights in its kind, its key, its rows and its ring, read as pixels in ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's year of nights", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's year of nights", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's names in their kinds ---- the agenda of stays, at 320 and 390 by touch and 1180 by mouse, light and dark, and at 820px of its own
+/* ---- 0.7.93's names in their kinds ---- the agenda of stays, at 320 and 390 by touch and 1180 by mouse, light and dark, and at 820px of its own
    width, where its weeks are a grid of seven. A name of a kind opens with a dot of 8px in that kind, as pixels, centred on the name's first line,
    6px before it; its second line has the chip's whole width and never parts a figure from its word; the chip is hit over 44px or more, breaks no word and keeps to its cell; its ground and
    both its inks are those of the same name with no kind. Under forced colours the dot is the button's own text. */
-if (look("0.7.92's names in their kinds")) {
+if (look("0.7.93's names in their kinds")) {
   const bad = [], seen = [];
   const VIEWS = [320, 390, 1180, 820].flatMap((w) => ["light", "dark"].map((s) => ({ w, s }))).concat([{ w: 390, s: "light", forced: "active" }, { w: 390, s: "dark", forced: "active" }]);
-  const STAYS = /<div class="amb-agenda">\s*<ol class="amb-agenda__dows"[\s\S]*?<\/ol>\s*<ol class="amb-agenda__days"[\s\S]*?<\/ol>\s*<\/div>/.exec(PARTS92)[0], PLAIN = STAYS.replace(/ amb-kind-\d/g, "").replace(/<span class="amb-chip__dot"><\/span>/g, "");
-  for (const D of [3, 1]) { const touch = D > 1, { context, page } = await blank92(390, 1000, D, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app92(page, "", null, `<main class="amb-screen" id="top"><div class="amb-stack">${STAYS}</div><div class="amb-stack">${PLAIN}</div></main>`); for (const v of VIEWS.filter((o) => (o.w < 720) === touch)) {
+  const STAYS = /<div class="amb-agenda">\s*<ol class="amb-agenda__dows"[\s\S]*?<\/ol>\s*<ol class="amb-agenda__days"[\s\S]*?<\/ol>\s*<\/div>/.exec(PARTS93)[0], PLAIN = STAYS.replace(/ amb-kind-\d/g, "").replace(/<span class="amb-chip__dot"><\/span>/g, "");
+  for (const D of [3, 1]) { const touch = D > 1, { context, page } = await blank93(390, 1000, D, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app93(page, "", null, `<main class="amb-screen" id="top"><div class="amb-stack">${STAYS}</div><div class="amb-stack">${PLAIN}</div></main>`); for (const v of VIEWS.filter((o) => (o.w < 720) === touch)) {
     const grid = v.w === 820, K = `${v.w} ${v.s}${grid ? " as a grid of seven" : ""}${v.forced ? " forced colours" : ""}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
     await page.setViewportSize({ width: grid ? 1440 : v.w, height: 1000 }); await page.emulateMedia({ colorScheme: v.s, forcedColors: v.forced || "none" });
     const ag = page.locator(".amb-agenda:has(.amb-agenda__chip > .amb-chip__dot)").first();
@@ -9275,22 +9275,22 @@ if (look("0.7.92's names in their kinds")) {
     await ag.screenshot({ path: resolve(SHOTS, `${v.w}-agenda-kinds-${v.s}${v.forced ? "-forced" : ""}.jpg`), type: "jpeg", quality: 90 });
     seen.push(K);
   } await context.close(); }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's names in their kinds: each opens with its dot, its words in the inks of every name, in ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's names in their kinds: each opens with its dot, its words in the inks of every name, in ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's names in their kinds", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's names in their kinds", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's full pane ---- a pane that holds more than it is tall, alone and beside another, at 960 by 640, 1180 by 820 and 1440 by 900: a
+/* ---- 0.7.93's full pane ---- a pane that holds more than it is tall, alone and beside another, at 960 by 640, 1180 by 820 and 1440 by 900: a
    sliding segment straight in it and one in a stack of its own, a wide table in its frame, a list of thirty, and in the second pane a foot. Each
    part is as tall as it is on its own (no row of the pane closes over a part that scrolls), every option of both segments is hit over 44px, the
    table's frame is as tall as its table or its own cap and still scrolls sideways, the pane scrolls to its end, and the foot stands on the
    pane's foot at the start of the scroll and at its end, clear of the last part. */
-if (look("0.7.92's full pane")) {
-  const bad = [], seen = [], wide = /<div class="amb-wide" role="region" aria-labelledby="stmt-cap"[\s\S]*?<\/table>\s*<\/div>/.exec(PARTS92)[0];
+if (look("0.7.93's full pane")) {
+  const bad = [], seen = [], wide = /<div class="amb-wide" role="region" aria-labelledby="stmt-cap"[\s\S]*?<\/table>\s*<\/div>/.exec(PARTS93)[0];
   for (const [w, h] of [[960, 640], [1180, 820], [1440, 900]]) for (const alone of [true, false]) {
-    const K = `${w}x${h} ${alone ? "one pane" : "two panes"}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, { context, page } = await blank92(w, h, 1, { reducedMotion: "reduce" });
-    const inPane = `${slide92}<div class="amb-stack">${slide92}</div>${wide}${list92(30)}`, two = `${slide92}${wide.replace(/stmt-cap/g, "stmt-cap-2")}${list92(30)}<div class="amb-foot"><button type="button" class="amb-pill amb-pill--block">Save the order</button></div>`;
-    await app92(page, "amb-shell--rail amb-shell--work", BARS92[1][1], `<main class="amb-screen amb-screen--docked">${hero92("Orders", "Open until 17:00")}<div class="amb-split amb-split--panes${alone ? " amb-split--alone" : ""}"><div class="amb-stack">${inPane}</div>${alone ? "" : `<div class="amb-stack">${two}</div>`}</div></main>${dock92}`);
+    const K = `${w}x${h} ${alone ? "one pane" : "two panes"}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, { context, page } = await blank93(w, h, 1, { reducedMotion: "reduce" });
+    const inPane = `${slide93}<div class="amb-stack">${slide93}</div>${wide}${list93(30)}`, two = `${slide93}${wide.replace(/stmt-cap/g, "stmt-cap-2")}${list93(30)}<div class="amb-foot"><button type="button" class="amb-pill amb-pill--block">Save the order</button></div>`;
+    await app93(page, "amb-shell--rail amb-shell--work", BARS93[1][1], `<main class="amb-screen amb-screen--docked">${hero93("Orders", "Open until 17:00")}<div class="amb-split amb-split--panes${alone ? " amb-split--alone" : ""}"><div class="amb-stack">${inPane}</div>${alone ? "" : `<div class="amb-stack">${two}</div>`}</div></main>${dock93}`);
     const r = await page.evaluate(async () => {
       const R = (e) => e.getBoundingClientRect(), wait = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
       return Promise.all([...document.querySelectorAll(".amb-split--panes > .amb-stack")].map(async (p) => {
@@ -9319,26 +9319,26 @@ if (look("0.7.92's full pane")) {
     if (w !== 960) { await page.evaluate(() => document.querySelectorAll(".amb-split--panes > .amb-stack").forEach((p) => { p.scrollTop = 0; })); await page.screenshot({ path: resolve(SHOTS, `${w}-full-pane${alone ? "" : "s"}.jpg`), type: "jpeg", quality: 88 }); }
     await context.close();
   }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's full pane: a sliding segment, a wide table's frame, a list and a foot in panes that hold more than they are tall, each part as tall as on its own, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's full pane: a sliding segment, a wide table's frame, a list and a foot in panes that hold more than they are tall, each part as tall as on its own, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's full pane", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's full pane", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's title line held sideways ---- a phone held sideways, 844 by 390 by touch in a plain shell and a working one, its lead hero under each
+/* ---- 0.7.93's title line held sideways ---- a phone held sideways, 844 by 390 by touch in a plain shell and a working one, its lead hero under each
    of the bars above; on the page's width, at 932 by 430, at 568 by 320 and with the 59px a phone's sensors take at either side, under four of them. The
    title and its kicker share one line, each on one line of its own, 12px clear of every circle shown and no further from the ends than that (so a
    hidden circle, or what one holds, keeps no room); every word is hit where it stands, at rest and after a scroll down and back, so it is
    neither under a circle nor cut away by the bar's cap; beside a circle their middle is the circle's, and nothing after the hero stands under
    one: a lede with its act beside it comes first, and the act, at the row's end, is hit over its whole face; with none the hero is as short as it was.
    And a title with no kicker, or whose kicker is hidden, starts where the same title starts with one, at 844 by 390 and at 667 by 375. */
-if (look("0.7.92's title line held sideways")) {
+if (look("0.7.93's title line held sideways")) {
   const bad = [], seen = [], lede = '<div class="amb-lede amb-lede--beside"><div class="amb-lede__say"><p class="amb-lede__label">This year</p><p class="amb-lede__figure">192 orders</p></div><p class="amb-lede__acts"><button type="button" class="amb-pill">Add an order</button></p></div>';
   const VIEWS = [["", 844, 390], ["amb-shell--rail amb-shell--work", 844, 390], ["amb-shell--rail amb-shell--page", 844, 390], ["amb-shell--rail amb-shell--work", 932, 430], ["amb-shell--rail amb-shell--work", 568, 320], ["amb-shell--rail amb-shell--work", 844, 390, 59]];
   for (const [shell, w, h, safe = 0] of VIEWS) {
-    const { context, page } = await blank92(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
-    for (const [name, bar, atStart, atEnd] of h === 390 && !safe && !/page/.test(shell) ? BARS92 : FEW92) {
+    const { context, page } = await blank93(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+    for (const [name, bar, atStart, atEnd] of h === 390 && !safe && !/page/.test(shell) ? BARS93 : FEW93) {
       const K = `${w}x${h}${shell ? " " + shell.replace(/amb-shell--/g, "") : ""}${safe ? " with " + safe + "px at its sides" : ""}, ${name}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
-      await app92(page, shell, bar, `<main class="amb-screen amb-screen--docked">${hero92("Changed or deleted", "Sunday 27 December")}${lede}<div class="amb-stack">${slide92}${list92(12)}</div></main>${dock92}`);
+      await app93(page, shell, bar, `<main class="amb-screen amb-screen--docked">${hero93("Changed or deleted", "Sunday 27 December")}${lede}<div class="amb-stack">${slide93}${list93(12)}</div></main>${dock93}`);
       const r = await page.evaluate(async (safe) => {
         if (safe) for (const s of ["left", "right"]) document.documentElement.style.setProperty("--amb-safe-" + s, safe + "px");
         const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }, words = (e) => { const g = document.createRange(); g.selectNodeContents(e); const q = [...g.getClientRects()].filter((x) => x.width > 1); return { l: Math.min(...q.map((x) => x.left)), r: Math.max(...q.map((x) => x.right)), t: q[0].top, b: q[q.length - 1].bottom, lines: new Set(q.map((x) => Math.round(x.top))).size }; }, wait = () => new Promise((f) => setTimeout(f, 60));
@@ -9353,7 +9353,7 @@ if (look("0.7.92's title line held sideways")) {
       }, safe);
       need(`the bar shows ${r.rest.circles.length} circles`, r.rest.circles.length === atStart + atEnd);
       const mid = (q) => (q.t + q.b) / 2, first = r.rest.circles.slice(0, atStart), last = r.rest.circles.slice(atStart);
-      const from = safe + 16 + room92(atStart), to = r.wide - safe - 16 - room92(atEnd);
+      const from = safe + 16 + room93(atStart), to = r.wide - safe - 16 - room93(atEnd);
       for (const [when, q] of [["at rest", r.rest], ["scrolled down and back", r.back]]) {
         need(`${when} the title runs from ${q.title.l.toFixed(1)} on ${q.title.lines} line, not from ${from}`, Math.abs(q.title.l - from) <= 0.6 && q.title.lines === 1);
         need(`${when} the kicker ends at ${q.kicker.r.toFixed(1)} on ${q.kicker.lines} line, not at ${to}`, Math.abs(q.kicker.r - to) <= 0.6 && q.kicker.lines === 1 && q.kicker.l >= q.title.r + 15.5);
@@ -9371,11 +9371,11 @@ if (look("0.7.92's title line held sideways")) {
     await context.close();
   }
   for (const [w, h] of [[844, 390], [667, 375]]) {
-    const { context, page } = await blank92(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
-    for (const [name, bar] of FEW92) {
+    const { context, page } = await blank93(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+    for (const [name, bar] of FEW93) {
       const at = [];
       for (const [kicker, off] of [["12 waiting", ""], ["", ""], ["12 waiting", " hidden"]]) {
-        await app92(page, "amb-shell--rail amb-shell--work", bar, `<main class="amb-screen amb-screen--docked">${hero92("Money", kicker, off)}<div class="amb-stack">${list92(12)}</div></main>${dock92}`);
+        await app93(page, "amb-shell--rail amb-shell--work", bar, `<main class="amb-screen amb-screen--docked">${hero93("Money", kicker, off)}<div class="amb-stack">${list93(12)}</div></main>${dock93}`);
         at.push(await page.evaluate(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector(".amb-hero__title")); return g.getBoundingClientRect().left; }));
       }
       if (Math.abs(at[1] - at[0]) > 0.6 || Math.abs(at[2] - at[0]) > 0.6) bad.push(`${w}x${h}, ${name}: the title starts at ${at[0].toFixed(1)} with a kicker, at ${at[1].toFixed(1)} alone and at ${at[2].toFixed(1)} with one that is hidden`);
@@ -9384,29 +9384,29 @@ if (look("0.7.92's title line held sideways")) {
     }
     await context.close();
   }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's title line held sideways: the title and its kicker on the bar's own row, 12px from the circles shown at either end and never cut, a title alone where the others start, and a lede's act under it clear of them, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's title line held sideways: the title and its kicker on the bar's own row, 12px from the circles shown at either end and never cut, a title alone where the others start, and a lede's act under it clear of them, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's title line held sideways", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's title line held sideways", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's kicker beside the circles ---- a lead hero on a phone upright, whose kicker stands in the row of the app bar's circles: 320 and 390 by
+/* ---- 0.7.93's kicker beside the circles ---- a lead hero on a phone upright, whose kicker stands in the row of the app bar's circles: 320 and 390 by
    touch, the reader's text at 100, 150 and 200%, and 360 at 100%, in a plain shell and a working one, under each of the bars above that holds no way back, its kicker words alone
    and words with their one control. No line of it stands under a circle or is wider than its room, and where it takes more than one it uses all of that room; the title
    stands 3 to 12px under it, and the page is no wider than its window. At the ordinary size a kicker that has its room, its title and its hero stand where they do with
    the rule taken off. Held sideways the hero's own sides keep that room, so a kicker of more than one line runs from the title's end, a gap after it. */
-if (look("0.7.92's kicker beside the circles")) {
-  const bad = [], seen = [], WORDS = "312 orders, and 18 put off", ACT = 'Live, 14:20 <button type="button" class="amb-hero__act">Open to 17:00</button>', two = BARS92.find(([name]) => name === "two circles")[1];
+if (look("0.7.93's kicker beside the circles")) {
+  const bad = [], seen = [], WORDS = "312 orders, and 18 put off", ACT = 'Live, 14:20 <button type="button" class="amb-hero__act">Open to 17:00</button>', two = BARS93.find(([name]) => name === "two circles")[1];
   const read = (page, more) => page.evaluate((more) => {
     const R = (e) => { const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; }, hero = document.querySelector(".amb-hero"), k = hero.querySelector(".amb-hero__kicker"), t = hero.querySelector(".amb-hero__title"), sc = document.querySelector(".amb-screen");
     const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter((q) => q.width > 1 && q.height < 43).map((q) => ({ l: q.left, t: q.top, r: q.right, b: q.bottom })); };
     const at = () => ({ hero: R(hero), kicker: R(k), title: R(t), lines: lines(k) }), now = at(); let off = null; if (more) { k.style.maxWidth = "none"; off = at(); k.style.maxWidth = ""; }
     const hidden = now.lines.reduce((n, q) => { for (let x = q.l + 2; x < q.r - 1; x += 4) { const on = document.elementFromPoint(x, (q.t + q.b) / 2); if (!on || !hero.contains(on)) n++; } return n; }, 0);
     return { ...now, off, hidden, rows: new Set(now.lines.map((q) => Math.round((q.t + q.b) / 8))).size, wide: Math.max(sc.scrollWidth - sc.clientWidth, document.scrollingElement.scrollWidth - innerWidth), circles: [...document.querySelectorAll(".amb-appbar .amb-circle")].filter((c) => c.getClientRects().length).map(R) }; }, more);
-  const { context, page } = await blank92(390, 844, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
-  for (const shell of ["", "amb-shell--rail amb-shell--work"]) for (const [name, bar, atStart, atEnd] of BARS92.filter(([, , s]) => !s)) for (const kicker of [WORDS, ACT]) {
-    await page.setViewportSize({ width: 390, height: 844 }); await app92(page, shell, bar, `<main class="amb-screen amb-screen--docked">${hero92("Orders", kicker)}<div class="amb-stack">${list92(3)}</div></main>${dock92}`);
+  const { context, page } = await blank93(390, 844, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  for (const shell of ["", "amb-shell--rail amb-shell--work"]) for (const [name, bar, atStart, atEnd] of BARS93.filter(([, , s]) => !s)) for (const kicker of [WORDS, ACT]) {
+    await page.setViewportSize({ width: 390, height: 844 }); await app93(page, shell, bar, `<main class="amb-screen amb-screen--docked">${hero93("Orders", kicker)}<div class="amb-stack">${list93(3)}</div></main>${dock93}`);
     /* a working shell in a window 640px tall or more keeps one circle's room wherever its bar has one, shown or not */
-    const room = shell && /amb-circle/.test(bar || "") ? Math.max(room92(1), room92(atEnd)) : room92(atEnd);
+    const room = shell && /amb-circle/.test(bar || "") ? Math.max(room93(1), room93(atEnd)) : room93(atEnd);
     for (const [w, text] of [[320, 100], [360, 100], [390, 100], [320, 150], [390, 150], [320, 200], [390, 200]]) {
       const K = `${w} at ${text}%, ${shell ? "working" : "plain"}, ${name}${kicker === ACT ? ", with its control" : ""}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, to = w - 16 - room;
       await page.setViewportSize({ width: w, height: 844 }); await page.evaluate((t) => { document.documentElement.style.fontSize = t + "%"; }, text); await page.waitForTimeout(30);
@@ -9425,32 +9425,32 @@ if (look("0.7.92's kicker beside the circles")) {
     }
   }
   for (const shell of ["", "amb-shell--rail amb-shell--work"]) {
-    const K = `568x320 at 150%, ${shell ? "working" : "plain"}, two circles`; await page.setViewportSize({ width: 568, height: 320 }); await app92(page, shell, two, `<main class="amb-screen amb-screen--docked">${hero92("Shop", "312 orders, and 18 put off until Friday")}<div class="amb-stack">${list92(3)}</div></main>${dock92}`);
-    await page.evaluate(() => { document.documentElement.style.fontSize = "150%"; }); await page.waitForTimeout(30); const r = await read(page, false), gap = r.kicker.l - r.title.r, to = 568 - 16 - room92(2);
+    const K = `568x320 at 150%, ${shell ? "working" : "plain"}, two circles`; await page.setViewportSize({ width: 568, height: 320 }); await app93(page, shell, two, `<main class="amb-screen amb-screen--docked">${hero93("Shop", "312 orders, and 18 put off until Friday")}<div class="amb-stack">${list93(3)}</div></main>${dock93}`);
+    await page.evaluate(() => { document.documentElement.style.fontSize = "150%"; }); await page.waitForTimeout(30); const r = await read(page, false), gap = r.kicker.l - r.title.r, to = 568 - 16 - room93(2);
     if (r.rows < 2 || Math.abs(gap - 16) > 0.6 || Math.abs(r.kicker.r - to) > 0.6 || r.hidden) bad.push(`${K}: the kicker on ${r.rows} lines starts ${gap.toFixed(1)}px after the title and ends at ${r.kicker.r.toFixed(1)}, not 16 and ${to}, ${r.hidden} points covered`);
     seen.push(K);
   }
   await context.close();
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's kicker beside the circles: no line of it under one at any size of text, the title 3 to 12px under it, nothing moved at the ordinary size, and held sideways all the room the title leaves it, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's kicker beside the circles: no line of it under one at any size of text, the title 3 to 12px under it, nothing moved at the ordinary size, and held sideways all the room the title leaves it, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's kicker beside the circles", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's kicker beside the circles", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's title beside a way back ---- a working shell from 960px, alone, with a rail, on the page's width and with both, 960 by 600 and by
+/* ---- 0.7.93's title beside a way back ---- a working shell from 960px, alone, with a rail, on the page's width and with both, 960 by 600 and by
    700, 1180 by 820, 1440 by 900 and 1920 by 1080, with a rail under each of the bars above at the first and the fourth, else under four of them: the bar's first circle stands on the content's own start, the
    title's words 12px after the last circle shown there and, with none, on that edge itself; the status in the bar's row, its label so long that it
    takes all it may, is 12px clear of the title and ends where it did; no word is under a circle; the strip along the screen's top
    edge and the hairline under the bar run as far as they did with no way back. */
-if (look("0.7.92's title beside a way back")) {
+if (look("0.7.93's title beside a way back")) {
   const bad = [], seen = [], work = ["amb-shell--work", "amb-shell--rail amb-shell--work", "amb-shell--page amb-shell--work", "amb-shell--rail amb-shell--page amb-shell--work"];
   const status = `<div class="amb-status"><button type="button" class="amb-status__state amb-status__state--pos"><span class="amb-chip__dot"></span><span class="amb-status__label">${"Open until the last crate is counted in and the desk has shut ".repeat(5)}</span></button><div class="amb-status__end"><button type="button" class="amb-pill amb-pill--quiet">Approve 2</button></div></div>`;
   for (const [w, h] of [[960, 600], [960, 700], [1180, 820], [1440, 900], [1920, 1080]]) {
-    const { context, page } = await blank92(w, h, 1, { reducedMotion: "reduce" });
+    const { context, page } = await blank93(w, h, 1, { reducedMotion: "reduce" });
     for (const shell of work) {
       let plain = null;
-      for (const [name, bar, atStart, atEnd] of /rail/.test(shell) && (h === 600 || w === 1440) ? BARS92 : FEW92) {
+      for (const [name, bar, atStart, atEnd] of /rail/.test(shell) && (h === 600 || w === 1440) ? BARS93 : FEW93) {
         const K = `${w}x${h} ${shell.replace(/amb-shell--/g, "")}, ${name}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
-        await app92(page, shell, bar, `<main class="amb-screen amb-screen--docked">${hero92("Change history", "Sunday 27 December")}<div class="amb-head">${slide92}${status}</div><div class="amb-split amb-split--panes amb-split--alone"><div class="amb-stack">${list92(12)}</div></div></main>${dock92}`);
+        await app93(page, shell, bar, `<main class="amb-screen amb-screen--docked">${hero93("Change history", "Sunday 27 December")}<div class="amb-head">${slide93}${status}</div><div class="amb-split amb-split--panes amb-split--alone"><div class="amb-stack">${list93(12)}</div></div></main>${dock93}`);
         const r = await page.evaluate(() => {
           const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }, words = (e) => { const g = document.createRange(); g.selectNodeContents(e); return R(g); };
           const shell = R(document.querySelector(".amb-shell")), hero = document.querySelector(".amb-hero"), t = hero.querySelector(".amb-hero__title"), st = document.querySelector(".amb-status"), before = getComputedStyle(hero, "::before"), bar = document.querySelector(".amb-appbar"), q = words(t), y = (q.t + q.b) / 2;
@@ -9461,9 +9461,9 @@ if (look("0.7.92's title beside a way back")) {
         const starts = r.circles.slice(0, atStart), ends = r.circles.slice(atStart), end = Math.max(atEnd, h >= 640 && bar && bar.includes("amb-circle") ? 1 : 0);
         need(`the bar shows ${r.circles.length} circles`, r.circles.length === atStart + atEnd);
         if (starts.length) need(`the first circle stands at ${starts[0].l}, the bar at ${r.hero.l}, the part under it at ${r.first}`, Math.abs(starts[0].l - r.hero.l) <= 0.6 && Math.abs(r.first - r.hero.l) <= 0.6);
-        need(`the title starts at ${r.title.l.toFixed(1)}, not at ${(r.hero.l + room92(atStart)).toFixed(1)}`, Math.abs(r.title.l - r.hero.l - room92(atStart)) <= 0.6);
+        need(`the title starts at ${r.title.l.toFixed(1)}, not at ${(r.hero.l + room93(atStart)).toFixed(1)}`, Math.abs(r.title.l - r.hero.l - room93(atStart)) <= 0.6);
         need(`${r.lost} points of the title are covered`, r.lost === 0);
-        need(`the status is ${r.lifted ? "in" : "out of"} the bar's row, from ${r.status.l.toFixed(1)} to ${r.status.r.toFixed(1)}; the title ends at ${r.title.r.toFixed(1)} and the bar at ${r.hero.r}`, r.lifted && r.status.l >= r.title.r + 11.5 && Math.abs(r.status.r - (r.hero.r - room92(end))) <= 0.6);
+        need(`the status is ${r.lifted ? "in" : "out of"} the bar's row, from ${r.status.l.toFixed(1)} to ${r.status.r.toFixed(1)}; the title ends at ${r.title.r.toFixed(1)} and the bar at ${r.hero.r}`, r.lifted && r.status.l >= r.title.r + 11.5 && Math.abs(r.status.r - (r.hero.r - room93(end))) <= 0.6);
         for (const c of r.circles) need(`a circle from ${c.l} to ${c.r} stands over the title or the status`, (c.r <= r.title.l - 11.5 || c.l >= r.title.r + 11.5) && (c.r <= r.status.l - 11.5 || c.l >= r.status.r + 11.5));
         need(`the strip runs from ${r.strip.map((x) => x.toFixed(1)).join(" to ")}, the shell from ${r.shell.l} to ${r.shell.r}`, Math.abs(r.strip[0] - r.shell.l) <= 0.6 && Math.abs(r.strip[1] - r.shell.r) <= 0.6);
         need(`the bar's hairline runs from ${r.hero.l} to ${r.hero.r}, with no bar over it from ${plain.hero.l} to ${plain.hero.r}`, r.line === "1px" && r.hero.l === plain.hero.l && r.hero.r === plain.hero.r);
@@ -9473,22 +9473,22 @@ if (look("0.7.92's title beside a way back")) {
     }
     await context.close();
   }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's title beside a way back: the title 12px after a circle at the bar's start and on the content's edge with none, the status clear of both, the strip and the hairline as they were, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's title beside a way back: the title 12px after a circle at the bar's start and on the content's edge with none, the status clear of both, the strip and the hairline as they were, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's title beside a way back", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's title beside a way back", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's sum in a setting ---- a sum whose unit stands in a span of its own, in the specimen's own settings and in a group whose names run
+/* ---- 0.7.93's sum in a setting ---- a sum whose unit stands in a span of its own, in the specimen's own settings and in a group whose names run
    to three lines, with an arrow after it, in a tone, and beside a short name, at 320, 360 and 390 by touch and at 1180, and at 390 with the text at
    200%, each on an app's own page. The sum stands on one line, whole, and ends where its row does; the name's words never run into it; nothing is wider than its row; and in a
    shell under 20 of the reader's ems it stands under its name, at the row's start, the arrow at the row's end. */
-if (look("0.7.92's sum in a setting")) {
+if (look("0.7.93's sum in a setting")) {
   const bad = [], seen = [], next = '<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-next"/></svg>', sum = (f, tone) => { const s = `<span class="amb-unit">MYR</span> ${f}`; return `<span class="amb-setting__value">${tone ? `<span class="${tone}">+${s}</span>` : s}</span>`; };
   const rows = `<div class="amb-settings"><h2 class="amb-settings__head">What it cost</h2><ul class="amb-settings__list"><li><button type="button" class="amb-setting"><span class="amb-setting__name">Paid to the supplier before the goods were sent, by bank transfer on the first of the month</span>${sum("900.00")}${next}</button></li><li><div class="amb-setting"><span class="amb-setting__name">Given back when two of the crates came broken and were sent home again</span>${sum("1,250.00", "amb-pos")}</div></li><li><div class="amb-setting"><span class="amb-setting__name">Left to pay</span>${sum("1,234,567.00")}</div></li></ul></div>`;
-  const own = `<div class="amb-settings"><ul class="amb-settings__list">${(PARTS92.match(/<li><(div|button)[^>]*class="amb-setting">(?:(?!<\/li>)[\s\S])*amb-unit[\s\S]*?<\/li>/g) || []).join("")}</ul></div>`;
+  const own = `<div class="amb-settings"><ul class="amb-settings__list">${(PARTS93.match(/<li><(div|button)[^>]*class="amb-setting">(?:(?!<\/li>)[\s\S])*amb-unit[\s\S]*?<\/li>/g) || []).join("")}</ul></div>`;
   for (const touch of [true, false]) for (const where of ["the specimen", "a group of long names"]) {
-    const { context, page } = await blank92(390, 900, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" });
-    await app92(page, "", null, `<main class="amb-screen">${hero92("What it cost", "Sunday 27 December")}<div class="amb-stack">${where === "the specimen" ? own : rows}</div></main>`);
+    const { context, page } = await blank93(390, 900, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" });
+    await app93(page, "", null, `<main class="amb-screen">${hero93("What it cost", "Sunday 27 December")}<div class="amb-stack">${where === "the specimen" ? own : rows}</div></main>`);
     for (const [w, text] of touch ? [[320], [360], [390], [390, "200%"]] : [[1180]]) {
       const K = `${w}${text ? " at " + text : ""}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
       await page.setViewportSize({ width: w, height: 900 }); await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, text || ""); await page.waitForTimeout(60);
@@ -9510,12 +9510,12 @@ if (look("0.7.92's sum in a setting")) {
     }
     await context.close();
   }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's sum in a setting: whole on one line, at its row's end or, in a narrow shell, under its name, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's sum in a setting: whole on one line, at its row's end or, in a narrow shell, under its name, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's sum in a setting", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's sum in a setting", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's long names in a list ---- the same sixteen rows twice, ordinary and long (amb-row--long): a name of forty letters and a short one,
+/* ---- 0.7.93's long names in a list ---- the same sixteen rows twice, ordinary and long (amb-row--long): a name of forty letters and a short one,
    with a figure, a figure and its word, nothing but the open mark, no second line, no open mark, and each size of thumb; in a shell 320 and 384
    wide by touch, 390 with the text at 150%, held to a pane of 280, 300 and 440 (at 150% too), in a list 720 wide, and 384 in forced colours. No
    name in the long list is cut, in views where the ordinary list cuts some. From 20 of the reader's ems a name runs from the thumb to the open mark; its words and
@@ -9525,7 +9525,7 @@ if (look("0.7.92's sum in a setting")) {
    open mark is drawn as the ordinary row is, part for part. In a shell under that the long row is the ordinary one, but for the third line of a name.
    Alone in its panes from 960px (at 960, 1180 and 1440) the list reads across: the name on two fifths of its line, the words from there, the figure at
    the end, the three on one baseline and the row's middle, and one figure's row 72px at most. The specimen's own long rows are read too, for a name that is cut. */
-if (look("0.7.92's long names in a list")) {
+if (look("0.7.93's long names in a list")) {
   const bad = [], seen = [], mark = '<svg class="amb-icon amb-row__more" aria-hidden="true"><use href="#amb-chevron"/></svg>', LONG = "Lantern Quarter Residences at Canal Side";
   const sum = (f) => `<span class="amb-row__amount"><span class="amb-unit">MYR</span> ${f}</span>`, two = (f, word) => `<span class="amb-row__trail amb-row__trail--stack">${sum(f)}<span class="amb-row__sub">${word}</span></span>`;
   const ROWS = [["", LONG, "Outside town, 2 nights", sum("1,250.00")], ["", "Quay Rooms", "Riverside, 3 nights", sum("900.00")], ["", LONG, "Riverside, 12 nights", two("1,250.00", "to pay"), "now"], ["", "The Old Customs House by the Harbour Steps", "Lakeside, with breakfast, 4 nights", two("12,450.00", "paid in points and cash")], ["", LONG, "", sum("1,250.00")], ["", LONG, "Outside town, 2 nights", ""],
@@ -9541,8 +9541,8 @@ if (look("0.7.92's long names in a list")) {
     return { under: document.querySelector(".amb-shell").clientWidth <= 20 * parseFloat(getComputedStyle(document.documentElement).fontSize), plain: [...document.querySelectorAll("#plain .amb-row")].map(read), long: [...document.querySelectorAll("#long .amb-row")].map(read), wide: document.scrollingElement.scrollWidth - innerWidth };
   };
   for (const [w, held, more, name] of [[320, 0, {}, ""], [384, 0, {}, ""], [390, 0, { text: "150%" }, " at 150%"], [1180, 280, {}, ""], [1180, 300, {}, ""], [1180, 440, {}, ""], [1180, 440, { text: "150%" }, " at 150%"], [1180, 720, {}, ""], [384, 0, { forcedColors: "active" }, " in forced colours"]]) {
-    const K = (held ? `a pane of ${held}` : String(w)) + name, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, { text, ...as } = more, { context, page } = await blank92(w, 900, 2, { hasTouch: w < 720, isMobile: w < 720, reducedMotion: "reduce", ...as });
-    await app92(page, "", null, `<main class="amb-screen">${hero92("Stays", "Sunday 27 December")}<div class="amb-stack" id="plain">${list("")}</div><div class="amb-stack" id="long">${list(" amb-row--long")}</div></main>`);
+    const K = (held ? `a pane of ${held}` : String(w)) + name, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, { text, ...as } = more, { context, page } = await blank93(w, 900, 2, { hasTouch: w < 720, isMobile: w < 720, reducedMotion: "reduce", ...as });
+    await app93(page, "", null, `<main class="amb-screen">${hero93("Stays", "Sunday 27 December")}<div class="amb-stack" id="plain">${list("")}</div><div class="amb-stack" id="long">${list(" amb-row--long")}</div></main>`);
     if (text) await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, text);
     if (held) await page.evaluate((n) => { for (const id of ["plain", "long"]) { const e = document.getElementById(id); e.style.width = n + "px"; e.style.paddingInline = "0"; e.firstElementChild.style.marginInline = "0"; } }, held);
     await page.waitForTimeout(60);
@@ -9577,8 +9577,8 @@ if (look("0.7.92's long names in a list")) {
     await context.close();
   }
   for (const w of [960, 1180, 1440]) {
-    const K = `alone in its panes at ${w}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, { context, page } = await blank92(w, 1800, 1, { reducedMotion: "reduce" });
-    await app92(page, "amb-shell--rail amb-shell--work", BARS92[1][1], `<main class="amb-screen amb-screen--docked">${hero92("Stays", "Sunday 27 December")}<div class="amb-split amb-split--panes amb-split--alone"><div class="amb-stack" id="long">${list(" amb-row--long")}</div><div class="amb-stack"><p class="amb-empty">No stay open.</p></div></div></main>${dock92}`);
+    const K = `alone in its panes at ${w}`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, { context, page } = await blank93(w, 1800, 1, { reducedMotion: "reduce" });
+    await app93(page, "amb-shell--rail amb-shell--work", BARS93[1][1], `<main class="amb-screen amb-screen--docked">${hero93("Stays", "Sunday 27 December")}<div class="amb-split amb-split--panes amb-split--alone"><div class="amb-stack" id="long">${list(" amb-row--long")}</div><div class="amb-stack"><p class="amb-empty">No stay open.</p></div></div></main>${dock93}`);
     const r = await page.evaluate(READ);
     need(`${r.long.length} long rows, the page ${r.wide}px wider than its window`, r.long.length === ROWS.length && r.wide <= 0);
     r.long.forEach((q, i) => {
@@ -9596,30 +9596,30 @@ if (look("0.7.92's long names in a list")) {
     seen.push(K); await page.locator("#long").screenshot({ path: resolve(SHOTS, `${w}-long-names-alone.jpg`), type: "jpeg", quality: 90 });
     await context.close();
   }
-  const theirs = (PARTS92.match(/<ul class="amb-list amb-list--card">(?:(?!<\/ul>)[\s\S])*<\/ul>/g) || []).find((l) => l.includes("amb-row--long"));
-  for (const touch of [true, false]) { const { context, page } = await blank92(390, 900, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }), own = page.locator(".amb-list:has(> li > .amb-row--long)").first(); await app92(page, "", null, `<main class="amb-screen">${hero92("Stays", "Sunday 27 December")}<div class="amb-stack">${theirs}</div></main>`); for (const [w, scheme] of touch ? [[320, "light"], [390, "dark"]] : [[1180, "light"]]) {
+  const theirs = (PARTS93.match(/<ul class="amb-list amb-list--card">(?:(?!<\/ul>)[\s\S])*<\/ul>/g) || []).find((l) => l.includes("amb-row--long"));
+  for (const touch of [true, false]) { const { context, page } = await blank93(390, 900, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }), own = page.locator(".amb-list:has(> li > .amb-row--long)").first(); await app93(page, "", null, `<main class="amb-screen">${hero93("Stays", "Sunday 27 December")}<div class="amb-stack">${theirs}</div></main>`); for (const [w, scheme] of touch ? [[320, "light"], [390, "dark"]] : [[1180, "light"]]) {
     await page.setViewportSize({ width: w, height: 900 }); await page.emulateMedia({ colorScheme: scheme });
     const cut = await own.evaluate((l) => [...l.querySelectorAll(".amb-row__title")].map((t) => [t.textContent, t.scrollHeight - t.clientHeight]));
     if (cut.length < 3 || !cut.some(([t]) => t.length > 30)) bad.push(`the specimen at ${w} shows ${cut.length} long rows, none of a long name`);
     for (const [t, n] of cut) if (n > 0.5) bad.push(`the specimen at ${w}: ${n}px of ${t} is cut`);
     await own.scrollIntoViewIfNeeded(); await own.screenshot({ path: resolve(SHOTS, `${w}-specimen-long-names-${scheme}.jpg`), type: "jpeg", quality: 90 }); seen.push(`the specimen at ${w}`);
   } await context.close(); }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's long names in a list: no name cut, its words and its figure on the line under it, a figure's word under the figure, the thumb and the open mark on the row's middle, read across where the list is alone, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's long names in a list: no name cut, its words and its figure on the line under it, a figure's word under the figure, the thumb and the open mark on the row's middle, read across where the list is alone, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's long names in a list", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's long names in a list", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's grounds in forced colours ---- what floats over a page's words, in the system's own colours: the bar's circles, the toast, the mini
+/* ---- 0.7.93's grounds in forced colours ---- what floats over a page's words, in the system's own colours: the bar's circles, the toast, the mini
    bar, the save bar and the tab bar at 390 by touch, the same with a rail at 1180 by mouse, a sheet over the page, a sheet's foot over its form and
    the version in the corner of a pane, light and dark. Pixels: each is pictured with the words under it, with the words hidden, and not drawn at
    all: the first two are the same inside its edge (8 of 255: a curve's edge is drawn 5 apart from one picture to the next), and the last two are not, so
    there were words under it. And every such part of the specimen's first page and its working one, at 390 and 1180, has a ground nothing shows through
    and no filter. Before the change all of them but the page's foot let the words through. */
-if (look("0.7.92's grounds in forced colours")) {
+if (look("0.7.93's grounds in forced colours")) {
   const bad = [], seen = [], FLOATS = ".amb-tabbar, .amb-savebar, .amb-mini, .amb-toast, .amb-circle:not(.amb-circle--plain), .amb-chip--glass, .amb-glyph, .amb-pill--bar, .amb-sheet";
   const words = (n) => `<p>${"Order 0418 for Harbour Mart, to collect on Friday, ten bags of rice and four tins of palm oil. ".repeat(n)}</p>`, toast = '<div class="amb-toast" data-amb-toast popover="manual" aria-hidden="true"><span class="amb-toast__dot"></span><span class="amb-toast__text">Saved</span></div>';
   const mini = `<div class="amb-mini"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">HM</span><span class="amb-mini__text"><span class="amb-mini__title">Harbour Mart</span><span class="amb-mini__sub">To collect</span></span><button type="button" class="amb-circle amb-circle--plain" aria-label="Close"><svg class="amb-icon" aria-hidden="true"><use href="#amb-close"/></svg></button></div>`;
-  const save = '<div class="amb-savebar"><span class="amb-savebar__text">Two changes not saved</span><button type="button" class="amb-pill amb-pill--sm">Save</button></div>', over = (more) => dock92.replace('<div class="amb-dock">', '<div class="amb-dock">' + more);
+  const save = '<div class="amb-savebar"><span class="amb-savebar__text">Two changes not saved</span><button type="button" class="amb-pill amb-pill--sm">Save</button></div>', over = (more) => dock93.replace('<div class="amb-dock">', '<div class="amb-dock">' + more);
   const sheets = `<dialog class="amb-sheet" id="short" aria-label="A sheet"><div class="amb-sheet__body"><p>Three lines of words in a sheet that stands over the page and takes no more of it than it needs, so that what it covers is the page's own words, and nothing of them shows between these.</p></div></dialog><dialog class="amb-sheet" id="long" aria-label="A form"><div class="amb-sheet__body">${words(24)}</div><div class="amb-sheet__foot"><div class="amb-notice amb-notice--warn"><svg class="amb-icon" aria-hidden="true"><use href="#amb-info"/></svg><span><span class="amb-notice__title">Not saved</span>The line dropped.</span></div><button type="button" class="amb-pill amb-pill--block">Save it again</button></div></dialog>`;
   const put = (page, css) => page.evaluate((rules) => { for (const [sel, v] of rules) for (const e of document.querySelectorAll(sel)) e.style.visibility = v; }, css);
   /* the box of a part, and its corners: what is compared is inside its edge */
@@ -9634,8 +9634,8 @@ if (look("0.7.92's grounds in forced colours")) {
     seen.push(`${K}: ${parts.map((q) => q.say).join(", ")}`);
   };
   for (const [w, h, touch, shell, more] of [[390, 844, true, "", mini], [390, 844, true, "amb-shell--work", save], [1180, 820, false, "amb-shell--rail amb-shell--work", save]]) {
-    const { context, page } = await blank92(w, h, 1, { hasTouch: touch, isMobile: touch, forcedColors: "active", reducedMotion: "reduce" });
-    await app92(page, shell, BARS92[8][1], `<main class="amb-screen amb-screen--docked">${hero92("Orders", "Sunday 27 December")}<div class="amb-stack" id="words">${words(3).repeat(40)}</div></main>${over(more)}${toast}${sheets}`);
+    const { context, page } = await blank93(w, h, 1, { hasTouch: touch, isMobile: touch, forcedColors: "active", reducedMotion: "reduce" });
+    await app93(page, shell, BARS93[8][1], `<main class="amb-screen amb-screen--docked">${hero93("Orders", "Sunday 27 December")}<div class="amb-stack" id="words">${words(3).repeat(40)}</div></main>${over(more)}${toast}${sheets}`);
     for (const s of ["light", "dark"]) {
       const K = `${w}${shell ? " " + shell.replace(/amb-shell--/g, "") : ""} ${s}`; await page.emulateMedia({ colorScheme: s, forcedColors: "active" });
       await page.evaluate(() => { for (const d of document.querySelectorAll("dialog[open]")) d.close(); document.querySelector(".amb-screen").scrollTop = 600; const t = document.querySelector(".amb-toast"); if (!t.matches(":popover-open")) t.showPopover(); t.classList.add("is-on"); }); await page.waitForTimeout(80);
@@ -9651,8 +9651,8 @@ if (look("0.7.92's grounds in forced colours")) {
     }
     await context.close();
   }
-  { const { context, page } = await blank92(1180, 820, 1, { forcedColors: "active", reducedMotion: "reduce" });
-    await app92(page, "amb-shell--rail amb-shell--work", BARS92[1][1], `<main class="amb-screen amb-screen--docked" data-amb-version="v2.0.0">${hero92("Orders", "Sunday 27 December")}<div class="amb-split amb-split--panes"><div class="amb-stack">${list92(12)}</div><div class="amb-stack" id="words">${words(60).repeat(3)}</div></div></main>${dock92}`);
+  { const { context, page } = await blank93(1180, 820, 1, { forcedColors: "active", reducedMotion: "reduce" });
+    await app93(page, "amb-shell--rail amb-shell--work", BARS93[1][1], `<main class="amb-screen amb-screen--docked" data-amb-version="v2.0.0">${hero93("Orders", "Sunday 27 December")}<div class="amb-split amb-split--panes"><div class="amb-stack">${list93(12)}</div><div class="amb-stack" id="words">${words(60).repeat(3)}</div></div></main>${dock93}`);
     const q = await page.evaluate(() => { const s = document.querySelector(".amb-screen"), a = getComputedStyle(s, "::after"), R = s.getBoundingClientRect(), p = document.createElement("span"); p.textContent = "v2.0.0"; p.style.cssText = `position:absolute;visibility:hidden;font:${a.fontWeight} ${a.fontSize} ${a.fontFamily};font-variant-numeric:tabular-nums`; s.append(p); const w = p.getBoundingClientRect().width; p.remove(); return { say: "the version in a pane's corner", position: a.position, l: R.right - parseFloat(a.right) - 36 - w, r: R.right - parseFloat(a.right), b: R.bottom - parseFloat(a.bottom), t: R.bottom - parseFloat(a.bottom) - parseFloat(a.lineHeight), top: 0, foot: 0 }; });
     if (q.position !== "absolute") bad.push("the version in panes is not in the pane's corner, so nothing is proved of it");
     for (const s of ["light", "dark"]) { await page.emulateMedia({ colorScheme: s, forcedColors: "active" }); await page.evaluate(() => { document.getElementById("words").scrollTop = 205; }); await page.waitForTimeout(80);
@@ -9661,28 +9661,28 @@ if (look("0.7.92's grounds in forced colours")) {
       if (through.far > 8) bad.push(`1180 ${s}: the words show through ${q.say}, ${through.n} of its pixels up to ${through.far} of 255 apart`); if (had.n <= 20) bad.push(`1180 ${s}: no words stood under ${q.say}`);
       seen.push(`1180 ${s}: ${q.say}`); }
     await context.close(); }
-  { const { context, page } = await blank92(1180, 820, 1, { forcedColors: "active", reducedMotion: "reduce" });
+  { const { context, page } = await blank93(1180, 820, 1, { forcedColors: "active", reducedMotion: "reduce" });
     const grounds = async (at, least) => { const r = await page.evaluate((sel) => { const all = [...document.querySelectorAll(sel)], out = {}; for (const e of all) { const s = getComputedStyle(e), f = s.backdropFilter || s.webkitBackdropFilter || "none"; if (/^rgb\(/.test(s.backgroundColor) && f === "none") continue; const k = `${e.className} on ${s.backgroundColor} with ${f}`; out[k] = (out[k] || 0) + 1; } return { n: all.length, out }; }, FLOATS);
       if (r.n < least) bad.push(`${at} shows ${r.n} parts that float`); for (const [k, n] of Object.entries(r.out)) bad.push(`${at}: ${n} of ${k}`); seen.push(`${at}: ${r.n} parts read`); };
-    await app92(page, "amb-shell--work", BARS92[1][1], `<main class="amb-screen">${hero92("Orders", "").replace(" amb-hero--title amb-hero--lead", "").replace("</header>", `<div class="amb-cluster">${round92("bell", "Alerts")}</div></header>`)}</main>`); await grounds("a working hero with a circle at 1180", 2);
+    await app93(page, "amb-shell--work", BARS93[1][1], `<main class="amb-screen">${hero93("Orders", "").replace(" amb-hero--title amb-hero--lead", "").replace("</header>", `<div class="amb-cluster">${round93("bell", "Alerts")}</div></header>`)}</main>`); await grounds("a working hero with a circle at 1180", 2);
     for (const at of ["index.html", "work.html"]) { await page.goto(URL + at, { waitUntil: "load" }); for (const w of [1180, 390]) { await page.setViewportSize({ width: w, height: 820 }); await page.waitForTimeout(80); await grounds(`${at} at ${w}`, 5); } }
     await context.close(); }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's grounds in forced colours: no words show through a bar, a circle, a toast, a sheet, its foot or the version, ${seen.length} readings${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's grounds in forced colours: no words show through a bar, a circle, a toast, a sheet, its foot or the version, ${seen.length} readings${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's grounds in forced colours", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's grounds in forced colours", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's focus in view ---- a form longer than its sheet (the specimen's own, its fields twice over), under a foot of one pill, of two, of one over two lines of words, and of one
+/* ---- 0.7.93's focus in view ---- a form longer than its sheet (the specimen's own, its fields twice over), under a foot of one pill, of two, of one over two lines of words, and of one
    under what a save could not do, at 320 by 640 and 384 by 780 by touch, at 384 with the text at 150% too, and in the lowest sheet, on a phone 568 by 320, over the
    tallest foot, a line and two pills: Tab goes through it, on and back, and every stop is the
    top thing at its own middle, inside the sheet and clear of what the foot holds. The specimen's sheet opens with its line over its button, both whole
    in the foot at rest and at the end of the form. And a sliding segment of four parts, the first pressed, at 384 and 320 (and at 1180 in a pane 300 wide): Tab to the last
    and back, each part inside the box and clear of its fade as the keyboard comes to it, the ends marked as they are cut, the page where it was; a press moves
    nothing before it lands; and every part is 44px or more each way, "All" with no count among them. */
-if (look("0.7.92's focus in view")) {
-  const bad = [], seen = [], own = (PARTS92.match(/<dialog class="amb-sheet" id="sheet-form"[\s\S]*?<\/dialog>/) || [""])[0], body = (/<div class="amb-sheet__body">\n([\s\S]*?)\n<\/div>\n<div class="amb-sheet__foot">/.exec(own) || ["", ""])[1], said = (/<div class="amb-notice[\s\S]*?<\/div>/.exec(own) || [""])[0];
+if (look("0.7.93's focus in view")) {
+  const bad = [], seen = [], own = (PARTS93.match(/<dialog class="amb-sheet" id="sheet-form"[\s\S]*?<\/dialog>/) || [""])[0], body = (/<div class="amb-sheet__body">\n([\s\S]*?)\n<\/div>\n<div class="amb-sheet__foot">/.exec(own) || ["", ""])[1], said = (/<div class="amb-notice[\s\S]*?<\/div>/.exec(own) || [""])[0];
   const again = body.replace(/\b(id|for)="([^"]+)"/g, '$1="$2-2"'), pill = (l, c = "") => `<button type="button" class="amb-pill amb-pill--block${c}">${l}</button>`;
-  const form = (id, foot) => `<dialog class="amb-sheet" id="${id}" aria-label="An order"><div class="amb-sheet__head"><h2 class="amb-sheet__title">Order 0418</h2>${round92("close", "Close", " data-amb-close")}</div><div class="amb-sheet__body">${body}${again.replace(/id="([^"]+)-2"/g, `id="$1-2-${id}"`).replace(/for="([^"]+)-2"/g, `for="$1-2-${id}"`)}</div><div class="amb-sheet__foot">${foot}</div></dialog>`;
+  const form = (id, foot) => `<dialog class="amb-sheet" id="${id}" aria-label="An order"><div class="amb-sheet__head"><h2 class="amb-sheet__title">Order 0418</h2>${round93("close", "Close", " data-amb-close")}</div><div class="amb-sheet__body">${body}${again.replace(/id="([^"]+)-2"/g, `id="$1-2-${id}"`).replace(/for="([^"]+)-2"/g, `for="$1-2-${id}"`)}</div><div class="amb-sheet__foot">${foot}</div></dialog>`;
   if (!said || (body.match(/<(input|select|textarea)\b/g) || []).length < 7) bad.push("the specimen's form in a sheet is not there, or has no line in its foot");
   const FEET = [["one pill", "f1", pill("Save the order")], ["two pills", "f2", pill("Save the order") + pill("Leave it out", " amb-pill--quiet")], ["a line and a pill", "f3", said + pill("Save it again")], ["a hidden line and a pill", "f4", said.replace("<div ", "<div hidden ") + pill("Save the order")], ["a pill over two lines of words", "f5", pill("Send") + '<p role="status"></p><p class="amb-field__hint">It waits under Approve, where the words are checked again before they are kept.</p>'], ["a line and two pills", "f6", said + pill("Save it again") + pill("Leave it out", " amb-pill--quiet")]];
   const here = (page) => page.evaluate(() => { const e = document.activeElement, d = document.querySelector("dialog[open]"); if (!e || !d || !d.contains(e) || e === d) return null; const q = e.getBoundingClientRect(), s = d.getBoundingClientRect(), f = d.querySelector(".amb-sheet__foot"), first = [...f.children].find((c) => c.checkVisibility()).getBoundingClientRect(), at = document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2);
@@ -9690,8 +9690,8 @@ if (look("0.7.92's focus in view")) {
     const c = getComputedStyle(e), inner = e.matches("textarea, [type=date]"), line = e.matches("[type=date]") ? (q.height - parseFloat(c.lineHeight)) / 2 : parseFloat(c.paddingTop) + parseFloat(c.borderTopWidth);
     if (!e.ambNo) e.ambNo = (document.ambNo = (document.ambNo || 0) + 1); return { no: e.ambNo, say: e.getAttribute("aria-label") || (e.closest(".amb-field") || e).textContent.trim().slice(0, 24) || e.tagName, foot: f.contains(e), top: at === e || e.contains(at), what: at ? String(at.className).slice(0, 40) : "nothing", over: s.top - q.top - (inner ? line : 0), under: (inner ? q.top + line + parseFloat(c.lineHeight) : q.bottom) - (f.contains(e) ? s.bottom : first.top) }; });
   for (const [w, h, text] of [[320, 640], [384, 780], [384, 780, "150%"], [568, 320]]) {
-    const { context, page } = await blank92(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
-    await app92(page, "", null, `<main class="amb-screen">${hero92("Orders", "Sunday 27 December")}</main>${FEET.map(([, id, foot]) => form(id, foot)).join("")}`);
+    const { context, page } = await blank93(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+    await app93(page, "", null, `<main class="amb-screen">${hero93("Orders", "Sunday 27 December")}</main>${FEET.map(([, id, foot]) => form(id, foot)).join("")}`);
     if (text) await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, text);
     const room = await page.evaluate(() => { const at = (id) => { const d = document.getElementById(id); d.showModal(); const v = +/([\d.]+)px/.exec(getComputedStyle(d).scrollPaddingBottom)[1]; d.close(); return v; }; return { one: at("f1"), hid: at("f4"), said: at("f3") }; });
     if (room.hid !== room.one || !(room.said > room.one + 100)) bad.push(`${w} by ${h}: the foot keeps ${room.one}px, ${room.hid} with a line that is hidden and ${room.said} with one that shows`);
@@ -9705,7 +9705,7 @@ if (look("0.7.92's focus in view")) {
     await context.close();
   }
   for (const [w, h, touch, schemes] of [[320, 640, true, ["light"]], [390, 844, true, ["light", "dark"]], [1180, 820, false, ["light", "dark"]]]) {
-    const { context, page } = await blank92(w, h, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app92(page, "", null, `<main class="amb-screen">${hero92("Orders", "Sunday 27 December")}</main>${own}`);
+    const { context, page } = await blank93(w, h, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app93(page, "", null, `<main class="amb-screen">${hero93("Orders", "Sunday 27 December")}</main>${own}`);
     for (const s of schemes) { await page.emulateMedia({ colorScheme: s }); for (const end of [false, true]) { const K = `the specimen's form at ${w}, ${s}${end ? ", at its end" : ""}`;
       const r = await page.evaluate((end) => { const d = document.getElementById("sheet-form"); if (!d.open) d.showModal(); d.scrollTop = end ? d.scrollHeight : 0; const R = (e) => { const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; }, n = d.querySelector(".amb-sheet__foot > .amb-notice"), p = d.querySelector(".amb-sheet__foot > .amb-pill"), last = d.querySelector(".amb-sheet__body").lastElementChild, on = (e) => { const q = e.getBoundingClientRect(); return [[q.left + 24, q.top + 3], [(q.left + q.right) / 2, (q.top + q.bottom) / 2], [q.right - 24, q.bottom - 3]].every(([x, y]) => e.contains(document.elementFromPoint(x, y))); }; return { d: R(d), n: R(n), p: R(p), last: R(last), on: on(n) && on(p), role: n.getAttribute("role"), more: d.scrollHeight - d.clientHeight }; }, end);
       if (!r.on || r.n.b + 11.5 > r.p.t || r.p.b > r.d.b || r.n.t < r.d.t || r.role !== "alert") bad.push(`${K}: the line stands ${(r.p.t - r.n.b).toFixed(1)}px over its button, the button ${(r.d.b - r.p.b).toFixed(1)}px over the sheet's foot, both ${r.on ? "" : "not "}whole, its role ${r.role}`);
@@ -9716,8 +9716,8 @@ if (look("0.7.92's focus in view")) {
   const four = `<div class="amb-segment amb-segment--slide" role="group" aria-label="Which orders">${[["Everything", 138], ["To collect", 12], ["To deliver", 9], ["Returned", 21]].map(([l, n], i) => `<button type="button" class="amb-segment__opt" aria-pressed="${i === 0}">${l} <span class="amb-segment__count">${n}</span></button>`).join("")}</div>`;
   const short = `<div class="amb-segment amb-segment--slide" role="group" aria-label="Which stores">${["All", "Port", "Hill", "Old town", "North road", "By the river"].map((l, i) => `<button type="button" class="amb-segment__opt" aria-pressed="${i === 0}">${l}</button>`).join("")}</div>`;
   for (const [w, touch, wide] of [[384, true], [320, true], [1180, false, true]]) {
-    const { context, page } = await blank92(w, 780, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }), K = `a sliding segment at ${w}`;
-    await app92(page, "", null, `<main class="amb-screen">${hero92("Orders", "Sunday 27 December")}<div class="amb-stack">${wide ? slide92.replace(/(<button[\s\S]*<\/button>)/, "$1$1$1") : four}${short}${list92(16)}</div></main>`);
+    const { context, page } = await blank93(w, 780, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }), K = `a sliding segment at ${w}`;
+    await app93(page, "", null, `<main class="amb-screen">${hero93("Orders", "Sunday 27 December")}<div class="amb-stack">${wide ? slide93.replace(/(<button[\s\S]*<\/button>)/, "$1$1$1") : four}${short}${list93(16)}</div></main>`);
     /* every part is a tap each way, by its box and by what answers a finger 1px inside its edges: a word of three letters was 40px wide */
     for (const q of await page.evaluate(() => [...document.querySelectorAll(".amb-segment--slide")].flatMap((s) => { const was = s.scrollLeft; return [...s.children].map((e) => { s.scrollLeft = e.offsetLeft - 60; const q = e.getBoundingClientRect(), y = (q.top + q.bottom) / 2, on = (x) => e.contains(document.elementFromPoint(x, y)); const r = { say: e.textContent, w: q.width, h: q.height, on: on(q.left + 1) && on(q.right - 1) }; s.scrollLeft = was; return r; }); }))) if (q.w < 44 || q.h < 44 || !q.on) bad.push(`${K}: ${q.say} is ${q.w.toFixed(1)} by ${q.h.toFixed(1)}px${q.on ? "" : ", and not all of it answers"}`);
     const read = () => page.evaluate(() => { const s = document.querySelector(".amb-segment--slide"), e = document.activeElement, q = e.getBoundingClientRect(), b = s.getBoundingClientRect(), all = [...s.children], i = all.indexOf(e); return { i, n: all.length, say: e.textContent, l: q.left - b.left, r: b.right - q.right, at: s.scrollLeft, max: s.scrollWidth - s.clientWidth, cut: s.getAttribute("data-amb-cut"), page: document.querySelector(".amb-screen").scrollTop, wide: document.querySelector(".amb-screen").scrollLeft + document.scrollingElement.scrollLeft }; });
@@ -9735,20 +9735,20 @@ if (look("0.7.92's focus in view")) {
       if (mid !== 0 || !/To deliver/.test(hit)) bad.push(`${K}: a press moved it ${mid}px before it landed, on ${hit || "nothing"}`); }
     seen.push(`${K}: ${stops.length} stops`); await context.close();
   }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's focus in view: every stop of a form in a sheet clear of its foot, every part of a sliding segment inside its box, ${seen.length} readings${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's focus in view: every stop of a form in a sheet clear of its foot, every part of a sliding segment inside its box, ${seen.length} readings${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's focus in view", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's focus in view", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's lede beside its act ---- a lede with its act at the end of its line (amb-lede--beside), three figures, one act and two, in a shell 320 to 430 wide by
+/* ---- 0.7.93's lede beside its act ---- a lede with its act at the end of its line (amb-lede--beside), three figures, one act and two, in a shell 320 to 430 wide by
    touch and 1180 by mouse, the reader's text at 100, 125, 150, 175 and 200%: no word of it is ever broken; from 360px the act stands beside the words exactly
    where the longest of them has its room there, its middle on theirs, and under them where it has not or the shell is narrower; and what is under is 12px under, at the
    start. At a larger text on a phone the figure is asked for whole, so it is on one line wherever the line holds it. At 384 the figure of a phone's list stands beside
    its act at 150% and over it at 200%, and at the ordinary size a phrase stands on two lines beside its act, as it did. */
-if (look("0.7.92's lede beside its act")) {
+if (look("0.7.93's lede beside its act")) {
   const bad = [], seen = [], lede = (id, label, figure, line, acts) => `<div class="amb-lede amb-lede--beside" id="${id}"><div class="amb-lede__say">${label ? `<p class="amb-lede__label">${label}</p>` : ""}<p class="amb-lede__figure">${figure}</p>${line ? `<p class="amb-lede__line">${line}</p>` : ""}</div><div class="amb-lede__acts">${acts.map((a, i) => `<button type="button" class="amb-pill amb-pill--sm${i ? " amb-pill--quiet" : ""}">${a}</button>`).join("")}</div></div>`;
   const all = lede("one", "This year", "8 orders", "", ["Add an order"]) + lede("two", "", "850", "waits on you across 5 orders.", ["See them"]) + lede("three", "Paid so far", "12,450.00", "of 14,000.00", ["Pay", "Ask"]) + lede("four", "Everything", "Nothingwhatsoeverisowedhere", "", ["Pay"]) + lede("five", "", "Nothing is owed now", "", ["Pay"]);
-  for (const touch of [true, false]) { const { context, page } = await blank92(384, 1400, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app92(page, "", null, `<main class="amb-screen">${hero92("Orders", "Sunday 27 December")}<div class="amb-stack">${all}</div></main>`);
+  for (const touch of [true, false]) { const { context, page } = await blank93(384, 1400, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app93(page, "", null, `<main class="amb-screen">${hero93("Orders", "Sunday 27 December")}<div class="amb-stack">${all}</div></main>`);
     for (const w of touch ? [320, 359, 360, 384, 430] : [1180]) for (const text of ["100%", "125%", "150%", "175%", "200%"]) {
       await page.setViewportSize({ width: w, height: 1400 }); await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, text); await page.waitForTimeout(30);
       const r = await page.evaluate(() => [...document.querySelectorAll(".amb-lede--beside")].map((l) => { const R = (e) => { const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width }; }, broken = [], big = parseFloat(getComputedStyle(document.documentElement).fontSize) * 22.49 >= l.closest(".amb-shell").getBoundingClientRect().width; let longest = 0, whole = 0, lines = 0;
@@ -9762,23 +9762,23 @@ if (look("0.7.92's lede beside its act")) {
       seen.push(`${w} at ${text}: ${r.map((q) => (q.acts.t < q.say.b - 1 ? "beside" : "under")).join(", ")}`); if (w === 384 && /^1[05]0|200/.test(text) || w === 320 && text === "100%") await page.screenshot({ path: resolve(SHOTS, `${w}-lede-beside-${parseInt(text)}.jpg`), type: "jpeg", quality: 90 });
     }
     await context.close(); }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's lede beside its act: beside the words wherever the longest has its room, under them elsewhere, no word broken, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's lede beside its act: beside the words wherever the longest has its room, under them elsewhere, no word broken, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's lede beside its act", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's lede beside its act", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.92's large text ---- an agenda in its list, a card of settings, a list and a lede on one page, the reader's text at 150, 175, 185 and 200%, by touch at 320, 360, 384, 412 and
+/* ---- 0.7.93's large text ---- an agenda in its list, a card of settings, a list and a lede on one page, the reader's text at 150, 175, 185 and 200%, by touch at 320, 360, 384, 412 and
    844 and by mouse at 1180: no word has its letters on two lines, the page is no wider than its window, and a thumb's words stand inside it. Only a value of sixty letters
    may be broken: inside its share of the row (55%), and inside the card in a shell under 20rem, in a row that is read, one that is tapped and one that opens, its chevron
    and its name where they were. At the ordinary size the dates of an agenda 254 wide are 120px, as they were. */
-if (look("0.7.92's large text")) {
-  const bad = [], seen = [], WORD = "abcdefghij".repeat(6), AGENDA = /<div class="amb-agenda">\s*<ol class="amb-agenda__dows"[\s\S]*?<\/ol>\s*<ol class="amb-agenda__days"[\s\S]*?<\/ol>\s*<\/div>/.exec(PARTS92)[0], mark = (c, i) => `<svg class="amb-icon${c}" aria-hidden="true"><use href="#amb-${i}"/></svg>`;
+if (look("0.7.93's large text")) {
+  const bad = [], seen = [], WORD = "abcdefghij".repeat(6), AGENDA = /<div class="amb-agenda">\s*<ol class="amb-agenda__dows"[\s\S]*?<\/ol>\s*<ol class="amb-agenda__days"[\s\S]*?<\/ol>\s*<\/div>/.exec(PARTS93)[0], mark = (c, i) => `<svg class="amb-icon${c}" aria-hidden="true"><use href="#amb-${i}"/></svg>`;
   const inside = (name, value) => `<span class="amb-setting__name">${name}</span><span class="amb-setting__value">${value}</span>`, KINDS = [(n, v) => `<li><div class="amb-setting">${inside(n, v)}</div></li>`, (n, v) => `<li><button type="button" class="amb-setting">${inside(n, v)}${mark("", "chevron")}</button></li>`, (n, v) => `<li><details class="amb-disclose"><summary class="amb-setting">${inside(n, v)}${mark(" amb-disclose__mark", "chevron")}</summary><p class="amb-disclose__text">They come at eight.</p></details></li>`];
   const group = (id, rows) => `<section class="amb-settings" id="${id}"><h2 class="amb-settings__head">Alerts</h2><ul class="amb-settings__list">${rows}</ul></section>`;
   const SETTINGS = group("set", KINDS.map((k) => k("Orders to collect before the shop shuts", "24") + k("Shop", "Quay Street, by the lighthouse")).join("")), HARD = group("hard", KINDS.map((k) => k("Address", WORD)).join(""));
   const LIST = `<ul class="amb-list amb-list--card">${[["amb-thumb amb-thumb--ring amb-kind-1", "66%", "Riverside", "37 nights", "About 1,250.00", "02 Jan 2027"], ["amb-thumb amb-thumb--ring amb-kind-2", "100%", "Old Town", "All of June", "About 12,450.00", "to pay"], ["", "", "Quay Rooms", "Riverside, 3 nights", "About MYR 900.00", "to pay"], ["amb-thumb", "WMW", "Lake Lodge", "Lakeside", "About 410.00", "paid"], ["amb-thumb amb-thumb--sm", "LQ", "Pine Court", "Hillside", "300.00", "paid"]].flatMap(([t, w, n, s, f, u]) => { const say = `${t ? `<span class="${t}" aria-hidden="true">${w}</span>` : ""}<span class="amb-row__text"><span class="amb-row__title">${n}</span><span class="amb-row__sub">${s}</span></span>`, two = `<span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">${f}</span><span class="amb-row__sub">${u}</span></span>`; return [`<li class="amb-row">${say}${two}</li>`, `<li><button type="button" class="amb-row">${say}<span class="amb-row__trail">${two}${mark(" amb-row__more", "chevron")}</span></button></li>`]; }).join("")}</ul>`;
   const LEDE = `<div class="amb-lede amb-lede--beside"><div class="amb-lede__say"><p class="amb-lede__label">This year</p><p class="amb-lede__figure">192 nights</p></div><div class="amb-lede__acts"><button type="button" class="amb-pill amb-pill--sm">Add a stay</button></div></div>`;
-  for (const touch of [true, false]) { const { context, page } = await blank92(384, 1200, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app92(page, "", null, `<main class="amb-screen">${hero92("Stays", "Sunday 27 December")}<div class="amb-stack">${LEDE}${AGENDA}${SETTINGS}${LIST}${HARD}</div></main>`);
+  for (const touch of [true, false]) { const { context, page } = await blank93(384, 1200, touch ? 2 : 1, { hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }); await app93(page, "", null, `<main class="amb-screen">${hero93("Stays", "Sunday 27 December")}<div class="amb-stack">${LEDE}${AGENDA}${SETTINGS}${LIST}${HARD}</div></main>`);
     for (const w of touch ? [320, 360, 384, 412, 844] : [1180]) for (const text of ["100%", "150%", "175%", "185%", "200%"]) {
       const K = `${w} at ${text}`; await page.setViewportSize({ width: w, height: 1200 }); await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, text); await page.waitForTimeout(40);
       const r = await page.evaluate(() => {
@@ -9799,9 +9799,9 @@ if (look("0.7.92's large text")) {
       seen.push(`${K}: ${r.thumbs.length} thumbs, ${r.hard.length} long values`); if (text === "200%" && [320, 384, 844].includes(w)) { await page.setViewportSize({ width: w, height: 3600 }); await page.screenshot({ path: resolve(SHOTS, `${w}-large-text.jpg`), type: "jpeg", quality: 90 }); }
     }
     await context.close(); }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's large text: no word broken, no page wider than its window, a thumb's words inside it, a word of sixty letters inside its row, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's large text: no word broken, no page wider than its window, a thumb's words inside it, a word of sixty letters inside its row, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.92's large text", seen, pass: !bad.length, bad });
+  audits.push({ what: "0.7.93's large text", seen, pass: !bad.length, bad });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
