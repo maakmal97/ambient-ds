@@ -2675,6 +2675,9 @@ CASES.push(
     TITLE = '<span class="amb-msg__card-title">Prices</span>', SITE = '<span class="amb-msg__card-site">example.com</span>') => [
     ["link 81: a link, its card and the button that opens the line's acts", L("See " + A() + " first" + C() + O()), null],
     ["link 81: a link alone", L(A() + O()), null],
+    ["link 89: a link whose words stand in their span", L(A().replace(">example.com/prices<", "><span>example.com/prices</span><") + O()), null],
+    ["link 89: a span with a class of its own", L(A().replace(">example.com/prices<", '><span class="amb-pos">example.com/prices</span><') + O()), "in a line's words: it opens http or https"],
+    ["link 89: a glyph in the span", L(A().replace(">example.com/prices<", '><span><b>example.com</b></span><') + O()), "in a line's words: it opens http or https"],
     ["link 81: a card with no picture and no words", L(A() + C(TITLE + SITE) + O()), null],
     ["link 81: a path of the page's own", L(A("", "./report.html") + O()), null],
     ["link 81: two links, the card of the second", L(A("", "https://example.com/a") + " or " + A() + C() + O()), null],
@@ -2803,6 +2806,8 @@ CASES.push(
     return [
       ["read 86: a link in a sentence", R(`See ${LINK} for it.`), null],
       ["read 86: a link to a part of the page and one to a page beside it", R('See <a class="amb-link" href="#findings">the findings</a> and <a class="amb-link" href="./plan.html">the plan for the reserve</a>.'), null],
+      ["read 89: a link whose words stand in their span", R(`See ${LINK.replace(">the year's tide table<", "><span>the year's tide table</span><")} for it.`), null],
+      ["read 89: a glyph in a link's span", LN('href="https://harbour.example/"', '<span>the tide table<svg class="amb-icon" aria-hidden="true"><use href="#amb-chevron"/></svg></span>'), "holds its words alone"],
       ["read 86: a bare link in a sentence", R('See <a href="https://harbour.example/">the tide table</a>.'), "a bare link"],
       ["read 86: a link that goes nowhere", LN('href="#"'), "a link in a sentence that goes"],
       ["read 86: a link over plain http", LN('href="http://harbour.example/"'), "a link in a sentence that goes"],
@@ -2969,6 +2974,16 @@ if (!ONLY || "ground 84".includes(ONLY)) {
   const off = saw.filter((x) => !x[1]).map((x) => x[0]);
   if (off.length) wrong++;
   console.log(`  ${off.length ? "FAIL " : "ok   "} a page's own ground on <html>, ${saw.length} kinds of page${off.length ? ": wrong on " + off.join(", ") : ""}`);
+}
+/* 0.7.89: the page written holds each link's words in one bare span, whether the body wrote it or not, and never in two */
+if (!ONLY || "link words 89".includes(ONLY)) {
+  const f = resolve(WORK, "words.body.html"), out = resolve(WORK, "words.html"), a = (w, c = 'class="amb-link" href') => `<a ${c}="./plan.html">${w}</a>`;
+  writeFileSync(f, report.replace('<div class="amb-prose"><p>', `<div class="amb-prose"><p>See ${a("the plan")} and ${a("<span>the reserve</span>")}, then ${a("the <strong>tide</strong> table", 'id="t" class="amb-link" href')}. `), "utf8");
+  execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), f, out, "Case"], { encoding: "utf8" });
+  const page = readFileSync(out, "utf8"), off = [">the plan</", ">the reserve</", ">the <strong>tide</strong> table</"].filter((w) => !page.includes(`<span${w}span></a>`) || page.includes(`<span><span${w}`));
+  if (/<a [^>]*class="amb-link"[^>]*>(?!<span>)/.test(page)) off.push("a link with no span");
+  if (off.length) wrong++;
+  console.log(`  ${off.length ? "FAIL " : "ok   "} a link's words stand in one bare span on the page written, 3 ways of writing it${off.length ? ": wrong on " + off.join(", ") : ""}`);
 }
 rmSync(WORK, { recursive: true });
 console.log(wrong ? `  FAIL  ${wrong} of ${RUN.length} cases did not go as expected` : `  ok    ${RUN.length} cases: the ${STANDING} pages that stand build, ${WARNED ? WARNED + " build and warn by name, " : ""}and each of ${RUN.length - STANDING - WARNED} faults is refused by name`);

@@ -5,7 +5,7 @@
  *   node scripts/mutate.mjs <list.json> [--jobs 3]
  *
  * The list: [{ "name": "the start is not read", "file": "scripts/build-page.mjs", "find": "exact text, once", "put": "what goes there",
- *   "run": "prove" with "only": "start 84", or "run": "shoot" with "only": "0.7.84's repairs", or "run": "build",
+ *   "run": "prove" with "only": "start 84", or "run": "shoot" with "only": "0.7.84's repairs", or "run": "build", or "run": "check",
  *   "says": "words the failure must hold" (optional) }]
  * A shoot is served from the copy on a port of its own. A break in src/palette.mjs or a generator is rebuilt first. Exit 1 if any break
  * passes its proof: the proof does not read what it says it does, or the line it broke does nothing and can go. */
@@ -30,6 +30,7 @@ const lines = [], one = async (m, i) => {
     r = await run(dir, "scripts/build-tokens.mjs"); if (r.ok) { const s = await run(dir, "scripts/build-specimen.mjs"); r = { ok: s.ok, out: r.out + s.out }; }
   }
   if (m.run === "prove" && (!r || r.ok)) r = await run(dir, "scripts/prove-rules.mjs", "--only", m.only);
+  if (m.run === "check" && (!r || r.ok)) r = await run(dir, "scripts/check.mjs");
   if (m.run === "shoot" && (!r || r.ok)) {
     const port = 4300 + i, server = spawn(process.execPath, ["scripts/serve.mjs", String(port)], { cwd: dir, stdio: "ignore" });
     await new Promise((ok) => setTimeout(ok, 600));

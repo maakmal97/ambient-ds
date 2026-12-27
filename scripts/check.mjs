@@ -148,5 +148,31 @@ if (existsSync(master)) {
   ok("no file here carries the owner's name (" + stems.length + " stems from Salt QR's master)", stems.length > 0 && hits.length === 0, hits.join(" "));
 } else console.log("  note  Salt QR's master is not beside this repo, so the owner's-name sweep did not run");
 
+/* ---- 6. the guide and the papers beside it say what is so. Each line here is a way they went stale before (27 Dec 2026): an app that had
+   moved and was not named, a path on a computer that was lost, a count nobody raised, an attribute the script gained and no page said ---- */
+{
+  const TOLD = ["artifact/README.md", "artifact/components.mjs", "README.md", "docs/CONTRACT.md", "CLAUDE.md", "MEMORY.md", "docs/component-map.json", "scripts/build-specimen.mjs", "scripts/propagate.mjs", "specimen/index.html"];
+  const told = Object.fromEntries(TOLD.map((f) => [f, read(...f.split("/"))]));
+  const paths = TOLD.filter((f) => /\bC:[\\/]|\bCode\\|\bPersonal\\/.test(told[f]));
+  ok("no page names a path on a computer: a repository is named by its name", !paths.length, paths.join(" "));
+  const counts = TOLD.flatMap((f) => (told[f].match(/\b\d+ (glyphs|faults)\b|^Version \d[\d.]*/gm) || []).map((m) => f + ": " + m));
+  ok("no page types a count or a version that a release moves", !counts.length, counts.join(", "));
+  /* the apps: propagate.mjs is where one is added, and the guide, the README and the contract name each, with what builds it */
+  const apps = [...told["scripts/propagate.mjs"].matchAll(/\{ name: "([\w-]+)", tool: "([^"]+)", build: (\[\[.*\]\]) \}/g)].map((m) => ({ name: m[1], tool: m[2], build: JSON.parse(m[3]) }));
+  const missing = ["artifact/README.md", "README.md", "docs/CONTRACT.md"].flatMap((f) => apps.filter((a) => !told[f].split("\n").some((l) => l.includes("`" + a.name + "`") && l.includes(a.tool))).map((a) => `${f} has no line with ${a.name} and ${a.tool}`));
+  ok("the guide, the README and the contract name every app that carries Ambient, and its pull tool", apps.length >= 3 && !missing.length, missing.join(", ") || apps.length + " apps read");
+  const steps = apps.flatMap((a) => a.build.map((s) => s.join(" ")).filter((s) => !(told["docs/CONTRACT.md"].split("\n").find((l) => l.startsWith("| ") && l.includes("`" + a.name + "`")) || "").includes("`" + s + "`")).map((s) => a.name + ": " + s));
+  ok("the contract's table gives each app's build as propagate.mjs runs it", !steps.length, steps.join(", "));
+  /* the script: its head lists what it answers to; what it writes itself is not a page's to write */
+  const js = read("src", "ambient.js"), own = new Set([...js.matchAll(/setAttribute\(\s*"(data-amb-[\w-]+)"/g)].map((m) => m[1]));
+  const answers = [...new Set(js.slice(0, js.indexOf("*/")).match(/data-amb-[a-z]+(?:-[a-z]+)*/g))].filter((a) => !own.has(a));
+  const types = read("artifact", "index.d.ts"), script = told["artifact/README.md"].slice(told["artifact/README.md"].indexOf("## 11."));
+  const unsaid = answers.filter((a) => !script.includes(a)), untyped = answers.filter((a) => !types.includes('"' + a + '"'));
+  ok("the guide's section 11 says every attribute ambient.js answers to", answers.length >= 20 && !unsaid.length, unsaid.join(" ") || answers.length + " read");
+  ok("artifact/index.d.ts types every attribute ambient.js answers to", !untyped.length, untyped.join(" "));
+  const events = [...new Set([...js.matchAll(/CustomEvent\("(amb:\w+)"/g)].map((m) => m[1]))], quiet = events.filter((e) => !script.includes(e) || !types.includes('"' + e + '"'));
+  ok("the guide's section 11 and index.d.ts name every event ambient.js fires", events.length >= 5 && !quiet.length, quiet.join(" ") || events.length + " read");
+}
+
 console.log(failed ? `  FAIL  ${failed} of ${failed + passed} checks` : `  ok    ${passed} checks on ${files.length} files`);
 process.exit(failed ? 1 : 0);

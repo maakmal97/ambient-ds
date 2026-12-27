@@ -34,10 +34,30 @@ interface AmbientAttributes {
   "data-amb-mood"?: "lagoon" | "flare" | "dusk" | "slate";
   /** On any element: a click fires `amb:move` with `detail.by` -1 or 1. */
   "data-amb-move"?: "-1" | "1";
-  /** On a `.amb-sort` (a column's head that sorts): the head's own key, read by the app from `amb:sort`. */
+  /** On a `.amb-sort` (a column's head that sorts): the head's own key, read by the app from `amb:sort`. On the `<table>`: `self`, and the table sorts its own lines before `amb:sort` fires. */
   "data-amb-sort"?: string;
+  /** On a cell of a table that sorts itself: what it is sorted by, where its words will not do (a day as `2026-12-01`). */
+  "data-amb-key"?: string;
   /** On a `.amb-sort`: `descending` makes a click on an unsorted head sort descending first (ascending is the default). */
   "data-amb-sort-first"?: "descending";
+  /** On a `.amb-filter-row`, a `.amb-filter` or a `.amb-segment--wrap`: the ids of the tables and lists it narrows by itself, a space between. */
+  "data-amb-narrows"?: string;
+  /** On a filter's choice: the one word a line must carry to show; empty for All. */
+  "data-amb-tag"?: string;
+  /** On a line a filter may narrow (a `<tr>` or an `<li>`): its words, a space between. */
+  "data-amb-tags"?: string;
+  /** On the line that shows when a filter leaves nothing (a `<tbody>` of the table, or an `<li>`), drawn `hidden`. */
+  "data-amb-none"?: "";
+  /** In a thread, on a quote and on the act "Go to quote": the id of the line it answers, which a tap brings into view. */
+  "data-amb-to"?: string;
+  /** On a stepper's control: one step down or up. */
+  "data-amb-step"?: "-1" | "1";
+  /** On a stepper's field: the figures its steps walk, in order, a space between. */
+  "data-amb-values"?: string;
+  /** On a stepper's or a slider's field: the unit its figure is said with as it moves (never a currency code). */
+  "data-amb-unit"?: string;
+  /** On a `.amb-date__step`: the days it moves the field by. */
+  "data-amb-day"?: "-1" | "1";
   /** On a `.amb-more`: its label while the drawer is open. */
   "data-amb-less"?: string;
   /** Marks the page's one toast element. */
@@ -52,11 +72,13 @@ interface AmbientAttributes {
 
 /** Events the bundle fires; each bubbles. */
 interface AmbientEvents {
-  /** A segment's choice changed. `detail.value` is the pressed option's `value`. */
-  "amb:change": CustomEvent<{ value: string }>;
+  /** A segment's, a filter's or a stepper's choice changed. `detail.value` is the pressed option's `value`, or the field's figure; `detail.clear` is true when a row of filters was cleared. */
+  "amb:change": CustomEvent<{ value: string; clear?: true }>;
+  /** In a thread, a line whose words are a button opened or shut its acts. */
+  "amb:line": CustomEvent<{ open: boolean }>;
   /** A handle's arrow key, or a `data-amb-move` click. The app moves the row. */
   "amb:move": CustomEvent<{ by: -1 | 1 }>;
-  /** A sortable head was tapped, clicked or pressed: fired on its table, after `aria-sort` is set on the head and taken off the rest. The app sorts the rows. */
+  /** A sortable head was tapped, clicked or pressed: fired on its table, after `aria-sort` is set on the head and taken off the rest. The app sorts the rows, unless the table says `data-amb-sort="self"`: then they are in order already. */
   "amb:sort": CustomEvent<{ key: string; order: "ascending" | "descending" }>;
   /** A drop zone refused `detail.count` files its input would not take. */
   "amb:refused": CustomEvent<{ count: number }>;
