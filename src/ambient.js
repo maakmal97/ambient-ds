@@ -72,7 +72,8 @@
  *   .amb-contents           a document's contents: a link takes the reader to its section, and the
  *                           link of the section on screen carries aria-current
  *   .amb-stepper            data-amb-step="-1|1" takes its field one step down or up, held between the
- *                           field's min and max; at either end that control carries aria-disabled. With
+ *                           field's min and max; at either end that control carries aria-disabled. A disabled field holds the
+ *                           stepper still and marks both; a read-only one is walked by its controls and its arrow keys, never typed. With
  *     data-amb-values="a b c" on the field, the steps walk that list (any figures, in order) instead: to the
  *                           next value above the figure, or the last below it, so a typed figure between two
  *                           stands and the next step lands on a value; the up and down arrow keys walk it too.
@@ -279,7 +280,9 @@
     }
     if ((el = t.closest("[data-amb-step]"))) {
       var box = el.closest(".amb-stepper"), field = box && box.querySelector("input");
-      if (!field || el.getAttribute("aria-disabled") === "true") return;
+      if (!field) return;
+      bounds(box);
+      if (el.getAttribute("aria-disabled") === "true") return;
       stepBy(field, parseFloat(el.getAttribute("data-amb-step")) < 0 ? -1 : 1);
       return;
     }
@@ -1183,6 +1186,7 @@
         continue;
       }
       if (!n.closest) continue;
+      if (r.attributeName === "disabled") { var sp = n.closest(".amb-stepper"); if (sp) bounds(sp); continue; }
       var box = n.closest(".amb-filter"), seg = n.closest(".amb-segment--slide"), nw = n.closest("[data-amb-narrows]");
       if (box) sayFilter(box);
       if (seg) slideShow(seg);
@@ -1190,7 +1194,7 @@
       if (nw && again.indexOf(nw) < 0) again.push(nw);
     }
     for (var q = 0; q < again.length; q++) narrow(again[q]);
-  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed"] });
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { wire(document); }); else wire(document);
 
   /* ---- a handle moves its row without a drag ---- */
@@ -1308,7 +1312,7 @@
     var field = box.querySelector("input"); if (!field) return;
     var b = ends(field), v = parseFloat(field.value) || 0;
     Array.prototype.forEach.call(box.querySelectorAll("[data-amb-step]"), function (c) {
-      var at = parseFloat(c.getAttribute("data-amb-step")) < 0 ? v <= b.lo : v >= b.hi;
+      var at = field.disabled || (parseFloat(c.getAttribute("data-amb-step")) < 0 ? v <= b.lo : v >= b.hi);
       if (at) c.setAttribute("aria-disabled", "true"); else c.removeAttribute("aria-disabled");
     });
   }

@@ -8995,6 +8995,37 @@ if (look("0.7.89's links' own words")) {
   audits.push({ what: "0.7.89's links' own words", pass: !bad.length, bad });
 }
 
+/* ---- 0.7.92's stepper ---- A stepper whose field is shut steps nothing and fires nothing, whenever the app shut it, and both its controls say
+   so; opened again they step, marked by their ends. A read-only field is still walked by its controls and its arrow keys (Salt Counter's sizes, never
+   typed). A figure the app sets with no event leaves no control dead at the end it has left. The presses go by the screen: Playwright's own tap() and
+   click() wait for ever on a control that says aria-disabled. */
+if (look("0.7.92's stepper")) {
+  const bad = [];
+  for (const [width, touch] of [[390, true], [1280, false]]) {
+    const { context, page } = await open(width, 844, 1, { hasTouch: touch, isMobile: touch }), need = (what, ok) => { if (!ok) bad.push(`${width}: ${what}`); };
+    const read = (id) => page.evaluate((id) => { const f = document.getElementById(id), c = [...f.closest(".amb-stepper").querySelectorAll("[data-amb-step]")]; return f.value + " " + c.map((x) => (x.getAttribute("aria-disabled") === "true" ? "dim" : "live")).join(" "); }, id);
+    const press = async (id, by) => { const c = page.locator(`.amb-stepper:has(#${id}) [data-amb-step="${by}"]`); await c.scrollIntoViewIfNeeded(); const r = await c.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await page.waitForTimeout(60); return read(id); };
+    const set = async (id, what) => { await page.evaluate(([id, what]) => { Object.assign(document.getElementById(id), what); }, [id, what]); await page.waitForTimeout(60); return read(id); };
+    await page.evaluate(() => { document.getElementById("top").style.scrollBehavior = "auto"; self.__fired = 0; for (const t of ["input", "change", "amb:change"]) document.getElementById("bags-part").addEventListener(t, () => { self.__fired++; }); });
+    need(`shut: ${await set("bags-part", { disabled: true })}`, (await read("bags-part")) === "120 dim dim");
+    need("a shut stepper steps", (await press("bags-part", 1)) === "120 dim dim" && (await page.evaluate(() => self.__fired)) === 0);
+    need(`opened: ${await set("bags-part", { disabled: false })}`, (await read("bags-part")) === "120 live live");
+    need("an opened stepper does not step", (await press("bags-part", 1)) === "130 live live");
+    await set("bags-part", { disabled: true }); await set("bags-part", { disabled: false, value: "140" });
+    need(`opened at its end: ${await read("bags-part")}`, (await read("bags-part")) === "140 live dim");
+    await page.evaluate(() => { const f = document.getElementById("bags-part"); f.value = "10"; f.dispatchEvent(new Event("input", { bubbles: true })); f.value = "50"; });
+    need(`a figure set by the app leaves the minus dead: ${await read("bags-part")}`, (await press("bags-part", -1)) === "40 live live");
+    await set("size-part", { readOnly: true });
+    need("a read-only stepper is not walked by a tap", (await press("size-part", 1)) === "12.5 live live");
+    await page.locator("#size-part").focus(); await page.keyboard.press("ArrowUp");
+    need("a read-only stepper is not walked by its arrow keys", (await read("size-part")) === "25 live live");
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's stepper: a shut one stands still and says so, an opened one steps, a read-only one is walked, no control left dead${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.92's stepper", pass: !bad.length, bad });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 if (look("reduced motion")) {
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
