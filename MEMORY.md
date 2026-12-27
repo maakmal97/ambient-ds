@@ -63,6 +63,8 @@ Each is a gap to close here or a thing left out on purpose; never a reason to dr
 - In a system explained: a road on a slant or crossing, a word on a road, more than four lanes, eight boxes or ten roads, a flow that branches.
 - An icon beyond those in `src/icons.svg`. A layout of its own from 720 to 959px: a tablet held upright keeps the phone's dock.
 - A status whose flag drops its words by measure under 480px (today by width: `.amb-status__word`).
+- At 320px with the reader's text at 200%, two parts do not hold (27 Dec 2026): a lede's figure breaks in its middle, and a filter's button with
+  a long value runs past the edge. Stay Ledger mends both in its own `app.css` (`@container amb (max-width: 10rem)`); that block goes once they are closed here.
 - Only said in the guide, not checked: that a path's legs add up to the route, that marks stand where places are, that a code says what
   its caption says, that a long table of four columns stacks, that the kinds follow the app's order.
 - A link's words are its own to a tap (0.7.89) only where they stand in a bare `<span>`: the builder writes it, an app that draws a link must. The plain
