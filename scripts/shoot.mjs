@@ -9994,30 +9994,31 @@ if (look("0.7.93's phone zoomed")) {
 }
 
 /* ---- 0.7.93's tabs beside a mini bar ---- a phone held sideways, 720 to 915 wide, its mini bar with a pill beside four tabs, five and six, in a plain shell and a working
-   one: short names with a short pill at 100 to 250% text, names of up to ten letters with a pill of fourteen at 100 to 200%. Every tab is a tap wide at the least and hit
-   from edge to edge, the two bars stand on one line inside the window, neither over the other, and the pill stands whole inside the mini. From 38 of the reader's own ems a
-   tab's word shows, 8px from the next; under that its glyph stands alone, the one it is on with a mark under it, and its name is still there to be read out. */
+   one: short names with a short pill at 100 to 250% text, names of up to ten letters with a pill of fourteen, and with none, at 100 to 200%. Every tab is a tap wide and hit
+   from edge to edge, the two bars stand on one line inside the window, neither over the other, and the pill stands whole inside the mini. From 38 of the reader's own ems,
+   and beside a mini with no pill at any size, a tab's word shows, 8px from the next; else its glyph stands alone, the one it is on with a mark under it, and its name is
+   still there to be read out. */
 if (look("0.7.93's tabs beside a mini bar")) {
   const bad = [], seen = [], GLYPHS = ["home", "inbox", "bell", "settings", "card", "calendar"];
-  const SETS = [["short", ["Home", "Orders", "Chat", "Account", "Stock", "Plan"], "Open", [100, 125, 150, 200, 250]], ["long", ["Today", "Customers", "Statements", "Inventory", "Settings", "Places"], "Mark collected", [100, 115, 125, 150, 200]]];
-  const dock = (names, pill) => `<div class="amb-dock"><div class="amb-mini"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">HM</span><span class="amb-mini__text"><span class="amb-mini__title">Harbour Mart</span><span class="amb-mini__sub">To collect at 14:00</span></span><button type="button" class="amb-pill amb-pill--sm">${pill}</button></div><nav class="amb-tabbar" aria-label="Places">${names.map((l, k) => `<button type="button" class="amb-tab"${k === 1 ? ' aria-current="page"' : ""}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${GLYPHS[k]}"/></svg><span>${l}</span></button>`).join("")}</nav></div>`;
+  const LONG = ["Today", "Customers", "Statements", "Inventory", "Settings", "Places"], SETS = [["short", ["Home", "Orders", "Chat", "Account", "Stock", "Plan"], "Open", [100, 125, 150, 200, 250]], ["long", LONG, "Mark collected", [100, 115, 125, 150, 200]], ["bare", LONG, "", [100, 125, 150, 200]]];
+  const dock = (names, pill) => `<div class="amb-dock"><div class="amb-mini"><span class="amb-thumb amb-thumb--sm" aria-hidden="true">HM</span><span class="amb-mini__text"><span class="amb-mini__title">Harbour Mart</span><span class="amb-mini__sub">To collect at 14:00</span></span>${pill ? `<button type="button" class="amb-pill amb-pill--sm">${pill}</button>` : ""}</div><nav class="amb-tabbar" aria-label="Places">${names.map((l, k) => `<button type="button" class="amb-tab"${k === 1 ? ' aria-current="page"' : ""}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${GLYPHS[k]}"/></svg><span>${l}</span></button>`).join("")}</nav></div>`;
   for (const [w, h] of [[720, 360], [780, 360], [844, 390], [915, 412]]) {
     const { context, page } = await blank93(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
     for (const shell of ["", "amb-shell--rail amb-shell--work"]) for (const [set, names, pill, sizes] of SETS) for (const n of [4, 5, 6]) {
       await app93(page, shell, BARS93[1][1], `<main class="amb-screen amb-screen--docked">${hero93("Orders", "Sunday 27 December")}<div class="amb-stack">${list93(12)}</div></main>${dock(names.slice(0, n), pill)}`);
       for (const text of sizes) {
-        const K = `${w}x${h} at ${text}%, ${shell ? "working" : "plain"}, ${n} ${set} tabs`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, words = w / (text * 0.16) >= 38;
+        const K = `${w}x${h} at ${text}%, ${shell ? "working" : "plain"}, ${n} ${set} tabs`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); }, words = !pill || w / (text * 0.16) >= 38;
         await page.evaluate((t) => { document.documentElement.style.fontSize = t + "%"; }, text); await page.waitForTimeout(40);
         const r = await page.evaluate(() => {
           const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width }; }, tabs = [...document.querySelectorAll(".amb-tab")];
           const hit = (e) => { const q = R(e), y = (q.t + q.b) / 2; return [q.l + 1, (q.l + q.r) / 2, q.r - 1].every((x) => e.contains(document.elementFromPoint(x, y))); };
-          return { bar: R(document.querySelector(".amb-tabbar")), mini: R(document.querySelector(".amb-mini")), pill: R(document.querySelector(".amb-mini > .amb-pill")), words: R(document.querySelector(".amb-mini__text")).w, tabs: tabs.map((t) => [t.textContent, R(t)]), hits: tabs.map(hit),
+          return { bar: R(document.querySelector(".amb-tabbar")), mini: R(document.querySelector(".amb-mini")), pill: document.querySelector(".amb-mini > .amb-pill") && R(document.querySelector(".amb-mini > .amb-pill")), words: R(document.querySelector(".amb-mini__text")).w, tabs: tabs.map((t) => [t.textContent, R(t)]), hits: tabs.map(hit),
             said: tabs.map((t) => t.querySelector("span")).filter((s) => s.offsetWidth > 1).map((s) => { const g = document.createRange(); g.selectNodeContents(s); return { ...R(g), cut: s.scrollWidth > s.clientWidth + 1 }; }), mark: tabs.map((t) => getComputedStyle(t, "::after").content !== "none") };
         });
         for (const [name, q] of r.tabs) need(`${name} is ${q.w.toFixed(1)}px wide`, q.w >= 43.9);
         need(`${r.hits.filter((x) => !x).length} tabs are not hit from edge to edge`, r.hits.every(Boolean));
         need(`the tabs run from ${r.bar.l.toFixed(1)} to ${r.bar.r.toFixed(1)}, the mini from ${r.mini.l.toFixed(1)} to ${r.mini.r.toFixed(1)}`, Math.min(r.bar.l, r.mini.l) >= 0 && Math.max(r.bar.r, r.mini.r) <= w && (r.bar.r <= r.mini.l || r.mini.r <= r.bar.l) && r.bar.t < r.mini.b && r.mini.t < r.bar.b);
-        need(`the pill ends at ${r.pill.r.toFixed(1)}, the mini at ${r.mini.r.toFixed(1)}`, r.pill.r <= r.mini.r - 3 && r.pill.l >= r.mini.l + 40);
+        if (pill) need(`the pill ends at ${r.pill.r.toFixed(1)}, the mini at ${r.mini.r.toFixed(1)}`, r.pill.r <= r.mini.r - 3 && r.pill.l >= r.mini.l + 40);
         need(`${r.said.length} of ${n} names show`, r.said.length === (words ? n : 0));
         need(`${r.said.filter((q) => q.cut).length} names are cut`, !r.said.some((q) => q.cut));
         need("the tab it is on carries no mark, or another does", r.mark.every((m, i) => m === (!words && i === 1)));

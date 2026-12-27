@@ -2866,10 +2866,10 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
      each, said outright, and 8px between two words, which at a larger text ran into each other */
   .amb-dock > .amb-mini:not([hidden]) ~ .amb-tabbar > .amb-tab { min-width: var(--amb-tap); padding-inline: var(--amb-space-1); }
   /* and under 38 of the reader's own ems six names and a pill in the mini have no room for each other, and the pill ran out of the window: a tab
-     shows its glyph alone, as it does on a phone under twenty (Large text, below) */
+     shows its glyph alone, as it does on a phone under twenty (Large text, below). Beside a mini with no pill every name has its room and stays */
   @container amb (max-width: 37.99rem) {
-    .amb-dock > .amb-mini:not([hidden]) ~ .amb-tabbar > .amb-tab > span:not(.amb-tab__count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .amb-dock > .amb-mini:not([hidden]) ~ .amb-tabbar > .amb-tab[aria-current="page"]::after { content: ""; width: 1.25rem; height: 3px; border-radius: 2px; background: currentColor; }
+    .amb-dock > .amb-mini:not([hidden]):has(> .amb-pill) ~ .amb-tabbar > .amb-tab > span:not(.amb-tab__count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .amb-dock > .amb-mini:not([hidden]):has(> .amb-pill) ~ .amb-tabbar > .amb-tab[aria-current="page"]::after { content: ""; width: 1.25rem; height: 3px; border-radius: 2px; background: currentColor; }
   }
   .amb-shell:has(> .amb-dock > .amb-mini:not([hidden])) {
     --amb-foot-mini: 0px;

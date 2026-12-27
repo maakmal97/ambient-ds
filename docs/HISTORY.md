@@ -53,8 +53,8 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
   reader's own ems, or of 440px up to twice the size, which keeps it under an open keyboard and in half of a split screen at the ordinary size. Tabs
   give way under a tap's width before they leave the bar.
 - **Beside a mini bar**, on a phone held sideways, a tab keeps a tap's width at any size of text, and its words, which ran into each other at 150%,
-  stand 8px from the next tab's. Under 38 of the reader's own ems the tabs show their glyphs alone, as on a phone under twenty: six names and a pill
-  in the mini bar had no room for each other there, and the pill ran out of the window.
+  stand 8px from the next tab's. Where the mini carries a pill, the tabs show their glyphs alone under 38 of the reader's own ems, as on a phone
+  under twenty: six names and the pill had no room for each other there, and the pill ran out of the window.
 - Two things more came with them. Held sideways the title's line is a tap tall beside a circle (the hero 60px, not 40): 40px ended above the bar's
   foot, which `ambient.js` reads as a hero that has gone under the bar, so title and kicker were cut away at rest. And a way back that an app hides,
   not takes out, no longer lets the bar's other end slide to the start.
@@ -65,10 +65,11 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
   beside one, and a lone title at the start. From 960px a title stands 12px after a way back. A sliding segment in a full pane has its height again,
   so what is under it stands lower. A sum with an `amb-unit` in a settings row stays on one line, and under its name in a shell of 20rem or less.
   The figures of a legend with no shares stand at the line's end (no app draws one yet). In forced colours nothing shows through what floats. On a
-  phone zoomed past about 162%, and in half of a split screen at a larger text, a lead hero keeps its upright shape. At a larger text the six parts
-  above are drawn as they say, and at the ordinary size nothing of them moves but a count that was split and a kicker that ran under a circle. In a
-  sheet with a foot the focus rests higher. A sliding segment's pressed part is never left cut, and one short word with no count is 4px wider. A
-  suite that reads `100dvh` in the shell's rule reads `--amb-h` now: three tests of Salt Command's do (`admin-bar-foot`, `admin-frame`,
+  phone zoomed past about 162%, and in half of a split screen at a larger text, a lead hero keeps its upright shape. On a phone held sideways, at a
+  larger text, the names of the tabs beside a mini bar with a pill give way to their glyphs (no app draws a mini bar yet). At a larger text the six
+  parts above are drawn as they say, and at the ordinary size nothing of them moves but a count that was split and a kicker that ran under a circle.
+  In a sheet with a foot the focus rests higher. A sliding segment's pressed part is never left cut, and one short word with no count is 4px wider.
+  A suite that reads `100dvh` in the shell's rule reads `--amb-h` now: three tests of Salt Command's do (`admin-bar-foot`, `admin-frame`,
   `page-width`).
 - **On top of 0.7.92**, with both sides whole. Two things did not sit together. Its check reads for a size with no floor, and refused a thumb's words:
   they are 12 to 16px now. And its list of each app's icon file had no line for Stay Ledger, so a run of `scripts/propagate.mjs` would have stopped
@@ -87,8 +88,8 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
   an iPhone, where the shell, the dock or rail and every sheet stand as they do with `100dvh` written out. The year read as pixels in 10 views, in
   light, dark, forced colours and print. 48 views held sideways, 112 with a way back, 198 of a kicker beside the circles at three sizes of text, 16
   of long names in lists from 280px to 1,440, 30 of a lede's act and 30 of an agenda, settings and a list, at five sizes of text, 168 of a phone
-  zoomed or in half of a split screen, and 240 of tabs beside a mini bar. A long form gone through with Tab and back at 320 by 640, at 384 by 780
-  and at 150% text, over a foot of one pill, of two, of a pill and words, and of what a save could not do. 238 breaks, each caught alone by
+  zoomed or in half of a split screen, and 336 of tabs beside a mini bar. A long form gone through with Tab and back at 320 by 640, at 384 by 780
+  and at 150% text, over a foot of one pill, of two, of a pill and words, and of what a save could not do. 240 breaks, each caught alone by
   `scripts/mutate.mjs`: ten of them passed at first, and the looks now read what those broke, while a line whose break changed nothing was taken
   out. And 56 of 0.7.92's, written again from its lines, each caught too.
 - Against 0.7.91's own stylesheets, at 1440 by 900, at 1180 by 820 and on an iPhone either way up, `--amb-h` is the window to the pixel and no box of
