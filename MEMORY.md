@@ -61,7 +61,8 @@ Each is a gap to close here or a thing left out on purpose; never a reason to dr
 - Only said in the guide, not checked: that a path's legs add up to the route, that marks stand where places are, that a code says what
   its caption says, that a long table of four columns stacks, that the kinds follow the app's order.
 - A link straight under another in a chat line takes the lower half of the upper one's words (`amb-msg__url`: 44px each by padding, on lines 24px
-  apart), so a tap low on the upper link opens the lower. Found 27 Dec 2026, not fixed; it wants a version of its own, and `amb-link` read too.
+  apart), so a tap low on the upper link opens the lower. Found 27 Dec 2026, not fixed; it wants a version of its own, and `amb-link` read too. In
+  the same version: its padding goes from 12px to `amb-link`'s 13. Its tap is 44px exactly with an iPhone's or Android's line height, and 43 in Arial's.
 - Residuals: dark kind 6 (`#f4fffb`) is nearly white; dark kind 1 against kind 3 for a deuteranope parts by lightness alone.
 
 ## How models use it

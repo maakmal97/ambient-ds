@@ -83,7 +83,7 @@ jobs:
           path: ${{ runner.temp }}/shots
           retention-days: 3
 
-  # the finished pages in Firefox and in WebKitGTK, by WebDriver
+  # the finished pages in Firefox and in WebKitGTK, by WebDriver, in the same face: in the runner's own a chat link's tap is 43px (MEMORY.md)
   engines:
     needs: files
     if: needs.files.outputs.draws == 'true'
@@ -95,6 +95,8 @@ jobs:
         with:
           node-version: '26'
       - run: sudo apt-get update && sudo apt-get install -y webkit2gtk-driver xvfb
+      - name: The face
+        run: echo "FONTCONFIG_FILE=$(node scripts/face.mjs "$RUNNER_TEMP/face")" >> "$GITHUB_ENV"
       - run: |
           node scripts/serve.mjs 4173 &
           sleep 1

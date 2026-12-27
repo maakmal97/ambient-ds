@@ -13,7 +13,9 @@ before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
   into the look; it now sets the label to the 332px it means, and lets the face settle one width of the text at 200%.
 - **A fault found and not fixed**: two links one straight under the other in a chat line. The lower one's tap covers the lower half of the upper
   one's words, so a tap there opens the wrong address. It is `src/`, so it waits for a version of its own (`MEMORY.md`); the look reads the
-  upper half, which holds in any face.
+  upper half, which holds in any face. The first run on GitHub found the same link's tap 43px high in WebKitGTK: the runner draws Liberation Sans,
+  whose lines are Arial's. With the line height of an iPhone's or an Android phone's face put on Selawik it is 44 in the same engine (not
+  tried on a phone), so the job now draws in Selawik as the looks do, and the 13px that `amb-link` has goes in that same version.
 - **The guide, the README, the contract and the specimen say what is so.** They still said that two apps were planned, that Salt Command was on
   the older system, that the builder lay on a computer lost on 17 Dec 2026, that a card shows its CVV and PIN, and that heat may choose a
   staff screen's mood; and the guide never named eleven newer parts or a third of what `ambient.js` answers to.
