@@ -19,7 +19,7 @@
  * "any" and "maskable".
  *
  * --png needs Playwright (a global install, found through NODE_PATH), as shoot.mjs does; the build and the check do not. */
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -144,7 +144,8 @@ async function writePngs(app, folder, wants, plain) {
 }
 
 const args = process.argv.slice(2), die = (m) => { console.log("  FAIL  " + m); process.exit(1); };
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+/* run as a command, however the path to this file was spelt (a junction, a symlink, another case): spelt otherwise it once did nothing, and passed */
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   if (args[0] === "--png") {
     const [, app, folder, ...rest] = args, list = rest.filter((w) => w !== "--plain"), wants = list.map((w) => /^([\w-]+)=(\d+)(t?)$/.exec(w));
     if (!APPS[app]) die(`no app called ${app || "nothing"}: ${Object.keys(APPS).join(", ")}`);

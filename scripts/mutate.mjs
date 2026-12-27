@@ -16,6 +16,19 @@ import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), at = process.argv.indexOf("--jobs");
 const LIST = JSON.parse(readFileSync(resolve(process.argv[2]), "utf8")), JOBS = at > 0 ? +process.argv[at + 1] : Math.max(1, availableParallelism() - 1);
+/* the list is read whole before any copy is made: a mistyped word found part way would end the run and leave its copies behind */
+const text = (v) => typeof v === "string" && v !== "";
+const wrong = !Array.isArray(LIST) ? ["the list is not a list: write [ { ... }, { ... } ]"] : LIST.flatMap((m, i) => {
+  const w = [], say = `break ${i + 1}${m && text(m.name) ? ` (${m.name})` : ""}`;
+  if (!m || typeof m !== "object") return [`${say} is not written as { "name": ..., "file": ..., "find": ..., "put": ..., "run": ... }`];
+  for (const k of ["name", "file", "find"]) if (!text(m[k])) w.push(`${say} has no "${k}"`);
+  if (text(m.file) && !existsSync(resolve(ROOT, m.file))) w.push(`${say} names ${m.file}, which is not in this repo`);
+  if (typeof m.put !== "string") w.push(`${say} has no "put": write "" to take the text out`);
+  if (!["build", "prove", "check", "shoot"].includes(m.run)) w.push(`${say} runs ${JSON.stringify(m.run) || "nothing"}: "run" is build, prove, check or shoot`);
+  else if ((m.run === "prove" || m.run === "shoot") && !text(m.only)) w.push(`${say} runs ${m.run} with no "only": name the cases or the looks meant to catch it`);
+  return w;
+});
+if (wrong.length) { for (const w of wrong) console.log("  FAIL  " + w); process.exit(2); }
 const WORK = mkdtempSync(resolve(tmpdir(), "amb-mutate-"));
 const run = (cwd, ...args) => new Promise((done) => execFile(process.execPath, args, { cwd, encoding: "utf8", maxBuffer: 1 << 26 }, (e, out, err) => done({ ok: !e, out: out + err })));
 let green = 0;
@@ -44,7 +57,8 @@ const lines = [], one = async (m, i) => {
   if (existsSync(dir)) rmSync(dir, { recursive: true });
 };
 const queue = LIST.map((m, i) => [m, i]);
-await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await one(...queue.shift()); }));
-rmSync(WORK, { recursive: true });
+/* the copies go whatever ends the run */
+try { await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await one(...queue.shift()); })); }
+finally { rmSync(WORK, { recursive: true, force: true }); }
 console.log(green ? `  FAIL  ${green} of ${LIST.length} breaks were not caught` : `  ok    ${LIST.length} breaks, each caught alone`);
 process.exit(green ? 1 : 0);

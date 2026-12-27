@@ -34,6 +34,9 @@ if (!preview) {
   catch { die("ambient-ds has no origin/main to stand level with: push main first, or --preview"); }
   if (head !== tip) die(`ambient-ds HEAD ${head.slice(0, 7)} is not origin/main ${tip.slice(0, 7)}: land the change first, or --preview`);
   if (git(DS, "status", "--porcelain")) die("ambient-ds has uncommitted changes; commit and land them first, or --preview");
+  /* each app's pull reads the branch's name as well as its commit (consumer/designsync.mjs): said here, before any app is entered */
+  const on = git(DS, "rev-parse", "--abbrev-ref", "HEAD");
+  if (on !== "main") die(`ambient-ds is on ${on === "HEAD" ? "no branch" : on}: the apps pull only from a branch named main. Run this from a worktree on main (git worktree add <folder> main), or --preview`);
 }
 /* never hand an app tokens the palette does not build */
 execFileSync("node", ["scripts/build-tokens.mjs", "--check"], { cwd: DS, stdio: "inherit" });
