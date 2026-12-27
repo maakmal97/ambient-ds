@@ -12,7 +12,8 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb (CLAUDE.md section 6). Its own
   `project/design-system.json`, `lastChange`, names the commit it was built from: diff against that.
 - Consumers pull for themselves, each by its own tool and lock file: Salt Command (Salt Desk, Salt Admin, Salt Counter), Money QR
-  (`qr-command`) and the vault (`qr-vault`). What each carries: its `tools/ambient.lock.json`.
+  (`qr-command`), the vault (`qr-vault`) and Stay Ledger, a folder of `claude-code` (`projects/stay-ledger`) and no repository of its own; its
+  move began on 27 Dec 2026. What each carries: its `tools/ambient.lock.json`.
 - The computer was lost on 17 Dec 2026 and there is none. Night Clock, a screensaver that took the dark tokens, stood on it, and so did the
   weekly `tooling-review` page: no schedule in the cloud builds that page (read 27 Dec 2026). Neither needs anything until he has one.
 - A page whose markup carries `scope="colgroup"` heads (0.7.43 to 0.7.83) still draws; the builder asks for `scope="col"` since 0.7.84.

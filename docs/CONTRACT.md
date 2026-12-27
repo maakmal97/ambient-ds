@@ -1,7 +1,8 @@
 # The pull contract
 
-How an app takes its design from Ambient. Three repositories do: `qr-command` (Money QR), `qr-vault`
-(Money Vault) and `salt-command` (Salt Desk, Salt Admin and Salt Counter). None can load
+How an app takes its design from Ambient. Four repositories hold one that does: `qr-command` (Money QR), `qr-vault`
+(Money Vault), `salt-command` (Salt Desk, Salt Admin and Salt Counter) and, from 27 Dec 2026, the day its move began,
+`claude-code` (Stay Ledger, in its folder `projects/stay-ledger`). None can load
 anything at run time (`default-src 'none'`, `script-src 'self'`), so each carries a copy, and each
 build refuses to ship while its copy differs from this repo.
 
@@ -21,7 +22,7 @@ empty and nothing is hashed, copied or precached for it.
 An app's own icon, on the home screen and in a browser's tab, is drawn here too, by `scripts/app-icons.mjs`: one recipe, a mood
 for each group of apps and a mark for each app. The app's own icon tool runs
 `node scripts/app-icons.mjs --png <app> <folder> <name>=<px> ...` against this checkout and commits the files it writes; it holds no
-drawing. That app need not carry anything else of the system: the two mail connectors and Stay Ledger take their icons so.
+drawing. That app need not carry anything else of the system: the two mail connectors take their icons so and nothing more.
 
 A carried file or block is never edited in the app. The app's own CSS names no colour: it reads
 tokens. A part the system lacks is asked for here, added here, the version raised, and pulled.
@@ -63,7 +64,7 @@ The markers, on lines of their own in the stylesheet:
 A design change is made here first, never typed into an app. Then, from this repo:
 
 ```
-npm run propagate -- --qr-command <worktree> --qr-vault <worktree> --salt-command <worktree>
+npm run propagate -- --qr-command <worktree> --qr-vault <worktree> --salt-command <worktree> --stay-ledger <worktree>/projects/stay-ledger
 ```
 
 runs each app's own `--pull` and build against this checkout and prints what moved. It commits
@@ -71,15 +72,17 @@ nothing: each app commits, versions and ships by its own `CLAUDE.md`. An app who
 name `ambient-ds` is skipped and named.
 
 Each app is a line of `CONSUMERS` in `scripts/propagate.mjs`: its pull tool and what builds it
-after a pull, in order.
+after a pull, in order, and `at`, its folder, where the app is not a repository of its own. Such an app is given as that folder, its
+pull and its build run there, and `AMBIENT_DS` says where this checkout stands when its pull is run by hand, since it is not beside it.
 
 | App | Its pull | Its build after the pull |
 |---|---|---|
 | Money QR (`qr-command`) | `node tools/designsync.mjs --pull` | `npm run build` |
 | Money Vault (`qr-vault`) | `node tools/designsync.mjs --pull` | `npm run build` |
 | Salt Command (`salt-command`) | `node tools/ambientsync.mjs --pull` | `node tools/stmt-style.mjs --sync`, `node tools/ordersync.mjs --sync`, `node tools/designsync.mjs --sync`, then `npm run build` |
+| Stay Ledger (`stay-ledger`, in `projects/stay-ledger` of `claude-code`) | `node tools/designsync.mjs --pull` | `npm run build` |
 
-In Salt Command `ambientsync.mjs` writes the copy into `design/ambient/`; `stmt-style.mjs` carries it to
+Stay Ledger carries `ambient.css`, `ambient.js` and `icons.svg` beside the tokens. In Salt Command `ambientsync.mjs` writes the copy into `design/ambient/`; `stmt-style.mjs` carries it to
 Salt Admin and the Counter, `ordersync.mjs` copies what the order book imports, and `designsync.mjs`
 sets it into the Desk's one self-contained page. Its `designsync.mjs --pull` is of the older salt-ds,
 kept for the sealed statement pages alone.
@@ -88,6 +91,9 @@ kept for the sealed statement pages alone.
 
 - `<body class="amb">`, and one `.amb-shell` the height of the screen. `.amb-screen` scrolls
   inside it; `.amb-appbar`, `.amb-dock` and a toast float over it.
+- The height of the screen is `var(--amb-h)`, never `100dvh`: an app installed from Chrome on Android can be told that `100dvh` is a
+  toolbar taller than what a person sees (0.7.92). An app that sizes a thing of its own to the window reads `--amb-h`, and one that fixes a
+  thing of its own to the window's foot adds `var(--amb-under)` to its `bottom`, as a sheet does.
 - A mood is `data-mood="lagoon|flare|dusk|slate"` on the shell, or on any part (a thumb, a card).
   Change it with `Ambient.mood(name, element)` so the colours glide.
 - The mood may follow the hour, as Money QR's does (rule 14): Lagoon by day, Flare from 16:00, Dusk

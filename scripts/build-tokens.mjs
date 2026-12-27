@@ -464,6 +464,20 @@ function measure(m, sh) {
     m.kinds.forEach((d, j) => { if (j > i && rungOf(i) !== rungOf(j)) add("kind-" + (i + 1), c, "kind-" + (j + 1) + " (on another rung)", d, TARGET.floorApart); });
   });
   add("kind-1", m.kinds[0], "line-field (the line that carries meaning)", m.edge, TARGET.floorApart);
+  /* 0.7.92, a year of nights: each stretch in its place's kind on the strip's track, the well, and on the surface the track turns to in the month
+     open beside it; the swatch of its key, and an agenda's name whose dot is its kind, on every ground a year, its key and a chip stand on, a
+     sheet's solid among them; with no kinds a stretch is the first series; and the track's edge, which shows where each month ends */
+  m.kinds.forEach((c, i) => {
+    const k = "kind-" + (i + 1);
+    add(k + " (a stretch of nights)", c, "well (a year's track)", m.g.well, E);
+    add(k + " (a stretch of nights)", c, "surface (the track of the month open in the record)", m.g.surface, E);
+    add(k + " (a name's dot on an agenda)", c, "surface (the chip)", m.g.surface, E);
+    for (const [n, gr] of [named[0], named[1], named[2], named[6]]) add(k + " (the swatch of a year's key)", c, n, gr, E);
+  });
+  add("series-1 (a stretch of nights, no kind)", m.series[0], "well (a year's track)", m.g.well, E);
+  add("series-1 (a stretch of nights, no kind)", m.series[0], "surface (the track of the month open in the record)", m.g.surface, E);
+  for (const [n, gr] of [named[0], named[1], ["well (the month open in the record)", m.g.well], named[6]]) add("line-field (a year's track, its edge)", m.edge, n, gr, E);
+  add("accent (the name of the month open in the record)", m.accent, "well (the month open in the record)", m.g.well, T);
   /* A kind must not read as a state. It stands FLOORAPART from pos, neg and warn by lightness, measured here
      as a pair; or, where it shares a state's lightness (nearer than that), it stands KINDS.hue apart from it
      in CIEDE2000, measured as a hue below. Which of the two holds is decided by the ratio, pair by pair. */

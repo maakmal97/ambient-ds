@@ -5,11 +5,12 @@
  * This runs each app's own pull and build against THIS checkout and prints what moved. It
  * commits nothing: each repo commits, versions and ships by its own CLAUDE.md.
  *
- *   npm run propagate -- --qr-command <worktree> --qr-vault <worktree> --salt-command <worktree> [--only <name>] [--preview]
+ *   npm run propagate -- --qr-command <worktree> --qr-vault <worktree> --salt-command <worktree> --stay-ledger <worktree>/projects/stay-ledger [--only <name>] [--preview]
  *
  * Each app must be a worktree on a branch of its own, clean. A path left out defaults to the
- * sibling checkout, which is refused if it sits on main or master. Each app has its own sync tool
- * (CONSUMERS below): tools/designsync.mjs in Money QR and the vault, tools/ambientsync.mjs in Salt
+ * sibling checkout, which is refused if it sits on main or master. An app that is a folder of a
+ * repository (Stay Ledger) is given as that folder, and only that folder has to be clean. Each app has
+ * its own sync tool (CONSUMERS below): tools/designsync.mjs in Money QR, the vault and Stay Ledger, tools/ambientsync.mjs in Salt
  * Command, whose designsync.mjs sets the pulled files into the Desk's page. An app whose tool does not
  * name ambient-ds is skipped. Only main is pulled: --preview pulls this branch as it stands, never to
  * ship. */
@@ -49,15 +50,17 @@ const run = (cwd, cmd, ...a) => {
 };
 /* each app, the tool that pulls Ambient into it, and what builds it after a pull, in order. In Salt
    Command the pull is a tool of its own; then stmt-style carries the system to Salt Admin and the
-   Counter, ordersync copies what the order book imports, and designsync sets it into the Desk's page */
+   Counter, ordersync copies what the order book imports, and designsync sets it into the Desk's page.
+   at: where an app stands that is a folder of a repository, from the folder that holds the checkouts */
 const CONSUMERS = [
   { name: "qr-command", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]] },
   { name: "qr-vault", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]] },
   { name: "salt-command", tool: "tools/ambientsync.mjs", build: [["node", "tools/stmt-style.mjs", "--sync"], ["node", "tools/ordersync.mjs", "--sync"], ["node", "tools/designsync.mjs", "--sync"], ["npm", "run", "build"]] },
+  { name: "stay-ledger", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]], at: "claude-code/projects/stay-ledger" },
 ];
 const done = [];
-for (const { name, tool: path, build } of CONSUMERS.filter((c) => !opt("--only") || c.name === opt("--only"))) {
-  const dir = resolve(opt("--" + name) || resolve(code, name));
+for (const { name, tool: path, build, at = name } of CONSUMERS.filter((c) => !opt("--only") || c.name === opt("--only"))) {
+  const dir = resolve(opt("--" + name) || resolve(code, ...at.split("/")));
   const tool = resolve(dir, ...path.split("/"));
   console.log(`\n${name}  ${dir}`);
   /* a path given by hand that holds no tool is a mistyped path, not an app that has yet to move */
@@ -65,12 +68,12 @@ for (const { name, tool: path, build } of CONSUMERS.filter((c) => !opt("--only")
   if (!existsSync(tool) || !readFileSync(tool, "utf8").includes("ambient-ds")) { console.log(`  skip  not on Ambient: its ${path} does not name ambient-ds`); continue; }
   const branch = git(dir, "rev-parse", "--abbrev-ref", "HEAD");
   if (["master", "main", "HEAD"].includes(branch)) die(`${name} is on ${branch}: work in a worktree on a branch of its own (--${name} <path>)`);
-  if (git(dir, "status", "--porcelain")) die(`${name} has uncommitted changes; they may be someone's, so commit or move them first`);
+  if (git(dir, "status", "--porcelain", "--", ".")) die(`${name} has uncommitted changes; they may be someone's, so commit or move them first`);
   run(dir, "node", path, "--pull", ...(preview ? ["--preview"] : []));
   /* a preview is for looking at: the app's build refuses one, as it must, so it is not run */
   if (preview) console.log("  note  pulled as a preview: not built, and the app's own build will refuse it until a real pull");
   else for (const [cmd, ...a] of build) run(dir, cmd, ...a);
-  const moved = git(dir, "status", "--short");
+  const moved = git(dir, "status", "--short", "--", ".");
   console.log(moved ? moved.split("\n").map((l) => "  moved " + l).join("\n") : "  ok    already level with the design system");
   done.push(name);
 }
