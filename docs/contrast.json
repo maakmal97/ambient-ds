@@ -1,5 +1,5 @@
 {
- "version": "0.7.90",
+ "version": "0.7.91",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -3771,7 +3771,7 @@
      "kind-6": "#f4fffb"
     },
     "glass": {
-     "capsule": 0.85,
+     "capsule": 0.94,
      "mini": 0.86,
      "sheet": 0.94,
      "circle": 0.57,
@@ -3885,25 +3885,25 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.21,
+      "ratio": 11.71,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 11.07,
+      "ratio": 8.52,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.26,
+      "ratio": 5.59,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.3,
+      "ratio": 5.62,
       "min": 4.5
      },
      {
@@ -4077,19 +4077,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 13.29,
+      "ratio": 11.03,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 9.68,
+      "ratio": 8.03,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.38,
+      "ratio": 5.29,
       "min": 4.5
      },
      {
@@ -4119,19 +4119,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 13.46,
+      "ratio": 11.11,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.8,
+      "ratio": 8.09,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.46,
+      "ratio": 5.33,
       "min": 4.5
      },
      {
@@ -4161,19 +4161,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.32,
+      "ratio": 11.05,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.7,
+      "ratio": 8.05,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.39,
+      "ratio": 5.3,
       "min": 4.5
      },
      {
@@ -5037,19 +5037,19 @@
      {
       "fg": "accent (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 7.16,
+      "ratio": 5.57,
       "min": 3
      },
      {
       "fg": "pill (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 14.92,
+      "ratio": 11.61,
       "min": 3
      },
      {
       "fg": "line-field (a foot's field)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 4.81,
+      "ratio": 3.74,
       "min": 3
      },
      {
@@ -5085,19 +5085,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on a code's white field",
-      "ratio": 9.7,
+      "ratio": 9.68,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on a code's white field",
-      "ratio": 7.06,
+      "ratio": 7.04,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on a code's white field",
-      "ratio": 4.65,
+      "ratio": 4.64,
       "min": 4.5
      },
      {
@@ -5283,121 +5283,121 @@
      {
       "fg": "ink",
       "bg": "hover on capsule glass",
-      "ratio": 16.44,
+      "ratio": 13.71,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass",
-      "ratio": 11.97,
+      "ratio": 9.98,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 7.89,
+      "ratio": 6.58,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass",
-      "ratio": 7.91,
+      "ratio": 6.6,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass",
-      "ratio": 9.16,
+      "ratio": 7.64,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 14.99,
+      "ratio": 13.14,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 10.92,
+      "ratio": 9.57,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.19,
+      "ratio": 6.31,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.22,
+      "ratio": 6.33,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 8.35,
+      "ratio": 7.32,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 15.13,
+      "ratio": 13.21,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 11.01,
+      "ratio": 9.62,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.26,
+      "ratio": 6.34,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.28,
+      "ratio": 6.36,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 8.43,
+      "ratio": 7.36,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 15.02,
+      "ratio": 13.16,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 10.94,
+      "ratio": 9.58,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.21,
+      "ratio": 6.32,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.23,
+      "ratio": 6.34,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 8.37,
+      "ratio": 7.33,
       "min": 4.5
      },
      {
@@ -5427,7 +5427,7 @@
      {
       "fg": "ink (a tab's label, a focus ring in the dock)",
       "bg": "dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 9.7,
+      "ratio": 7.34,
       "min": 4.5
      },
      {
@@ -5445,7 +5445,7 @@
      {
       "fg": "accent (the current tab)",
       "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 6.25,
+      "ratio": 5.63,
       "min": 4.5
      },
      {
@@ -5973,19 +5973,19 @@
      {
       "fg": "accent (a tab's count)",
       "bg": "capsule glass on base (the tab bar)",
-      "ratio": 7.3,
+      "ratio": 5.62,
       "min": 3
      },
      {
       "fg": "ink-2 (a tab's count on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 11.07,
+      "ratio": 8.52,
       "min": 4.5
      },
      {
       "fg": "accent (the count of the tab one is on, on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 7.3,
+      "ratio": 5.62,
       "min": 4.5
      },
      {
@@ -11213,7 +11213,7 @@
      "kind-6": "#e9fff8"
     },
     "glass": {
-     "capsule": 0.84,
+     "capsule": 0.94,
      "mini": 0.86,
      "sheet": 0.94,
      "circle": 0.57,
@@ -11225,7 +11225,7 @@
      "perch": 0.86,
      "lens": 0.6
     },
-    "lowestText": 4.54,
+    "lowestText": 4.55,
     "lowestEdge": 3.08,
     "pairs": [
      {
@@ -11327,25 +11327,25 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.5,
+      "ratio": 11.96,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 11,
+      "ratio": 8.49,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.23,
+      "ratio": 5.58,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.25,
+      "ratio": 5.59,
       "min": 4.5
      },
      {
@@ -11519,19 +11519,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 13.39,
+      "ratio": 11.31,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 9.51,
+      "ratio": 8.03,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.26,
+      "ratio": 5.29,
       "min": 4.5
      },
      {
@@ -11561,19 +11561,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 13.37,
+      "ratio": 11.23,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.49,
+      "ratio": 7.97,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.25,
+      "ratio": 5.25,
       "min": 4.5
      },
      {
@@ -11603,19 +11603,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.63,
+      "ratio": 11.44,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.67,
+      "ratio": 8.12,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.37,
+      "ratio": 5.35,
       "min": 4.5
      },
      {
@@ -12479,19 +12479,19 @@
      {
       "fg": "accent (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 7.11,
+      "ratio": 5.54,
       "min": 3
      },
      {
       "fg": "pill (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 15.22,
+      "ratio": 11.85,
       "min": 3
      },
      {
       "fg": "line-field (a foot's field)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 4.82,
+      "ratio": 3.75,
       "min": 3
      },
      {
@@ -12527,19 +12527,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on a code's white field",
-      "ratio": 9.72,
+      "ratio": 9.93,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on a code's white field",
-      "ratio": 6.9,
+      "ratio": 7.05,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on a code's white field",
-      "ratio": 4.54,
+      "ratio": 4.64,
       "min": 4.5
      },
      {
@@ -12725,121 +12725,121 @@
      {
       "fg": "ink",
       "bg": "hover on capsule glass",
-      "ratio": 16.73,
+      "ratio": 13.97,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass",
-      "ratio": 11.88,
+      "ratio": 9.92,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 7.82,
+      "ratio": 6.53,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass",
-      "ratio": 8.05,
+      "ratio": 6.72,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass",
-      "ratio": 9.32,
+      "ratio": 7.78,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 15.21,
+      "ratio": 13.45,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 10.8,
+      "ratio": 9.55,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.11,
+      "ratio": 6.29,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.32,
+      "ratio": 6.47,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 8.47,
+      "ratio": 7.49,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 15.11,
+      "ratio": 13.36,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 10.73,
+      "ratio": 9.49,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.07,
+      "ratio": 6.25,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.27,
+      "ratio": 6.43,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 8.42,
+      "ratio": 7.44,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 15.43,
+      "ratio": 13.57,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 10.95,
+      "ratio": 9.63,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.21,
+      "ratio": 6.34,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.43,
+      "ratio": 6.53,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 8.59,
+      "ratio": 7.56,
       "min": 4.5
      },
      {
@@ -12869,7 +12869,7 @@
      {
       "fg": "ink (a tab's label, a focus ring in the dock)",
       "bg": "dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 10.05,
+      "ratio": 7.55,
       "min": 4.5
      },
      {
@@ -12887,7 +12887,7 @@
      {
       "fg": "accent (the current tab)",
       "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 6.27,
+      "ratio": 5.65,
       "min": 4.5
      },
      {
@@ -13415,19 +13415,19 @@
      {
       "fg": "accent (a tab's count)",
       "bg": "capsule glass on base (the tab bar)",
-      "ratio": 7.25,
+      "ratio": 5.59,
       "min": 3
      },
      {
       "fg": "ink-2 (a tab's count on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 11,
+      "ratio": 8.49,
       "min": 4.5
      },
      {
       "fg": "accent (the count of the tab one is on, on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 7.25,
+      "ratio": 5.59,
       "min": 4.5
      },
      {
@@ -18655,7 +18655,7 @@
      "kind-6": "#ecfff9"
     },
     "glass": {
-     "capsule": 0.85,
+     "capsule": 0.94,
      "mini": 0.86,
      "sheet": 0.94,
      "circle": 0.57,
@@ -18769,25 +18769,25 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.43,
+      "ratio": 11.86,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 11.02,
+      "ratio": 8.47,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.26,
+      "ratio": 5.58,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.25,
+      "ratio": 5.57,
       "min": 4.5
      },
      {
@@ -18961,19 +18961,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 14.79,
+      "ratio": 11.69,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 10.57,
+      "ratio": 8.35,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.95,
+      "ratio": 5.49,
       "min": 4.5
      },
      {
@@ -19003,19 +19003,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 13.42,
+      "ratio": 11.15,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.59,
+      "ratio": 7.96,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.3,
+      "ratio": 5.23,
       "min": 4.5
      },
      {
@@ -19045,19 +19045,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.8,
+      "ratio": 11.32,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.86,
+      "ratio": 8.08,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.48,
+      "ratio": 5.31,
       "min": 4.5
      },
      {
@@ -19921,19 +19921,19 @@
      {
       "fg": "accent (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 7.11,
+      "ratio": 5.52,
       "min": 3
      },
      {
       "fg": "pill (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 15.14,
+      "ratio": 11.76,
       "min": 3
      },
      {
       "fg": "line-field (a foot's field)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 4.79,
+      "ratio": 3.72,
       "min": 3
      },
      {
@@ -19969,19 +19969,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on a code's white field",
-      "ratio": 9.81,
+      "ratio": 9.78,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on a code's white field",
-      "ratio": 7,
+      "ratio": 6.99,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on a code's white field",
-      "ratio": 4.6,
+      "ratio": 4.59,
       "min": 4.5
      },
      {
@@ -20167,121 +20167,121 @@
      {
       "fg": "ink",
       "bg": "hover on capsule glass",
-      "ratio": 16.6,
+      "ratio": 13.83,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass",
-      "ratio": 11.86,
+      "ratio": 9.88,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 7.79,
+      "ratio": 6.49,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass",
-      "ratio": 7.99,
+      "ratio": 6.66,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass",
-      "ratio": 9.25,
+      "ratio": 7.7,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 16.16,
+      "ratio": 13.7,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 11.54,
+      "ratio": 9.78,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.59,
+      "ratio": 6.43,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.78,
+      "ratio": 6.59,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 9,
+      "ratio": 7.63,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 15.09,
+      "ratio": 13.24,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 10.78,
+      "ratio": 9.46,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.09,
+      "ratio": 6.22,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.26,
+      "ratio": 6.37,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 8.41,
+      "ratio": 7.38,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 15.4,
+      "ratio": 13.39,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 11,
+      "ratio": 9.56,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.23,
+      "ratio": 6.28,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.41,
+      "ratio": 6.44,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 8.58,
+      "ratio": 7.46,
       "min": 4.5
      },
      {
@@ -20311,7 +20311,7 @@
      {
       "fg": "ink (a tab's label, a focus ring in the dock)",
       "bg": "dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 9.81,
+      "ratio": 7.4,
       "min": 4.5
      },
      {
@@ -20329,7 +20329,7 @@
      {
       "fg": "accent (the current tab)",
       "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 6.2,
+      "ratio": 5.58,
       "min": 4.5
      },
      {
@@ -20857,19 +20857,19 @@
      {
       "fg": "accent (a tab's count)",
       "bg": "capsule glass on base (the tab bar)",
-      "ratio": 7.25,
+      "ratio": 5.57,
       "min": 3
      },
      {
       "fg": "ink-2 (a tab's count on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 11.02,
+      "ratio": 8.47,
       "min": 4.5
      },
      {
       "fg": "accent (the count of the tab one is on, on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 7.25,
+      "ratio": 5.57,
       "min": 4.5
      },
      {
@@ -26097,7 +26097,7 @@
      "kind-6": "#f7fffc"
     },
     "glass": {
-     "capsule": 0.85,
+     "capsule": 0.94,
      "mini": 0.86,
      "sheet": 0.94,
      "circle": 0.57,
@@ -26211,25 +26211,25 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.27,
+      "ratio": 11.69,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 11.18,
+      "ratio": 8.56,
       "min": 4.5
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.32,
+      "ratio": 5.6,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.35,
+      "ratio": 5.63,
       "min": 4.5
      },
      {
@@ -26403,19 +26403,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 13.69,
+      "ratio": 11.12,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 10.03,
+      "ratio": 8.15,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.59,
+      "ratio": 5.36,
       "min": 4.5
      },
      {
@@ -26445,19 +26445,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 13.21,
+      "ratio": 10.95,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.68,
+      "ratio": 8.02,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.36,
+      "ratio": 5.28,
       "min": 4.5
      },
      {
@@ -26487,19 +26487,19 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.21,
+      "ratio": 10.95,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.67,
+      "ratio": 8.02,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.36,
+      "ratio": 5.28,
       "min": 4.5
      },
      {
@@ -27363,19 +27363,19 @@
      {
       "fg": "accent (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 7.2,
+      "ratio": 5.57,
       "min": 3
      },
      {
       "fg": "pill (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 14.94,
+      "ratio": 11.57,
       "min": 3
      },
      {
       "fg": "line-field (a foot's field)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 4.84,
+      "ratio": 3.75,
       "min": 3
      },
      {
@@ -27411,13 +27411,13 @@
      {
       "fg": "ink",
       "bg": "capsule glass on a code's white field",
-      "ratio": 9.64,
+      "ratio": 9.63,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on a code's white field",
-      "ratio": 7.06,
+      "ratio": 7.05,
       "min": 4.5
      },
      {
@@ -27609,121 +27609,121 @@
      {
       "fg": "ink",
       "bg": "hover on capsule glass",
-      "ratio": 16.46,
+      "ratio": 13.68,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass",
-      "ratio": 12.06,
+      "ratio": 10.02,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 7.93,
+      "ratio": 6.59,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass",
-      "ratio": 7.92,
+      "ratio": 6.59,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass",
-      "ratio": 9.17,
+      "ratio": 7.62,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 15.28,
+      "ratio": 13.21,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 11.19,
+      "ratio": 9.68,
       "min": 4.5
      },
      {
       "fg": "accent",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 6.36,
+      "min": 4.5
+     },
+     {
+      "fg": "neg",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 6.36,
+      "min": 4.5
+     },
+     {
+      "fg": "warn",
       "bg": "hover on capsule glass on mesh-1",
       "ratio": 7.36,
       "min": 4.5
      },
      {
-      "fg": "neg",
-      "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.35,
-      "min": 4.5
-     },
-     {
-      "fg": "warn",
-      "bg": "hover on capsule glass on mesh-1",
-      "ratio": 8.51,
-      "min": 4.5
-     },
-     {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 14.9,
+      "ratio": 13.07,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 10.92,
+      "ratio": 9.57,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.18,
+      "ratio": 6.3,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.17,
+      "ratio": 6.29,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 8.3,
+      "ratio": 7.28,
       "min": 4.5
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 14.9,
+      "ratio": 13.07,
       "min": 4.5
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 10.92,
+      "ratio": 9.57,
       "min": 4.5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.18,
+      "ratio": 6.29,
       "min": 4.5
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.17,
+      "ratio": 6.29,
       "min": 4.5
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 8.3,
+      "ratio": 7.28,
       "min": 4.5
      },
      {
@@ -27753,7 +27753,7 @@
      {
       "fg": "ink (a tab's label, a focus ring in the dock)",
       "bg": "dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 9.64,
+      "ratio": 7.27,
       "min": 4.5
      },
      {
@@ -27771,7 +27771,7 @@
      {
       "fg": "accent (the current tab)",
       "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 6.27,
+      "ratio": 5.64,
       "min": 4.5
      },
      {
@@ -28299,19 +28299,19 @@
      {
       "fg": "accent (a tab's count)",
       "bg": "capsule glass on base (the tab bar)",
-      "ratio": 7.35,
+      "ratio": 5.63,
       "min": 3
      },
      {
       "fg": "ink-2 (a tab's count on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 11.18,
+      "ratio": 8.56,
       "min": 4.5
      },
      {
       "fg": "accent (the count of the tab one is on, on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 7.35,
+      "ratio": 5.63,
       "min": 4.5
      },
      {
@@ -34184,28 +34184,28 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.21,
+      "ratio": 11.71,
       "min": 4.5,
-      "minute": 60
+      "minute": 59
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 11.02,
+      "ratio": 8.47,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.26,
+      "ratio": 5.58,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.23,
+      "ratio": 5.56,
       "min": 4.5,
       "minute": 2
      },
@@ -34408,21 +34408,21 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 13.29,
+      "ratio": 11.03,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 9.68,
+      "ratio": 8.03,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.38,
+      "ratio": 5.29,
       "min": 4.5,
       "minute": 60
      },
@@ -34457,23 +34457,23 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 13.3,
+      "ratio": 11.09,
       "min": 4.5,
-      "minute": 20
+      "minute": 21
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.55,
+      "ratio": 7.95,
       "min": 4.5,
-      "minute": 9
+      "minute": 5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.27,
+      "ratio": 5.22,
       "min": 4.5,
-      "minute": 7
+      "minute": 2
      },
      {
       "fg": "ink",
@@ -34506,23 +34506,23 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.32,
+      "ratio": 11.05,
       "min": 4.5,
       "minute": 59
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.69,
+      "ratio": 8.03,
       "min": 4.5,
-      "minute": 21
+      "minute": 11
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.36,
+      "ratio": 5.27,
       "min": 4.5,
-      "minute": 17
+      "minute": 10
      },
      {
       "fg": "ink",
@@ -35528,21 +35528,21 @@
      {
       "fg": "accent (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 7.09,
+      "ratio": 5.51,
       "min": 3,
       "minute": 2
      },
      {
       "fg": "pill (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 14.92,
+      "ratio": 11.61,
       "min": 3,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "line-field (a foot's field)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 4.79,
+      "ratio": 3.72,
       "min": 3,
       "minute": 0
      },
@@ -35584,21 +35584,21 @@
      {
       "fg": "ink",
       "bg": "capsule glass on a code's white field",
-      "ratio": 9.7,
+      "ratio": 9.68,
       "min": 4.5,
       "minute": 58
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on a code's white field",
-      "ratio": 7,
+      "ratio": 6.99,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "accent",
       "bg": "capsule glass on a code's white field",
-      "ratio": 4.59,
+      "ratio": 4.58,
       "min": 4.5,
       "minute": 2
      },
@@ -35815,142 +35815,142 @@
      {
       "fg": "ink",
       "bg": "hover on capsule glass",
-      "ratio": 16.44,
+      "ratio": 13.71,
       "min": 4.5,
-      "minute": 60
+      "minute": 59
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass",
-      "ratio": 11.86,
+      "ratio": 9.88,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 7.78,
+      "ratio": 6.48,
       "min": 4.5,
       "minute": 2
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass",
-      "ratio": 7.91,
+      "ratio": 6.6,
       "min": 4.5,
-      "minute": 60
+      "minute": 57
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass",
-      "ratio": 9.16,
+      "ratio": 7.64,
+      "min": 4.5,
+      "minute": 57
+     },
+     {
+      "fg": "ink",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 13.14,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2",
+      "bg": "hover on capsule glass on mesh-1",
+      "ratio": 9.57,
       "min": 4.5,
       "minute": 58
      },
      {
-      "fg": "ink",
-      "bg": "hover on capsule glass on mesh-1",
-      "ratio": 14.99,
-      "min": 4.5,
-      "minute": 60
-     },
-     {
-      "fg": "ink-2",
-      "bg": "hover on capsule glass on mesh-1",
-      "ratio": 10.92,
-      "min": 4.5,
-      "minute": 60
-     },
-     {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.19,
+      "ratio": 6.3,
       "min": 4.5,
-      "minute": 60
+      "minute": 52
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.22,
+      "ratio": 6.33,
       "min": 4.5,
-      "minute": 60
+      "minute": 58
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 8.35,
+      "ratio": 7.32,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 14.98,
+      "ratio": 13.19,
       "min": 4.5,
-      "minute": 20
+      "minute": 17
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 10.75,
+      "ratio": 9.45,
       "min": 4.5,
-      "minute": 9
+      "minute": 5
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.06,
+      "ratio": 6.2,
       "min": 4.5,
       "minute": 2
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.21,
+      "ratio": 6.35,
       "min": 4.5,
-      "minute": 18
+      "minute": 10
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 8.35,
+      "ratio": 7.35,
       "min": 4.5,
-      "minute": 13
+      "minute": 10
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 15.02,
+      "ratio": 13.16,
       "min": 4.5,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 10.87,
+      "ratio": 9.52,
       "min": 4.5,
-      "minute": 18
+      "minute": 11
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.14,
+      "ratio": 6.25,
       "min": 4.5,
-      "minute": 17
+      "minute": 7
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.23,
+      "ratio": 6.34,
       "min": 4.5,
       "minute": 55
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 8.37,
+      "ratio": 7.33,
       "min": 4.5,
-      "minute": 55
+      "minute": 59
      },
      {
       "fg": "ink (a glyph on clear glass)",
@@ -35983,9 +35983,9 @@
      {
       "fg": "ink (a tab's label, a focus ring in the dock)",
       "bg": "dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 9.7,
+      "ratio": 7.34,
       "min": 4.5,
-      "minute": 58
+      "minute": 57
      },
      {
       "fg": "ink (the mini bar's lines and glyph)",
@@ -36004,7 +36004,7 @@
      {
       "fg": "accent (the current tab)",
       "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 6.18,
+      "ratio": 5.57,
       "min": 4.5,
       "minute": 2
      },
@@ -36620,21 +36620,21 @@
      {
       "fg": "accent (a tab's count)",
       "bg": "capsule glass on base (the tab bar)",
-      "ratio": 7.23,
+      "ratio": 5.56,
       "min": 3,
       "minute": 2
      },
      {
       "fg": "ink-2 (a tab's count on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 11.02,
+      "ratio": 8.47,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "accent (the count of the tab one is on, on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 7.23,
+      "ratio": 5.56,
       "min": 4.5,
       "minute": 2
      },
@@ -42700,28 +42700,28 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.21,
+      "ratio": 11.71,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 11,
+      "ratio": 8.49,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.23,
+      "ratio": 5.58,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.25,
+      "ratio": 5.59,
       "min": 4.5,
       "minute": 59
      },
@@ -42924,23 +42924,23 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 13.29,
+      "ratio": 11.03,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 9.61,
+      "ratio": 8.03,
       "min": 4.5,
-      "minute": 60
+      "minute": 0
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.33,
+      "ratio": 5.28,
       "min": 4.5,
-      "minute": 58
+      "minute": 1
      },
      {
       "fg": "ink",
@@ -42973,21 +42973,21 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 13.45,
+      "ratio": 11.11,
       "min": 4.5,
-      "minute": 1
+      "minute": 0
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.6,
+      "ratio": 7.97,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.32,
+      "ratio": 5.25,
       "min": 4.5,
       "minute": 59
      },
@@ -43022,21 +43022,21 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.32,
+      "ratio": 11.05,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.68,
+      "ratio": 8.04,
       "min": 4.5,
-      "minute": 2
+      "minute": 1
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.37,
+      "ratio": 5.28,
       "min": 4.5,
       "minute": 1
      },
@@ -44044,21 +44044,21 @@
      {
       "fg": "accent (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 7.13,
+      "ratio": 5.54,
       "min": 3,
       "minute": 59
      },
      {
       "fg": "pill (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 14.92,
+      "ratio": 11.61,
       "min": 3,
       "minute": 0
      },
      {
       "fg": "line-field (a foot's field)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 4.81,
+      "ratio": 3.74,
       "min": 3,
       "minute": 0
      },
@@ -44100,21 +44100,21 @@
      {
       "fg": "ink",
       "bg": "capsule glass on a code's white field",
-      "ratio": 9.7,
+      "ratio": 9.68,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on a code's white field",
-      "ratio": 7.06,
+      "ratio": 7.04,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "accent",
       "bg": "capsule glass on a code's white field",
-      "ratio": 4.64,
+      "ratio": 4.63,
       "min": 4.5,
       "minute": 1
      },
@@ -44331,142 +44331,142 @@
      {
       "fg": "ink",
       "bg": "hover on capsule glass",
-      "ratio": 16.44,
+      "ratio": 13.71,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass",
-      "ratio": 11.88,
+      "ratio": 9.92,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 7.82,
+      "ratio": 6.53,
       "min": 4.5,
       "minute": 58
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass",
-      "ratio": 7.91,
+      "ratio": 6.6,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass",
-      "ratio": 9.16,
+      "ratio": 7.64,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 14.99,
+      "ratio": 13.14,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 10.88,
+      "ratio": 9.55,
       "min": 4.5,
       "minute": 59
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.15,
+      "ratio": 6.28,
       "min": 4.5,
       "minute": 58
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.22,
+      "ratio": 6.33,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 8.35,
+      "ratio": 7.32,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 15.12,
+      "ratio": 13.21,
       "min": 4.5,
-      "minute": 1
+      "minute": 0
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 10.81,
+      "ratio": 9.49,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.12,
+      "ratio": 6.25,
       "min": 4.5,
       "minute": 58
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.28,
+      "ratio": 6.36,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 8.42,
+      "ratio": 7.36,
       "min": 4.5,
-      "minute": 1
+      "minute": 0
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 15.01,
+      "ratio": 13.16,
       "min": 4.5,
-      "minute": 1
+      "minute": 0
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 10.91,
+      "ratio": 9.58,
       "min": 4.5,
-      "minute": 2
+      "minute": 0
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.17,
+      "ratio": 6.29,
       "min": 4.5,
-      "minute": 4
+      "minute": 1
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.22,
+      "ratio": 6.34,
       "min": 4.5,
-      "minute": 2
+      "minute": 0
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 8.36,
+      "ratio": 7.33,
       "min": 4.5,
-      "minute": 1
+      "minute": 0
      },
      {
       "fg": "ink (a glyph on clear glass)",
@@ -44499,7 +44499,7 @@
      {
       "fg": "ink (a tab's label, a focus ring in the dock)",
       "bg": "dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 9.7,
+      "ratio": 7.34,
       "min": 4.5,
       "minute": 0
      },
@@ -44520,7 +44520,7 @@
      {
       "fg": "accent (the current tab)",
       "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 6.24,
+      "ratio": 5.62,
       "min": 4.5,
       "minute": 1
      },
@@ -45136,21 +45136,21 @@
      {
       "fg": "accent (a tab's count)",
       "bg": "capsule glass on base (the tab bar)",
-      "ratio": 7.25,
+      "ratio": 5.59,
       "min": 3,
       "minute": 59
      },
      {
       "fg": "ink-2 (a tab's count on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 11,
+      "ratio": 8.49,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "accent (the count of the tab one is on, on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 7.25,
+      "ratio": 5.59,
       "min": 4.5,
       "minute": 59
      },
@@ -51202,28 +51202,28 @@
      {
       "fg": "ink",
       "bg": "capsule glass on base",
-      "ratio": 15.43,
+      "ratio": 11.86,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on base",
-      "ratio": 11,
+      "ratio": 8.47,
       "min": 4.5,
-      "minute": 0
+      "minute": 60
      },
      {
       "fg": "ink-3",
       "bg": "capsule glass on base",
-      "ratio": 7.23,
+      "ratio": 5.58,
       "min": 4.5,
       "minute": 0
      },
      {
       "fg": "accent",
       "bg": "capsule glass on base",
-      "ratio": 7.23,
+      "ratio": 5.57,
       "min": 4.5,
       "minute": 1
      },
@@ -51426,21 +51426,21 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-1",
-      "ratio": 13.54,
+      "ratio": 11.3,
       "min": 4.5,
-      "minute": 0
+      "minute": 1
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-1",
-      "ratio": 9.61,
+      "ratio": 8.02,
       "min": 4.5,
-      "minute": 0
+      "minute": 1
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-1",
-      "ratio": 6.31,
+      "ratio": 5.27,
       "min": 4.5,
       "minute": 1
      },
@@ -51475,23 +51475,23 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-2",
-      "ratio": 13.42,
+      "ratio": 11.15,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-2",
-      "ratio": 9.59,
+      "ratio": 7.96,
       "min": 4.5,
-      "minute": 1
+      "minute": 60
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-2",
-      "ratio": 6.29,
+      "ratio": 5.23,
       "min": 4.5,
-      "minute": 57
+      "minute": 1
      },
      {
       "fg": "ink",
@@ -51524,23 +51524,23 @@
      {
       "fg": "ink",
       "bg": "capsule glass on mesh-3",
-      "ratio": 13.67,
+      "ratio": 11.32,
       "min": 4.5,
-      "minute": 7
+      "minute": 57
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on mesh-3",
-      "ratio": 9.7,
+      "ratio": 8.08,
       "min": 4.5,
-      "minute": 7
+      "minute": 5
      },
      {
       "fg": "accent",
       "bg": "capsule glass on mesh-3",
-      "ratio": 6.38,
+      "ratio": 5.3,
       "min": 4.5,
-      "minute": 8
+      "minute": 51
      },
      {
       "fg": "ink",
@@ -52546,21 +52546,21 @@
      {
       "fg": "accent (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 7.11,
+      "ratio": 5.52,
       "min": 3,
-      "minute": 1
+      "minute": 60
      },
      {
       "fg": "pill (a foot's pill)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 15.14,
+      "ratio": 11.76,
       "min": 3,
       "minute": 60
      },
      {
       "fg": "line-field (a foot's field)",
       "bg": "capsule glass on any blend of a page's wash, or its solid (166 sampled)",
-      "ratio": 4.79,
+      "ratio": 3.72,
       "min": 3,
       "minute": 60
      },
@@ -52602,21 +52602,21 @@
      {
       "fg": "ink",
       "bg": "capsule glass on a code's white field",
-      "ratio": 9.81,
+      "ratio": 9.78,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "ink-2",
       "bg": "capsule glass on a code's white field",
-      "ratio": 7,
+      "ratio": 6.99,
       "min": 4.5,
-      "minute": 60
+      "minute": 59
      },
      {
       "fg": "accent",
       "bg": "capsule glass on a code's white field",
-      "ratio": 4.6,
+      "ratio": 4.59,
       "min": 4.5,
       "minute": 57
      },
@@ -52833,142 +52833,142 @@
      {
       "fg": "ink",
       "bg": "hover on capsule glass",
-      "ratio": 16.6,
+      "ratio": 13.83,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass",
-      "ratio": 11.86,
+      "ratio": 9.88,
       "min": 4.5,
       "minute": 59
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass",
-      "ratio": 7.79,
+      "ratio": 6.49,
       "min": 4.5,
       "minute": 57
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass",
-      "ratio": 7.99,
+      "ratio": 6.66,
       "min": 4.5,
       "minute": 59
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass",
-      "ratio": 9.25,
+      "ratio": 7.7,
       "min": 4.5,
-      "minute": 59
+      "minute": 60
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 15.31,
+      "ratio": 13.44,
       "min": 4.5,
-      "minute": 2
+      "minute": 1
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 10.87,
+      "ratio": 9.54,
       "min": 4.5,
       "minute": 1
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.14,
+      "ratio": 6.26,
       "min": 4.5,
       "minute": 1
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 7.37,
+      "ratio": 6.47,
       "min": 4.5,
-      "minute": 1
+      "minute": 0
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-1",
-      "ratio": 8.53,
+      "ratio": 7.49,
       "min": 4.5,
-      "minute": 1
+      "minute": 0
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 15.09,
+      "ratio": 13.24,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 10.78,
+      "ratio": 9.46,
       "min": 4.5,
-      "minute": 54
+      "minute": 59
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.07,
+      "ratio": 6.21,
       "min": 4.5,
       "minute": 57
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 7.26,
+      "ratio": 6.37,
       "min": 4.5,
       "minute": 60
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-2",
-      "ratio": 8.41,
+      "ratio": 7.38,
       "min": 4.5,
-      "minute": 59
+      "minute": 58
      },
      {
       "fg": "ink",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 15.36,
+      "ratio": 13.39,
       "min": 4.5,
-      "minute": 21
+      "minute": 57
      },
      {
       "fg": "ink-2",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 10.91,
+      "ratio": 9.56,
       "min": 4.5,
-      "minute": 15
+      "minute": 43
      },
      {
       "fg": "accent",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.17,
+      "ratio": 6.27,
       "min": 4.5,
-      "minute": 26
+      "minute": 51
      },
      {
       "fg": "neg",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 7.39,
+      "ratio": 6.44,
       "min": 4.5,
-      "minute": 21
+      "minute": 58
      },
      {
       "fg": "warn",
       "bg": "hover on capsule glass on mesh-3",
-      "ratio": 8.56,
+      "ratio": 7.46,
       "min": 4.5,
-      "minute": 13
+      "minute": 53
      },
      {
       "fg": "ink (a glyph on clear glass)",
@@ -53001,9 +53001,9 @@
      {
       "fg": "ink (a tab's label, a focus ring in the dock)",
       "bg": "dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 9.81,
+      "ratio": 7.4,
       "min": 4.5,
-      "minute": 60
+      "minute": 59
      },
      {
       "fg": "ink (the mini bar's lines and glyph)",
@@ -53022,7 +53022,7 @@
      {
       "fg": "accent (the current tab)",
       "bg": "the lens on dock glass on anything that can pass under it (6341 sampled)",
-      "ratio": 6.2,
+      "ratio": 5.58,
       "min": 4.5,
       "minute": 57
      },
@@ -53638,21 +53638,21 @@
      {
       "fg": "accent (a tab's count)",
       "bg": "capsule glass on base (the tab bar)",
-      "ratio": 7.23,
+      "ratio": 5.57,
       "min": 3,
       "minute": 1
      },
      {
       "fg": "ink-2 (a tab's count on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 11,
+      "ratio": 8.47,
       "min": 4.5,
-      "minute": 0
+      "minute": 60
      },
      {
       "fg": "accent (the count of the tab one is on, on the rail)",
       "bg": "capsule glass on base (the rail)",
-      "ratio": 7.23,
+      "ratio": 5.57,
       "min": 4.5,
       "minute": 1
      },

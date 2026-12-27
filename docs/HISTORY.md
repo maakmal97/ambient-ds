@@ -3,6 +3,18 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.91, a bar in the colour of its theme (27 Dec 2026 MYT)
+
+- **The owner's word of 27 Dec 2026: "The navigation bar does not match the theme colour"**, on Salt Admin in Dusk, "Same on Salt Desk", in Lagoon.
+  In dark the tab bar was filled with the mood's well, the shade of a sunken field, so it stood darker than its page and its cards. It is the
+  mood's surface now, the cards' own colour. So are the save bar beside it and the rail on a wide window, which share the capsule's glass.
+- The current tab keeps its patch of the well, so its accent holds. The mini bar over the dock keeps the raised pane. Light has not changed.
+- The build refuses a dark bar that is not lighter than its page.
+- **Two looks no longer turn on the machine's speed.** On a slow machine of GitHub's, "filters that narrow" (500 lines within 600 ms) took 634, and
+  the quote jump's mark, up for 1.2 s, had gone before its picture. The first now allows ten times what one layout of the same table takes there,
+  where that is more. The second holds the page's own 1.2 s timer, takes its picture, lets the timer go and reads that the mark has gone.
+- Proved: PROVED
+
 ## After 0.7.90, no version: the builder reads a page as a browser does (27 Dec 2026 MYT)
 
 Nothing a page or an app draws has changed, so no version was raised and no app has anything to pull. The next version's entry takes this in.
