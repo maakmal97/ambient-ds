@@ -3,6 +3,42 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.92, the medium and low findings (27 Dec 2026 MYT)
+
+The owner's words of 27 Dec 2026: "Complete the medium severity findings in new sessions" and "Complete the low severity findings in new
+sessions". Nine medium and 23 low, each checked against this tree before it was changed. Money QR, the vault and Salt Command pull it.
+
+- **A stepper stands still where its field is shut.** A disabled field was stepped by its controls and fired its events, live in Salt Admin: a
+  written-off sale's Handed over went from 1 to 1.5. Both controls now say so, whenever the app shuts the field or opens it, and the ends are read
+  again at each press, so a figure an app sets with no event leaves no control dead (Salt Counter's Shop). A read-only field is still walked.
+- **A table's reference keeps its 44px** where a second line stands under it: 31.5 to 33.5px of it answered a tap. It still passes under a held head.
+- **Under forced colours** the slider's track and thumb, the equaliser and the skeleton are drawn: each was the ground's own colour.
+- **Parts drawn in one go are wired once a parent**, and their statuses fitted in the next frame: 40 statuses were fitted 41 times.
+- **Smaller, in the script.** Two toasts each go out in their own time; the script loaded twice wires nothing twice; a deck leaves an editable box its
+  arrow keys; a filter's arrows go on from a dimmed choice; `Ambient.contents()` watches links drawn again. A card's number is 12px or more.
+- **The builder.** It builds a lede with its action on the figure's row, and a kicker or an evidence word closed on a line of its own: each was refused,
+  though the guide prints the first two. It refuses a board's screen not titled in an `<h2>`, a chart in a tile, a card or a menu (2.59:1 in dark), and a
+  state's colour in a bar of clear glass (1.75:1). An attribute is read by its whole name: `data-id` passed for `id`.
+- **The artifact's build proves every part's page**, 169 blocks where it proved 87, and stops on a warning too. LeadScreen and LongTable are mended: a
+  model that copied either was refused or warned. The guide names five attributes the script reads and it did not.
+- **The check** sees every way of writing a colour, a size, a blur, a sideways scroll and a motion (44 lines of 55 passed unseen), what loads, the type
+  tokens' own sizes, a class no page shows, and an attribute the script's head leaves out. `measure()` holds three pairs more.
+  Not seen still: `overflow-y: auto` with nothing said of x, which five sound blocks write.
+- **The pull tool** says the design system has moved on whatever branch its checkout is on: it said so only on a clean `main`. From here on, an app's
+  build beside a checkout that has fetched a newer version stops until the app pulls, as `docs/CONTRACT.md` now says. This changes
+  `consumer/designsync.mjs` itself, so each app copies the tool as well as pulling. The one line the entry before 0.7.91 owed is in all three.
+- **Tools.** `scripts/mutate.mjs` takes a free port and waits for its server: with a fixed one, a second run's copy could be read and a break nobody
+  read called caught. `scripts/propagate.mjs` says where an app's icon has changed since its last pull. A change to `scripts/build-page.mjs` alone no
+  longer runs the browsers on GitHub. The consolidation plan says both app moves are done.
+- Left alone, each for a reason: five of the tools (one mended already, three with nothing to do, one that can only stop a run out loud) and four of the
+  parts (one mended already, a pointer's tab at 4.02:1, one minute of the hour at its floor, two sample links).
+- Proved: 109 breaks, each caught alone, through `scripts/mutate.mjs` and four by hand in the artifact's build. The prover whole, and the shoot whole in
+  the looks' own face, in Chromium. Three new looks, "0.7.92's stepper", "0.7.92's repairs" and "0.7.92's smaller repairs", the filter's arrows by real keys. One
+  look was itself wrong and is put right: it read a skeleton in a thumb's shape, which passed with the rule for skeletons taken out. The guide's changed
+  sentences were tried on Haiku with the built guide alone: four pages, each built by the builder the first time.
+- Not proved: Firefox's three slider lines here (its engine is on GitHub's machine, and no look there reads a slider), WebKit and Edge (Chromium stood
+  in), an app's build on the new pull tool, and `propagate`'s word about an icon, which no proof here runs.
+
 ## 0.7.91, a bar in the colour of its theme (27 Dec 2026 MYT)
 
 - **The owner's word of 27 Dec 2026: "The navigation bar does not match the theme colour"**, on Salt Admin in Dusk, "Same on Salt Desk", in Lagoon.

@@ -42,7 +42,7 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ]; then
             changed=$(git diff --name-only HEAD^1 HEAD)
             # the paths no look and no engine reads; a path not named here is drawn
-            drawn=$(echo "$changed" | grep -vE '^(.*\.md|docs/.*|artifact/.*|consumer/.*|scripts/(check|prove-rules|mutate|propagate|build-artifact)\.mjs)$' || true)
+            drawn=$(echo "$changed" | grep -vE '^(.*\.md|docs/.*|artifact/.*|consumer/.*|scripts/(check|prove-rules|mutate|propagate|build-artifact|build-page)\.mjs)$' || true)
           else
             drawn="${{ github.event_name == 'workflow_dispatch' && 'by hand' || '' }}"
           fi

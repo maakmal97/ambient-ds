@@ -5,9 +5,11 @@
  *
  * What it cannot see (a control's box, a field's size as drawn, a refusal by the policy) the
  * specimen measures in the browser: specimen/audit.js. */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, extname, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (...p) => readFileSync(resolve(ROOT, ...p), "utf8").replace(/\r\n/g, "\n");
@@ -26,7 +28,7 @@ function walk(dir, out = []) {
 }
 const TEXT = [".css", ".js", ".mjs", ".html", ".md", ".json", ".svg"];
 const files = walk(ROOT).filter((f) => TEXT.includes(extname(f)));
-const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, " ");
 
 /* ---- 1. the stylesheets ---- */
 const ambient = strip(read("src", "ambient.css")), tokens = read("src", "tokens.css"), spec = strip(read("specimen", "specimen.css"));
@@ -38,28 +40,44 @@ const ambient = strip(read("src", "ambient.css")), tokens = read("src", "tokens.
   const drawn = [["one letter at 44px", one * md / 24], ["two at 44px", two * md / 24], ["three at 56px", three * base / 24]].map(([n, v]) => [n, +v.toFixed(2)]);
   ok("a mark's letter is never drawn under 12px in the smallest thumb that may hold it", drawn.every(([, v]) => v >= 12), drawn.map((d) => d.join(" ")).join(", "));
 }
-for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
-  ok(name + " names no colour: every one is a token", !/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(css), (css.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []).slice(0, 4).join(" "));
-  ok(name + " uses dvh, never vh", !/[\d.]v[hw]\b/.test(css));
-  ok(name + " never scrolls sideways, but inside a sliding segment (0.7.32) or a wide table's frame (0.7.38)", !/overflow-x:\s*(auto|scroll)/.test(css.replace(/\.amb-segment--slide \{[^}]*\}/, "").replace(/\.amb-wide \{[^}]*\}/, "")));
+/* 27 Dec 2026: a colour is any way CSS has of writing one, a name included. A word that only holds a name (white-space, tan()) is none, and forced colours keep the system's own */
+const NAMED = "aliceblue antiquewhite aqua(marine)? azure beige bisque black blanchedalmond blue(violet)? brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan dark(?!en\\b)[a-z]+ deeppink deepskyblue dimgr[ae]y dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold(enrod)? gr[ae]y green(yellow)? honeydew hotpink indianred indigo ivory khaki lavender(blush)? lawngreen lemonchiffon light(blue|coral|cyan|goldenrodyellow|gr[ae]y|green|pink|salmon|seagreen|skyblue|slategr[ae]y|steelblue|yellow) lime(green)? linen magenta maroon medium[a-z]+ midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive(drab)? orange(red)? orchid pale[a-z]+ papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategr[ae]y snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white(smoke)? yellow(green)?".replaceAll(" ", "|");
+const COLOUR = new RegExp(`#[0-9a-f]{3,8}\\b|(?<![\\w-])(?:(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark|device-cmyk)\\(|(?:${NAMED})(?![\\w(-]))`, "gi");
+/* the least a font-size is drawn at, in px, or NaN where the value gives no floor. A type token is held to 12px below; the last is a diagram's word, in the units of a drawing 320 wide */
+const args = (v) => { const out = [""]; let deep = 0; for (const c of v) { deep += (c === "(") - (c === ")"); if (c === "," && !deep) out.push(""); else out[out.length - 1] += c; } return out; };
+const least = (v) => {
+  v = v.trim().toLowerCase();
+  if (v === "inherit" || /^var\(--amb-text-[\w-]+\)$/.test(v)) return 12;
+  const px = /^([\d.]+)(px|rem)$/.exec(v), of = /^(clamp|max)\((.*)\)$/.exec(v), drawn = /^calc\(([\d.]+)px \* tan\(atan2\(320px, var\(--amb-cq, 100cqi\)\)\)\)$/.exec(v);
+  return px ? +px[1] * (px[2] === "rem" ? 16 : 1) : of ? Math.max(...args(of[2]).slice(0, of[1] === "clamp" ? 1 : 9).map((x) => least(x) || 0)) : drawn ? +drawn[1] : NaN;
+};
+const every = (css, re) => [...css.matchAll(re)].map((m) => m[1].trim()), MOVES = /^\s*(transform|opacity|visibility|overlay|display|color|background-color|border-color|--amb-[\w-]+)\b/;
+for (const [name, sheet] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
+  const css = sheet.replace(/([{;]\s*[\w-]+)\s+:/g, "$1:");   /* a space before the colon is still a declaration */
+  const bare = css.replace(/"[^"]*"/g, '""');   /* what a sheet writes on the page is no value */
+  ok(name + " names no colour: every one is a token", !bare.match(COLOUR), (bare.match(COLOUR) || []).slice(0, 4).join(" "));
+  ok(name + " loads nothing: no @import, no font file, no url()", !/@import|@font-face|url\(|https?:/i.test(css));
+  ok(name + " uses dvh, never vh", !/[\d.](?:[sl]?v(?:h|w|i|b|min|max))\b/i.test(css));
+  ok(name + " never scrolls sideways, but inside a sliding segment (0.7.32) or a wide table's frame (0.7.38)", !/(?<![\w-])overflow(?:-x|-inline)?:\s*(?:auto|scroll|overlay)\b/i.test(css.replace(/\.amb-segment--slide \{[^}]*\}/, "").replace(/\.amb-wide \{[^}]*\}/, "")));
   ok(name + " never writes a media query as a not round a feature Safari does not know (the whole query is then false there: 0.7.74)", !/@media[^{]*\bnot\s*\([^{]*prefers-reduced-transparency/.test(css));
-  ok(name + " puts no blur filter on a layer (glass is backdrop-filter)", !/(?<!backdrop-)filter:\s*blur/.test(css));
+  ok(name + " puts no blur filter on a layer (glass is backdrop-filter)", !/(?<![\w-])(?:-webkit-)?filter:[^;{}]*\bblur\(/i.test(css));
   ok(name + " draws no scrollbar back", !/scrollbar-(width|color|gutter)|::-webkit-scrollbar/.test(css));
   /* 0.7.34: a mark's letter is sized on its shape's 24 grid, not in screen px, so it is left out here and measured as drawn, below */
   /* 0.7.63: an element thumb's word and figure, the floor's one exception (the owner's word of 20 Dec 2026, "tiny superscript and subscript"),
      are left out here and held to their own sizes below: 9px in the 56px thumb, 12px in the 72px one */
   const ELEMENT_WORDS = /\.amb-thumb--element > \.amb-thumb__corner, \.amb-thumb--element > \.amb-thumb__foot \{[^}]*\}/;
-  const sizes = [...css.replace(/\.amb-thumb__letter[^{]*\{[^}]*\}/g, "").replace(ELEMENT_WORDS, "").matchAll(/font-size:\s*([\d.]+)(px|rem)/g)].map((m) => +m[1] * (m[2] === "rem" ? 16 : 1));
+  const words = css.replace(/\.amb-thumb__letter[^{]*\{[^}]*\}/g, "").replace(ELEMENT_WORDS, "");
+  const tiny = every(words, /(?<![\w-])font-size:\s*([^;}]+)/gi).filter((v) => !(least(v) >= 12)).concat(every(words, /(?<![\w-])font:\s*([^;}]+)/gi).filter((v) => v !== "inherit" && !/ var\(--amb-text-[\w-]+\)[ /]/.test(v)), every(words, /(--amb-text-[\w-]+\s*:)/gi));
   if (name === "src/ambient.css") {
     const small = +(((css.match(ELEMENT_WORDS) || [""])[0].match(/font-size:\s*([\d.]+)px/) || [])[1] || 0);
     const large = +((css.match(/\.amb-thumb--element\.amb-thumb--lg > \.amb-thumb__corner, \.amb-thumb--element\.amb-thumb--lg > \.amb-thumb__foot \{[^}]*font-size:\s*([\d.]+)px/) || [])[1] || 0);
     ok("an element thumb's word and figure, the floor's one exception, are 9px in the 56px thumb and 12px in the 72px one", small === 9 && large === 12, small + " and " + large);
   }
-  ok(name + " sets no text under 12px", sizes.every((s) => s >= 12), sizes.filter((s) => s < 12).join(" "));
-  ok(name + " moves only transform and opacity (and colour on a press)", [...css.matchAll(/transition:\s*([^;]+);/g)].every((m) =>
-    m[1].split(",").every((t) => /^\s*(transform|opacity|visibility|overlay|display|color|background-color|border-color|--amb-[\w-]+)\b/.test(t))),
-    [...css.matchAll(/transition:\s*([^;]+);/g)].map((m) => m[1]).filter((t) => /\b(width|height|top|left|margin|padding|all)\b/.test(t)).join(" | "));
-  ok(name + " takes every duration from the two tiers", !/(transition|animation)[^;]*\b\d+m?s\b/.test(css.replace(/visibility 0s/g, "")));
+  ok(name + " sets no text under 12px, and no size with no floor", !tiny.length, tiny.join(" | "));
+  const moves = every(css, /transition(?:-property)?:\s*([^;}]+)/gi).filter((v) => v !== "none" && !v.split(",").every((t) => MOVES.test(t)))
+    .concat(every(css, /@(?:-webkit-)?keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})*)/gi).flatMap((b) => every(b, /[{;]\s*([\w-]+\s*:)/g)).filter((p) => !MOVES.test(p)));
+  ok(name + " moves only transform and opacity (and colour on a press)", !moves.length, moves.join(" | "));
+  ok(name + " takes every duration from the two tiers", !/(transition|animation)[^;]*\b\d+m?s\b/i.test(css.replace(/visibility 0s/g, "")));
   const used = new Set([...css.matchAll(/var\((--amb-[\w-]+)/g)].map((m) => m[1]));
   const defined = new Set([...(tokens + css).matchAll(/(--amb-[\w-]+)\s*:/g)].map((m) => m[1]));
   ok(name + " reads only tokens that exist", [...used].every((u) => defined.has(u)), [...used].filter((u) => !defined.has(u)).join(" "));
@@ -72,6 +90,8 @@ for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css
   ok("a wide table's frame is bounded by max-height, never a height, and holds no overscroll-behavior, so at either end the scroll goes on to the page",
     frame.length === 1 && /max-height: calc\(/.test(frame[0]) && !wide.some((b) => /(^|[\s;])height:|overscroll-behavior/.test(b)));
 }
+const SIZES = [...tokens.matchAll(/^\s*--amb-text-([\w-]+):\s*([^;]+);/gm)];
+ok("every type token is 12px or more", SIZES.length >= 11 && SIZES.every((m) => least(m[2]) >= 12), SIZES.filter((m) => !(least(m[2]) >= 12)).map((m) => m[1] + " " + m[2]).join(", "));
 ok("tokens.css carries the no-scrollbar rule once, in the words Money QR's suite looks for",
   tokens.includes("* { scrollbar-width: none !important; }") && tokens.includes("::-webkit-scrollbar { display: none !important;")
   && (tokens.match(/scrollbar-width/g) || []).length === 1 && (tokens.match(/::-webkit-scrollbar/g) || []).length === 1);
@@ -136,6 +156,10 @@ const tokenNames = new Set([...tokens.matchAll(/(--amb-[\w-]+)\s*:/g)].map((m) =
 const namedTokens = map.flatMap((x) => [...x.now.matchAll(/(--amb-[\w-]+)/g)].map((m) => [x.id, m[1]]));
 ok("every token the map names is in tokens.css", namedTokens.every(([, t]) => tokenNames.has(t)), namedTokens.filter(([, t]) => !tokenNames.has(t)).map(([i, t]) => i + " " + t).join(" "));
 const usedOnPage = new Set([...html.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => c.startsWith("amb-")));
+/* and the other way: a class no page shows is one no look guards and no session finds. The shares are told in words (the Slide page); a spare cell is not drawn */
+const TOLD_IN_WORDS = ["amb-col-30", "amb-col-40", "amb-col-60", "amb-table__spare", "amb-thumb--bare"], shownIn = read("artifact", "components.mjs") + read("artifact", "README.md") + read("src", "ambient.js");
+const unshown = [...classes].filter((c) => !usedOnPage.has(c) && !TOLD_IN_WORDS.includes(c) && !new RegExp("(?<![\\w-])" + c + "(?![\\w-])").test(shownIn));
+ok("every class of ambient.css is shown on the specimen, or named by the guide or the script", !unshown.length, unshown.join(" "));
 ok("every class the specimen uses is in ambient.css", [...usedOnPage].every((c) => classes.has(c)), [...usedOnPage].filter((c) => !classes.has(c)).join(" "));
 
 /* ---- 5. the owner's name, by Money QR's own rule, where its master is beside this repo ---- */
@@ -164,14 +188,51 @@ if (existsSync(master)) {
   const steps = apps.flatMap((a) => a.build.map((s) => s.join(" ")).filter((s) => !(told["docs/CONTRACT.md"].split("\n").find((l) => l.startsWith("| ") && l.includes("`" + a.name + "`")) || "").includes("`" + s + "`")).map((s) => a.name + ": " + s));
   ok("the contract's table gives each app's build as propagate.mjs runs it", !steps.length, steps.join(", "));
   /* the script: its head lists what it answers to; what it writes itself is not a page's to write */
-  const js = read("src", "ambient.js"), own = new Set([...js.matchAll(/setAttribute\(\s*"(data-amb-[\w-]+)"/g)].map((m) => m[1]));
-  const answers = [...new Set(js.slice(0, js.indexOf("*/")).match(/data-amb-[a-z]+(?:-[a-z]+)*/g))].filter((a) => !own.has(a));
+  const js = read("src", "ambient.js"), code = strip(js), two = (re) => [...code.matchAll(re)].flatMap((m) => [m[1], m[2]]).filter(Boolean);
+  const own = new Set(two(/(?:set|toggle)Attribute\((?:\w+ \? )?\s*"(data-[\w-]+)"(?: : "(data-[\w-]+)")?/g));
+  /* its head comment and its code both: a name the head left out was a name no page was asked for (27 Dec 2026: five) */
+  const answers = [...new Set([...js.slice(0, js.indexOf("*/")).match(/data-amb-[a-z]+(?:-[a-z]+)*/g),
+    ...two(/(?:get|has)Attribute\((?:\w+ \? )?"(data-[\w-]+)"(?: : "(data-[\w-]+)")?/g), ...two(/\[(data-[\w-]+)[\]=~]/g)])].filter((a) => !own.has(a));
   const types = read("artifact", "index.d.ts"), script = told["artifact/README.md"].slice(told["artifact/README.md"].indexOf("## 11."));
   const unsaid = answers.filter((a) => !script.includes(a)), untyped = answers.filter((a) => !types.includes('"' + a + '"'));
   ok("the guide's section 11 says every attribute ambient.js answers to", answers.length >= 20 && !unsaid.length, unsaid.join(" ") || answers.length + " read");
   ok("artifact/index.d.ts types every attribute ambient.js answers to", !untyped.length, untyped.join(" "));
   const events = [...new Set([...js.matchAll(/CustomEvent\("(amb:\w+)"/g)].map((m) => m[1]))], quiet = events.filter((e) => !script.includes(e) || !types.includes('"' + e + '"'));
   ok("the guide's section 11 and index.d.ts name every event ambient.js fires", events.length >= 5 && !quiet.length, quiet.join(" ") || events.length + " read");
+}
+
+/* ---- 7. the pull tool, run as an app runs it, in three small repositories of its own: it says when the design system's main has moved on, whatever that checkout is on
+   (a cloud session's is never on main), and says nothing where no carried file changed or where the app is the newer of the two (27 Dec 2026) ---- */
+{
+  /* run from a git hook, git names the real repository in these, and the small ones' commits would land in it */
+  for (const k of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]) delete process.env[k];
+  const T = mkdtempSync(resolve(tmpdir(), "amb-pull-")), far = resolve(T, "far"), ds = resolve(T, "ambient-ds"), app = resolve(T, "app");
+  const git = (at, ...a) => execFileSync("git", ["-C", at, "-c", "user.name=x", "-c", "user.email=x@x.invalid", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  const put = (f, t) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, t, "utf8"); };
+  const land = (f, t) => { put(resolve(far, f), t); git(far, "add", "-A"); git(far, "commit", "-q", "-m", f); };
+  const tool = (...a) => { const r = spawnSync(process.execPath, [resolve(app, "tools", "designsync.mjs"), ...a], { encoding: "utf8", env: { ...process.env, AMBIENT_DS: ds } }); return r.status + " " + r.stdout.trim().split("\n")[0]; };
+  try {
+    mkdirSync(far); git(far, "init", "-q", "-b", "main");
+    for (const [n, t] of [["tokens.css", "/* Ambient tokens 1.0.0 */"], ["ambient.css", "a{}"], ["ambient.js", "1"], ["icons.svg", "<svg/>"], ["hour.js", "2"]]) land("src/" + n, t + "\n");
+    git(T, "clone", "-q", far, ds);
+    mkdirSync(resolve(app, "tools"), { recursive: true }); copyFileSync(resolve(ROOT, "consumer", "designsync.mjs"), resolve(app, "tools", "designsync.mjs"));
+    const { BEGIN, END } = await import(pathToFileURL(resolve(ROOT, "consumer", "designsync.mjs")).href);
+    put(resolve(app, "src", "app", "app.css"), BEGIN + "\n" + END + "\n");
+    const said = { pulled: tool("--pull") };
+    land("tools.txt", "a tool\n"); git(ds, "fetch", "-q", "origin"); git(ds, "checkout", "-q", "-b", "claude/session"); said.tools = tool("--check");
+    land("src/ambient.css", "b{}\n"); git(ds, "fetch", "-q", "origin"); said.branch = tool("--check");
+    git(ds, "checkout", "-q", "--detach", "origin/main"); said.detached = tool("--check");
+    git(ds, "checkout", "-q", "main"); git(ds, "merge", "-q", "--ff-only", "origin/main"); put(resolve(ds, "note.txt"), "x"); said.dirty = tool("--check"); rmSync(resolve(ds, "note.txt"));
+    said.again = tool("--pull");
+    /* the app pulled from a main this checkout has not heard of: asked for once, and with no network nothing is said */
+    const old = git(ds, "rev-parse", "origin/main~2"), back = () => git(ds, "update-ref", "refs/remotes/origin/main", old);
+    git(ds, "checkout", "-q", "claude/session"); back(); said.newer = tool("--check");
+    land("src/ambient.css", "c{}\n"); back(); said.heard = tool("--check");
+    back(); git(ds, "remote", "set-url", "origin", resolve(T, "nowhere")); said.offline = tool("--check");
+    const quiet = ["pulled", "tools", "again", "newer", "offline"], loud = ["branch", "detached", "dirty", "heard"];
+    ok("an app's pull tool says its design system has moved on, on a session's branch, on none and with work half done, and is quiet over a change of tools and where the app is the newer",
+      quiet.every((k) => said[k].startsWith("0 ")) && loud.every((k) => said[k].startsWith("1 ") && said[k].includes("has moved on")), Object.entries(said).map(([k, v]) => k + ": " + v.slice(0, 90)).join(" | "));
+  } finally { rmSync(T, { recursive: true, force: true }); }
 }
 
 console.log(failed ? `  FAIL  ${failed} of ${failed + passed} checks` : `  ok    ${passed} checks on ${files.length} files`);

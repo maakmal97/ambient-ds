@@ -8995,6 +8995,151 @@ if (look("0.7.89's links' own words")) {
   audits.push({ what: "0.7.89's links' own words", pass: !bad.length, bad });
 }
 
+/* ---- 0.7.92's stepper ---- A stepper whose field is shut steps nothing and fires nothing, whenever the app shut it, and both its controls say
+   so; opened again they step, marked by their ends. A read-only field is still walked by its controls and its arrow keys (Salt Counter's sizes, never
+   typed). A figure the app sets with no event leaves no control dead at the end it has left. The presses go by the screen: Playwright's own tap() and
+   click() wait for ever on a control that says aria-disabled. */
+if (look("0.7.92's stepper")) {
+  const bad = [];
+  for (const [width, touch] of [[390, true], [1280, false]]) {
+    const { context, page } = await open(width, 844, 1, { hasTouch: touch, isMobile: touch }), need = (what, ok) => { if (!ok) bad.push(`${width}: ${what}`); };
+    const read = (id) => page.evaluate((id) => { const f = document.getElementById(id), c = [...f.closest(".amb-stepper").querySelectorAll("[data-amb-step]")]; return f.value + " " + c.map((x) => (x.getAttribute("aria-disabled") === "true" ? "dim" : "live")).join(" "); }, id);
+    const press = async (id, by) => { const c = page.locator(`.amb-stepper:has(#${id}) [data-amb-step="${by}"]`); await c.scrollIntoViewIfNeeded(); const r = await c.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await page.waitForTimeout(60); return read(id); };
+    const set = async (id, what) => { await page.evaluate(([id, what]) => { Object.assign(document.getElementById(id), what); }, [id, what]); await page.waitForTimeout(60); return read(id); };
+    await page.evaluate(() => { document.getElementById("top").style.scrollBehavior = "auto"; self.__fired = 0; for (const t of ["input", "change", "amb:change"]) document.getElementById("bags-part").addEventListener(t, () => { self.__fired++; }); });
+    need(`shut: ${await set("bags-part", { disabled: true })}`, (await read("bags-part")) === "120 dim dim");
+    need("a shut stepper steps", (await press("bags-part", 1)) === "120 dim dim" && (await page.evaluate(() => self.__fired)) === 0);
+    need(`opened: ${await set("bags-part", { disabled: false })}`, (await read("bags-part")) === "120 live live");
+    need("an opened stepper does not step", (await press("bags-part", 1)) === "130 live live");
+    await set("bags-part", { disabled: true }); await set("bags-part", { disabled: false, value: "140" });
+    need(`opened at its end: ${await read("bags-part")}`, (await read("bags-part")) === "140 live dim");
+    await page.evaluate(() => { const f = document.getElementById("bags-part"); f.value = "10"; f.dispatchEvent(new Event("input", { bubbles: true })); f.value = "50"; });
+    need(`a figure set by the app leaves the minus dead: ${await read("bags-part")}`, (await press("bags-part", -1)) === "40 live live");
+    await set("size-part", { readOnly: true });
+    need("a read-only stepper is not walked by a tap", (await press("size-part", 1)) === "12.5 live live");
+    await page.locator("#size-part").focus(); await page.keyboard.press("ArrowUp");
+    need("a read-only stepper is not walked by its arrow keys", (await read("size-part")) === "25 live live");
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's stepper: a shut one stands still and says so, an opened one steps, a read-only one is walked, no control left dead${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.92's stepper", pass: !bad.length, bad });
+}
+
+/* ---- 0.7.92's repairs ---- (a) Parts drawn in one go are wired once a parent and the statuses fitted in the next frame, not once a node.
+   (b) Under forced colours the slider's track and thumb are drawn, read as pixels, light and dark. (c) A reference over a second line keeps its 44px to a
+   tap, and passes under a long table's held head. */
+if (look("0.7.92's repairs")) {
+  const bad = [];
+  for (const [width, touch] of [[390, true], [1280, false]]) {
+    const { context, page } = await open(width, 844, 1, { hasTouch: touch, isMobile: touch }), need = (what, ok) => { if (!ok) bad.push(`${width}: ${what}`); };
+    await page.evaluate(() => { document.getElementById("top").style.scrollBehavior = "auto"; });
+    const r = await page.evaluate(async () => {
+      let fits = 0, wires = 0; const own = document.querySelectorAll, proto = Element.prototype.querySelectorAll, like = document.querySelector(".amb-status"), box = document.createElement("div"), out = [], rest = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      document.querySelector(".amb-screen").append(box); await rest(100);
+      document.querySelectorAll = function (q) { if (q === ".amb-status") fits++; return own.call(this, q); };
+      Element.prototype.querySelectorAll = function (q) { if (q === ".amb-segment--slide") wires++; return proto.call(this, q); };
+      for (const rows of [false, true]) {
+        const all = document.createDocumentFragment(); for (let i = 0; i < 40; i++) { const x = like.cloneNode(true); if (rows) { const row = document.createElement("div"); box.append(row); row.ambLike = x; } else all.append(x); }
+        await rest(60); fits = wires = 0;
+        if (rows) for (const row of box.children) { if (row.ambLike) row.append(row.ambLike); } else box.append(all);
+        await rest(0); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0)))); out.push([wires, fits]); box.replaceChildren();
+      }
+      delete document.querySelectorAll; Element.prototype.querySelectorAll = proto; box.remove(); return out;
+    });
+    need(`40 statuses drawn at once in one place were wired ${r[0][0]} times and fitted ${r[0][1]}`, r[0][0] === 1 && r[0][1] >= 1 && r[0][1] <= 3);
+    need(`40 statuses drawn at once in a row each were fitted ${r[1][1]} times`, r[1][1] >= 1 && r[1][1] <= 3);
+    const refs = await page.evaluate(() => [...document.querySelectorAll(".amb-table .amb-ref")].filter((e) => e.checkVisibility() && e.nextElementSibling).map((e) => { e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(), x = b.left + b.width / 2; let own = 0; for (let y = b.top + 0.25; y < b.bottom; y += 0.5) if (e.contains(document.elementFromPoint(x, y))) own += 0.5; return own; }));
+    need(`${refs.length} references over a second line, ${Math.min(...refs)}px to a tap`, refs.length >= 8 && refs.every((h) => h >= 43.5));
+    const head = await page.evaluate(() => { const t = document.querySelector(".amb-table--long:not(.amb-table--stack)") || document.querySelector(".amb-table--long"); if (!t) return "no long table"; t.classList.remove("amb-table--stack"); const cell = t.tBodies[0].rows[6].cells[0]; cell.innerHTML = '<button type="button" class="amb-ref">REF-7</button><span class="amb-table__sub">under it</span>'; const th = t.tHead.rows[0].cells[0]; t.scrollIntoView({ block: "start" }); const top = document.getElementById("top"); top.scrollTop += cell.getBoundingClientRect().top - th.getBoundingClientRect().top; const h = th.getBoundingClientRect(), at = document.elementFromPoint(cell.firstChild.getBoundingClientRect().left + 8, h.top + h.height / 2); return at && th.contains(at) ? "" : "a reference passes over a long table's held head"; });
+    need(head, !head);
+    await context.close();
+  }
+  for (const scheme of ["light", "dark"]) {
+    const { context, page } = await open(390, 844, 2, { colorScheme: scheme, forcedColors: "active" }), slide = page.locator("#slide-part");
+    await slide.scrollIntoViewIfNeeded(); await page.evaluate(() => { document.getElementById("slide-part").value = "0"; }); await page.waitForTimeout(200);
+    const png = floodPng(await slide.screenshot({ type: "png" })), at = (x) => png.at(png.w * x, png.h / 2), far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))), ground = png.at(png.w / 4, 4);
+    if (far(at(0.5), ground) < 60) bad.push(`forced colours, ${scheme}: the slider's thumb is ${at(0.5)} on ${ground}`);
+    for (const x of [0.2, 0.8]) if (far(at(x), ground) < 60) bad.push(`forced colours, ${scheme}: the slider's track at ${x} is ${at(x)} on ${ground}`);
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's repairs: parts drawn in one go are wired once, a slider under forced colours, a reference whole over its second line${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.92's repairs", pass: !bad.length, bad });
+}
+
+/* ---- 0.7.92's smaller repairs ---- (a) Two toasts each go out in their own time. (b) The script loaded twice wires nothing twice. (c) A deck leaves an
+   editable box its arrow keys. (d) A filter's arrows go on from a dimmed choice, step over it, wrap, and open on one that can be chosen. (e) A contents
+   list whose links are drawn again is watched again. (f) Under forced colours the equaliser and the skeleton are drawn. (g) A card's number is 12px or
+   more in a narrow card, and stands inside it at 200% text too. */
+if (look("0.7.92's smaller repairs")) {
+  const bad = [], need = (what, ok) => { if (!ok) bad.push(what); };
+  {
+    const { context, page } = await open(1280, 844, 1);
+    const lit = await page.evaluate(async () => {
+      const one = document.querySelector("[data-amb-toast]"), two = one.cloneNode(true); two.removeAttribute("data-amb-toast"); document.body.append(two);
+      self.Ambient.toast("First", one); await new Promise((ok) => setTimeout(ok, 300)); self.Ambient.toast("Second", two);
+      const up = [one, two].map((t) => t.classList.contains("is-on")); await new Promise((ok) => setTimeout(ok, 3000));
+      const left = [one, two].map((t) => t.classList.contains("is-on")); two.remove(); return { up, left };
+    });
+    need(`two toasts: lit ${lit.up}, and three seconds on ${lit.left}`, lit.up.every(Boolean) && !lit.left.some(Boolean));
+    /* the filter: its first and third choices dimmed, by real keys */
+    const at = () => page.evaluate(() => { const m = document.getElementById("show-filter"); return [...m.querySelectorAll(".amb-filter__opt")].indexOf(document.activeElement); });
+    const n = await page.evaluate(() => { const o = [...document.querySelectorAll("#show-filter .amb-filter__opt")]; o.forEach((x, i) => (i === 0 || i === 2 ? x.setAttribute("aria-disabled", "true") : x.removeAttribute("aria-disabled"))); o.forEach((x) => x.setAttribute("aria-pressed", "false")); return o.length; });
+    await page.locator('[aria-controls="show-filter"]').click(); await page.waitForTimeout(80);
+    need(`a filter with nothing pressed opens on choice ${await at()}`, n >= 4 && (await at()) === 1);
+    const key = async (from, k) => { await page.evaluate((i) => document.querySelectorAll("#show-filter .amb-filter__opt")[i].focus(), from); await page.keyboard.press(k); return at(); };
+    for (const [from, k, to] of [[2, "ArrowDown", 3], [2, "ArrowUp", 1], [1, "ArrowDown", 3], [n - 1, "ArrowDown", 1], [1, "ArrowUp", n - 1], [0, "ArrowDown", 1], [3, "Home", 1], [1, "End", n - 1]]) { const got = await key(from, k); need(`a filter's ${k} from choice ${from} of ${n} goes to ${got}, not ${to}`, got === to); }
+    await page.keyboard.press("Escape");
+    /* a contents list drawn again */
+    const spy = await page.evaluate(async () => {
+      const scr = document.createElement("div"); scr.className = "amb-screen"; document.body.prepend(scr);
+      const nav = document.createElement("nav"); nav.className = "amb-contents"; const sec = document.createElement("section"); sec.id = "again-92"; sec.textContent = "Again"; const old = document.createElement("section"); old.id = "old-92"; old.textContent = "Old";
+      const link = (id) => { const a = document.createElement("a"); a.className = "amb-contents__link"; a.href = "#" + id; a.textContent = id; return a; };
+      nav.append(link("old-92")); scr.append(nav, old, sec); self.Ambient.contents(nav); const first = nav.ambSpy; nav.replaceChildren(link("again-92")); self.Ambient.contents(nav);
+      const out = { fresh: !!nav.ambSpy && nav.ambSpy !== first, marked: nav.querySelector("[aria-current]") !== null }; scr.remove(); return out;
+    });
+    need(`a contents list drawn again: watched anew ${spy.fresh}, marked ${spy.marked}`, spy.fresh && spy.marked);
+    /* loaded twice: one press is one step */
+    const twice = await page.evaluate(async () => {
+      const src = [...document.scripts].map((s) => s.src).find((s) => /\/ambient\.js/.test(s)), s = document.createElement("script"); s.src = src + "?again"; const done = new Promise((ok, no) => { s.onload = ok; s.onerror = no; }); document.body.append(s); await done;
+      const f = document.getElementById("bags-part"); f.value = "50"; f.dispatchEvent(new Event("input", { bubbles: true })); f.closest(".amb-stepper").querySelector('[data-amb-step="1"]').click(); return f.value;
+    });
+    need(`the script loaded twice steps 50 to ${twice}`, twice === "60");
+    /* the card's number, in a narrow card and at twice the text */
+    for (const text of ["", "200%"]) {
+      const card = await page.evaluate((text) => {
+        const c = [...document.querySelectorAll(".amb-card")].find((x) => x.checkVisibility() && x.querySelector(".amb-card__number")), num = c.querySelector(".amb-card__number"); c.style.width = "200px"; document.documentElement.style.fontSize = text;
+        const r = document.createRange(); r.selectNodeContents(num); const w = r.getBoundingClientRect(), b = c.getBoundingClientRect(), out = { px: parseFloat(getComputedStyle(num).fontSize), over: Math.round(Math.max(b.left - w.left, w.right - b.right)) }; c.style.width = ""; document.documentElement.style.fontSize = ""; return out;
+      }, text);
+      need(`a card's number in a card of 200px${text && " at " + text}: ${card.px}px, ${card.over}px past its edge`, card.px >= 12 && card.over <= 0);
+    }
+    await context.close();
+  }
+  {
+    const { context, page } = await open(1280, 844, 1, {}, URL + "deck.html");
+    const kept = await page.evaluate(() => {
+      const box = document.createElement("div"); box.contentEditable = "true"; box.textContent = "Words"; document.querySelector(".amb-slide").append(box); box.focus();
+      const press = (t) => { const e = new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }); t.dispatchEvent(e); return e.defaultPrevented; };
+      const inBox = press(box); box.remove(); return { inBox, page: press(document.body) };
+    });
+    need("a deck takes an editable box's arrow key", !kept.inBox); need("a deck no longer turns by the arrow key", kept.page);
+    await context.close();
+  }
+  for (const scheme of ["light", "dark"]) {
+    const { context, page } = await open(390, 844, 2, { colorScheme: scheme, forcedColors: "active", reducedMotion: "reduce" });
+    for (const [what, sel] of [["equaliser", ".amb-mini .amb-eq"], ["skeleton", ".amb-skeleton--line"]]) {
+      const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(100);
+      const png = floodPng(await el.screenshot({ type: "png" })), seen = new Set(); for (let y = 0; y < png.h; y++) for (let x = 0; x < png.w; x++) seen.add(Math.round(png.at(x, y).slice(0, 3).reduce((a, b) => a + b) / 24));
+      const all = [...seen]; need(`forced colours, ${scheme}: the ${what} is one flat colour`, all.length > 1 && Math.max(...all) - Math.min(...all) > 6);
+    }
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's smaller repairs: two toasts, a script loaded twice, an editable box in a deck, a filter's dimmed choices, a contents list drawn again, two ornaments under forced colours, a card's number${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.92's smaller repairs", pass: !bad.length, bad });
+}
+
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */
 if (look("reduced motion")) {
 const still = await open(390, 844, 1, { reducedMotion: "reduce" });
