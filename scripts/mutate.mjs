@@ -7,10 +7,11 @@
  * The list: [{ "name": "the start is not read", "file": "scripts/build-page.mjs", "find": "exact text, once", "put": "what goes there",
  *   "run": "prove" with "only": "start 84", or "run": "shoot" with "only": "0.7.84's repairs", or "run": "build", or "run": "check",
  *   "says": "words the failure must hold" (optional) }]
- * A shoot is served from the copy on a port of its own. A break in src/palette.mjs or a generator is rebuilt first. Exit 1 if any break
+ * A shoot is served from the copy on a port nobody holds, and read once that server says it is up. A break in src/palette.mjs or a generator is rebuilt first. Exit 1 if any break
  * passes its proof: the proof does not read what it says it does, or the line it broke does nothing and can go. */
 import { execFile, spawn } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { availableParallelism, tmpdir } from "node:os";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,6 +32,11 @@ const wrong = !Array.isArray(LIST) ? ["the list is not a list: write [ { ... }, 
 if (wrong.length) { for (const w of wrong) console.log("  FAIL  " + w); process.exit(2); }
 const WORK = mkdtempSync(resolve(tmpdir(), "amb-mutate-"));
 const run = (cwd, ...args) => new Promise((done) => execFile(process.execPath, args, { cwd, encoding: "utf8", maxBuffer: 1 << 26 }, (e, out, err) => done({ ok: !e, out: out + err })));
+/* the servers and the copies go whatever ends the run: its end, a fault in one break, or a stop from outside */
+const servers = new Set();
+process.on("exit", () => { for (const s of servers) s.kill(); rmSync(WORK, { recursive: true, force: true }); });
+for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, () => process.exit(1));
+const free = () => new Promise((ok) => { const s = createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 let green = 0;
 const lines = [], one = async (m, i) => {
   const dir = resolve(WORK, String(i)), file = resolve(dir, m.file);
@@ -45,10 +51,13 @@ const lines = [], one = async (m, i) => {
   if (m.run === "prove" && (!r || r.ok)) r = await run(dir, "scripts/prove-rules.mjs", "--only", m.only);
   if (m.run === "check" && (!r || r.ok)) r = await run(dir, "scripts/check.mjs");
   if (m.run === "shoot" && (!r || r.ok)) {
-    const port = 4300 + i, server = spawn(process.execPath, ["scripts/serve.mjs", String(port)], { cwd: dir, stdio: "ignore" });
-    await new Promise((ok) => setTimeout(ok, 600));
+    const port = await free(), server = spawn(process.execPath, ["scripts/serve.mjs", String(port)], { cwd: dir, stdio: ["ignore", "pipe", "ignore"] });
+    servers.add(server);
+    /* a fixed port could be another run's, whose copy the looks would read and call this break caught */
+    const up = await new Promise((ok) => { server.stdout.once("data", () => ok(true)); server.once("exit", () => ok(false)); });
+    if (!up) { green++; lines[i] = `  FAIL  ${m.name}: its server did not start, so nothing was read`; console.log(lines[i]); return; }
     r = await run(dir, "scripts/shoot.mjs", String(port), "--only", m.only, "--jobs", "1", "--out", resolve(dir, "out"));
-    server.kill();
+    server.kill(); servers.delete(server);
   }
   const red = !r.ok && (!m.says || r.out.includes(m.says)), why = r.out.split("\n").filter((l) => /FAIL|Error|^ {8}\S/.test(l)).map((l) => l.trim()).join(" / ").slice(0, 260);
   if (!red) green++;
@@ -57,8 +66,6 @@ const lines = [], one = async (m, i) => {
   if (existsSync(dir)) rmSync(dir, { recursive: true });
 };
 const queue = LIST.map((m, i) => [m, i]);
-/* the copies go whatever ends the run */
-try { await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await one(...queue.shift()); })); }
-finally { rmSync(WORK, { recursive: true, force: true }); }
+await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await one(...queue.shift()); }));
 console.log(green ? `  FAIL  ${green} of ${LIST.length} breaks were not caught` : `  ok    ${LIST.length} breaks, each caught alone`);
 process.exit(green ? 1 : 0);

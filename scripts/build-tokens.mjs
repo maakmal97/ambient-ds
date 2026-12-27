@@ -437,6 +437,11 @@ function measure(m, sh) {
     add("line-field (a rating's star, not chosen)", m.edge, n, gr, E);
   }
   add("accent (the name of the day open in the record)", m.accent, "well (the day open in the record)", m.g.well, T);
+  /* a day of the week under a pointer lays the hover fill under its bar, whose edge is the field's line */
+  for (const [n, gr] of [["base", m.g.base], ["surface", m.g.surface]]) add("line-field (a week's bar under a pointer)", m.edge, "hover on " + n, over(HOVER[m.mode], gr), E);
+  /* on a rail the mini bar's second line is the second ink on the mini glass; a tile's spark is the accent on a tile's glass over a wash */
+  m.stops.forEach((st, i) => add("ink-2 (the mini bar's second line on a rail)", m.ink2, "mini glass on " + STOPS[i], over(m.glass.mini, st), T));
+  pairs.push({ fg: "accent (a tile's spark)", bg: "tile glass on any blend of a page's wash (165 sampled)", ratio: Math.floor(worst(m.accent, tiled) * 100) / 100, min: E });
   /* 0.7.40, a head that sorts (G2): an unsorted head's pair of chevrons is a mark in the field's line, on every ground a table
      stands on (the page, a pane, a raised card, a well, a sheet's solid colour); a sorted head's mark and word are the ink, and
      a pointer over an unsorted pair takes the second ink, both measured as text on those grounds already */

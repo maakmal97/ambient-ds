@@ -55,6 +55,8 @@ const CONSUMERS = [
   { name: "qr-vault", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]] },
   { name: "salt-command", tool: "tools/ambientsync.mjs", build: [["node", "tools/stmt-style.mjs", "--sync"], ["node", "tools/ordersync.mjs", "--sync"], ["node", "tools/designsync.mjs", "--sync"], ["npm", "run", "build"]] },
 ];
+/* an app's icon files are no part of a pull: its own tool draws them from here, by hand (CLAUDE.md, rule 15). The tool, then the app's icons in icons/ */
+const ICONS = { "qr-command": ["tools/icons.mjs", "qr"], "qr-vault": ["tools/icons.mjs", "vault"], "salt-command": ["tools/app-icons.mjs", "desk", "admin", "counter"] };
 const done = [];
 for (const { name, tool: path, build } of CONSUMERS.filter((c) => !opt("--only") || c.name === opt("--only"))) {
   const dir = resolve(opt("--" + name) || resolve(code, name));
@@ -66,12 +68,17 @@ for (const { name, tool: path, build } of CONSUMERS.filter((c) => !opt("--only")
   const branch = git(dir, "rev-parse", "--abbrev-ref", "HEAD");
   if (["master", "main", "HEAD"].includes(branch)) die(`${name} is on ${branch}: work in a worktree on a branch of its own (--${name} <path>)`);
   if (git(dir, "status", "--porcelain")) die(`${name} has uncommitted changes; they may be someone's, so commit or move them first`);
+  /* read before the pull writes a new lock; a commit this checkout has not got is said as a change */
+  const [draws, ...apps] = ICONS[name];
+  let icon = "unread";
+  try { icon = git(DS, "diff", "--name-only", JSON.parse(readFileSync(resolve(dir, "tools", "ambient.lock.json"), "utf8")).commit, "HEAD", "--", ...apps.flatMap((a) => [`icons/${a}.svg`, `icons/${a}-tab.svg`])); } catch { /* no lock yet, or a shallow checkout */ }
   run(dir, "node", path, "--pull", ...(preview ? ["--preview"] : []));
   /* a preview is for looking at: the app's build refuses one, as it must, so it is not run */
   if (preview) console.log("  note  pulled as a preview: not built, and the app's own build will refuse it until a real pull");
   else for (const [cmd, ...a] of build) run(dir, cmd, ...a);
   const moved = git(dir, "status", "--short");
   console.log(moved ? moved.split("\n").map((l) => "  moved " + l).join("\n") : "  ok    already level with the design system");
+  if (icon) console.log(`  note  its icon has changed since its last pull: run node ${draws} in it too`);
   done.push(name);
 }
 console.log(`\n  ok    ambient-ds ${head.slice(0, 7)}${preview ? " (preview, not to ship)" : ""} is in: ${done.join(", ") || "no app yet"}. In each: read the diff, run its suite, commit, ship by its CLAUDE.md.`);

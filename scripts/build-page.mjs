@@ -167,7 +167,7 @@ const wordsIn = (a) => { const k = els(a); return k.length === 1 && k[0].tag ===
 const unit = (t) => { let u = t; while (u.parent && u.parent !== top && (u.parent.cls.includes("amb-room") || u.parent.cls.includes("amb-wide")) && els(u.parent).length === 1) u = u.parent; return u; };
 /* the words inside an element, leaving out any child of the class named */
 const said = (n, skip) => (n.text !== undefined ? n.text : n.kids.filter((k) => !(skip && k.tag && k.cls.includes(skip))).map((k) => said(k, skip)).join("")).replace(/\s+/g, " ").trim();
-const attr = (n, a) => (new RegExp("\\b" + a + '="([^"]*)"').exec(n.attrs) || [])[1];
+const attr = (n, a) => n.names?.get(a.toLowerCase());
 const bad = (n, what) => wrong.push(`line ${line(n.at)}: ${what}`);
 /* a rule that reads markup pages already carry warns for a version before it refuses, so a page built on the last version still builds */
 const soon = [], warn = (n, what) => soon.push(`line ${line(n.at)}: ${what}`);
@@ -229,7 +229,7 @@ for (const n of find(top, is("amb-claim"))) {
   const lv = els(n), at = lv[0], cls = LEVELS.filter((v) => n.cls.includes("amb-claim--" + v)), word = said(n, "amb-claim__level");
   if (at || cls.length) {
     const pc = at ? (/^(\d+)% confident$/.exec(said(at)) || [])[1] : undefined;
-    if (lv.length !== 1 || at.tag !== "span" || at.cls.join(" ") !== "amb-claim__level" || find(at, () => true).length || !LEVELS.includes(pc) || n.kids[n.kids.length - 1] !== at || !/\s$/.test(source.slice(n.at, at.at))) bad(n, `an evidence word's level reads "${at ? said(at) : ""}": ${LEVEL_IS}`);
+    if (lv.length !== 1 || at.tag !== "span" || at.cls.join(" ") !== "amb-claim__level" || find(at, () => true).length || !LEVELS.includes(pc) || n.kids.filter((x) => x.tag || x.text.trim()).pop() !== at || !/\s$/.test(source.slice(n.at, at.at))) bad(n, `an evidence word's level reads "${at ? said(at) : ""}": ${LEVEL_IS}`);
     else if (cls.length !== 1 || cls[0] !== pc) bad(n, `an evidence word that says ${pc}% confident with ${cls.length ? "amb-claim--" + cls.join(" and amb-claim--") : "no class for it"}: the mark is filled by the class, so the two say the same: ${LEVEL_IS}`);
     if (!["estimate", "assumption"].includes(kind[0])) bad(n, `a level on ${CLAIMS[kind[0]] || "an evidence word"}: Verified is certain and Unverified is not known, so only an Estimate or an Assumption carries one`);
   }
@@ -818,6 +818,18 @@ function placeMap(f, kids, map) {
   const far = rows.map((r, i) => [got[i], metres(words(r, "amb-row__amount"))]).filter(([k, v]) => /^\d+$/.test(k) && !isNaN(v));
   const back = far.findIndex((x, i) => i && x[1] < far[i - 1][1]);
   if (stay && back > 0) bad(key, `place ${far[back][0]} is ${far[back][1].toLocaleString("en-GB")} m away and place ${far[back - 1][0]} before it ${far[back - 1][1].toLocaleString("en-GB")} m: the places are numbered nearest first, so the key reads outwards from the stay. Number them again, on the map and in the key`);
+}
+for (const n of find(top, is("amb-hero__title"))) if (within(n, "amb-board") && n.tag !== "h2") bad(n, `a screen's title on a board is a <${n.tag}>: the board's own title is the page's one <h1>, so each screen's is <h2 class="amb-hero__title">`);
+/* rule 12: a chart's colours are measured on the page's ground, a pane, a well, a sheet and a slide, never on a tile's glass or a raised face,
+   where in dark its fourth series falls to 2.59:1 */
+for (const f of find(top, is("amb-chart"))) {
+  const on = ["amb-tile", "amb-card", "amb-menu"].find((c) => within(f, c));
+  if (on) bad(f, `a chart inside .${on}: its colours do not hold there. A chart stands on the page's own ground (in a stack or a section), in an amb-pane, in a sheet or on a slide`);
+}
+/* on clear glass only the ink reads (the guide, section 5): a state's colour falls to 1.75:1 there */
+for (const n of find(top, (x) => ["amb-pos", "amb-neg", "amb-warn"].some((c) => x.cls.includes(c)))) {
+  const on = ["amb-mini", "amb-toast", "amb-tabbar", "amb-savebar", "amb-appbar"].find((c) => within(n, c));
+  if (on) bad(n, `a state's colour inside .${on}: on clear glass only the ink reads. Take the class off and let the word say it: <span class="amb-mini__sub">Overdue</span>`);
 }
 for (const f of find(top, is("amb-chart"))) {
   const kids = els(f), cap = kids[0], plot = kids.find(is("amb-chart__plot")), shareBar = kids.find(is("amb-chart__share")), cal = kids.find(is("amb-cal")), leg = kids.find(is("amb-legend"));
@@ -2074,13 +2086,16 @@ for (const n of find(top, is("amb-hero__kicker"))) {
 const HEROACT_FIX = 'a kicker may end in one control, the state that opens where it is set: <p class="amb-hero__kicker">Live, 14:20 <button type="button" class="amb-hero__act">Open to 17:00</button></p> (a <button type="button"> of that one class, words alone, last in the kicker, once; the kicker with it is still 40 letters at most)';
 for (const b of find(top, is("amb-hero__act"))) {
   const k = b.parent, sib = k ? els(k) : [];
-  if (b.tag !== "button" || attr(b, "type") !== "button" || b.cls.length !== 1 || !k || !k.cls.includes("amb-hero__kicker") || sib.length !== 1 || els(b).length || !said(b) || hasAttr(b, "hidden") || hasAttr(b, "disabled") || k.kids[k.kids.length - 1] !== b || ["aria-hidden", "aria-disabled", "tabindex", "inert"].some((x) => hasAttr(b, x))) bad(b, HEROACT_FIX);
+  if (b.tag !== "button" || attr(b, "type") !== "button" || b.cls.length !== 1 || !k || !k.cls.includes("amb-hero__kicker") || sib.length !== 1 || els(b).length || !said(b) || hasAttr(b, "hidden") || hasAttr(b, "disabled") || k.kids.filter((x) => x.tag || x.text.trim()).pop() !== b || ["aria-hidden", "aria-disabled", "tabindex", "inert"].some((x) => hasAttr(b, x))) bad(b, HEROACT_FIX);
 }
 const LEDE_FIX = 'a lede is the one figure a screen leads with: <div class="amb-lede"><p class="amb-lede__label">To pay now</p><p class="amb-lede__figure">MYR 152.00</p><p class="amb-lede__line">1 bill is due.</p><p class="amb-lede__acts"><button type="button" class="amb-pill">Pay Harbour Mart</button><button type="button" class="amb-pill amb-pill--quiet">Approve</button></p></div>: label, figure, then at most one line and at most one row of actions, in that order, each a <p> of its one class (the label may be left out where the line carries on from the figure as one sentence: MYR 152.00, then "to pay now.")';
+/* 0.7.79: the same with its actions at the end of its line, its words in a box of their own, which an app writes and never the actions */
+const BESIDE_FIX = 'a lede with its action at the end of its line is <div class="amb-lede amb-lede--beside"><div class="amb-lede__say"><p class="amb-lede__figure">850</p><p class="amb-lede__line">waits on you across 5 orders.</p></div><div class="amb-lede__acts"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">New</button></div></div>: its words in a box of their own, the figure, then at most one line, each a <p> of its one class; then one or two small pills (amb-pill amb-pill--sm), the second always quiet. With a label, a full-size pill or no action it is a plain lede, with neither box';
 const LEDE_PARTS = ["amb-lede__label", "amb-lede__figure", "amb-lede__line", "amb-lede__acts"];
-for (const l of find(top, is("amb-lede"))) {
-  const k = els(l), order = k.map((x) => LEDE_PARTS.indexOf(x.cls[0])), fg = k.find(is("amb-lede__figure"));
-  if (l.tag !== "div" || l.cls.length !== 1 || k.some((x) => x.tag !== "p" || x.cls.length !== 1) || order.filter((o) => o === 1).length !== 1 || order.some((o, i) => o < 0 || (i && o <= order[i - 1])) || k.slice(0, 3).some((x) => !x.cls.includes("amb-lede__acts") && (!said(x) || els(x).some((e) => ["a", "button"].includes(e.tag))))) { bad(l, LEDE_FIX); continue; }
+for (const l of find(top, (n) => n.cls.includes("amb-lede") || n.cls.includes("amb-lede--beside"))) {
+  const kids = els(l), beside = l.cls.includes("amb-lede--beside") || kids.some(is("amb-lede__say")), boxed = kids.length === 2 && kids.every((x, i) => x.tag === "div" && x.cls.join(" ") === ["amb-lede__say", "amb-lede__acts"][i]) && !loose(kids[0]);
+  const k = beside && boxed ? [...els(kids[0]), kids[1]] : kids, order = k.map((x) => LEDE_PARTS.indexOf(x.cls[0])), fg = k.find(is("amb-lede__figure"));
+  if (l.tag !== "div" || (beside ? !boxed || l.cls.join(" ") !== "amb-lede amb-lede--beside" || order[0] !== 1 : l.cls.length !== 1) || k.some((x) => x.tag !== (beside && x === kids[1] ? "div" : "p") || x.cls.length !== 1) || order.filter((o) => o === 1).length !== 1 || order.some((o, i) => o < 0 || (i && o <= order[i - 1])) || k.slice(0, 3).some((x) => !x.cls.includes("amb-lede__acts") && (!said(x) || els(x).some((e) => ["a", "button"].includes(e.tag))))) { bad(l, beside ? BESIDE_FIX : LEDE_FIX); continue; }
   if (within(l, "amb-mesh") || within(l, "amb-hero") || within(l, "amb-card") || within(l, "amb-tile")) { bad(l, "a lede inside a hero, a card or a tile: it stands on the screen's own ground, straight after the hero (its label and line are the second ink, which the mesh never carries)"); continue; }
   const scr = within(l, "amb-screen") || top;
   if (find(scr, is("amb-lede")).length > 1) { bad(l, "two ledes on one screen: a screen leads with one figure; the others are rows of a list or tiles"); continue; }
@@ -2090,12 +2105,12 @@ for (const l of find(top, is("amb-lede"))) {
   if (ln && said(ln).length > 120) bad(ln, `a lede's line of ${said(ln).length} letters: it is one or two short sentences, 120 letters at most; the rest is rows of the list under it`);
   const acts = k.find(is("amb-lede__acts"));
   if (acts) {
-    const a = els(acts), pill = (x) => ["a", "button"].includes(x.tag) && x.cls.includes("amb-pill") && !x.cls.some((c) => ["amb-pill--sm", "amb-pill--danger", "amb-pill--block", "amb-pill--accent"].includes(c)) && said(x);
-    if (a.length < 1 || a.length > 2 || !a.every(pill) || a.some((x) => (x.tag === "a" && !attr(x, "href")) || hasAttr(x, "disabled")) || acts.kids.some((x) => !x.tag && x.text.trim())) bad(acts, "a lede's actions are one or two pills of the full size, words alone between them never: " + LEDE_FIX);
-    else if (a[0].cls.includes("amb-pill--quiet") || (a[1] && !a[1].cls.includes("amb-pill--quiet"))) bad(acts, "a lede's first action is the way forward, a filled pill, and its second is quiet (amb-pill amb-pill--quiet): one main action a screen");
+    const a = els(acts), pill = (x) => ["a", "button"].includes(x.tag) && x.cls.includes("amb-pill") && x.cls.includes("amb-pill--sm") === beside && !x.cls.some((c) => ["amb-pill--danger", "amb-pill--block", "amb-pill--accent"].includes(c)) && said(x);
+    if (a.length < 1 || a.length > 2 || !a.every(pill) || a.some((x) => (x.tag === "a" && !attr(x, "href")) || hasAttr(x, "disabled")) || acts.kids.some((x) => !x.tag && x.text.trim())) bad(acts, beside ? BESIDE_FIX : "a lede's actions are one or two pills of the full size, words alone between them never: " + LEDE_FIX);
+    else if (beside ? a[1] && !a[1].cls.includes("amb-pill--quiet") : a[0].cls.includes("amb-pill--quiet") || (a[1] && !a[1].cls.includes("amb-pill--quiet"))) bad(acts, "a lede's first action is the way forward, a filled pill, and its second is quiet (amb-pill amb-pill--quiet): one main action a screen");
   }
 }
-for (const c of LEDE_PARTS) for (const n of find(top, is(c))) if (!n.parent.cls.includes("amb-lede")) { bad(n, `${c} outside a lede: ` + LEDE_FIX); break; }
+for (const c of [...LEDE_PARTS, "amb-lede__say"]) for (const n of find(top, is(c))) if (!(n.parent.cls.includes("amb-lede__say") ? n.parent.parent : n.parent).cls.includes("amb-lede")) { bad(n, `${c} outside a lede: ` + LEDE_FIX); break; }
 for (const l of find(top, is("amb-list--card"))) if (!["ul", "ol"].includes(l.tag) || !l.cls.includes("amb-list") || l.cls.includes("amb-list--ruled") || l.cls.includes("amb-list--keyed") || l.cls.includes("amb-list--full") || !els(l).length || ["amb-card", "amb-tile", "amb-list--card", "amb-pane", "amb-sheet", "amb-plate", "amb-mesh", "amb-hero"].some((c) => within(l, c))) bad(l, 'a list on a card is <ul class="amb-list amb-list--card"> of one row or more, on the screen\'s own ground: never ruled, keyed or full as well, never inside a card, a tile, a hero or another such list (no card in a card), and never in a pane, a sheet or a plate, whose ground is the card\'s own colour (use a plain or ruled list there)');
 const MORE_FIX = 'a row\'s open mark is <svg class="amb-icon amb-row__more" aria-hidden="true"><use href="#amb-chevron"/></svg>, once, the last thing in a row that opens something (an <a class="amb-row"> or a <button class="amb-row">), in its trail where it has one';
 for (const m of find(top, is("amb-row__more"))) {
@@ -3018,7 +3033,7 @@ const inner = `${SPRITE}\n${source.trim().replace(LINK_WORDS, (all, from, q, w, 
    drawn on. A page for the Artifact tool has no html of its own to write on, so a line of script sets the same attributes on the host's */
 const SHELLS = els(top).filter((n) => n.cls.includes("amb-shell")), GROUND = SHELLS.length === 1 ? ["data-mood", "data-theme", ...(HOURLY.length ? ["data-amb-hour"] : [])].filter((k) => attr(SHELLS[0], k) !== undefined || (k === "data-amb-hour" && hourly(SHELLS[0]))).map((k) => [k, attr(SHELLS[0], k) || ""]) : [];
 const groundAttrs = GROUND.map(([k, v]) => ` ${k}${v ? `="${v}"` : ""}`).join("");
-const groundScript = GROUND.length ? `<script>(function (r) { ${GROUND.map(([k, v]) => `r.setAttribute("${k}", "${v}");`).join(" ")} })(document.documentElement);</script>\n` : "";
+const groundScript = GROUND.length ? `<script>(function (r) { ${GROUND.map(([k, v]) => `r.setAttribute("${k}", ${JSON.stringify(v).replace(/</g, "\\u003c")});`).join(" ")} })(document.documentElement);</script>\n` : "";
 /* the hour runs in the head, before the body is read, so the first frame is already in the hour's mood: only where a page asks for it */
 const hour = HOURLY.length ? `<script>\n${HOUR}</script>\n` : "";
 /* and the hour's colours (tokens.css's last block, from its own comment to its closing brace) go only where the hour runs: about 20 KB a page */

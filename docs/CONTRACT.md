@@ -46,8 +46,8 @@ lock with the copies.
 
 `--check` compares what the app carries with the lock, so it needs no design system on the
 machine (a CI runner has none). It fails when a copy was edited by hand, when a pull was a
-preview, and when a clean `main` of the design system beside the app has since changed a file
-the app carries. The app's build imports `matches()` and stops on drift; the tool also exports
+preview, and when the design system's `origin/main`, as last fetched in the checkout beside the app,
+has since changed a file the app carries, whatever branch that checkout is on. The app's build imports `matches()` and stops on drift; the tool also exports
 `drift()`, `lock()`, `tokens()`, `carried()`, `version()`, `fontsMatch()`, `FONT_FILES`, `BEGIN`
 and `END`, the names Money QR's build already imports from its present tool.
 

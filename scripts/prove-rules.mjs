@@ -4,7 +4,7 @@
  *   node scripts/prove-rules.mjs   (after npm run build)
  *   node scripts/prove-rules.mjs --only sort   only the cases whose name holds that word: to prove one part's refusals alone (0.7.40) */
 import { execFile, execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1195,6 +1195,8 @@ const CASES = [
   ["lead: a kicker holding a chip", L66("Open until 17:00", '<span class="amb-chip">Open</span>'), "a lead hero holds"],
   /* 0.7.69: the kicker's one control */
   ["lead act: a kicker that ends in its one control, as it stands", L66("Open until 17:00", 'Live, 14:20 <button type="button" class="amb-hero__act">Open to 17:00</button>'), null],
+  ["lead act: a kicker closed on its own line, as the page prints it", L66("Open until 17:00", 'Live, 14:20\n    <button type="button" class="amb-hero__act">Open to 17:00</button>\n  '), null],
+  ["lead act: words after the control, on the next line", L66("Open until 17:00", 'Live\n    <button type="button" class="amb-hero__act">Open to 17:00</button>\n  today\n'), "a kicker may end in one control"],
   ["lead act: a kicker that is its control alone, as it stands", L66("Open until 17:00", '<button type="button" class="amb-hero__act">Open to 17:00</button>'), null],
   ["lead act: two controls in a kicker", L66("Open until 17:00", 'Live <button type="button" class="amb-hero__act">Open to 17:00</button> <button type="button" class="amb-hero__act">Open to 17:00</button>'), "a kicker may end in one control"],
   ["lead act: words after the control", L66("Open until 17:00", '<button type="button" class="amb-hero__act">Open to 17:00</button> today'), "a kicker may end in one control"],
@@ -1266,6 +1268,66 @@ const CASES = [
   ["lead: a lede with two filled actions", L66(APP66, PAY66.replace("Pay Harbour Mart", "Approve")), "a lede's first action is the way forward"],
   ["lead: a lede's one action quiet", L66(PAY66, ""), "a lede's first action is the way forward"],
   ["lead: a lede's figure outside a lede", L66(HEAD66, FIG66.replace("MYR 152.00", "MYR 9.00") + HEAD66), "amb-lede__figure outside a lede"],
+  /* 0.7.79's lede with its action at the end of its line, proved with 27 Dec 2026's rule for it */
+  ...(() => {
+    const SM = '<button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">New</button>', GO = '<button type="button" class="amb-pill amb-pill--sm">Pay</button>', box = (say, acts, cls = "amb-lede amb-lede--beside") => `<div class="${cls}">${say}${acts}</div>`;
+    const SAY = (h = FIG66 + LINE66) => `<div class="amb-lede__say">${h}</div>`, ACTS = (h = SM) => `<div class="amb-lede__acts">${h}</div>`, at = (h) => L66(/<div class="amb-lede">[\s\S]*?<\/div>/, () => h), IS = "a lede with its action at the end of its line is";
+    return [
+      ["lead beside: the words, then a small quiet pill, as it stands", at(box(SAY(), ACTS())), null],
+      ["lead beside: a pill with its icon, as it stands", at(box(SAY(), ACTS(SM.replace(">New", '><svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-plus"/></svg>New')))), null],
+      ["lead beside: a figure alone, as it stands", at(box(SAY(FIG66), ACTS())), null],
+      ["lead beside: a filled small pill and a quiet one, as it stands", at(box(SAY(), ACTS(GO + SM))), null],
+      ["lead beside: two quiet pills, as it stands", at(box(SAY(), ACTS(SM + SM.replace("New", "Tell")))), null],
+      ["lead beside: a link, as it stands", at(box(SAY(), ACTS('<a class="amb-pill amb-pill--quiet amb-pill--sm" href="/orders/new">New</a>'))), null],
+      ["lead beside: broken over lines, as it is printed", at(box("\n  " + SAY("\n    " + FIG66 + "\n    " + LINE66 + "\n  "), "\n  " + ACTS("\n    " + SM + "\n  ") + "\n")), null],
+      ["lead beside: a label in the words", at(box(SAY(LAB66 + FIG66 + LINE66), ACTS())), IS],
+      ["lead beside: no figure", at(box(SAY(LINE66), ACTS())), IS],
+      ["lead beside: two lines", at(box(SAY(FIG66 + LINE66 + LINE66), ACTS())), IS],
+      ["lead beside: loose words in the words' box", at(box(SAY(FIG66 + "waits"), ACTS())), IS],
+      ["lead beside: a button in the line", at(box(SAY(FIG66 + '<p class="amb-lede__line"><button type="button" class="amb-pill amb-pill--sm">Low</button></p>'), ACTS())), IS],
+      ["lead beside: no box for the words", at(box(FIG66 + LINE66, ACTS())), IS],
+      ["lead beside: the words' box a paragraph", at(box('<p class="amb-lede__say">850</p>', ACTS())), IS],
+      ["lead beside: the words' box a section", at(box(SAY().replace("<div", "<section").replace(/<\/div>$/, "</section>"), ACTS())), IS],
+      ["lead beside: another class on the words' box", at(box(SAY().replace("amb-lede__say", "amb-lede__say amb-stack"), ACTS())), IS],
+      ["lead beside: no action", at(box(SAY(), "")), IS],
+      ["lead beside: the actions a paragraph", at(box(SAY(), `<p class="amb-lede__acts">${SM}</p>`)), IS],
+      ["lead beside: the actions first", at(box(ACTS(), SAY())), IS],
+      ["lead beside: a section", at(box(SAY(), ACTS()).replace("<div", "<section").replace(/<\/div>$/, "</section>")), IS],
+      ["lead beside: another class with it", at(box(SAY(), ACTS(), "amb-lede amb-lede--beside amb-stack")), IS],
+      ["lead beside: no amb-lede", at(box(SAY(), ACTS(), "amb-lede--beside")), IS],
+      ["lead beside: the words' box in a plain lede", at(box(SAY(), ACTS(), "amb-lede")), IS],
+      ["lead beside: a pill of the full size", at(box(SAY(), ACTS(PAY66))), IS],
+      ["lead beside: a small danger pill", at(box(SAY(), ACTS(SM.replace("quiet", "danger")))), IS],
+      ["lead beside: a small pill disabled", at(box(SAY(), ACTS(SM.replace("<button ", "<button disabled ")))), IS],
+      ["lead beside: three pills", at(box(SAY(), ACTS(SM + SM + SM))), IS],
+      ["lead beside: words among the pills", at(box(SAY(), ACTS(SM + " or "))), IS],
+      ["lead beside: two filled pills", at(box(SAY(), ACTS(GO + GO))), "a lede's first action is the way forward"],
+      ["lead beside: a figure of 15 characters", at(box(SAY(FIG66.replace("MYR 152.00", "MYR 1,520,000.5")), ACTS())), "a lede's figure of 15 characters"],
+      ["lead beside: beside a plain lede", at(box(SAY(), ACTS()) + '<div class="amb-lede">' + FIG66 + "</div>"), "two ledes on one screen"],
+      ["lead beside: in a tile", at('<div class="amb-tile">' + box(SAY(), ACTS()) + "</div>"), "a lede inside a hero, a card or a tile"],
+      ["lead beside: the words' box outside a lede", L66(HEAD66, SAY(FIG66.replace("MYR 152.00", "MYR 9.00")) + HEAD66), "amb-lede__say outside a lede"],
+    ];
+  })(),
+  /* 27 Dec 2026: what stands where its colours do not hold, and a board's titles */
+  ...(() => {
+    const mini = (h) => L66("</main>", '</main><div class="amb-dock"><div class="amb-mini"><span class="amb-mini__text"><span class="amb-mini__title">To pay now</span>' + h + "</span></div></div>", 'class="amb-screen"', 'class="amb-screen amb-screen--docked"');
+    const screen = (t) => `<div class="amb-frame"><div class="amb-shell" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-mesh">${t}</header></main></div></div>`;
+    const board = (t) => `<div class="amb-board"><header class="amb-board__head"><h1 class="amb-board__title">Two screens</h1></header>${screen('<h2 class="amb-hero__title">One</h2>')}${screen(t)}</div>`;
+    const chartIn = (cls) => dash.replace(/<figure class="amb-chart">[\s\S]*?<\/figure>/, (f) => `<div class="${cls}">${f}</div>`), ON = (c) => "a chart inside ." + c, STATE = (c) => "a state's colour inside ." + c;
+    return [
+      ["stands 93: a board whose screens are titled h2", board('<h2 class="amb-hero__title">Two</h2>'), null],
+      ["stands 93: a board's screen titled h3", board('<h3 class="amb-hero__title">Two</h3>'), "a screen's title on a board is a <h3>"],
+      ["stands 93: a board's screen titled h4", board('<h4 class="amb-hero__title">Two</h4>'), "a screen's title on a board is a <h4>"],
+      ["stands 93: a chart in a pane", chartIn("amb-pane"), null],
+      ["stands 93: a chart in a tile", chartIn("amb-tile"), ON("amb-tile")],
+      ["stands 93: a chart in a card", chartIn("amb-card"), ON("amb-card")],
+      ["stands 93: a chart in a menu", chartIn("amb-menu"), ON("amb-menu")],
+      ["stands 93: a mini bar in plain words", mini('<span class="amb-mini__sub">Overdue</span>'), null],
+      ...["pos", "neg", "warn"].map((s) => [`stands 93: a mini bar's line in ${s}`, mini(`<span class="amb-mini__sub amb-${s}">Overdue</span>`), STATE("amb-mini")]),
+      ...["toast", "tabbar", "savebar", "appbar"].map((c) => [`stands 93: a state's colour in the ${c}`, L66("</main>", `</main><div class="amb-${c}"><span class="amb-neg">Overdue</span></div>`), STATE("amb-" + c)]),
+      ["stands 93: an id read off the end of a longer name", report.replace(/<section class="amb-sec" id="/, '<section class="amb-sec" data-id="'), 'a section is <section class="amb-sec" id='],
+    ];
+  })(),
   ["lead: a list on a card that is ruled too", L66("amb-list--card", "amb-list--card amb-list--ruled"), "a list on a card is"],
   ["lead: a list on a card that is a div", L66('<ul class="amb-list amb-list--card">', '<div class="amb-list amb-list--card">', "</li></ul>", "</li></div>"), "a list on a card is"],
   ["lead: a list on a card with no amb-list", L66('"amb-list amb-list--card"', '"amb-list--card"'), "a list on a card is"],
@@ -2866,6 +2928,7 @@ CASES.push(
       ["read 86: every level said", SURE(), null],
       ["read 86: a level of none", SURE(EST(0)), null],
       ["read 86: a level of all", SURE(EST(100)), null],
+      ["read 86: an evidence word closed on a line of its own", SURE(EST(75).replace(/<\/span>$/, "\n</span>")), null],
       ["read 86: a level between the five", SURE(EST(60)), "an evidence word's level reads"],
       ["read 86: a level in other words", SURE(EST(75, "75% sure")), "an evidence word's level reads"],
       ["read 86: a level with no class", SURE(EST(75, undefined, "")), "no class for it"],
@@ -3059,6 +3122,7 @@ if (!ONLY || "ground 84".includes(ONLY)) {
     ["a deck held dark", /<html lang="en-GB" data-mood="dusk" data-theme="dark">/.test(make("dark", deck.replace('data-mood="dusk"', 'data-mood="dusk" data-theme="dark"')))],
     ["an artifact", (() => { const p = make("art", report, "--artifact"); return p.includes('r.setAttribute("data-mood", "dusk");') && p.includes("html { background: var(--amb-base); }"); })()],
     ["a page that turns", /<html lang="en-GB" data-mood="dusk" data-amb-hour>/.test(make("hour", report.replace('data-mood="dusk"', 'data-mood="dusk" data-amb-hour')))],
+    ["an artifact whose hour holds a backslash", (() => { const p = make("art", report.replace('data-mood="dusk"', 'data-mood="dusk" data-amb-hour="back\\"'), "--artifact"), s = /<script>(\(function \(r\)[\s\S]*?)<\/script>/.exec(p); try { new Function(s[1]); return true; } catch { return false; } })()],
     ["a frame alone", make("frame", frame("h1")).includes('<html lang="en-GB">')]];
   const off = saw.filter((x) => !x[1]).map((x) => x[0]);
   if (off.length) wrong++;
@@ -3073,6 +3137,25 @@ if (!ONLY || "link words 89".includes(ONLY)) {
   if (/<a [^>]*class="amb-link"[^>]*>(?!<span>)/.test(page)) off.push("a link with no span");
   if (off.length) wrong++;
   console.log(`  ${off.length ? "FAIL " : "ok   "} a link's words stand in one bare span on the page written, 3 ways of writing it${off.length ? ": wrong on " + off.join(", ") : ""}`);
+}
+/* the tool each app copies (consumer/designsync.mjs) pulls from a clean main level with its origin and from no other */
+if (!ONLY || "pull tool".includes(ONLY)) {
+  const ds = resolve(WORK, "ds"), app = resolve(WORK, "app"), tool = resolve(app, "tools", "designsync.mjs"), { BEGIN, END } = await import("../consumer/designsync.mjs");
+  const git = (...a) => execFileSync("git", ["-C", ds, "-c", "user.name=proof", "-c", "user.email=proof@example.invalid", ...a], { stdio: "pipe" });
+  const pull = () => { try { return execFileSync(process.execPath, [tool, "--pull"], { env: { ...process.env, AMBIENT_DS: ds }, encoding: "utf8", stdio: "pipe" }); } catch (e) { return e.stdout; } };
+  cpSync(resolve(ROOT, "src"), resolve(ds, "src"), { recursive: true });
+  mkdirSync(resolve(app, "tools"), { recursive: true }); cpSync(resolve(ROOT, "consumer", "designsync.mjs"), tool);
+  mkdirSync(resolve(app, "src", "app"), { recursive: true }); writeFileSync(resolve(app, "src", "app", "app.css"), BEGIN + "\n" + END + "\n", "utf8");
+  git("init", "-q", "-b", "main"); git("add", "-A"); git("commit", "-q", "-m", "one");
+  const off = [], want = (what, says) => { if (!pull().includes(says)) off.push(what); };
+  want("a main with no origin", "is not level with its origin/main");
+  git("init", "-q", "--bare", resolve(WORK, "origin.git")); git("remote", "add", "origin", resolve(WORK, "origin.git")); git("push", "-q", "origin", "main");
+  want("a main level with its origin", "pulled Ambient");
+  git("commit", "-q", "--allow-empty", "-m", "two"); want("a main ahead of its origin", "is not level with its origin/main");
+  writeFileSync(resolve(ds, "src", "loose.css"), "", "utf8"); want("a main with a loose file", "has uncommitted changes"); rmSync(resolve(ds, "src", "loose.css"));
+  git("checkout", "-q", "-b", "aside"); want("another branch", "is on aside");
+  if (off.length) wrong++;
+  console.log(`  ${off.length ? "FAIL " : "ok   "} the pull tool takes a clean main level with its origin and refuses four others${off.length ? ": wrong on " + off.join(", ") : ""}`);
 }
 rmSync(WORK, { recursive: true });
 console.log(wrong ? `  FAIL  ${wrong} of ${RUN.length} cases did not go as expected` : `  ok    ${RUN.length} cases: the ${STANDING} pages that stand build, ${WARNED ? WARNED + " build and warn by name, " : ""}and each of ${RUN.length - STANDING - WARNED} faults is refused by name`);
