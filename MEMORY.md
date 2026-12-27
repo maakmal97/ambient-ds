@@ -8,7 +8,7 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 - Version: `package.json`. One line a version: `git log --oneline`. Proofs and what each left unproved: `docs/HISTORY.md`.
 - Ambient is the owner's main design system (his word, 12 Nov 2026), taking over from Afif Studio and Salt Commodities. Every app has moved.
   The plan is carried out (`docs/plan/consolidation.body.html`, evidence in `docs/audits/`): Afif Studio was deleted on 28 Dec 2026, on
-  his typed yes, and nothing reads salt-ds since the same day. Its repository is kept as the record, to be archived by his own tap.
+  his typed yes, and nothing reads salt-ds since the same day. Its repository is archived, as the record.
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb (CLAUDE.md section 6). Its own
   `project/design-system.json`, `lastChange`, names the commit it was built from: diff against that.
 - Consumers pull for themselves, each by its own tool and lock file: Salt Command (Salt Desk, Salt Admin, Salt Counter), Money QR
