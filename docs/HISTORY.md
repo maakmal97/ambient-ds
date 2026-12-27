@@ -3,6 +3,18 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.88, a person chooses the mood (27 Dec 2026 MYT)
+
+- **Theme and mode** (`amb-looks`, `amb-look`), the owner's word of 27 Dec 2026 for the three Salt surfaces: four tiles to choose from, Lagoon, Flare, Dusk and
+  Slate, each real radio's face drawn in its own mood on its own mesh with its name in the ink, two to a row on a phone and four on a wide page. The
+  one chosen wears the page's accent on its edge and a tick. Under them Light, Dark or System is the segment that was already here.
+- The app applies a choice as it is tapped, on `<html>`, so the page is its own preview; System is no `data-theme` at all. Ambient keeps nothing: where the
+  choice is kept is the app's. A page that is read never asks.
+- The builder refuses a tile that shows one mood and gives another, moods other than the four once each, none or two chosen, and a mood on the label.
+- No new pair of colours: the ink on a mesh, and the accent as an edge on a base, a surface and a sheet, were measured already.
+- Proved: 12 cases, the look "0.7.88's choice of a mood" (390 by touch, 1180, light and dark, forced colours), 10 breaks, each caught alone. Not run:
+  Safari itself, a real phone, a screen reader.
+
 ## 0.7.87, decks: what is said over a slide, and columns that hold (27 Dec 2026 MYT)
 
 - **Notes.** `<details class="amb-said"><summary>Notes</summary><p>...</p></details>` straight after its slide: shut, never printed, 1,200 letters

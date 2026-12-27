@@ -1626,6 +1626,18 @@ export const COMPONENTS = [
     gives: "What is chosen or decided, each option with its figure or its one line, the one in force, and for a decision its state.",
   },
   {
+    name: "ThemeChoice", group: "Work", part: "Theme and mode", height: 320, subtitle: "the four moods to choose from, and Light, Dark or System",
+    rules: [
+      "Only where a person chooses how an app looks, and only on a screen that keeps the choice. A page takes the one mood its writer gave it and never asks.",
+      "The moods are `<fieldset class=\"amb-looks\">` opening with `<legend class=\"amb-field__label\">Theme</legend>`, then the four, in this order: Lagoon, Flare, Dusk, Slate. Each is `<label class=\"amb-look\"><input class=\"amb-vh amb-look__input\" type=\"radio\" name=\"theme\" value=\"lagoon\" checked><span class=\"amb-look__face amb-mesh\" data-mood=\"lagoon\">Lagoon<svg class=\"amb-icon amb-icon--sm\" aria-hidden=\"true\"><use href=\"#amb-check\"/></svg></span></label>`.",
+      "The `data-mood` stands on the face and is the radio's own value; the label carries none, so its edge is in the page's accent. Every radio has the same `name` and exactly one is `checked`, the one in force.",
+      "The mode is a `Segment` of three straight under it, `Light`, `Dark`, `System`, with `role=\"group\"` and `aria-label=\"Light or dark\"`. System follows the device.",
+      "The app applies a choice as it is tapped, so the page itself is the preview: the mood is `data-mood` on `<html>` (or the shell), the mode is `data-theme` there, and System is no `data-theme` at all. With ambient.js: `Ambient.mood(\"dusk\")`, `Ambient.theme(\"dark\")`, and `Ambient.theme(\"\")` for System.",
+      "Afterwards it is one row of `Settings` that opens, its value the choice in words: `Theme`, `Dusk, System`.",
+    ],
+    gives: "The mood and the mode in force.",
+  },
+  {
     name: "Settings", group: "Work", part: "Settings", height: 520, subtitle: "a group of rows, one control each",
     rules: [
       "A group of settings is `<div class=\"amb-settings\">` (a row that opens to its answer: see Disclose): `<h3 class=\"amb-settings__head\">This order</h3>`, then `<ul class=\"amb-settings__list\">`, then at most one `<p class=\"amb-settings__foot\">`.",

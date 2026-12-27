@@ -67,9 +67,9 @@
 </svg>
 <div class="amb-shell amb-shell--rail" id="page" data-mood="lagoon">
 <div class="amb-appbar"><span></span><button type="button" class="amb-circle" id="theme" aria-label="Switch between light and dark"><svg class="amb-icon" aria-hidden="true"><use href="#amb-moon"/></svg></button></div>
-<main class="amb-screen amb-screen--docked spec-page" id="top" data-amb-version="v0.7.87">
+<main class="amb-screen amb-screen--docked spec-page" id="top" data-amb-version="v0.7.88">
 <header class="amb-hero amb-mesh">
-<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.87</span>
+<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version 0.7.88</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
 <p class="amb-hero__time">0.7 Salt, 14 Nov 2026</p>
@@ -1192,6 +1192,13 @@
 <label class="amb-option"><input class="amb-vh amb-option__input" type="radio" name="decide-part" value="two" disabled><span class="amb-option__mark" aria-hidden="true"></span><span class="amb-option__title">Split between two banks</span><span class="amb-option__sub">Half is in reach if one bank is not. Two statements to read.</span></label>
 <p class="amb-field__hint"><strong>Decided</strong> 12 Nov 2026</p>
 </fieldset></div>
+<h3 class="spec-h3">Theme and mode</h3><p class="spec-note">Where an app lets a person choose how it looks: the four moods, each a tile that shows its own, and under them Light, Dark or System. The one chosen is told by its edge and a tick. The app applies the choice as it is tapped and keeps it.</p><div class="spec-stage spec-stage--col"><fieldset class="amb-looks"><legend class="amb-field__label">Theme</legend>
+<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="look-part" value="lagoon" checked><span class="amb-look__face amb-mesh" data-mood="lagoon">Lagoon<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-check"/></svg></span></label>
+<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="look-part" value="flare"><span class="amb-look__face amb-mesh" data-mood="flare">Flare<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-check"/></svg></span></label>
+<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="look-part" value="dusk"><span class="amb-look__face amb-mesh" data-mood="dusk">Dusk<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-check"/></svg></span></label>
+<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="look-part" value="slate"><span class="amb-look__face amb-mesh" data-mood="slate">Slate<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-check"/></svg></span></label>
+</fieldset>
+<div class="amb-segment" role="group" aria-label="Light or dark"><button type="button" class="amb-segment__opt" aria-pressed="false" value="light">Light</button><button type="button" class="amb-segment__opt" aria-pressed="false" value="dark">Dark</button><button type="button" class="amb-segment__opt" aria-pressed="true" value="system">System</button></div></div>
 <h3 class="spec-h3">Settings</h3><p class="spec-note">A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.</p><div class="spec-stage spec-stage--col"><div class="amb-settings">
 <h3 class="amb-settings__head">This order</h3>
 <ul class="amb-settings__list">

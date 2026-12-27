@@ -721,6 +721,15 @@ const options = (name) => `<fieldset class="amb-options"><legend class="amb-fiel
 ${option(name, "transfer", "Bank transfer", "MYR " + f2(WK.value), "Before delivery, from their banking app", true)}
 ${option(name, "account", "On account", "MYR " + f2(WK.account), "In 30 days, at 1.0% more", false)}
 </fieldset>`;
+/* 0.7.88: the four moods to choose from, each tile in its own; and the mode, a segment of three */
+const look = (name, value, title, on) => `<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="${name}" value="${value}"${on ? " checked" : ""}><span class="amb-look__face amb-mesh" data-mood="${value}">${title}${ic("check", "amb-icon--sm")}</span></label>`;
+const looks = (name) => `<fieldset class="amb-looks"><legend class="amb-field__label">Theme</legend>
+${look(name, "lagoon", "Lagoon", true)}
+${look(name, "flare", "Flare", false)}
+${look(name, "dusk", "Dusk", false)}
+${look(name, "slate", "Slate", false)}
+</fieldset>
+<div class="amb-segment" role="group" aria-label="Light or dark"><button type="button" class="amb-segment__opt" aria-pressed="false" value="light">Light</button><button type="button" class="amb-segment__opt" aria-pressed="false" value="dark">Dark</button><button type="button" class="amb-segment__opt" aria-pressed="true" value="system">System</button></div>`;
 /* a decision in a document: the same choice with no figure, each option saying what it brings, and its state under it.
    This one is a record: the page saves nothing, so nothing in it can be changed */
 const decision = (name) => `<fieldset class="amb-options amb-options--record"><legend class="amb-field__label">Where the reserve is kept</legend>
@@ -1677,6 +1686,7 @@ ${more("Filters", narrowBooks, "spec-stage--col")}
 ${part("Choice with a figure", "Real radios, each a tile carrying its figure and a line on what it means. The one chosen is marked by its edge and a filled mark, never by a fill.", `${options("pay-part")}`, "spec-stage--col")}
 ${more("Choice with a figure", `<!-- a choice whose options lead with a glyph: on every option or none, straight after the mark -->${ways("ways-part")}`)}
 ${more("Choice with a figure", `<!-- a decision in a document. This one is a record: nothing on the page saves a change -->${decision("decide-part")}`)}
+${part("Theme and mode", "Where an app lets a person choose how it looks: the four moods, each a tile that shows its own, and under them Light, Dark or System. The one chosen is told by its edge and a tick. The app applies the choice as it is tapped and keeps it.", `${looks("look-part")}`, "spec-stage--col")}
 ${part("Settings", "A group of rows under a short head: one name and at most one control a row, a value that opens, a value that is only read, an action and one that cannot be undone, and at most one line under the group.", `${settings}`, "spec-stage--col")}
 ${part("A fold", "The same part at a section\x27s size: a head with the turning chevron, the whole head the one control, and a body holding what opens: rows to tap, words, and a pill as wide as its words. A line of words may stand under the title, with a count at the end, and is read shut as well as open. Tap, Enter or Space opens it.", `${folds}`, "spec-stage--col")}
 ${more("A fold", keptFold, "spec-stage--col")}

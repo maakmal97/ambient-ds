@@ -2349,6 +2349,20 @@ for (const fs of find(top, is("amb-options"))) {
   const money = opts.map((o) => find(o, is("amb-option__figure"))[0]).filter(Boolean).find((f) => !moneyOk(f));
   if (money) bad(money, MONEY_FIX(money));
 }
+/* 0.7.88: the choice of a mood. A tile that shows one mood and gives another is the mistake to refuse */
+for (const fs of find(top, is("amb-looks"))) {
+  const k = els(fs), tiles = k.slice(1), radios = tiles.map((o) => find(o, is("amb-look__input"))[0]), faces = tiles.map((o) => find(o, is("amb-look__face"))[0]);
+  const TILE = '<label class="amb-look"><input class="amb-vh amb-look__input" type="radio" name="theme" value="lagoon" checked><span class="amb-look__face amb-mesh" data-mood="lagoon">Lagoon<svg class="amb-icon amb-icon--sm" aria-hidden="true"><use href="#amb-check"/></svg></span></label>';
+  if (fs.tag !== "fieldset" || !k[0] || k[0].tag !== "legend" || !said(k[0])) { bad(fs, 'a choice of mood is <fieldset class="amb-looks"> opening with <legend class="amb-field__label">Theme</legend>'); continue; }
+  if (tiles.some((o, i) => o.tag !== "label" || !o.cls.includes("amb-look") || !radios[i] || attr(radios[i], "type") !== "radio" || !faces[i] || !faces[i].cls.includes("amb-mesh") || !find(faces[i], (n) => n.tag === "svg" && attr(n, "aria-hidden") === "true").length || !said(faces[i]))) { bad(fs, `a choice of mood holds four tiles, each ${TILE}`); continue; }
+  const MOODS = ["lagoon", "flare", "dusk", "slate"], got = radios.map((r) => attr(r, "value"));
+  if (got.join() !== MOODS.join()) bad(fs, `the moods to choose from are the four, once each and in this order: ${MOODS.join(", ")}. These are ${got.join(", ") || "none"}`);
+  faces.forEach((f, i) => { if (attr(f, "data-mood") !== got[i]) bad(f, `the tile whose radio gives "${got[i]}" shows the mood "${attr(f, "data-mood") || "of the page"}": the face carries data-mood="${got[i]}", so what is seen is what is chosen`); });
+  tiles.forEach((o) => { if (attr(o, "data-mood")) bad(o, "a data-mood on the tile's label: it stands on the face alone, so the edge of the one chosen is in the page's accent"); });
+  if (!attr(radios[0], "name") || new Set(radios.map((r) => attr(r, "name"))).size !== 1) bad(fs, "the radios of one choice of mood carry different names, or none: give each the same name, so choosing one lets go of the others");
+  const on = radios.filter((r) => /(^|\s)checked\b/.test(r.attrs)).length;
+  if (on !== 1) bad(fs, `a choice of mood with ${on ? on : "none"} chosen: exactly one radio is checked, the one in force`);
+}
 /* a row that opens: its name read as the attribute alone (never data-name), in either quotes; open as the bare attribute */
 const nameOf = (x) => (/(?:^|\s)name=(?:"([^"]*)"|'([^']*)')/.exec(x.attrs) || []).slice(1).find((v) => v !== undefined) || "";
 const isOpen = (x) => /(^|\s)open(?=\s|=|$)/.test(x.attrs.replace(/"[^"]*"|'[^']*'/g, '""'));

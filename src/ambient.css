@@ -2211,6 +2211,17 @@ svg.amb-option__glyph:not(.amb-icon) { fill: currentColor; }
 .amb-options--record .amb-option:not(:has(.amb-option__input:checked)) > .amb-option__mark { visibility: hidden; }
 /* the one chosen is told by an edge and a filled mark, which are painted: keep them on paper */
 .amb-option:has(.amb-option__input:checked), .amb-option:has(.amb-option__input:checked) > .amb-option__mark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* 0.7.88: the four moods to choose from: real radios again, each a tile that shows its own mood. The face carries the mood, so its mesh is
+   that mood's in the page's own mode, and its name is in the ink, the one ink a mesh holds. The tile round it is in the page's mood, so the
+   edge of the one chosen is the page's accent; a tick says it as well, so it is never told by a colour alone. */
+.amb-looks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--amb-space-2); min-width: 0; max-width: 36rem; margin: 0; padding: 0; border: 0; }
+.amb-looks > legend { padding: 0 0 6px; }
+.amb-look { position: relative; display: grid; min-width: 0; min-height: 88px; padding: 4px; border: 1px solid var(--amb-line-field); border-radius: var(--amb-radius-md); background: var(--amb-surface); cursor: pointer; touch-action: manipulation; transition: border-color var(--amb-dur-fast) var(--amb-ease-fast); }
+.amb-look__face { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--amb-space-1); min-width: 0; padding: var(--amb-space-2) var(--amb-space-3); border-radius: calc(var(--amb-radius-md) - 5px); font-size: var(--amb-text-callout); font-weight: 600; line-height: 1.3; color: var(--amb-ink); }
+.amb-look__face > .amb-icon { visibility: hidden; }
+.amb-look:has(.amb-look__input:checked) { border-color: var(--amb-accent); box-shadow: inset 0 0 0 1px var(--amb-accent); }
+.amb-look:has(.amb-look__input:checked) > .amb-look__face > .amb-icon { visibility: visible; }
+.amb-look:has(.amb-look__input:focus-visible) { outline: 2px solid var(--amb-accent); outline-offset: 2px; }
 /* settings: a group of rows under a short head, one name and at most one control a row, and at
    most one line under the group. An action row is in the accent, a row that cannot be undone in
    the colour of a loss, and each says what it does in its own words. */
@@ -2311,6 +2322,8 @@ button.amb-setting:focus-visible, a.amb-setting:focus-visible, .amb-disclose > s
   .amb-task--neg::before, .amb-task--warn::before, .amb-task--pos::before { background: CanvasText; }
   .amb-option:has(.amb-option__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
   .amb-option:has(.amb-option__input:checked) > .amb-option__mark { border-color: Highlight; background: Highlight; }
+  .amb-look { border: 1px solid CanvasText; }
+  .amb-look:has(.amb-look__input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 /* ---- Places: a map drawn in the page, the key it is read against, a path of stops, a Wi-Fi card (0.6) ---- */
@@ -3018,6 +3031,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
      of a few choices no wider than it needs, a row whose amount stays near its name */
   .amb-section { justify-content: flex-start; }
   .amb-segment { max-width: 30rem; }
+  .amb-looks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* filters wrap, so they take their row's width rather than wrap their words */
   .amb-segment--wrap { max-width: none; }
   /* 0.7.32: a place head's two rows run the content's width together */

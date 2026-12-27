@@ -26,8 +26,8 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 - Salt QR's thumb stays 56px. An element thumb's word and figure are 9px in it ("Yes, tiny at 9px", 20 Dec 2026).
 - The consolidation: Afif Studio is removed only after the move, on his typed yes at that moment. Skye Renewables stays and is
   maintained; Ambient learns its craft and never takes its brand. The best of each is taken, adjusted to Ambient's rules.
-- In the Salt apps a mood is the heat of the market, said in a word on staff screens and never named to a customer; heat is never good or
-  bad. Flare reads per app. No new mood, colour or part follows from it without evidence.
+- On Salt Admin, Salt Desk and Salt Counter each person chooses the mood and the mode, asked once and kept (his word of 27 Dec 2026), by name on every
+  surface. The heat of the market no longer colours a screen: staff screens say it in a word. Heat is never good or bad.
 - A wide table scrolls sideways in its own frame ("Stack, two scroll", then "Yes, extend A3" to a statement in column groups).
 - An agenda is a grid of seven from 820px of its own width. A book's line on Next 30 days may take its kind's hue; Ambient's own charts
   take no kind.
