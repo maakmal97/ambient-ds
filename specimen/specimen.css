@@ -14,6 +14,7 @@ html, body { height: 100%; }
 .spec-stage--col { display: grid; }
 .spec-stage--494 { max-width: calc(494px + 2 * var(--amb-space-4) + 2px); }
 .spec-stage > .amb-list, .spec-stage > .amb-tiles, .spec-stage > .amb-drawer { flex: 1 1 100%; margin-inline: 0; padding-inline: 0; }
+.spec-stage > .amb-list--card { padding-inline: var(--amb-space-4); }
 .spec-stage > .amb-blurb, .spec-stage > .amb-more, .spec-stage > .amb-stack, .spec-stage > .amb-prose, .spec-stage > .amb-head { margin-inline: 0; padding-inline: 0; }
 .spec-block > .amb-list { margin-inline: 0; }
 .spec-stage > .amb-plate, .spec-stage > .amb-segment, .spec-stage > .amb-field, .spec-stage > .amb-drop, .spec-stage > .amb-notice, .spec-stage > .amb-search { flex: 1 1 280px; }

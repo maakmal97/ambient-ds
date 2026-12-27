@@ -1,7 +1,7 @@
 # Ambient design system: how to work here
 
 This repo is the owner's main design system: the source of the look of his apps (Money QR, Money
-Vault and the three Salt apps) and of his pages, reports and decks. Apps carry copies of it and their builds refuse to ship on drift, so a change is made
+Vault, the three Salt apps and Stay Ledger) and of his pages, reports and decks. Apps carry copies of it and their builds refuse to ship on drift, so a change is made
 here first and pulled, never typed into an app.
 
 ## 1. Rules every change holds
@@ -15,9 +15,11 @@ here first and pulled, never typed into an app.
    drawn. The build fails under 4.5:1 for text and 3:1 for an edge or a glyph.
 4. Only `--amb-ink` is set on the mesh. `--amb-ink-2` and `--amb-ink-3` are for grounds.
 5. A control is 44px or more each way (`--amb-tap`), a field's text 16px or more, no text under
-   12px. `dvh`, never `vh`. Safe-area insets through the `--amb-safe-*` tokens. One exception, the
-   owner's answer of 20 Dec 2026 ("Yes, tiny at 9px"): an element thumb's word and figure are 9px in
-   the 56px thumb (12px in the 72px one), hidden from a reader, who hears the kind beside the thumb.
+   12px. The window's height is `--amb-h` and what is fixed to its foot stands on `--amb-under`, never
+   `100dvh` (0.7.93); a part of the height is `dvh`, never `vh`. Safe-area insets through the
+   `--amb-safe-*` tokens. One exception, the owner's answer of 20 Dec 2026 ("Yes, tiny at 9px"): an
+   element thumb's word and figure are 9px in the 56px thumb (12px in the 72px one), hidden from a
+   reader, who hears the kind beside the thumb.
 6. Motion has two tiers (`--amb-dur`, `--amb-dur-fast`) and moves only transform, opacity and
    colour. Reduced motion sets both to nothing. No script waits on an animation ending.
 7. No scrollbar is drawn, no `overflow-x: auto` but two named boxes, each once and in a block of its own: a sliding
@@ -76,7 +78,7 @@ system lacks is a gap to close here, never a reason for an app to draw its own.
 
 ## 4. Bounds
 
-- Never type a change of look into an app (`qr-command`, `qr-vault`, `salt-command`). An app changes through its own pull
+- Never type a change of look into an app (`qr-command`, `qr-vault`, `salt-command`, Stay Ledger in `claude-code`). An app changes through its own pull
   tool, on a branch of its own, and ships by its own `CLAUDE.md`; where another session holds that app, agree who pulls.
 - Never change the shape of Money QR's `data.js`: Salt Counter reads it.
 - Tap to pay and NFC cannot be built by a page; say so, do not imitate them.

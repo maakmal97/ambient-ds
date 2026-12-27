@@ -3086,6 +3086,113 @@ CASES.push(
   })(),
   ["an empty column head with no scope", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', "<th></th>"), "an empty column head"],
 );
+/* 0.7.93: a year of nights with its key, and an agenda whose names open with the dot of their kind, each in the work screen's queue. Y and A
+   change one exact thing, so a fault never passes by missing its mark */
+CASES.push(
+  ...(() => {
+    const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], LONG = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], PLACES = ["", "Riverside", "Old Town", "Harbour"];
+    /* a month's stretches are [its first night, how many, the place, or 0 for none] */
+    const row = (list, m) => {
+      const n = list.reduce((t, x) => t + x[1], 0), by = [1, 2, 3].map((p) => [p, list.filter((x) => x[2] === p).reduce((t, x) => t + x[1], 0)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]);
+      return `<li><button type="button" class="amb-year__month"><span class="amb-year__name">${MON[m]}</span><svg class="amb-year__nights" viewBox="0 0 31 1" preserveAspectRatio="none" aria-hidden="true"><rect class="amb-year__track" x="0" y="0" width="${LONG[m]}" height="1"/>${list.map(([d, k, p]) => `<rect${p ? ` class="amb-kind-${p}"` : ""} x="${d - 1}" y="0" width="${k}" height="1"/>`).join("")}</svg><span class="amb-year__count">${n}<span class="amb-vh"> ${n === 1 ? "night" : "nights"}${by.length ? `, ${by.length > 1 ? "most" : "all"} in ${PLACES[by[0][0]]}` : ""}</span></span></button></li>`;
+    };
+    const SET = [[[3, 3, 1], [14, 2, 2]], [[25, 4, 1]], [[1, 1, 3]], [], [[1, 3, 2], [4, 2, 1]], [], [[24, 8, 3]], [[1, 2, 3]], [], [], [[30, 1, 1]], [[1, 1, 1]]];
+    const key = [1, 2, 3].map((p) => `<li><span class="amb-legend__key amb-kind-${p}"></span><span class="amb-legend__name">${PLACES[p]}</span><span class="amb-legend__value">${SET.flat().filter((x) => x[2] === p).reduce((t, x) => t + x[1], 0)}<span class="amb-vh"> nights</span></span></li>`).join("");
+    const year = (rows, k = `\n<ul class="amb-legend">${key}</ul>`) => `<h3 class="amb-section">Nights, month by month</h3><ol class="amb-year" role="list" aria-label="Every night of 2026">${rows.map(row).join("\n")}</ol>${k}`;
+    const FULL = year(SET), PLAIN = year(SET.map((l) => l.map(([d, k]) => [d, k, 0])), "");
+    const on = (html, ab) => { let t = html; for (let i = 0; i < ab.length; i += 2) { const u = t.replace(ab[i], () => ab[i + 1]); if (u === t) throw new Error("not in the year or the agenda: " + ab[i]); t = u; } return treed(t); };
+    const Y = (...ab) => on(FULL, ab), P = (...ab) => on(PLAIN, ab), K1 = '<li><span class="amb-legend__key amb-kind-1"></span><span class="amb-legend__name">Riverside</span><span class="amb-legend__value">11<span class="amb-vh"> nights</span></span></li>';
+    const TIE = (more) => Y(JAN, JAN.replace('width="3"', 'width="2"'), '>5<span class="amb-vh"> nights, most in Riverside<', `>4<span class="amb-vh"> nights${more === null ? "" : ", most in Riverside" + more}<`, '<span class="amb-legend__value">11<', '<span class="amb-legend__value">10<');
+    const JAN = '<rect class="amb-kind-1" x="2" y="0" width="3" height="1"/>', SVG = 'viewBox="0 0 31 1" preserveAspectRatio="none" aria-hidden="true"', FEB = 'width="28" height="1"/>';
+    /* the agenda: two weeks' stays, its names in their kinds */
+    const chip = (n, k, w) => `<li><button type="button" class="amb-agenda__chip amb-kind-${k}" data-amb-open="sheet-otp"><span class="amb-chip__dot"></span><span class="amb-agenda__name">${n}</span><span class="amb-agenda__figure">${w}, 3 nights</span></button></li>`;
+    const STAYS = `<div class="amb-agenda">${AGWEEKS(AGDAYS({ 3: chip("River House", 1, "Riverside"), 4: chip("Lake Lodge", 5, "Lakeside") + chip("Quay Rooms", 1, "Riverside") }))}</div>`;
+    const A = (...ab) => on(STAYS, ab), LAKE = '<button type="button" class="amb-agenda__chip amb-kind-5" data-amb-open="sheet-otp"><span class="amb-chip__dot"></span>';
+    return [
+      ["year 93: a year with its key as it stands", Y(), null],
+      ["year 93: a year with no kinds and no key as it stands", P(), null],
+      ["year 93: a leap year's February", Y("Every night of 2026", "Every night of 2028", FEB, 'width="29" height="1"/>'), null],
+      ["year 93: a year not said, either February", Y("Every night of 2026", "Every night of the year", FEB, 'width="29" height="1"/>'), null],
+      ["year 93: a month open beside the year", Y('class="amb-year__month"', 'class="amb-year__month" aria-current="true"'), null],
+      ["year 93: a month that opens nothing", Y(/<button type="button" class="amb-year__month">([\s\S]*?)<\/button>/, FULL.match(/<button type="button" class="amb-year__month">([\s\S]*?)<\/button>/)[0].replace('<button type="button"', "<div").replace("</button>", "</div>")), null],
+      ["year 93: two places that share the most nights, both named", TIE(" and Old Town"), null],
+      ["year 93: a place in the key with no nights this year", Y("</ul>", '<li><span class="amb-legend__key amb-kind-4"></span><span class="amb-legend__name">Hillside</span><span class="amb-legend__value">0<span class="amb-vh"> nights</span></span></li></ul>'), null],
+      ["year 93: a year with no key", Y(/\n<ul class="amb-legend">[\s\S]*<\/ul>/, ""), "a year whose hues nothing names"],
+      ["year 93: a key that leaves a kind out", Y(K1, ""), "a year's key that leaves out amb-kind-1"],
+      ["year 93: a key with a word between it and its year", Y('\n<ul class="amb-legend">', '<p class="amb-field__hint">By area.</p><ul class="amb-legend">'), "a year whose hues nothing names"],
+      ["year 93: a key whose figure is not the year's", Y('<span class="amb-legend__value">11<', '<span class="amb-legend__value">12<'), "the key gives Riverside 12 and the year above draws 11"],
+      ["year 93: a key whose figure runs into its word", Y('<span class="amb-legend__value">11<span class="amb-vh"> nights</span></span>', '<span class="amb-legend__value">11 nights</span>'), 'the figure alone and its word for a reader, <span class="amb-legend__value">11<span class="amb-vh"> nights</span></span>'],
+      ["year 93: a key with no name on a swatch", Y('<span class="amb-legend__name">Riverside</span>', ""), "straight after the year comes"],
+      ["year 93: an entry of the key that is no kind's", Y("</ul>", '<li><span class="amb-legend__name">Elsewhere</span></li></ul>'), "a year's key that is not one entry a kind"],
+      ["year 93: words loose in the key", Y('<ul class="amb-legend">', '<ul class="amb-legend">By area: '), "a year's key that is not one entry a kind"],
+      ["year 93: a key that is no list", Y('<ul class="amb-legend">', '<div class="amb-legend">', "</ul>", "</div>"), "a year's key that is not one entry a kind"],
+      ["year 93: a kind twice in the key", Y(K1, K1 + K1), "stands twice in a year's key"],
+      ["year 93: a key under a year with no kinds", P("</ol>", `</ol><ul class="amb-legend">${key}</ul>`), "a key of kinds under a year whose stretches carry none"],
+      ["year 93: a stretch with no kind among kinds", Y(JAN, JAN.replace(' class="amb-kind-1"', "")), "some stretches of a year carry a kind and some carry none"],
+      ["year 93: two kinds on one stretch", Y(JAN, JAN.replace("amb-kind-1", "amb-kind-1 amb-kind-2")), "two kinds on one mark"],
+      ["year 93: a kind on a track", Y('class="amb-year__track"', 'class="amb-year__track amb-kind-1"'), "a kind is a mark's colour"],
+      ["year 93: a kind on a month's name", Y('class="amb-year__name"', 'class="amb-year__name amb-kind-1"'), "a kind is a mark's colour"],
+      ["year 93: a kind on a chart's legend", dash.replace('<span class="amb-legend__key amb-series-1">', '<span class="amb-legend__key amb-kind-1">'), "a chart and its legend among them"],
+      ["year 93: eleven months", Y(/<li><button type="button" class="amb-year__month"><span class="amb-year__name">Sep<[\s\S]*?<\/li>/, ""), "a year of 11 rows"],
+      ["year 93: a month by its long name", Y(">Jan<", ">January<"), 'row 1 of a year reads "January"'],
+      ["year 93: a year that is no list", Y('<ol class="amb-year" role="list"', '<ol class="amb-year"'), 'role="list" keeps it a list'],
+      ["year 93: a year with no name", Y(' aria-label="Every night of 2026"', ""), "the label says which nights"],
+      ["year 93: a year in a chart", treed(`<figure class="amb-chart"><figcaption class="amb-chart__title">Nights, 2026</figcaption>${FULL.replace(/<h3[\s\S]*?<\/h3>/, "")}</figure>`), "in a chart's figure"],
+      ["year 93: a strip as wide as its month", Y(new RegExp(`(Feb<\\/span><svg class="amb-year__nights" )${SVG}`), `Feb</span><svg class="amb-year__nights" ${SVG.replace("31", "28")}`), "31 days wide whatever the month"],
+      ["year 93: a strip a reader is read", Y(` ${SVG}`, ` ${SVG.replace(' aria-hidden="true"', "")}`), "31 days wide whatever the month"],
+      ["year 93: a month with no track", Y('<rect class="amb-year__track" x="0" y="0" width="31" height="1"/>', ""), "strip opens with its track"],
+      ["year 93: a February of 31 days", Y(FEB, 'width="31" height="1"/>'), "Feb's strip opens with its track"],
+      ["year 93: a February of 29 days in 2026", Y(FEB, 'width="29" height="1"/>'), "Feb's strip opens with its track"],
+      ["year 93: a stretch that runs out of its month", Y('x="24" y="0" width="4"', 'x="25" y="0" width="4"'), "whole numbers that end by 28"],
+      ["year 93: a stretch of part of a night", Y(JAN, JAN.replace('width="3"', 'width="2.5"')), "whole numbers that end by 31"],
+      ["year 93: a stretch twice the strip's height", Y(JAN, JAN.replace('height="1"', 'height="2"')), "a stretch of Jan's nights"],
+      ["year 93: two stays in one night", Y('x="3" y="0" width="2"', 'x="2" y="0" width="2"'), "share a night"],
+      ["year 93: a count that is not the nights drawn", Y('<span class="amb-year__count">5<', '<span class="amb-year__count">6<'), 'its count reads "6"'],
+      ["year 93: a count with nothing for a reader", Y(/(<span class="amb-year__count">5)<span class="amb-vh">[^<]*<\/span>/, '<span class="amb-year__count">5'), "to a reader"],
+      ["year 93: a count run into its word", Y('<span class="amb-vh"> nights, most in Riverside', '<span class="amb-vh">nights, most in Riverside'), "with a space before it"],
+      ["year 93: one nights", Y('1<span class="amb-vh"> night, all in Harbour', '1<span class="amb-vh"> nights, all in Harbour'), "Mar's count says"],
+      ["year 93: places by hue alone", Y("nights, most in Riverside", "nights"), "Jan's strip says its places by hue alone"],
+      ["year 93: two places that share the most nights, neither named", TIE(null), "Jan's strip says its places by hue alone"],
+      ["year 93: the wrong place for most nights", Y("nights, most in Riverside", "nights, most in Old Town"), "Jan's strip says its places by hue alone"],
+      ["year 93: a month in the wrong order of its parts", Y(/(<span class="amb-year__name">Jan<\/span>)(<svg[\s\S]*?<\/svg>)/, FULL.match(/<svg class="amb-year__nights"[\s\S]*?<\/svg>/)[0] + '<span class="amb-year__name">Jan</span>'), "a month is an <li> holding one button"],
+      ["year 93: two months open", Y(/class="amb-year__month"([\s\S]*?)class="amb-year__month"/, FULL.match(/class="amb-year__month"([\s\S]*?)class="amb-year__month"/)[0].replaceAll('class="amb-year__month"', 'class="amb-year__month" aria-current="true"')), "more than one month is aria-current"],
+      ["agenda 93: names in their kinds as they stand", A(), null],
+      ["agenda 93: a stay again on another day as it stands", A("Quay Rooms", "River House"), null],
+      ["agenda 93: an area with a figure in its word as it stands", A("Lakeside, 3 nights", "District 9, 3 nights"), null],
+      ["agenda 93: an area of three capitals and a figure as it stands", A("Lakeside, 3 nights", "USJ 9, 3 nights"), null],
+      ["agenda 93: an area of three capitals as it stands", A("Lakeside, 3 nights", "USJ, 3 nights"), null],
+      ["agenda 93: a sum of ringgit where the area stands, its nights after it", A("Lakeside, 3 nights", "MYR 41, 3 nights"), 'a figure reads "MYR 41, 3 nights"'],
+      ["agenda 93: a sum in another money where the area stands, its nights after it", A("Lakeside, 3 nights", "SGD 41, 3 nights"), 'a figure reads "SGD 41, 3 nights"'],
+      ["agenda 93: an area of three capitals on a chip of no kind", A(LAKE + '<span class="amb-agenda__name">Lake Lodge</span><span class="amb-agenda__figure">Lakeside', LAKE.replace(" amb-kind-5", "").replace('<span class="amb-chip__dot"></span>', "") + '<span class="amb-agenda__name">Lake Lodge</span><span class="amb-agenda__figure">USJ 9'), 'a figure reads "USJ 9, 3 nights"'],
+      ["agenda 93: a stay twice on one day", A(chip("Quay Rooms", 1, "Riverside"), chip("Quay Rooms", 1, "Riverside").repeat(2)), "Quay Rooms stands twice on one agenda"],
+      ["agenda 93: a stay on a rail and on its day", A('<div class="amb-agenda">', `<div class="amb-agenda">${AGRAILS.replace(AGC("Juniper Kitchens", "MYR 2,670.00"), chip("River House", 1, "Riverside"))}`), "River House stands twice on one agenda"],
+      ["agenda 93: a stay in its kind, then in none on another day", A(chip("Quay Rooms", 1, "Riverside"), AGC("River House", "Riverside, 3 nights")), "River House stands twice on one agenda"],
+      ["agenda 93: a stay in no kind, then in its kind on another day", A(chip("River House", 1, "Riverside"), AGC("Quay Rooms", "Riverside, 3 nights")), "Quay Rooms stands twice on one agenda"],
+      ["agenda 93: nights where the kind's word stands", A("Lakeside, 3 nights", "3 nights"), "the chip Lake Lodge says its kind by hue alone"],
+      ["agenda 93: a sum where the kind's word stands", A("Lakeside, 3 nights", "MYR 410.00"), "the chip Lake Lodge says its kind by hue alone"],
+      ["agenda 93: a sum of thousands where the kind's word stands", A("Lakeside, 3 nights", "MYR 1,250.00"), "the chip Lake Lodge says its kind by hue alone"],
+      ["agenda 93: a kind and no dot", A(LAKE, LAKE.replace('<span class="amb-chip__dot"></span>', "")), "a kind and no dot"],
+      ["agenda 93: a dot and no kind", A(LAKE, LAKE.replace(" amb-kind-5", "")), "a dot and no kind"],
+      ["agenda 93: a dot after the name", A(LAKE + '<span class="amb-agenda__name">Lake Lodge</span>', LAKE.replace('<span class="amb-chip__dot"></span>', "") + '<span class="amb-agenda__name">Lake Lodge</span><span class="amb-chip__dot"></span>'), "one of a kind opens with its dot"],
+      ["agenda 93: two kinds on one name", A("amb-agenda__chip amb-kind-5", "amb-agenda__chip amb-kind-5 amb-kind-4"), "two kinds on one mark"],
+      ["agenda 93: a kind by hue alone", A(/<span class="amb-agenda__figure">[^<]*<\/span>/g, ""), "says its kind by hue alone"],
+      ["agenda 93: a kind of two words", A(/(Quay Rooms<\/span><span class="amb-agenda__figure">)Riverside/, 'Quay Rooms</span><span class="amb-agenda__figure">Harbour'), "amb-kind-1 is Riverside on one chip and Harbour on another"],
+      ["sum 93: a sum of 16 characters in a setting as it stands", salt15('<span class="amb-setting__value"><span class="amb-unit">MYR</span> 1,234,567.00</span>'), null],
+      ["sum 93: a sum in its tone as it stands", salt15('<span class="amb-setting__value"><span class="amb-pos">+<span class="amb-unit">MYR</span>&nbsp;1,250.00</span></span>'), null],
+      ["sum 93: a sum of 17 characters in a setting", salt15('<span class="amb-setting__value"><span class="amb-unit">MYR</span> 12,345,678.00</span>'), "a settings value of 17 characters with its unit in a span"],
+      ["sum 93: a sum with more words beside it", salt15('<span class="amb-setting__value"><span class="amb-warn"><span class="amb-unit">MYR</span> 900.00 of 1,200.00</span></span>'), 'a settings value of 22 characters with its unit in a span ("MYR 900.00 of 1,200.00")'],
+      ["foot 93: a form in a sheet with what a save could not do in its foot, as it stands", HR(work, OTPD, cut(/<dialog class="amb-sheet" id="sheet-form"[\s\S]*?<\/dialog>/).replace('class="amb-sheet"', 'class="amb-sheet" data-mood="flare"').replace(/ data-spec-toast="[^"]*"/, "") + "\n" + OTPD), null],
+      ["long 93: a list of rows with long names as it stands", L66('class="amb-row"', 'class="amb-row amb-row--long"'), null],
+      ["long 93: a long row and an ordinary one in one list", L66("</li></ul>", "</li>" + /<li>[\s\S]*<\/li>/.exec(LEAD66)[0].replace('class="amb-row"', 'class="amb-row amb-row--long"') + "</ul>"), "a list of two forms, 1 of its 2 rows long"],
+      ["long 93: the class with no amb-row beside it", L66('class="amb-row"', 'class="amb-row--long"'), "a long row that is not a row of its own words"],
+      ["long 93: the class on the line round the row", L66("<li><button", '<li class="amb-row--long"><button'), "a long row that is not a row of its own words"],
+      ["long 93: a long row that opens with something other than a thumb", L66('class="amb-row"', 'class="amb-row amb-row--long"', '<span class="amb-thumb" aria-hidden="true">HM</span>', '<svg class="amb-icon" aria-hidden="true"><use href="#amb-store"/></svg>'), "a long row that is not a row of its own words"],
+      ["long 93: a long row that measures", L66('class="amb-row"', 'class="amb-row amb-row--long amb-row--meter"', "</button></li>", '<progress class="amb-meter" max="4" value="1" aria-label="1 of 4 paid"></progress></button></li>'), "a long row that is a meter row too"],
+      ["long 93: a long row with a control at its end", L66('<li><button type="button" class="amb-row">', '<li class="amb-row amb-row--long">', MORE66 + "</span></button></li>", '<button type="button" class="amb-circle amb-circle--plain" aria-label="More for Harbour Mart"><svg class="amb-icon" aria-hidden="true"><use href="#amb-more"/></svg></button></span></li>'), "a control inside a long row"],
+      ["agenda 93: a word of two kinds", A("Lakeside, 3 nights", "Riverside, 3 nights"), "Riverside is amb-kind-1 on one chip and amb-kind-5 on another"],
+    ];
+  })(),
+);
 let wrong = 0;
 const ONLY = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].toLowerCase() : "", RUN = ONLY ? CASES.filter((c) => c[0].toLowerCase().includes(ONLY)) : CASES;
 const STANDING = RUN.filter((c) => c[2] === null).length, WARNED = RUN.filter((c) => c[2] && c[2].startsWith("WARN ")).length;

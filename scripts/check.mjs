@@ -58,6 +58,8 @@ for (const [name, sheet] of [["src/ambient.css", ambient], ["specimen/specimen.c
   ok(name + " names no colour: every one is a token", !bare.match(COLOUR), (bare.match(COLOUR) || []).slice(0, 4).join(" "));
   ok(name + " loads nothing: no @import, no font file, no url()", !/@import|@font-face|url\(|https?:/i.test(css));
   ok(name + " uses dvh, never vh", !/[\d.](?:[sl]?v(?:h|w|i|b|min|max))\b/i.test(css));
+  /* 0.7.93: 100dvh can be a toolbar taller than the glass, so only scale.css knows the window's units and a part reads its two tokens */
+  ok(name + " takes the window's height from --amb-h, never 100dvh, 100svh or 100lvh", !/\b100[dsl]v[hb]\b/i.test(css));
   ok(name + " never scrolls sideways, but inside a sliding segment (0.7.32) or a wide table's frame (0.7.38)", !/(?<![\w-])overflow(?:-x|-inline)?:\s*(?:auto|scroll|overlay)\b/i.test(css.replace(/\.amb-segment--slide \{[^}]*\}/, "").replace(/\.amb-wide \{[^}]*\}/, "")));
   ok(name + " never writes a media query as a not round a feature Safari does not know (the whole query is then false there: 0.7.74)", !/@media[^{]*\bnot\s*\([^{]*prefers-reduced-transparency/.test(css));
   ok(name + " puts no blur filter on a layer (glass is backdrop-filter)", !/(?<![\w-])(?:-webkit-)?filter:[^;{}]*\bblur\(/i.test(css));
@@ -92,6 +94,22 @@ for (const [name, sheet] of [["src/ambient.css", ambient], ["specimen/specimen.c
 }
 const SIZES = [...tokens.matchAll(/^\s*--amb-text-([\w-]+):\s*([^;]+);/gm)];
 ok("every type token is 12px or more", SIZES.length >= 11 && SIZES.every((m) => least(m[2]) >= 12), SIZES.filter((m) => !(least(m[2]) >= 12)).map((m) => m[1] + " " + m[2]).join(", "));
+{
+  /* 0.7.93: the height of the glass. The first :root is the iPhone's; every other browser is told again, and one that knows neither unit keeps 100% */
+  const css = strip(tokens).replace(/\s+/g, " "), at = (s) => css.indexOf(s);
+  const first = at("--amb-h: 100dvh; --amb-under: 0px;"), rest = at("@supports not (-webkit-touch-callout: none) { :root { --amb-h: 100svh; --amb-under: calc(100dvh - 100svh); } }"), old = at("@supports not (height: 100svh) { :root { --amb-h: 100%; --amb-under: 0px; } }");
+  ok("tokens.css gives the height a person sees: 100dvh on an iPhone, 100svh everywhere else with what lies under it, 100% where neither unit is known, in that order",
+    first > 0 && rest > first && old > rest && (css.match(/--amb-h:/g) || []).length === 3 && (css.match(/--amb-under:/g) || []).length === 3, [first, rest, old].join(", "));
+  /* a keyboard that covers a page shrinks the visual viewport alone: a script that sized a part by it would undo the two tokens */
+  const follows = readdirSync(resolve(ROOT, "src")).filter((f) => /visualViewport|--amb-(?:h|under)\b.*setProperty|setProperty\([^)]*--amb-(?:h|under)\b/.test(read("src", f)));
+  ok("nothing in src reads the visual viewport or sets --amb-h by script: a keyboard moves neither the height nor what stands on it", !follows.length, follows.join(", "));
+  /* what a rule writes at its foot: the last of bottom and inset, and of an inset's sides the one at the foot. A space inside brackets parts nothing */
+  const sides = (v) => { for (let was = ""; was !== v;) { was = v; v = v.replace(/\(([^()]*)\)/g, (_, x) => "<" + x.replace(/\s+/g, "") + ">"); } return v.trim().split(/\s+/); };
+  const foot = (rule) => [...rule.matchAll(/(?:^|[;\s])(bottom|inset(?:-block(?:-end)?)?)\s*:\s*([^;]+)/gi)].map(([, p, v]) => { const s = sides(v); return (/^inset$/i.test(p) && s[2]) || (/^inset-block$/i.test(p) && s[1]) || s[0]; }).pop() || "";
+  const loose = [...ambient.matchAll(/([^{}]+)\{([^{}]*position\s*:\s*fixed[^{}]*)\}/gi)].filter((m) => !/<--amb-under\b/.test(foot(m[2])) && m[1].trim() !== ".amb-toast[popover]").map((m) => m[1].trim());
+  ok("what is fixed to the window stands on --amb-under (the toast alone, which comes from the top, does not)", !loose.length, loose.join(", "));
+  ok("a sheet stands on --amb-under at both widths, since it is fixed to the window's foot", /\.amb-sheet \{ position: fixed; inset: auto 0 var\(--amb-under\) 0;/.test(ambient.replace(/\s+/g, " ")) && /\.amb-sheet \{ --amb-sheet-end: var\(--amb-space-5\); inset: 0 0 var\(--amb-under\) 0;/.test(ambient));
+}
 ok("tokens.css carries the no-scrollbar rule once, in the words Money QR's suite looks for",
   tokens.includes("* { scrollbar-width: none !important; }") && tokens.includes("::-webkit-scrollbar { display: none !important;")
   && (tokens.match(/scrollbar-width/g) || []).length === 1 && (tokens.match(/::-webkit-scrollbar/g) || []).length === 1);
@@ -182,11 +200,20 @@ if (existsSync(master)) {
   const counts = TOLD.flatMap((f) => (told[f].match(/\b\d+ (glyphs|faults)\b|^Version \d[\d.]*/gm) || []).map((m) => f + ": " + m));
   ok("no page types a count or a version that a release moves", !counts.length, counts.join(", "));
   /* the apps: propagate.mjs is where one is added, and the guide, the README and the contract name each, with what builds it */
-  const apps = [...told["scripts/propagate.mjs"].matchAll(/\{ name: "([\w-]+)", tool: "([^"]+)", build: (\[\[.*\]\]) \}/g)].map((m) => ({ name: m[1], tool: m[2], build: JSON.parse(m[3]) }));
+  const apps = [...told["scripts/propagate.mjs"].matchAll(/\{ name: "([\w-]+)", tool: "([^"]+)", build: (\[\[.*\]\])(?:, at: "([^"]+)")? \}/g)].map((m) => ({ name: m[1], tool: m[2], build: JSON.parse(m[3]), at: m[4] }));
+  const lines = (told["scripts/propagate.mjs"].match(/^ {2}\{ name: "/gm) || []).length;
+  ok("every line of CONSUMERS in propagate.mjs is one this check can read", apps.length === lines, `${apps.length} of ${lines}`);
   const missing = ["artifact/README.md", "README.md", "docs/CONTRACT.md"].flatMap((f) => apps.filter((a) => !told[f].split("\n").some((l) => l.includes("`" + a.name + "`") && l.includes(a.tool))).map((a) => `${f} has no line with ${a.name} and ${a.tool}`));
   ok("the guide, the README and the contract name every app that carries Ambient, and its pull tool", apps.length >= 3 && !missing.length, missing.join(", ") || apps.length + " apps read");
   const steps = apps.flatMap((a) => a.build.map((s) => s.join(" ")).filter((s) => !(told["docs/CONTRACT.md"].split("\n").find((l) => l.startsWith("| ") && l.includes("`" + a.name + "`")) || "").includes("`" + s + "`")).map((s) => a.name + ": " + s));
   ok("the contract's table gives each app's build as propagate.mjs runs it", !steps.length, steps.join(", "));
+  /* 0.7.93: propagate.mjs looks an app's icons up by its name: an app with no line there would stop it half way, the apps before it already pulled */
+  const drawn = Object.fromEntries([...(/^const ICONS = \{(.*)\};$/m.exec(told["scripts/propagate.mjs"]) || ["", ""])[1].matchAll(/"([\w-]+)": \["[\w./-]+"((?:, "[\w-]+")+)\]/g)].map((m) => [m[1], m[2].match(/[\w-]+/g)]));
+  const iconless = apps.filter((a) => !(drawn[a.name] || ["none"]).every((i) => existsSync(resolve(ROOT, "icons", i + ".svg")))).map((a) => a.name);
+  ok("propagate.mjs names the icons of every app it pulls into, each one drawn here", !iconless.length, iconless.join(", "));
+  /* 0.7.93: an app that is a folder of a repository, and not a repository of its own: each page says which folder of which */
+  const lodged = apps.filter((a) => a.at).flatMap((a) => { const [repo, ...folder] = a.at.split("/"); return ["artifact/README.md", "README.md", "docs/CONTRACT.md"].filter((f) => !told[f].split("\n").some((l) => l.includes("`" + a.name + "`") && l.includes("`" + repo + "`") && l.includes("`" + folder.join("/") + "`"))).map((f) => `${f}: ${a.name}`); });
+  ok("the guide, the README and the contract say where an app stands that is a folder of a repository", !lodged.length, lodged.join(", "));
   /* the script: its head lists what it answers to; what it writes itself is not a page's to write */
   const js = read("src", "ambient.js"), code = strip(js), two = (re) => [...code.matchAll(re)].flatMap((m) => [m[1], m[2]]).filter(Boolean);
   const own = new Set(two(/(?:set|toggle)Attribute\((?:\w+ \? )?\s*"(data-[\w-]+)"(?: : "(data-[\w-]+)")?/g));
