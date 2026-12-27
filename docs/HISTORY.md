@@ -16,6 +16,9 @@ before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
   upper half, which holds in any face. The first run on GitHub found the same link's tap 43px high in WebKitGTK: the runner draws Liberation Sans,
   whose lines are Arial's. With the line height of an iPhone's or an Android phone's face put on Selawik it is 44 in the same engine (not
   tried on a phone), so the job now draws in Selawik as the looks do, and the 13px that `amb-link` has goes in that same version.
+- **A look that read the clock**: real Edge on GitHub's two cores read a Reset still dim 450ms after it woke, since a fade moves with the frames and
+  none had been drawn (seen here with the frames held: 0.45, then 1 once the fade is finished). The look finishes the fade before it reads;
+  a Reset that never lights and one that never dims are each still caught.
 - **The guide, the README, the contract and the specimen say what is so.** They still said that two apps were planned, that Salt Command was on
   the older system, that the builder lay on a computer lost on 17 Dec 2026, that a card shows its CVV and PIN, and that heat may choose a
   staff screen's mood; and the guide never named eleven newer parts or a third of what `ambient.js` answers to.

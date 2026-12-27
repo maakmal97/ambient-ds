@@ -1442,7 +1442,8 @@ if (look("0.7.42: a row of fields with one action (G21), the Parts' Row of field
        The 0.7.42 review's L2: a real stepper is pressed (the specimen's own listener wakes the Reset, as an app does), then the live Reset */
     const m1 = await row.evaluate(async (r) => {
       const act = r.querySelector(".amb-fields__act"), up = r.querySelector('.amb-stepper [data-amb-step="1"]'), field = up.closest(".amb-stepper").querySelector("input");
-      const wait = () => new Promise((f) => setTimeout(f, 450)), was = field.value;
+      /* a fade moves with the frames, not the clock: on GitHub's two cores none had been drawn 450ms on, and Edge read the start of it */
+      const wait = async () => { await new Promise((f) => setTimeout(f, 450)); act.getAnimations().forEach((a) => a.finish()); }, was = field.value;
       /* 0.7.43 (G20): the stepper's head says its figure too: the output follows the step and the Reset puts it back with the figure */
       const outEl = field.closest(".amb-field").querySelector("output"), said0 = outEl ? outEl.textContent : null;
       const boxes = () => [r, ...r.children].map((k) => { const b = k.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
