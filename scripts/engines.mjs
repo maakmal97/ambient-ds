@@ -39,6 +39,10 @@ const PARTS = {
     }
     const even = q(".amb-slide .amb-table--even"), c = even && [...even.tHead.rows[0].cells].map((x) => x.getBoundingClientRect().width / even.getBoundingClientRect().width);
     if (even && document.documentElement.clientWidth > 1100 && Math.abs(c[2] - 0.5) > 0.01) out.push("a column held at 50% is " + c[2]);
+    /* 0.7.89: a link's words are its own, from their top to their foot, whatever link stands on the next line */
+    document.getElementById("top").style.scrollBehavior = "auto";
+    const own = [...document.querySelectorAll(".amb-link > span, .amb-msg__url > span")], stolen = own.filter((s) => { s.scrollIntoView({ block: "center" }); return [...s.getClientRects()].some((r) => [r.top + 2, (r.top + r.bottom) / 2, r.bottom - 2].some((y) => { const e = document.elementFromPoint(r.left + Math.min(6, r.width / 2), y); return !e || e.closest("a") !== s.parentElement; })); });
+    if (own.length < 6 || stolen.length) out.push(`of ${own.length} links' words another part takes a tap on ${stolen.length}: ` + stolen.map((s) => s.textContent.slice(0, 24)).join(", "));
     if (wide && !(wide.scrollWidth > wide.clientWidth || wide.clientWidth > 700)) out.push("a wide table neither fits nor scrolls");
     return out;
   },

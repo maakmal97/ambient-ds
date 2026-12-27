@@ -5806,8 +5806,11 @@ if (look("0.7.63's element thumb")) {
           return png;
         };
         const W = await shot("word"), Fg = await shot("figure"), S = await shot("shape"), Rg = await shot("ring");
+        /* a thumb on a mini bar's glass is read against a fifth shot of itself with nothing drawn: WebKit on Linux leaves a hairline at the corners
+           between the thumb and that outline, the glass shows through it, and it was counted as the word's ink (GitHub, 27 Dec 2026) */
+        const none = (await loc.evaluate((t) => !!t.closest(".amb-mini"))) ? await shot("nothing") : null;
         await page.evaluate((i) => { const t = document.querySelector(`[data-el-audit="${i}"]`); for (const e of t.children) e.style.visibility = ""; t.style.borderColor = ""; t.style.outline = ""; t.style.outlineOffset = ""; const bar = t.closest(".amb-mini"); if (bar) bar.style.boxShadow = ""; }, x.i);
-        const ground = W.at(W.w / 2, W.h / 2), inked = (p, X, Y) => { const v = p.at(X, Y); return Math.abs(v[0] - ground[0]) + Math.abs(v[1] - ground[1]) + Math.abs(v[2] - ground[2]) > 24; };   /* 8 a channel: an edge's faint antialiasing counts as ink */
+        const middle = W.at(W.w / 2, W.h / 2), inked = (p, X, Y) => { const v = p.at(X, Y), ground = none ? none.at(X, Y) : middle; return Math.abs(v[0] - ground[0]) + Math.abs(v[1] - ground[1]) + Math.abs(v[2] - ground[2]) > 24; };   /* 8 a channel: an edge's faint antialiasing counts as ink */
         const pts = (p) => { const o = []; for (let Y = 0; Y < p.h; Y++) for (let X = 0; X < p.w; X++) if (inked(p, X, Y)) o.push([X, Y]); return o; };
         const word = pts(W), fig = f ? pts(Fg) : [], shape = pts(S), ring = pts(Rg), half = W.w / 2;
         if (!word.length) { bad.push(`${T}: no inked pixel of the word`); continue; }
@@ -8571,10 +8574,8 @@ if (look("0.7.81's link in a thread")) {
           const b = R(w), bare = w.cloneNode(true); bare.querySelectorAll(".amb-msg__url").forEach((u) => { u.style.setProperty("padding", "0"); }); m.append(bare); const flat = R(bare).height; bare.remove();
           for (const u of m.querySelectorAll(".amb-msg__url")) for (const q of u.getClientRects()) {
             const g = document.createRange(); g.selectNodeContents(u);
-            /* the tap lands 2px above the middle of the words: a link straight under another takes the lower half of the upper one's words,
-               from the middle to within half a pixel by the face (MEMORY.md, Residuals), so a tap on the middle itself reads the face */
-            see(u); const now = [...u.getClientRects()].find((z) => Math.abs(z.width - q.width) < 0.5) || u.getClientRects()[0], hit = at(now.left + Math.min(8, now.width / 2), now.top + now.height / 2 - 2);
-            L.push({ h: q.height, color: C(u).color, line: C(u).textDecorationLine, ratio: ratio(C(u).color, ground), hit: hit === u, right: b.right - q.right });
+            see(u); const now = [...u.getClientRects()].find((z) => Math.abs(z.width - q.width) < 0.5) || u.getClientRects()[0], hit = at(now.left + Math.min(8, now.width / 2), now.top + now.height / 2);
+            L.push({ h: q.height, color: C(u).color, line: C(u).textDecorationLine, ratio: ratio(C(u).color, ground), hit: !!hit && hit.closest(".amb-msg__url") === u, right: b.right - q.right });
           }
           let ob = null, cb = null;
           if (op) { see(w); const p = R(op), t = R(w), g = R(op.firstElementChild), hit = at(t.right - 22, t.top + 22); ob = { in: [p.left - t.left, p.top - t.top, t.right - p.right, t.bottom - p.bottom].map((v) => +v.toFixed(1)), glyph: [t.right - g.right, g.top - t.top, g.width], hit: !!hit && hit.closest(".amb-msg__open") === op, ratio: ratio(C(op).color, ground) }; }
@@ -8922,6 +8923,60 @@ if (look("0.7.88's choice of a mood")) {
   console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.88's choice of a mood: four tiles, each in its own, one chosen${bad.length ? "\n        " + bad.slice(0, 14).join("\n        ") : ""}`);
   if (bad.length) failed++;
   audits.push({ what: "0.7.88's choice of a mood", pass: !bad.length, bad });
+}
+
+/* 0.7.89: a link's words are its own. Two links are set straight under each other, in a chat line with acts and in a paragraph, and a finger
+   is put on the top, the middle and the foot of every row of their words; the plain words of the line open its acts */
+if (look("0.7.89's links' own words")) {
+  const wk = await webkit.launch(), bad = [];
+  for (const [kit, width, touch, text] of [["edge", 320, true, 1], ["edge", 390, true, 1], ["edge", 390, true, 2], ["edge", 1180, false, 1], ["webkit", 390, true, 1]]) {
+    const context = await (kit === "webkit" ? wk : browser).newContext({ viewport: { width, height: 844 }, hasTouch: touch, isMobile: touch, reducedMotion: "reduce" }), page = await context.newPage(), K = `${width}px ${kit}${text > 1 ? " at 200%" : ""}`, need = (w, ok) => { if (!ok) bad.push(K + ": " + w); };
+    page.on("pageerror", (e) => bad.push(K + ": " + String(e)));
+    await page.goto(URL + "index.html", { waitUntil: "load" });
+    const r = await page.evaluate((big) => {
+      document.getElementById("top").style.scrollBehavior = "auto"; if (big) document.documentElement.style.fontSize = "200%";
+      const m = document.querySelector('ol[aria-label="Links with Harbour Mart"] > .amb-msg'), t = m.querySelector(".amb-msg__text"), prose = document.querySelector(".amb-prose p:has(.amb-link)");
+      const two = (cls, end) => `See <a class="${cls}" href="./report.html?upper" target="_blank" rel="noopener noreferrer"><span>harbour gates</span></a><br><a class="${cls}" href="./report.html?lower" target="_blank" rel="noopener noreferrer"><span>harbour berths</span></a> or<br>${end}`;
+      const button = t.querySelector(".amb-msg__open"); t.innerHTML = two("amb-msg__url", "ask at the gate<br>before noon"); t.append(button);
+      prose.innerHTML = two("amb-link", "ask at the gate");
+      const out = { rows: [], taps: [], arial: [], room: [], plain: [], lines: [] }, R = (e) => e.getClientRects(), at = (x, y) => document.elementFromPoint(x, y);
+      for (const [where, box] of [["chat", t], ["prose", prose]]) {
+        box.scrollIntoView({ block: "center" });
+        const links = [...box.querySelectorAll(".amb-link, .amb-msg__url")]; { const u = [...R(links[0])].pop(); out.lines.push([R(links[1])[0].top - u.top, u.height]); }
+        for (const [i, a] of links.entries()) {
+          for (const q of R(a)) out.taps.push([where, q.height]);
+          /* in a face of Arial's lines (.905 and .212 of the size, each to the whole pixel) the tap still holds: the runner's own face found it 43 */
+          const c = getComputedStyle(a), px = parseFloat(c.fontSize); out.arial.push([where, parseFloat(c.paddingTop) + parseFloat(c.paddingBottom) + Math.round(0.905 * px) + Math.round(0.212 * px)]);
+          /* and the room round the words, on the side no link shares: over the upper one, under the lower one */
+          { const w = i ? [...R(a.firstElementChild)].pop() : R(a.firstElementChild)[0], h = at(w.left + w.width / 2, i ? w.bottom + 6 : w.top - 6); out.room.push([where, i ? "under the lower" : "over the upper", !!h && h.closest("a") === a]); }
+          for (const q of R(a.firstElementChild)) for (const [say, y] of [["top", q.top + 2], ["middle", q.top + q.height / 2], ["foot", q.bottom - 2]]) for (const x of [q.left + 3, q.left + q.width / 2, q.right - 3]) { const h = at(x, y); out.rows.push([where, a.href.split("?")[1], say, !!h && h.closest("a") === a]); }
+        }
+      }
+      t.scrollIntoView({ block: "center" });
+      /* the plain words: the top of "See", beside one link and over the other's 13px, and the last row, clear of every link's tap */
+      const words = [...t.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
+      for (const n of [words[0], words[words.length - 1]]) { const g = document.createRange(); g.selectNodeContents(n); const q = g.getClientRects()[0], h = at(q.left + 6, n === words[0] ? q.top + 3 : q.top + q.height / 2); out.plain.push(!!h && h.closest("button") === button); }
+      return out;
+    }, text > 1);
+    for (const where of ["chat", "prose"]) for (const which of ["upper", "lower"]) for (const say of ["top", "middle", "foot"]) { const x = r.rows.filter((o) => o[0] === where && o[1] === which && o[2] === say); need(`${where}: the ${say} of the ${which} link's words opens ${x.length ? "another link or none" : "nothing: it is not there"}`, x.length >= 3 && x.every((o) => o[3])); }
+    need(`a link's tap is ${Math.min(...r.taps.map((x) => x[1]))}px high`, r.taps.every((x) => x[1] >= 43.5));
+    for (const x of r.arial) need(`${x[0]}: in a face of Arial's lines a link's tap is ${x[1]}px high`, x[1] >= 44);
+    for (const x of r.room) need(`${x[0]}: a tap 6px ${x[1]} link's words does not open it`, x[2]);
+    need(`the links stand ${r.lines.map((y) => y[0])}px apart, so their taps do not meet and nothing is proved`, r.lines.every((y) => y[0] > 0 && y[0] < y[1] - 2));
+    need(`the plain words of a line with acts do not open them (${r.plain})`, r.plain.every(Boolean));
+    /* and by a real press: the foot of the upper link's words, then the line's last row */
+    const spot = await page.evaluate(() => { const q = document.querySelector('a.amb-msg__url[href$="upper"] > span').getClientRects()[0], t = document.querySelector(".amb-msg__text:has(> .amb-msg__open)"), n = [...t.childNodes].filter((x) => x.nodeType === 3 && x.data.trim()).pop(), g = document.createRange(); g.selectNodeContents(n); const w = g.getClientRects()[0]; return { up: [q.left + q.width / 2, q.bottom - 2], last: [w.left + 6, w.top + w.height / 2] }; });
+    const press = (p) => (touch ? page.touchscreen.tap(...p) : page.mouse.click(...p)), came = context.waitForEvent("page", { timeout: 5000 }).catch(() => null);
+    await press(spot.up); const tab = await came; if (tab) await tab.waitForURL(/report/, { timeout: 5000 }).catch(() => {});
+    need(`a press on the foot of the upper link opened ${tab ? tab.url() : "nothing"}`, !!tab && /\?upper$/.test(tab.url())); if (tab) await tab.close();
+    await press(spot.last); await page.waitForTimeout(200);
+    need("a press on the line's plain words did not open its acts", await page.evaluate(() => { const b = document.querySelector(".amb-msg__open"); return b.getAttribute("aria-expanded") === "true" && !document.getElementById(b.getAttribute("aria-controls")).hidden; }));
+    await context.close();
+  }
+  await wk.close();
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.89's links' own words: two links on lines that follow each other, in a chat line and a paragraph, each opened from the top to the foot of its words, 5 views${bad.length ? "\n        " + bad.slice(0, 14).join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.89's links' own words", pass: !bad.length, bad });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */

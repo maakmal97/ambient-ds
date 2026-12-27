@@ -3,6 +3,22 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.89, a link's words are its own (27 Dec 2026 MYT)
+
+- **The owner's word of 27 Dec 2026: "fix the chat link faults in Ambient too".** Two links on lines that follow each other, in a chat line
+  (`amb-msg__url`) or a paragraph (`amb-link`): each is 44px high by padding on lines 24px apart, and the lower one's padding lay over the lower
+  half of the upper one's words, so a tap there opened the wrong address. A link's words now stand in one bare `<span>`, a layer over every link's
+  padding: from the top of the words to the foot they open their own link, and only the strip between the lines is shared.
+- For that a link carries no `z-index`, so the button that opens a chat line's acts moves behind the bubble's words, and those words let a tap through
+  to it. A tap on the plain words, on the glyph and on a card do what they did.
+- **A chat link's tap is 44px in a face of short lines too**: 13px each way, as `amb-link` has, not 12. GitHub's own machine had found it 43.
+- The builder writes the span where a body leaves it out and takes it where it is written; an app that draws a link writes it itself. No app draws
+  one yet (read 27 Dec 2026 on the three apps' main branches), so no app has anything to change.
+- A footnote's call still lies over a link's words beside it: its figure is one character wide and needs its 44px.
+- Proved: the look "0.7.89's links' own words" (two links under each other in a chat line and a paragraph, nine points on every row of their words,
+  the room round them, the plain words, and a real press, at 320, 390, 390 at 200% and 1180, and in WebKit); 8 breaks, each caught alone; the
+  finished pages read for the same in Firefox and WebKitGTK; 5 cases of the builder.
+
 ## No version: checks on GitHub, and a guide that says what is so (27 Dec 2026 MYT)
 
 - **Checks on GitHub** (`.github/workflows/ci.yml`), the owner's yes of 27 Dec 2026: on every pull request the build is level, then `check` and
@@ -12,13 +28,17 @@ before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
   with Segoe UI's widths (`scripts/face.mjs`): it was the face, not the design. The one, the long state label, typed the owner's own face's width
   into the look; it now sets the label to the 332px it means, and lets the face settle one width of the text at 200%.
 - **A fault found and not fixed**: two links one straight under the other in a chat line. The lower one's tap covers the lower half of the upper
-  one's words, so a tap there opens the wrong address. It is `src/`, so it waits for a version of its own (`MEMORY.md`); the look reads the
+  one's words, so a tap there opens the wrong address. It is `src/`, so it waited for a version of its own (0.7.89); the look reads the
   upper half, which holds in any face. The first run on GitHub found the same link's tap 43px high in WebKitGTK: the runner draws Liberation Sans,
   whose lines are Arial's. With the line height of an iPhone's or an Android phone's face put on Selawik it is 44 in the same engine (not
   tried on a phone), so the job now draws in Selawik as the looks do, and the 13px that `amb-link` has goes in that same version.
 - **A look that read the clock**: real Edge on GitHub's two cores read a Reset still dim 450ms after it woke, since a fade moves with the frames and
   none had been drawn (seen here with the frames held: 0.45, then 1 once the fade is finished). The look finishes the fade before it reads;
   a Reset that never lights and one that never dims are each still caught.
+- **A look that counted its own cover's seam**: the element thumb in a mini bar, read in real WebKit on Linux for the first time, "stood 56px down". The look
+  lays an outline round the thumb to hide what is beside it; that engine leaves a hairline between the two at the corners, and the bar's glass showed
+  through it as ink. That thumb is now read against a shot of itself with nothing drawn. Seen red here with the hairline made on purpose and green
+  with the new reading; a word moved on to the shape, and one on to the ring, are each still caught.
 - **The guide, the README, the contract and the specimen say what is so.** They still said that two apps were planned, that Salt Command was on
   the older system, that the builder lay on a computer lost on 17 Dec 2026, that a card shows its CVV and PIN, and that heat may choose a
   staff screen's mood; and the guide never named eleven newer parts or a third of what `ambient.js` answers to.

@@ -102,6 +102,8 @@ const is = (c) => (n) => n.cls.includes(c);
 const els = (n) => n.kids.filter((k) => k.tag);
 /* words standing loose in an element, outside any child of its own */
 const loose = (n) => n.kids.some((x) => x.text !== undefined && x.text.trim());
+/* 0.7.89: a link's words stand in one bare <span>, a layer over the taps of the links beside it. A body may leave it out: it is written below */
+const wordsIn = (a) => { const k = els(a); return k.length === 1 && k[0].tag === "span" && !(k[0].attrs || "").trim() && !loose(a) ? k[0] : a; };
 /* a table in a room or in a wide board's frame stands as its wrapper does, where the wrapper holds it alone */
 const unit = (t) => { let u = t; while (u.parent && u.parent !== top && (u.parent.cls.includes("amb-room") || u.parent.cls.includes("amb-wide")) && els(u.parent).length === 1) u = u.parent; return u; };
 /* the words inside an element, leaving out any child of the class named */
@@ -517,7 +519,7 @@ for (const a of find(top, is("amb-link"))) {
   const href = attr(a, "href") || "", w = said(a), beside = a.parent.kids.some((k) => k !== a && !k.tag && k.text.trim()) || els(a.parent).some((k) => k !== a && said(k));
   if (a.tag !== "a" || !/^(https:\/\/[^\s/]|mailto:[^\s@]+@|#[\w-]|\.{0,2}\/)/.test(href)) bad(a, `a link in a sentence that goes ${href ? `to "${href}"` : "nowhere"}: <a class="amb-link" href="https://...">, or a part of the page (#its-id), a page beside it (./plan.html) or an address to write to (mailto:)`);
   else if (href[0] === "#" && !find(top, (x) => attr(x, "id") === href.slice(1)).length) bad(a, `a link to ${href}, and nothing on the page has that id`);
-  if (find(a, (x) => !["strong", "em", "code", "wbr"].includes(x.tag)).length || !w) bad(a, "a link in a sentence holds its words alone: no glyph and no picture");
+  if (find(wordsIn(a), (x) => !["strong", "em", "code", "wbr"].includes(x.tag)).length || !w) bad(a, "a link in a sentence holds its words alone: no glyph and no picture");
   else if (/^(here|click here|this|link|this link|more|read more)$/i.test(w) || w.length < 5 || /^https?:/.test(w)) bad(a, `a link in a sentence reads "${w}": its words say where it goes, five letters or more (the harbour's tide table), never "here" and never the bare address`);
   if (!inWords(a) || !beside) bad(a, "a link in a sentence that stands outside one: amb-link goes among the words of a paragraph, a basis, a note or a caption. On its own a link is a row or a quiet pill");
   else if (within(a, "amb-slide") || within(a, "amb-paper")) bad(a, `a link on a ${within(a, "amb-slide") ? "slide" : "paper"}: nothing there is pressed. Name the source in a <cite class="amb-cite">`);
@@ -1859,7 +1861,7 @@ for (const th of find(top, is("amb-thread"))) {
     /* 0.7.81: the links in a line's words, their card and the button that opens the line's acts */
     const urls = find(text, is("amb-msg__url")), cards = find(text, is("amb-msg__card")), openers = find(text, is("amb-msg__open"));
     if (urls.length || cards.length || openers.length) {
-      const tk = els(text), wrong = urls.find((u) => awayFault(u) || els(u).length || !said(u)), card = cards[0], ck = card ? els(card) : [], pic = ck[0] && ck[0].tag === "img" ? ck[0] : null, parts = pic ? ck.slice(1) : ck;
+      const tk = els(text), wrong = urls.find((u) => awayFault(u) || els(wordsIn(u)).length || !said(u)), card = cards[0], ck = card ? els(card) : [], pic = ck[0] && ck[0].tag === "img" ? ck[0] : null, parts = pic ? ck.slice(1) : ck;
       if (text.tag !== "p") { bad(text, "a link in words that are a button: a link cannot be tapped inside a button, so the words stay a paragraph. " + LINK_FIX + "; " + OPENER_FIX); break; }
       if (!urls.length) { bad(card || openers[0], `${open(card || openers[0])} in words that hold no link: ${card ? CARD_FIX : "words with no link open their acts themselves, <button type=\"button\" class=\"amb-msg__text\" aria-expanded=\"false\" aria-controls=\"its-acts\">"}`); break; }
       if (wrong) { bad(wrong, `${open(wrong)} in a line's words: it opens http or https in a tab of its own, says where it goes and is never hidden or named apart. ` + LINK_FIX); break; }
@@ -2930,7 +2932,9 @@ if (soon.length) { for (const w of soon.slice(0, 40)) console.log("  WARN  " + w
 if (wrong.length) { for (const w of wrong.slice(0, 40)) console.log("  FAIL  " + w); console.log(`  FAIL  ${wrong.length} thing${wrong.length > 1 ? "s" : ""} to put right in ${bodyPath}; nothing was written`); process.exit(1); }
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const inner = `${SPRITE}\n${body.trim()}`;
+/* 0.7.89: each link's words in their own layer, where the body has not written it (src/ambient.css, .amb-link) */
+const LINK_WORDS = /(<a\b(?=[^>]*\sclass=(["'])(?:[^"']*\s)?amb-(?:link|msg__url)(?:\s[^"']*)?\2)[^>]*>)([\s\S]*?)(<\/a>)/g;
+const inner = `${SPRITE}\n${body.trim().replace(LINK_WORDS, (all, from, q, w, to) => (/^\s*<span>[\s\S]*<\/span>\s*$/.test(w) ? all : from + "<span>" + w + "</span>" + to))}`;
 /* 0.7.84: the page's own ground, seen where a phone pulls the page past its end: a page of one shell takes that shell's mood, its theme where
    it holds one and its hour, on <html> (before, every page showed Lagoon's ground there). A board of frames keeps the default ground it is
    drawn on. A page for the Artifact tool has no html of its own to write on, so a line of script sets the same attributes on the host's */
