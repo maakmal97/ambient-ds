@@ -65,12 +65,15 @@ const line = (i) => body.slice(0, i).split("\n").length;
 for (const m of body.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/).filter(Boolean)) if (!known.has(c)) wrong.push(`line ${line(m.index)}: the class "${c}" is not in Ambient`);
 for (const m of body.matchAll(/\sstyle\s*=/g)) wrong.push(`line ${line(m.index)}: a style attribute`);
 for (const m of body.matchAll(/<style[\s>]/g)) wrong.push(`line ${line(m.index)}: a style element (a page adds no CSS of its own)`);
-/* a source's filing number, (#014), is no colour: nothing in a body can use one written that way */
-for (const m of body.matchAll(/(?<!\()#[0-9a-fA-F]{3,8}\b(?![^<]*<\/use>)|rgba?\(|hsla?\(|oklch\(/g)) if (!/^#amb-/.test(body.slice(m.index, m.index + 5))) wrong.push(/^#\d+$/.test(m[0]) ? `line ${line(m.index)}: a filing number written loose (${m[0]}): each stands in brackets of its own, (${m[0]}), so two read (#021) and (#022), never (#021, #022)` : `line ${line(m.index)}: a colour written out (${m[0]})`);
+/* a source's filing number, (#014), is no colour: nothing in a body can use one written that way. Nor is a character written by its
+   number, &#160;, a filing number: the & before it says so */
+for (const m of body.matchAll(/(?<![(&])#[0-9a-fA-F]{3,8}\b(?![^<]*<\/use>)|rgba?\(|hsla?\(|oklch\(/g)) if (!/^#amb-/.test(body.slice(m.index, m.index + 5))) wrong.push(/^#\d+$/.test(m[0]) ? `line ${line(m.index)}: a filing number written loose (${m[0]}): each stands in brackets of its own, (${m[0]}), so two read (#021) and (#022), never (#021, #022)` : `line ${line(m.index)}: a colour written out (${m[0]})`);
 for (const m of body.matchAll(/href="#amb-([a-z-]+)"/g)) if (!icons.has(m[1])) wrong.push(`line ${line(m.index)}: no icon called "${m[1]}"`);
 for (const m of body.matchAll(/<button\b([^>]*)>\s*<svg\b[^>]*>\s*<use[^>]*\/>\s*<\/svg>\s*<\/button>/g)) if (!/aria-label="[^"]+"/.test(m[1])) wrong.push(`line ${line(m.index)}: a button that holds only an icon has no aria-label`);
 for (const m of body.matchAll(/<svg class="amb-icon[^"]*"(?![^>]*aria-hidden="true")/g)) wrong.push(`line ${line(m.index)}: an icon without aria-hidden="true"`);
 for (const m of body.matchAll(new RegExp("[" + String.fromCharCode(0x2013, 0x2014) + "]", "g"))) wrong.push(`line ${line(m.index)}: an en or em dash`);
+/* a dash by its name or its number is the same dash to whoever reads the page */
+for (const m of body.matchAll(/&(?:[mn]dash;|#0*821[12](?![0-9])|#[xX]0*201[34](?![0-9a-fA-F]))/g)) wrong.push(`line ${line(m.index)}: an en or em dash, written by its name or its number (${m[0]}): write a comma, a colon or the word "to"`);
 for (const m of body.matchAll(/<(html|head|body)\b/g)) wrong.push(`line ${line(m.index)}: a <${m[1]}> tag (write only what stands inside the page)`);
 for (const m of body.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) if (!/class="[^"]*\bamb-/.test(m[2]) && !/type="hidden"/.test(m[2])) wrong.push(`line ${line(m.index)}: a bare <${m[1]}> (a field's control carries amb-input, a switch amb-switch, a file input amb-vh inside .amb-drop)`);
 const count = (re) => (body.match(re) || []).length;
@@ -84,6 +87,9 @@ body.split(/(?=<div class="amb-shell)/).slice(1).forEach((s, i) => {
 });
 if (!/class="[^"]*\bamb-shell\b/.test(body)) wrong.push("no .amb-shell: a page is one or more shells");
 for (const m of body.matchAll(/<div class="amb-shell[^"]*"(?![^>]*data-mood=)/g)) wrong.push(`line ${line(m.index)}: a shell with no data-mood`);
+/* a mood or a theme the system has not got draws nothing of its own, and a shell's is written on the page's own ground as it stands */
+for (const m of body.matchAll(/\sdata-mood="([^"]*)"/g)) if (!["lagoon", "flare", "dusk", "slate"].includes(m[1])) wrong.push(`line ${line(m.index)}: no mood called "${m[1]}": data-mood is lagoon, flare, dusk or slate`);
+for (const m of body.matchAll(/\sdata-theme="([^"]*)"/g)) if (!["light", "dark"].includes(m[1])) wrong.push(`line ${line(m.index)}: no theme called "${m[1]}": data-theme is light or dark, and a page with none follows the device`);
 /* ---- the page as a tree, for the rules that turn on what stands inside what ---- */
 const VOID = new Set(["input", "br", "img", "hr", "use", "polyline", "polygon", "path", "circle", "rect", "line", "col", "wbr"]);
 const top = { tag: "#top", attrs: "", cls: [], kids: [] };
