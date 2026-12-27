@@ -187,9 +187,9 @@
    A title with no kicker, or one that is hidden, starts where the others do: the row is laid out from its end, so alone it stood there.
    And a window under 320px wide is no phone held sideways: it is one held upright whose reader has zoomed in (384 by 780 at 165% is 233 by 473),
    where the title and its kicker in one line stood past the window's edge. They did in half of a split screen at a larger text too (360 by 380 at
-   200%): under 18 of the reader's own ems the hero keeps its upright shape, but from 440px, where the line has its room at any size */
+   200%): under 18 of the reader's own ems the hero keeps its upright shape, but from 440px, where the line has its room up to twice the size */
 @media (max-height: 479.98px) and (min-width: 320px) {
-  @container amb (max-width: 959.98px) and ((min-width: 18rem) or (min-width: 440px)) {
+  @container amb (max-width: 959.98px) and ((min-width: 18rem) or ((min-width: 440px) and (min-width: 13.75rem))) {
     .amb-hero--lead { flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: var(--amb-space-4); padding: calc(var(--amb-safe-top) + var(--amb-space-2)) calc(var(--amb-inset-r, 0px) + var(--amb-space-4) + var(--amb-bar-room, 0px)) var(--amb-space-2) calc(var(--amb-inset-l, 0px) + var(--amb-space-4) + var(--amb-bar-start, 0px)); }
     .amb-hero--lead > .amb-hero__kicker { max-width: none; }
     .amb-hero--lead > .amb-hero__title { margin: 0; margin-inline-end: auto; font-size: var(--amb-text-title2); line-height: max(1.1em, min(var(--amb-tap), 99 * (var(--amb-bar-start, 0px) + var(--amb-bar-room, 0px)))); }
@@ -2865,6 +2865,12 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   /* a part of the bar's width counts as nothing while the bar's own least width is worked out, and here the mini takes all it can (0.7.93): so a tap
      each, said outright, and 8px between two words, which at a larger text ran into each other */
   .amb-dock > .amb-mini:not([hidden]) ~ .amb-tabbar > .amb-tab { min-width: var(--amb-tap); padding-inline: var(--amb-space-1); }
+  /* and under 38 of the reader's own ems six names and a pill in the mini have no room for each other, and the pill ran out of the window: a tab
+     shows its glyph alone, as it does on a phone under twenty (Large text, below) */
+  @container amb (max-width: 37.99rem) {
+    .amb-dock > .amb-mini:not([hidden]) ~ .amb-tabbar > .amb-tab > span:not(.amb-tab__count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .amb-dock > .amb-mini:not([hidden]) ~ .amb-tabbar > .amb-tab[aria-current="page"]::after { content: ""; width: 1.25rem; height: 3px; border-radius: 2px; background: currentColor; }
+  }
   .amb-shell:has(> .amb-dock > .amb-mini:not([hidden])) {
     --amb-foot-mini: 0px;
   }

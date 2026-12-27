@@ -47,11 +47,14 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
   between its words: a count of two figures stood one over the other and read as two, beside a long name at the ordinary size as well; and a row that
   opens stacks its value under its name. A figure dropped under its row's words wraps where the line does not hold it, and no longer pushes the page.
   A thumb's words stop at 16px, as the thumb stops at 56px.
-- **A phone upright, zoomed, and half of a split screen.** At 165% a phone of 384 by 780 has a window of 233 by 473, as short as a phone held sideways,
-  and a lead hero took that layout: its title was cut at the start, and five tabs ran past their bar. Half of a split screen at a larger text did the
-  same: at 200% "Settings" began 30px past the edge of 360 by 380. The layout is for a window of 320px and over now, and of 18 of the reader's own ems
-  or 440px, which keeps it under an open keyboard and in half of a split screen at the ordinary size. Tabs give way under a tap's width before they
-  leave the bar; beside a mini bar they keep a tap each, and their words, which ran into each other at 150%, stand 8px apart.
+- **A phone upright, zoomed, and half of a split screen.** At 165% a phone of 384 by 780 has a window of 233 by 473, as short as a phone held
+  sideways, and a lead hero took that layout: its title was cut at the start, and five tabs ran past their bar. Half of a split screen at a larger
+  text did the same: at 200% "Settings" began past the left edge of 360 by 380. The layout is for a window of 320px and over now, and of 18 of the
+  reader's own ems, or of 440px up to twice the size, which keeps it under an open keyboard and in half of a split screen at the ordinary size. Tabs
+  give way under a tap's width before they leave the bar.
+- **Beside a mini bar**, on a phone held sideways, a tab keeps a tap's width at any size of text, and its words, which ran into each other at 150%,
+  stand 8px from the next tab's. Under 38 of the reader's own ems the tabs show their glyphs alone, as on a phone under twenty: six names and a pill
+  in the mini bar had no room for each other there, and the pill ran out of the window.
 - Two things more came with them. Held sideways the title's line is a tap tall beside a circle (the hero 60px, not 40): 40px ended above the bar's
   foot, which `ambient.js` reads as a hero that has gone under the bar, so title and kicker were cut away at rest. And a way back that an app hides,
   not takes out, no longer lets the bar's other end slide to the start.
@@ -75,16 +78,19 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
   words cut at 360px, an area of three capitals (USJ 9) refused as a sum, a check that a part's height named the space under the glass and so passed
   for standing on it, and a line of the guide that sent a screen with a way back to a title two circles cover from about nine letters: it sends it
   to the hero whose title stands under them. The first mend offered for the hero asked for the window's shape; it made half of a split screen taller
-  for everybody, so the one taken asks for the room in the reader's own text.
-- Proved, in Chromium in the owner's face (`scripts/face.mjs`), on the two together: the build, 237 checks (10 new), 2,632 cases of the prover (80
-  new) and all 108 looks in one run, fifteen of them new. The height in ten windows: told 56px more than is seen, in a browser older than the units,
-  under a keyboard that resizes the page with a sheet's field in hand, and on two desktops and an iPhone, where the shell, the dock or rail and every
-  sheet stand as they do with `100dvh` written out. The year read as pixels in 10 views, in light, dark, forced colours and print. 48
-  views held sideways, 112 with a way back, 198 of a kicker beside the circles at three sizes of text, 16 of long names in lists from 280px to 1,440,
-  30 of a lede's act and 30 of an agenda, settings and a list, at five sizes of text, 140 of a phone zoomed or in half of a split screen, and 120 of
-  tabs beside a mini bar. A long form gone through with Tab and back at 320 by 640, at 384 by 780 and at 150% text, over a foot of one pill, of two, of
-  a pill and words, and of what a save could not do. 228 breaks, each caught alone by `scripts/mutate.mjs`: ten of them passed at first, and the looks
-  now read what those broke, while a line whose break changed nothing was taken out. And 56 of 0.7.92's, written again from its lines, each caught too.
+  for everybody, so the one taken asks for the room in the reader's own text. A fourth then read those mends alone, and four things more stood and
+  are mended: the pill in the mini bar, a hero cut again past twice the size of text, a sum in another money (SGD 41) taken for an area's name, and
+  the check of the foot, which took a room kept at it for the foot itself.
+- Proved, in Chromium in the owner's face (`scripts/face.mjs`), on the two together: the build, 237 checks (10 new), 2,633 cases of the prover (81
+  new) and all 108 looks in one run, fifteen of them new, the two whose lines changed after it drawn again. The height in ten windows: told 56px
+  more than is seen, in a browser older than the units, under a keyboard that resizes the page with a sheet's field in hand, and on two desktops and
+  an iPhone, where the shell, the dock or rail and every sheet stand as they do with `100dvh` written out. The year read as pixels in 10 views, in
+  light, dark, forced colours and print. 48 views held sideways, 112 with a way back, 198 of a kicker beside the circles at three sizes of text, 16
+  of long names in lists from 280px to 1,440, 30 of a lede's act and 30 of an agenda, settings and a list, at five sizes of text, 168 of a phone
+  zoomed or in half of a split screen, and 240 of tabs beside a mini bar. A long form gone through with Tab and back at 320 by 640, at 384 by 780
+  and at 150% text, over a foot of one pill, of two, of a pill and words, and of what a save could not do. 238 breaks, each caught alone by
+  `scripts/mutate.mjs`: ten of them passed at first, and the looks now read what those broke, while a line whose break changed nothing was taken
+  out. And 56 of 0.7.92's, written again from its lines, each caught too.
 - Against 0.7.91's own stylesheets, at 1440 by 900, at 1180 by 820 and on an iPhone either way up, `--amb-h` is the window to the pixel and no box of
   a shell, a dock, a rail or a sheet moved; and in 22 windows a lede at the ordinary size of text is the same picture to the byte. The lines for a
   larger text move nothing drawn on the specimen at the ordinary size, in its 8 pages at 8 widths: one box alone is narrower, a lede's figure's, its

@@ -3162,6 +3162,7 @@ CASES.push(
       ["agenda 93: an area of three capitals and a figure as it stands", A("Lakeside, 3 nights", "USJ 9, 3 nights"), null],
       ["agenda 93: an area of three capitals as it stands", A("Lakeside, 3 nights", "USJ, 3 nights"), null],
       ["agenda 93: a sum of ringgit where the area stands, its nights after it", A("Lakeside, 3 nights", "MYR 41, 3 nights"), 'a figure reads "MYR 41, 3 nights"'],
+      ["agenda 93: a sum in another money where the area stands, its nights after it", A("Lakeside, 3 nights", "SGD 41, 3 nights"), 'a figure reads "SGD 41, 3 nights"'],
       ["agenda 93: an area of three capitals on a chip of no kind", A(LAKE + '<span class="amb-agenda__name">Lake Lodge</span><span class="amb-agenda__figure">Lakeside', LAKE.replace(" amb-kind-5", "").replace('<span class="amb-chip__dot"></span>', "") + '<span class="amb-agenda__name">Lake Lodge</span><span class="amb-agenda__figure">USJ 9'), 'a figure reads "USJ 9, 3 nights"'],
       ["agenda 93: a stay twice on one day", A(chip("Quay Rooms", 1, "Riverside"), chip("Quay Rooms", 1, "Riverside").repeat(2)), "Quay Rooms stands twice on one agenda"],
       ["agenda 93: a stay on a rail and on its day", A('<div class="amb-agenda">', `<div class="amb-agenda">${AGRAILS.replace(AGC("Juniper Kitchens", "MYR 2,670.00"), chip("River House", 1, "Riverside"))}`), "River House stands twice on one agenda"],

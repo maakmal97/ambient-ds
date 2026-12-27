@@ -103,7 +103,10 @@ ok("every type token is 12px or more", SIZES.length >= 11 && SIZES.every((m) => 
   /* a keyboard that covers a page shrinks the visual viewport alone: a script that sized a part by it would undo the two tokens */
   const follows = readdirSync(resolve(ROOT, "src")).filter((f) => /visualViewport|--amb-(?:h|under)\b.*setProperty|setProperty\([^)]*--amb-(?:h|under)\b/.test(read("src", f)));
   ok("nothing in src reads the visual viewport or sets --amb-h by script: a keyboard moves neither the height nor what stands on it", !follows.length, follows.join(", "));
-  const loose = [...ambient.matchAll(/([^{}]+)\{([^{}]*position\s*:\s*fixed[^{}]*)\}/gi)].filter((m) => !/(?:bottom|inset[\w-]*)\s*:[^;]*var\(\s*--amb-under\b/i.test(m[2]) && m[1].trim() !== ".amb-toast[popover]").map((m) => m[1].trim());
+  /* what a rule writes at its foot: the last of bottom and inset, and of an inset's sides the one at the foot. A space inside brackets parts nothing */
+  const sides = (v) => { for (let was = ""; was !== v;) { was = v; v = v.replace(/\(([^()]*)\)/g, (_, x) => "<" + x.replace(/\s+/g, "") + ">"); } return v.trim().split(/\s+/); };
+  const foot = (rule) => [...rule.matchAll(/(?:^|[;\s])(bottom|inset(?:-block(?:-end)?)?)\s*:\s*([^;]+)/gi)].map(([, p, v]) => { const s = sides(v); return (/^inset$/i.test(p) && s[2]) || (/^inset-block$/i.test(p) && s[1]) || s[0]; }).pop() || "";
+  const loose = [...ambient.matchAll(/([^{}]+)\{([^{}]*position\s*:\s*fixed[^{}]*)\}/gi)].filter((m) => !/<--amb-under\b/.test(foot(m[2])) && m[1].trim() !== ".amb-toast[popover]").map((m) => m[1].trim());
   ok("what is fixed to the window stands on --amb-under (the toast alone, which comes from the top, does not)", !loose.length, loose.join(", "));
   ok("a sheet stands on --amb-under at both widths, since it is fixed to the window's foot", /\.amb-sheet \{ position: fixed; inset: auto 0 var\(--amb-under\) 0;/.test(ambient.replace(/\s+/g, " ")) && /\.amb-sheet \{ --amb-sheet-end: var\(--amb-space-5\); inset: 0 0 var\(--amb-under\) 0;/.test(ambient));
 }

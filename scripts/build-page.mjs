@@ -1201,6 +1201,8 @@ for (const s of find(top, is("amb-stack"))) if (s.parent.cls.includes("amb-stack
 /* the words as a reader hears them: each part apart, so MYR and its figure stay two words */
 const spoken = (n) => (n.text !== undefined ? n.text : n.kids.map(spoken).join(" ")).replace(/\s+/g, " ").trim();
 const moneyOk = (n) => { const t = spoken(n); return !/^[A-Z]{3}\b/.test(t) || /^[A-Z]{3} \d{1,3}(,\d{3})*\.\d{2}$/.test(t); };
+/* the codes nobody takes for an area's name, on an agenda's chip, where USJ 9 is one */
+const CODES = ["MYR", "SGD", "IDR", "THB", "PHP", "VND", "HKD", "TWD", "CNY", "JPY", "KRW", "INR", "AUD", "NZD", "USD", "CAD", "GBP", "EUR", "CHF", "AED", "SAR", "TRY"];
 const MONEY_FIX = (n) => `a figure reads "${spoken(n)}": money is the code, commas in the thousands and two decimals, MYR 4,944.00`;
 const TODO = { Overdue: "neg", Due: "warn", Open: "", Watch: "", Done: "pos" };
 for (const t of find(top, is("amb-task"))) {
@@ -1436,7 +1438,7 @@ for (const c of find(top, is("amb-agenda"))) {
         else hues.set(kinds[0], word);
       }
       figured.push(!!fig);
-      if (fig && !moneyOk(fig) && !(kinds.length && /^(?!MYR)[A-Z]{3}(?: \d{1,2})?, /.test(spoken(fig)))) bad(fig, MONEY_FIX(fig));
+      if (fig && !moneyOk(fig) && !(kinds.length && /^[A-Z]{3}(?: \d{1,2})?, /.test(spoken(fig)) && !CODES.includes(spoken(fig).slice(0, 3)))) bad(fig, MONEY_FIX(fig));
       const key = name.toLowerCase(), twin = seen.get(key);
       if (twin && !(twin.kind && kinds.length && twin.where === "on a day" && twin.list !== list)) bad(b, `${name} stands twice on one agenda: a name sits in one place, on its rail or on its day, and two of one name are told apart in the name (${name}, Port Street). A stay that carries its kind may stand again on another day`);
       seen.set(key, { kind: kinds.length > 0, where, list });
