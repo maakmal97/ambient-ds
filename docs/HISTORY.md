@@ -3,6 +3,23 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.90, every app's icon from one recipe (27 Dec 2026 MYT)
+
+- **The owner's word of 27 Dec 2026: "Make sure all the app icon or browser icon, has a consistent design"**, and his four groups: the three Salt
+  apps; QR and the vault; the mail connectors and Stay Ledger; Ambient's pages. Five drawings of icons stood in five repositories. They are now
+  one, `scripts/app-icons.mjs`: the recipe he picked on 17 Dec 2026 ("Glass"), a mood a group (his answer, "One colour per group"), a mark an app.
+- `npm run build` writes `icons/`, two SVG files an app; `--png` writes an app's own files at the sizes it asks for. The specimen shows all
+  nine, wears Ambient's own in its tab, and a page built to stand alone carries it too. `specimen/icon.svg` is gone.
+- The build refuses a group in two moods, two apps with one mark, and a mood where the white mark falls under 3:1 anywhere it may stand.
+  The lowest is 3.43:1, on Slate at home.
+- **Names**: Salt QR is Money QR and the vault is Money Vault on every current page here (his choice of 27 Dec 2026). History keeps the old.
+- Proved: Salt Counter's home icon comes out the same to the pixel as the one it ships, and Money QR's within 3 in 255, from another
+  rasteriser. Tabs differ from both along their round corners alone. At home every mark stands inside the circle
+  Android's mask keeps, centred within 2px of 512 by its own bounds.
+  Six breaks of the check, each caught alone: a group in two moods, a mark twice, a thicker glass, a paler mood, a file edited by hand, a file of no
+  app. The specimen read at 390 and 1180 with nothing refused; every look runs on GitHub's machine before this lands.
+- Not tried on a phone's home screen: each app does that with its own files.
+
 ## 0.7.89, a link's words are its own (27 Dec 2026 MYT)
 
 - **The owner's word of 27 Dec 2026: "fix the chat link faults in Ambient too".** Two links on lines that follow each other, in a chat line

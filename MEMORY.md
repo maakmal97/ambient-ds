@@ -11,7 +11,7 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
   moment, and retiring salt-ds, which the sealed statement pages of `salt-command` still read.
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb (CLAUDE.md section 6). Its own
   `project/design-system.json`, `lastChange`, names the commit it was built from: diff against that.
-- Consumers pull for themselves, each by its own tool and lock file: Salt Command (Salt Desk, Salt Admin, Salt Counter), Salt QR
+- Consumers pull for themselves, each by its own tool and lock file: Salt Command (Salt Desk, Salt Admin, Salt Counter), Money QR
   (`qr-command`) and the vault (`qr-vault`). What each carries: its `tools/ambient.lock.json`.
 - The computer was lost on 17 Dec 2026 and there is none. Night Clock, a screensaver that took the dark tokens, stood on it, and so did the
   weekly `tooling-review` page: no schedule in the cloud builds that page (read 27 Dec 2026). Neither needs anything until he has one.
@@ -21,10 +21,13 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 
 ## Decisions (the owner's)
 
+- The apps stand in four groups, one mood a group on their icons ("One colour per group", 27 Dec 2026): Salt Desk, Salt Admin and Salt Counter
+  on Flare; Money QR and Money Vault (Salt QR and Vault until that day, his choice) on Lagoon; iCloud Mail, Yahoo Mail and Stay Ledger on
+  Dusk; Ambient's own pages on Slate. The repositories and the components `ScreenSaltQR...` keep their names. An icon's mood is not the app's.
 - Name Ambient; prefix `amb-` for classes and `--amb-` for tokens. System font stack, no font file. Light and soft dark.
 - Moods follow the rails, then the account kinds: Lagoon, Flare, Dusk; and Slate for the system at rest. A card may keep its dark face in
   a light page (`data-theme="dark"` on `.amb-card`).
-- Salt QR's thumb stays 56px. An element thumb's word and figure are 9px in it ("Yes, tiny at 9px", 20 Dec 2026).
+- Money QR's thumb stays 56px. An element thumb's word and figure are 9px in it ("Yes, tiny at 9px", 20 Dec 2026).
 - The consolidation: Afif Studio is removed only after the move, on his typed yes at that moment. Skye Renewables stays and is
   maintained; Ambient learns its craft and never takes its brand. The best of each is taken, adjusted to Ambient's rules.
 - On Salt Admin, Salt Desk and Salt Counter each person chooses the mood and the mode, asked once and kept (his word of 27 Dec 2026), by name on every

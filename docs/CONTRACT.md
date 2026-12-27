@@ -1,7 +1,7 @@
 # The pull contract
 
-How an app takes its design from Ambient. Three repositories do: `qr-command` (Salt QR), `qr-vault`
-(the finance vault) and `salt-command` (Salt Desk, Salt Admin and Salt Counter). None can load
+How an app takes its design from Ambient. Three repositories do: `qr-command` (Money QR), `qr-vault`
+(Money Vault) and `salt-command` (Salt Desk, Salt Admin and Salt Counter). None can load
 anything at run time (`default-src 'none'`, `script-src 'self'`), so each carries a copy, and each
 build refuses to ship while its copy differs from this repo.
 
@@ -17,6 +17,11 @@ build refuses to ship while its copy differs from this repo.
 
 There are no font files: the type is the system's own face on each device, so `FONT_FILES` is
 empty and nothing is hashed, copied or precached for it.
+
+An app's own icon, on the home screen and in a browser's tab, is drawn here too, by `scripts/app-icons.mjs`: one recipe, a mood
+for each group of apps and a mark for each app. The app's own icon tool runs
+`node scripts/app-icons.mjs --png <app> <folder> <name>=<px> ...` against this checkout and commits the files it writes; it holds no
+drawing. That app need not carry anything else of the system: the two mail connectors and Stay Ledger take their icons so.
 
 A carried file or block is never edited in the app. The app's own CSS names no colour: it reads
 tokens. A part the system lacks is asked for here, added here, the version raised, and pulled.
@@ -44,7 +49,7 @@ machine (a CI runner has none). It fails when a copy was edited by hand, when a 
 preview, and when a clean `main` of the design system beside the app has since changed a file
 the app carries. The app's build imports `matches()` and stops on drift; the tool also exports
 `drift()`, `lock()`, `tokens()`, `carried()`, `version()`, `fontsMatch()`, `FONT_FILES`, `BEGIN`
-and `END`, the names Salt QR's build already imports from its present tool.
+and `END`, the names Money QR's build already imports from its present tool.
 
 The markers, on lines of their own in the stylesheet:
 
@@ -70,8 +75,8 @@ after a pull, in order.
 
 | App | Its pull | Its build after the pull |
 |---|---|---|
-| Salt QR (`qr-command`) | `node tools/designsync.mjs --pull` | `npm run build` |
-| The vault (`qr-vault`) | `node tools/designsync.mjs --pull` | `npm run build` |
+| Money QR (`qr-command`) | `node tools/designsync.mjs --pull` | `npm run build` |
+| Money Vault (`qr-vault`) | `node tools/designsync.mjs --pull` | `npm run build` |
 | Salt Command (`salt-command`) | `node tools/ambientsync.mjs --pull` | `node tools/stmt-style.mjs --sync`, `node tools/ordersync.mjs --sync`, `node tools/designsync.mjs --sync`, then `npm run build` |
 
 In Salt Command `ambientsync.mjs` writes the copy into `design/ambient/`; `stmt-style.mjs` carries it to
@@ -85,7 +90,7 @@ kept for the sealed statement pages alone.
   inside it; `.amb-appbar`, `.amb-dock` and a toast float over it.
 - A mood is `data-mood="lagoon|flare|dusk|slate"` on the shell, or on any part (a thumb, a card).
   Change it with `Ambient.mood(name, element)` so the colours glide.
-- The mood may follow the hour, as Salt QR's does (rule 14): Lagoon by day, Flare from 16:00, Dusk
+- The mood may follow the hour, as Money QR's does (rule 14): Lagoon by day, Flare from 16:00, Dusk
   from 19:00, Lagoon again from 05:00, each turn blended over the hour. A page opts in with
   `data-amb-hour` beside `data-mood` on its shell (`<div class="amb-shell" data-mood="lagoon"
   data-amb-hour>`), an app on `<html>`, and loads `hour.js` in `<head>`, before the body, so the
@@ -225,9 +230,9 @@ the first line of `src/tokens.css`; an app records the version and commit it pul
 
 ## 7. What the apps' own suites hold Ambient to
 
-- Salt QR's suite looks for the no-scrollbar rule in the exact words `src/tokens.css` writes it, once each, and refuses
+- Money QR's suite looks for the no-scrollbar rule in the exact words `src/tokens.css` writes it, once each, and refuses
   `filter: blur` in the app's own stylesheet, which carries the tokens.
 - `overflow-x: auto` appears in Ambient twice: on a sliding segment's own box (`amb-segment--slide`, 0.7.32) and on a wide
   table's own frame (`amb-wide`, 0.7.38), never on a page or a pane.
-- Salt QR's thumb is 56px in its own code (`THUMB`) and here (`--amb-thumb`): one number.
-- Salt QR's `data.js` keeps its shape: Salt Counter reads it, and nothing here touches it.
+- Money QR's thumb is 56px in its own code (`THUMB`) and here (`--amb-thumb`): one number.
+- Money QR's `data.js` keeps its shape: Salt Counter reads it, and nothing here touches it.

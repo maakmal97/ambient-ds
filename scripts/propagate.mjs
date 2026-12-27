@@ -9,7 +9,7 @@
  *
  * Each app must be a worktree on a branch of its own, clean. A path left out defaults to the
  * sibling checkout, which is refused if it sits on main or master. Each app has its own sync tool
- * (CONSUMERS below): tools/designsync.mjs in Salt QR and the vault, tools/ambientsync.mjs in Salt
+ * (CONSUMERS below): tools/designsync.mjs in Money QR and the vault, tools/ambientsync.mjs in Salt
  * Command, whose designsync.mjs sets the pulled files into the Desk's page. An app whose tool does not
  * name ambient-ds is skipped. Only main is pulled: --preview pulls this branch as it stands, never to
  * ship. */

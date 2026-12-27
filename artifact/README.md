@@ -1,12 +1,12 @@
 Ambient is the main design system. Each screen takes the colour of what it holds, the way a music player takes the colour of the album it plays: a mood floods the top of the screen, glass floats over it, and one solid pill is the thing to press.
 
-Version {{VERSION}} holds the parts of the apps that stand on it, **Salt QR** (how to pay an account), **the finance vault** (accounts, cards, loans, statements) and **the Salt apps** (Salt Desk, Salt Admin, Salt Counter), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, a **paper** (a document made for print), the parts of a **work screen** (approvals, to-dos, an inbox, a journal, a conversation, codes, quantities, choices and settings), the parts of a **place** (a map drawn in the page, the key it is read against, a path of stops and a Wi-Fi card), and a **system explained** (a request followed through it, a drawing of how it is wired). A part that is not listed in section 10 does not exist.
+Version {{VERSION}} holds the parts of the apps that stand on it, **Money QR** (how to pay an account), **Money Vault** (accounts, cards, loans, statements) and **the Salt apps** (Salt Desk, Salt Admin, Salt Counter), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, a **paper** (a document made for print), the parts of a **work screen** (approvals, to-dos, an inbox, a journal, a conversation, codes, quantities, choices and settings), the parts of a **place** (a map drawn in the page, the key it is read against, a path of stops and a Wi-Fi card), and a **system explained** (a request followed through it, a drawing of how it is wired). A part that is not listed in section 10 does not exist.
 
 ## 1. Which job is this? Decide first
 
 | If you are asked to | Do this |
 |---|---|
-| Build or change a screen inside an app that carries Ambient: Salt QR (the repository `qr-command`), the vault (`qr-vault`), Salt Desk, Salt Admin or Salt Counter (`salt-command`) | Work in the app's repository, by its own `CLAUDE.md`. It carries its own copy of Ambient, pulled from a clean `main` of the repository `ambient-ds` by a tool of its own: `node tools/designsync.mjs --pull` in `qr-command` and `qr-vault`, `node tools/ambientsync.mjs --pull` in `salt-command`. The same tool with `--check` says whether the copy is whole. Never copy files from this page into an app. Never edit the text between the two `DESIGN tokens` marker lines, or `ambient.css`, `ambient.js`, `hour.js` or `icons.svg` inside an app. Write markup with the classes listed here. |
+| Build or change a screen inside an app that carries Ambient: Money QR (the repository `qr-command`), Money Vault (`qr-vault`), Salt Desk, Salt Admin or Salt Counter (`salt-command`) | Work in the app's repository, by its own `CLAUDE.md`. It carries its own copy of Ambient, pulled from a clean `main` of the repository `ambient-ds` by a tool of its own: `node tools/designsync.mjs --pull` in `qr-command` and `qr-vault`, `node tools/ambientsync.mjs --pull` in `salt-command`. The same tool with `--check` says whether the copy is whole. Never copy files from this page into an app. Never edit the text between the two `DESIGN tokens` marker lines, or `ambient.css`, `ambient.js`, `hour.js` or `icons.svg` inside an app. Write markup with the classes listed here. |
 | Make a mock-up of a screen, or a board of several screens | Follow section 2, steps 1 to 5. |
 | Write a report, a plan, a memo, a review or a board of work: a page that is read | Follow section 2, "A document". |
 | Build a dashboard, or put a chart in a page: bars, lines, shares of a whole, a month by its days, a strip of rates | Follow section 2, "A page of data". |
@@ -460,7 +460,7 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 
 ## 3. Moods: the colour of a screen
 
-| Mood | Attribute | Use it for | Salt QR's rail |
+| Mood | Attribute | Use it for | Money QR's rail |
 |---|---|---|---|
 | Lagoon | `data-mood="lagoon"` | Savings, deposits, current accounts. The default. | DuitNow QR |
 | Flare | `data-mood="flare"` | Cards and spending. | JomPAY |
@@ -480,7 +480,7 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 - Leave light and dark to the device. Some finished screens carry `data-theme="dark"` to show the system in that mode: take it off when you copy one, unless your screen must stay dark. `data-theme="dark"` or `data-theme="light"` on any element holds that element to one mode. The nearest `data-theme` and the nearest `data-mood` win, however they are nested.
 - Dark is a twilight ground, never black.
 - Change a mood in script with `Ambient.mood("dusk", shell)` so the colours glide.
-- In the Salt apps (Salt Desk, Salt Admin, Salt Counter) each person chooses the mood and the mode, and the app keeps the choice (`ThemeChoice`; the owner's word of 27 Dec 2026). So no part of a Salt screen may rely on its mood to say anything, and a mock-up of one is Lagoon unless another is asked for. The market's heat is said in a word on a staff screen, in the hero's chip: `<span class="amb-chip amb-chip--glass">Supply tight</span>`; a neutral market has no chip, and a soft one is said by the price, `<span class="amb-chip amb-chip--pos">3.0% under last week</span>`. A customer at the Counter is never told the heat. Heat is never good or bad, so gain and loss keep `amb-pos` and `amb-neg`. The books an app sells are told apart by kind, never by mood: section 4. In Salt QR a mood is a payment rail, as the table says.
+- In the Salt apps (Salt Desk, Salt Admin, Salt Counter) each person chooses the mood and the mode, and the app keeps the choice (`ThemeChoice`; the owner's word of 27 Dec 2026). So no part of a Salt screen may rely on its mood to say anything, and a mock-up of one is Lagoon unless another is asked for. The market's heat is said in a word on a staff screen, in the hero's chip: `<span class="amb-chip amb-chip--glass">Supply tight</span>`; a neutral market has no chip, and a soft one is said by the price, `<span class="amb-chip amb-chip--pos">3.0% under last week</span>`. A customer at the Counter is never told the heat. Heat is never good or bad, so gain and loss keep `amb-pos` and `amb-neg`. The books an app sells are told apart by kind, never by mood: section 4. In Money QR a mood is a payment rail, as the table says.
 
 ## 4. Colour: tokens only
 
@@ -514,7 +514,7 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 - Dates: `12 Nov 2026`, the day always two digits: `01 Jan 2027`. A month with no day (`December 2026`) goes in a sentence, never in a timeline's date. Times: 24-hour.
 - Sentence case. A label is short: a tab's label is ten letters or fewer; a button says what it does (`Unlock`, `Add statement`, `Copy`).
 - An error is a sentence that says what happened and what to do: `That passphrase does not open this vault.`
-- Sample data uses invented names only: Meridian Bank, Harbour Savings, Kite Wallet, Tide Pay Business, Atlas Card Services, Juniper Finance, Sample Trading Sdn Bhd, Sample Holder. Never a real person's name, a real account number or a real card number. Salt QR's build fails if its owner's name appears.
+- Sample data uses invented names only: Meridian Bank, Harbour Savings, Kite Wallet, Tide Pay Business, Atlas Card Services, Juniper Finance, Sample Trading Sdn Bhd, Sample Holder. Never a real person's name, a real account number or a real card number. Money QR's build fails if its owner's name appears.
 - An invented account number or reference is digits in groups of four for reading (`5123 0098 4471`) and the same digits with no spaces in `data-amb-copy`. A card is named by its last four digits (`ending 4821`).
 - Figures agree with each other: parts add up to the total shown, and a percentage, the words beside it and its meter are the same number.
 - No emoji.
@@ -525,6 +525,7 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 - Use one by name: `<svg class="amb-icon" aria-hidden="true"><use href="#amb-lock"/></svg>`. Sizes: `amb-icon` 24px, `amb-icon amb-icon--sm` 20px, `amb-icon amb-icon--xs` 14px.
 - A button that holds only an icon carries an `aria-label`.
 - No other icon set, no emoji, no SVG drawn by hand. A missing glyph is asked for.
+- An app's own icon, on the home screen and in a browser's tab, is never drawn in the app. The repository `ambient-ds` draws every app's from one recipe (`scripts/app-icons.mjs`), and the app's own tool writes its files from there. A new app's icon is asked for, as a missing glyph is.
 
 ## 8. Rules that cannot be broken
 

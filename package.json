@@ -1,12 +1,12 @@
 {
   "name": "ambient-ds",
-  "version": "0.7.89",
+  "version": "0.7.90",
   "private": true,
   "description": "Ambient: one design system for app screens, documents, pages of data, decks, print, the working screens of apps, places (a map, its key, a path of stops and a Wi-Fi card), and what the Salt apps draw: a hue for each kind of thing, and panes that scroll apart with a main action at their foot.",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-tokens.mjs && node scripts/build-specimen.mjs",
-    "check": "node scripts/build-tokens.mjs --check && node scripts/check.mjs && node scripts/build-artifact.mjs --check",
+    "build": "node scripts/build-tokens.mjs && node scripts/app-icons.mjs && node scripts/build-specimen.mjs",
+    "check": "node scripts/build-tokens.mjs --check && node scripts/app-icons.mjs --check && node scripts/check.mjs && node scripts/build-artifact.mjs --check",
     "serve": "node scripts/serve.mjs",
     "shoot": "node scripts/shoot.mjs",
     "prove": "node scripts/prove-rules.mjs",

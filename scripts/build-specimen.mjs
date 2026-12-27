@@ -2,7 +2,7 @@
 /* build-specimen.mjs: writes specimen/index.html, the page that shows the system whole.
  *
  * The page is an Ambient app: one shell, a screen that scrolls, a dock of five tabs that stands
- * up as a rail from 960px. Each screen of Salt QR and the vault stands in a frame of its own,
+ * up as a rail from 960px. Each screen of Money QR and the vault stands in a frame of its own,
  * which is a shell 390px wide, so it lays out as a phone at any width of page. Markup only: no
  * inline script, no inline style, no style attribute, nothing from another origin. Sample names
  * are invented; no real institution or person is in it. */
@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KINDS as KIND_LADDER } from "../src/palette.mjs";
+import { APPS } from "./app-icons.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (...p) => readFileSync(resolve(ROOT, ...p), "utf8").replace(/\r\n/g, "\n");
@@ -84,14 +85,14 @@ const moods = `<section id="moods" class="spec-anchor">
 <h2 class="amb-section">Moods <span class="amb-section__note">four, each in light and dark</span></h2>
 <div class="spec-block">
 <p class="spec-note">A mood is four seeds from the reference: a deep tone, two ribbons and a core of light. The build keeps each seed's hue and moves only its lightness, until the ink reads on it at 4.5:1 or better. Light is the page as drawn; dark follows the device, on a twilight ground that is never black.</p>
-<table class="amb-table amb-table--stack"><thead><tr><th>Mood</th><th>In the reference</th><th>In Salt QR</th><th>In the vault</th></tr></thead><tbody>
-${Object.values(CONTRAST.moods).map((m) => `<tr><td data-label="Mood"><strong>${m.name}</strong></td><td data-label="In the reference">${m.was}</td><td data-label="In Salt QR">${m.saltqr}</td><td data-label="In the vault">${m.vault}</td></tr>`).join("\n")}
+<table class="amb-table amb-table--stack"><thead><tr><th>Mood</th><th>In the reference</th><th>In Money QR</th><th>In the vault</th></tr></thead><tbody>
+${Object.values(CONTRAST.moods).map((m) => `<tr><td data-label="Mood"><strong>${m.name}</strong></td><td data-label="In the reference">${m.was}</td><td data-label="In Money QR">${m.saltqr}</td><td data-label="In the vault">${m.vault}</td></tr>`).join("\n")}
 </tbody></table>
 <p class="spec-note">${pairs} pairs of colour are measured on every build, and a pair under its floor stops the build. Each panel below shows a mood's colours and, for every ink, the lowest ratio it reaches on any ground it may sit on.</p>
 <div class="spec-grid">
 ${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => moodPanel(k, mode))).join("\n")}
 </div>
-${part("The hour", "A page stands on its mood: a document, a dashboard, a place and the ground round a paper on the mood's wash, its headline on the mood's flood fading into it, its tiles glass; an app's screen asks for the same with amb-screen--wash. A shell that carries data-amb-hour beside its data-mood follows the hour, as Salt QR does: Dusk turns to Lagoon at 05:00, Lagoon to Flare at 16:00 and Flare to Dusk at 19:00, each blended over an hour. src/hour.js reads the clock and sets data-amb-now (the mood at rest, or the two in a blend) and data-amb-turn (the minute into the blend) on the page's root; the stylesheet does the rest, so print and a page with no script keep the mood written, and Slate never turns. The three washes of the day, side by side, each with a tile of glass on it:",
+${part("The hour", "A page stands on its mood: a document, a dashboard, a place and the ground round a paper on the mood's wash, its headline on the mood's flood fading into it, its tiles glass; an app's screen asks for the same with amb-screen--wash. A shell that carries data-amb-hour beside its data-mood follows the hour, as Money QR does: Dusk turns to Lagoon at 05:00, Lagoon to Flare at 16:00 and Flare to Dusk at 19:00, each blended over an hour. src/hour.js reads the clock and sets data-amb-now (the mood at rest, or the two in a blend) and data-amb-turn (the minute into the blend) on the page's root; the stylesheet does the rest, so print and a page with no script keep the mood written, and Slate never turns. The three washes of the day, side by side, each with a tile of glass on it:",
   `<div class="spec-grid">${[["lagoon", "Lagoon", "05:00 to 16:00", "From Dusk over the hour from 05:00"], ["flare", "Flare", "16:00 to 19:00", "From Lagoon over the hour from 16:00"], ["dusk", "Dusk", "19:00 to 05:00", "From Flare over the hour from 19:00"]]
     .map(([k, name, when, turn]) => `<div class="spec-stage spec-stage--mesh amb-screen--wash" data-mood="${k}"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">${name}</span><span class="amb-tile__figure">${when}</span><span class="amb-tile__delta amb-muted">${turn}</span></div></div></div>`).join("\n")}</div>`, "spec-stage--col")}
 ${part("The accent", "Each mood has its own accent: Lagoon a teal at its own hue, Flare an orchid, Dusk a violet, and Slate the blue that was every mood's before 0.7.53. Each keeps its seed's hue and moves in lightness only as far as it reads as text on its mood's grounds, so it turns with the hour like the rest, and it is held apart from pos, neg and warn by lightness or, where they share one, by hue, for normal vision, a deuteranope and a protanope. The ink on an accent is one a mode. What wears it, in each mood and mode:",
@@ -104,7 +105,7 @@ const TYPE = [["display", "48", "An amount being entered"], ["large", "34", "A p
   ["title3", "20", "A section"], ["body", "17", "Running text, a plate's value"], ["callout", "16", "A row's title, a button, a field"],
   ["subhead", "15", "A blurb, a table"], ["footnote", "13", "A row's second line, a hint"], ["caption", "12", "A time, a tab, an eyebrow. The floor."]];
 const scale = `<section id="scale" class="spec-anchor">
-<h2 class="amb-section">Scale <span class="amb-section__note">type, corners, glass, motion</span></h2>
+<h2 class="amb-section">Scale <span class="amb-section__note">type, corners, glass, app icons, motion</span></h2>
 <div class="spec-block">
 <p class="spec-note">The type is the system's own face on each device, so no font is shipped: San Francisco on a Mac and an iPhone, Segoe UI on Windows, Roboto on Android. Nothing is set under 12px, and no field under 16px.</p>
 <table class="amb-table amb-table--stack"><thead><tr><th>Token</th><th>Size</th><th>Used for</th><th>Sample</th></tr></thead><tbody>
@@ -115,6 +116,13 @@ ${part("Glass", "What floats, or stands on the mesh, is clear glass: a thin fill
   `<span class="amb-tabbar spec-glass">Dock glass</span><span class="amb-mini spec-glass">Mini bar glass</span><span class="amb-glyph">${ic("lock")}</span>${circle("plus", "Clear glass")}<span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Glass for a few words</span>`, "spec-stage--mesh amb-mesh")}
 <p class="spec-note">What must be read over anything, or asks for an action, stays frosted and takes the lit rim alone: the save bar, the toast, a call and a chip in the app bar. A sheet, a pane, a list and a table are grounds, never clear glass.</p>
 ${more("Glass", `<span class="amb-savebar spec-glass"><span class="amb-savebar__text">2 changes not saved</span></span>`, "spec-stage--mesh amb-mesh")}
+<h3 class="spec-h3">App icons</h3>
+<p class="spec-note">One recipe for every app: a bold white mark on a disc of glass over the mood's mesh, on the home screen; the same mark larger and with no disc in a browser's tab. Each group of apps has one mood, and each app a mark of its own. An app never draws its own: it takes the files scripts/app-icons.mjs writes.</p>
+<div class="spec-grid">
+${Object.entries(Object.groupBy(Object.entries(APPS), ([, a]) => a.group)).map(([g, list]) => `<div class="spec-icons"><h4 class="amb-pane__title">${g}</h4><ul class="spec-icons__row">
+${list.map(([k, a]) => `<li class="spec-icon"><img class="spec-icon__home" src="../icons/${k}.svg" width="512" height="512" alt=""><span class="spec-icon__name"><img class="spec-icon__tab" src="../icons/${k}-tab.svg" width="512" height="512" alt="">${a.name}</span></li>`).join("\n")}
+</ul></div>`).join("\n")}
+</div>
 <h3 class="spec-h3">Motion</h3>
 <p class="spec-note">Two tiers, and only transform and opacity move. Under reduced motion both go to nothing, and no script waits for an animation to end.</p>
 <table class="amb-table amb-table--stack"><thead><tr><th>Tier</th><th>Tokens</th><th>Value</th><th>Moves</th></tr></thead><tbody>
@@ -1531,7 +1539,7 @@ ${part("Pill and circle", "The pill is the one solid object on the mesh. Circles
   `<div class="amb-cluster">${circle("swap", "Swap", "amb-circle--lg")}<button type="button" class="amb-pill" data-spec-toast="The pill was pressed">${ic("qr", "amb-icon--sm")}Show code</button>${circle("plus", "Add", "amb-circle--lg")}</div>`, "spec-stage--mesh amb-mesh")}
 ${more("Pill and circle", `<button type="button" class="amb-pill amb-pill--accent">Unlock</button><button type="button" class="amb-pill amb-pill--danger">Cancel order</button><button type="button" class="amb-pill amb-pill--quiet">${ic("key", "amb-icon--sm")}Use a passkey</button><button type="button" class="amb-pill amb-pill--sm">Save</button><button type="button" class="amb-pill" disabled>Not yet</button>${circle("back", "Back")}${circle("share", "Share")}${circle("more", "More", "amb-circle--plain")}`)}
 ${part("Chip", "An eyebrow, a count or a state. A state is always a word, never colour alone; a dot beside it takes the chip's tone.", `<span class="amb-chip">14 accounts</span><span class="amb-chip amb-chip--pos">Settled</span><span class="amb-chip amb-chip--warn">Pending</span><span class="amb-chip amb-chip--neg">Overdue</span><span class="amb-chip"><span class="amb-chip__dot"></span>Draft</span><span class="amb-chip amb-chip--pos"><span class="amb-chip__dot"></span>Live</span><span class="amb-chip amb-chip--warn"><span class="amb-chip__dot"></span>Held</span><span class="amb-chip amb-chip--neg"><span class="amb-chip__dot"></span>Down</span>`)}
-${part("Segment", "One choice of a few: Salt QR's rail switch. Here each rail carries its mood, so choosing one changes this page.",
+${part("Segment", "One choice of a few: Money QR's rail switch. Here each rail carries its mood, so choosing one changes this page.",
   `<div class="amb-segment" role="group" aria-label="Payment method"><button type="button" class="amb-segment__opt" aria-pressed="true" data-amb-mood="lagoon" value="qr">QR <span class="amb-segment__count">13</span></button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="dusk" value="transfer">Transfer <span class="amb-segment__count">14</span></button><button type="button" class="amb-segment__opt" aria-pressed="false" data-amb-mood="flare" value="jompay">JomPAY <span class="amb-segment__count">1</span></button></div>`)}
 ${part("Place head", "What every place of an app opens with under its title, nothing between: its parts as a segment, sliding sideways inside itself where more than fit, then its status, a live chip, the time, the state and at its end the indicators. The two rows are one height on every place and every width. A place with one view has no parts, so its status stands first; a filter never stands here.", placeHead, "spec-stage--col")}
 ${part("Status end of five", "Up to five controls at the end of the status, each named where the eye lands: the indicators and a link to another app as quiet pills, a glyph, a word and a count each, then the bell and the key as plain circles. Where the row cannot hold them beside Live, the time and the state, they take a line of their own under them; where the words do not fit, a glyph beside its count names each.", fullHead, "spec-stage--col")}
@@ -1774,17 +1782,17 @@ const screens = `<section id="screens" class="spec-anchor">
 <h2 class="amb-section">Screens <span class="amb-section__note">each a shell 390px wide</span></h2>
 <div class="spec-block"><p class="spec-note">Every frame is a real shell, so it scrolls and its parts work. Frames marked dark are held dark; the rest follow the button at the top right. All names and figures are invented.</p></div>
 <div class="spec-frames spec-pad">
-${frame("Salt QR: the accounts, on the QR rail", 'data-mood="lagoon"', `<div class="amb-appbar"><span></span>${circle("key", "Sign in")}</div>
+${frame("Money QR: the accounts, on the QR rail", 'data-mood="lagoon"', `<div class="amb-appbar"><span></span>${circle("key", "Sign in")}</div>
 <main class="amb-screen"><header class="amb-hero amb-mesh"><span class="amb-chip amb-chip--glass">14 accounts</span><h3 class="amb-hero__title">Accounts</h3><p class="amb-hero__sub">Choose one to show how to pay it</p></header>
 <div class="amb-stack"><div class="amb-segment" role="group" aria-label="Payment method">${railOpts("QR")}</div></div>
 <ul class="amb-list spec-pad">${ACCOUNTS.map((a) => `<li><button type="button" class="amb-row">${thumb(a.t, a.mood)}${text(a.name, a.tag)}</button></li>`).join("")}
 <li><button type="button" class="amb-row is-off">${thumb("JF")}${text("Juniper Finance", "Under maintenance")}</button></li></ul></main>`)}
-${frame("Salt QR: a code, opened from a payer's link (dark)", 'data-theme="dark" data-mood="lagoon"', `<div class="amb-appbar">${circle("back", "Accounts")}<span></span></div>
+${frame("Money QR: a code, opened from a payer's link (dark)", 'data-theme="dark" data-mood="lagoon"', `<div class="amb-appbar">${circle("back", "Accounts")}<span></span></div>
 <main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Meridian Bank</h3><p class="amb-hero__sub">DuitNow QR</p></header>
 <div class="amb-stack">${code("Press and hold the code to save it")}
 <div class="amb-plate">${plateRow("Amount", "MYR 250.00", true, { raw: "250.00" })}${plateRow("Reference", "INV-2041")}</div>
 <div class="spec-row"><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Return to order page</button><button type="button" class="amb-pill amb-pill--sm">Paid? Go back</button></div></div></main>`)}
-${frame("Salt QR: the same account on the Transfer rail", 'data-mood="dusk"', `<div class="amb-appbar">${circle("back", "Accounts")}<span></span></div>
+${frame("Money QR: the same account on the Transfer rail", 'data-mood="dusk"', `<div class="amb-appbar">${circle("back", "Accounts")}<span></span></div>
 <main class="amb-screen"><header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Meridian Bank</h3><p class="amb-hero__sub">DuitNow Transfer</p></header>
 <div class="amb-stack"><div class="amb-segment" role="group" aria-label="Payment method">${railOpts("Transfer")}</div>
 <div class="amb-plate">${plateRow("Bank", "Meridian Bank Berhad", false, { words: true })}${plateRow("Account number", "5123 0098 4471", true, { raw: "512300984471" })}${plateRow("Account holder", "Sample Trading Sdn Bhd", true, { words: true })}</div>
@@ -1868,7 +1876,7 @@ node tools/designsync.mjs --check</pre>
 <p class="spec-note">Here, to carry a change to every app that stands on Ambient:</p>
 <pre class="amb-code">npm run propagate -- --qr-command &lt;worktree&gt; --qr-vault &lt;worktree&gt; --salt-command &lt;worktree&gt;</pre>
 <h3 class="spec-h3">This page, measured as it stands</h3>
-<p class="spec-note">The page audits itself in the browser at the width it is shown, under the same Content-Security-Policy Salt QR's Worker sets.</p>
+<p class="spec-note">The page audits itself in the browser at the width it is shown, under the same Content-Security-Policy Money QR's Worker sets.</p>
 <pre class="amb-code" id="audit" role="status">Measuring</pre>
 </div>
 </section>`;
@@ -1908,7 +1916,7 @@ const html = `<!DOCTYPE html>
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>Ambient specimen</title>
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/ambient-tab.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/ambient.css">
 <link rel="stylesheet" href="./specimen.css">
@@ -1923,7 +1931,7 @@ ${SPRITE}
 <span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version ${VERSION}</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
-<p class="amb-hero__time">On Salt QR, the vault and the three Salt apps</p>
+<p class="amb-hero__time">On Money QR, the vault and the three Salt apps</p>
 <div class="amb-cluster"><a class="amb-circle amb-circle--lg" href="#parts" aria-label="Parts">${ic("grid")}</a><a class="amb-pill" href="#screens">See the screens</a><a class="amb-circle amb-circle--lg" href="#map" aria-label="Component map">${ic("doc")}</a></div>
 </header>
 <div class="amb-wrap amb-wrap--wide">
@@ -1970,7 +1978,7 @@ for (const d of DOCS) writeFileSync(resolve(ROOT, "specimen", d.file + ".html"),
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>Ambient specimen: ${d.title.toLowerCase()}</title>
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/ambient-tab.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/ambient.css">
 <link rel="stylesheet" href="./specimen.css">
@@ -1998,7 +2006,7 @@ writeFileSync(resolve(ROOT, "specimen", "wash.html"), `<!DOCTYPE html>
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>Ambient specimen: an app on its wash</title>
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/ambient-tab.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/ambient.css">
 <link rel="stylesheet" href="./specimen.css">

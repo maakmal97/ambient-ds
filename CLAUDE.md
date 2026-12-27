@@ -1,7 +1,7 @@
 # Ambient design system: how to work here
 
-This repo is the owner's main design system: the source of the look of his apps (Salt QR, the
-finance vault and the three Salt apps) and of his pages, reports and decks. Apps carry copies of it and their builds refuse to ship on drift, so a change is made
+This repo is the owner's main design system: the source of the look of his apps (Money QR, Money
+Vault and the three Salt apps) and of his pages, reports and decks. Apps carry copies of it and their builds refuse to ship on drift, so a change is made
 here first and pulled, never typed into an app.
 
 ## 1. Rules every change holds
@@ -27,7 +27,7 @@ here first and pulled, never typed into an app.
    `backdrop-filter` with a solid ground first.
 8. The system frames a payment code and never draws, rounds or covers one. Its thumb is 56px.
 9. A reset is written inside `:where()`, so one class always outranks it.
-10. Sample data is invented and neutral. The check sweeps for the owner's name by Salt QR's
+10. Sample data is invented and neutral. The check sweeps for the owner's name by Money QR's
     own rule; it must never appear here.
 11. British English. No em or en dash in any file.
 12. A chart's lengths are attributes of an inline SVG drawn in the data's own units, or a native
@@ -46,12 +46,14 @@ here first and pulled, never typed into an app.
     so print stays light). The stylesheet draws the flood, the wash and a break's mesh, never a
     class on the slide. What stands on the flood and the mesh is in `--amb-ink` alone (rule 4); the
     wash carries every ink measured on it, and its tiles are glass.
-14. The mood may follow the hour, as Salt QR's does (the owner's word of 04 Dec 2026), only by
+14. The mood may follow the hour, as Money QR's does (the owner's word of 04 Dec 2026), only by
     `data-amb-hour` beside `data-mood`, on a shell or an app's `<html>`. `src/hour.js` sets two
     attributes on `<html>` (`data-amb-now`, `data-amb-turn`) and the `content` of a `theme-color` meta, and
     nothing else; the colours of every minute are generated and measured in `scripts/build-tokens.mjs`,
     never set by a script. Print, a page with no script and a browser with no `color-mix()` show the
     written mood. Slate never turns.
+15. An app's icon is drawn here and nowhere else, by `scripts/app-icons.mjs`: a white mark on glass over a mood's mesh, a mood a
+    group and a mark an app (the owner's answer of 27 Dec 2026, "One colour per group"). An app's own tool writes its files from here.
 
 ## 2. The loop
 
@@ -76,7 +78,7 @@ system lacks is a gap to close here, never a reason for an app to draw its own.
 
 - Never type a change of look into an app (`qr-command`, `qr-vault`, `salt-command`). An app changes through its own pull
   tool, on a branch of its own, and ships by its own `CLAUDE.md`; where another session holds that app, agree who pulls.
-- Never change the shape of Salt QR's `data.js`: Salt Counter reads it.
+- Never change the shape of Money QR's `data.js`: Salt Counter reads it.
 - Tap to pay and NFC cannot be built by a page; say so, do not imitate them.
 
 ## 5. Taking a part from another system
