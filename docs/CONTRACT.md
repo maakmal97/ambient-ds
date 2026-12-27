@@ -72,9 +72,11 @@ nothing: each app commits, versions and ships by its own `CLAUDE.md`. An app who
 name `ambient-ds` is skipped and named.
 
 A version may change a part an app draws already, with the app's own markup as it was. 0.7.92 does: the height of the shell and of a
-sheet, the hero's line on a phone held sideways, a title beside a way back from 960px, the rows of a pane, a sum in a settings row and
-the figures of a legend. `docs/HISTORY.md` says it under "What a consumer sees change": read that for every version since the one the
-app's lock file names, and look at those screens before the app ships.
+sheet, the hero's line on a phone held sideways, a title beside a way back from 960px, the rows of a pane, a sum in a settings row, the
+figures of a legend, the ground of what floats in forced colours, where the focus rests in a sheet with a foot, the parts of a sliding
+segment, and at a larger text a lead hero's kicker, a lede's act, an agenda's dates, a setting's value, a figure dropped under its row and
+a thumb's words. `docs/HISTORY.md` says it under "What a consumer sees change": read that for every version since the one the app's lock
+file names, and look at those screens before the app ships.
 
 Each app is a line of `CONSUMERS` in `scripts/propagate.mjs`: its pull tool and what builds it
 after a pull, in order, and `at`, its folder, where the app is not a repository of its own. Such an app is given as that folder, its

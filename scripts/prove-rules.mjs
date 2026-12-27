@@ -3038,6 +3038,7 @@ CASES.push(
     const FULL = year(SET), PLAIN = year(SET.map((l) => l.map(([d, k]) => [d, k, 0])), "");
     const on = (html, ab) => { let t = html; for (let i = 0; i < ab.length; i += 2) { const u = t.replace(ab[i], () => ab[i + 1]); if (u === t) throw new Error("not in the year or the agenda: " + ab[i]); t = u; } return treed(t); };
     const Y = (...ab) => on(FULL, ab), P = (...ab) => on(PLAIN, ab), K1 = '<li><span class="amb-legend__key amb-kind-1"></span><span class="amb-legend__name">Riverside</span><span class="amb-legend__value">11<span class="amb-vh"> nights</span></span></li>';
+    const TIE = (more) => Y(JAN, JAN.replace('width="3"', 'width="2"'), '>5<span class="amb-vh"> nights, most in Riverside<', `>4<span class="amb-vh"> nights${more === null ? "" : ", most in Riverside" + more}<`, '<span class="amb-legend__value">11<', '<span class="amb-legend__value">10<');
     const JAN = '<rect class="amb-kind-1" x="2" y="0" width="3" height="1"/>', SVG = 'viewBox="0 0 31 1" preserveAspectRatio="none" aria-hidden="true"', FEB = 'width="28" height="1"/>';
     /* the agenda: two weeks' stays, its names in their kinds */
     const chip = (n, k, w) => `<li><button type="button" class="amb-agenda__chip amb-kind-${k}" data-amb-open="sheet-otp"><span class="amb-chip__dot"></span><span class="amb-agenda__name">${n}</span><span class="amb-agenda__figure">${w}, 3 nights</span></button></li>`;
@@ -3050,6 +3051,7 @@ CASES.push(
       ["year 92: a year not said, either February", Y("Every night of 2026", "Every night of the year", FEB, 'width="29" height="1"/>'), null],
       ["year 92: a month open beside the year", Y('class="amb-year__month"', 'class="amb-year__month" aria-current="true"'), null],
       ["year 92: a month that opens nothing", Y(/<button type="button" class="amb-year__month">([\s\S]*?)<\/button>/, FULL.match(/<button type="button" class="amb-year__month">([\s\S]*?)<\/button>/)[0].replace('<button type="button"', "<div").replace("</button>", "</div>")), null],
+      ["year 92: two places that share the most nights, both named", TIE(" and Old Town"), null],
       ["year 92: a place in the key with no nights this year", Y("</ul>", '<li><span class="amb-legend__key amb-kind-4"></span><span class="amb-legend__name">Hillside</span><span class="amb-legend__value">0<span class="amb-vh"> nights</span></span></li></ul>'), null],
       ["year 92: a year with no key", Y(/\n<ul class="amb-legend">[\s\S]*<\/ul>/, ""), "a year whose hues nothing names"],
       ["year 92: a key that leaves a kind out", Y(K1, ""), "a year's key that leaves out amb-kind-1"],
@@ -3085,6 +3087,7 @@ CASES.push(
       ["year 92: a count run into its word", Y('<span class="amb-vh"> nights, most in Riverside', '<span class="amb-vh">nights, most in Riverside'), "with a space before it"],
       ["year 92: one nights", Y('1<span class="amb-vh"> night, all in Harbour', '1<span class="amb-vh"> nights, all in Harbour'), "Mar's count says"],
       ["year 92: places by hue alone", Y("nights, most in Riverside", "nights"), "Jan's strip says its places by hue alone"],
+      ["year 92: two places that share the most nights, neither named", TIE(null), "Jan's strip says its places by hue alone"],
       ["year 92: the wrong place for most nights", Y("nights, most in Riverside", "nights, most in Old Town"), "Jan's strip says its places by hue alone"],
       ["year 92: a month in the wrong order of its parts", Y(/(<span class="amb-year__name">Jan<\/span>)(<svg[\s\S]*?<\/svg>)/, FULL.match(/<svg class="amb-year__nights"[\s\S]*?<\/svg>/)[0] + '<span class="amb-year__name">Jan</span>'), "a month is an <li> holding one button"],
       ["year 92: two months open", Y(/class="amb-year__month"([\s\S]*?)class="amb-year__month"/, FULL.match(/class="amb-year__month"([\s\S]*?)class="amb-year__month"/)[0].replaceAll('class="amb-year__month"', 'class="amb-year__month" aria-current="true"')), "more than one month is aria-current"],
@@ -3099,6 +3102,7 @@ CASES.push(
       ["sum 92: a sum in its tone as it stands", salt15('<span class="amb-setting__value"><span class="amb-pos">+<span class="amb-unit">MYR</span>&nbsp;1,250.00</span></span>'), null],
       ["sum 92: a sum of 17 characters in a setting", salt15('<span class="amb-setting__value"><span class="amb-unit">MYR</span> 12,345,678.00</span>'), "a settings value of 17 characters with its unit in a span"],
       ["sum 92: a sum with more words beside it", salt15('<span class="amb-setting__value"><span class="amb-warn"><span class="amb-unit">MYR</span> 900.00 of 1,200.00</span></span>'), 'a settings value of 22 characters with its unit in a span ("MYR 900.00 of 1,200.00")'],
+      ["foot 92: a form in a sheet with what a save could not do in its foot, as it stands", HR(work, OTPD, cut(/<dialog class="amb-sheet" id="sheet-form"[\s\S]*?<\/dialog>/).replace('class="amb-sheet"', 'class="amb-sheet" data-mood="flare"').replace(/ data-spec-toast="[^"]*"/, "") + "\n" + OTPD), null],
       ["long 92: a list of rows with long names as it stands", L66('class="amb-row"', 'class="amb-row amb-row--long"'), null],
       ["long 92: a long row and an ordinary one in one list", L66("</li></ul>", "</li>" + /<li>[\s\S]*<\/li>/.exec(LEAD66)[0].replace('class="amb-row"', 'class="amb-row amb-row--long"') + "</ul>"), "a list of two forms, 1 of its 2 rows long"],
       ["long 92: the class with no amb-row beside it", L66('class="amb-row"', 'class="amb-row--long"'), "a long row that is not a row of its own words"],

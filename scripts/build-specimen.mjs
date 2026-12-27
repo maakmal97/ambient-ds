@@ -143,7 +143,8 @@ const controlRow = (a) => `<li class="amb-row"><button type="button" class="amb-
 const meterRow = (thumbHtml, name, sub, trail, max, value, label, mod = "") => `<li class="amb-row amb-row--meter">${thumbHtml}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${money(trail)}</span></span><progress class="amb-meter${mod ? " " + mod : ""}" max="${max}" value="${value}" aria-label="${label}"></progress></li>`;
 /* 0.7.92: rows whose names are long: the same children in the same order, one class more */
 const longRow = ([name, sub, amount, word]) => `<li><button type="button" class="amb-row amb-row--long" data-amb-open="sheet-actions">${text(name, sub)}${amount ? `<span class="amb-row__trail">${word ? `<span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">${money(amount)}</span><span class="amb-row__sub">${word}</span></span>` : `<span class="amb-row__amount">${money(amount)}</span>`}${ic("chevron", "amb-row__more")}</span>` : ic("chevron", "amb-row__more")}</button></li>`;
-const LONG_ROWS = [["Lantern Quarter Residences at Canal Side", "Outside town, 2 nights", "MYR 1,250.00"], ["The Old Customs House by the Harbour Steps", "Lakeside, 4 nights", "MYR 2,480.00", "to pay"], ["Quay Rooms", "Riverside, 3 nights", "MYR 900.00"], ["Hillside Garden Rooms and Long Stay Suites", "Hillside, asked for, no price yet"]];
+const LONG_ROWS = [["Lantern Quarter Residences at Canal Side", "Outside town, 2 nights", "MYR 1,250.00", "02 Jan 2027"], ["The Old Customs House by the Harbour Steps", "Lakeside, with breakfast, 4 nights", "MYR 2,480.00", "27 Dec 2026"], ["Quay Rooms", "Riverside, 3 nights", "MYR 900.00", "14 Dec 2026"], ["Hillside Garden Rooms and Long Stay Suites", "Hillside, asked for, no price yet"]];
+const longList = `<ul class="amb-list amb-list--card">${LONG_ROWS.map(longRow).join("")}</ul>`;
 const loanRow = (t, name, sub, paid, of, owed) => meterRow(thumb(t, "dusk"), name, sub, owed, of, paid, `${paid} of ${of} instalments paid`);
 /* 0.7.45: a row that runs at two paces, goods handed over and money paid, two lanes on one fixed scale under the second line; the words say both, the lanes are for the eye */
 const paceLane = (max, value, paid) => `<progress class="amb-meter amb-pace__lane${paid ? " amb-pace__lane--paid" : ""}" max="${max}" value="${value}"></progress>`;
@@ -854,6 +855,21 @@ const otpSheet = `<dialog class="amb-sheet" id="sheet-otp" aria-labelledby="shee
 ${otpField("otp-sheet")}
 <button type="button" class="amb-pill amb-pill--block" data-amb-close>Approve</button>
 </div>
+</dialog>`;
+/* 0.7.92: a form in a sheet, longer than a phone is tall: its answer stands in the sheet's foot, and so does what a save could not do, over it */
+const formSheet = `<dialog class="amb-sheet" id="sheet-form" aria-labelledby="sheet-form-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-form-title">Order 0418</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body">
+<label class="amb-field"><span class="amb-field__label">Customer</span><input class="amb-input" type="text" value="Harbour Mart" autocomplete="off"></label>
+<label class="amb-field"><span class="amb-field__label">Reference</span><input class="amb-input" type="text" value="INV-2041" autocomplete="off"></label>
+${select}
+<div class="amb-field"><label class="amb-field__label" for="form-day">To collect on</label><span class="amb-date"><input class="amb-input" type="date" id="form-day" value="2026-11-20"><span class="amb-date__acts"><button type="button" class="amb-date__step" data-amb-day="-1" aria-label="A day earlier">${ic("chevron")}</button><button type="button" class="amb-date__step" data-amb-day="1" aria-label="A day later">${ic("chevron")}</button><button type="button" class="amb-date__today">Today</button></span></span></div>
+${stepper("form-bags")}
+<label class="amb-field"><span class="amb-field__label">Price a bag, MYR</span><input class="amb-input" type="text" inputmode="decimal" value="12.50" autocomplete="off"></label>
+<label class="amb-field"><span class="amb-field__label">Note for the driver</span><textarea class="amb-input" rows="3">Ring at the side gate.</textarea></label>
+<div class="amb-settings"><h3 class="amb-settings__head">Alerts</h3><ul class="amb-settings__list"><li><label class="amb-setting"><span class="amb-setting__name">Tell Harbour Mart when it leaves</span><input class="amb-switch" type="checkbox" role="switch" aria-label="Tell Harbour Mart when it leaves" checked></label></li></ul></div>
+</div>
+<div class="amb-sheet__foot"><div class="amb-notice amb-notice--warn" role="alert">${ic("info")}<span><span class="amb-notice__title">Not saved</span>The line dropped. What you typed is still here.</span></div><button type="button" class="amb-pill amb-pill--block" data-spec-toast="Nothing was saved: this is a specimen">Save it again</button></div>
 </dialog>`;
 /* 0.7.32, the owner's answers of 22 Nov 2026: a place's head (the parts, then the status) and a filter */
 const headStatus = (ledger = true) => `<div class="amb-status"><span class="amb-status__live"><span class="amb-chip__dot"></span>Live</span><span class="amb-status__time">14:20</span><button type="button" class="amb-status__state amb-status__state--pos" aria-label="Open to 22:00. Tap to change"><span class="amb-chip__dot"></span><span class="amb-status__label">Open<span class="amb-status__word"> to 22:00</span></span></button><span class="amb-status__flag" title="Supply tight"><span class="amb-chip__dot"></span><span class="amb-status__word">Supply tight</span></span><div class="amb-status__end">${ledger ? `<button type="button" class="amb-pill amb-pill--quiet" aria-pressed="false" aria-label="Ledger: level">${ic("check", "amb-icon--sm")}<span class="amb-status__word">Ledger</span></button>` : ""}<button type="button" class="amb-pill amb-pill--quiet">Approve 2</button></div></div>`;
@@ -1619,8 +1635,8 @@ ${more("Lead screen", `<div class="amb-frame"><div class="amb-shell" data-mood="
 <div class="amb-stack"><div class="amb-segment" role="group" aria-label="Part of Money"><button type="button" class="amb-segment__opt" value="owed" aria-pressed="true">Owed</button><button type="button" class="amb-segment__opt" value="year" aria-pressed="false">This year</button></div></div>
 <div class="amb-lede"><p class="amb-lede__label">Owed to you</p><p class="amb-lede__figure">MYR 345.00</p><p class="amb-lede__line">2 bills are late.</p></div>
 <div class="amb-stack"><div class="amb-notice">${ic("info")}<span>Paid bills leave this place the day they are paid.</span></div></div></main></div></div>`)}
-<p class="spec-note">The same rows where the names are long (amb-row--long beside amb-row, on every row of the list): the name has the line to itself, up to three of them, and what trails goes down to the second line's end. Use it where a list's names run past about 18 letters beside an amount: a row is found by its name, so the name is never the part that is cut.</p>
-${more("Row", `<ul class="amb-list amb-list--card">${LONG_ROWS.map(longRow).join("")}</ul>`)}
+<p class="spec-note">The same rows where the names are long (amb-row--long beside amb-row, on every row of the list): the name has the line to itself, up to three of them, and what trails goes down to the second line's end, a figure with its date always under it. Use it where a list's names run past about 18 letters beside an amount: a row is found by its name, so the name is never the part that is cut.</p>
+${more("Row", longList)}
 ${more("Row", `<ul class="amb-list amb-list--ruled">${meterRow("", "Collected", "", "1 of 2 units", 2, 1, "1 of 2 units collected", "amb-meter--goods")}
 ${meterRow("", "Paid", "", "RM 50 of RM 100", 100, 50, "RM 50 of RM 100 paid", "amb-meter--paid")}</ul>`)}
 <h3 class="spec-h3">Thumb with a picture</h3><p class="spec-note">A picture fills its thumb and is cropped to the shape, never stretched: centred, so a wide one keeps its middle and a tall one too, in the squircle and in the round thumb. The pictures are invented files of this origin (a Content-Security-Policy that allows no <code>data:</code> image), so this stands in the specimen only.</p><div class="spec-stage spec-stage--col">${pictureRows}</div>
@@ -1659,8 +1675,8 @@ ${part("Notice", "A sentence the page needs said, with a title. A notice may car
   `<div class="amb-notice">${ic("info")}<span><span class="amb-notice__title">Sealed on this device</span>Only ciphertext leaves it. The cloud never holds a key.</span></div>
 <div class="amb-notice amb-notice--warn">${ic("info")}<span><span class="amb-notice__title">This link has expired</span>Ask for a new one. Nothing was paid through it.</span></div>
 <div class="amb-notice">${ic("info")}<span><span class="amb-notice__title">Draft kept on this device.</span> Open it to finish, or throw it away.<span class="amb-notice__acts"><button type="button" class="amb-pill amb-pill--sm" data-spec-toast="Nothing was opened: this is a specimen">Open the draft</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing was thrown away: this is a specimen">Throw it away</button></span><span class="amb-notice__status" role="status"></span></span></div>`)}
-${part("Sheet and toast", "A sheet is a native dialog: from the foot of a phone, a card in the middle of anything wider. A toast drops from the top and shows over an open sheet.",
-  `<button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-actions">Open a sheet of actions</button><button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-code">Open the code sheet</button><button type="button" class="amb-pill amb-pill--quiet" data-spec-toast="Saved to this device">Show a toast</button>`)}
+${part("Sheet and toast", "A sheet is a native dialog: from the foot of a phone, a card in the middle of anything wider. A form longer than its sheet keeps its answer in the foot, and over it what a save could not do. A toast drops from the top and shows over an open sheet.",
+  `<button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-actions">Open a sheet of actions</button><button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-code">Open the code sheet</button><button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-form">Open a form not saved</button><button type="button" class="amb-pill amb-pill--quiet" data-spec-toast="Saved to this device">Show a toast</button>`)}
 ${part("Blurb, More and the drawer", "Two or three plain lines, and a 44px More that opens four figures.",
   `<p class="amb-blurb">Six accounts across three banks and a wallet. Statements are read on this device and sealed before they are stored.</p><button type="button" class="amb-more" aria-expanded="false" aria-controls="part-drawer" data-amb-less="Less">More</button>
 <div class="amb-drawer" id="part-drawer" hidden><div class="amb-stat"><span class="amb-stat__label">Accounts</span><span class="amb-stat__value">6</span></div><div class="amb-stat"><span class="amb-stat__label">Statements stored</span><span class="amb-stat__value">41</span></div><div class="amb-stat"><span class="amb-stat__label">Last sealed</span><span class="amb-stat__value">12 Nov 2026</span></div><div class="amb-stat"><span class="amb-stat__label">Held in the cloud</span><span class="amb-stat__value">Ciphertext only</span></div></div>`)}
@@ -1807,7 +1823,8 @@ const washFrames = `<div class="spec-wide"><figure class="spec-frame spec-frame-
 <main class="amb-screen amb-screen--docked">
 <header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Nothing open</h3></header>
 <div class="amb-split amb-split--panes amb-split--alone">
-<div class="amb-stack"><ul class="amb-list amb-list--card"><li class="amb-row"><a class="amb-row__main" href="#top"><span class="amb-thumb" aria-hidden="true">HM</span><span class="amb-row__text"><span class="amb-row__title">Harbour Mart</span><span class="amb-row__sub">Collect 1 unit, 1 h</span></span></a><span class="amb-row__trail"><span class="amb-row__amount">100</span><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Agree</button></span></li><li class="amb-row"><a class="amb-row__main" href="#top"><span class="amb-thumb" aria-hidden="true">JF</span><span class="amb-row__text"><span class="amb-row__title">Juniper Finance</span><span class="amb-row__sub">Deliver 2.5 units, 10 h</span></span></a><span class="amb-row__trail"><span class="amb-row__amount">250</span><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Received</button></span></li></ul></div>
+<div class="amb-stack"><ul class="amb-list amb-list--card"><li class="amb-row"><a class="amb-row__main" href="#top"><span class="amb-thumb" aria-hidden="true">HM</span><span class="amb-row__text"><span class="amb-row__title">Harbour Mart</span><span class="amb-row__sub">Collect 1 unit, 1 h</span></span></a><span class="amb-row__trail"><span class="amb-row__amount">100</span><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Agree</button></span></li><li class="amb-row"><a class="amb-row__main" href="#top"><span class="amb-thumb" aria-hidden="true">JF</span><span class="amb-row__text"><span class="amb-row__title">Juniper Finance</span><span class="amb-row__sub">Deliver 2.5 units, 10 h</span></span></a><span class="amb-row__trail"><span class="amb-row__amount">250</span><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Received</button></span></li></ul>
+<h4 class="amb-section">Stays</h4>${longList}</div>
 <div class="amb-stack"><p class="amb-empty">No order open.</p></div>
 </div>
 </main>
@@ -1946,6 +1963,7 @@ ${code("A specimen pattern. It pays nobody.")}
 <div class="amb-sheet__foot"><button type="button" class="amb-pill amb-pill--block" data-amb-close>Done</button></div>
 </dialog>
 ${otpSheet}
+${formSheet}
 ${agSheets}
 ${staySheets}
 ${keptSheet}
