@@ -72,7 +72,7 @@ for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css
   ok("a wide table's frame is bounded by max-height, never a height, and holds no overscroll-behavior, so at either end the scroll goes on to the page",
     frame.length === 1 && /max-height: calc\(/.test(frame[0]) && !wide.some((b) => /(^|[\s;])height:|overscroll-behavior/.test(b)));
 }
-ok("tokens.css carries the no-scrollbar rule once, in the words Salt QR's suite looks for",
+ok("tokens.css carries the no-scrollbar rule once, in the words Money QR's suite looks for",
   tokens.includes("* { scrollbar-width: none !important; }") && tokens.includes("::-webkit-scrollbar { display: none !important;")
   && (tokens.match(/scrollbar-width/g) || []).length === 1 && (tokens.match(/::-webkit-scrollbar/g) || []).length === 1);
 ok("tokens.css sets both durations to nothing under reduced motion",
@@ -138,15 +138,15 @@ ok("every token the map names is in tokens.css", namedTokens.every(([, t]) => to
 const usedOnPage = new Set([...html.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => c.startsWith("amb-")));
 ok("every class the specimen uses is in ambient.css", [...usedOnPage].every((c) => classes.has(c)), [...usedOnPage].filter((c) => !classes.has(c)).join(" "));
 
-/* ---- 5. the owner's name, by Salt QR's own rule, where its master is beside this repo ---- */
+/* ---- 5. the owner's name, by Money QR's own rule, where its master is beside this repo ---- */
 const master = resolve(ROOT, "..", "qr-command", "data", "accounts.json");
 if (existsSync(master)) {
   const doc = JSON.parse(readFileSync(master, "utf8"));
   const squash = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const stems = [doc.payee, ...(doc.owners || []).flatMap((o) => [o && o.name, o && o.legal])].map((v) => squash(v).slice(0, 12)).filter((s) => s.length === 12);
   const hits = files.filter((f) => stems.some((st) => squash(readFileSync(f, "utf8")).includes(st))).map(rel);
-  ok("no file here carries the owner's name (" + stems.length + " stems from Salt QR's master)", stems.length > 0 && hits.length === 0, hits.join(" "));
-} else console.log("  note  Salt QR's master is not beside this repo, so the owner's-name sweep did not run");
+  ok("no file here carries the owner's name (" + stems.length + " stems from Money QR's master)", stems.length > 0 && hits.length === 0, hits.join(" "));
+} else console.log("  note  Money QR's master is not beside this repo, so the owner's-name sweep did not run");
 
 /* ---- 6. the guide and the papers beside it say what is so. Each line here is a way they went stale before (27 Dec 2026): an app that had
    moved and was not named, a path on a computer that was lost, a count nobody raised, an attribute the script gained and no page said ---- */

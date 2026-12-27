@@ -2,15 +2,15 @@
 
 One design system for app screens, for the pages that are read, for pages of data, for decks and for print. A mood floods the
 top of the screen, a solid ground carries the rows below, and glass floats over both. It began as the "Ambient Finance v2.0"
-reference page kept in `qr-vault`, rebuilt so that it passes Salt QR's rules: no inline script or style, nothing from another
+reference page kept in `qr-vault`, rebuilt so that it passes Money QR's rules: no inline script or style, nothing from another
 origin, every colour pair measured.
 
 It is the owner's main design system. These apps carry a copy of it, and their builds refuse to ship on drift:
 
 | App | Repository | Its pull tool |
 |---|---|---|
-| Salt QR | `qr-command` | `tools/designsync.mjs` |
-| The finance vault | `qr-vault` | `tools/designsync.mjs` |
+| Money QR | `qr-command` | `tools/designsync.mjs` |
+| Money Vault | `qr-vault` | `tools/designsync.mjs` |
 | Salt Desk, Salt Admin and Salt Counter | `salt-command` | `tools/ambientsync.mjs` |
 
 It is published on Claude as a Design System artifact (https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb), built from this repository
@@ -30,7 +30,8 @@ The version is in `package.json`. What each version changed is in `docs/HISTORY.
 | `src/ambient.js` | Their behaviour. No dependency. Its head lists every attribute it answers to. |
 | `src/hour.js` | The mood follows the hour, for a page that opts in. No dependency. |
 | `src/icons.svg` | Every glyph, as one sprite. |
-| `specimen/` | The specimen: every token, part and screen, and the finished pages: `report`, `plan`, `dashboard`, `deck`, `paper`, `work`, `stay` and `system`. Served under Salt QR's policy. |
+| `scripts/app-icons.mjs`, `icons/` | Every app's own icon, home screen and browser tab, from one recipe: a mood a group, a mark an app. `icons/` is **generated**; `--png` writes an app's files. |
+| `specimen/` | The specimen: every token, part and screen, and the finished pages: `report`, `plan`, `dashboard`, `deck`, `paper`, `work`, `stay` and `system`. Served under Money QR's policy. |
 | `scripts/build-page.mjs` | Builds a page that is not an app from a body in the system's classes, and refuses a body that breaks a rule. |
 | `artifact/`, `scripts/build-artifact.mjs` | The Design System artifact on Claude: the guide, each part's rules, and the build that takes the markup from the specimen. |
 | `docs/component-map.json` | The reference's 100 items, each kept, merged or dropped, with the reason. |
@@ -44,11 +45,11 @@ The version is in `package.json`. What each version changed is in `docs/HISTORY.
 ## Commands
 
 ```
-npm run build       tokens from the palette, then the specimen page
+npm run build       tokens from the palette, then the apps' icons, then the specimen page
 npm run check       tokens are level with the palette, then the rules, read from the files,
                     then the Design System artifact builds (into a temporary folder)
 npm run prove       the page builder's rules, on the finished pages broken one way at a time: each fault is refused by name
-npm run serve       the specimen on http://localhost:4173/specimen/ under Salt QR's policy
+npm run serve       the specimen on http://localhost:4173/specimen/ under Money QR's policy
 npm run shoot       with the server up: the page's own audit, every look and the screenshots
 npm run propagate   run each app's own pull and build against this checkout
 npm run artifact    the Design System artifact, into a folder you name; proves what the guide says to copy
@@ -60,7 +61,7 @@ node scripts/mutate.mjs     proves that a check can fail: one break at a time, e
 
 ## The moods
 
-| Mood | In the reference | In Salt QR | In the vault |
+| Mood | In the reference | In Money QR | In the vault |
 |---|---|---|---|
 | Lagoon | Chill | DuitNow QR | Savings and deposits |
 | Flare | Get Up! | JomPAY | Cards and spending |

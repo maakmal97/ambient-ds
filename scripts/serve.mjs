@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* serve.mjs: the specimen, served under the same Content-Security-Policy Salt QR's Worker sets.
+/* serve.mjs: the specimen, served under the same Content-Security-Policy Money QR's Worker sets.
  *
  *   node scripts/serve.mjs [port]      http://localhost:4173/specimen/
  *

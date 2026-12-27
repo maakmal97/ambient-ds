@@ -47,6 +47,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { iconSvg } from "./app-icons.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2), ARTIFACT = args.includes("--artifact");
@@ -2950,8 +2951,10 @@ if ((CSS.match(HOUR_CSS) || []).length !== 1 || /data-amb-(now|turn)/.test(css.r
   console.log('  FAIL  the hour\'s block in src/tokens.css is not one block, opened by its comment "/* ==== The mood follows the hour (src/hour.js)" and closed by a brace at the start of a line, so it cannot be cut from a page that does not turn: put that comment back in scripts/build-tokens.mjs');
   process.exit(1);
 }
+/* 0.7.90: a page that stands alone carries Ambient's own icon for its tab, in the file as all else is; on Claude the tab is Claude's */
+const ICON = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(iconSvg("ambient", true).trim())}">`;
 const page = ARTIFACT
   ? `<!DOCTYPE html>\n${groundScript}${hour}<title>${esc(title)}</title>\n<meta name="color-scheme" content="light dark">\n<style>\n${css}${GROUND.length ? "html { background: var(--amb-base); }\n" : ""}</style>\n<div class="amb">\n${inner}\n</div>\n<script>\n${JS}</script>\n`
-  : `<!DOCTYPE html>\n<html lang="en-GB"${groundAttrs}>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="color-scheme" content="light dark">\n<title>${esc(title)}</title>\n<style>\n${css}</style>\n${hour}</head>\n<body class="amb">\n${inner}\n<script>\n${JS}</script>\n</body>\n</html>\n`;
+  : `<!DOCTYPE html>\n<html lang="en-GB"${groundAttrs}>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="color-scheme" content="light dark">\n<title>${esc(title)}</title>\n${ICON}\n<style>\n${css}</style>\n${hour}</head>\n<body class="amb">\n${inner}\n<script>\n${JS}</script>\n</body>\n</html>\n`;
 writeFileSync(resolve(outPath), page, "utf8");
 console.log(`  ok    ${outPath}: ${Math.round(page.length / 1024)} KB, ${(body.match(/class="[^"]*\bamb-shell\b/g) || []).length} shell(s), every class, icon and colour checked${hour ? ", the hour in the head" : ""}`);

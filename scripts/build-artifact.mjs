@@ -37,7 +37,7 @@ const put = (path, text) => { files[path] = text.endsWith("\n") ? text : text + 
 
 const TOKENS = read("src", "tokens.css"), CSS = read("src", "ambient.css"), JS = read("src", "ambient.js"), HOUR = read("src", "hour.js");
 const MOODS = Object.keys(CONTRAST.moods);
-const USE = { lagoon: "Savings, deposits and current accounts. Salt QR: DuitNow QR.", flare: "Cards and spending. Salt QR: JomPAY.", dusk: "Loans and commitments. Salt QR: DuitNow Transfer.", slate: "The system at rest: locked, frozen, suspended, sign-in, admin." };
+const USE = { lagoon: "Savings, deposits and current accounts. Money QR: DuitNow QR.", flare: "Cards and spending. Money QR: JomPAY.", dusk: "Loans and commitments. Money QR: DuitNow Transfer.", slate: "The system at rest: locked, frozen, suspended, sign-in, admin." };
 
 /* ---- markup: the specimen's, with what belongs only to the specimen taken out ---- */
 const strip = (h) => h.replace(/ data-spec-reveal="[^"]*"/g, "").replace(/ data-masked="[^"]*"/g, "").replace(/ data-full="[^"]*"/g, "")

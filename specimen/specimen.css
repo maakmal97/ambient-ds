@@ -72,6 +72,13 @@ html, body { height: 100%; }
 .spec-box--lg { border-radius: var(--amb-radius-lg); }
 .spec-box--xl { border-radius: var(--amb-radius-xl); }
 .spec-box--pill { border-radius: var(--amb-radius-pill); }
+/* 0.7.90: every app's icon as a phone and a tab show it, 60px with a phone's corner and 16px */
+.spec-icons { display: grid; align-content: start; gap: var(--amb-space-2); }
+.spec-icons__row { display: flex; flex-wrap: wrap; gap: var(--amb-space-4); margin: 0; padding: 0; list-style: none; }
+.spec-icon { display: grid; justify-items: start; gap: var(--amb-space-2); font-size: var(--amb-text-caption); }
+.spec-icon__home { width: 60px; height: 60px; border-radius: var(--amb-radius-md); }
+.spec-icon__name { display: flex; align-items: center; gap: var(--amb-space-1); }
+.spec-icon__tab { width: 16px; height: 16px; }
 /* each glass laid on the mesh at rest, so it can be seen without opening anything */
 .spec-glass { position: static; width: auto; max-width: none; margin: 0; opacity: 1; transform: none; pointer-events: auto; }
 .spec-glass.amb-tabbar, .spec-glass.amb-mini, .spec-glass.amb-savebar { min-width: 150px; padding-inline: var(--amb-space-4); font-size: var(--amb-text-footnote); font-weight: 600; }

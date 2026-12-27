@@ -347,7 +347,7 @@ export const COMPONENTS = [
     summary: "A mood is the colour of a screen: it follows what the screen holds, and every part inside takes it.",
     moods: true,
     rules: [
-      "Set `data-mood` on the `.amb-shell`: `lagoon` for savings, deposits and current accounts, and Salt QR's DuitNow QR rail; `flare` for cards and spending, and JomPAY; `dusk` for loans and commitments, and DuitNow Transfer; `slate` for the system at rest: locked, frozen, suspended, sign-in, admin and stored statements.",
+      "Set `data-mood` on the `.amb-shell`: `lagoon` for savings, deposits and current accounts, and Money QR's DuitNow QR rail; `flare` for cards and spending, and JomPAY; `dusk` for loans and commitments, and DuitNow Transfer; `slate` for the system at rest: locked, frozen, suspended, sign-in, admin and stored statements.",
       "With no `data-mood` a screen is Lagoon.",
       "Give one part a mood of its own by setting `data-mood` on it: a `.amb-thumb` in a mixed list takes the mood of its own account kind, and a `.amb-card` the mood of its kind.",
       "Leave light and dark to the device. `data-theme=\"dark\"` or `data-theme=\"light\"` on any element holds that element and what is in it to one mode. The nearest `data-theme` and the nearest `data-mood` win, however they are nested.",
@@ -444,7 +444,7 @@ export const COMPONENTS = [
       "<!-- a figure as the title, with an eyebrow, a time and the screen's main action -->",
       cut(frameBody(frames, "Vault: home, with the dock").body, HERO),
       "<!-- compact: the content matters more than the title -->",
-      cut(frameBody(frames, "Salt QR: a code").body, HERO),
+      cut(frameBody(frames, "Money QR: a code").body, HERO),
       "<!-- with a glyph: the vault, locked -->",
       cut(frameBody(frames, "Vault: locked").body, HERO),
       "<!-- with a round thumb: who is being paid -->",
@@ -491,7 +491,7 @@ export const COMPONENTS = [
       "Two to four choices that swap what the screen shows. More than four is a list, except a place's parts in its head, which take `amb-segment--slide` (see PlaceHead).",
       "The group is `<div class=\"amb-segment\" role=\"group\" aria-label=\"…\">`. Each choice is a `<button type=\"button\" class=\"amb-segment__opt\" aria-pressed=\"true|false\">`. Exactly one is `true`.",
       "The script presses the tapped choice and releases the others, then fires `amb:change` on it (`event.detail.value` is the button's `value`). Listen for that; do not toggle `aria-pressed` yourself.",
-      "`data-amb-mood=\"dusk\"` on a choice also takes the shell to that mood. Salt QR's rails: QR is `lagoon`, Transfer is `dusk`, JomPAY is `flare`.",
+      "`data-amb-mood=\"dusk\"` on a choice also takes the shell to that mood. Money QR's rails: QR is `lagoon`, Transfer is `dusk`, JomPAY is `flare`.",
       "A count goes in `<span class=\"amb-segment__count\">` after the label.",
       "In a working shell (`amb-shell--work`), the segment that chooses which part of a place shows takes `amb-segment--tabs`: from 960px it is drawn as text tabs on one line across the content's width over a hairline, the pressed one underlined in the accent, a dimmed one still dimmed; narrower, and in any other shell, it is the segment as ever. The markup and `aria-pressed` are unchanged, and up to six parts may stand in it, since on a phone it may also carry `amb-segment--wrap`. Never give filters the class: filters stay pills, so the two never look alike.",
       "A kind chip may stand in a choice, after its words and its count: it keeps its own ground and the ink on it, so it reads on the pressed choice too, and steps back with a dimmed one. The builder does not check where it stands.",
@@ -717,7 +717,7 @@ export const COMPONENTS = [
     name: "CodeFrame", group: "Values", part: "Code frame", height: 440, subtitle: "frames a payment code; never draws one",
     rules: [
       "The frame is `<figure class=\"amb-codeframe\">` with the code inside `.amb-codeframe__field` and one `.amb-codeframe__caption` under it.",
-      "The system frames a code and never draws, rounds or covers one. In Salt QR the canvas is drawn by the app's own `src/app/qr-art.js`. Nothing is laid over the field, and the canvas takes no `border-radius`.",
+      "The system frames a code and never draws, rounds or covers one. In Money QR the canvas is drawn by the app's own `src/app/qr-art.js`. Nothing is laid over the field, and the canvas takes no `border-radius`.",
       "The field is white in light and in dark, so a code always scans. Do not change it.",
       "The caption says what the code is or what to do with it (`Scan with any bank or wallet app`).",
       "In a mock-up leave the canvas empty, or draw a pattern that is plainly not a code, and say so in its `aria-label`. Never draw a code that could be paid.",
@@ -1752,9 +1752,9 @@ export const DOCUMENTS = [
 
 /* the twelve screens of the specimen, each a whole shell a model can start from */
 export const SCREENS = [
-  { name: "ScreenSaltQRList", frame: "Salt QR: the accounts", notes: "Lagoon, because the QR rail is chosen. The segment changes the mood with the rail. A row that is off says why." },
-  { name: "ScreenSaltQRCode", frame: "Salt QR: a code", notes: "Held dark, as a payer's link opens it. The code is the app's own drawing in the frame; the amount and reference copy." },
-  { name: "ScreenSaltQRTransfer", frame: "Salt QR: the same account", notes: "Dusk, the Transfer rail. Every value is a button that copies; the notice says so once." },
+  { name: "ScreenSaltQRList", frame: "Money QR: the accounts", notes: "Lagoon, because the QR rail is chosen. The segment changes the mood with the rail. A row that is off says why." },
+  { name: "ScreenSaltQRCode", frame: "Money QR: a code", notes: "Held dark, as a payer's link opens it. The code is the app's own drawing in the frame; the amount and reference copy." },
+  { name: "ScreenSaltQRTransfer", frame: "Money QR: the same account", notes: "Dusk, the Transfer rail. Every value is a button that copies; the notice says so once." },
   { name: "ScreenVaultLock", frame: "Vault: locked", notes: "Slate, the system at rest, held dark. A passphrase or a passkey; the hint says how long a sign-in lasts." },
   { name: "ScreenVaultHome", frame: "Vault: home, with the dock", notes: "Lagoon. The hero's figure is the total; rows open a sheet; the dock holds the mini bar and the tabs." },
   { name: "ScreenVaultCard", frame: "Vault: a card", notes: "Flare, held dark. The card keeps its dark face; the number shows on a tap; its CVV and PIN are kept nowhere, so no row holds one." },
