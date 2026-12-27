@@ -47,8 +47,8 @@ lock with the copies.
 
 `--check` compares what the app carries with the lock, so it needs no design system on the
 machine (a CI runner has none). It fails when a copy was edited by hand, when a pull was a
-preview, and when a clean `main` of the design system beside the app has since changed a file
-the app carries. The app's build imports `matches()` and stops on drift; the tool also exports
+preview, and when the design system's `origin/main`, as last fetched in the checkout beside the app,
+has since changed a file the app carries, whatever branch that checkout is on. The app's build imports `matches()` and stops on drift; the tool also exports
 `drift()`, `lock()`, `tokens()`, `carried()`, `version()`, `fontsMatch()`, `FONT_FILES`, `BEGIN`
 and `END`, the names Money QR's build already imports from its present tool.
 
@@ -71,16 +71,14 @@ runs each app's own `--pull` and build against this checkout and prints what mov
 nothing: each app commits, versions and ships by its own `CLAUDE.md`. An app whose tool does not
 name `ambient-ds` is skipped and named.
 
-A version may change a part an app draws already, with the app's own markup as it was. 0.7.93 does: the height of the shell and of a
-sheet, the hero's line on a phone held sideways, a title beside a way back from 960px, the rows of a pane, a sum in a settings row, the
-figures of a legend, the ground of what floats in forced colours, where the focus rests in a sheet with a foot, the parts of a sliding
-segment, and at a larger text a lead hero's kicker, a lede's act, an agenda's dates, a setting's value, a figure dropped under its row and
-a thumb's words. `docs/HISTORY.md` says it under "What a consumer sees change": read that for every version since the one the app's lock
-file names, and look at those screens before the app ships.
+A version may change a part an app draws already, with the app's own markup as it was. `docs/HISTORY.md` says it under
+"What a consumer sees change": read that for every version since the one the app's lock file names, and look at those screens before the
+app ships.
 
 Each app is a line of `CONSUMERS` in `scripts/propagate.mjs`: its pull tool and what builds it
 after a pull, in order, and `at`, its folder, where the app is not a repository of its own. Such an app is given as that folder, its
-pull and its build run there, and `AMBIENT_DS` says where this checkout stands when its pull is run by hand, since it is not beside it.
+pull and its build run there, and `AMBIENT_DS` says where this checkout stands when its tool is run by hand, since it is not beside it:
+without it `--pull` has nothing to read, and `--check` reads the lock alone and cannot say that this system has moved on.
 
 | App | Its pull | Its build after the pull |
 |---|---|---|
@@ -92,7 +90,7 @@ pull and its build run there, and `AMBIENT_DS` says where this checkout stands w
 Stay Ledger carries `ambient.css`, `ambient.js` and `icons.svg` beside the tokens. In Salt Command `ambientsync.mjs` writes the copy into `design/ambient/`; `stmt-style.mjs` carries it to
 Salt Admin and the Counter, `ordersync.mjs` copies what the order book imports, and `designsync.mjs`
 sets it into the Desk's one self-contained page. Its `designsync.mjs --pull` is of the older salt-ds,
-kept for the sealed statement pages alone.
+kept for a new sealed statement page; that repository's gate and its GitHub run read the older file too.
 
 ## 4. What a page must do
 

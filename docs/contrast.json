@@ -2362,6 +2362,42 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 3.22,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 3.47,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 8.09,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 8.22,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 8.67,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.63,
+      "min": 3
+     },
+     {
       "fg": "line-field (a sortable head's quiet mark)",
       "bg": "base",
       "ratio": 3.63,
@@ -6371,6 +6407,42 @@
       "bg": "well (the day open in the record)",
       "ratio": 7.43,
       "min": 4.5
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 4.94,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 4.38,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 6.41,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 6.49,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 6.43,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.13,
+      "min": 3
      },
      {
       "fg": "line-field (a sortable head's quiet mark)",
@@ -10392,6 +10464,42 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 3.26,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 3.54,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 8.7,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 9.64,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 8.62,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 6.26,
+      "min": 3
+     },
+     {
       "fg": "line-field (a sortable head's quiet mark)",
       "bg": "base",
       "ratio": 3.68,
@@ -14401,6 +14509,42 @@
       "bg": "well (the day open in the record)",
       "ratio": 7.38,
       "min": 4.5
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 4.92,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 4.39,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 6.44,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 6.31,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 6.62,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.08,
+      "min": 3
      },
      {
       "fg": "line-field (a sortable head's quiet mark)",
@@ -18422,6 +18566,42 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 3.22,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 3.5,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 8.17,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 8.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 8.11,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.75,
+      "min": 3
+     },
+     {
       "fg": "line-field (a sortable head's quiet mark)",
       "bg": "base",
       "ratio": 3.63,
@@ -22431,6 +22611,42 @@
       "bg": "well (the day open in the record)",
       "ratio": 7.37,
       "min": 4.5
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 4.9,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 4.34,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 7.12,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 6.35,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 6.58,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.11,
+      "min": 3
      },
      {
       "fg": "line-field (a sortable head's quiet mark)",
@@ -26452,6 +26668,42 @@
       "min": 4.5
      },
      {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 3.24,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 3.5,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 8.15,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 8.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 8.51,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.64,
+      "min": 3
+     },
+     {
       "fg": "line-field (a sortable head's quiet mark)",
       "bg": "base",
       "ratio": 3.65,
@@ -30461,6 +30713,42 @@
       "bg": "well (the day open in the record)",
       "ratio": 7.49,
       "min": 4.5
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 4.93,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 4.4,
+      "min": 3
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 6.57,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 6.33,
+      "min": 4.5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 6.33,
+      "min": 4.5
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.08,
+      "min": 3
      },
      {
       "fg": "line-field (a sortable head's quiet mark)",
@@ -34834,6 +35122,48 @@
       "bg": "well (the day open in the record)",
       "ratio": 5.08,
       "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 3.22,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 3.47,
+      "min": 3,
+      "minute": 52
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 8.09,
+      "min": 4.5,
+      "minute": 59
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 8.22,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 8.11,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.63,
+      "min": 3,
       "minute": 60
      },
      {
@@ -39439,6 +39769,48 @@
       "minute": 2
      },
      {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 4.9,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 4.34,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 6.41,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 6.3,
+      "min": 4.5,
+      "minute": 10
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 6.41,
+      "min": 4.5,
+      "minute": 18
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.05,
+      "min": 3,
+      "minute": 22
+     },
+     {
       "fg": "line-field (a sortable head's quiet mark)",
       "bg": "base",
       "ratio": 4.42,
@@ -44036,6 +44408,48 @@
       "bg": "well (the day open in the record)",
       "ratio": 5.08,
       "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 3.22,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 3.47,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 8.09,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 8.22,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 8.62,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.63,
+      "min": 3,
       "minute": 0
      },
      {
@@ -48641,6 +49055,48 @@
       "minute": 60
      },
      {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 4.92,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 4.38,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 6.41,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 6.31,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 6.4,
+      "min": 4.5,
+      "minute": 2
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.08,
+      "min": 3,
+      "minute": 58
+     },
+     {
       "fg": "line-field (a sortable head's quiet mark)",
       "bg": "base",
       "ratio": 4.41,
@@ -53231,6 +53687,48 @@
       "bg": "well (the day open in the record)",
       "ratio": 5.16,
       "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 3.22,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 3.5,
+      "min": 3,
+      "minute": 56
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 8.17,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 8.62,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 8.11,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.75,
+      "min": 3,
       "minute": 60
      },
      {
@@ -57826,6 +58324,48 @@
       "bg": "well (the day open in the record)",
       "ratio": 7.36,
       "min": 4.5,
+      "minute": 1
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on base",
+      "ratio": 4.9,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "line-field (a week's bar under a pointer)",
+      "bg": "hover on surface",
+      "ratio": 4.34,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-1",
+      "ratio": 6.42,
+      "min": 4.5,
+      "minute": 5
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-2",
+      "ratio": 6.31,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink-2 (the mini bar's second line on a rail)",
+      "bg": "mini glass on mesh-3",
+      "ratio": 6.47,
+      "min": 4.5,
+      "minute": 21
+     },
+     {
+      "fg": "accent (a tile's spark)",
+      "bg": "tile glass on any blend of a page's wash (165 sampled)",
+      "ratio": 5.07,
+      "min": 3,
       "minute": 1
      },
      {

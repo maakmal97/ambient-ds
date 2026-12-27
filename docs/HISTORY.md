@@ -13,18 +13,20 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
   inside itself), and `--amb-under`, what a browser counts below it. The shell, a sheet's cap and its full form, a wide table's frame, a slide and
   what is said over it, a cover and the version's line are sized by the first; a sheet, fixed to the window's foot, stands on the second. A browser
   that knows neither unit keeps `100%`. A keyboard that covers a page shrinks the visual viewport alone, so neither token moves while it is up, and
-  nothing here reads that viewport. The check refuses `100dvh`, `100svh` and `100lvh` in a part, and `visualViewport` in `src/`.
+  nothing here reads that viewport. The check refuses `100dvh`, `100svh` and `100lvh` in a part, anything fixed to the window that does not stand on
+  the second token (but a toast, which comes from the top), and `visualViewport` in `src/`.
 - **A year of nights** (`amb-year`, the page Year). Twelve rows, a month each and a tap high: its short name, its days as a strip, how many nights.
   Every strip is 31 days wide, so a date stands under the same date of the month above, and February ends at 28. A stretch of nights carries the kind
   of its place: this is a listing, and Ambient's charts still take no kind. The key straight after it names every kind with its nights. The builder
-  reads each strip against its words, and refuses a hue that no word says.
-- **An agenda's name may carry its kind**: it opens with a chip's dot, and its second line opens with the word the hue stands for.
+  reads each strip against its words, refuses a hue that no word says, and shows the markup where a key's figure runs into its word.
+- **An agenda's name may carry its kind**: it opens with a chip's dot, and its second line opens with the word the hue stands for: a count of nights
+  or a sum is no such word, and is refused. A stay in its kind may stand again on another day, as one place is slept in twice in five weeks.
 - **Six icons**: `amb-bed`, `amb-map`, `amb-calendar`, `amb-help`, `amb-locate`, `amb-settings`.
 - **A list whose names are long** (gap J, `amb-row--long` beside `amb-row`). Beside an amount and a chevron a phone left a name 140px, so one past
-  about 18 letters was cut, and a row is found by its name. The name now has the line to itself, three lines at most at every width, and what trails
-  stands at the end of the line under it, on the words' baseline: a figure, its date or its word always under it, so the figures of a list stand in
-  one place. Alone in its panes from 960px the row reads across, the name on two fifths of its line. The children and their order are the ordinary
-  row's.
+  two lines, 20 letters or so beside a thumb, was cut, and a row is found by its name. The name now has the line to itself, three lines at most at
+  every width, and what trails stands at the end of the line under it, on the words' baseline: a figure, its date or its word always under it, so
+  the figures of a list stand in one place. What trails takes a line of its own only where the words would have less than 6rem. Alone in its panes
+  from 960px the row reads across, the name on two fifths of its line. The children and their order are the ordinary row's.
 - **Six faults, by the letters they were found under.** F: a sliding segment in a pane that is full closed to 6px, since a row left to itself gives
   way to what scrolls; a pane's rows are as tall as what they hold. G: held sideways, a lead hero's kicker ran under the app bar's circles; the hero
   keeps the room of the circles that show, at either end. H: from 960px a way back stood over the title; the bar keeps its start as it keeps its end.
@@ -34,10 +36,10 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
 - **More, from a review of Stay Ledger on this version.** In forced colours a glass takes the page's own colour and stays as clear as it was, and a
   ground drawn as a fade is dropped, so a page's words showed between those of the dock, the bars, the circles, the toast, a sheet, its foot and the
   version in panes: each has a solid ground there. In a sheet with a foot a control the keyboard takes to, or a phone's Next key, comes to rest above
-  the foot, which keeps the room of one pill or of two; nine fields of twenty stood under its button. What a save could not do is said in that foot,
-  over its button (the specimen's sheet "Order 0418"), and the foot keeps 8rem more while anything is. A sliding segment shows the part the keyboard
-  is on, and a part the browser's snapping had cut again, pressed or focused, goes to the middle: a pressed one was left cut by as much as 15px. Its
-  parts are a tap wide whatever their word: "All" was 40px.
+  the foot, which keeps the room of one pill or of two; nine fields of twenty stood under its button. The focus on what the foot itself holds moves
+  the form by nothing. What a save could not do is said in that foot, over its button (the specimen's sheet "Order 0418"), and the foot keeps 8rem
+  more while anything is. A sliding segment shows the part the keyboard is on, and a part the browser's snapping had cut again, pressed or focused,
+  goes to the middle: a pressed one was left cut by as much as 15px. Its parts are a tap wide whatever their word: "All" was 40px.
 - **At a larger text**, on a phone at 125 to 200%. A lead hero's kicker on a phone upright stands in the row of the bar's circles, and at 150% it ran
   under them: it stops 12px short of the ones that show and goes on under itself. A lede's act stands beside its words only where the longest of them,
   and the whole figure, has its room there: a figure's word broke in its middle, and a width alone could not tell. An agenda's dates keep to two
@@ -45,6 +47,9 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
   between its words: a count of two figures stood one over the other and read as two, beside a long name at the ordinary size as well; and a row that
   opens stacks its value under its name. A figure dropped under its row's words wraps where the line does not hold it, and no longer pushes the page.
   A thumb's words stop at 16px, as the thumb stops at 56px.
+- **A phone upright, zoomed.** At 165% a phone of 384 by 780 has a window of 233 by 473, as short as a phone held sideways, and a lead hero took that
+  layout: its title was cut at the start, and five tabs ran past their bar. The layout is for a window of 320px and over now, which keeps it under an
+  open keyboard, and tabs give way under a tap's width before they leave the bar.
 - Two things more came with them. Held sideways the title's line is a tap tall beside a circle (the hero 60px, not 40): 40px ended above the bar's
   foot, which `ambient.js` reads as a hero that has gone under the bar, so title and kicker were cut away at rest. And a way back that an app hides,
   not takes out, no longer lets the bar's other end slide to the start.
@@ -54,38 +59,81 @@ Stay Ledger, the owner's record of stays, is moving to Ambient. These are the ga
   desktop their boxes are the same to the pixel. On a phone held sideways a lead hero and its kicker stand clear of the bar's circles, 60px tall
   beside one, and a lone title at the start. From 960px a title stands 12px after a way back. A sliding segment in a full pane has its height again,
   so what is under it stands lower. A sum with an `amb-unit` in a settings row stays on one line, and under its name in a shell of 20rem or less. The
-  figures of a legend with no shares stand at the line's end (no app draws one yet). In forced colours nothing shows through what floats. At a larger
-  text the six parts above are drawn as they say, and at the ordinary size nothing of them moves but a count that was split and a kicker that ran
-  under a circle. In a sheet with a foot the focus rests higher. A sliding segment's pressed part is never left cut, and one short word with no count
-  is 4px wider. A suite that reads `100dvh` in the shell's rule reads `--amb-h` now: three tests of Salt Command's do (`admin-bar-foot`,
-  `admin-frame`, `page-width`).
-- Proved, in Chromium in the owner's face (`scripts/face.mjs`): the build, 230 checks (7 new), 2,565 cases of the prover (66 new) and the looks, 103
-  of them, thirteen new: the 98 that stood before the review's changes in one whole run, and after those each look that reads what they changed. The
-  height in ten windows: told 56px more than is seen, in a browser older than the units, under a keyboard that resizes the page with a sheet's field
-  in hand, and on two desktops and an iPhone, where the shell, the dock or rail and every sheet stand as they do with `100dvh` written out. The year
-  read as pixels in 10 views, in light, dark, forced colours and print. 48 views held sideways, 112 with a way back, 198 of a kicker beside the
-  circles at three sizes of text, 15 of long names in lists from 280px to 1,440, 30 of a lede's act and 30 of an agenda, settings and a list, at five
-  sizes of text. A long form gone through with Tab and back at 320 by 640, at 384 by 780 and at 150% text, over a foot of one pill, of two, of a pill
-  and words, and of what a save could not do. 198 breaks, each caught alone by `scripts/mutate.mjs`: nine of them passed at first, and the looks now
-  read what those broke, while a line whose break changed nothing was taken out.
+  figures of a legend with no shares stand at the line's end (no app draws one yet). In forced colours nothing shows through what floats. On a phone
+  zoomed past about 162% a lead hero keeps its upright shape. At a larger text the six parts above are drawn as they say, and at the ordinary size
+  nothing of them moves but a count that was split and a kicker that ran under a circle. In a sheet with a foot the focus rests higher. A sliding
+  segment's pressed part is never left cut, and one short word with no count is 4px wider. A suite that reads `100dvh` in the shell's rule reads
+  `--amb-h` now: three tests of Salt Command's do (`admin-bar-foot`, `admin-frame`, `page-width`).
+- **On top of 0.7.92**, with both sides whole. Two things did not sit together. Its check reads for a size with no floor, and refused a thumb's words:
+  they are 12 to 16px now. And its list of each app's icon file had no line for Stay Ledger, so a run of `scripts/propagate.mjs` would have stopped
+  there with three apps pulled: it has one, and the check reads that every consumer does.
+- Proved, in Chromium in the owner's face (`scripts/face.mjs`), on the two together: the build, 237 checks (10 new), 2,627 cases of the prover (75
+  new) and all 107 looks in one run, fourteen of them new. The line that leaves a form still under its foot's focus went in after 61 of them, so the
+  nine of those that read a sheet, or were being drawn, were drawn again; and a line of the long row's that did nothing came out after it, with the
+  two floors that stood for it alone, its 11 pictures the same to the byte. The height in ten windows: told 56px more than is seen, in a browser older
+  than the units, under a keyboard that resizes the page with a sheet's field in hand, and on two desktops and an iPhone, where the shell, the dock or
+  rail and every sheet stand as they do with `100dvh` written out. The year read as pixels in 10 views, in light, dark, forced colours and print. 48
+  views held sideways, 112 with a way back, 198 of a kicker beside the circles at three sizes of text, 15 of long names in lists from 280px to 1,440,
+  30 of a lede's act and 30 of an agenda, settings and a list, at five sizes of text, and 42 of a phone zoomed. A long form gone through with Tab and
+  back at 320 by 640, at 384 by 780 and at 150% text, over a foot of one pill, of two, of a pill and words, and of what a save could not do. 213
+  breaks, each caught alone by `scripts/mutate.mjs`: ten of them passed at first, and the looks now read what those broke, while a line whose break
+  changed nothing was taken out. And 56 of 0.7.92's, written again from its lines, each caught too.
 - Against 0.7.91's own stylesheets, at 1440 by 900, at 1180 by 820 and on an iPhone either way up, `--amb-h` is the window to the pixel and no box of
   a shell, a dock, a rail or a sheet moved; and in 22 windows a lede at the ordinary size of text is the same picture to the byte. The lines for a
   larger text move nothing drawn on the specimen at the ordinary size, in its 8 pages at 8 widths: one box alone is narrower, a lede's figure's, its
-  words where they were. Pulled by their own tools into copies of the apps: Money Vault and Money QR build and pass their suites (104 tests and 179
-  checks in the browser; 391), and Salt Command builds, its sections that read Ambient green but for the three tests above.
+  words where they were. Pulled by their own tools into copies of the apps, before 0.7.92 stood under it: Money Vault and Money QR build and pass
+  their suites (104 tests and 179 checks in the browser; 391), and Salt Command builds, its sections that read Ambient green but for the three
+  tests above.
 - **Read by Haiku**, given only the built guide: two screens, each built at the first go with no refusal. One held a year of nights with its key, long
   names beside amounts and a sum in a settings card; the other a week by place and a form whose save had failed. The year, its key, `amb-row--long`
   and the reason in the sheet's foot were drawn right. A month with two nights in each of two places left it to guess, so the page Year now says what
   a tie reads, and two cases hold the builder to it. The week it drew as rows with ringed thumbs: the agenda whose names carry kinds it did not
   choose, so that line is still untried on it.
 - Not proved: on an Android phone, where the owner has confirmed Stay Ledger's own mend of 27 Dec 2026, the same two lines; in Edge and in Safari, but
-  for what GitHub's run draws in them; and the guide's line on an agenda's kinds, on Haiku.
+  for what GitHub's run draws in them; and, on Haiku, the guide's line on an agenda's kinds and the words changed after it had read them (the pages
+  LeadScreen, Row, PlaceHead and Agenda).
 - Left as they were. On a page whose own document scrolls, in an Android tab with its toolbar slid away, a sheet stands a toolbar's height over the
   window's foot. A call in a bar (`amb-pill--bar`) is wider than a circle and its room is not kept. On a phone upright a way back stands over a lead
   hero's kicker, and a title of more than about 14 letters with no kicker over it runs under two circles. A to-do's acts start from 7rem each, so of
   three the longer words take two lines; starting each from its own words would mend that and move every pair at the ordinary size, so it was not
   done. `100dvh` is still written in the apps' own rules: once in Money QR's `app.css`, and twice in Salt Command's `design/site.css`.
 - Owed: Money Vault, Money QR, Salt Command and Stay Ledger pull it, and Salt Command mends its three tests in the same change.
+
+## 0.7.92, the medium and low findings (27 Dec 2026 MYT)
+
+The owner's words of 27 Dec 2026: "Complete the medium severity findings in new sessions" and "Complete the low severity findings in new
+sessions". Nine medium and 23 low, each checked against this tree before it was changed. Money QR, the vault and Salt Command pull it.
+
+- **A stepper stands still where its field is shut.** A disabled field was stepped by its controls and fired its events, live in Salt Admin: a
+  written-off sale's Handed over went from 1 to 1.5. Both controls now say so, whenever the app shuts the field or opens it, and the ends are read
+  again at each press, so a figure an app sets with no event leaves no control dead (Salt Counter's Shop). A read-only field is still walked.
+- **A table's reference keeps its 44px** where a second line stands under it: 31.5 to 33.5px of it answered a tap. It still passes under a held head.
+- **Under forced colours** the slider's track and thumb, the equaliser and the skeleton are drawn: each was the ground's own colour.
+- **Parts drawn in one go are wired once a parent**, and their statuses fitted in the next frame: 40 statuses were fitted 41 times.
+- **Smaller, in the script.** Two toasts each go out in their own time; the script loaded twice wires nothing twice; a deck leaves an editable box its
+  arrow keys; a filter's arrows go on from a dimmed choice; `Ambient.contents()` watches links drawn again. A card's number is 12px or more.
+- **The builder.** It builds a lede with its action on the figure's row, and a kicker or an evidence word closed on a line of its own: each was refused,
+  though the guide prints the first two. It refuses a board's screen not titled in an `<h2>`, a chart in a tile, a card or a menu (2.59:1 in dark), and a
+  state's colour in a bar of clear glass (1.75:1). An attribute is read by its whole name: `data-id` passed for `id`.
+- **The artifact's build proves every part's page**, 169 blocks where it proved 87, and stops on a warning too. LeadScreen and LongTable are mended: a
+  model that copied either was refused or warned. The guide names five attributes the script reads and it did not.
+- **The check** sees every way of writing a colour, a size, a blur, a sideways scroll and a motion (44 lines of 55 passed unseen), what loads, the type
+  tokens' own sizes, a class no page shows, and an attribute the script's head leaves out. `measure()` holds three pairs more.
+  Not seen still: `overflow-y: auto` with nothing said of x, which five sound blocks write.
+- **The pull tool** says the design system has moved on whatever branch its checkout is on: it said so only on a clean `main`. From here on, an app's
+  build beside a checkout that has fetched a newer version stops until the app pulls, as `docs/CONTRACT.md` now says. This changes
+  `consumer/designsync.mjs` itself, so each app copies the tool as well as pulling. The one line the entry before 0.7.91 owed is in all three.
+- **Tools.** `scripts/mutate.mjs` takes a free port and waits for its server: with a fixed one, a second run's copy could be read and a break nobody
+  read called caught. `scripts/propagate.mjs` says where an app's icon has changed since its last pull. A change to `scripts/build-page.mjs` alone no
+  longer runs the browsers on GitHub. The consolidation plan says both app moves are done.
+- Left alone, each for a reason: five of the tools (one mended already, three with nothing to do, one that can only stop a run out loud) and four of the
+  parts (one mended already, a pointer's tab at 4.02:1, one minute of the hour at its floor, two sample links).
+- Proved: 109 breaks, each caught alone, through `scripts/mutate.mjs` and four by hand in the artifact's build. The prover whole, and the shoot whole in
+  the looks' own face, in Chromium. Three new looks, "0.7.92's stepper", "0.7.92's repairs" and "0.7.92's smaller repairs", the filter's arrows by real keys. One
+  look was itself wrong and is put right: it read a skeleton in a thumb's shape, which passed with the rule for skeletons taken out. The guide's changed
+  sentences were tried on Haiku with the built guide alone: four pages, each built by the builder the first time.
+- Not proved: Firefox's three slider lines here (its engine is on GitHub's machine, and no look there reads a slider), WebKit and Edge (Chromium stood
+  in), an app's build on the new pull tool, and `propagate`'s word about an icon, which no proof here runs.
 
 ## 0.7.91, a bar in the colour of its theme (27 Dec 2026 MYT)
 

@@ -8995,6 +8995,151 @@ if (look("0.7.89's links' own words")) {
   audits.push({ what: "0.7.89's links' own words", pass: !bad.length, bad });
 }
 
+/* ---- 0.7.92's stepper ---- A stepper whose field is shut steps nothing and fires nothing, whenever the app shut it, and both its controls say
+   so; opened again they step, marked by their ends. A read-only field is still walked by its controls and its arrow keys (Salt Counter's sizes, never
+   typed). A figure the app sets with no event leaves no control dead at the end it has left. The presses go by the screen: Playwright's own tap() and
+   click() wait for ever on a control that says aria-disabled. */
+if (look("0.7.92's stepper")) {
+  const bad = [];
+  for (const [width, touch] of [[390, true], [1280, false]]) {
+    const { context, page } = await open(width, 844, 1, { hasTouch: touch, isMobile: touch }), need = (what, ok) => { if (!ok) bad.push(`${width}: ${what}`); };
+    const read = (id) => page.evaluate((id) => { const f = document.getElementById(id), c = [...f.closest(".amb-stepper").querySelectorAll("[data-amb-step]")]; return f.value + " " + c.map((x) => (x.getAttribute("aria-disabled") === "true" ? "dim" : "live")).join(" "); }, id);
+    const press = async (id, by) => { const c = page.locator(`.amb-stepper:has(#${id}) [data-amb-step="${by}"]`); await c.scrollIntoViewIfNeeded(); const r = await c.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await page.waitForTimeout(60); return read(id); };
+    const set = async (id, what) => { await page.evaluate(([id, what]) => { Object.assign(document.getElementById(id), what); }, [id, what]); await page.waitForTimeout(60); return read(id); };
+    await page.evaluate(() => { document.getElementById("top").style.scrollBehavior = "auto"; self.__fired = 0; for (const t of ["input", "change", "amb:change"]) document.getElementById("bags-part").addEventListener(t, () => { self.__fired++; }); });
+    need(`shut: ${await set("bags-part", { disabled: true })}`, (await read("bags-part")) === "120 dim dim");
+    need("a shut stepper steps", (await press("bags-part", 1)) === "120 dim dim" && (await page.evaluate(() => self.__fired)) === 0);
+    need(`opened: ${await set("bags-part", { disabled: false })}`, (await read("bags-part")) === "120 live live");
+    need("an opened stepper does not step", (await press("bags-part", 1)) === "130 live live");
+    await set("bags-part", { disabled: true }); await set("bags-part", { disabled: false, value: "140" });
+    need(`opened at its end: ${await read("bags-part")}`, (await read("bags-part")) === "140 live dim");
+    await page.evaluate(() => { const f = document.getElementById("bags-part"); f.value = "10"; f.dispatchEvent(new Event("input", { bubbles: true })); f.value = "50"; });
+    need(`a figure set by the app leaves the minus dead: ${await read("bags-part")}`, (await press("bags-part", -1)) === "40 live live");
+    await set("size-part", { readOnly: true });
+    need("a read-only stepper is not walked by a tap", (await press("size-part", 1)) === "12.5 live live");
+    await page.locator("#size-part").focus(); await page.keyboard.press("ArrowUp");
+    need("a read-only stepper is not walked by its arrow keys", (await read("size-part")) === "25 live live");
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's stepper: a shut one stands still and says so, an opened one steps, a read-only one is walked, no control left dead${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.92's stepper", pass: !bad.length, bad });
+}
+
+/* ---- 0.7.92's repairs ---- (a) Parts drawn in one go are wired once a parent and the statuses fitted in the next frame, not once a node.
+   (b) Under forced colours the slider's track and thumb are drawn, read as pixels, light and dark. (c) A reference over a second line keeps its 44px to a
+   tap, and passes under a long table's held head. */
+if (look("0.7.92's repairs")) {
+  const bad = [];
+  for (const [width, touch] of [[390, true], [1280, false]]) {
+    const { context, page } = await open(width, 844, 1, { hasTouch: touch, isMobile: touch }), need = (what, ok) => { if (!ok) bad.push(`${width}: ${what}`); };
+    await page.evaluate(() => { document.getElementById("top").style.scrollBehavior = "auto"; });
+    const r = await page.evaluate(async () => {
+      let fits = 0, wires = 0; const own = document.querySelectorAll, proto = Element.prototype.querySelectorAll, like = document.querySelector(".amb-status"), box = document.createElement("div"), out = [], rest = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      document.querySelector(".amb-screen").append(box); await rest(100);
+      document.querySelectorAll = function (q) { if (q === ".amb-status") fits++; return own.call(this, q); };
+      Element.prototype.querySelectorAll = function (q) { if (q === ".amb-segment--slide") wires++; return proto.call(this, q); };
+      for (const rows of [false, true]) {
+        const all = document.createDocumentFragment(); for (let i = 0; i < 40; i++) { const x = like.cloneNode(true); if (rows) { const row = document.createElement("div"); box.append(row); row.ambLike = x; } else all.append(x); }
+        await rest(60); fits = wires = 0;
+        if (rows) for (const row of box.children) { if (row.ambLike) row.append(row.ambLike); } else box.append(all);
+        await rest(0); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0)))); out.push([wires, fits]); box.replaceChildren();
+      }
+      delete document.querySelectorAll; Element.prototype.querySelectorAll = proto; box.remove(); return out;
+    });
+    need(`40 statuses drawn at once in one place were wired ${r[0][0]} times and fitted ${r[0][1]}`, r[0][0] === 1 && r[0][1] >= 1 && r[0][1] <= 3);
+    need(`40 statuses drawn at once in a row each were fitted ${r[1][1]} times`, r[1][1] >= 1 && r[1][1] <= 3);
+    const refs = await page.evaluate(() => [...document.querySelectorAll(".amb-table .amb-ref")].filter((e) => e.checkVisibility() && e.nextElementSibling).map((e) => { e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(), x = b.left + b.width / 2; let own = 0; for (let y = b.top + 0.25; y < b.bottom; y += 0.5) if (e.contains(document.elementFromPoint(x, y))) own += 0.5; return own; }));
+    need(`${refs.length} references over a second line, ${Math.min(...refs)}px to a tap`, refs.length >= 8 && refs.every((h) => h >= 43.5));
+    const head = await page.evaluate(() => { const t = document.querySelector(".amb-table--long:not(.amb-table--stack)") || document.querySelector(".amb-table--long"); if (!t) return "no long table"; t.classList.remove("amb-table--stack"); const cell = t.tBodies[0].rows[6].cells[0]; cell.innerHTML = '<button type="button" class="amb-ref">REF-7</button><span class="amb-table__sub">under it</span>'; const th = t.tHead.rows[0].cells[0]; t.scrollIntoView({ block: "start" }); const top = document.getElementById("top"); top.scrollTop += cell.getBoundingClientRect().top - th.getBoundingClientRect().top; const h = th.getBoundingClientRect(), at = document.elementFromPoint(cell.firstChild.getBoundingClientRect().left + 8, h.top + h.height / 2); return at && th.contains(at) ? "" : "a reference passes over a long table's held head"; });
+    need(head, !head);
+    await context.close();
+  }
+  for (const scheme of ["light", "dark"]) {
+    const { context, page } = await open(390, 844, 2, { colorScheme: scheme, forcedColors: "active" }), slide = page.locator("#slide-part");
+    await slide.scrollIntoViewIfNeeded(); await page.evaluate(() => { document.getElementById("slide-part").value = "0"; }); await page.waitForTimeout(200);
+    const png = floodPng(await slide.screenshot({ type: "png" })), at = (x) => png.at(png.w * x, png.h / 2), far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))), ground = png.at(png.w / 4, 4);
+    if (far(at(0.5), ground) < 60) bad.push(`forced colours, ${scheme}: the slider's thumb is ${at(0.5)} on ${ground}`);
+    for (const x of [0.2, 0.8]) if (far(at(x), ground) < 60) bad.push(`forced colours, ${scheme}: the slider's track at ${x} is ${at(x)} on ${ground}`);
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's repairs: parts drawn in one go are wired once, a slider under forced colours, a reference whole over its second line${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.92's repairs", pass: !bad.length, bad });
+}
+
+/* ---- 0.7.92's smaller repairs ---- (a) Two toasts each go out in their own time. (b) The script loaded twice wires nothing twice. (c) A deck leaves an
+   editable box its arrow keys. (d) A filter's arrows go on from a dimmed choice, step over it, wrap, and open on one that can be chosen. (e) A contents
+   list whose links are drawn again is watched again. (f) Under forced colours the equaliser and the skeleton are drawn. (g) A card's number is 12px or
+   more in a narrow card, and stands inside it at 200% text too. */
+if (look("0.7.92's smaller repairs")) {
+  const bad = [], need = (what, ok) => { if (!ok) bad.push(what); };
+  {
+    const { context, page } = await open(1280, 844, 1);
+    const lit = await page.evaluate(async () => {
+      const one = document.querySelector("[data-amb-toast]"), two = one.cloneNode(true); two.removeAttribute("data-amb-toast"); document.body.append(two);
+      self.Ambient.toast("First", one); await new Promise((ok) => setTimeout(ok, 300)); self.Ambient.toast("Second", two);
+      const up = [one, two].map((t) => t.classList.contains("is-on")); await new Promise((ok) => setTimeout(ok, 3000));
+      const left = [one, two].map((t) => t.classList.contains("is-on")); two.remove(); return { up, left };
+    });
+    need(`two toasts: lit ${lit.up}, and three seconds on ${lit.left}`, lit.up.every(Boolean) && !lit.left.some(Boolean));
+    /* the filter: its first and third choices dimmed, by real keys */
+    const at = () => page.evaluate(() => { const m = document.getElementById("show-filter"); return [...m.querySelectorAll(".amb-filter__opt")].indexOf(document.activeElement); });
+    const n = await page.evaluate(() => { const o = [...document.querySelectorAll("#show-filter .amb-filter__opt")]; o.forEach((x, i) => (i === 0 || i === 2 ? x.setAttribute("aria-disabled", "true") : x.removeAttribute("aria-disabled"))); o.forEach((x) => x.setAttribute("aria-pressed", "false")); return o.length; });
+    await page.locator('[aria-controls="show-filter"]').click(); await page.waitForTimeout(80);
+    need(`a filter with nothing pressed opens on choice ${await at()}`, n >= 4 && (await at()) === 1);
+    const key = async (from, k) => { await page.evaluate((i) => document.querySelectorAll("#show-filter .amb-filter__opt")[i].focus(), from); await page.keyboard.press(k); return at(); };
+    for (const [from, k, to] of [[2, "ArrowDown", 3], [2, "ArrowUp", 1], [1, "ArrowDown", 3], [n - 1, "ArrowDown", 1], [1, "ArrowUp", n - 1], [0, "ArrowDown", 1], [3, "Home", 1], [1, "End", n - 1]]) { const got = await key(from, k); need(`a filter's ${k} from choice ${from} of ${n} goes to ${got}, not ${to}`, got === to); }
+    await page.keyboard.press("Escape");
+    /* a contents list drawn again */
+    const spy = await page.evaluate(async () => {
+      const scr = document.createElement("div"); scr.className = "amb-screen"; document.body.prepend(scr);
+      const nav = document.createElement("nav"); nav.className = "amb-contents"; const sec = document.createElement("section"); sec.id = "again-92"; sec.textContent = "Again"; const old = document.createElement("section"); old.id = "old-92"; old.textContent = "Old";
+      const link = (id) => { const a = document.createElement("a"); a.className = "amb-contents__link"; a.href = "#" + id; a.textContent = id; return a; };
+      nav.append(link("old-92")); scr.append(nav, old, sec); self.Ambient.contents(nav); const first = nav.ambSpy; nav.replaceChildren(link("again-92")); self.Ambient.contents(nav);
+      const out = { fresh: !!nav.ambSpy && nav.ambSpy !== first, marked: nav.querySelector("[aria-current]") !== null }; scr.remove(); return out;
+    });
+    need(`a contents list drawn again: watched anew ${spy.fresh}, marked ${spy.marked}`, spy.fresh && spy.marked);
+    /* loaded twice: one press is one step */
+    const twice = await page.evaluate(async () => {
+      const src = [...document.scripts].map((s) => s.src).find((s) => /\/ambient\.js/.test(s)), s = document.createElement("script"); s.src = src + "?again"; const done = new Promise((ok, no) => { s.onload = ok; s.onerror = no; }); document.body.append(s); await done;
+      const f = document.getElementById("bags-part"); f.value = "50"; f.dispatchEvent(new Event("input", { bubbles: true })); f.closest(".amb-stepper").querySelector('[data-amb-step="1"]').click(); return f.value;
+    });
+    need(`the script loaded twice steps 50 to ${twice}`, twice === "60");
+    /* the card's number, in a narrow card and at twice the text */
+    for (const text of ["", "200%"]) {
+      const card = await page.evaluate((text) => {
+        const c = [...document.querySelectorAll(".amb-card")].find((x) => x.checkVisibility() && x.querySelector(".amb-card__number")), num = c.querySelector(".amb-card__number"); c.style.width = "200px"; document.documentElement.style.fontSize = text;
+        const r = document.createRange(); r.selectNodeContents(num); const w = r.getBoundingClientRect(), b = c.getBoundingClientRect(), out = { px: parseFloat(getComputedStyle(num).fontSize), over: Math.round(Math.max(b.left - w.left, w.right - b.right)) }; c.style.width = ""; document.documentElement.style.fontSize = ""; return out;
+      }, text);
+      need(`a card's number in a card of 200px${text && " at " + text}: ${card.px}px, ${card.over}px past its edge`, card.px >= 12 && card.over <= 0);
+    }
+    await context.close();
+  }
+  {
+    const { context, page } = await open(1280, 844, 1, {}, URL + "deck.html");
+    const kept = await page.evaluate(() => {
+      const box = document.createElement("div"); box.contentEditable = "true"; box.textContent = "Words"; document.querySelector(".amb-slide").append(box); box.focus();
+      const press = (t) => { const e = new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }); t.dispatchEvent(e); return e.defaultPrevented; };
+      const inBox = press(box); box.remove(); return { inBox, page: press(document.body) };
+    });
+    need("a deck takes an editable box's arrow key", !kept.inBox); need("a deck no longer turns by the arrow key", kept.page);
+    await context.close();
+  }
+  for (const scheme of ["light", "dark"]) {
+    const { context, page } = await open(390, 844, 2, { colorScheme: scheme, forcedColors: "active", reducedMotion: "reduce" });
+    for (const [what, sel] of [["equaliser", ".amb-mini .amb-eq"], ["skeleton", ".amb-skeleton--line"]]) {
+      const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(100);
+      const png = floodPng(await el.screenshot({ type: "png" })), seen = new Set(); for (let y = 0; y < png.h; y++) for (let x = 0; x < png.w; x++) seen.add(Math.round(png.at(x, y).slice(0, 3).reduce((a, b) => a + b) / 24));
+      const all = [...seen]; need(`forced colours, ${scheme}: the ${what} is one flat colour`, all.length > 1 && Math.max(...all) - Math.min(...all) > 6);
+    }
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's smaller repairs: two toasts, a script loaded twice, an editable box in a deck, a filter's dimmed choices, a contents list drawn again, two ornaments under forced colours, a card's number${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.92's smaller repairs", pass: !bad.length, bad });
+}
+
 /* 0.7.93: the height of the glass. An app installed from Chrome on Android can be told that 100dvh is a toolbar (56px) taller than the screen a
    person sees, and its dock then stood under the phone's foot. Chromium here is told no such thing, so the stylesheets are served with one of the
    two units written out: 100dvh as the window and a toolbar more (as Stay Ledger's own test does it), or, which is the phone itself, a window of
@@ -9515,8 +9660,8 @@ if (look("0.7.93's sum in a setting")) {
   audits.push({ what: "0.7.93's sum in a setting", seen, pass: !bad.length, bad });
 }
 
-/* ---- 0.7.93's long names in a list ---- the same sixteen rows twice, ordinary and long (amb-row--long): a name of forty letters and a short one,
-   with a figure, a figure and its word, nothing but the open mark, no second line, no open mark, and each size of thumb; in a shell 320 and 384
+/* ---- 0.7.93's long names in a list ---- the same eighteen rows twice, ordinary and long (amb-row--long): a name of forty letters and a short one,
+   with a figure, a figure and its word, nothing but the open mark, no second line, one short word, no open mark, and each size of thumb; in a shell 320 and 384
    wide by touch, 390 with the text at 150%, held to a pane of 280, 300 and 440 (at 150% too), in a list 720 wide, and 384 in forced colours. No
    name in the long list is cut, in views where the ordinary list cuts some. From 20 of the reader's ems a name runs from the thumb to the open mark; its words and
    its figure stand on one baseline where they share a line, and the figure ends where the name's line does; a figure's word is always under it, whole, its end
@@ -9529,7 +9674,7 @@ if (look("0.7.93's long names in a list")) {
   const bad = [], seen = [], mark = '<svg class="amb-icon amb-row__more" aria-hidden="true"><use href="#amb-chevron"/></svg>', LONG = "Lantern Quarter Residences at Canal Side";
   const sum = (f) => `<span class="amb-row__amount"><span class="amb-unit">MYR</span> ${f}</span>`, two = (f, word) => `<span class="amb-row__trail amb-row__trail--stack">${sum(f)}<span class="amb-row__sub">${word}</span></span>`;
   const ROWS = [["", LONG, "Outside town, 2 nights", sum("1,250.00")], ["", "Quay Rooms", "Riverside, 3 nights", sum("900.00")], ["", LONG, "Riverside, 12 nights", two("1,250.00", "to pay"), "now"], ["", "The Old Customs House by the Harbour Steps", "Lakeside, with breakfast, 4 nights", two("12,450.00", "paid in points and cash")], ["", LONG, "", sum("1,250.00")], ["", LONG, "Outside town, 2 nights", ""],
-    ["amb-thumb", LONG, "Outside town, 2 nights", sum("1,250.00")], ["amb-thumb", "Quay Rooms", "Riverside, 3 nights", two("900.00", "to pay")], ["amb-thumb amb-thumb--md", LONG, "Outside town, 2 nights", two("1,250.00", "to pay")], ["amb-thumb amb-thumb--sm", LONG, "Hillside, 1 night", sum("410.00")], ["amb-thumb amb-thumb--lg", LONG, "Riverside, 1 night", sum("300.00")], ["", LONG, "Outside town, 2 nights", sum("1,250.00"), "still"], ["", LONG, "", "", "alone"], ["", "Quay Rooms", "Riverside, 3 nights", two("900.00", "14 Dec 2026"), "straight"], ["", "Quay Rooms", "Riverside, 3 nights", two("900.00", "paid in points and in cash at the desk in May")],
+    ["amb-thumb", LONG, "Outside town, 2 nights", sum("1,250.00")], ["amb-thumb", "Quay Rooms", "Riverside, 3 nights", two("900.00", "to pay")], ["amb-thumb amb-thumb--md", LONG, "Outside town, 2 nights", two("1,250.00", "to pay")], ["amb-thumb amb-thumb--sm", LONG, "Hillside, 1 night", sum("410.00")], ["amb-thumb amb-thumb--lg", LONG, "Riverside, 1 night", sum("300.00")], ["", LONG, "Outside town, 2 nights", sum("1,250.00"), "still"], ["", LONG, "", "", "alone"], ["", "Quay Rooms", "Riverside, 3 nights", two("900.00", "14 Dec 2026"), "straight"], ["", "Quay Rooms", "Riverside, 3 nights", two("900.00", "paid in points and in cash at the desk in May")], ["amb-thumb amb-thumb--lg", "Quay Rooms", "Paid", sum("1,250.00")],
     ["amb-thumb", "Quay Rooms", "Riverside, 3 nights", sum("900.00"), "bare"], ["amb-thumb amb-thumb--lg", "Quay Rooms", "Riverside, 1 night", sum("300.00"), "bare"]]; /* the last two in a list on no card */
   const list = (c) => ["amb-list amb-list--card", "amb-list"].map((k, n) => `<ul class="${k}">${ROWS.filter((o) => (o[4] === "bare") === !!n).map(([t, name, sub, trail, is]) => { const at = `class="amb-row${c}"${is === "now" ? ' aria-current="true"' : ""}`, inside = `${t ? `<span class="${t}" aria-hidden="true">LQ</span>` : ""}<span class="amb-row__text"><span class="amb-row__title">${name}</span>${sub ? `<span class="amb-row__sub">${sub}</span>` : ""}</span>${is === "straight" ? trail : is === "still" ? `<span class="amb-row__trail">${trail}</span>` : trail || is === "alone" ? `<span class="amb-row__trail">${trail}${mark}</span>` : mark}`; return is === "still" || is === "straight" ? `<li ${at}>${inside}</li>` : `<li><button type="button" ${at}>${inside}</button></li>`; }).join("")}</ul>`).join("");
   const READ = () => {
@@ -9567,7 +9712,7 @@ if (look("0.7.93's long names in a list")) {
       if (!q.sum) { if (o.cut <= 0.5) need(`${S}: trails nothing but its open mark and is not drawn as the ordinary row is (${unlike(q, o)})`, !unlike(q, o)); return; }
       const apart = !q.sub || q.sum.t >= q.sub.b - 1, last = q.parts.filter(([n]) => n.startsWith("figure")).map(([, b]) => b.r), room = to - from;
       if (!apart) need(`${S}: the words stand on ${q.base[0].toFixed(1)} and the figure on ${q.base[1].toFixed(1)}`, Math.abs(q.base[0] - q.base[1]) <= 0.6);
-      else if (q.sub) need(`${S}: the figure has a line of its own, and beside it the words would have had ${(room - 12 - Math.max(q.whole[1], q.whole[2])).toFixed(1)}px`, room - 12 - Math.max(q.whole[1], q.whole[2]) < Math.min(q.whole[0], 7 * parseFloat(text ? "24" : "16")) + 0.6);
+      else if (q.sub) need(`${S}: the figure has a line of its own, and beside it the words would have had ${(room - 12 - Math.max(q.whole[1], q.whole[2])).toFixed(1)}px`, room - 12 - Math.max(q.whole[1], q.whole[2]) < Math.min(q.whole[0], 6 * parseFloat(text ? "24" : "16")) + 0.6);
       need(`${S}: what trails ends ${(to - Math.max(...last)).toFixed(1)}px short of the name's line`, Math.abs(Math.max(...last) - to) <= 1);
       if (q.word) { need(`${S}: the word stands ${(q.word.t - q.sum.b).toFixed(1)}px under its figure and ends ${(q.sum.r - q.word.r).toFixed(1)}px from where it does`, q.word.t >= q.sum.b - 1 && Math.abs(q.word.r - q.sum.r) <= 0.6); need(`${S}: the word is ${(q.word.r - q.word.l).toFixed(1)}px wide of the ${q.whole[2].toFixed(1)} it asks`, q.whole[2] > room || q.word.r - q.word.l >= q.whole[2] - 0.6); }
       if (q.lines === 1 && q.subLines <= 1 && !apart && !q.word && !text) need(`${S}: a row of two lines is ${tall.toFixed(1)}px tall`, tall <= (q.thumb && q.thumb.r - q.thumb.l > 60 ? 88 : 72) + 0.1 && tall >= 64);
@@ -9676,7 +9821,7 @@ if (look("0.7.93's grounds in forced colours")) {
    under what a save could not do, at 320 by 640 and 384 by 780 by touch, at 384 with the text at 150% too, and in the lowest sheet, on a phone 568 by 320, over the
    tallest foot, a line and two pills: Tab goes through it, on and back, and every stop is the
    top thing at its own middle, inside the sheet and clear of what the foot holds. The specimen's sheet opens with its line over its button, both whole
-   in the foot at rest and at the end of the form. And a sliding segment of four parts, the first pressed, at 384 and 320 (and at 1180 in a pane 300 wide): Tab to the last
+   in the foot at rest and at the end of the form, and the focus on that button moves the form by nothing. And a sliding segment of four parts, the first pressed, at 384 and 320 (and at 1180 in a pane 300 wide): Tab to the last
    and back, each part inside the box and clear of its fade as the keyboard comes to it, the ends marked as they are cut, the page where it was; a press moves
    nothing before it lands; and every part is 44px or more each way, "All" with no count among them. */
 if (look("0.7.93's focus in view")) {
@@ -9693,7 +9838,7 @@ if (look("0.7.93's focus in view")) {
     const { context, page } = await blank93(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
     await app93(page, "", null, `<main class="amb-screen">${hero93("Orders", "Sunday 27 December")}</main>${FEET.map(([, id, foot]) => form(id, foot)).join("")}`);
     if (text) await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, text);
-    const room = await page.evaluate(() => { const at = (id) => { const d = document.getElementById(id); d.showModal(); const v = +/([\d.]+)px/.exec(getComputedStyle(d).scrollPaddingBottom)[1]; d.close(); return v; }; return { one: at("f1"), hid: at("f4"), said: at("f3") }; });
+    const room = await page.evaluate(() => { const at = (id) => { const d = document.getElementById(id); d.showModal(); const v = +(/([\d.]+)px/.exec(getComputedStyle(d).scrollPaddingBottom) || [0, 0])[1]; d.close(); return v; }; return { one: at("f1"), hid: at("f4"), said: at("f3") }; });
     if (room.hid !== room.one || !(room.said > room.one + 100)) bad.push(`${w} by ${h}: the foot keeps ${room.one}px, ${room.hid} with a line that is hidden and ${room.said} with one that shows`);
     for (const [name, id] of FEET) { if (text && id !== "f3" || (h < 400) !== (id === "f6")) continue;
       const K = `${w} by ${h}${text ? " at " + text : ""}, ${name}`; let stops = 0, first = null;
@@ -9711,6 +9856,9 @@ if (look("0.7.93's focus in view")) {
       if (!r.on || r.n.b + 11.5 > r.p.t || r.p.b > r.d.b || r.n.t < r.d.t || r.role !== "alert") bad.push(`${K}: the line stands ${(r.p.t - r.n.b).toFixed(1)}px over its button, the button ${(r.d.b - r.p.b).toFixed(1)}px over the sheet's foot, both ${r.on ? "" : "not "}whole, its role ${r.role}`);
       if (end && r.last.b > r.n.t) bad.push(`${K}: the last field ends ${(r.last.b - r.n.t).toFixed(1)}px under the line`); if (!end && touch && r.more < 100) bad.push(`${K}: the form is not longer than its sheet, so its foot stands over nothing`);
       if (!end || !touch) await page.screenshot({ path: resolve(SHOTS, `${w}-form-sheet-${s}.jpg`), type: "jpeg", quality: 90 }); seen.push(K); } }
+    /* the focus on the button in the foot, which is in view wherever the form stands, leaves the form where it is: at its top, and halfway down */
+    for (const part of [0, 0.5]) { const q = await page.evaluate(async (part) => { const d = document.getElementById("sheet-form"); document.activeElement.blur(); d.scrollTop = part * (d.scrollHeight - d.clientHeight); const was = d.scrollTop; d.querySelector(".amb-sheet__foot > .amb-pill").focus(); await new Promise((f) => requestAnimationFrame(() => setTimeout(f, 40))); return { was, now: d.scrollTop, on: document.activeElement.matches(".amb-sheet__foot > .amb-pill") }; }, part);
+      if (!q.on || Math.abs(q.now - q.was) > 0.5) bad.push(`the specimen's form at ${w}, ${part ? "halfway down" : "at its top"}: the focus on the button in its foot ${q.on ? `moved the form from ${q.was.toFixed(0)} to ${q.now.toFixed(0)}` : "did not land"}`); }
     await context.close();
   }
   const four = `<div class="amb-segment amb-segment--slide" role="group" aria-label="Which orders">${[["Everything", 138], ["To collect", 12], ["To deliver", 9], ["Returned", 21]].map(([l, n], i) => `<button type="button" class="amb-segment__opt" aria-pressed="${i === 0}">${l} <span class="amb-segment__count">${n}</span></button>`).join("")}</div>`;
@@ -9802,6 +9950,43 @@ if (look("0.7.93's large text")) {
   console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's large text: no word broken, no page wider than its window, a thumb's words inside it, a word of sixty letters inside its row, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 24).join("\n        ") : ""}`);
   if (bad.length) failed++;
   audits.push({ what: "0.7.93's large text", seen, pass: !bad.length, bad });
+}
+
+/* ---- 0.7.93's phone zoomed ---- a phone held upright whose reader has zoomed in: 384 by 780 at 165% is a window of 233 by 473, as short as a phone held
+   sideways. Its lead hero keeps the upright shape: the kicker over the title, every word of both inside the window and clear of the circles, in a plain
+   shell and a working one, under each of the bars above that holds no way back. Its tabs, five and six, stand inside their bar, none over the next, each hit from
+   edge to edge, and the page is no wider than its window. At 320 by 400, a phone with its keyboard open, the title and its kicker still share one line. */
+if (look("0.7.93's phone zoomed")) {
+  const bad = [], seen = [], TABS = [["home", "Today"], ["inbox", "Orders"], ["card", "Money"], ["calendar", "Plan"], ["map", "Places"], ["settings", "Settings"]];
+  const dock = (n) => `<div class="amb-dock"><nav class="amb-tabbar" aria-label="Places">${TABS.slice(0, n).map(([i, l], k) => `<button type="button" class="amb-tab"${k === 1 ? ' aria-current="page"' : ""}><svg class="amb-icon" aria-hidden="true"><use href="#amb-${i}"/></svg><span>${l}</span></button>`).join("")}</nav></div>`;
+  for (const [w, h] of [[233, 473], [320, 400]]) {
+    const { context, page } = await blank93(w, h, 2, { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+    for (const shell of ["", "amb-shell--rail amb-shell--work"]) for (const [name, bar, atStart] of BARS93) for (const n of [5, 6]) {
+      if (atStart || (w === 320 && n === 6)) continue;
+      const K = `${w}x${h}, ${shell ? "working" : "plain"}, ${name}, ${n} tabs`, need = (what, ok) => { if (!ok) bad.push(K + ": " + what); };
+      await app93(page, shell, bar, `<main class="amb-screen amb-screen--docked">${hero93("Changed or deleted", "Sunday 27 December")}<div class="amb-stack">${list93(12)}</div></main>${dock(n)}`);
+      const r = await page.evaluate(() => {
+        const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }, lines = (s) => { const g = document.createRange(); g.selectNodeContents(document.querySelector(s)); return [...g.getClientRects()].filter((q) => q.width > 1).map((q) => ({ l: q.left, t: q.top, r: q.right, b: q.bottom })); };
+        const tabs = [...document.querySelectorAll(".amb-tab")], hit = (e) => { const q = R(e), y = (q.t + q.b) / 2; return [q.l + 1, (q.l + q.r) / 2, q.r - 1].every((x) => e.contains(document.elementFromPoint(x, y))); };
+        return { wide: innerWidth, page: Math.max(document.documentElement.scrollWidth, document.querySelector(".amb-screen").scrollWidth), title: lines(".amb-hero__title"), kicker: lines(".amb-hero__kicker"), circles: [...document.querySelectorAll(".amb-appbar .amb-circle")].filter((c) => c.getClientRects().length).map(R), bar: R(document.querySelector(".amb-tabbar")), tabs: tabs.map(R), hits: tabs.map(hit) };
+      });
+      const words = [...r.title, ...r.kicker], under = words.filter((q) => r.circles.some((c) => q.r > c.l && q.l < c.r && q.b > c.t && q.t < c.b)).length, last = r.tabs[r.tabs.length - 1];
+      need(`the words of the hero run from ${Math.min(...words.map((q) => q.l)).toFixed(1)} to ${Math.max(...words.map((q) => q.r)).toFixed(1)}`, words.every((q) => q.l >= 15.4 && q.r <= w - 15.4));
+      need(`${under} lines of the hero stand under a circle`, under === 0);
+      if (w === 233) need(`the title starts at ${r.title[0].t.toFixed(1)}, beside its kicker, which ends at ${r.kicker[r.kicker.length - 1].b.toFixed(1)}`, r.kicker.every((k) => k.b <= r.title[0].t + 1));
+      else need(`the kicker starts at ${r.kicker[0].l.toFixed(1)}, under or over the title, which ends at ${Math.max(...r.title.map((q) => q.r)).toFixed(1)}`, r.kicker.every((k) => r.title.every((t) => k.l >= t.r)));
+      need(`the tabs run from ${r.tabs[0].l.toFixed(1)} to ${last.r.toFixed(1)} in a bar from ${r.bar.l.toFixed(1)} to ${r.bar.r.toFixed(1)}`, r.tabs[0].l >= r.bar.l && last.r <= r.bar.r);
+      need("a tab stands over the next", r.tabs.every((q, i) => !i || q.l >= r.tabs[i - 1].r - 0.5));
+      need(`${r.hits.filter((x) => !x).length} tabs are not hit from edge to edge`, r.hits.every(Boolean));
+      need(`the page is ${r.page}px wide`, r.page <= r.wide);
+      if (name === "two circles" && n === 5) await page.screenshot({ path: resolve(SHOTS, `${w}x${h}-zoomed-${shell ? "work" : "plain"}.jpg`), type: "jpeg", quality: 88 });
+      seen.push(K);
+    }
+    await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's phone zoomed: a phone upright at 165% keeps its kicker over its title, both whole and clear of the circles, and five or six tabs inside their bar, ${seen.length} views${bad.length ? "\n        " + bad.slice(0, 16).join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.7.93's phone zoomed", seen, pass: !bad.length, bad });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */

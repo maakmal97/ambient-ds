@@ -8,7 +8,8 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 - Version: `package.json`. One line a version: `git log --oneline`. Proofs and what each left unproved: `docs/HISTORY.md`.
 - Ambient is the owner's main design system (his word, 12 Nov 2026), taking over from Afif Studio and Salt Commodities. Every app has moved.
   Left of the plan (`docs/plan/consolidation.body.html`, evidence in `docs/audits/`): deleting Afif Studio, on his typed yes at that
-  moment, and retiring salt-ds, which the sealed statement pages of `salt-command` still read.
+  moment, and retiring salt-ds. The sealed statement pages of `salt-command` read nothing of it, but its gate, its GitHub run and
+  every pull of Ambient still read `design/salt-ds.css` (read there 27 Dec 2026).
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb (CLAUDE.md section 6). Its own
   `project/design-system.json`, `lastChange`, names the commit it was built from: diff against that.
 - Consumers pull for themselves, each by its own tool and lock file: Salt Command (Salt Desk, Salt Admin, Salt Counter), Money QR
@@ -66,8 +67,10 @@ Each is a gap to close here or a thing left out on purpose; never a reason to dr
 - Only said in the guide, not checked: that a path's legs add up to the route, that marks stand where places are, that a code says what
   its caption says, that a long table of four columns stacks, that the kinds follow the app's order.
 - A link's words are its own to a tap (0.7.89) only where they stand in a bare `<span>`: the builder writes it, an app that draws a link must. The plain
-  words of a line straight over or under a link still give 13px of it to the link, and a footnote's call keeps its 44px over a link's words.
-- Residuals: dark kind 6 (`#f4fffb`) is nearly white; dark kind 1 against kind 3 for a deuteranope parts by lightness alone.
+  words of a line straight over or under a link still give 13px of it to the link, the upper of two links on following lines keeps its own words and
+  about 34px, and a footnote's call keeps its 44px over a link's words.
+- Residuals: dark kind 6 (`#f4fffb`) is nearly white; kind 1 against kind 3 parts by lightness alone for a protanope and a
+  deuteranope, tightest in light for a protanope (1.32:1 over a floor of 1.3) and in dark for a deuteranope (1.36:1).
 
 ## How models use it
 

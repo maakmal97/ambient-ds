@@ -184,8 +184,10 @@
    either end, only while they show (--amb-bar-start, --amb-bar-room, set on the shell): a kicker ran under one and was hidden by two. Beside a
    circle the title's line is a tap tall, its middle on the circle's, so the hero ends under the bar's foot: 40px tall it ended above it, which
    ambient.js reads as a hero that has passed under the bar, so the title was cut away at rest, and a circle stood over the next part's first words.
-   A title with no kicker, or one that is hidden, starts where the others do: the row is laid out from its end, so alone it stood there */
-@media (max-height: 479.98px) {
+   A title with no kicker, or one that is hidden, starts where the others do: the row is laid out from its end, so alone it stood there.
+   And a window under 320px wide is no phone held sideways: it is one held upright whose reader has zoomed in (384 by 780 at 165% is 233 by 473),
+   where the title and its kicker in one line stood past the window's edge */
+@media (max-height: 479.98px) and (min-width: 320px) {
   @container amb (max-width: 959.98px) {
     .amb-hero--lead { flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: var(--amb-space-4); padding: calc(var(--amb-safe-top) + var(--amb-space-2)) calc(var(--amb-inset-r, 0px) + var(--amb-space-4) + var(--amb-bar-room, 0px)) var(--amb-space-2) calc(var(--amb-inset-l, 0px) + var(--amb-space-4) + var(--amb-bar-start, 0px)); }
     .amb-hero--lead > .amb-hero__kicker { max-width: none; }
@@ -413,11 +415,11 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
 .amb-row.is-off .amb-thumb { filter: grayscale(1); opacity: .6; }
 .amb-row.is-off .amb-row__title { color: var(--amb-ink-3); }
 /* 0.7.93: a row whose name is long (amb-row--long beside amb-row, the same children in the same order). A row is found by its name, and beside an
-   amount and a chevron a phone left a name 140px, so one past about 18 letters was cut. Here the name has the whole line from the thumb to the
-   chevron, three of them at most, and the line under it holds the words at its start and what trails at its end, on one baseline: a figure, its word
-   always under it, so the figures of a list stand in one place whatever each has room for. As the room goes the words break, then, where they would have
-   less than 7rem, what trails takes a line of its own. The thumb and the chevron stand in the row's padding, centred on every line. In a shell under
-   20rem the row is the ordinary one, whose trail drops already */
+   amount and a chevron a phone left a name 140px, so one past two lines, 20 letters or so, was cut. Here the name has the whole line from the thumb
+   to the chevron, three of them at most, and the line under it holds the words at its start and what trails at its end, on one baseline: a figure,
+   its word always under it, so the figures of a list stand in one place whatever each has room for. As the room goes the words break, then, where
+   they would have less than 6rem, what trails takes a line of its own. The thumb and the chevron stand in the row's padding, centred on every line.
+   In a shell under 20rem the row is the ordinary one, whose trail drops already */
 .amb-row--long > .amb-row__text > .amb-row__title { -webkit-line-clamp: 3; }
 @container amb (min-width: 20.01rem) {
   .amb-row.amb-row--long { --amb-row-side: 0px; --amb-row-lead: 0px; --amb-row-mark: 0px; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 2px var(--amb-space-3); padding-inline: calc(var(--amb-row-side) + var(--amb-row-lead)) calc(var(--amb-row-side) + var(--amb-row-mark)); }
@@ -432,10 +434,9 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
   .amb-row--long .amb-row__more { right: var(--amb-row-side); }
   .amb-row--long > .amb-row__text, .amb-row--long > .amb-row__trail:has(> .amb-row__more:only-child) { display: contents; }
   .amb-row--long > .amb-row__text > .amb-row__title { flex: 1 1 100%; }
-  .amb-row--long > .amb-row__text > .amb-row__sub { flex: 1000 1 7rem; max-width: max-content; }
-  .amb-row--long > .amb-row__trail { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
-  .amb-row--long .amb-row__trail--stack { flex-shrink: 1; min-width: 0; }
-  .amb-row--long .amb-row__trail--stack > .amb-row__sub { width: max-content; max-width: 100%; }
+  .amb-row--long > .amb-row__text > .amb-row__sub { flex: 1000 1 6rem; max-width: max-content; }
+  .amb-row--long > .amb-row__trail { flex: 1 1 auto; justify-content: flex-end; }
+  .amb-row--long .amb-row__trail--stack { flex-shrink: 1; }
 }
 
 /* ---- Thumb: the squircle. It takes its own data-mood, so a row can show its kind. ---- */
@@ -451,7 +452,7 @@ a.amb-row:active, button.amb-row:active, .amb-row__main:active { transform: scal
   background: linear-gradient(135deg, var(--amb-mesh-1), var(--amb-mesh-2));
   color: var(--amb-ink);
   /* the thumb is 56px at any size of text, so its words grow to 16px and no further: "100%" was wider than its ring at twice the text (0.7.93) */
-  font-size: min(var(--amb-text-caption), calc(var(--amb-thumb) / 3.5));
+  font-size: clamp(12px, var(--amb-text-caption), calc(var(--amb-thumb) / 3.5));
   font-weight: 800;
   letter-spacing: .02em;
 }
@@ -849,7 +850,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
   color: var(--amb-ink);
 }
 .amb-card__issuer { display: flex; align-items: center; justify-content: space-between; gap: var(--amb-space-2); font-size: var(--amb-text-subhead); font-weight: 700; }
-.amb-card__number { align-self: center; font-family: var(--amb-font-mono); font-size: min(1.125rem, 6.2cqi); font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amb-card__number { align-self: center; font-family: var(--amb-font-mono); font-size: max(12px, min(1.125rem, 6.2cqi)); font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .amb-card__meta { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--amb-space-2); font-size: var(--amb-text-caption); font-weight: 500; }
 .amb-card__meta strong { display: block; font-size: var(--amb-text-footnote); font-weight: 600; }
 .amb-card__network { font-size: var(--amb-text-callout); font-weight: 800; font-style: italic; }
@@ -1005,7 +1006,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 .amb-table--even :is(th, td):not(.is-num, .is-day) { overflow-wrap: anywhere; }
 /* a reference that opens its record (an order's number, an account's code) in a line of a table: the accent's words, never a pill, since a
    pill on every line is noise; its box is 44px each way for a thumb, its words level with the other words of the line */
-.amb-ref { -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc((1lh - var(--amb-tap)) / 2); padding: 0; border: 0; background: none; color: var(--amb-accent); font: inherit; font-weight: 600; text-align: left; cursor: pointer; touch-action: manipulation; }
+.amb-ref { -webkit-appearance: none; appearance: none; position: relative; display: inline-flex; align-items: center; min-width: var(--amb-tap); min-height: var(--amb-tap); margin-block: calc((1lh - var(--amb-tap)) / 2); padding: 0; border: 0; background: none; color: var(--amb-accent); font: inherit; font-weight: 600; text-align: left; cursor: pointer; touch-action: manipulation; }
 @media (hover: hover) { .amb-ref:hover { text-decoration: underline; text-underline-offset: 3px; } }
 /* 0.7.49: a line of a table holding a reference is 44px or more. The reference's margin keeps its box out of the line's height, so a bare line (one
    line in each cell) was 10 + 21 + 10px and the box ran past it into the lines above and below. Every cell of such a line takes half of 44px less a
@@ -2873,7 +2874,9 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: var(--amb-tap);
+  /* six tabs, the most a bar holds, stand inside it at any width (0.7.93): five of a tap each ran past the bar of a window under 258px, which only a
+     reader's zoom makes. At 165% a tab of 39px is as wide as 64 were before it */
+  min-width: min(var(--amb-tap), 100% / 6);
   min-height: var(--amb-tap);
   padding: 0;
   border: 0;
@@ -2980,10 +2983,13 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
 /* 0.7.93: a control the keyboard takes to, or a phone's Next key, comes to rest above the foot and its fade, the room of one pill or of two, one under
    the other: the sheet kept none, and in a long form nine fields of twenty took the focus under its button. What a save could not do is said in the
    foot, over its button, so it is in view wherever the form was left; while anything is said there, in a notice or in plain words, the foot keeps 8rem
-   more: a notice's title and three lines on a phone. In a sheet as low as that, on a phone held sideways, a field still keeps 4rem of its own */
+   more: a notice's title and three lines on a phone. In a sheet as low as that, on a phone held sideways, a field still keeps 4rem of its own.
+   What the foot itself holds always stands in that room and is always in view, so while the focus is on it the sheet keeps none: a tap on Save, or
+   Shift and Tab from the first control to it, threw the form to its end */
 .amb-sheet:has(> .amb-sheet__foot:not([hidden])) { scroll-padding-bottom: min(var(--amb-sheet-acts, var(--amb-pill-h)) + var(--amb-sheet-said, 0px) + var(--amb-space-6) + var(--amb-sheet-end), 100% - 4rem); }
 .amb-sheet:has(> .amb-sheet__foot > .amb-pill:not([hidden]) ~ .amb-pill:not([hidden])) { --amb-sheet-acts: calc(2 * var(--amb-pill-h) + var(--amb-space-3)); }
 .amb-sheet:has(> .amb-sheet__foot > :is(p, .amb-notice):not([hidden])) { --amb-sheet-said: 8rem; }
+.amb-sheet:has(> .amb-sheet__foot :focus) { scroll-padding-bottom: 0; }
 .amb-action {
   -webkit-appearance: none;
   appearance: none;
@@ -3218,6 +3224,13 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-switch::after { background: CanvasText; }
   .amb-switch:checked::before { background: Highlight; }
   .amb-switch:checked::after { background: HighlightText; }
+  .amb-eq > i, .amb-mini .amb-eq > i { background: CanvasText; }
+  .amb-skeleton { outline: 1px solid GrayText; outline-offset: -1px; }
+  .amb-slider__input::-webkit-slider-runnable-track { background: CanvasText; }
+  .amb-slider__input::-moz-range-track { background: CanvasText; }
+  .amb-slider__input::-moz-range-progress { background: Highlight; }
+  .amb-slider__input::-webkit-slider-thumb { background: Highlight; }
+  .amb-slider__input::-moz-range-thumb { background: Highlight; }
   .amb-meter { border-color: CanvasText; }
   /* a chart's marks: the text colour, so each stands off the canvas; the make of a line and the size of a mark still tell them apart */
   .amb-series-1, .amb-series-2, .amb-series-3, .amb-series-4 { color: CanvasText; }

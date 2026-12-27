@@ -43,7 +43,7 @@ const USE = { lagoon: "Savings, deposits and current accounts. Money QR: DuitNow
 const strip = (h) => h.replace(/ data-spec-reveal="[^"]*"/g, "").replace(/ data-masked="[^"]*"/g, "").replace(/ data-full="[^"]*"/g, "")
   .replace(/class="spec-row"/g, 'class="amb-cluster"').replace(/ spec-pad"/g, '"')
   /* the specimen's page has headings of its own, so its screens title with an h3; a page of one screen titles with its h1 */
-  .replace(/<h3 class="amb-hero__title">([\s\S]*?)<\/h3>/g, '<h1 class="amb-hero__title">$1</h1>');
+  .replace(/<h([34]) class="amb-hero__title">([\s\S]*?)<\/h\1>/g, '<h1 class="amb-hero__title">$2</h1>').replace(/<h4 class="(amb-section[^"]*)">([\s\S]*?)<\/h4>/g, '<h2 class="$1">$2</h2>');
 /* as a model should copy it: no demonstration hooks, and an empty canvas the app draws on */
 const clean = (h) => strip(h).replace(/ data-spec-toast="[^"]*"/g, "").replace(/<canvas class="spec-code" role="img" aria-label="[^"]*">/g, '<canvas role="img" aria-label="Payment code">');
 /* as the preview runs it: a button that shows a toast still does, and a code is a specimen pattern */
@@ -163,7 +163,8 @@ for (const c of COMPONENTS) {
     const got = partsOf(c.part);
     /* 0.7.36: a part whose own sheets stand after the shell (an agenda's chips open them) gives them with its markup */
     const after = got.map((p) => p.after).filter(Boolean).join("\n");
-    markup = got.map((p) => p.stage).join("\n") + (c.sheets ? "\n<!-- after the shell: the sheets, then the page's one toast -->\n" + SHEETS : after ? "\n<!-- after the shell: the sheets its chips open -->\n" + after : "");
+    /* a part whose stage shows two of a thing to compare them prints the one to copy */
+    markup = (c.copy || ((m) => m))(got.map((p) => p.stage).join("\n")) + (c.sheets ? "\n<!-- after the shell: the sheets, then the page's one toast -->\n" + SHEETS : after ? "\n<!-- after the shell: the sheets its chips open -->\n" + after : "");
     body = got.map(stage).join("\n");
     /* the kinds: under the rows, the six in every mood and mode, as the build solved them */
     if (c.kinds) body += `\n<div class="stage">${MOODS.map((m) => ["light", "dark"].map((t) => `<div class="amb-pane" data-mood="${m}" data-theme="${t}"><span class="amb-chip">${CONTRAST.moods[m].name}, ${t}</span><div class="stage">${KIND_MARKS.chips}</div><div class="stage">${KIND_MARKS.thumbs}</div></div>`).join("")).join("")}</div>`;
@@ -334,14 +335,45 @@ for (const c of COMPONENTS) if ((c.group === "Work" && c.part) || c.kinds) {
 }
 /* and the panes and their foot, straight in a screen after its hero, as the Foot page tells a model to set them */
 for (const c of COMPONENTS) if (c.name === "Foot") copied.push([c.name, `<div class="amb-shell amb-shell--rail" data-mood="lagoon"><main class="amb-screen"><header class="amb-hero amb-mesh"><h1 class="amb-hero__title">Title</h1></header>\n${/```html\n([\s\S]*?)```/.exec(files[`project/components/${c.name}/README.md`])[1]}</main></div>`]);
+/* 27 Dec 2026: and every part no list above names, so a new one is never left out (41 of the 100 were, and three of those held faults). Each variant its page prints
+   stands alone, where its own first class says it stands: a frame or a shell is a page; a hero is its screen's; an app bar, a dock and what a dock holds are the shell's; a section
+   and a contents list are a document's; what a screen holds straight stands so, and the rest in a stack */
+const HERO = '<header class="amb-hero amb-mesh"><h1 class="amb-hero__title">Title</h1></header>', SEC = (id, words) => `<section class="amb-sec" id="${id}"><h2 class="amb-section">${words}</h2><div class="amb-prose"><p>Words.</p></div></section>`;
+const inScreen = (inner, bar = "", dock = "") => `<div class="amb-frame"><div class="amb-shell" data-mood="lagoon">${bar}<main class="amb-screen${dock ? " amb-screen--docked" : ""}">${inner}</main>${dock}</div></div>`;
+const inDoc = (hero, before, body) => `<div class="amb-shell" data-mood="lagoon"><main class="amb-screen">${hero}<div class="amb-doc">${before}<div class="amb-doc__body">${body}</div></div></main></div>`;
+const DOCHERO = '<header class="amb-hero amb-hero--doc amb-mesh"><h1 class="amb-hero__title">A headline that states the finding</h1></header>';
+const STRAIGHT = ["amb-stack", "amb-list", "amb-tiles", "amb-form", "amb-split", "amb-blurb", "amb-more", "amb-drawer", "amb-section", "amb-place", "amb-head", "amb-lead", "amb-lede"];
+const stand = (h) => {
+  const cls = (/^(?:<!--[\s\S]*?-->\s*)*<[a-z0-9]+[^>]*?\sclass="([^"]*)"/.exec(h) || ["", ""])[1].split(" "), is = (...c) => c.some((x) => cls.includes(x));
+  if (is("amb-frame", "amb-shell")) return h.replace(/(<div class="amb-shell"[^>]*>)\s*<\/div>$/, `$1<main class="amb-screen">${HERO}</main></div>`);
+  if (is("amb-hero--doc")) return inDoc(h, "", SEC("part", "Section"));
+  if (is("amb-hero")) return inScreen(h);
+  if (is("amb-appbar")) return inScreen(HERO, h);
+  if (is("amb-dock")) return inScreen(HERO, "", h);
+  if (is("amb-tabbar", "amb-savebar", "amb-mini")) return inScreen(HERO, "", `<div class="amb-dock">${h}</div>`);
+  if (is("amb-sec")) return inDoc(DOCHERO, "", h);
+  if (is("amb-contents")) return inDoc(DOCHERO, h, [...h.matchAll(/href="#([\w-]+)">([^<]*)</g)].map((m) => SEC(m[1], m[2])).join(""));
+  return inScreen(HERO + (is(...STRAIGHT) ? h : `<div class="amb-stack">${h}</div>`));
+};
+for (const c of COMPONENTS) if (!copied.some(([n]) => n === c.name)) {
+  const [inside, after = ""] = /```html\n([\s\S]*?)```/.exec(files[`project/components/${c.name}/README.md`])[1].split(/\n?<!-- after the shell[^>]*-->\n?/);
+  /* a variant is an element at the block's own edge, with the comment over it: whoever copies the page copies both */
+  const variants = inside.match(/(?:<!--[\s\S]*?-->\s*)*<[a-z][\s\S]*?(?=\n<(?:[a-z]|!--)|\s*$)/g);
+  variants.forEach((v, i) => copied.push([variants.length > 1 ? `${c.name}-${i + 1}` : c.name, stand(v) + (after ? "\n" + after : "")]));
+}
+const faults = [];
 for (const [name, html] of copied) {
   /* a board's skeleton stands for whole screens: give each empty shell a screen with a title */
   let page = html.replace(/(<div class="amb-shell"[^>]*>)\s*<!--[^>]*-->\s*<\/div>/g, '$1<main class="amb-screen"><header class="amb-hero amb-mesh"><h2 class="amb-hero__title">Title</h2></header></main></div>');
   if (!/data-amb-toast/.test(page) && !/class="amb-(doc|dash|deck)"/.test(page)) page += "\n" + TOAST;
   writeFileSync(resolve(proof, name + ".html"), page, "utf8");
-  try { execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), resolve(proof, name + ".html"), resolve(proof, "out.html"), name], { encoding: "utf8" }); }
-  catch (e) { fail("the builder refuses what " + name + " tells a model to copy:\n" + e.stdout); }
+  /* a page of the system's own is held to what a later version will refuse as well */
+  let said = "", refused = false;
+  try { said = execFileSync(process.execPath, [resolve(ROOT, "scripts", "build-page.mjs"), resolve(proof, name + ".html"), resolve(proof, "out.html"), name], { encoding: "utf8" }); }
+  catch (e) { said = e.stdout; refused = true; }
+  if (refused || said.includes("WARN")) faults.push(`the builder ${refused ? "refuses" : "warns of"} what ${name} tells a model to copy:\n` + said.split("\n").filter((l) => /FAIL|WARN/.test(l) && !/to put right in|a later version/.test(l)).join("\n"));
 }
+if (faults.length) fail(faults.join("\n  FAIL  artifact: "));
 rmSync(proof, { recursive: true });
 tidy();
 console.log(`  ok    artifact ${VERSION} at ${sha}: ${Object.keys(files).length} files ${CHECK ? "build" : "in " + out} (${COMPONENTS.length} parts, ${SCREENS.length} screens, ${DOCUMENTS.length} finished pages, ${copied.length} copyable blocks pass the builder, ${colours.length} colours, ${classes.length} classes${skipped.length ? "; not listed as tokens: " + skipped.join(", ") : ""})`);
