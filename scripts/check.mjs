@@ -28,7 +28,7 @@ function walk(dir, out = []) {
 }
 const TEXT = [".css", ".js", ".mjs", ".html", ".md", ".json", ".svg"];
 const files = walk(ROOT).filter((f) => TEXT.includes(extname(f)));
-const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, " ");
 
 /* ---- 1. the stylesheets ---- */
 const ambient = strip(read("src", "ambient.css")), tokens = read("src", "tokens.css"), spec = strip(read("specimen", "specimen.css"));
@@ -42,7 +42,7 @@ const ambient = strip(read("src", "ambient.css")), tokens = read("src", "tokens.
 }
 /* 27 Dec 2026: a colour is any way CSS has of writing one, a name included. A word that only holds a name (white-space, tan()) is none, and forced colours keep the system's own */
 const NAMED = "aliceblue antiquewhite aqua(marine)? azure beige bisque black blanchedalmond blue(violet)? brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan dark(?!en\\b)[a-z]+ deeppink deepskyblue dimgr[ae]y dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold(enrod)? gr[ae]y green(yellow)? honeydew hotpink indianred indigo ivory khaki lavender(blush)? lawngreen lemonchiffon light(blue|coral|cyan|goldenrodyellow|gr[ae]y|green|pink|salmon|seagreen|skyblue|slategr[ae]y|steelblue|yellow) lime(green)? linen magenta maroon medium[a-z]+ midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive(drab)? orange(red)? orchid pale[a-z]+ papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategr[ae]y snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white(smoke)? yellow(green)?".replaceAll(" ", "|");
-const COLOUR = new RegExp(`#[0-9a-f]{3,8}\\b|(?<![\\w-])(?:(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\\(|(?:${NAMED})(?![\\w(-]))`, "gi");
+const COLOUR = new RegExp(`#[0-9a-f]{3,8}\\b|(?<![\\w-])(?:(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark|device-cmyk)\\(|(?:${NAMED})(?![\\w(-]))`, "gi");
 /* the least a font-size is drawn at, in px, or NaN where the value gives no floor. A type token is held to 12px below; the last is a diagram's word, in the units of a drawing 320 wide */
 const args = (v) => { const out = [""]; let deep = 0; for (const c of v) { deep += (c === "(") - (c === ")"); if (c === "," && !deep) out.push(""); else out[out.length - 1] += c; } return out; };
 const least = (v) => {
@@ -52,7 +52,8 @@ const least = (v) => {
   return px ? +px[1] * (px[2] === "rem" ? 16 : 1) : of ? Math.max(...args(of[2]).slice(0, of[1] === "clamp" ? 1 : 9).map((x) => least(x) || 0)) : drawn ? +drawn[1] : NaN;
 };
 const every = (css, re) => [...css.matchAll(re)].map((m) => m[1].trim()), MOVES = /^\s*(transform|opacity|visibility|overlay|display|color|background-color|border-color|--amb-[\w-]+)\b/;
-for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
+for (const [name, sheet] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
+  const css = sheet.replace(/([{;]\s*[\w-]+)\s+:/g, "$1:");   /* a space before the colon is still a declaration */
   const bare = css.replace(/"[^"]*"/g, '""');   /* what a sheet writes on the page is no value */
   ok(name + " names no colour: every one is a token", !bare.match(COLOUR), (bare.match(COLOUR) || []).slice(0, 4).join(" "));
   ok(name + " loads nothing: no @import, no font file, no url()", !/@import|@font-face|url\(|https?:/i.test(css));
@@ -203,8 +204,10 @@ if (existsSync(master)) {
 /* ---- 7. the pull tool, run as an app runs it, in three small repositories of its own: it says when the design system's main has moved on, whatever that checkout is on
    (a cloud session's is never on main), and says nothing where no carried file changed or where the app is the newer of the two (27 Dec 2026) ---- */
 {
+  /* run from a git hook, git names the real repository in these, and the small ones' commits would land in it */
+  for (const k of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]) delete process.env[k];
   const T = mkdtempSync(resolve(tmpdir(), "amb-pull-")), far = resolve(T, "far"), ds = resolve(T, "ambient-ds"), app = resolve(T, "app");
-  const git = (at, ...a) => execFileSync("git", ["-C", at, "-c", "user.name=x", "-c", "user.email=x@x.invalid", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  const git = (at, ...a) => execFileSync("git", ["-C", at, "-c", "user.name=x", "-c", "user.email=x@x.invalid", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   const put = (f, t) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, t, "utf8"); };
   const land = (f, t) => { put(resolve(far, f), t); git(far, "add", "-A"); git(far, "commit", "-q", "-m", f); };
   const tool = (...a) => { const r = spawnSync(process.execPath, [resolve(app, "tools", "designsync.mjs"), ...a], { encoding: "utf8", env: { ...process.env, AMBIENT_DS: ds } }); return r.status + " " + r.stdout.trim().split("\n")[0]; };

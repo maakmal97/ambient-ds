@@ -82,7 +82,7 @@ after a pull, in order.
 In Salt Command `ambientsync.mjs` writes the copy into `design/ambient/`; `stmt-style.mjs` carries it to
 Salt Admin and the Counter, `ordersync.mjs` copies what the order book imports, and `designsync.mjs`
 sets it into the Desk's one self-contained page. Its `designsync.mjs --pull` is of the older salt-ds,
-kept for the sealed statement pages alone.
+kept for a new sealed statement page; that repository's gate and its GitHub run read the older file too.
 
 ## 4. What a page must do
 

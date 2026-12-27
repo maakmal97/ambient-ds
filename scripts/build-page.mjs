@@ -3032,7 +3032,7 @@ const inner = `${SPRITE}\n${source.trim().replace(LINK_WORDS, (all, from, q, w, 
    it holds one and its hour, on <html> (before, every page showed Lagoon's ground there). A board of frames keeps the default ground it is
    drawn on. A page for the Artifact tool has no html of its own to write on, so a line of script sets the same attributes on the host's */
 const SHELLS = els(top).filter((n) => n.cls.includes("amb-shell")), GROUND = SHELLS.length === 1 ? ["data-mood", "data-theme", ...(HOURLY.length ? ["data-amb-hour"] : [])].filter((k) => attr(SHELLS[0], k) !== undefined || (k === "data-amb-hour" && hourly(SHELLS[0]))).map((k) => [k, attr(SHELLS[0], k) || ""]) : [];
-const groundAttrs = GROUND.map(([k, v]) => ` ${k}${v ? `="${v}"` : ""}`).join("");
+const groundAttrs = GROUND.map(([k, v]) => ` ${k}${v ? `="${v.replace(/"/g, "&quot;")}"` : ""}`).join("");
 const groundScript = GROUND.length ? `<script>(function (r) { ${GROUND.map(([k, v]) => `r.setAttribute("${k}", ${JSON.stringify(v).replace(/</g, "\\u003c")});`).join(" ")} })(document.documentElement);</script>\n` : "";
 /* the hour runs in the head, before the body is read, so the first frame is already in the hour's mood: only where a page asks for it */
 const hour = HOURLY.length ? `<script>\n${HOUR}</script>\n` : "";

@@ -33,7 +33,7 @@ interface AmbientAttributes {
   /** On a `.amb-segment__opt` or a `.amb-filter__opt` with no `value`: what `amb:change` gives as `detail.value`. */
   "data-value"?: string;
   /** On a `.amb-secret`: `full` while its value is shown, the one state in which an empty `data-amb-copy` inside it copies. */
-  "data-state"?: "masked" | "full";
+  "data-state"?: "masked" | "full" | "sealed";
   /** On a `.amb-segment__opt`: also takes the shell to this mood. */
   "data-amb-mood"?: "lagoon" | "flare" | "dusk" | "slate";
   /** On any element: a click fires `amb:move` with `detail.by` -1 or 1. */

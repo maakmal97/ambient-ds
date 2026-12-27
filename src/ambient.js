@@ -76,7 +76,9 @@
  *                           link of the section on screen carries aria-current
  *   .amb-stepper            data-amb-step="-1|1" takes its field one step down or up, held between the
  *                           field's min and max; at either end that control carries aria-disabled. A disabled field holds the
- *                           stepper still and marks both; a read-only one is walked by its controls and its arrow keys, never typed. With
+ *                           stepper still and marks both; a read-only one is walked by its controls, and by its
+ *                           arrow keys where it carries data-amb-values, never typed. The marks are the script's own, read from the
+ *                           field each time: a page holds a stepper by disabling its field, never by marking a control. With
  *     data-amb-values="a b c" on the field, the steps walk that list (any figures, in order) instead: to the
  *                           next value above the figure, or the last below it, so a typed figure between two
  *                           stands and the next step lands on a value; the up and down arrow keys walk it too.

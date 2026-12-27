@@ -15,21 +15,22 @@ in 0.7.92, being live in two apps. Money QR, the vault and Salt Command pull thi
 - **Smaller, in the script.** Two toasts each go out in their own time; the script loaded twice wires nothing twice; a deck leaves an editable box its
   arrow keys; a filter's arrows go on from a dimmed choice; `Ambient.contents()` watches links drawn again. A card's number is 12px or more.
 - **The builder.** It builds a lede with its action on the figure's row, and a kicker or an evidence word closed on a line of its own: each was refused,
-  though the guide prints it. It refuses a board's screen not titled in an `<h2>`, a chart in a tile, a card or a menu (2.59:1 in dark), and a
+  though the guide prints the first two. It refuses a board's screen not titled in an `<h2>`, a chart in a tile, a card or a menu (2.59:1 in dark), and a
   state's colour in a bar of clear glass (1.75:1). An attribute is read by its whole name: `data-id` passed for `id`.
 - **The artifact's build proves every part's page**, 169 blocks where it proved 87, and stops on a warning too. LeadScreen and LongTable are mended: a
   model that copied either was refused or warned. The guide names five attributes the script reads and it did not.
 - **The check** sees every way of writing a colour, a size, a blur, a sideways scroll and a motion (44 lines of 55 passed unseen), what loads, the type
   tokens' own sizes, a class no page shows, and an attribute the script's head leaves out. `measure()` holds three pairs more.
+  Not seen still: `overflow-y: auto` with nothing said of x, which five sound blocks write.
 - **The pull tool** says the design system has moved on whatever branch its checkout is on: it said so only on a clean `main`. From here on, an app's
-  build beside a checkout that has fetched a newer version stops until the app pulls, as `docs/CONTRACT.md` always promised. This changes
+  build beside a checkout that has fetched a newer version stops until the app pulls, as `docs/CONTRACT.md` now says. This changes
   `consumer/designsync.mjs` itself, so each app copies the tool as well as pulling. The one line the entry before 0.7.91 owed is in all three.
 - **Tools.** `scripts/mutate.mjs` takes a free port and waits for its server: with a fixed one, a second run's copy could be read and a break nobody
   read called caught. `scripts/propagate.mjs` says where an app's icon has changed since its last pull. A change to `scripts/build-page.mjs` alone no
   longer runs the browsers on GitHub. The consolidation plan says both app moves are done.
 - Left alone, each for a reason: five of the tools (one mended already, three with nothing to do, one that can only stop a run out loud) and four of the
   parts (one mended already, a pointer's tab at 4.02:1, one minute of the hour at its floor, two sample links).
-- Proved: 96 breaks, each caught alone, through `scripts/mutate.mjs` and four by hand in the artifact's build. The prover whole, and the shoot whole in
+- Proved: 103 breaks, each caught alone, through `scripts/mutate.mjs` and four by hand in the artifact's build. The prover whole, and the shoot whole in
   the looks' own face, in Chromium. Two new looks, "0.7.93's repairs" and "0.7.93's smaller repairs", the filter's arrows by real keys. One
   look was itself wrong and is put right: it read a skeleton in a thumb's shape, which passed with the rule for skeletons taken out. The guide's changed
   sentences were tried on Haiku with the built guide alone: four pages, each built by the builder the first time.

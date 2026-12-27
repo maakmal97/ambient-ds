@@ -1286,6 +1286,7 @@ const CASES = [
       ["lead beside: loose words in the words' box", at(box(SAY(FIG66 + "waits"), ACTS())), IS],
       ["lead beside: a button in the line", at(box(SAY(FIG66 + '<p class="amb-lede__line"><button type="button" class="amb-pill amb-pill--sm">Low</button></p>'), ACTS())), IS],
       ["lead beside: no box for the words", at(box(FIG66 + LINE66, ACTS())), IS],
+      ["lead beside: the actions' box alone", at(box("", ACTS())), IS],
       ["lead beside: the words' box a paragraph", at(box('<p class="amb-lede__say">850</p>', ACTS())), IS],
       ["lead beside: the words' box a section", at(box(SAY().replace("<div", "<section").replace(/<\/div>$/, "</section>"), ACTS())), IS],
       ["lead beside: another class on the words' box", at(box(SAY().replace("amb-lede__say", "amb-lede__say amb-stack"), ACTS())), IS],
@@ -3123,6 +3124,8 @@ if (!ONLY || "ground 84".includes(ONLY)) {
     ["an artifact", (() => { const p = make("art", report, "--artifact"); return p.includes('r.setAttribute("data-mood", "dusk");') && p.includes("html { background: var(--amb-base); }"); })()],
     ["a page that turns", /<html lang="en-GB" data-mood="dusk" data-amb-hour>/.test(make("hour", report.replace('data-mood="dusk"', 'data-mood="dusk" data-amb-hour')))],
     ["an artifact whose hour holds a backslash", (() => { const p = make("art", report.replace('data-mood="dusk"', 'data-mood="dusk" data-amb-hour="back\\"'), "--artifact"), s = /<script>(\(function \(r\)[\s\S]*?)<\/script>/.exec(p); try { new Function(s[1]); return true; } catch { return false; } })()],
+    ["an hour that holds a quote", make("hour", report.replace('data-mood="dusk"', `data-mood="dusk" data-amb-hour='a"b'`)).includes('data-amb-hour="a&quot;b">')],
+    ["an artifact whose hour holds a tag", (() => { const p = make("art", report.replace('data-mood="dusk"', `data-mood="dusk" data-amb-hour='</script>'`), "--artifact"); return p.includes("u003c/script>"); })()],
     ["a frame alone", make("frame", frame("h1")).includes('<html lang="en-GB">')]];
   const off = saw.filter((x) => !x[1]).map((x) => x[0]);
   if (off.length) wrong++;
@@ -3140,8 +3143,10 @@ if (!ONLY || "link words 89".includes(ONLY)) {
 }
 /* the tool each app copies (consumer/designsync.mjs) pulls from a clean main level with its origin and from no other */
 if (!ONLY || "pull tool".includes(ONLY)) {
+  /* run from a git hook, git names the real repository in these, and the proof's commits would land in it */
+  for (const k of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]) delete process.env[k];
   const ds = resolve(WORK, "ds"), app = resolve(WORK, "app"), tool = resolve(app, "tools", "designsync.mjs"), { BEGIN, END } = await import("../consumer/designsync.mjs");
-  const git = (...a) => execFileSync("git", ["-C", ds, "-c", "user.name=proof", "-c", "user.email=proof@example.invalid", ...a], { stdio: "pipe" });
+  const git = (...a) => execFileSync("git", ["-C", ds, "-c", "user.name=proof", "-c", "user.email=proof@example.invalid", "-c", "commit.gpgsign=false", ...a], { stdio: "pipe" });
   const pull = () => { try { return execFileSync(process.execPath, [tool, "--pull"], { env: { ...process.env, AMBIENT_DS: ds }, encoding: "utf8", stdio: "pipe" }); } catch (e) { return e.stdout; } };
   cpSync(resolve(ROOT, "src"), resolve(ds, "src"), { recursive: true });
   mkdirSync(resolve(app, "tools"), { recursive: true }); cpSync(resolve(ROOT, "consumer", "designsync.mjs"), tool);
