@@ -9097,7 +9097,7 @@ if (look("0.7.93's smaller repairs")) {
   }
   for (const scheme of ["light", "dark"]) {
     const { context, page } = await open(390, 844, 2, { colorScheme: scheme, forcedColors: "active", reducedMotion: "reduce" });
-    for (const [what, sel] of [["equaliser", ".amb-mini .amb-eq"], ["skeleton", ".amb-skeleton"]]) {
+    for (const [what, sel] of [["equaliser", ".amb-mini .amb-eq"], ["skeleton", ".amb-skeleton--line"]]) {
       const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(100);
       const png = floodPng(await el.screenshot({ type: "png" })), seen = new Set(); for (let y = 0; y < png.h; y++) for (let x = 0; x < png.w; x++) seen.add(Math.round(png.at(x, y).slice(0, 3).reduce((a, b) => a + b) / 24));
       const all = [...seen]; need(`forced colours, ${scheme}: the ${what} is one flat colour`, all.length > 1 && Math.max(...all) - Math.min(...all) > 6);

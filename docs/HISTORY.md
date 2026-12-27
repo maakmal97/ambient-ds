@@ -29,7 +29,12 @@ in 0.7.92, being live in two apps. Money QR, the vault and Salt Command pull thi
   longer runs the browsers on GitHub. The consolidation plan says both app moves are done.
 - Left alone, each for a reason: five of the tools (one mended already, three with nothing to do, one that can only stop a run out loud) and four of the
   parts (one mended already, a pointer's tab at 4.02:1, one minute of the hour at its floor, two sample links).
-@@PROOF@@
+- Proved: 96 breaks, each caught alone, through `scripts/mutate.mjs` and four by hand in the artifact's build. The prover whole, and the shoot whole in
+  the looks' own face, in Chromium. Two new looks, "0.7.93's repairs" and "0.7.93's smaller repairs", the filter's arrows by real keys. One
+  look was itself wrong and is put right: it read a skeleton in a thumb's shape, which passed with the rule for skeletons taken out. The guide's changed
+  sentences were tried on Haiku with the built guide alone: four pages, each built by the builder the first time.
+- Not proved: Firefox's three slider lines here (its engine is on GitHub's machine, and no look there reads a slider), WebKit and Edge (Chromium stood
+  in), an app's build on the new pull tool, and `propagate`'s word about an icon, which no proof here runs.
 
 ## 0.7.91, a bar in the colour of its theme (27 Dec 2026 MYT)
 
