@@ -4889,9 +4889,10 @@ if (look("0.7.57: filters that narrow by themselves, on the specimen's own page 
   /* what an app draws itself (the 0.7.57 review), at 1180 by mouse in Edge and WebKit, on markup put into the page as an app puts it: a
      Filter alone that narrows a list; a row over a table whose lines are drawn after the page opened (its counts follow, its none line
      goes); a row whose choice the app presses itself (setting aria-pressed); a control in a line keeps the focus while the lines round
-     it are hidden; and 500 lines under a row, a choice narrowing them painted within NARROW_MS (measured on this laptop in the specimen,
-     08 Dec 2026: 68 to 72 ms in Edge and 56 in WebKit; 124 in Edge and 19,493 in WebKit when each line is hidden in place) */
-  const NARROW_MS = 600;
+     it are hidden; and 500 lines under a row, a choice narrowing them painted within NARROW_MS (measured on a laptop in the specimen,
+     08 Dec 2026: 68 to 72 ms in Edge and 56 in WebKit; 124 in Edge and 19,493 in WebKit when each line is hidden in place), or, on a
+     machine too slow for that, within NARROW_X times what it takes there to lay the same table out once: GitHub's took 634 ms, 27 Dec 2026 */
+  const NARROW_MS = 600, NARROW_X = 10;
   for (const kit of ["edge", "webkit"]) {
     const K = "1180 " + kit, errs = [];
     let context, page;
@@ -4985,8 +4986,15 @@ if (look("0.7.57: filters that narrow by themselves, on the specimen's own page 
     });
     need(`${K} a wide table's frame keeps its sideways scroll when a choice hides lines in it (${app.frame.was} before, ${app.frame.now} after, ${app.frame.hid} lines hidden)`, app.frame.wide && app.frame.was === 300 && Math.abs(app.frame.now - 300) <= 1 && app.frame.hid === 2);
     /* 500 lines: a choice narrows them, painted within NARROW_MS */
-    app.time = await page.evaluate(() => new Promise((f) => { const b = document.querySelector('#p-lane-4 [data-amb-tag="lane-desk"]'), t0 = performance.now(); b.click(); const js = performance.now() - t0; requestAnimationFrame(() => setTimeout(() => f({ js: Math.round(js), paint: Math.round(performance.now() - t0), shown: [...document.querySelectorAll("#p-t4 tr[data-amb-tags]")].filter((l) => !l.hidden).length }), 0)); }));
-    need(`${K} 500 lines narrowed to ${app.time.shown} and painted in ${app.time.paint} ms (${app.time.js} ms of script), within ${NARROW_MS}`, app.time.shown === 250 && app.time.paint <= NARROW_MS);
+    app.time = await page.evaluate(async () => {
+      const painted = (act) => new Promise((f) => { const t0 = performance.now(); act(); const js = performance.now() - t0; requestAnimationFrame(() => setTimeout(() => f({ js: Math.round(js), paint: Math.round(performance.now() - t0) }), 0)); });
+      const t = document.getElementById("p-t4"), once = [];
+      for (let i = 0; i < 3; i++) { await painted(() => { t.style.display = "none"; }); once.push((await painted(() => { t.style.display = ""; })).paint); }
+      const got = await painted(() => document.querySelector('#p-lane-4 [data-amb-tag="lane-desk"]').click());
+      return { ...got, once: once.sort((a, b) => a - b)[1], shown: [...t.querySelectorAll("tr[data-amb-tags]")].filter((l) => !l.hidden).length };
+    });
+    const most = Math.max(NARROW_MS, NARROW_X * app.time.once);
+    need(`${K} 500 lines narrowed to ${app.time.shown} and painted in ${app.time.paint} ms (${app.time.js} ms of script), within ${most} (the table laid out once in ${app.time.once})`, app.time.shown === 250 && app.time.paint <= most);
     need(K + " no page error", !errs.length);
     /* a custom element in a line that takes away what stands after the list as it leaves the page (the review's last probe): the list
        still goes back, last in its box, no error is thrown, and no put-back is left counted to swallow the app's next change */
@@ -5035,7 +5043,7 @@ if (look("0.7.57: filters that narrow by themselves, on the specimen's own page 
   }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that narrow by themselves: at 390 in Edge and WebKit by touch and 1440 in Edge by mouse, a choice hides the lines without its tag, two filters combine, each count is what its choice would leave and a nought is aria-disabled, a part left empty goes with its group row and the none line shows, Clear puts the page back, the lots' Filters narrow their list; with no script every line shows; the observer reads a row drawn again and writes nothing on a second pass; at 1180 in Edge and WebKit a Filter alone narrows, lines drawn later and a choice the app presses are followed, a control in a line keeps the focus, and 500 lines narrow within ${NARROW_MS} ms${ok ? "" : " " + bad.join(" | ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  filters that narrow by themselves: at 390 in Edge and WebKit by touch and 1440 in Edge by mouse, a choice hides the lines without its tag, two filters combine, each count is what its choice would leave and a nought is aria-disabled, a part left empty goes with its group row and the none line shows, Clear puts the page back, the lots' Filters narrow their list; with no script every line shows; the observer reads a row drawn again and writes nothing on a second pass; at 1180 in Edge and WebKit a Filter alone narrows, lines drawn later and a choice the app presses are followed, a control in a line keeps the focus, and 500 lines narrow within ${NARROW_MS} ms, or ${NARROW_X} times one layout of theirs${ok ? "" : " " + bad.join(" | ")}`);
   if (!ok) failed++;
   audits.push({ what: "filters that narrow by themselves", ...got, pass: ok });
 }
@@ -6555,7 +6563,8 @@ if (look("0.7.64's customer status")) {
    the box under it does not move. The jump: with the line a quote answers half out of the window, a tap on the quote (not the words
    round it) leaves the quoting line's acts shut, brings the line it answers into the window, gives that line's words the focus and marks
    it: a 2px ring in the accent 2px outside its words, read as pixels (the ring's middle the accent, the gap between ring and words the
-   ground, the ring 3:1 on it), on a line of theirs and on a line of mine (whose words are the accent themselves), gone 1.3 s later. Go to
+   ground, the ring 3:1 on it), on a line of theirs and on a line of mine (whose words are the accent themselves), gone once
+   its 1.2 s are up. The look holds that timer and lets it go itself, so a slow machine takes its picture while the mark stands. Go to
    quote stands first of the five acts of the line of mine, each 44px high, and Enter on it does the same and shuts the line it came from.
    A quote whose line is not there (no line of that id, a line hidden, a day, the quoting line itself, a line of another thread) opens its
    own line's acts as any tap on the words does, and marks nothing. Under forced colours the ring is Highlight. Since 0.7.68 the acts are
@@ -6586,6 +6595,11 @@ if (look("0.7.65's typing line and quote jump")) {
         const probe = (prop, val, at) => { const p = document.createElement("span"); p.style[prop] = val; at.append(p); const v = getComputedStyle(p)[prop]; p.remove(); return v; };
         const scroller = () => { const t = document.getElementById("top"); return t && t.scrollHeight > t.clientHeight + 1 ? t : document.scrollingElement; };
         window.__a64 = { rgba, ground, ratio, box, words, probe, scroller };
+        /* the page's own 1200 ms timers wait here until the look lets them go: how many stand is how many the page set and did not clear */
+        const held = new Map(), set = window.setTimeout, clear = window.clearTimeout; let n = 0;
+        window.setTimeout = (fn, ms, ...more) => { if (ms !== 1200) return set.call(window, fn, ms, ...more); const id = `held ${++n}`; held.set(id, fn); return id; };
+        window.clearTimeout = (id) => (held.has(id) ? void held.delete(id) : clear.call(window, id));
+        window.__let = () => { const all = [...held.values()]; held.clear(); all.forEach((fn) => fn()); return all.length; };
         document.querySelectorAll('.amb-msg__text[aria-controls][aria-expanded="true"]').forEach((b) => b.click());
       });
       const tap = async (sel) => { const l = page.locator(sel).first(); if (touch) await l.tap(); else await l.click(); await page.waitForTimeout(150); };
@@ -6636,9 +6650,10 @@ if (look("0.7.65's typing line and quote jump")) {
           if (!near(gapAt, r.g, 36)) bad.push(`${P}: 1px outside the words reads rgb(${gapAt.join(",")}), not the ground rgb(${r.g.map(Math.round).join(",")})`);
           seen.push(`${P}: ring rgb(${ringAt.join(",")}), gap rgb(${gapAt.join(",")}), ${r.on.toFixed(2)}:1`);
         }
-        await page.waitForTimeout(1300);
+        const timers = await page.evaluate(() => window.__let());
+        if (timers !== 1) bad.push(`${P}: ${timers} timers of 1.2 s take the mark away, not one`);
         const later = await page.evaluate((to) => { const l = document.getElementById(to), w = l.querySelector(":scope > .amb-msg__text"); return { flash: l.classList.contains("is-flash"), os: getComputedStyle(w).outlineStyle, fv: w.matches(":focus-visible") }; }, to);
-        if (later.flash || (!later.fv && later.os !== "none")) bad.push(`${P}: 1.3 s later the mark is ${later.flash ? "still on" : "gone but its ring " + later.os}`);
+        if (later.flash || (!later.fv && later.os !== "none")) bad.push(`${P}: once its 1.2 s are up the mark is ${later.flash ? "still on" : "gone but its ring " + later.os}`);
       };
       for (const [from, to, mine] of [["part-line-3", "part-line-2", false], ["part-acts-4", "part-line-3", true]]) {
         const P = `${K} quote to ${to}`;
@@ -6688,7 +6703,8 @@ if (look("0.7.65's typing line and quote jump")) {
       await tap('[aria-controls="part-acts-4"] > .amb-msg__quote');
       const twice = await page.evaluate(() => [...document.querySelectorAll(".is-flash")].map((l) => l.id));
       if (twice.join() !== "part-line-3") bad.push(`${K} two jumps in a row: marked ${twice.join(", ") || "nothing"}, not part-line-3 alone`);
-      await page.waitForTimeout(1300);
+      const left = await page.evaluate(() => [window.__let(), document.querySelectorAll(".is-flash").length]);
+      if (left.join() !== "1,0") bad.push(`${K} two jumps in a row: ${left[0]} timers of 1.2 s stand, not one, and ${left[1]} lines stay marked`);
       /* (6) a line whose words are no button takes the focus itself */
       const plain = await page.evaluate(() => { const l = document.getElementById("part-line-2"), w = l.querySelector(":scope > .amb-msg__text"), p = document.createElement("p"); p.className = "amb-msg__text"; p.textContent = w.textContent; w.replaceWith(p); return true; });
       await page.evaluate(() => document.querySelector("#part-line-3 .amb-msg__quote").scrollIntoView({ block: "center" }));
