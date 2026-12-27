@@ -1201,6 +1201,8 @@ for (const s of find(top, is("amb-stack"))) if (s.parent.cls.includes("amb-stack
 /* the words as a reader hears them: each part apart, so MYR and its figure stay two words */
 const spoken = (n) => (n.text !== undefined ? n.text : n.kids.map(spoken).join(" ")).replace(/\s+/g, " ").trim();
 const moneyOk = (n) => { const t = spoken(n); return !/^[A-Z]{3}\b/.test(t) || /^[A-Z]{3} \d{1,3}(,\d{3})*\.\d{2}$/.test(t); };
+/* the codes nobody takes for an area's name, on an agenda's chip, where USJ 9 is one */
+const CODES = ["MYR", "SGD", "IDR", "THB", "PHP", "VND", "HKD", "TWD", "CNY", "JPY", "KRW", "INR", "AUD", "NZD", "USD", "CAD", "GBP", "EUR", "CHF", "AED", "SAR", "TRY"];
 const MONEY_FIX = (n) => `a figure reads "${spoken(n)}": money is the code, commas in the thousands and two decimals, MYR 4,944.00`;
 const TODO = { Overdue: "neg", Due: "warn", Open: "", Watch: "", Done: "pos" };
 for (const t of find(top, is("amb-task"))) {
@@ -1320,6 +1322,18 @@ for (const r of find(top, is("amb-row--meter"))) {
   else if (k[k.length - 1] !== ms[0]) bad(ms[0], "the meter of a meter row that is not its last child: it runs under the text and what trails it, so it stands last");
   else if (th > 0) bad(k[th], "a thumb that is not the first child of a meter row: it leads (a meter row may also stand with no thumb at all)");
 }
+/* 0.7.93: a row whose name is long (amb-row--long beside amb-row) holds what an ordinary row does, in the same order: its text, then what trails it.
+   Its lines are laid from those two, so a meter, a main button or a control at its end belongs to an ordinary row; and a list is of one form */
+for (const r of find(top, is("amb-row--long"))) {
+  const own = els(r), part = (x) => ["amb-thumb", "amb-row__text", "amb-row__trail", "amb-row__more"].some((c) => x.cls.includes(c));
+  if (r.cls.includes("amb-row--meter")) bad(r, "a long row that is a meter row too: the two lay their parts out differently, so a row that measures something is amb-row amb-row--meter alone");
+  else if (r.cls.includes("amb-row") && find(r, (x) => ["a", "button", "input", "select"].includes(x.tag)).length) bad(r, "a control inside a long row: the row is tapped whole and trails words or a figure. A row with a control of its own is an ordinary amb-row");
+  else if (!r.cls.includes("amb-row") || !own.every(part)) bad(r, 'a long row that is not a row of its own words: amb-row--long goes beside amb-row on the row itself, <button type="button" class="amb-row amb-row--long">, over a thumb if it has one, its amb-row__text, then its amb-row__trail or its open mark, and nothing else');
+}
+for (const l of find(top, is("amb-list"))) {
+  const rows = find(l, is("amb-row")), long = rows.filter(is("amb-row--long")).length;
+  if (long && long < rows.length) bad(l, `a list of two forms, ${long} of its ${rows.length} rows long: where one name needs amb-row--long every row of that list takes it, so its amounts stand in one place`);
+}
 /* 0.7.41 (G12): a notice that acts. After its sentence, inside its text span, one or two small pills in <span class="amb-notice__acts">, then an
    optional <span class="amb-notice__status" role="status">. An acting notice is the screen's one notice (the guide says so; the builder does not count notices) */
 {
@@ -1395,12 +1409,15 @@ for (const t of find(top, is("amb-tree"))) {
 /* 0.7.36: an agenda, a calendar of names: who falls due on which day. Its parts in order: the rails of names on no day,
    each under its word and its count; the weekday heads; the weeks of Monday to Sunday, each day dated with its day in two
    digits, the days gone by marked and holding nobody. Every list kept a list for a screen reader (role="list"). A name is
-   a chip that opens its figures in a sheet on the page, on a tap; each name once, a figure on every chip or on none */
+   a chip that opens its figures in a sheet on the page, on a tap; each name once, a figure on every chip or on none. A stay, which opens with its
+   kind, may stand again on another day (0.7.93): one place is slept in twice in five weeks */
 const AG_DOWS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], AG_MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const AG_CHIPS = '<ul class="amb-agenda__chips" role="list"><li><button type="button" class="amb-agenda__chip" data-amb-open="due-kite-grocers"><span class="amb-agenda__name">Kite Grocers</span><span class="amb-agenda__figure">MYR 410.00</span></button></li></ul>';
 const agSheetIds = new Set(find(top, (n) => n.tag === "dialog" && n.cls.includes("amb-sheet")).map((d) => attr(d, "id")));
+/* 0.7.93: a name may open with the dot of its kind, as a chip does; the hue is never alone, so its second line opens with the kind's word, one word a kind */
+const AG_KIND = /^amb-kind-[1-6]$/, AG_KINDED = (k, word) => `<button type="button" class="amb-agenda__chip ${k}" data-amb-open="stay-lake-lodge"><span class="amb-chip__dot"></span><span class="amb-agenda__name">Lake Lodge</span><span class="amb-agenda__figure">${word}, 4 nights</span></button>`;
 for (const c of find(top, is("amb-agenda"))) {
-  const seen = new Set(), figured = [];
+  const seen = new Map(), figured = [], hues = new Map();
   const chips = (list, where) => {
     if (list.tag !== "ul" || !list.cls.includes("amb-agenda__chips") || attr(list, "role") !== "list" || !els(list).length || loose(list)) { bad(list, `the names ${where} are ${AG_CHIPS}, one <li> a name: role="list" keeps it a list for a screen reader. Leave the list out where there are none`); return 0; }
     for (const li of els(list)) {
@@ -1408,12 +1425,23 @@ for (const c of find(top, is("amb-agenda"))) {
       if (!b || b.tag !== "button" || attr(b, "type") !== "button" || !b.cls.includes("amb-agenda__chip")) { bad(li, "a name on an agenda is one button, the whole chip, which opens its figures in a sheet: " + AG_CHIPS); continue; }
       const open = attr(b, "data-amb-open");
       if (!open || !agSheetIds.has(open)) bad(b, `the chip ${spoken(b)} opens ${open ? `"${open}", and no sheet on the page has that id` : "nothing"}: its figures stand in a sheet after the shell, <dialog class="amb-sheet" id="due-kite-grocers">, which data-amb-open opens on a tap (never on hover). An app may fill one sheet for every chip`);
-      const k = els(b), name = k[0] && k[0].cls.includes("amb-agenda__name") ? spoken(k[0]) : "", fig = k[1] && k[1].cls.includes("amb-agenda__figure") ? k[1] : null;
-      if (!name || k.length > 2 || (k[1] && !fig) || loose(b)) { bad(b, "a chip holds the name, then its figure if any, and nothing else: " + AG_CHIPS); continue; }
+      const dot = els(b)[0] && els(b)[0].cls.includes("amb-chip__dot") ? els(b)[0] : null, kinds = b.cls.filter((x) => AG_KIND.test(x));
+      const k = els(b).filter((x) => x !== dot), name = k[0] && k[0].cls.includes("amb-agenda__name") ? spoken(k[0]) : "", fig = k[1] && k[1].cls.includes("amb-agenda__figure") ? k[1] : null;
+      if (!name || k.length > 2 || (k[1] && !fig) || loose(b)) { bad(b, "a chip holds the name, then its figure if any, and nothing else (one of a kind opens with its dot): " + AG_CHIPS); continue; }
+      if (!!dot !== !!kinds.length) bad(b, `the chip ${name} has ${dot ? "a dot and no kind: the kind colours the dot, so its class goes on the chip" : "a kind and no dot: the kind colours the dot, so the chip opens with it"}, ${AG_KINDED(kinds[0] || "amb-kind-5", "Lakeside")}`);
+      else if (kinds.length === 1) {
+        const word = fig ? spoken(fig).split(",")[0].trim() : "", was = hues.get(kinds[0]), other = [...hues].find(([h, w]) => h !== kinds[0] && w === word);
+        /* a sum is one on the whole line: USJ 9 is an area, and its nights follow it */
+        if (!word || /^\d+ (?:nights?|days?)$/.test(word) || /^[+-]?[A-Z]{3}\s[\d.,]+$/.test(spoken(fig))) bad(b, `the chip ${name} says its kind by hue alone: its second line opens with the word the hue stands for, ${AG_KINDED(kinds[0], "Lakeside")}`);
+        else if (was && was !== word) bad(fig, `${kinds[0]} is ${was} on one chip and ${word} on another: the second line of a chip with a kind opens with the kind's own word, then a comma, and a kind has one word on every chip`);
+        else if (other) bad(fig, `${word} is ${other[0]} on one chip and ${kinds[0]} on another: a thing is of one kind, the one its place in the app's own list gives it`);
+        else hues.set(kinds[0], word);
+      }
       figured.push(!!fig);
-      if (fig && !moneyOk(fig)) bad(fig, MONEY_FIX(fig));
-      if (seen.has(name.toLowerCase())) bad(b, `${name} stands twice on one agenda: a name sits in one place, on its rail or on its day`);
-      seen.add(name.toLowerCase());
+      if (fig && !moneyOk(fig) && !(kinds.length && /^[A-Z]{3}(?: \d{1,2})?, /.test(spoken(fig)) && !CODES.includes(spoken(fig).slice(0, 3)))) bad(fig, MONEY_FIX(fig));
+      const key = name.toLowerCase(), twin = seen.get(key);
+      if (twin && !(twin.kind && kinds.length && twin.where === "on a day" && twin.list !== list)) bad(b, `${name} stands twice on one agenda: a name sits in one place, on its rail or on its day, and two of one name are told apart in the name (${name}, Port Street). A stay that carries its kind may stand again on another day`);
+      seen.set(key, { kind: kinds.length > 0, where, list });
     }
     return els(list).length;
   };
@@ -2558,6 +2586,12 @@ for (const s of find(top, is("amb-setting__sub"))) {
   else if (said(s).split(" ").length > 3) bad(s, `a sub line of ${said(s).split(" ").length} words: one to three words (measured, thin, no sample); what it means goes in the row's answer`);
   else if (/\d/.test(said(s))) bad(s, "a figure in a sub line: the figure is the row's value, and the sub line is a word about it");
 }
+/* 0.7.93: a sum whose unit stands in a span of its own (amb-unit) is held whole on its line the same way, so it is as short */
+for (const v of find(top, is("amb-setting__value"))) {
+  if (!find(v, is("amb-unit")).length || find(v, is("amb-setting__sub")).length) continue;
+  const raw = (n) => (n.text !== undefined ? n.text : n.kids.map(raw).join("")), fig = raw(v).replace(/&nbsp;|&#160;/g, " ").replace(/&#?\w+;/g, "#").replace(/\s+/g, " ").trim();
+  if (fig.length > 16) bad(v, `a settings value of ${fig.length} characters with its unit in a span ("${fig}"): a sum is held on one line, so it is 16 characters at most (MYR 1,234,567.00) or the row's name runs into it on a phone. The value is the sum alone: put the other words in the row's name, or write it shorter (MYR 12.3m)`);
+}
 
 /* a fold (0.7.12): a part that opens in place, standing in a stack; its head the one control, its body what opens */
 const FOLDLINE = '<span class="amb-disclose__line">what the desk saw in the book</span>';
@@ -2685,9 +2719,13 @@ for (const c of find(top, is("amb-codeframe__code"))) {
 
 /* ---- Salt (0.7): a kind on a mark, panes that scroll apart, a record's foot ---- */
 const KIND = /^amb-kind-[1-6]$/;
+/* a year's key is the legend straight after it */
+const ofYear = (leg) => { const sib = leg ? els(leg.parent) : [], y = sib[sib.indexOf(leg) - 1]; return !!y && y.cls.includes("amb-year"); };
 for (const n of find(top, (x) => x.cls.some((c) => KIND.test(c)))) {
   const kinds = n.cls.filter((c) => KIND.test(c)), k = kinds[0], chip = n.cls.includes("amb-chip"), thumb = n.cls.includes("amb-thumb");
-  if (!chip && !thumb) { bad(n, `${k} on ${open(n)}: a kind is a mark's colour, never text's. It goes on a chip, where it colours the dot and the words stay in the ink, <span class="amb-chip ${k}"><span class="amb-chip__dot"></span>Oil</span>, or on a ringed thumb, <span class="amb-thumb amb-thumb--ring ${k}" aria-hidden="true">OI</span>`); continue; }
+  /* 0.7.93: a stretch of nights, the swatch of the key under its year (both read with the year, below), and a name on an agenda (read with it, above) */
+  const night = n.tag === "rect" && n.parent.cls.includes("amb-year__nights") && !n.cls.includes("amb-year__track"), swatch = n.cls.includes("amb-legend__key") && ofYear(within(n, "amb-legend"));
+  if (!chip && !thumb && !night && !swatch && !n.cls.includes("amb-agenda__chip")) { bad(n, `${k} on ${open(n)}: a kind is a mark's colour, never text's. It goes on a chip, where it colours the dot and the words stay in the ink, <span class="amb-chip ${k}"><span class="amb-chip__dot"></span>Oil</span>, or on a ringed thumb, <span class="amb-thumb amb-thumb--ring ${k}" aria-hidden="true">OI</span>; and on a name of an agenda that opens with its dot, a stretch of a year's nights, and the swatch of the key straight under that year. Nowhere else, a chart and its legend among them`); continue; }
   if (kinds.length > 1) { bad(n, `two kinds on one mark (${kinds.join(", ")}): a thing is of one kind, the one its place in the app's own list gives it`); continue; }
   const tone = chip && n.cls.find((c) => /^amb-chip--(glass|pos|neg|warn)$/.test(c));
   if (tone) bad(n, `${k} on a chip that is also ${tone}: a kind's chip is a plain chip. Its dot stands on the chip's own well and its words stay in the ink. A glass chip stands on the mesh, where only the ink reads, and a state is a chip of its own beside it`);
@@ -3018,6 +3056,63 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
     const row = within(n, "amb-row");
     if (!row) { bad(n, `a live ring outside a row and a sheet's head: its breath is never the only sign, so it leads a row whose second line says it is at work, ${SAYS}, or heads the sheet that row opens`); continue; }
     if (!find(row, is("amb-row__sub")).some((s) => find(s, is("amb-pos")).some((p) => said(p)))) bad(n, `a live ring in a row whose second line says nothing in amb-pos: its breath is never the only sign, so the second line leads with the word, ${SAYS}`);
+  }
+}
+/* ---- 0.7.93: a year of nights. Read as a week is, each strip against its words: a stretch stands inside its month and over no other, the figure at
+   the end is the nights drawn, and a hue is never alone: what a reader hears says where most of a month's nights were, and the key straight after
+   the year names every kind drawn, with its nights. A listing and no chart, so it stands in no figure and its stretches may carry a kind ---- */
+{
+  const ROW = '<li><button type="button" class="amb-year__month"><span class="amb-year__name">Jan</span><svg class="amb-year__nights" viewBox="0 0 31 1" preserveAspectRatio="none" aria-hidden="true"><rect class="amb-year__track" x="0" y="0" width="31" height="1"/><rect class="amb-kind-1" x="2" y="0" width="3" height="1"/></svg><span class="amb-year__count">3<span class="amb-vh"> nights, all in Riverside</span></span></button></li>';
+  const KEY = '<ul class="amb-legend"><li><span class="amb-legend__key amb-kind-1"></span><span class="amb-legend__name">Riverside</span><span class="amb-legend__value">3<span class="amb-vh"> nights</span></span></li></ul>';
+  const LONG = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], kindOf = (n) => n.cls.find((c) => KIND.test(c)) || "";
+  for (const y of find(top, is("amb-year"))) {
+    const rows = els(y), label = attr(y, "aria-label") || "", sib = els(y.parent), next = sib[sib.indexOf(y) + 1], key = next && next.cls.includes("amb-legend") ? next : null;
+    if (within(y, "amb-chart")) bad(y, 'a year of nights in a chart\'s figure: it is a listing, so it stands in a <div class="amb-stack"> under its <h2 class="amb-section">, and its key straight after it');
+    if (y.tag !== "ol" || attr(y, "role") !== "list" || !label || loose(y)) bad(y, 'a year is <ol class="amb-year" role="list" aria-label="Every night of 2026">: role="list" keeps it a list for a screen reader, and the label says which nights, of which year');
+    if (rows.length !== 12) { bad(y, `a year of ${rows.length} rows: it holds twelve, Jan to Dec, and a month with no nights keeps its row, its strip empty and its count 0. Each is ${ROW}`); continue; }
+    /* the year in its label gives February its length; with none, either length stands */
+    const yr = +(/\b(?:19|20)\d{2}\b/.exec(label) || [0])[0], feb = yr ? [new Date(Date.UTC(yr, 2, 0)).getUTCDate()] : [28, 29];
+    const months = [], nights = new Map();
+    let bare = 0, whole = true;
+    for (const [m, li] of rows.entries()) {
+      const b = els(li)[0], [name, svg, count] = b ? els(b) : [], mon = AG_MONS[m];
+      if (li.tag !== "li" || els(li).length !== 1 || loose(li) || !b.cls.includes("amb-year__month") || !(b.tag === "div" || (b.tag === "button" && attr(b, "type") === "button")) || els(b).length !== 3 || loose(b) || !name.cls.includes("amb-year__name") || svg.tag !== "svg" || !svg.cls.includes("amb-year__nights") || !count.cls.includes("amb-year__count")) {
+        bad(li, `a month is an <li> holding one button, and in it the month's short name, its strip and its count, in that order: ${ROW}. A <div class="amb-year__month"> where a tap opens nothing`); whole = false; continue;
+      }
+      if (said(name) !== mon) bad(name, `row ${m + 1} of a year reads "${said(name)}": the rows run Jan to Dec, each by its short name, so this one is ${mon}`);
+      if ((attr(svg, "viewBox") || "").trim() !== "0 0 31 1" || attr(svg, "preserveAspectRatio") !== "none" || attr(svg, "aria-hidden") !== "true") bad(svg, 'a month\'s strip is <svg class="amb-year__nights" viewBox="0 0 31 1" preserveAspectRatio="none" aria-hidden="true">: 31 days wide whatever the month, so a date stands under the same date of the month above');
+      const at = els(svg).map((r) => ({ r, k: kindOf(r), n: ["x", "y", "width", "height"].map((a) => geo(r, a)) })), [track, ...drawn] = at, longs = m === 1 ? feb : [LONG[m]];
+      if (!track || track.r.tag !== "rect" || !track.r.cls.includes("amb-year__track") || track.n[0] !== 0 || track.n[1] !== 0 || track.n[3] !== 1 || !longs.includes(track.n[2])) { bad(track ? track.r : svg, `${mon}'s strip opens with its track, as long as the month: <rect class="amb-year__track" x="0" y="0" width="${longs[0]}" height="1"/>${longs[1] ? ", or 29 in a leap year" : ""}`); whole = false; continue; }
+      const long = track.n[2], odd = drawn.find((d) => d.r.tag !== "rect" || d.r.cls.includes("amb-year__track") || d.n.some((v) => !Number.isInteger(v)) || d.n[0] < 0 || d.n[1] !== 0 || d.n[2] < 1 || d.n[3] !== 1 || d.n[0] + d.n[2] > long);
+      if (odd) { bad(odd.r, `a stretch of ${mon}'s nights drawn x="${attr(odd.r, "x") || ""}" width="${attr(odd.r, "width") || ""}": it is <rect class="amb-kind-1" x="2" y="0" width="3" height="1"/>, its x the nights of the month before it (the night of the 3rd is x="2"), its width how many nights, whole numbers that end by ${long}. A stay that runs into the next month is a stretch in each`); whole = false; continue; }
+      const by = [...drawn].sort((p, q) => p.n[0] - q.n[0]), over = by.find((d, i) => i && by[i - 1].n[0] + by[i - 1].n[2] > d.n[0]);
+      if (over) bad(over.r, `two stretches of ${mon} share a night (x="${over.n[0]}" starts before the one to its left ends): a night is spent in one place, so one ends where the next starts`);
+      const n = drawn.reduce((t, d) => t + d.n[2], 0), vh = els(count).length === 1 && els(count)[0].cls.includes("amb-vh") ? els(count)[0] : null, shown = said(count, "amb-vh"), hid = vh ? said(vh) : "", unit = n === 1 ? "night" : "nights";
+      if (shown !== String(n)) bad(count, `${mon} draws ${n} ${unit} and its count reads "${shown}": the figure at the end is the nights drawn, ${n}`);
+      if (!new RegExp(`^${n === 1 ? "(night|day)" : "(nights|days)"}(,|$)`).test(hid) || !/^\s/.test((vh.kids[0] || {}).text || "")) bad(count, `${mon}'s count says "${hid}" to a reader: after the figure comes its word, with a space before it, <span class="amb-year__count">${n}<span class="amb-vh"> ${unit}${drawn.some((d) => d.k) ? ", most in Riverside" : ""}</span></span>`);
+      const mine = new Map();
+      for (const d of drawn) { if (!d.k) bare++; else { nights.set(d.k, (nights.get(d.k) || 0) + d.n[2]); mine.set(d.k, (mine.get(d.k) || 0) + d.n[2]); } }
+      months.push({ b, count, mon, hid, mine });
+    }
+    if (rows.filter((li) => find(li, (x) => attr(x, "aria-current") !== undefined).length).length > 1) bad(y, "more than one month is aria-current: one month is open beside the year");
+    if (bare && nights.size) { bad(y, "some stretches of a year carry a kind and some carry none: every stretch carries the kind of its place, or none does"); continue; }
+    if (!nights.size || !whole) { if (whole && key && find(key, (x) => KIND.test(kindOf(x))).length) bad(key, "a key of kinds under a year whose stretches carry none: put each stretch's kind on it, or leave the key out"); continue; }
+    /* the key: every kind drawn, once, by its name, with the nights the year above draws for it */
+    const names = new Map();
+    let read = !!key && key.tag === "ul" && !loose(key);
+    for (const li of key ? els(key) : []) {
+      const [sw, nm, v] = els(li), k = sw ? kindOf(sw) : "";
+      if (els(li).length !== 3 || loose(li) || !sw.cls.includes("amb-legend__key") || !k || !nm.cls.includes("amb-legend__name") || !said(nm) || !v.cls.includes("amb-legend__value")) { read = false; continue; }
+      if (names.has(k)) bad(li, `${k} stands twice in a year's key: one entry a kind`);
+      names.set(k, said(nm));
+      if (said(v, "amb-vh") !== String(nights.get(k) || 0)) bad(v, `the key gives ${said(nm)} ${said(v, "amb-vh") || "no figure"} and the year above draws ${nights.get(k) || 0} for ${k}: each entry ends with the kind's nights in the whole year, the figure alone and its word for a reader, <span class="amb-legend__value">${nights.get(k) || 0}<span class="amb-vh"> ${nights.get(k) === 1 ? "night" : "nights"}</span></span>`);
+    }
+    const lost = [...nights.keys()].filter((k) => !names.has(k)).sort();
+    if (!read || lost.length) bad(key || y, `${!key ? "a year whose hues nothing names" : lost.length ? `a year's key that leaves out ${lost.join(", ")}` : "a year's key that is not one entry a kind"}: straight after the year comes ${KEY}, an <li> for each kind drawn: its swatch, its name and its nights`);
+    else for (const { count, mon, hid, mine } of months) {
+      const most = Math.max(0, ...mine.values()), where = [...mine].filter(([, v]) => v === most).map(([k]) => names.get(k));
+      if (mine.size && !where.some((w) => hid.includes(w))) bad(count, `${mon}'s strip says its places by hue alone: what a reader hears says where most of its nights were, <span class="amb-vh"> ${most === 1 && mine.size === 1 ? "night" : "nights"}, ${mine.size > 1 ? "most" : "all"} in ${where[0]}</span>`);
+    }
   }
 }
 

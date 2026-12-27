@@ -39,7 +39,7 @@ const frame = (caption, attrs, body, c = "") => { FRAMES.push({ caption, attrs, 
 /* after: what stands after the shell for this part alone (an agenda's sheets), given with its markup on its component page */
 const part = (title, note, stage, c = "", after = "") => { PARTS.push({ title, note, stage, c, after }); return `<h3 class="spec-h3">${title}</h3><p class="spec-note">${note}</p><div class="spec-stage${c ? " " + c : ""}">${stage}</div>`; };
 /* a second stage under a part already named */
-const more = (title, stage, c = "") => { PARTS.push({ title, note: "", stage, c }); return `<div class="spec-stage${c ? " " + c : ""}">${stage}</div>`; };
+const more = (title, stage, c = "", after = "") => { PARTS.push({ title, note: "", stage, c, after }); return `<div class="spec-stage${c ? " " + c : ""}">${stage}</div>`; };
 
 const ACCOUNTS = [
   { t: "MB", name: "Meridian Bank", tag: "Current account", mood: "lagoon", amount: "MYR 64,200.00", mark: true },
@@ -141,6 +141,10 @@ const accountRow = (a) => `<li><button type="button" class="amb-row" data-amb-op
 const controlRow = (a) => `<li class="amb-row"><button type="button" class="amb-row__main" data-amb-open="sheet-actions">${thumb(a.t, a.mood)}${text(a.name, badge + a.tag + ", " + a.amount)}</button><span class="amb-row__trail">${circle("more", "More for " + a.name, "amb-circle--plain", 'data-amb-open="sheet-actions"')}</span></li>`;
 /* a row that measures something: the meter is the row's last child, so it runs under the text and the amount alike */
 const meterRow = (thumbHtml, name, sub, trail, max, value, label, mod = "") => `<li class="amb-row amb-row--meter">${thumbHtml}${text(name, sub)}<span class="amb-row__trail"><span class="amb-row__amount">${money(trail)}</span></span><progress class="amb-meter${mod ? " " + mod : ""}" max="${max}" value="${value}" aria-label="${label}"></progress></li>`;
+/* 0.7.93: rows whose names are long: the same children in the same order, one class more */
+const longRow = ([name, sub, amount, word]) => `<li><button type="button" class="amb-row amb-row--long" data-amb-open="sheet-actions">${text(name, sub)}${amount ? `<span class="amb-row__trail">${word ? `<span class="amb-row__trail amb-row__trail--stack"><span class="amb-row__amount">${money(amount)}</span><span class="amb-row__sub">${word}</span></span>` : `<span class="amb-row__amount">${money(amount)}</span>`}${ic("chevron", "amb-row__more")}</span>` : ic("chevron", "amb-row__more")}</button></li>`;
+const LONG_ROWS = [["Lantern Quarter Residences at Canal Side", "Outside town, 2 nights", "MYR 1,250.00", "02 Jan 2027"], ["The Old Customs House by the Harbour Steps", "Lakeside, with breakfast, 4 nights", "MYR 2,480.00", "27 Dec 2026"], ["Quay Rooms", "Riverside, 3 nights", "MYR 900.00", "14 Dec 2026"], ["Hillside Garden Rooms and Long Stay Suites", "Hillside, asked for, no price yet"]];
+const longList = `<ul class="amb-list amb-list--card">${LONG_ROWS.map(longRow).join("")}</ul>`;
 const loanRow = (t, name, sub, paid, of, owed) => meterRow(thumb(t, "dusk"), name, sub, owed, of, paid, `${paid} of ${of} instalments paid`);
 /* 0.7.45: a row that runs at two paces, goods handed over and money paid, two lanes on one fixed scale under the second line; the words say both, the lanes are for the eye */
 const paceLane = (max, value, paid) => `<progress class="amb-meter amb-pace__lane${paid ? " amb-pace__lane--paid" : ""}" max="${max}" value="${value}"></progress>`;
@@ -408,6 +412,25 @@ ${weeks.map((w) => `<tr>${w.map((d) => (d ? `<td>${d[0]}${calMark(calLevel(d[1])
 <ul class="amb-legend">${CAL_LEVELS.map(([, words], l) => `<li>${calMark(l)}<span class="amb-legend__name">${words}</span></li>`).join("")}</ul>
 <p class="amb-basis">${c.basis}</p></figure>`;
 }
+/* 0.7.93: a year of nights, a listing whose stretches carry the kind of their place. A month's stretches are [the day of its first night, how
+   many nights, the place, or nothing]; a stay that runs over a month's end is a stretch in each. The key says each kind in words, with its nights */
+const YEAR = {
+  year: 2026, places: ["Riverside", "Old Town", "Harbour", "Hillside", "Lakeside"],
+  months: [[[3, 3, 1], [14, 2, 2], [20, 5, 1]], [[6, 3, 3], [13, 2, 2], [25, 4, 1]], [[1, 2, 1], [12, 4, 4], [27, 2, 2]], [[9, 5, 3], [17, 3, 1]], [[1, 3, 5], [4, 2, 1], [22, 4, 2]], [[5, 2, 1], [18, 7, 3]],
+    [[10, 3, 2], [24, 8, 4]], [[1, 2, 4], [14, 4, 1], [28, 3, 5]], [], [[2, 3, 3], [16, 6, 1]], [[6, 2, 2], [13, 4, 5], [17, 3, 1]], [[4, 3, 1]]],
+};
+const YEAR_PLAIN = { year: 2025, open: 4, months: [[[10, 2]], [[7, 3], [21, 2]], [], [[18, 4]], [[1, 4], [23, 3]], [[13, 2]], [[4, 5]], [[29, 3]], [[1, 1], [12, 3]], [[24, 4]], [], [[20, 9]]] };
+const nightsSaid = (n) => (n === 1 ? "night" : "nights");
+function yearOfNights(y) {
+  const by = (list) => (y.places || []).map((p, i) => [p, list.filter((s) => s[2] === i + 1).reduce((t, s) => t + s[1], 0)]).filter(([, n]) => n);
+  const row = (list, m) => {
+    const days = new Date(Date.UTC(y.year, m + 1, 0)).getUTCDate(), n = list.reduce((t, s) => t + s[1], 0), in_ = by(list).sort((a, b) => b[1] - a[1]);
+    const where = in_.length > 1 ? `, most in ${in_[0][0]}` : in_.length ? `, all in ${in_[0][0]}` : "";
+    return `<li><button type="button" class="amb-year__month"${y.open === m ? ' aria-current="true"' : ""} data-spec-toast="Nothing opens: this is a specimen"><span class="amb-year__name">${AG_MON[m]}</span><svg class="amb-year__nights" viewBox="0 0 31 1" preserveAspectRatio="none" aria-hidden="true"><rect class="amb-year__track" x="0" y="0" width="${days}" height="1"/>${list.map(([d, k, p]) => `<rect${p ? ` class="amb-kind-${p}"` : ""} x="${d - 1}" y="0" width="${k}" height="1"/>`).join("")}</svg><span class="amb-year__count">${n}<span class="amb-vh"> ${nightsSaid(n)}${where}</span></span></button></li>`;
+  };
+  const key = y.places && by(y.months.flat()).map(([p, n]) => `<li><span class="amb-legend__key amb-kind-${y.places.indexOf(p) + 1}"></span><span class="amb-legend__name">${p}</span><span class="amb-legend__value">${n}<span class="amb-vh"> ${nightsSaid(n)}</span></span></li>`).join("");
+  return `<ol class="amb-year" role="list" aria-label="Every night of ${y.year}">\n${y.months.map(row).join("\n")}\n</ol>${key ? `\n<ul class="amb-legend">${key}</ul>` : ""}`;
+}
 const rate = (label, unit, n, move, tone) => `<div class="amb-tile"><span class="amb-tile__label">${label}</span>${unitFigure(unit, n)}<span class="amb-tile__delta amb-${tone}">${move}</span></div>`;
 const strip = (rates, basis) => `<div class="amb-tiles amb-tiles--strip">${rates.map((r) => rate(...r)).join("")}<p class="amb-basis">${basis}</p></div>`;
 
@@ -640,11 +663,12 @@ const AG = {
 };
 const AG_DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], AG_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const agId = (n) => "due-" + n.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const agChip = ([n, f]) => `<li><button type="button" class="amb-agenda__chip" data-amb-open="${agId(n)}"><span class="amb-agenda__name">${n}</span><span class="amb-agenda__figure">${f}</span></button></li>`;
-const agDay = (i) => {
-  const d = new Date(AG.start + i * 864e5), iso = d.toISOString().slice(0, 10), names = AG.days[i];
-  const state = i < AG.today ? " is-past" : i === AG.today ? " is-today" : "";
-  return `<li class="amb-agenda__day${state}"><time class="amb-agenda__date" datetime="${iso}">${i === AG.today ? "Today, " : ""}<span class="amb-agenda__dow">${AG_DOW[i % 7]}</span> ${String(d.getUTCDate()).padStart(2, "0")} ${AG_MON[d.getUTCMonth()]}</time>${names ? `<ul class="amb-agenda__chips" role="list">${names.map(agChip).join("")}</ul>` : ""}</li>`;
+/* 0.7.93: a third thing in a name is its kind, whose dot the chip opens with */
+const agChip = ([n, f, k]) => `<li><button type="button" class="amb-agenda__chip${k ? " amb-kind-" + k : ""}" data-amb-open="${agId(n)}">${k ? '<span class="amb-chip__dot"></span>' : ""}<span class="amb-agenda__name">${n}</span><span class="amb-agenda__figure">${f}</span></button></li>`;
+const agDay = (i, at = AG) => {
+  const d = new Date(at.start + i * 864e5), iso = d.toISOString().slice(0, 10), names = at.days[i];
+  const state = i < at.today ? " is-past" : i === at.today ? " is-today" : "";
+  return `<li class="amb-agenda__day${state}"><time class="amb-agenda__date" datetime="${iso}">${i === at.today ? "Today, " : ""}<span class="amb-agenda__dow">${AG_DOW[i % 7]}</span> ${String(d.getUTCDate()).padStart(2, "0")} ${AG_MON[d.getUTCMonth()]}</time>${names ? `<ul class="amb-agenda__chips" role="list">${names.map(agChip).join("")}</ul>` : ""}</li>`;
 };
 const agenda = `<div class="amb-agenda">
 <div class="amb-agenda__rails">
@@ -661,6 +685,20 @@ const agSheet = ([n, f], what) => `<dialog class="amb-sheet" id="${agId(n)}" ari
 <div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">${what}</span><span class="amb-tile__figure">${f}</span></div><div class="amb-tile"><span class="amb-tile__label">Usual gap</span><span class="amb-tile__figure">12 days</span></div></div>
 <p class="amb-field__hint">Last ordered on 02 Nov 2026.</p></div>
 </dialog>`;
+/* 0.7.93: a calendar of stays, each on the day it begins, its name opening with the dot of its area's kind and its second line with the area's word:
+   three weeks from Monday 02 Nov 2026, the November of the year of nights in the parts for data, and no today, since all three are booked ahead */
+const STAYS = { start: Date.UTC(2026, 10, 2), days: { 4: [["Old Mill House", "Old Town, 2 nights", 2, "08 Nov"]], 11: [["Lake Lodge", "Lakeside, 4 nights", 5, "17 Nov"]], 15: [["River House", "Riverside, 3 nights", 1, "20 Nov"]] } };
+const stayAgenda = `<div class="amb-agenda">
+<ol class="amb-agenda__dows" aria-hidden="true">${AG_DOW.map((d) => `<li>${d}</li>`).join("")}</ol>
+<ol class="amb-agenda__days" role="list" aria-label="Three weeks from Monday 02 Nov 2026">
+${Array.from({ length: 21 }, (_, i) => agDay(i, STAYS)).join("\n")}
+</ol>
+</div>`;
+const staySheets = Object.values(STAYS.days).flat().map(([n, f, , out]) => `<dialog class="amb-sheet" id="${agId(n)}" aria-labelledby="${agId(n)}-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="${agId(n)}-title">${n}</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body"><div class="amb-tiles"><div class="amb-tile"><span class="amb-tile__label">Nights</span><span class="amb-tile__figure">${/\d+/.exec(f)[0]}</span></div><div class="amb-tile"><span class="amb-tile__label">Check out</span><span class="amb-tile__figure">${out}</span></div></div>
+<p class="amb-field__hint">${f.split(",")[0]}. Booked on 02 Oct 2026.</p></div>
+</dialog>`).join("\n");
 const agSheets = [...AG.rails.flatMap(([tone, , names]) => names.map((x) => agSheet(x, tone === "neg" ? "Owed" : "Next order earns"))), ...Object.values(AG.days).flat().map((x) => agSheet(x, "Next order earns"))].join("\n");
 const journal = `<ol class="amb-journal">
 <li class="amb-journal__entry"><p class="amb-journal__meta"><time datetime="2026-11-14T14:12">14 Nov 2026, 14:12</time><span class="amb-journal__ref">ORD 0418</span><span class="amb-journal__kind">Price asked</span></p><p class="amb-journal__text">MYR ${f2(WK.ask)} a bag asked, MYR ${f2(WK.list - WK.ask)} under the list price of MYR ${f2(WK.list)}.</p><span class="amb-journal__by">Harbour Mart, by message</span></li>
@@ -755,6 +793,7 @@ const settings = `<div class="amb-settings">
 <li><label class="amb-setting"><span class="amb-setting__name">Tell Harbour Mart when it leaves</span><input class="amb-switch" type="checkbox" role="switch" aria-label="Tell Harbour Mart when it leaves" checked></label></li>
 <li><button type="button" class="amb-setting"><span class="amb-setting__name">Delivery window</span><span class="amb-setting__value">Tue, 08:00 to 12:00</span>${ic("next", "amb-icon--sm")}</button></li>
 <li><div class="amb-setting"><span class="amb-setting__name">Placed by</span><span class="amb-setting__value">Harbour Mart, at the Counter</span></div></li>
+<li><div class="amb-setting"><span class="amb-setting__name">Paid so far, by two bank transfers</span><span class="amb-setting__value"><span class="amb-unit">MYR</span> 900.00</span></div></li>
 <li><button type="button" class="amb-action" data-spec-toast="Nothing was held: this is a specimen">Hold this order</button></li>
 <li><button type="button" class="amb-action amb-action--danger" data-spec-toast="Nothing was cancelled: this is a specimen">Cancel this order</button></li>
 </ul>
@@ -816,6 +855,21 @@ const otpSheet = `<dialog class="amb-sheet" id="sheet-otp" aria-labelledby="shee
 ${otpField("otp-sheet")}
 <button type="button" class="amb-pill amb-pill--block" data-amb-close>Approve</button>
 </div>
+</dialog>`;
+/* 0.7.93: a form in a sheet, longer than a phone is tall: its answer stands in the sheet's foot, and so does what a save could not do, over it */
+const formSheet = `<dialog class="amb-sheet" id="sheet-form" aria-labelledby="sheet-form-title">
+<div class="amb-sheet__head"><h2 class="amb-sheet__title" id="sheet-form-title">Order 0418</h2>${circle("close", "Close", "", "data-amb-close")}</div>
+<div class="amb-sheet__body">
+<label class="amb-field"><span class="amb-field__label">Customer</span><input class="amb-input" type="text" value="Harbour Mart" autocomplete="off"></label>
+<label class="amb-field"><span class="amb-field__label">Reference</span><input class="amb-input" type="text" value="INV-2041" autocomplete="off"></label>
+${select}
+<div class="amb-field"><label class="amb-field__label" for="form-day">To collect on</label><span class="amb-date"><input class="amb-input" type="date" id="form-day" value="2026-11-20"><span class="amb-date__acts"><button type="button" class="amb-date__step" data-amb-day="-1" aria-label="A day earlier">${ic("chevron")}</button><button type="button" class="amb-date__step" data-amb-day="1" aria-label="A day later">${ic("chevron")}</button><button type="button" class="amb-date__today">Today</button></span></span></div>
+${stepper("form-bags")}
+<label class="amb-field"><span class="amb-field__label">Price a bag, MYR</span><input class="amb-input" type="text" inputmode="decimal" value="12.50" autocomplete="off"></label>
+<label class="amb-field"><span class="amb-field__label">Note for the driver</span><textarea class="amb-input" rows="3">Ring at the side gate.</textarea></label>
+<div class="amb-settings"><h3 class="amb-settings__head">Alerts</h3><ul class="amb-settings__list"><li><label class="amb-setting"><span class="amb-setting__name">Tell Harbour Mart when it leaves</span><input class="amb-switch" type="checkbox" role="switch" aria-label="Tell Harbour Mart when it leaves" checked></label></li></ul></div>
+</div>
+<div class="amb-sheet__foot"><div class="amb-notice amb-notice--warn" role="alert">${ic("info")}<span><span class="amb-notice__title">Not saved</span>The line dropped. What you typed is still here.</span></div><button type="button" class="amb-pill amb-pill--block" data-spec-toast="Nothing was saved: this is a specimen">Save it again</button></div>
 </dialog>`;
 /* 0.7.32, the owner's answers of 22 Nov 2026: a place's head (the parts, then the status) and a filter */
 const headStatus = (ledger = true) => `<div class="amb-status"><span class="amb-status__live"><span class="amb-chip__dot"></span>Live</span><span class="amb-status__time">14:20</span><button type="button" class="amb-status__state amb-status__state--pos" aria-label="Open to 22:00. Tap to change"><span class="amb-chip__dot"></span><span class="amb-status__label">Open<span class="amb-status__word"> to 22:00</span></span></button><span class="amb-status__flag" title="Supply tight"><span class="amb-chip__dot"></span><span class="amb-status__word">Supply tight</span></span><div class="amb-status__end">${ledger ? `<button type="button" class="amb-pill amb-pill--quiet" aria-pressed="false" aria-label="Ledger: level">${ic("check", "amb-icon--sm")}<span class="amb-status__word">Ledger</span></button>` : ""}<button type="button" class="amb-pill amb-pill--quiet">Approve 2</button></div></div>`;
@@ -1583,6 +1637,8 @@ ${more("Lead screen", `<div class="amb-frame"><div class="amb-shell" data-mood="
 <div class="amb-stack"><div class="amb-segment" role="group" aria-label="Part of Money"><button type="button" class="amb-segment__opt" value="owed" aria-pressed="true">Owed</button><button type="button" class="amb-segment__opt" value="year" aria-pressed="false">This year</button></div></div>
 <div class="amb-lede"><p class="amb-lede__label">Owed to you</p><p class="amb-lede__figure">MYR 345.00</p><p class="amb-lede__line">2 bills are late.</p></div>
 <div class="amb-stack"><div class="amb-notice">${ic("info")}<span>Paid bills leave this place the day they are paid.</span></div></div></main></div></div>`)}
+<p class="spec-note">The same rows where the names are long (amb-row--long beside amb-row, on every row of the list): the name has the line to itself, up to three of them, and what trails goes down to the second line's end, a figure with its date always under it. Use it where a list's names run past about 20 letters beside a thumb and an amount, or about 40 with no thumb: a row is found by its name, so the name is never the part that is cut.</p>
+${more("Row", longList)}
 ${more("Row", `<ul class="amb-list amb-list--ruled">${meterRow("", "Collected", "", "1 of 2 units", 2, 1, "1 of 2 units collected", "amb-meter--goods")}
 ${meterRow("", "Paid", "", "RM 50 of RM 100", 100, 50, "RM 50 of RM 100 paid", "amb-meter--paid")}</ul>`)}
 <h3 class="spec-h3">Thumb with a picture</h3><p class="spec-note">A picture fills its thumb and is cropped to the shape, never stretched: centred, so a wide one keeps its middle and a tall one too, in the squircle and in the round thumb. The pictures are invented files of this origin (a Content-Security-Policy that allows no <code>data:</code> image), so this stands in the specimen only.</p><div class="spec-stage spec-stage--col">${pictureRows}</div>
@@ -1621,8 +1677,8 @@ ${part("Notice", "A sentence the page needs said, with a title. A notice may car
   `<div class="amb-notice">${ic("info")}<span><span class="amb-notice__title">Sealed on this device</span>Only ciphertext leaves it. The cloud never holds a key.</span></div>
 <div class="amb-notice amb-notice--warn">${ic("info")}<span><span class="amb-notice__title">This link has expired</span>Ask for a new one. Nothing was paid through it.</span></div>
 <div class="amb-notice">${ic("info")}<span><span class="amb-notice__title">Draft kept on this device.</span> Open it to finish, or throw it away.<span class="amb-notice__acts"><button type="button" class="amb-pill amb-pill--sm" data-spec-toast="Nothing was opened: this is a specimen">Open the draft</button><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-spec-toast="Nothing was thrown away: this is a specimen">Throw it away</button></span><span class="amb-notice__status" role="status"></span></span></div>`)}
-${part("Sheet and toast", "A sheet is a native dialog: from the foot of a phone, a card in the middle of anything wider. A toast drops from the top and shows over an open sheet.",
-  `<button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-actions">Open a sheet of actions</button><button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-code">Open the code sheet</button><button type="button" class="amb-pill amb-pill--quiet" data-spec-toast="Saved to this device">Show a toast</button>`)}
+${part("Sheet and toast", "A sheet is a native dialog: from the foot of a phone, a card in the middle of anything wider. A form longer than its sheet keeps its answer in the foot, and over it what a save could not do. A toast drops from the top and shows over an open sheet.",
+  `<button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-actions">Open a sheet of actions</button><button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-code">Open the code sheet</button><button type="button" class="amb-pill amb-pill--quiet" data-amb-open="sheet-form">Open a form not saved</button><button type="button" class="amb-pill amb-pill--quiet" data-spec-toast="Saved to this device">Show a toast</button>`)}
 ${part("Blurb, More and the drawer", "Two or three plain lines, and a 44px More that opens four figures.",
   `<p class="amb-blurb">Six accounts across three banks and a wallet. Statements are read on this device and sealed before they are stored.</p><button type="button" class="amb-more" aria-expanded="false" aria-controls="part-drawer" data-amb-less="Less">More</button>
 <div class="amb-drawer" id="part-drawer" hidden><div class="amb-stat"><span class="amb-stat__label">Accounts</span><span class="amb-stat__value">6</span></div><div class="amb-stat"><span class="amb-stat__label">Statements stored</span><span class="amb-stat__value">41</span></div><div class="amb-stat"><span class="amb-stat__label">Last sealed</span><span class="amb-stat__value">12 Nov 2026</span></div><div class="amb-stat"><span class="amb-stat__label">Held in the cloud</span><span class="amb-stat__value">Ciphertext only</span></div></div>`)}
@@ -1667,6 +1723,9 @@ ${fxChart}</div>`, "spec-stage--col")}
 ${part("Share bar", "One whole in two to four pieces, each as long as its figure, largest first and everything else last. Its legend is its table: the name, the figure and the share.", `<div class="amb-stack">${shareChart}</div>`, "spec-stage--col")}
 ${part("Legend", "A key and a name for each series, in the order they are drawn. A line's key is its line; with figures the legend becomes the chart's own table.", `<div class="amb-stack">${legend(["This year", "Last year", "The year before", "Everything else"])}${legend(["Term loan", "Overdraft", "Deposit", "Benchmark"], true)}</div>`, "spec-stage--col")}
 ${part("Calendar strip", "A month by its weeks. Each day's mark grows with its count, hollow for none, so size carries it and colour is not needed. Each day's figure is there for a screen reader, and the count is said in words.", `<div class="amb-stack">${calChart}</div>`, "spec-stage--col")}
+${part("Year of nights", "Twelve rows, one a month: its short name, its days as a strip with each stretch of nights drawn where it falls, and how many nights, the figure at the end. Every strip is 31 days wide, so a date stands under the same date of the month above, and a shorter month ends where it ends. A stretch carries the kind of its place; the key under the year names every place with its nights, so no hue is alone, and a tap on a month opens it.", `<div class="amb-stack">${yearOfNights(YEAR)}</div>`, "spec-stage--col")}
+${more("Year of nights", `<!-- one kind of night: no classes on the stretches and no key. The month open beside the year is current -->
+<div class="amb-stack">${yearOfNights(YEAR_PLAIN)}</div>`, "spec-stage--col")}
 ${part("Rates strip", "Several rates and their moves on one surface, with one basis for them all. It wraps and never scrolls.", `<div class="amb-stack">${ratesStrip}</div>`, "spec-stage--col")}
 ${part("Large and provisional figure", "The one number the page is about leads its tiles, twice the size of the others. A figure that may still move stands in a broken edge and says Provisional in words, with the date it becomes final.", leadTiles)}
 <h3 class="spec-h3">Parts for decks and print</h3>
@@ -1686,7 +1745,9 @@ ${part("Inbox row", "An item that waits: what it waits on, from whom and of what
 ${part("Journal", "What was done to a record, newest first: when, its reference and what kind of change on one line, the change in a sentence, and who made it.", `${journal}`, "spec-stage--col")}
 ${part("A time that ages", "A time that says how long ago it was, and keeps saying it while the page stays open: the script writes it again every 30 seconds and whenever the page is shown again, on one ladder, just now, 5 min ago, 2 hours ago, 3 days ago, or plainly how long, 5 hours. Its moment carries its offset, so every device counts from the same moment, and its words are written as they stood when the page was drawn. With a limit of minutes beside it, once that long has passed its words end, may be out of date, and anything that pulses stops.", ageRows, "spec-stage--col")}
 ${part("Tree of introductions", "Who brought whom, any number of people: each a box with the name and a word under it, and a line from each up to whoever brought them. It runs down the page at every width and never scrolls sideways, six generations at most, the first people in columns where there is room.", tree, "spec-stage--col")}
-${part("Agenda", "A calendar of names: who falls due on which day. Rails of names that sit on no day, each under its word and its count, then weeks of Monday to Sunday, each day holding the names that fall due on it. A name is a chip with its figure, and a tap opens its figures in a sheet; nothing opens on hover. Under 820px of its own width the weeks are a list of the days that hold a name.", agenda, "spec-stage--col", agSheets)}
+${part("Agenda", "A calendar of names: who falls due on which day. Rails of names that sit on no day, each under its word and its count, then weeks of Monday to Sunday, each day holding the names that fall due on it. A name is a chip with its figure, and a tap opens its figures in a sheet; nothing opens on hover. Under 820px of its own width the weeks are a list of the days that hold a name. A name may open with the dot of its kind, its second line then opening with the word that hue stands for, as the calendar of stays under it shows.", agenda, "spec-stage--col", agSheets)}
+${more("Agenda", `<!-- a calendar of stays: each name opens with the dot of its kind, and its second line with the word that hue stands for -->
+${stayAgenda}`, "spec-stage--col", staySheets)}
 ${part("Thread", "A conversation about one record. Theirs on the left, mine on the right; under each line who and when, and of mine where it is: Sending, Sent with a tick, Seen with two once the other side has opened it, or Not sent. A line not sent says so and can be sent again. A day stands over its lines; a line that answers another quotes it first; a line edited says so before its time; the reactions to a line stand under it; a tap on a line that has arrived opens a menu over it, its reactions across the top and Reply and Copy under them (Edit and Delete in a line of mine), one line at a time, and nothing under it moves; a line not sent opens Send again, Copy and Delete; a tap on a quote goes to the line it answers, as Go to quote does in the menu; Typing stands under the thread while the other side writes; the head holds a way back, who they are and what they owe, the line naming where the box answers (a tap chooses another order), No reply needed and More; the box says which line a reply answers, with a way to cancel it; and a circle over the box's end goes down to the newest lines, with how many came since.", `${thread("part")}`, "spec-stage--col")}
 ${part("One-time code", "One field for the whole code, in the mono face and spaced to be counted. The device can fill it from a message, and a code pasted with its spaces or hyphens lands whole.", `${otpField("code-part")}`, "spec-stage--col")}
 ${part("Stepper", "How many, a step at a time: one fewer and one more round the figure, which can also be typed. It holds between its least and its most, and a control at either end says it can go no further. Where the unit is not in the label (a percentage), a head above the row says the figure with its unit and its sign as it moves: +10%, 0%, \u22125%.", `${stepper("bags-part")}
@@ -1714,7 +1775,7 @@ ${part("Architecture map", "Places and the roads between them, drawn in the page
 ${part("Wi-Fi card", "One network as a guest meets it: each name and the password to copy whole, and beside them the code that joins each band. The page draws the code; the frame keeps it on the white field that always scans. On a phone the copies are the way in.", wifiCard, "spec-stage--col")}
 <h3 class="spec-h3">Parts for kinds</h3>
 <p class="spec-note">A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. An app numbers its own list in order, its first thing kind 1, and each takes the kind of its number. Six, each solved in every mood and mode on a ladder of contrast against the four grounds a mark stands on, its rungs set for each mode by the same rules for every eye: in light the gold and the rose at 3:1, the first a step further, the indigo and the teal two, and the flame three, a deep brick; in dark the gold and the rose at 3:1, the first a step further, the indigo and the flame two, the flame a pale peach, and the teal three, near-white. So no kind reads as a state or as another kind for normal vision, a deuteranope or a protanope, and one kind at most stands near the ink. The first, the salt coin's grey, stands alone on its step and well apart from the line that carries meaning.</p>
-${part("Kinds", "A kind is a mark's colour and never text's: the dot of a chip, whose words stay in the ink, or the ring of a thumb, round what the thumb holds. Here each book of an invented desk, on hand and on its orders, in the mood chosen above. Under them, something at work now: its ring breathes, softly, beside the word that says so, and a finished one stands still.", `${kindStock}\n${kindOrders}`, "spec-stage--col")}
+${part("Kinds", "A kind is a mark's colour and never text's: the dot of a chip, whose words stay in the ink, or the ring of a thumb, round what the thumb holds. A name on an agenda opens with the same dot, and a year of nights is drawn in them, both shown above in their own places. Here each book of an invented desk, on hand and on its orders, in the mood chosen above. Under them, something at work now: its ring breathes, softly, beside the word that says so, and a finished one stands still.", `${kindStock}\n${kindOrders}`, "spec-stage--col")}
 ${more("Kinds", liveRows, "spec-stage--col")}
 <div class="spec-stage spec-stage--col spec-kinds">${kindPanels}</div>
 <h3 class="spec-h3">Parts for the Salt apps</h3>
@@ -1764,7 +1825,8 @@ const washFrames = `<div class="spec-wide"><figure class="spec-frame spec-frame-
 <main class="amb-screen amb-screen--docked">
 <header class="amb-hero amb-hero--compact amb-mesh"><h3 class="amb-hero__title">Nothing open</h3></header>
 <div class="amb-split amb-split--panes amb-split--alone">
-<div class="amb-stack"><ul class="amb-list amb-list--card"><li class="amb-row"><a class="amb-row__main" href="#top"><span class="amb-thumb" aria-hidden="true">HM</span><span class="amb-row__text"><span class="amb-row__title">Harbour Mart</span><span class="amb-row__sub">Collect 1 unit, 1 h</span></span></a><span class="amb-row__trail"><span class="amb-row__amount">100</span><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Agree</button></span></li><li class="amb-row"><a class="amb-row__main" href="#top"><span class="amb-thumb" aria-hidden="true">JF</span><span class="amb-row__text"><span class="amb-row__title">Juniper Finance</span><span class="amb-row__sub">Deliver 2.5 units, 10 h</span></span></a><span class="amb-row__trail"><span class="amb-row__amount">250</span><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Received</button></span></li></ul></div>
+<div class="amb-stack"><ul class="amb-list amb-list--card"><li class="amb-row"><a class="amb-row__main" href="#top"><span class="amb-thumb" aria-hidden="true">HM</span><span class="amb-row__text"><span class="amb-row__title">Harbour Mart</span><span class="amb-row__sub">Collect 1 unit, 1 h</span></span></a><span class="amb-row__trail"><span class="amb-row__amount">100</span><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Agree</button></span></li><li class="amb-row"><a class="amb-row__main" href="#top"><span class="amb-thumb" aria-hidden="true">JF</span><span class="amb-row__text"><span class="amb-row__title">Juniper Finance</span><span class="amb-row__sub">Deliver 2.5 units, 10 h</span></span></a><span class="amb-row__trail"><span class="amb-row__amount">250</span><button type="button" class="amb-pill amb-pill--quiet amb-pill--sm">Received</button></span></li></ul>
+<h4 class="amb-section">Stays</h4>${longList}</div>
 <div class="amb-stack"><p class="amb-empty">No order open.</p></div>
 </div>
 </main>
@@ -1903,7 +1965,9 @@ ${code("A specimen pattern. It pays nobody.")}
 <div class="amb-sheet__foot"><button type="button" class="amb-pill amb-pill--block" data-amb-close>Done</button></div>
 </dialog>
 ${otpSheet}
+${formSheet}
 ${agSheets}
+${staySheets}
 ${keptSheet}
 ${photoSheet}
 ${albumSheet}

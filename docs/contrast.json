@@ -1,5 +1,5 @@
 {
- "version": "0.7.92",
+ "version": "0.7.93",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -2828,6 +2828,300 @@
       "bg": "line-field (the line that carries meaning)",
       "ratio": 1.37,
       "min": 1.3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.51,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 5.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.35,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.69,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.68,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.53,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.2,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 9.51,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 10.49,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.27,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.6,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.28,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 10.29,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 12.26,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.92,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 3.29,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.9,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 5.08,
+      "min": 4.5
      },
      {
       "fg": "kind-2",
@@ -6581,6 +6875,300 @@
       "bg": "line-field (the line that carries meaning)",
       "ratio": 1.44,
       "min": 1.3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 7.22,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 6.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 4.51,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.46,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.98,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.77,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.76,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.26,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.52,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.9,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.26,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.52,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.9,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 15.14,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 13.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 9.45,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.45,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 13.69,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 10.25,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.77,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 7.43,
+      "min": 4.5
      },
      {
       "fg": "kind-2",
@@ -10344,6 +10932,300 @@
       "min": 1.3
      },
      {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.5,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 5.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.69,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.55,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.23,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 9.45,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 10.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.27,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.56,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.23,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 10.23,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 12.26,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 3.68,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 4,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 3.34,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.98,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 5.61,
+      "min": 4.5
+     },
+     {
       "fg": "kind-2",
       "bg": "pos (a state, apart by lightness)",
       "ratio": 1.8,
@@ -14095,6 +14977,300 @@
       "bg": "line-field (the line that carries meaning)",
       "ratio": 1.44,
       "min": 1.3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 7.21,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 6.35,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 4.5,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.46,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.96,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.45,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.83,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.83,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.21,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.83,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.53,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.91,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.5,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.87,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.87,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.25,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.87,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.55,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.95,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 15.14,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.34,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.34,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 13.34,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.34,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 9.45,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.46,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 13.64,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 10.23,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 5,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.78,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 7.38,
+      "min": 4.5
      },
      {
       "fg": "kind-2",
@@ -17858,6 +19034,300 @@
       "min": 1.3
      },
      {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.49,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.38,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.38,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.95,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.38,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 5.38,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.35,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.69,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.57,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.23,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 9.47,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 10.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.27,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.57,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.23,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 10.24,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 12.25,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 3.3,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.93,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 5.16,
+      "min": 4.5
+     },
+     {
       "fg": "kind-2",
       "bg": "pos (a state, apart by lightness)",
       "ratio": 1.8,
@@ -21609,6 +23079,300 @@
       "bg": "line-field (the line that carries meaning)",
       "ratio": 1.45,
       "min": 1.3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 7.24,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 6.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 4.52,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.47,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.99,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.44,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.77,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.96,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.45,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.3,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.53,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.9,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.8,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.8,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.27,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.8,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.51,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.88,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 15.12,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.31,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.31,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 13.45,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.31,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 9.45,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.43,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 13.72,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 10.26,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 4.97,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 7.37,
+      "min": 4.5
      },
      {
       "fg": "kind-2",
@@ -25372,6 +27136,300 @@
       "min": 1.3
      },
      {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.5,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.96,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 5.37,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.35,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.69,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.68,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.52,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.18,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 9.49,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 10.46,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 11.33,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.27,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.59,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.26,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 10.23,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 12.21,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 3.65,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 3.31,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.93,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 5.04,
+      "min": 4.5
+     },
+     {
       "fg": "kind-2",
       "bg": "pos (a state, apart by lightness)",
       "ratio": 1.8,
@@ -29123,6 +31181,300 @@
       "bg": "line-field (the line that carries meaning)",
       "ratio": 1.44,
       "min": 1.3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 7.28,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 6.38,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.42,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 4.5,
+      "min": 3
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.47,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 5.03,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.74,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.78,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.79,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.57,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.25,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.53,
+      "min": 3
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.94,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.57,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.25,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.53,
+      "min": 3
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.94,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 15.31,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.39,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.39,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 13.4,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.39,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 9.46,
+      "min": 3
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.5,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 13.72,
+      "min": 3
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 10.21,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.75,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 5.04,
+      "min": 3
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.78,
+      "min": 3
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 7.49,
+      "min": 4.5
      },
      {
       "fg": "kind-2",
@@ -33317,6 +35669,349 @@
       "ratio": 1.36,
       "min": 1.3,
       "minute": 0
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.49,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.37,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.37,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.95,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.37,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 5.37,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.35,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.1,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.69,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.1,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.7,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.7,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.68,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.51,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.78,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.78,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.17,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.78,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.78,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.74,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 9.47,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 10.42,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.27,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.57,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.23,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 10.24,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 12.25,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.92,
+      "min": 3,
+      "minute": 51
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 3.29,
+      "min": 3,
+      "minute": 41
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.9,
+      "min": 3,
+      "minute": 53
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 5.08,
+      "min": 4.5,
+      "minute": 60
      },
      {
       "fg": "kind-2",
@@ -37620,6 +40315,349 @@
       "minute": 20
      },
      {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 7.22,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.41,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.41,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 6.41,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.41,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 4.51,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.46,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.98,
+      "min": 3,
+      "minute": 28
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.73,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.73,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.11,
+      "min": 3,
+      "minute": 15
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.77,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.96,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.4,
+      "min": 3,
+      "minute": 27
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.09,
+      "min": 3,
+      "minute": 23
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.75,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.44,
+      "min": 3,
+      "minute": 29
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.81,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.81,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.26,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.81,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.51,
+      "min": 3,
+      "minute": 29
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.89,
+      "min": 3,
+      "minute": 29
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.42,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.79,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.79,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.25,
+      "min": 3,
+      "minute": 28
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.79,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.5,
+      "min": 3,
+      "minute": 24
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.87,
+      "min": 3,
+      "minute": 29
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 15.11,
+      "min": 3,
+      "minute": 27
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.3,
+      "min": 3,
+      "minute": 27
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.3,
+      "min": 3,
+      "minute": 27
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 13.42,
+      "min": 3,
+      "minute": 27
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.3,
+      "min": 3,
+      "minute": 27
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 9.42,
+      "min": 3,
+      "minute": 29
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.42,
+      "min": 3,
+      "minute": 28
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 13.69,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 10.25,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 4.42,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 4.97,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.75,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 7.35,
+      "min": 4.5,
+      "minute": 2
+     },
+     {
       "fg": "kind-2",
       "bg": "pos (a state, apart by lightness)",
       "ratio": 1.53,
@@ -41917,6 +44955,349 @@
       "ratio": 1.34,
       "min": 1.3,
       "minute": 27
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.49,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.37,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.37,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.96,
+      "min": 3,
+      "minute": 16
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.37,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 5.37,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.35,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.1,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.42,
+      "min": 3,
+      "minute": 29
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.69,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.09,
+      "min": 3,
+      "minute": 23
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.7,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.7,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3,
+      "minute": 23
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.7,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.7,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.68,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.5,
+      "min": 3,
+      "minute": 26
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.78,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.78,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.17,
+      "min": 3,
+      "minute": 29
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.78,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.78,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.74,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 9.45,
+      "min": 3,
+      "minute": 51
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 10.43,
+      "min": 3,
+      "minute": 47
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.27,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.56,
+      "min": 3,
+      "minute": 43
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.23,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 10.23,
+      "min": 3,
+      "minute": 54
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 12.26,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.92,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 3.29,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.9,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 5.08,
+      "min": 4.5,
+      "minute": 0
      },
      {
       "fg": "kind-2",
@@ -46220,6 +49601,349 @@
       "minute": 30
      },
      {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 7.21,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.4,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.4,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 6.35,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.4,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 4.5,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.46,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.96,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.72,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.72,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.37,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.75,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.97,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.72,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.72,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.4,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.76,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.44,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.21,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.52,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.9,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.44,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.25,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.52,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.9,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 15.14,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 13.34,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 9.45,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.45,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 13.64,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 10.23,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 4.99,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.77,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 7.38,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
       "fg": "kind-2",
       "bg": "pos (a state, apart by lightness)",
       "ratio": 1.53,
@@ -50510,6 +54234,349 @@
       "ratio": 1.34,
       "min": 1.3,
       "minute": 0
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.49,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.38,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.38,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.95,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.38,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 5.38,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.35,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.1,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.41,
+      "min": 3,
+      "minute": 13
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.69,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 3.11,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.73,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.73,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 3.43,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.73,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.73,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.55,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.23,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 9.45,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 10.42,
+      "min": 3,
+      "minute": 2
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 11.33,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.27,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 6.56,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 7.23,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 7.86,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 10.23,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 12.25,
+      "min": 3,
+      "minute": 30
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 3.63,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.95,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 3.3,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.93,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 5.16,
+      "min": 4.5,
+      "minute": 60
      },
      {
       "fg": "kind-2",
@@ -54804,6 +58871,349 @@
       "ratio": 1.44,
       "min": 1.3,
       "minute": 0
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 7.21,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 5.4,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 5.4,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 6.35,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 5.4,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 4.5,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-1 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 5.46,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.96,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.72,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.72,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.37,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.72,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-2 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.75,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 4.96,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-3 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-3 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 4.4,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 3.1,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "kind-3 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 3.75,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.45,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-4 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.21,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.82,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.53,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-4 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.9,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 10.43,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-5 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 7.8,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-5 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 7.8,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 9.25,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 7.8,
+      "min": 3,
+      "minute": 59
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 6.51,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-5 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 7.88,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "well (a year's track)",
+      "ratio": 15.12,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-6 (a stretch of nights)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 11.31,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-6 (a name's dot on an agenda)",
+      "bg": "surface (the chip)",
+      "ratio": 11.31,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "base",
+      "ratio": 13.34,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "surface",
+      "ratio": 11.31,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "raised",
+      "ratio": 9.45,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "kind-6 (the swatch of a year's key)",
+      "bg": "sheet glass on base",
+      "ratio": 11.43,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "well (a year's track)",
+      "ratio": 13.64,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "series-1 (a stretch of nights, no kind)",
+      "bg": "surface (the track of the month open in the record)",
+      "ratio": 10.23,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "base",
+      "ratio": 4.41,
+      "min": 3,
+      "minute": 0
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "surface",
+      "ratio": 3.71,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "well (the month open in the record)",
+      "ratio": 4.97,
+      "min": 3,
+      "minute": 58
+     },
+     {
+      "fg": "line-field (a year's track, its edge)",
+      "bg": "sheet glass on base",
+      "ratio": 3.75,
+      "min": 3,
+      "minute": 60
+     },
+     {
+      "fg": "accent (the name of the month open in the record)",
+      "bg": "well (the month open in the record)",
+      "ratio": 7.36,
+      "min": 4.5,
+      "minute": 1
      },
      {
       "fg": "kind-2",
