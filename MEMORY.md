@@ -6,14 +6,15 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 ## State
 
 - Version: `package.json`. One line a version: `git log --oneline`. Proofs and what each left unproved: `docs/HISTORY.md`.
-- Ambient is the owner's main design system (his word, 12 Nov 2026), taking over from Afif Studio and Salt Commodities release by
-  release: `docs/plan/consolidation.body.html`, evidence in `docs/audits/`.
+- Ambient is the owner's main design system (his word, 12 Nov 2026), taking over from Afif Studio and Salt Commodities. Every app has moved.
+  Left of the plan (`docs/plan/consolidation.body.html`, evidence in `docs/audits/`): deleting Afif Studio, on his typed yes at that
+  moment, and retiring salt-ds, which the sealed statement pages of `salt-command` still read.
 - Published as a Design System artifact: https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb (CLAUDE.md section 6). Its own
   `project/design-system.json`, `lastChange`, names the commit it was built from: diff against that.
-- Consumers pull for themselves, each by its own tool and lock file: Salt Command, Salt QR (`qr-command`), and the vault (`qr-vault`)
-  when it has code. Night Clock (`Personal\Adm02_Night Clock`) takes the dark tokens and the turns by its own `ambient-pull.mjs`:
-  after a release that moves a colour or a turn it must be run there; `npm run propagate` does not reach it.
-- The weekly `tooling-review` page builds from this checkout every Monday at 08:30 MYT, so `main` must always build a document.
+- Consumers pull for themselves, each by its own tool and lock file: Salt Command (Salt Desk, Salt Admin, Salt Counter), Salt QR
+  (`qr-command`) and the vault (`qr-vault`). What each carries: its `tools/ambient.lock.json`.
+- The computer was lost on 17 Dec 2026 and there is none. Night Clock, a screensaver that took the dark tokens, stood on it, and so did the
+  weekly `tooling-review` page: no schedule in the cloud builds that page (read 27 Dec 2026). Neither needs anything until he has one.
 - A page whose markup carries `scope="colgroup"` heads (0.7.43 to 0.7.83) still draws; the builder asks for `scope="col"` since 0.7.84.
 - A slide's table with a cell over 40 letters and no held columns warns (0.7.87), so that decks already built still build.
 - Two tables that share their heads warn and do not refuse (0.7.47). Owed: a refusal once the older pages carry `amb-table--even`.
@@ -59,12 +60,9 @@ Each is a gap to close here or a thing left out on purpose; never a reason to dr
 - A status whose flag drops its words by measure under 480px (today by width: `.amb-status__word`).
 - Only said in the guide, not checked: that a path's legs add up to the route, that marks stand where places are, that a code says what
   its caption says, that a long table of four columns stacks, that the kinds follow the app's order.
+- A link straight under another in a chat line takes the lower half of the upper one's words (`amb-msg__url`: 44px each by padding, on lines 24px
+  apart), so a tap low on the upper link opens the lower. Found 27 Dec 2026, not fixed; it wants a version of its own, and `amb-link` read too.
 - Residuals: dark kind 6 (`#f4fffb`) is nearly white; dark kind 1 against kind 3 for a deuteranope parts by lightness alone.
-
-## Moving Salt QR at Stage 4
-
-`docs/CONTRACT.md` section 7. Its suite's `!/filter:\s*blur/` must narrow to `(?<!backdrop-)filter:\s*blur`; its two font assertions go;
-its no-scrollbar assertion passes as it stands; `data.js` keeps its shape.
 
 ## How models use it
 
@@ -81,9 +79,12 @@ The loop is CLAUDE.md section 2. What has cost time, by where it bites:
 - **Proving.** `npm run prove -- --only "word"` and `npm run shoot -- 4173 --only "word"` run a part; `node scripts/mutate.mjs list.json`
   proves a check can fail. An audit that first stays green under its break either reads the wrong thing or the line does nothing: take
   the line out. Read a drawn thing as pixels (`floodPng`), blend an alpha over its ground before measuring, use `checkVisibility()`.
-- **A cloud container.** Its faces are not the owner's, so run the shoot with `--out` in the scratchpad and never commit its shots; hold
-  its failures against the same shoot of `main`. Playwright's WebKit and Firefox are not installed: `scripts/engines.mjs` drives Firefox
-  and WebKitGTK by WebDriver where they are.
+- **A cloud container.** It answers `-apple-system` with a face of its own, wider than the owner's, and eight looks were red there for that alone.
+  `scripts/face.mjs` gives it Selawik, Segoe UI's own widths: run the shoot in it and every look is green. Keep the shots in the scratchpad and
+  never commit them. Playwright's WebKit and Firefox are not installed there: GitHub's run has both (`ci.yml`), and `scripts/engines.mjs` drives
+  Firefox and WebKitGTK by WebDriver where they are.
+- **GitHub's minutes.** The repo is private, so they are counted. `ci.yml` runs the browsers on a pull request that changes what is drawn and
+  nowhere else: a "drawn" or "engines" job marked skipped means that, and is not a check left out. Finish, then push once.
 - **Ports.** Another session may hold 4173 or 4174: take another. Never 4190 (WebKit blocks it).
 - **The policy.** The specimen is served under `style-src 'self'`: `addStyleTag` is refused. Serve a consumer's rule as a file of the
   page's origin with `page.route` and add a `<link>`.

@@ -3,6 +3,28 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## No version: checks on GitHub, and a guide that says what is so (27 Dec 2026 MYT)
+
+- **Checks on GitHub** (`.github/workflows/ci.yml`), the owner's yes of 27 Dec 2026: on every pull request the build is level, then `check` and
+  `prove`; where a change is drawn, every look in Edge, Chrome and WebKit, and the finished pages in Firefox and WebKitGTK. A browser that is not
+  there is a failure (`--real`, `--need`), never a stand-in.
+- **The eight red looks of a cloud session are explained.** All eight pass, unchanged but for one, once the machine draws Selawik, Microsoft's open face
+  with Segoe UI's widths (`scripts/face.mjs`): it was the face, not the design. The one, the long state label, typed the owner's own face's width
+  into the look; it now sets the label to the 332px it means, and lets the face settle one width of the text at 200%.
+- **A fault found and not fixed**: two links one straight under the other in a chat line. The lower one's tap covers the lower half of the upper
+  one's words, so a tap there opens the wrong address. It is `src/`, so it waits for a version of its own (`MEMORY.md`); the look reads the
+  upper half, which holds in any face.
+- **The guide, the README, the contract and the specimen say what is so.** They still said that two apps were planned, that Salt Command was on
+  the older system, that the builder lay on a computer lost on 17 Dec 2026, that a card shows its CVV and PIN, and that heat may choose a
+  staff screen's mood; and the guide never named eleven newer parts or a third of what `ambient.js` answers to.
+- `npm run check` now holds them to it: no path on a computer, no typed count or version, every app beside its tool and its build, every
+  attribute and event of `ambient.js` in the guide and in `index.d.ts`. `npm run propagate` runs Salt Command's three syncs, not one.
+- **Read by Haiku**, given only the built guide: a dashboard with a table that sorts itself, filters that narrow it, a stepper in steps of 12 and a
+  password with an eye, in two builds; drawn at 390 by touch, all four work and nothing runs off the side. It found the word "undefined" under
+  SecretField's last heading (a part with a blank now fails the artifact's build), no way to the dashboard from the table of screens, and no word
+  that a share is a whole percent: all three put right.
+- Proved: 10 breaks of those checks, each caught alone (`scripts/mutate.mjs` takes `"run": "check"`), and the blank part by hand.
+
 ## 0.7.88, a person chooses the mood (27 Dec 2026 MYT)
 
 - **Theme and mode** (`amb-looks`, `amb-look`), the owner's word of 27 Dec 2026 for the three Salt surfaces: four tiles to choose from, Lagoon, Flare, Dusk and

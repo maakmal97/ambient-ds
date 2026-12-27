@@ -10,9 +10,9 @@
  * Each app must be a worktree on a branch of its own, clean. A path left out defaults to the
  * sibling checkout, which is refused if it sits on main or master. Each app has its own sync tool
  * (CONSUMERS below): tools/designsync.mjs in Salt QR and the vault, tools/ambientsync.mjs in Salt
- * Command, whose designsync.mjs carries the old salt-ds. An app whose tool does not name ambient-ds
- * has not moved yet and is skipped. Only main is pulled: --preview pulls this branch as it stands,
- * never to ship. */
+ * Command, whose designsync.mjs sets the pulled files into the Desk's page. An app whose tool does not
+ * name ambient-ds is skipped. Only main is pulled: --preview pulls this branch as it stands, never to
+ * ship. */
 import { execFileSync, execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -24,7 +24,7 @@ const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : nu
 const preview = args.includes("--preview");
 const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8" }).trim();
 const die = (m) => { console.log("  FAIL  " + m); process.exit(1); };
-/* the main checkout's parent (Code\), from a worktree too */
+/* the main checkout's parent where the apps' checkouts stand beside it, from a worktree too */
 const code = dirname(dirname(resolve(DS, git(DS, "rev-parse", "--git-common-dir"))));
 
 const head = git(DS, "rev-parse", "HEAD");
@@ -44,13 +44,13 @@ const run = (cwd, cmd, ...a) => {
   /* npm is a .cmd on Windows, which only a shell can start; the line is fixed text, so nothing in it needs escaping */
   if (cmd === "npm") execSync([cmd, ...a].join(" "), opts); else execFileSync(cmd, a, opts);
 };
-/* each app, the tool that pulls Ambient into it, and what builds it after a pull, in order. Salt
-   Command's tools/designsync.mjs still carries salt-ds, so its pull of Ambient is a tool of its own,
-   and its Counter takes the system through stmt-style before the build */
+/* each app, the tool that pulls Ambient into it, and what builds it after a pull, in order. In Salt
+   Command the pull is a tool of its own; then stmt-style carries the system to Salt Admin and the
+   Counter, ordersync copies what the order book imports, and designsync sets it into the Desk's page */
 const CONSUMERS = [
   { name: "qr-command", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]] },
   { name: "qr-vault", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]] },
-  { name: "salt-command", tool: "tools/ambientsync.mjs", build: [["node", "tools/stmt-style.mjs", "--sync"], ["npm", "run", "build"]] },
+  { name: "salt-command", tool: "tools/ambientsync.mjs", build: [["node", "tools/stmt-style.mjs", "--sync"], ["node", "tools/ordersync.mjs", "--sync"], ["node", "tools/designsync.mjs", "--sync"], ["npm", "run", "build"]] },
 ];
 const done = [];
 for (const { name, tool: path, build } of CONSUMERS.filter((c) => !opt("--only") || c.name === opt("--only"))) {
@@ -59,7 +59,7 @@ for (const { name, tool: path, build } of CONSUMERS.filter((c) => !opt("--only")
   console.log(`\n${name}  ${dir}`);
   /* a path given by hand that holds no tool is a mistyped path, not an app that has yet to move */
   if (opt("--" + name) && !existsSync(tool)) die(`${dir} has no ${path}: check the path given as --${name}`);
-  if (!existsSync(tool) || !readFileSync(tool, "utf8").includes("ambient-ds")) { console.log(`  skip  not on Ambient yet: its ${path} does not name ambient-ds`); continue; }
+  if (!existsSync(tool) || !readFileSync(tool, "utf8").includes("ambient-ds")) { console.log(`  skip  not on Ambient: its ${path} does not name ambient-ds`); continue; }
   const branch = git(dir, "rev-parse", "--abbrev-ref", "HEAD");
   if (["master", "main", "HEAD"].includes(branch)) die(`${name} is on ${branch}: work in a worktree on a branch of its own (--${name} <path>)`);
   if (git(dir, "status", "--porcelain")) die(`${name} has uncommitted changes; they may be someone's, so commit or move them first`);

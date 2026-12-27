@@ -357,8 +357,8 @@ export const COMPONENTS = [
     gives: "The mood that matches the content, and nothing else: every colour follows from it.",
   },
   {
-    name: "Icon", group: "Foundations", height: 240, subtitle: "49 glyphs in one sprite",
-    summary: "An icon is one of 49 glyphs in `icons.svg`, drawn in the colour of the text around it.",
+    name: "Icon", group: "Foundations", height: 240, subtitle: "every glyph, in one sprite",
+    summary: "An icon is one of the glyphs in `icons.svg`, drawn in the colour of the text around it.",
     icons: true,
     rules: [
       "Use an icon only by name: `<svg class=\"amb-icon\" aria-hidden=\"true\"><use href=\"#amb-NAME\"/></svg>`. The sprite `icons.svg` must be the first thing in the page's body.",
@@ -726,13 +726,14 @@ export const COMPONENTS = [
     gives: "The canvas or image of the code, drawn by the app, and the caption.",
   },
   {
-    name: "Card", group: "Values", part: "Card and secrets", height: 600, subtitle: "masked, full, or sealed to the laptop",
+    name: "Card", group: "Values", part: "Card and secrets", height: 600, subtitle: "masked, full, or sealed off this device",
     rules: [
       "A card is `<div class=\"amb-card\" data-theme=\"dark\" data-mood=\"flare\" role=\"img\" aria-label=\"…\">`. It always keeps `data-theme=\"dark\"`: a card is an object and keeps its dark face on a light page. Its `data-mood` is the mood of its kind.",
       "The `aria-label` names the card and its last four digits. The number on the card is dots and the last four.",
       "The secrets stand in a plate under the card. Each is `.amb-plate__row amb-secret` with `data-state=\"masked\"`, `\"full\"` or `\"sealed\"`.",
       "The card number may be `masked` or `full` on any unlocked device. It is a button, and its `aria-label` says what it holds and what a tap does: `Card number, ending 4821, hidden. Show`.",
-      "The CVV and the PIN are `sealed` on every device except the laptop. A sealed row is a `<div>`, not a button; its dots are `aria-hidden=\"true\"`, and `<span class=\"amb-seal\">` says `Opens on the laptop`.",
+      "`sealed` is for a secret this device holds no key for. A sealed row is a `<div>`, not a button; its dots are `aria-hidden=\"true\"`, and `<span class=\"amb-seal\">` says so in words: `Not on this device`.",
+      "A card's CVV and PIN are never drawn, sealed or not, and no field takes one: the vault keeps neither.",
       "The app swaps the text and `data-state` when a secret is shown or hidden. The script refuses to copy a secret that is not `full`.",
       "Never show a real card number, in an app's sample data or in a mock-up.",
     ],
@@ -760,6 +761,7 @@ export const COMPONENTS = [
       "ambient.js does the rest: it shows and hides what was typed, turns `aria-pressed`, strikes the eye through while the secret shows, and keeps the focus and the caret in the field, so a phone's keyboard stays up. Add no listener of your own, and leave the eye's name as it is.",
       "A hint or an error stands under the field, outside `amb-peek`. A field that is disabled takes `disabled` on its eye too.",
     ],
+    gives: "The field's label, its hint, and what is done with the secret: ambient.js keeps, copies and sends none of it.",
   },
   {
     name: "DateField", group: "Forms", part: "Date with a step and Today", height: 160, subtitle: "a day, mostly today or yesterday",
@@ -1742,7 +1744,7 @@ export const DOCUMENTS = [
   { name: "DocPlan", use: "A plan, a memo, a board of what is to be done", notes: "Lagoon, because it is about savings. Six sections: where it stands (figures, a meter row, prose), a decision taken, steps, a timeline, the action register, and the changes since the last draft." },
   { name: "DocDeck", kind: "deck", use: "A deck: slides for a meeting", notes: "Dusk, because it is about a loan. Eight slides in two parts: the cover; a verdict over three tiles; a break; a chart; a table beside a notice; a table of words whose columns are held; a break; and four steps. Two carry what is said over them. Every slide holds the same shape at any width from 960px." },
   { name: "DocPaper", kind: "paper", use: "A paper: a document made for print", notes: "Dusk, because it is about a loan. A cover, then the sheet: the running head, contents, four tiles and five sections. The second section holds a chart with its figures shown; the fourth, the evidence, starts a new printed page because here it is read apart. Take `amb-sec--page` off a section that need not start a page." },
-  { name: "WorkScreen", kind: "work", use: "A working screen of an app: a queue, the record that is open, a conversation", notes: "The hero's chip is the heat said in a word for staff; a neutral market is Lagoon with no chip (the guide, section 3). Under 960px one column: the queue, then the order, and the order's `Save the order` over the dock while the order is on screen. From 960px wide and 640px tall a rail, and the queue and the order as panes that scroll apart, the order's `Save the order` in view at its foot over a soft fade of the ground. The approval's pill opens a sheet that asks for a one-time code." },
+  { name: "WorkScreen", kind: "work", use: "A working screen of an app: a queue, the record that is open, a conversation", notes: "Flare, as a person who chose Flare sees it: write Lagoon. The hero's chip says the heat in a word, for staff alone; a neutral market has no chip (the guide, section 3). Under 960px one column: the queue, then the order, and the order's `Save the order` over the dock while the order is on screen. From 960px wide and 640px tall a rail, and the queue and the order as panes that scroll apart, the order's `Save the order` in view at its foot over a soft fade of the ground. The approval's pill opens a sheet that asks for a one-time code." },
   { name: "DocStay", place: true, use: "A brief for a stay or a visit: arrival, keys, Wi-Fi, the places near, the way to a venue, check-out", notes: "Lagoon, as anything that is not about money is. A document like any other, with four tiles and seven sections, each one job: the way from the airport as a path, the door as a plate and a notice, the Wi-Fi card, the map and its key, the walk to the venue as a path, check-out as steps, and the host as a plate. The figures agree: the tile, the route's row in the key, the walk's legs added up and the section's note all say 650 m and 8 min." },
   { name: "DocSystem", use: "A page that explains how a system works: its places, the roads between them, the keys that open them, and a request followed step by step", notes: "Slate, the system at rest. Three sections, each one job: how it is wired as a diagram read against its key, a change followed through the places as a flow with its slow stop, and the keys as a table of names. The figures agree: the flow's last time is the headline's 4 minutes, and every key named in the flow and the key is a line of the table. A key is named, never given." },
   { name: "DocDashboard", data: true, use: "A dashboard: figures that are watched, several charts on one page", notes: "Lagoon here; choose the mood by the mood table as for any page. Four tiles led by the large figure, which is provisional; then panes paired by height: bars against last year (two thirds) beside a calendar strip (a third), a share bar (a third) beside a financial table (two thirds), a line (the whole width), and a rates strip." },
@@ -1755,7 +1757,7 @@ export const SCREENS = [
   { name: "ScreenSaltQRTransfer", frame: "Salt QR: the same account", notes: "Dusk, the Transfer rail. Every value is a button that copies; the notice says so once." },
   { name: "ScreenVaultLock", frame: "Vault: locked", notes: "Slate, the system at rest, held dark. A passphrase or a passkey; the hint says how long a sign-in lasts." },
   { name: "ScreenVaultHome", frame: "Vault: home, with the dock", notes: "Lagoon. The hero's figure is the total; rows open a sheet; the dock holds the mini bar and the tabs." },
-  { name: "ScreenVaultCard", frame: "Vault: a card", notes: "Flare, held dark. The card keeps its dark face; the number may be shown, the CVV and PIN are sealed to the laptop." },
+  { name: "ScreenVaultCard", frame: "Vault: a card", notes: "Flare, held dark. The card keeps its dark face; the number shows on a tap; its CVV and PIN are kept nowhere, so no row holds one." },
   { name: "ScreenVaultLoans", frame: "Vault: loans", notes: "Dusk. Each loan is a meter row: instalments paid of the total, and what is still owed." },
   { name: "ScreenVaultStatements", frame: "Vault: statements", notes: "Slate. The drop zone, then each file with its state in words." },
   { name: "ScreenVaultAnalysis", frame: "Vault: analysis", notes: "Lagoon, held dark. Four tiles, then where the money went as meter rows, each thumb in the mood of its kind." },

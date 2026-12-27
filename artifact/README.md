@@ -1,22 +1,23 @@
 Ambient is the main design system. Each screen takes the colour of what it holds, the way a music player takes the colour of the album it plays: a mood floods the top of the screen, glass floats over it, and one solid pill is the thing to press.
 
-Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an account) and **the finance vault** (accounts, cards, loans, statements), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, a **paper** (a document made for print), the parts of a **work screen** (approvals, to-dos, an inbox, a journal, a conversation, codes, quantities, choices and settings), the parts of a **place** (a map drawn in the page, the key it is read against, a path of stops and a Wi-Fi card), and two jobs the **Salt apps** need: a hue for each **kind** of thing, drawn on a mark only, and **panes** that scroll apart with the open record's one main action at its **foot**. Until a part is listed in section 10, it does not exist.
+Version {{VERSION}} holds the parts of the apps that stand on it, **Salt QR** (how to pay an account), **the finance vault** (accounts, cards, loans, statements) and **the Salt apps** (Salt Desk, Salt Admin, Salt Counter), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, a **paper** (a document made for print), the parts of a **work screen** (approvals, to-dos, an inbox, a journal, a conversation, codes, quantities, choices and settings), the parts of a **place** (a map drawn in the page, the key it is read against, a path of stops and a Wi-Fi card), and a **system explained** (a request followed through it, a drawing of how it is wired). A part that is not listed in section 10 does not exist.
 
 ## 1. Which job is this? Decide first
 
 | If you are asked to | Do this |
 |---|---|
-| Build or change a screen inside an app that carries Ambient (`Code\qr-command`, `Code\qr-vault`) | Work in the app's repository. It carries its own copy of Ambient, pulled from `Code\ambient-ds` with `node tools/designsync.mjs --pull` and checked with `node tools/designsync.mjs --check`. Never copy files from this page into an app. Never edit the text between the two `DESIGN tokens` marker lines, or `ambient.css`, `ambient.js` or `icons.svg` inside an app. Write markup with the classes listed here. |
+| Build or change a screen inside an app that carries Ambient: Salt QR (the repository `qr-command`), the vault (`qr-vault`), Salt Desk, Salt Admin or Salt Counter (`salt-command`) | Work in the app's repository, by its own `CLAUDE.md`. It carries its own copy of Ambient, pulled from a clean `main` of the repository `ambient-ds` by a tool of its own: `node tools/designsync.mjs --pull` in `qr-command` and `qr-vault`, `node tools/ambientsync.mjs --pull` in `salt-command`. The same tool with `--check` says whether the copy is whole. Never copy files from this page into an app. Never edit the text between the two `DESIGN tokens` marker lines, or `ambient.css`, `ambient.js`, `hour.js` or `icons.svg` inside an app. Write markup with the classes listed here. |
 | Make a mock-up of a screen, or a board of several screens | Follow section 2, steps 1 to 5. |
 | Write a report, a plan, a memo, a review or a board of work: a page that is read | Follow section 2, "A document". |
 | Build a dashboard, or put a chart in a page: bars, lines, shares of a whole, a month by its days, a strip of rates | Follow section 2, "A page of data". |
 | Make a deck: slides for a meeting, or one slide | Follow section 2, "A deck". |
 | Make a document for print or for a PDF: a board paper, a memo to be printed, anything with pages | Follow section 2, "A paper". |
 | Make a working screen of an app: approvals, to-dos, an inbox, a conversation, a journal, settings, entering a code or a quantity | Follow section 2, "A work screen". |
+| Explain how a system works: a request followed through it, or how it is wired | Follow section 2, "A document", and start from `DocSystem`. |
 | Make a brief for a stay or a visit, a map, or the way somewhere stop by stop | Follow section 2, "A place". Never use a map tile or a picture of a map, and never borrow another system's classes. |
-| Use a part, a colour, an icon or a layout that is not listed here | Stop and say what is missing. It is added in `Code\ambient-ds`, the version is raised, and it is pulled. Never improvise it, and never write a colour. |
+| Use a part, a colour, an icon or a layout that is not listed here | Stop and say what is missing. It is added in the repository `ambient-ds`, the version is raised, and each app pulls it. Never improvise it, and never write a colour. |
 | Make external Skye-branded material | Use the Skye Renewables design system, not this one. |
-| Work on the live Salt apps (Salt Desk, Salt Admin, Salt Counter) | Use the Salt Commodities design system until that app has moved to Ambient. |
+| Use the Salt Commodities design system or Afif Studio | Do not: Ambient has taken over from both, and every live Salt app is on Ambient (the first row). |
 
 ## 2. Build a page in five steps
 
@@ -25,12 +26,12 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 3. Build the page with the builder. It puts the tokens, the parts, the icons and the script round your body, so no file of the system is ever pasted or retyped:
 
    ```
-   node "C:/Users/maakm/Claude/Code/ambient-ds/scripts/build-page.mjs" body.html page.html "Page Title"
+   node /home/user/ambient-ds/scripts/build-page.mjs body.html page.html "Page Title"
    ```
 
-   Write the path with forward slashes and in quotes, as here: it then runs in PowerShell and in Git Bash alike.
+   `/home/user/ambient-ds` is where a cloud session keeps the repository `ambient-ds`. If the command says `Cannot find module`, run `find / -type d -name ambient-ds -not -path "/proc/*" 2>/dev/null` and write the folder it prints in place of `/home/user/ambient-ds`. If it prints nothing, read the last point of this section, "Where the repository `ambient-ds` is not in the session".
 
-   Add `--artifact` at the end when the page will be published with the Artifact tool.
+   Add `--artifact` at the end when the page will be published as an artifact on Claude.
 4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock, a bare `<a>`, a table cell with no `data-label`. In a document it also refuses what "A document" below lists, in a chart or a dashboard what "A page of data" lists, in a deck what "A deck" lists, on a paper what "A paper" lists, in the parts of a work screen what "A work screen" lists, and in the parts of a place what "A place" lists. Put right what it names and run it again. Do not work round it.
 5. Run the checklist in section 9 before you hand the page over.
 
@@ -48,6 +49,7 @@ Version {{VERSION}} holds the parts of two apps, **Salt QR** (how to pay an acco
 | A page a stranger opens from a link | `ScreenPayerLink` |
 | A laptop: a rail and two columns | `ScreenVaultWide` |
 | A queue of approvals, to-dos and messages, beside the record that is open | `WorkScreen` ("A work screen", below) |
+| Figures that are watched, with charts and a table: a dashboard | No screen: `DocDashboard` ("A page of data", below) |
 
 A page of one screen is one frame, and its hero title is the page's one `<h1>`:
 
@@ -98,8 +100,8 @@ A page of two or more screens is one board. The board's title is the page's one 
 - A page that is read (a report, a plan, a memo) is a document: one `.amb-shell` with no frame. Follow "A document" below.
 - A page of figures that is watched (a dashboard) is one `.amb-shell` with no frame too. Follow "A page of data" below.
 - A deck and a paper are each one `.amb-shell` with no frame as well. Follow "A deck" and "A paper" below.
-- In an app there is no frame and no builder: `class="amb"` goes on `<body>`, the shell is the whole screen, and the app carries the system by `tools/designsync.mjs`.
-- Where the repository `Code\ambient-ds` is not on the machine: read `project/components/bundle.css`, `project/components/icons.svg` and `project/components/bundle.js` from this artifact with the Artifact tool (each read saves the file to disk), and join them with a short script in this order: `<style>`, bundle.css, `</style>`, `<div class="amb">`, icons.svg, your body, `</div>`, `<script>`, bundle.js, `</script>`. When the body carries `data-amb-hour`, also read `project/components/hour.js` and put it inline, in the head, as the first script: for a page that is only the fragment above, as `<script>`, hour.js, `</script>` before the `<style>`; for a whole page, as the same three parts straight after the `</style>` that closes the head's style, before `</head>`. A body without `data-amb-hour` gets no `hour.js`. Never retype a file of the system.
+- In an app there is no frame and no builder: `class="amb"` goes on `<body>`, the shell is the whole screen, and the app carries the system by its own pull tool (section 1).
+- Where the repository `ambient-ds` is not in the session: add it if the session has a tool that adds a repository, and go on at step 3. With no such tool, read `project/components/bundle.css`, `project/components/icons.svg` and `project/components/bundle.js` from this artifact with the Artifact tool (each read saves the file to disk), and join them with a short script in this order: `<style>`, bundle.css, `</style>`, `<div class="amb">`, icons.svg, your body, `</div>`, `<script>`, bundle.js, `</script>`. When the body carries `data-amb-hour`, also read `project/components/hour.js` and put it inline, in the head, as the first script: for a page that is only the fragment above, as `<script>`, hour.js, `</script>` before the `<style>`; for a whole page, as the same three parts straight after the `</style>` that closes the head's style, before `</head>`. A body without `data-amb-hour` gets no `hour.js`. Never retype a file of the system.
 
 ### A document: a report, a plan, a memo, a review
 
@@ -229,13 +231,13 @@ K5. Hold to these rules. The builder refuses a body that breaks one, and names t
 9. A provisional figure is wrapped in `<span class="amb-prov">` and the word `Provisional` stands in the same tile, or in the basis of the same chart or table, with the day it becomes final.
 10. One large figure a page (`amb-tile--lead`, the first tile), and one size a pane: none (a third), `amb-pane--half`, `amb-pane--wide` (two thirds) or `amb-pane--full`. Two panes that share a line are about as tall as each other: a calendar or a list beside a chart, a share bar beside a table. A chart beside a share bar leaves half a pane empty.
 
-K6. Work every figure out before you write it (D5): a share is its figure over the total, a change is the difference of the two figures beside it, and the headline, the first tile and the chart give the same figure. If you were given no figure for something, do not invent one: say what is missing. Then build the page with the same command as any page (step 3) and run the checklist in section 9.
+K6. Work every figure out before you write it (D5): a share is its figure over the total in whole percents, rounded (`32%`, never `31.5%`), a change is the difference of the two figures beside it, and the headline, the first tile and the chart give the same figure. If you were given no figure for something, do not invent one: say what is missing. Then build the page with the same command as any page (step 3) and run the checklist in section 9.
 
 ### A work screen: an app's queue, the record that is open, a conversation
 
 A work screen is a screen of an app where people decide, answer and keep a record: what waits for a decision, what is to be done, what waits for an answer, and the record that is open, with its messages, its journal and its settings. It is built by the five steps above, with these differences.
 
-W1. Start from the finished work screen, never from nothing. Read `project/components/WorkScreen/README.md` and copy its markup into `body.html`. For a mock-up of a phone, put the shell in an `.amb-frame` as in step 1, and the parts stay the same. Take the mood from section 3, not from the finished screen: it is Flare with a `Supply tight` chip only because its market is tight. Anything else is Lagoon with no chip.
+W1. Start from the finished work screen, never from nothing. Read `project/components/WorkScreen/README.md` and copy its markup into `body.html`. For a mock-up of a phone, put the shell in an `.amb-frame` as in step 1, and the parts stay the same. Take the mood from section 3, not from the finished screen, which is Flare as a person who chose Flare sees it: write Lagoon. Its `Supply tight` chip says that its market is tight: with no such thing to say, write no chip.
 
 W2. Keep this skeleton, in this order:
 
@@ -258,10 +260,10 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | Put a decision to someone, with the figures that decide it | `Approval` |
 | Say what is to be done, and how pressing it is | `ToDo` |
 | List what waits for an answer, and for how long | `InboxRow` |
-| Narrow a queue by kind, with a count for each | `Filters` |
+| Narrow a queue by kind, with a count for each | `Filters`; with `data-amb-narrows` it narrows the list by itself |
 | Narrow one list by several kinds at once (its state, its month, its kind), with one Clear | `FilterRow` |
 | Say what a column's head means, on a tap or a key, never on a hover | `ExplainHead`, in a stacking table, a `WideTable` or a `LongTable` |
-| Let a reader put a table's lines in another order by a column (which is dearest, which is first) | `SortHead`, in a stacking table, a plain one, a `WideTable` or a `LongTable`; the app sorts the rows when `amb:sort` fires |
+| Let a reader put a table's lines in another order by a column (which is dearest, which is first) | `SortHead`, in a stacking table, a plain one, a `WideTable` or a `LongTable`; with `data-amb-sort="self"` on the table it sorts its own lines; without it the app sorts them when `amb:sort` fires |
 | Show a board of five columns or more that stays as columns and scrolls in a frame of its own (a price board, a lot table; a statement in column groups, whose group the app's Segment chooses) | `WideTable`, in an `.amb-pane`, a sheet or on the page |
 | Keep the head of a table of ten lines or more in view as its lines scroll (a ledger, a client list); a wide table pins its own | `LongTable`, in an `.amb-pane`, a sheet or on the page, and `amb-table--stack` with it when it has four columns or more |
 | Show on every place what waits, a way to another app, the bell and the key | `StatusEnd`, at the end of the status of a `PlaceHead` (read both) |
@@ -271,17 +273,26 @@ W3. Build each job from the part that does it. Read the part's page before you u
 | Show who falls due on which day, and who sits on no day, each name opening its figures | `Agenda`, its figures in a sheet each chip opens |
 | Hold a conversation about the record | `Thread` |
 | Ask for a code sent to a phone | `OneTimeCode`, in a sheet the control opens |
-| Ask how many | `Stepper` |
+| Ask how many | `Stepper`; from a list of set sizes, `SizeStepper` |
+| Ask for a day that is mostly today or a day either side | `DateField` |
+| Ask for a password, or show one that is kept, with an eye to see it | `SecretField` |
 | Set two to four figures side by side that shape one result, with one Reset | `FieldsRow` |
 | Set a figure between two ends in even steps (a % from -100 to +100 in fives) | `Slider` |
 | Ask for one of six or more | `Select` |
 | Ask for one of two to five, each with what it costs or brings | `Choice` |
-| Show and change how one record behaves | `Settings` |
+| Show and change how one record behaves | `Settings`; a row that opens to its answer, `Disclose` |
 | Let a person choose how the app looks: one of the four moods, and Light, Dark or System | `ThemeChoice` |
 | Say a thing the screen needs said, with one or two ways to act on it (open a kept draft, or throw it away) | `Notice` with its small pills: the screen's one notice |
+| Lead with one thing: the one figure a person opens the screen for, one main action, then plain lists | `LeadScreen` |
+| Set goods handed over beside money paid, in one row | `Pace` |
+| Count what waits in a place, on its tab | `TabCount` |
+| Show the app's own mark for a thing, or for a kind of one family | `MarkThumb`, `ElementThumb` |
+| Show or set the hours a week is open | `Week` |
+| Put one word that acts in the app bar, beside its circle | `BarCall` |
+| Ask for one to five stars, once | `Rating` |
 | Keep the record's one main action in view, and let the queue and the record scroll apart | `Foot` |
 | Tell apart a few kinds of thing (the books a desk sells) by hue | `Kinds`: section 4 |
-| Say the state of the market, in the Salt apps | The shell's mood and a word in the hero's chip: section 3 |
+| Say the state of the market, in the Salt apps | A word in the hero's chip, on a staff screen only: section 3 |
 
 W4. Hold to these rules. The builder refuses a body that breaks one, and names the line.
 
@@ -456,10 +467,10 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 | Dusk | `data-mood="dusk"` | Loans and commitments. | DuitNow Transfer |
 | Slate | `data-mood="slate"` | The system at rest: locked, frozen, suspended, sign-in, admin, stored statements, and a page that explains how a system works. | none |
 
-- Set `data-mood` on the `.amb-shell`. Two screens that hold the same kind of thing have the same mood. A mood is never decoration: the hour is a mood that tells the time of day, and a mood that means something is held as written.
+- Set `data-mood` on the `.amb-shell`. Two screens that hold the same kind of thing have the same mood. A mood is never decoration: the hour is a mood that tells the time of day, a mood a person chose is theirs, and a mood that means something is held as written.
 - Decide whether the mood follows the hour (0.7.52). Ask the one question in the table, and write what it says.
 
-| Does the page's colour mean something (a card, an account kind, market heat, slate, a deck's chosen mood per part)? | Write |
+| Does the page's colour mean something (a card, an account kind, slate, a mood a person chose, a deck's chosen mood per part)? | Write |
 |---|---|
 | No | `data-amb-hour` beside `data-mood` on the shell: `<div class="amb-shell" data-mood="lagoon" data-amb-hour>`. The page is Lagoon by day, Flare from 16:00, Dusk from 19:00 and Lagoon again from 05:00; the mood you wrote shows in print and with no script. |
 | Yes | Leave `data-amb-hour` out. The mood stays as written. |
@@ -469,14 +480,14 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 - Leave light and dark to the device. Some finished screens carry `data-theme="dark"` to show the system in that mode: take it off when you copy one, unless your screen must stay dark. `data-theme="dark"` or `data-theme="light"` on any element holds that element to one mode. The nearest `data-theme` and the nearest `data-mood` win, however they are nested.
 - Dark is a twilight ground, never black.
 - Change a mood in script with `Ambient.mood("dusk", shell)` so the colours glide.
-- In the Salt apps (Salt Desk, Salt Admin, Salt Counter) a mood stands for the market's heat, never for the brand: `flare` when supply is tight, `lagoon` when the market is neutral or soft, `slate` for admin and anything at rest. A staff screen says the heat in a word as well, in the hero's chip: `<span class="amb-chip amb-chip--glass">Supply tight</span>`; a neutral market has no chip; a soft one stays Lagoon with the fall said by the price, `<span class="amb-chip amb-chip--pos">3.0% under last week</span>`. At the Counter a customer sees the mood alone and is never told what it means. A statement page is never Flare: there red means overdue. Heat is never good or bad, so gain and loss keep `amb-pos` and `amb-neg`. The books an app sells are told apart by kind, never by mood: section 4. In Salt QR a mood is a payment rail, as the table says.
+- In the Salt apps (Salt Desk, Salt Admin, Salt Counter) each person chooses the mood and the mode, and the app keeps the choice (`ThemeChoice`; the owner's word of 27 Dec 2026). So no part of a Salt screen may rely on its mood to say anything, and a mock-up of one is Lagoon unless another is asked for. The market's heat is said in a word on a staff screen, in the hero's chip: `<span class="amb-chip amb-chip--glass">Supply tight</span>`; a neutral market has no chip, and a soft one is said by the price, `<span class="amb-chip amb-chip--pos">3.0% under last week</span>`. A customer at the Counter is never told the heat. Heat is never good or bad, so gain and loss keep `amb-pos` and `amb-neg`. The books an app sells are told apart by kind, never by mood: section 4. In Salt QR a mood is a payment rail, as the table says.
 
 ## 4. Colour: tokens only
 
 - A page names no colour: no hex, no `rgb()`, no named colour, anywhere. Parts already carry their colours.
 - If a colour must be set, use one of these and nothing else: `--amb-base` (the ground), `--amb-surface` (a plate, a pane, a tile), `--amb-raised` (a card's face), `--amb-well` (a recessed fill), `--amb-ink` (text), `--amb-ink-2` (second lines and labels), `--amb-ink-3` (hints and times), `--amb-line` (hairlines), `--amb-line-field` (an edge that carries meaning), `--amb-accent` (links, the current tab, focus: the mood's own accent, so it is never chosen per page), `--amb-pos`, `--amb-neg`, `--amb-warn` (states). A chart's marks take `--amb-series-1` to `--amb-series-4` through the classes `amb-series-1` to `amb-series-4`, and nothing else does: a series colour is never text and never a state. A map's water takes `--amb-water` through `amb-map__water`, and nothing else does; a map's land is `--amb-surface`.
 - A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. There are six, `amb-kind-1` to `amb-kind-6`, and they follow the order of the app's own list: its first thing is `amb-kind-1`, its second `amb-kind-2`, whatever the things are. A kind is a mark's colour and never text's: it goes on a plain chip, where it colours the dot and the words stay in the ink (`<span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span>`), or on a thumb with `amb-thumb--ring`, where it colours the ring round what the thumb holds (`<span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">OI</span>`). Never on a glass chip or a chip that says a state, never on words or a fill, no rule or border but the ring, and one kind a mark. One exception, the owner's A11 for Salt Desk: a chart the app draws with one line a thing (the Desk's Next 30 days, one line a book) draws each line in its thing's kind, and its legend's swatch for that line in the same kind, the thing's name beside the swatch in the ink. Ambient's own charts do not take a kind yet: the builder refuses one on a chart. Each kind is measured at 3:1 or more on the base, a surface, a raised face and a well, two kinds at 1.3:1 or more from each other or 18 apart in CIEDE2000, and each kind off the colours of pos, neg and warn, as normal vision, a deuteranope and a protanope see them, in every mood and mode, so a kind never reads as a state or as another kind: the `Kinds` page.
-- The accent is the mood's own: Lagoon a teal-cyan, Flare a rose, Dusk a violet, Slate a blue. It follows the mood, and with `data-amb-hour` it follows the hour with it. A link, the current tab, a focus ring and a filled pill take it from the class and the token, so nothing is chosen per page and no colour is written for them. It is kept apart from `--amb-pos`, `--amb-neg` and `--amb-warn` by measure, so it never reads as a state.
+- The accent is the mood's own: Lagoon a teal, Flare an orchid, Dusk a violet, Slate a blue. It follows the mood, and with `data-amb-hour` it follows the hour with it. A link, the current tab, a focus ring and a filled pill take it from the class and the token, so nothing is chosen per page and no colour is written for them. It is kept apart from `--amb-pos`, `--amb-neg` and `--amb-warn` by measure, so it never reads as a state.
 - On an `.amb-mesh` only `--amb-ink` reads. Never put a second ink, the accent or a state colour on the mesh.
 - A state is a word as well as a colour: `Overdue`, `Stored`, `+4.2% on September`.
 - Every pair a part draws has been measured at WCAG AA (text 4.5:1, edges and a chart's marks 3:1) in all four moods and both modes. The four series of a chart are also solved a fixed step of contrast apart, so they read apart without their hues. A pairing you invent has not been measured, so do not invent one.
@@ -523,7 +534,7 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 2. Nothing loads from another origin: no CDN, no web font, no remote image.
 3. Heights use `dvh`, never `vh`. No scrollbar is drawn. Nothing scrolls sideways but two boxes, each inside itself: a place's parts in a sliding segment (`amb-segment--slide`), and a wide table in its own frame (`amb-wide`, the `WideTable` page; the owner's A3 for Salt Desk's price board, lot tables and Financials).
 4. A payment code stands in `.amb-codeframe__field` and is drawn by the app. Nothing is drawn over it, its canvas takes no radius, and the system never draws a code.
-5. A card's full number may be shown on any unlocked device. Its CVV and PIN are `data-state="sealed"` everywhere but the laptop, and say `Opens on the laptop`.
+5. A card's full number may be shown on any unlocked device. Its CVV and PIN are never drawn: no field takes one, no row shows one, sealed or not, and no note holds one.
 6. A hidden secret is never read out or copied as dots: its button's `aria-label` says what it holds.
 7. A copied value for a bank's field carries what that field takes in `data-amb-copy`: digits with no spaces, an amount with no currency. A copied message (a reminder on a to-do) carries the whole message as it is sent, money written as section 6 writes it.
 8. Tap to pay and NFC cannot be built by a page. Do not draw them.
@@ -562,18 +573,26 @@ Read a part's page before you use it: `project/components/<Name>/README.md` give
 - `data-amb-copy="value"` copies that value and shows the toast. Left empty, it copies the `.amb-plate__value` inside.
 - `.amb-segment__opt` presses itself, releases its neighbours and fires `amb:change`. With `data-amb-mood="name"` it also takes the shell to that mood.
 - `.amb-filter` opens its menu from its pill, presses the choice tapped, fires `amb:change` and names that choice in the pill; a menu that would leave the screen opens toward its start where the room is there, and in a row of filters where neither side holds it, it spans the row. In a `.amb-filter-row` it edges a filter set to anything but All, keeps Clear dimmed while every filter stands at All, and on Clear presses every All and fires one `amb:change` with `detail.clear` true.
+- `data-amb-narrows="id id"` on a `.amb-filter-row`, a `.amb-filter` or a `.amb-segment--wrap` narrows the tables and lists with those ids, with no code: each choice carries `data-amb-tag` (one word, empty for All), each line `data-amb-tags` (its words), and a line shows when it holds every pressed tag. The counts are written again at each choice, a choice that would leave nothing is dimmed, and an element with `data-amb-none` shows where nothing is left. `amb:change` still fires.
 - `.amb-explain__btn` shows its head's line on a tap, a click or the focus a key brings, never on a hover; a second tap, Escape, a tap elsewhere and the focus leaving shut it, and one line is open at a time. In a `.amb-wide` frame a head under the pinned column or past the frame's end is scrolled clear first, and its line stays inside the frame. In an `.amb-table--long` a line never spans the row: one that fits neither side narrows to 11rem and takes the side with the room, and a control the keyboard takes to in its lines comes to rest below the head.
-- `.amb-sort` (a column's head that sorts) sets `aria-sort` on its head when tapped, clicked or pressed by Enter or Space: ascending first (descending first with `data-amb-sort-first="descending"`), then it turns on each tap, and every other head of that table loses `aria-sort`. It fires `amb:sort` on the table (it bubbles; `detail.key` is the head's `data-amb-sort`, `detail.order` is `ascending` or `descending`) and says "Sorted by Lot, ascending". It moves no row: the app sorts them. In a `.amb-wide` frame a key's focus brings a head under the pinned column clear of it.
+- `.amb-sort` (a column's head that sorts) sets `aria-sort` on its head when tapped, clicked or pressed by Enter or Space: ascending first (descending first with `data-amb-sort-first="descending"`), then it turns on each tap, and every other head of that table loses `aria-sort`. It fires `amb:sort` on the table (it bubbles; `detail.key` is the head's `data-amb-sort`, `detail.order` is `ascending` or `descending`) and says "Sorted by Lot, ascending". With `data-amb-sort="self"` on the `<table>` the lines are already in order when it fires: each `<tbody>` sorts within itself, by a cell's `data-amb-key` where it has one, and group rows, subtotals and the `<tfoot>` stay put. Without it no row moves: the app sorts them. In a `.amb-wide` frame a key's focus brings a head under the pinned column clear of it.
 - `.amb-more[aria-controls]` opens and closes its drawer.
 - `<time datetime="2026-12-05T11:02+08:00" data-amb-age>2 min ago</time>` says how long ago its moment was, and says it again every 30 seconds and whenever the page is shown again: `just now`, `5 min ago`, `2 hours ago`, `3 days ago`. With `data-amb-age="plain"` it says how long (`14 min`). With `data-amb-stale="30"` beside it, from 30 minutes on its words end `, may be out of date` and `<html>` carries `data-amb-aged`, which stops anything that pulses. `Ambient.ages()` writes them all again at once.
 - `data-amb-keep` on a `<details>` or a sheet, each with an id, keeps it as it was left, open or shut, and the page's scroll with it, and an open sheet's own scroll: a reload in the same tab within 15 minutes (a page that refreshes itself, or the reader's own) opens the page as it was. Nothing is stored for a page that keeps nothing, and a browser that refuses storage simply opens the page as drawn.
 - `.amb-drop` takes dropped files into its input and fires `amb:refused` for those it will not take.
 - `.amb-handle` fires `amb:move` on the up and down arrow keys; so does a click on anything with `data-amb-move`.
 - `.amb-contents` takes a link to its section and marks the link of the section on screen.
-- In a `.amb-deck` the right and left arrow keys go to the next slide and the one before.
+- In a `.amb-deck` the right and left arrow keys go to the next slide and the one before, and N opens every slide's notes, or shuts them all.
+- `.amb-table__toggle` (a group row's button) opens and shuts the lines under it.
+- `.amb-menu-at` holds a control and the menu it opens: a tap opens it where there is room, and an act in it, Escape or a tap elsewhere shuts it.
+- In a thread, a line whose words are a button (`.amb-msg__text[aria-controls]`) opens its acts, one line at a time, and fires `amb:line` with `detail.open`; `data-amb-to="id"` on a quote brings the line it answers into view.
 - In a `.amb-stepper`, a control with `data-amb-step="-1"` or `"1"` takes the field one step down or up, between its `min` and `max`, and a control at either end carries `aria-disabled="true"`. A field with `data-amb-values="0.5 1 6.25 12.5"` walks that list instead, its arrow keys too. Each move fires `amb:change`. A field with `data-amb-unit="%"` (or one word, never a currency code: money keeps its code in the label) says its figure with its unit and its sign in the `.amb-stepper__value` of the head above its row and in its `aria-valuetext`, as it moves; a figure set by script is followed by an `input` event so the head follows it.
+- An eye in a password's field (`.amb-peek__eye`, `SecretField`) shows and hides what was typed and keeps the keyboard up.
+- An `.amb-slider__input` with `data-amb-unit="%"` says its figure as it moves, in its field's `.amb-slider__value`.
+- In an `.amb-date`, a step (`data-amb-day="-1"` or `"1"`) moves the field's day by one and Today sets the device's own day; both fire `input` and `change`.
 - In an `.amb-input--code`, spaces and hyphens in what is typed or pasted are taken out.
-- By hand: `Ambient.toast("Saved")`, `Ambient.say("Moved up")` (spoken only), `Ambient.copy(text)`, `Ambient.mood(name, element)`, `Ambient.theme("dark" | "light" | null, element)`, `Ambient.ages()`.
+- By hand: `Ambient.toast("Saved")`, `Ambient.say("Moved up")` (spoken only), `Ambient.copy(text)`, `Ambient.mood(name, element)`, `Ambient.theme("dark" | "light" | null, element)`, `Ambient.ages()`, `Ambient.contents(nav)` for a document's contents drawn after the page has loaded, and `Ambient.ms("--amb-dur")`, a duration as the page has it now.
+- A page whose shell carries `data-amb-hour` also carries `hour.js`, a file of its own, which turns the mood with the hour (section 3); the builder puts it in.
 
 ## 12. Not in the system
 
@@ -584,7 +603,7 @@ Three things have a stand-in. Use it, and say in your reply that you did:
 | Asked for | Use |
 |---|---|
 | A pie or a donut | A `ShareBar` for two to four pieces. For more, a list of meter rows, largest first and `Everything else` last (`Row`, and `ScreenVaultAnalysis` shows one). |
-| Stacked bars, or bars for three or more series | A `FiguresTable`, or one chart for each series. Lines take up to four series. |
-| A date or month picker, a multi-line field | The native control with `class="amb-input"` inside an `.amb-field`: `<label class="amb-field"><span class="amb-field__label">Month</span><input class="amb-input" type="month" value="2026-10"></label>`. The same for `<textarea class="amb-input" rows="3">`. A select is a part of its own: `Select`. |
+| Bars of a whole in four pieces or more, or bars side by side for three series or more | A `FiguresTable`, or one chart for each series. A whole of two or three pieces at each point is `BarsStacked`; lines take up to four series. |
+| A month picker, a multi-line field, a day far from today | The native control with `class="amb-input"` inside an `.amb-field`: `<label class="amb-field"><span class="amb-field__label">Month</span><input class="amb-input" type="month" value="2026-10"></label>`. The same for `<textarea class="amb-input" rows="3">`. A select is a part of its own, `Select`, and so is a day that is mostly today, `DateField`. |
 
-The repository `Code\ambient-ds` is the source of this page, which is rebuilt from it. An edit made on this page is overwritten by the next build: change the repository.
+The repository `ambient-ds` is the source of this page, which is rebuilt from it. An edit made on this page is overwritten by the next build: change the repository.

@@ -141,12 +141,15 @@ const pace = (goods, paid, whole = 450) => `<span class="amb-pace" aria-hidden="
 const paceWideRow = (t, mood, name, sub, goods, paid, whole) => `<li class="amb-row"><button type="button" class="amb-row__main" data-amb-open="sheet-actions">${thumb(t, mood)}${text(name, sub, pace(goods, paid, whole))}</button><span class="amb-row__trail"><span class="amb-row__amount">${money("MYR 12,450")}</span><button type="button" class="amb-pill amb-pill--sm amb-pill--quiet" data-amb-open="sheet-actions">Received</button></span></li>`;
 const paceRow = (t, mood, name, sub, goods, paid) => `<li><button type="button" class="amb-row">${thumb(t, mood)}${text(name, sub, pace(goods, paid))}<span class="amb-row__trail"><span class="amb-row__amount">${money("MYR 450.00")}</span></span></button></li>`;
 const figure = (amount) => `<span class="amb-tile__figure"><span class="amb-unit">MYR</span> ${amount}</span>`;
-const secrets = (id) => `<div class="amb-plate">
+const secrets = (id, sealed = "") => `<div class="amb-plate">
 <button type="button" class="amb-plate__row amb-secret" data-state="masked" aria-label="Card number, ending 4821, hidden. Show" data-spec-reveal="${id}" data-masked="&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821" data-full="5412 7534 9821 4821"><span class="amb-plate__text"><span class="amb-plate__label">Card number</span><span class="amb-plate__value">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821</span></span><span class="amb-plate__act">Show</span></button>
 ${plateRow("Expires", "08 / 29", false)}
-<div class="amb-plate__row amb-secret" data-state="sealed"><span class="amb-plate__text"><span class="amb-plate__label">CVV</span><span class="amb-plate__value" aria-hidden="true">&bull;&bull;&bull;</span></span><span class="amb-seal">${ic("laptop", "amb-icon--sm")}Opens on the laptop</span></div>
-<div class="amb-plate__row amb-secret" data-state="sealed"><span class="amb-plate__text"><span class="amb-plate__label">PIN</span><span class="amb-plate__value" aria-hidden="true">&bull;&bull;&bull;&bull;&bull;&bull;</span></span><span class="amb-seal">${ic("laptop", "amb-icon--sm")}Opens on the laptop</span></div>
-</div>`;
+${plateRow("Statement closes", "23 Nov 2026", false)}
+${plateRow("Payment due", "13 Dec 2026", false)}
+${sealed}</div>`;
+/* a secret this device holds no key for: the part alone shows one. Never a CVV or a PIN, which the vault keeps nowhere (0.7.88's audit) */
+const sealedRow = `<div class="amb-plate__row amb-secret" data-state="sealed"><span class="amb-plate__text"><span class="amb-plate__label">Locker code</span><span class="amb-plate__value" aria-hidden="true">&bull;&bull;&bull;&bull;&bull;&bull;</span></span><span class="amb-seal">${ic("lock", "amb-icon--sm")}Not on this device</span></div>
+`;
 /* a card is an object, not a page: it keeps its dark face whatever the theme around it */
 const card = (id, mood = "flare") => `<div class="amb-card" data-theme="dark" data-mood="${mood}" role="img" aria-label="Atlas Platinum card, ending 4821"><div class="amb-card__issuer"><span>Atlas Platinum</span>${ic("card")}</div><div class="amb-card__number" id="${id}">&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4821</div><div class="amb-card__meta"><span>Card holder<strong>Sample Holder</strong></span><span class="amb-card__network">Network</span></div></div>`;
 const tiles = `<div class="amb-tiles">
@@ -1601,7 +1604,7 @@ ${part("A short table with a column of controls", "A line's name may carry a sec
 ${part("Switch, handle and meter", "A native checkbox drawn as a switch, a handle to drag a row by, and a native progress element.",
   `<ul class="amb-list amb-list--ruled amb-list--full"><li class="amb-row"><button type="button" class="amb-handle" aria-label="Move Meridian Bank">${ic("grip")}</button>${thumb("MB", "lagoon", "amb-thumb--sm")}${text("Meridian Bank", "Shown, first")}<input type="checkbox" role="switch" class="amb-switch" checked aria-label="Show Meridian Bank"></li>
 <li class="amb-row"><button type="button" class="amb-handle" aria-label="Move Juniper Finance">${ic("grip")}</button>${thumb("JF", "slate", "amb-thumb--sm")}${text("Juniper Finance", "Suspended")}<input type="checkbox" role="switch" class="amb-switch" aria-label="Show Juniper Finance"></li></ul>`)}
-${part("Card and secrets", "A card at its true proportion, in the mood of its kind. The number is masked or shown in full on any unlocked device; the CVV and PIN are sealed everywhere but the laptop, and say so.", `${card("part-card")}${secrets("part-card")}`, "spec-stage--col")}
+${part("Card and secrets", "A card at its true proportion, in the mood of its kind. The number is masked or shown in full on any unlocked device; a secret this device holds no key for is sealed, and says so. A CVV or a PIN is never drawn.", `${card("part-card")}${secrets("part-card", sealedRow)}`, "spec-stage--col")}
 ${part("Tiles", "One figure each. A change carries its sign as well as its colour.", tiles)}
 ${part("Statement upload", "A label around a file input, so it works from the keyboard and by dropping a file on it.", `${drop("part-drop")}${files}`, "spec-stage--col")}
 ${part("Notice", "A sentence the page needs said, with a title. A notice may carry one or two small pills after its sentence: it is then the screen's one notice, and the pills say what each does.",
@@ -1851,17 +1854,18 @@ ${MAP.map((x) => `<tr data-decision="${x.decision}"><td data-label="No.">${x.id}
 const contract = `<section id="contract" class="spec-anchor">
 <h2 class="amb-section">Pull contract <span class="amb-section__note">how an app takes its design from here</span></h2>
 <div class="spec-block">
-<p class="spec-note">Neither app can load anything at run time, so each carries a copy, and each build refuses to ship while its copy differs from this repository. The full contract is docs/CONTRACT.md.</p>
+<p class="spec-note">No app can load anything at run time, so each carries a copy, and each build refuses to ship while its copy differs from this repository. The full contract is docs/CONTRACT.md.</p>
 <table class="amb-table amb-table--stack"><thead><tr><th>File</th><th>What it is</th><th>How an app carries it</th></tr></thead><tbody>
 <tr><td data-label="File">src/tokens.css</td><td data-label="What it is">Every token. Generated from the palette.</td><td data-label="How an app carries it">Whole, between the DESIGN markers in its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.css</td><td data-label="What it is">The parts on this page, as plain classes</td><td data-label="How an app carries it">As a file beside its stylesheet</td></tr>
 <tr><td data-label="File">src/ambient.js</td><td data-label="What it is">Their behaviour. No dependency.</td><td data-label="How an app carries it">As a file, loaded from its own origin</td></tr>
-<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">49 glyphs, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
+<tr><td data-label="File">src/icons.svg</td><td data-label="What it is">Every glyph, one sprite</td><td data-label="How an app carries it">Set into the page by its build</td></tr>
+<tr><td data-label="File">src/hour.js</td><td data-label="What it is">The mood follows the hour. No dependency.</td><td data-label="How an app carries it">Where its mood follows the hour: as a file, loaded in the head</td></tr>
 </tbody></table>
-<p class="spec-note">In an app, after copying consumer/designsync.mjs to its tools folder:</p>
+<p class="spec-note">In an app, after copying consumer/designsync.mjs to its tools folder (Salt Command's copy is tools/ambientsync.mjs):</p>
 <pre class="amb-code">node tools/designsync.mjs --pull
 node tools/designsync.mjs --check</pre>
-<p class="spec-note">Here, to carry a change to every app that has moved onto Ambient:</p>
+<p class="spec-note">Here, to carry a change to every app that stands on Ambient:</p>
 <pre class="amb-code">npm run propagate -- --qr-command &lt;worktree&gt; --qr-vault &lt;worktree&gt; --salt-command &lt;worktree&gt;</pre>
 <h3 class="spec-h3">This page, measured as it stands</h3>
 <p class="spec-note">The page audits itself in the browser at the width it is shown, under the same Content-Security-Policy Salt QR's Worker sets.</p>
@@ -1919,7 +1923,7 @@ ${SPRITE}
 <span class="amb-chip amb-chip--glass"><span class="amb-chip__dot"></span>Design system, version ${VERSION}</span>
 <h1 class="amb-hero__title">Ambient</h1>
 <p class="amb-hero__sub">One look for the apps, and for the pages that are read</p>
-<p class="amb-hero__time">0.7 Salt, 14 Nov 2026</p>
+<p class="amb-hero__time">On Salt QR, the vault and the three Salt apps</p>
 <div class="amb-cluster"><a class="amb-circle amb-circle--lg" href="#parts" aria-label="Parts">${ic("grid")}</a><a class="amb-pill" href="#screens">See the screens</a><a class="amb-circle amb-circle--lg" href="#map" aria-label="Component map">${ic("doc")}</a></div>
 </header>
 <div class="amb-wrap amb-wrap--wide">

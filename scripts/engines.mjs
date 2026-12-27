@@ -4,6 +4,7 @@
  * nothing refused), that the script ran, that a colour resolved in its mode, and the parts listed in PARTS below. It takes no picture.
  *
  *   node scripts/engines.mjs [port]     the server must be running (npm run serve)
+ *   ... --need firefox,webkit           an engine named here that is not on the machine is a failure (ci.yml), never a note
  *
  *   Firefox:  FIREFOX=<firefox> GECKODRIVER=<geckodriver>, or both on the path. Read at 1180 and 500px wide (its narrowest window), light
  *             and dark, and in forced colours.
@@ -14,7 +15,8 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
-const PORT = process.argv[2] || 4173, URL = `http://localhost:${PORT}/specimen/`;
+const NEED = (process.argv.includes("--need") ? process.argv[process.argv.indexOf("--need") + 1] || "" : "").split(",");
+const PORT = /^\d+$/.test(process.argv[2] || "") ? process.argv[2] : 4173, URL = `http://localhost:${PORT}/specimen/`;
 const PAGES = ["index", "report", "plan", "dashboard", "deck", "paper", "work", "stay", "system", "wash"];
 const which = (x) => { try { return execFileSync("which", [x], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
 const cached = () => { const d = resolve(homedir(), ".cache/selenium/geckodriver/linux64"); return existsSync(d) ? resolve(d, readdirSync(d).sort().pop(), "geckodriver") : ""; };
@@ -78,15 +80,15 @@ async function engine(name, bin, args, port, caps, widths, dark) {
   console.log(`  ${bad.length ? "FAIL" : "ok  "}  ${name} ${s ? s.version : ""}: ${n} pages read${bad.length ? "\n        " + [...new Set(bad)].slice(0, 14).join("\n        ") : ""}`);
 }
 try { await fetch(URL); } catch { console.log(`  FAIL  nothing is served on port ${PORT}: run "node scripts/serve.mjs ${PORT}" first`); process.exit(1); }
-const jobs = [];
+const jobs = [], absent = (who, words) => { const bad = NEED.includes(who); console.log(`  ${bad ? "FAIL" : "note"}  ${words}`); if (bad) failed++; };
 if (FIREFOX && GECKO) {
   const ff = (prefs) => ({ browserName: "firefox", "moz:firefoxOptions": { binary: FIREFOX, args: ["-headless"], prefs } }), W = [[1180, 900], [500, 900]];
   jobs.push(engine("Firefox, light,", GECKO, ["--port", "4761", "--websocket-port", "4771"], 4761, ff({ "layout.css.prefers-color-scheme.content-override": 1 }), W, false));
   jobs.push(engine("Firefox, dark,", GECKO, ["--port", "4762", "--websocket-port", "4772"], 4762, ff({ "layout.css.prefers-color-scheme.content-override": 0 }), W, true));
   jobs.push(engine("Firefox, forced colours,", GECKO, ["--port", "4763", "--websocket-port", "4773"], 4763, ff({ "layout.css.prefers-color-scheme.content-override": 1, "browser.display.document_color_use": 2 }), [[1180, 900]], false));
-} else console.log("  note  Firefox is not on this machine (FIREFOX and GECKODRIVER name it): not read");
+} else absent("firefox", "Firefox is not on this machine (FIREFOX and GECKODRIVER name it): not read");
 if (WKD && MINI && (process.env.DISPLAY || process.env.WAYLAND_DISPLAY)) jobs.push(engine("WebKitGTK, light,", WKD, ["--port=4764"], 4764, { "webkitgtk:browserOptions": { binary: MINI, args: ["--automation"] } }, [[1180, 900], [450, 900]], false));
-else console.log("  note  WebKitGTK is not on this machine, or there is no display (xvfb-run -a): not read");
+else absent("webkit", "WebKitGTK is not on this machine, or there is no display (xvfb-run -a): not read");
 await Promise.all(jobs);
 if (!ran) { console.log("  FAIL  no engine ran"); process.exit(1); }
 process.exit(failed ? 1 : 0);

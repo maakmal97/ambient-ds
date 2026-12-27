@@ -1,9 +1,9 @@
 # The pull contract
 
-How an app takes its design from Ambient. Two consumers are planned: Salt QR (`Code\qr-command`,
-at Stage 4 of the vault plan, on the owner's yes) and the finance vault (`Code\qr-vault`, from
-Stage 5). Neither can load anything at run time (`default-src 'none'`, `script-src 'self'`), so
-each carries a copy, and each build refuses to ship while its copy differs from this repo.
+How an app takes its design from Ambient. Three repositories do: `qr-command` (Salt QR), `qr-vault`
+(the finance vault) and `salt-command` (Salt Desk, Salt Admin and Salt Counter). None can load
+anything at run time (`default-src 'none'`, `script-src 'self'`), so each carries a copy, and each
+build refuses to ship while its copy differs from this repo.
 
 ## 1. What is carried
 
@@ -12,7 +12,7 @@ each carries a copy, and each build refuses to ship while its copy differs from 
 | `src/tokens.css` | Every token: geometry, type, motion, and colour per mood and mode. Generated. | Whole, between the DESIGN markers in the app's stylesheet. Required. |
 | `src/ambient.css` | The components, as plain classes over the tokens. | As a file beside the app's stylesheet, linked after it. |
 | `src/ambient.js` | The components' behaviour. No dependency. | As a file, loaded with `<script src>`. |
-| `src/icons.svg` | 45 glyphs as one sprite. | Inlined into the page by the app's build, at the top of `<body>`. |
+| `src/icons.svg` | Every glyph, as one sprite. | Inlined into the page by the app's build, at the top of `<body>`. |
 | `src/hour.js` | The mood follows the hour (section 4). No dependency. | Where the app's mood follows the hour: as a file, loaded with `<script src>` in `<head>`, before the body. |
 
 There are no font files: the type is the system's own face on each device, so `FONT_FILES` is
@@ -23,16 +23,18 @@ tokens. A part the system lacks is asked for here, added here, the version raise
 
 ## 2. The tool
 
-Each app owns `tools/designsync.mjs`, a copy of `consumer/designsync.mjs` from this repo with
-its two paths set (the stylesheet that holds the markers; which files it carries, and where).
+Each app owns a copy of `consumer/designsync.mjs` from this repo with its two paths set (the
+stylesheet that holds the markers; which files it carries, and where): `tools/designsync.mjs`, or
+`tools/ambientsync.mjs` in Salt Command, whose `tools/designsync.mjs` has another job (the table in
+section 3).
 
 ```
-node tools/designsync.mjs --pull             write the block, the files and the lock from ..\ambient-ds
+node tools/designsync.mjs --pull             write the block, the files and the lock from ../ambient-ds
 node tools/designsync.mjs --pull --preview   the same from a branch or an uncommitted tree, to look; never ships
 node tools/designsync.mjs --check            non-zero if anything carried is not what was pulled
 ```
 
-It reads `..\ambient-ds`, or `AMBIENT_DS` from a worktree, and **refuses to pull unless that
+It reads `../ambient-ds`, or `AMBIENT_DS` where the checkout stands elsewhere, and **refuses to pull unless that
 checkout is a clean `main`**. A pull writes `tools/ambient.lock.json`: the version, the design
 system's commit, and a SHA-256 of the token block and of each carried file. The app commits the
 lock with the copies.
@@ -60,22 +62,22 @@ npm run propagate -- --qr-command <worktree> --qr-vault <worktree> --salt-comman
 ```
 
 runs each app's own `--pull` and build against this checkout and prints what moved. It commits
-nothing: each app commits, versions and ships by its own `CLAUDE.md`. An app that has not yet
-moved onto Ambient is skipped and named.
+nothing: each app commits, versions and ships by its own `CLAUDE.md`. An app whose tool does not
+name `ambient-ds` is skipped and named.
 
 Each app is a line of `CONSUMERS` in `scripts/propagate.mjs`: its pull tool and what builds it
 after a pull, in order.
 
 | App | Its pull | Its build after the pull |
 |---|---|---|
-| Salt QR (`Code\qr-command`) | `node tools/designsync.mjs --pull` | `npm run build` |
-| The vault (`Code\qr-vault`) | `node tools/designsync.mjs --pull` | `npm run build` |
-| Salt Command (`Code\salt-command`) | `node tools/ambientsync.mjs --pull` | `node tools/stmt-style.mjs --sync`, then `npm run build` |
+| Salt QR (`qr-command`) | `node tools/designsync.mjs --pull` | `npm run build` |
+| The vault (`qr-vault`) | `node tools/designsync.mjs --pull` | `npm run build` |
+| Salt Command (`salt-command`) | `node tools/ambientsync.mjs --pull` | `node tools/stmt-style.mjs --sync`, `node tools/ordersync.mjs --sync`, `node tools/designsync.mjs --sync`, then `npm run build` |
 
-Salt Command, from 0.7: its `tools/designsync.mjs` still carries the old salt-ds until each Salt
-app has moved, so its pull of Ambient is a tool of its own, `tools/ambientsync.mjs`, and its
-Counter takes the system through `tools/stmt-style.mjs --sync` before the build. Until that tool
-exists and names `ambient-ds`, Salt Command is skipped like any app that has not moved.
+In Salt Command `ambientsync.mjs` writes the copy into `design/ambient/`; `stmt-style.mjs` carries it to
+Salt Admin and the Counter, `ordersync.mjs` copies what the order book imports, and `designsync.mjs`
+sets it into the Desk's one self-contained page. Its `designsync.mjs --pull` is of the older salt-ds,
+kept for the sealed statement pages alone.
 
 ## 4. What a page must do
 
@@ -215,28 +217,17 @@ own print rules, if it has any, come after `ambient.css`.
 
 ## 6. Versions
 
-Semantic: 0.x while the first apps move on. A change that alters a token's value or a class's
+Semantic, and still 0.x. A change that alters a token's value or a class's
 markup raises the minor, and so does a named release of the consolidation plan (0.2 Pages, 0.3
 Data, 0.4 Decks and print); any other addition raises the patch. The version is in `package.json` and on
 the first line of `src/tokens.css`; an app records the version and commit it pulled in its own
 `MEMORY.md`.
 
-## 7. Moving Salt QR onto Ambient (Stage 4, on the owner's yes)
+## 7. What the apps' own suites hold Ambient to
 
-A change of source and an edit to its rule 7, then the redesign itself:
-
-1. `tools/designsync.mjs` is replaced by a copy of `consumer/designsync.mjs`, `APP_CSS` set to
-   `src/app/app.css`. The BEGIN marker line in `app.css` is replaced by Ambient's; END is the same.
-2. Rule 7 in its `CLAUDE.md` names `ambient-ds` `main` as the source, and `MEMORY.md` the path.
-3. `app.css`'s own rules read `--amb-*` in place of `--salt-*`. `--thumb` and `THUMB` stay 56.
-4. Its suite is re-aimed where it pins the old system, and only there:
-   - the two Salt faces (`FONT_FILES` in `test/verify.mjs`, the `font-family: 'Newsreader'`
-     assertion, the precache of both): Ambient ships none;
-   - `!/filter:\s*blur/` also matches `backdrop-filter: blur(`, so it fails on Ambient's glass.
-     Its intent (no filter on a full-screen layer) holds: the mesh uses none. Narrow it to
-     `(?<!backdrop-)filter:\s*blur`;
-   - the no-scrollbar assertion passes as it stands: the same two rules, once each;
-   - `overflow-x: auto` appears in Ambient once, on a sliding segment's own box (`amb-segment--slide`, 0.7.32),
-     never on a page, a pane or a table.
-5. `index.html`: `color-scheme` becomes `light dark`, and `theme-color` follows the base.
-6. `data.js` does not change shape. Salt Counter reads it, and nothing here touches it.
+- Salt QR's suite looks for the no-scrollbar rule in the exact words `src/tokens.css` writes it, once each, and refuses
+  `filter: blur` in the app's own stylesheet, which carries the tokens.
+- `overflow-x: auto` appears in Ambient twice: on a sliding segment's own box (`amb-segment--slide`, 0.7.32) and on a wide
+  table's own frame (`amb-wide`, 0.7.38), never on a page or a pane.
+- Salt QR's thumb is 56px in its own code (`THUMB`) and here (`--amb-thumb`): one number.
+- Salt QR's `data.js` keeps its shape: Salt Counter reads it, and nothing here touches it.

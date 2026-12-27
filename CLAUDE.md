@@ -1,8 +1,7 @@
 # Ambient design system: how to work here
 
-This repo is the owner's main design system: the source of the look of his apps (Salt QR and
-the finance vault first) and, release by release, of his pages, reports, decks and the Salt
-apps. Apps carry copies of it and their builds refuse to ship on drift, so a change is made
+This repo is the owner's main design system: the source of the look of his apps (Salt QR, the
+finance vault and the three Salt apps) and of his pages, reports and decks. Apps carry copies of it and their builds refuse to ship on drift, so a change is made
 here first and pulled, never typed into an app.
 
 ## 1. Rules every change holds
@@ -58,13 +57,14 @@ here first and pulled, never typed into an app.
 
 1. Edit `src/` (and `scripts/build-specimen.mjs` so the specimen shows the change).
 2. `npm run build`, then `npm run check`, then `npm run prove`. All must pass.
-3. `npm run serve` in the background, then `npm run shoot`. Read the shots that changed. Both take `--only "a word of its name"`; in a
-   container whose faces are not the owner's, `--out <a scratch folder>` keeps the shots out of `docs/`.
+3. `npm run serve` in the background, then `npm run shoot`. Read the shots that changed. Both take `--only "a word of its name"`. In a
+   cloud session, whose faces are not the owner's, run it in the face the looks were measured in, its shots out of `docs/`:
+   `FONTCONFIG_FILE=$(node scripts/face.mjs <a scratch folder>) npm run shoot -- --out <a scratch folder>`. Every look is green there.
    A new refusal or look is trusted once `node scripts/mutate.mjs <list>` has seen it fail.
 4. Raise the version in `package.json` (the token file's first line follows it) and rebuild.
-5. Commit on `main`, push, then `npm run propagate` for the apps that have moved on.
-   The standing yes to commit on `main` and push is granted in root `CLAUDE.md` section 7 (his yes of
-   19 Nov 2026), for this repo only; the propagate step runs nothing wider.
+5. Commit on a branch, push it, open a pull request, and merge it once GitHub's checks are green on its last
+   commit (`.github/workflows/ci.yml`; his word of 24 Dec 2026, "yes, PRs merge when green always"). Then republish the
+   artifact (section 6) and carry the change to every app with `npm run propagate`, each app in a branch of its own.
 
 ## 3. Adding a part an app asks for
 
@@ -74,8 +74,8 @@ system lacks is a gap to close here, never a reason for an app to draw its own.
 
 ## 4. Bounds
 
-- Never edit `qr-command` or `qr-vault` from here. They change through their own
-  `tools/designsync.mjs --pull`, in a worktree, from the session that owns them.
+- Never type a change of look into an app (`qr-command`, `qr-vault`, `salt-command`). An app changes through its own pull
+  tool, on a branch of its own, and ships by its own `CLAUDE.md`; where another session holds that app, agree who pulls.
 - Never change the shape of Salt QR's `data.js`: Salt Counter reads it.
 - Tap to pay and NFC cannot be built by a page; say so, do not imitate them.
 
@@ -97,6 +97,9 @@ or Skye Renewables (`docs/audits/`, `docs/plan/`):
 - The Design System artifact (https://claude.ai/artifact/7rMtxFQczCQ5ghfa4JZFAb) is generated:
   `npm run artifact -- <a folder in the session's scratchpad>` writes `project/…` from the
   specimen's own markup, `src/` and `artifact/`. Never edit a file of it by hand or on the page.
+- The guide goes stale by naming what changes. It names no path on a computer, no count and no plan; a new attribute of
+  `ambient.js`, a new app or a part that takes over from a stand-in is written into it in the same change. `npm run check` reads it
+  for the first three and for every attribute and app.
 - To republish after a version lands: build at the pushed commit, read the artifact by its url
   (no path), then one Artifact publish to that url with `root` the folder and only the files
   that changed. `index.d.ts` goes with `contentType: "text/plain"`. Then, as the last call, read

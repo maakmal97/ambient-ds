@@ -128,6 +128,9 @@ const partsOf = (title) => { const got = PARTS.filter((p) => p.title === title);
 const ICONS = [...SPRITE.matchAll(/id="amb-([a-z-]+)"/g)].map((m) => m[1]);
 const docs = [];
 for (const c of COMPONENTS) {
+  /* 27 Dec 2026: a part with no `gives` published the word undefined under its last heading */
+  const blank = ["name", "group", "height", "subtitle", "gives"].filter((k) => !c[k]);
+  if (blank.length || !(c.rules || []).length) fail(`${c.name || "a part"} in artifact/components.mjs has no ${blank[0] || "rules"}`);
   let markup, body;
   if (c.moods) {
     const panel = (m, t) => `<div class="amb-pane" data-mood="${m}" data-theme="${t}"><span class="amb-chip">${CONTRAST.moods[m].name}, ${t}</span><ul class="amb-list amb-list--ruled"><li class="amb-row"><span class="amb-thumb" aria-hidden="true">${CONTRAST.moods[m].name.slice(0, 2).toUpperCase()}</span><span class="amb-row__text"><span class="amb-row__title">${CONTRAST.moods[m].name}</span><span class="amb-row__sub">${USE[m]}</span></span></li></ul><div class="amb-cluster"><button type="button" class="amb-pill amb-pill--sm">Pill</button><button type="button" class="amb-pill amb-pill--accent amb-pill--sm">Accent</button><span class="amb-chip amb-chip--pos">Settled</span></div></div>`;
@@ -224,7 +227,7 @@ const COLOUR_USE = {
   "rim-lit": "The lit corner of a clear glass rim, at the top left.", "rim-dim": "The unlit middle of a clear glass rim.", "rim-end": "The far corner of a clear glass rim, and the top edge of a sheet.", "rim-edge": "The half pixel round a clear glass rim that parts it from what is behind.",
   "glass-circle": "A circle button on the mesh: this fill behind a blur.",
   "solid-capsule": "The tab bar and the save bar where a blur cannot be drawn.", "solid-mini": "The mini bar where a blur cannot be drawn.", "solid-sheet": "A sheet where a blur cannot be drawn.", "solid-circle": "A circle button where a blur cannot be drawn.",
-  accent: "The mood's own accent (Lagoon a teal-cyan, Flare a rose, Dusk a violet, Slate a blue), following the hour with the mood: links, the current tab, focus rings and the accent pill, on base, surface and glass. Kept apart from pos, neg and warn. Never on the mesh.", "on-accent": "Text on the accent pill.",
+  accent: "The mood's own accent (Lagoon a teal, Flare an orchid, Dusk a violet, Slate a blue), following the hour with the mood: links, the current tab, focus rings and the accent pill, on base, surface and glass. Kept apart from pos, neg and warn. Never on the mesh.", "on-accent": "Text on the accent pill.",
   "series-1": "A chart's first series, the strongest: a bar, a line, a piece of a share bar, a legend's key, a calendar's mark. On base, surface and well; never text, never a state.", "series-2": "A chart's second series. On base, surface and well; never text, never a state.",
   "series-3": "A chart's third series. On base, surface and well; never text, never a state.", "series-4": "A chart's fourth series, a neutral: everything else, the year before, what is compared against. Never text.",
   pos: "A gain or a good state, always with a word or a sign. On base, surface and well.", neg: "A loss or a bad state, always with a word or a sign. On base, surface and well.", warn: "Something that needs care, always with a word. On base, surface and well.",

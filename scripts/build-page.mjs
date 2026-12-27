@@ -879,7 +879,7 @@ for (const f of find(top, is("amb-chart"))) {
       const r = rects[i], name = words(li, "amb-legend__name"), pct = words(li, "amb-legend__share"), is100 = Math.round((100 * vs[i]) / total) + "%";
       if (!keyed(li, i)) bad(li, `piece ${i + 1} of the legend is <li><span class="amb-legend__key ${SERIES[i]}"></span><span class="amb-legend__name">its name</span> and then its figure: the series run 1 to ${items.length} in the order the pieces are drawn, left to right`);
       else if (!r || seriesOf(r) !== i || !near(a(r, "x"), x) || !near(a(r, "width"), vs[i]) || a(r, "y") !== 0 || a(r, "height") !== 1) bad(r || shareBar, `the piece for ${name} is not as long as its figure, ${vs[i]}: write <rect class="${SERIES[i]}" x="${show(x)}" y="0" width="${vs[i]}" height="1"/>. Each piece starts where the one before it ends`);
-      if (pct && pct !== is100) bad(li, `${name} is ${vs[i]} of ${show(total)}, which is ${is100}, and its share reads ${pct}`);
+      if (pct && pct !== is100) bad(li, `${name} is ${vs[i]} of ${show(total)}, which is ${is100}, and its share reads ${pct}: a share is written in whole percents, rounded`);
       x += vs[i];
     });
     if (rects.length !== items.length) bad(shareBar, `${rects.length} pieces drawn and ${items.length} in the legend: one <rect> for each`);

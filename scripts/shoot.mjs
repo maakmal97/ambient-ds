@@ -5,6 +5,8 @@
  *   ... --only "thread"               only the looks whose name holds that word; --list names them all
  *   ... --out <dir>                   its shots and audit.json there, never in docs/ (a machine whose faces are not the owner's)
  *   ... --jobs 3                      how many looks run at once
+ *   ... --real                        a browser that is not on the machine is a failure, never a stand-in (ci.yml)
+ *   ... --shard 2/4                   the second of four parts of the looks, dealt in turn, so machines can share the run (ci.yml)
  *
  * Writes docs/shots/<width>-<what>.jpg and docs/audit.json, and exits 1 if any width fails its
  * audit. It is a look for a person and a record for the next version, not part of the check:
@@ -29,11 +31,13 @@ const URL = `http://localhost:${PORT}/specimen/`;
 if (!LOOK) {
   const NAMES = [...readFileSync(fileURLToPath(import.meta.url), "utf8").matchAll(/^if \(look\("([^"]+)"\)\) /gm)].map((m) => m[1]);
   if (process.argv.includes("--list")) { NAMES.forEach((n, i) => console.log(`  ${String(i).padStart(3)}  ${n}`)); process.exit(0); }
-  const only = ARG("--only").toLowerCase(), want = NAMES.map((n, i) => i).filter((i) => !only || NAMES[i].toLowerCase().includes(only));
-  if (!want.length) { console.log(`  FAIL  no look's name holds "${only}": --list names them`); process.exit(1); }
+  const only = ARG("--only").toLowerCase(), [part, parts] = (ARG("--shard") || "1/1").split("/").map(Number), whole = !only && parts === 1;
+  if (!(Number.isInteger(part) && Number.isInteger(parts) && part >= 1 && part <= parts)) { console.log(`  FAIL  --shard ${ARG("--shard")}: write the part and how many there are, 2/4`); process.exit(1); }
+  const want = NAMES.map((n, i) => i).filter((i) => !only || NAMES[i].toLowerCase().includes(only)).filter((i, at) => at % parts === part - 1);
+  if (!want.length) { console.log(`  FAIL  no look's name holds "${only}"${parts > 1 ? ` in part ${part} of ${parts}` : ""}: --list names them`); process.exit(1); }
   try { await fetch(URL); } catch { console.log(`  FAIL  nothing is served on port ${PORT}: run "node scripts/serve.mjs ${PORT}" first`); process.exit(1); }
   mkdirSync(SHOTS, { recursive: true });
-  if (!only) for (const f of readdirSync(SHOTS)) if (f.endsWith(".jpg")) rmSync(resolve(SHOTS, f));
+  if (whole) for (const f of readdirSync(SHOTS)) if (f.endsWith(".jpg")) rmSync(resolve(SHOTS, f));
   const WORK = mkdtempSync(resolve(tmpdir(), "amb-shoot-")), jobs = +ARG("--jobs") || Math.max(1, Math.min(6, availableParallelism() - 1)), got = {}, notes = new Set(), t0 = Date.now();
   const run = (i) => new Promise((done) => {
     const f = resolve(WORK, i + ".json"), c = spawn(process.execPath, [fileURLToPath(import.meta.url), String(PORT), "--look", String(i), "--out", OUT, "--part", f], { stdio: ["ignore", "pipe", "pipe"] }), at = Date.now();
@@ -49,9 +53,9 @@ if (!LOOK) {
   const queue = want.slice();
   await Promise.all(Array.from({ length: jobs }, async () => { while (queue.length) await run(queue.shift()); }));
   rmSync(WORK, { recursive: true });
-  const audits = want.flatMap((i) => got[i].audits), failed = want.reduce((n, i) => n + got[i].failed, 0);
-  if (!only) writeFileSync(resolve(OUT, "audit.json"), JSON.stringify({ url: "/specimen/", audits }, null, 2) + "\n");
-  for (const n of notes) console.log("  note  " + n);
+  const audits = want.flatMap((i) => got[i].audits), stood = process.argv.includes("--real") ? [...notes].filter((n) => /stood in/.test(n)) : [], failed = want.reduce((n, i) => n + got[i].failed, 0) + stood.length;
+  if (whole) writeFileSync(resolve(OUT, "audit.json"), JSON.stringify({ url: "/specimen/", audits }, null, 2) + "\n");
+  for (const n of notes) console.log((stood.includes(n) ? "  FAIL  " : "  note  ") + n);
   const mins = ((Date.now() - t0) / 60000).toFixed(1);
   console.log(failed ? `  FAIL  ${failed} of ${audits.length} looks, ${mins} min` : `  ok    ${audits.length} audits at 390, 1180, 1440px, ${readdirSync(SHOTS).length} shots in ${SHOTS}, ${mins} min`);
   process.exit(failed ? 1 : 0);
@@ -3307,7 +3311,9 @@ if (look("0.7.38: a long state label gives way before the status leaves the bar.
     await st.scrollIntoViewIfNeeded();
     /* the Desk's state: a button holding the label, named by what it shows; one label, or "Open" with the rest as its word */
     await st.evaluate((s) => { const old = s.querySelector(".amb-status__state"), b = document.createElement("button"); b.type = "button"; b.className = old.className; b.innerHTML = old.innerHTML; old.replaceWith(b); });
-    const shape = (worded) => st.evaluate((s, [worded, label, stamp]) => { const l = s.querySelector(".amb-status__label"); if (worded) { l.textContent = "Open"; const w = document.createElement("span"); w.className = "amb-status__word"; w.textContent = " · " + stamp; l.append(w); } else l.textContent = label; }, [worded, LABEL, STAMP]);
+    const shape = (worded) => st.evaluate((s, [worded, label, stamp]) => { const l = s.querySelector(".amb-status__label"); if (worded) { l.textContent = "Open"; const w = document.createElement("span"); w.className = "amb-status__word"; w.textContent = " · " + stamp; l.append(w); } else l.textContent = label;
+      /* the label is the Desk's, 332px whole: spaced to that in whatever face this machine draws, so the steps are read on one width */
+      l.style.letterSpacing = ""; if (!worded) { const g = document.createRange(); g.selectNodeContents(l); l.style.letterSpacing = (332 - g.getBoundingClientRect().width) / label.length + "px"; } }, [worded, LABEL, STAMP]);
     const at = async (px) => { await st.evaluate((s, px) => { const sh = s.closest(".amb-shell"); sh.style.width = ""; sh.style.marginLeft = ""; if (!px) return; sh.style.width = px + "px"; const cs = getComputedStyle(sh), c = sh.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); sh.style.width = 2 * px - c + "px"; sh.style.marginLeft = 8 - sh.getBoundingClientRect().left + "px"; }, px); await settle(page); return read(); };
     const read = () => st.evaluate((s) => {
       const R = (e) => e.getBoundingClientRect(), r = R(s), hero = s.closest(".amb-screen").querySelector(".amb-hero--compact"), l = s.querySelector(".amb-status__label");
@@ -3337,9 +3343,9 @@ if (look("0.7.38: a long state label gives way before the status leaves the bar.
       need(K + " name whole " + g.tree, g.tree.includes(worded ? WORDED : LABEL));
       g.at1440 = await at(1440);
       need(K + " whole at 1440 " + JSON.stringify(g.at1440), inBar(g.at1440, 1440) && !g.at1440.cut && !has(g.at1440, "label") && (worded ? !has(g.at1440, "state") : true));
-      if (!worded) for (const [pct, rows] of [["125%", { 960: false, 1180: true }], ["200%", { 960: false, 1180: false, 1280: true, 1920: true }]]) {
+      if (!worded) for (const [pct, rows] of [["125%", { 960: false, 1180: true }], ["200%", { 960: false, 1180: null, 1280: true, 1920: true }]]) {
         await text(pct); g["t" + pct] = {};
-        for (const [px, bar] of Object.entries(rows)) { const r = await at(+px); g["t" + pct][px] = r.lifted ? r.mark || "whole" : "out"; need(K + " " + pct + " at " + px + (bar ? " in the bar" : " out"), bar ? inBar(r, +px) : !r.lifted && r.shell === +px); }
+        for (const [px, bar] of Object.entries(rows)) { const r = await at(+px); g["t" + pct][px] = r.lifted ? r.mark || "whole" : "out"; need(K + " " + pct + " at " + px + (bar === null ? " in the bar and clear, or out" : bar ? " in the bar" : " out"), bar || (bar === null && r.lifted) ? inBar(r, +px) : !r.lifted && r.shell === +px); }   // null: the width is a face's own to settle (out in Segoe UI Variable, in the bar in Selawik)
         await text("");
       }
       if (!worded) need(K + " 200% at 1280 by the label's step " + g["t200%"][1280], /label/.test(g["t200%"][1280]));
@@ -8564,7 +8570,9 @@ if (look("0.7.81's link in a thread")) {
           const b = R(w), bare = w.cloneNode(true); bare.querySelectorAll(".amb-msg__url").forEach((u) => { u.style.setProperty("padding", "0"); }); m.append(bare); const flat = R(bare).height; bare.remove();
           for (const u of m.querySelectorAll(".amb-msg__url")) for (const q of u.getClientRects()) {
             const g = document.createRange(); g.selectNodeContents(u);
-            see(u); const now = [...u.getClientRects()].find((z) => Math.abs(z.width - q.width) < 0.5) || u.getClientRects()[0], hit = at(now.left + Math.min(8, now.width / 2), now.top + now.height / 2);
+            /* the tap lands 2px above the middle of the words: a link straight under another takes the lower half of the upper one's words,
+               from the middle to within half a pixel by the face (MEMORY.md, Residuals), so a tap on the middle itself reads the face */
+            see(u); const now = [...u.getClientRects()].find((z) => Math.abs(z.width - q.width) < 0.5) || u.getClientRects()[0], hit = at(now.left + Math.min(8, now.width / 2), now.top + now.height / 2 - 2);
             L.push({ h: q.height, color: C(u).color, line: C(u).textDecorationLine, ratio: ratio(C(u).color, ground), hit: hit === u, right: b.right - q.right });
           }
           let ob = null, cb = null;

@@ -1,0 +1,101 @@
+# The loop's proofs (CLAUDE.md section 2) on GitHub's machine, for every pull request and every push to main. It publishes nothing.
+# This repository is private, so its minutes are counted: the browsers run once the files are right, on a pull request (or by hand), and
+# only where something a browser draws or measures it by has changed. A "drawn" or "engines" job shown as skipped says just that.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      draws: ${{ steps.what.outputs.draws }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2      # a pull request is checked out merged, so its first parent is what it would land on
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: What is generated is level with what it is generated from
+        run: |
+          npm run build
+          git add -A
+          git diff --cached --exit-code --stat || { echo "::error::npm run build changes these files: build, then commit them"; exit 1; }
+      - run: npm run check
+      - run: npm run prove
+      - name: Does this change what a browser draws, or how it is measured
+        id: what
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            changed=$(git diff --name-only HEAD^1 HEAD)
+            # the paths no look and no engine reads; a path not named here is drawn
+            drawn=$(echo "$changed" | grep -vE '^(.*\.md|docs/.*|artifact/.*|consumer/.*|scripts/(check|prove|mutate|propagate|build-artifact)\.mjs)$' || true)
+          else
+            drawn="${{ github.event_name == 'workflow_dispatch' && 'by hand' || '' }}"
+          fi
+          echo "drawn: ${drawn:-nothing}"
+          [ -n "$drawn" ] && echo "draws=true" >> "$GITHUB_OUTPUT" || echo "draws=false" >> "$GITHUB_OUTPUT"
+
+  # every look of scripts/shoot.mjs in Edge, Chrome and Playwright's WebKit, in the face they were measured in
+  drawn:
+    needs: files
+    if: needs.files.outputs.draws == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/2', '2/2']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: Playwright and its WebKit
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps webkit
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: The face
+        run: echo "FONTCONFIG_FILE=$(node scripts/face.mjs "$RUNNER_TEMP/face")" >> "$GITHUB_ENV"
+      - name: The looks
+        run: |
+          node scripts/serve.mjs 4173 &
+          sleep 1
+          node scripts/shoot.mjs 4173 --real --shard ${{ matrix.part }} --jobs 2 --out "$RUNNER_TEMP/shots"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 3
+
+  # the finished pages in Firefox and in WebKitGTK, by WebDriver
+  engines:
+    needs: files
+    if: needs.files.outputs.draws == 'true'
+    runs-on: ubuntu-24.04      # a later one names WebKit's packages otherwise
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - run: sudo apt-get update && sudo apt-get install -y webkit2gtk-driver xvfb
+      - run: |
+          node scripts/serve.mjs 4173 &
+          sleep 1
+          xvfb-run -a node scripts/engines.mjs 4173 --need firefox,webkit
