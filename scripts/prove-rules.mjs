@@ -2931,6 +2931,33 @@ CASES.push(
       ["mood 88: a tile that names no mood", L(">Lagoon<", "><"), "a choice of mood holds four tiles"],
     ];
   })(),
+  /* the builder's first rules, read off the body before its tree (build-page.mjs, "the rules a page can be read for"): no case had asked
+     them. Each on the report, changed at its first paragraph, which must be found, so a fault never passes by missing its mark */
+  ...(() => {
+    const put = (mark, to) => { const s = report.replace(mark, () => to); if (s === report) throw new Error("not in the report: " + mark); return s; };
+    const P = '<p class="amb-hero__sub">', R = (to) => put(P, to), SHELL = '<div class="amb-shell" data-mood="dusk">';
+    const ICON = '<svg class="amb-icon" aria-hidden="true"><use href="#amb-check"/></svg>';
+    return [
+      ["first rules: a style attribute", R('<p class="amb-hero__sub" style="margin: 0">'), "a style attribute"],
+      ["first rules: a style element", R("<style>p { margin: 0 }</style>" + P), "a style element"],
+      ["first rules: a class that is not Ambient's", R('<p class="amb-hero__sub lead-text">'), 'the class "lead-text" is not in Ambient'],
+      ["first rules: a colour by its number", R(P + "Ink #1a2b3c. "), "a colour written out (#1a2b3c)"],
+      ["first rules: a colour by its function", R(P + "Ink rgb(26 43 60). "), "a colour written out (rgb()"],
+      ["first rules: an em dash", R(P + "Costs " + String.fromCharCode(0x2014) + " and savings. "), "an en or em dash"],
+      ["first rules: an en dash", R(P + "Pages 2" + String.fromCharCode(0x2013) + "4. "), "an en or em dash"],
+      ["first rules: an em dash by its name", R(P + "Costs &mdash; and savings. "), "an en or em dash, written by its name or its number (&mdash;)", "a filing number"],
+      ["first rules: an en dash by its number", R(P + "Pages 2&#8211;4. "), "an en or em dash, written by its name or its number (&#8211)", "a filing number"],
+      ["first rules: an em dash by its number in sixteens", R(P + "Costs &#x2014; and savings. "), "an en or em dash, written by its name or its number (&#x2014)", "a filing number"],
+      ["first rules: a character by its number is no filing number", R(P + "About 12&#160;units, the yard&#8217;s count. "), null],
+      ["first rules: a mood the system has not got", put(SHELL, SHELL.replace("dusk", "ocean")), 'no mood called "ocean"'],
+      ["first rules: a theme the system has not got", put(SHELL, SHELL.replace(">", ' data-theme="sepia">')), 'no theme called "sepia"'],
+      ["first rules: a shell held dark stands", put(SHELL, SHELL.replace(">", ' data-theme="dark">')), null],
+      ["first rules: a body tag", R("<body>" + P), "a <body> tag"],
+      ["first rules: a bare input", R('<input type="text" aria-label="Find">' + P), "a bare <input>"],
+      ["first rules: an icon the sprite has not got", R(P + ICON.replace("amb-check", "amb-not-an-icon")), 'no icon called "not-an-icon"'],
+      ["first rules: a button of one icon with no name", R(P + '<button type="button">' + ICON + "</button>"), "a button that holds only an icon has no aria-label"],
+    ];
+  })(),
   ["an empty column head with no scope", t26('<th scope="col"><span class="amb-vh">Actions</span></th>', "<th></th>"), "an empty column head"],
 );
 let wrong = 0;

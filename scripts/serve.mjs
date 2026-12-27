@@ -19,7 +19,10 @@ export const CSP = ["default-src 'none'", "script-src 'self'", "style-src 'self'
   "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join("; ");
 
 createServer(async (req, res) => {
-  let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  /* an address that is no address (a percent escape cut short) is answered, never thrown: thrown here, it ends the server and every look after it */
+  let path;
+  try { path = decodeURIComponent(new URL(req.url, "http://x").pathname); }
+  catch { res.writeHead(400, { "content-type": "text/plain; charset=utf-8", "content-security-policy": CSP }); return res.end("bad request"); }
   if (path === "/") { res.writeHead(302, { location: "/specimen/" }); return res.end(); }
   if (path.endsWith("/")) path += "index.html";
   const file = resolve(ROOT, "." + path);

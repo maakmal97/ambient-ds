@@ -73,10 +73,11 @@ function source() {
   try { return { commit: git("rev-parse", "HEAD"), branch: git("rev-parse", "--abbrev-ref", "HEAD"), dirty: git("status", "--porcelain") !== "", git }; }
   catch { return { commit: null, branch: null, dirty: true, git }; }
 }
-/* Whether that checkout's main is the main everyone has: level with its origin, as last fetched. */
+/* Whether that checkout's main is the main everyone has: level with its origin, as last fetched. A main with no origin/main at all
+   stands on one machine alone and is not landed: it is refused as a main that has moved on is. */
 function landed(src) {
-  try { src.git("fetch", "-q", "origin", "main"); } catch { /* offline, or no origin: go by what is known here */ }
-  try { return src.git("rev-parse", "origin/main") === src.commit; } catch { return true; }
+  try { src.git("fetch", "-q", "origin", "main"); } catch { /* offline: go by the origin/main last fetched */ }
+  try { return src.git("rev-parse", "origin/main") === src.commit; } catch { return false; }
 }
 
 function locate(css) {

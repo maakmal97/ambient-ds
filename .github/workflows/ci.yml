@@ -42,7 +42,7 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ]; then
             changed=$(git diff --name-only HEAD^1 HEAD)
             # the paths no look and no engine reads; a path not named here is drawn
-            drawn=$(echo "$changed" | grep -vE '^(.*\.md|docs/.*|artifact/.*|consumer/.*|scripts/(check|prove|mutate|propagate|build-artifact)\.mjs)$' || true)
+            drawn=$(echo "$changed" | grep -vE '^(.*\.md|docs/.*|artifact/.*|consumer/.*|scripts/(check|prove-rules|mutate|propagate|build-artifact)\.mjs)$' || true)
           else
             drawn="${{ github.event_name == 'workflow_dispatch' && 'by hand' || '' }}"
           fi
@@ -70,7 +70,11 @@ jobs:
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps webkit
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
       - name: The face
-        run: echo "FONTCONFIG_FILE=$(node scripts/face.mjs "$RUNNER_TEMP/face")" >> "$GITHUB_ENV"
+        # on a line of its own, so that a face that could not be had stops the step: inside echo's own words its failure is lost
+        run: |
+          conf=$(node scripts/face.mjs "$RUNNER_TEMP/face")
+          test -s "$conf"
+          echo "FONTCONFIG_FILE=$conf" >> "$GITHUB_ENV"
       - name: The looks
         run: |
           node scripts/serve.mjs 4173 &
@@ -83,7 +87,7 @@ jobs:
           path: ${{ runner.temp }}/shots
           retention-days: 3
 
-  # the finished pages in Firefox and in WebKitGTK, by WebDriver, in the same face: in the runner's own a chat link's tap is 43px (MEMORY.md)
+  # the finished pages in Firefox and in WebKitGTK, by WebDriver, in the same face (what the runner's own did to a chat link: docs/HISTORY.md, 0.7.89)
   engines:
     needs: files
     if: needs.files.outputs.draws == 'true'
@@ -96,7 +100,10 @@ jobs:
           node-version: '26'
       - run: sudo apt-get update && sudo apt-get install -y webkit2gtk-driver xvfb
       - name: The face
-        run: echo "FONTCONFIG_FILE=$(node scripts/face.mjs "$RUNNER_TEMP/face")" >> "$GITHUB_ENV"
+        run: |
+          conf=$(node scripts/face.mjs "$RUNNER_TEMP/face")
+          test -s "$conf"
+          echo "FONTCONFIG_FILE=$conf" >> "$GITHUB_ENV"
       - run: |
           node scripts/serve.mjs 4173 &
           sleep 1

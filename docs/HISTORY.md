@@ -3,6 +3,29 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## After 0.7.90, no version: the tools say what is wrong, and the builder's first rules are proved (27 Dec 2026 MYT)
+
+Nothing a page or an app draws has changed, so no version was raised and no app has anything to pull. The next version's entry takes this in.
+
+- **The builder.** A character written by its number (`&#160;`, `&#8217;`) is no longer refused as a loose filing number. A dash written by its
+  name or its number (`&mdash;`, `&#8211;`, `&#x2014;`) is refused as the dash is: one in tens was stopped before only by the filing number's
+  words. A `data-mood` that is not one of the four, or a `data-theme` that is not light or dark, is refused: it built, and a shell's went onto
+  the page's own ground as written.
+- **Proofs.** The builder's first rules had no case in `scripts/prove-rules.mjs`: a style attribute, a style element, a class the system has
+  not got, a colour written out, a dash, a `<body>` tag, a bare input, an icon the sprite has not got, a button of one icon with no name. Each
+  has one now (`--only "first rules"`, 18 cases), and 20 breaks of the builder were each caught alone by `scripts/mutate.mjs`.
+- **Tools.** `scripts/mutate.mjs` reads its list whole before it copies anything (a mistyped `run` ended it with a `TypeError`) and removes its
+  copies whatever ends the run. `scripts/serve.mjs` answers 400 to an address with a cut percent escape, which ended the server.
+  `scripts/app-icons.mjs` runs when its path holds a symlink: it did nothing there, and passed. `scripts/propagate.mjs` stops at once on a
+  branch not named `main`, as every app's pull would. `consumer/designsync.mjs` refuses a `main` with no `origin/main` at all.
+- **GitHub.** The face's step stops when the face cannot be had: its failure was lost inside `echo`. A change to `scripts/prove-rules.mjs` alone
+  no longer runs the browsers. `package-lock.json` is ignored: an `npm install` here writes an empty one, which made this checkout
+  "uncommitted" to propagate and to an app's pull.
+- Not proved: `ci.yml`'s two changed steps on GitHub's own machine, before the run of the pull request that carries them. Owed: the pull
+  tool's one line in each app's copy (Money QR, the vault, Salt Command), by each app's own rules. Left for a version, each proved and written
+  in that pull request: the builder's rules that pass by case, by quotes or after a slash, and what it lets in from another origin; in
+  `ambient.js`, a stepper that steps a disabled field, a second toast that leaves the first lit, and five smaller; the slider under forced colours.
+
 ## 0.7.90, every app's icon from one recipe (27 Dec 2026 MYT)
 
 - **The owner's word of 27 Dec 2026: "Make sure all the app icon or browser icon, has a consistent design"**, and his four groups: the three Salt

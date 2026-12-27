@@ -38,7 +38,8 @@ The version is in `package.json`. What each version changed is in `docs/HISTORY.
 | `docs/contrast.json` | **Generated.** Every measured pair and its ratio. |
 | `docs/CONTRACT.md` | How an app pulls the system and what its pages must do. |
 | `docs/HISTORY.md` | What each version changed, how it was proved and what was not. |
-| `docs/shots/`, `docs/audit.json` | The specimen at 390, 1180 and 1440px, and what it measured. |
+| `docs/shots/`, `docs/audit.json` | The specimen, mostly at 390, 1180 and 1440px (a few shots at 820, 960 and 1920px), and what it measured. |
+| `scripts/face.mjs` | The face the looks were measured in, for a machine that has not got it: it prints the `FONTCONFIG_FILE` to shoot under. |
 | `consumer/designsync.mjs` | The tool an app copies to `tools/` to pull and check. |
 | `.github/workflows/ci.yml` | The same proofs on GitHub, for every pull request and every push to `main`. |
 
@@ -46,8 +47,8 @@ The version is in `package.json`. What each version changed is in `docs/HISTORY.
 
 ```
 npm run build       tokens from the palette, then the apps' icons, then the specimen page
-npm run check       tokens are level with the palette, then the rules, read from the files,
-                    then the Design System artifact builds (into a temporary folder)
+npm run check       tokens are level with the palette, then every app's icon is what the recipe draws, then the rules,
+                    read from the files, then the Design System artifact builds (into a temporary folder)
 npm run prove       the page builder's rules, on the finished pages broken one way at a time: each fault is refused by name
 npm run serve       the specimen on http://localhost:4173/specimen/ under Money QR's policy
 npm run shoot       with the server up: the page's own audit, every look and the screenshots
