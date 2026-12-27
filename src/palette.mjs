@@ -169,9 +169,10 @@ export const GLASS = {
    word    a chip's ground on the mesh: white in light, a thin scrim in dark, so its words keep the ink's 4.5:1;
    float   a circle anything may pass under, holding a glyph: 3:1 over the furthest thing;
    dock    the tab bar: its labels are the ink alone, which is what lets it clear in light. In dark the furthest thing is a
-           code's white field, and a fill thin enough to see is no clearer to the eye, so it keeps the capsule's;
+           code's white field, and a fill thin enough to see is no clearer to the eye, so it is as solid as the capsule was. Both are
+           the mood's surface there, the cards' own colour (0.7.91); before, they were its well, and a bar stood darker than its page;
    perch   the mini bar over it, the same in light, the mood's raised pane in dark;
-   lens    the patch the current tab stands on, laid over the dock, so the accent keeps its 4.5:1 there. In dark it is the dock's own well: a white
+   lens    the patch the current tab stands on, laid over the dock, so the accent keeps its 4.5:1 there. In dark it is the mood's well: a white
            patch cannot hold the accent over a payment code (solved: 0 to 0.01), so the stylesheet gives the patch a hairline in both modes. */
 /* GLASS.tile (0.7.52): a tile, a strip or a verdict on a page's wash is glass of its own, white in light and the mood's
    raised pane in dark (the circle's scrim, made for a small button over the mesh, drew large tiles darker than the base).

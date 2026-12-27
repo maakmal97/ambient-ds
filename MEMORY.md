@@ -37,6 +37,7 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 - An agenda is a grid of seven from 820px of its own width. A book's line on Next 30 days may take its kind's hue; Ambient's own charts
   take no kind.
 - Every page stands on its mood and the mood may follow the hour; one accent a mood; slate never turns; a deck held dark prints dark.
+- In dark a bar that floats (the tab bar, the save bar, the rail) is the cards' own colour, never the well (27 Dec 2026).
 - A chart may carry a target line across bars, bars out of focus and a value beside each bar (25 Nov 2026).
 - Evidence: what is unverified comes off a page where his rule is held, Verified is 100%, and an Estimate or an Assumption carries 0, 25,
   50, 75 or 100% (11 Dec 2026).

@@ -47,7 +47,7 @@ function ground(key, mode, A) {
         raised: atL(s.deep, DARK.raised, DARK.chroma), well: atL(s.deep, DARK.well, DARK.chroma) }
     : { base: tint(s.mid, LIGHT.base, LIGHT.chroma), surface: WHITE, raised: WHITE, well: tint(s.mid, LIGHT.well, LIGHT.chroma) };
   const glass = dark
-    ? { capsule: [...g.well, A.capsule], mini: [...g.raised, A.mini], sheet: [...g.surface, A.sheet], tile: [...g.raised, A.tile] }
+    ? { capsule: [...g.surface, A.capsule], mini: [...g.raised, A.mini], sheet: [...g.surface, A.sheet], tile: [...g.raised, A.tile] }
     : { capsule: [...WHITE, A.capsule], mini: [...WHITE, A.mini], sheet: [...WHITE, A.sheet], tile: [...WHITE, A.tile] };
   const ink = dark ? WHITE : atL(s.deep, Math.min(oklch(s.deep).l, 0.3));
   const pill = dark ? WHITE : ink;
@@ -202,10 +202,12 @@ function clearShared(mode, moods, sh) {
 /* the dock's three, a mood's own: the ink on the dock and its perch, and through a pointer's fill; the accent on the lens over the dock */
 function clearDock(m) {
   const G = GLASS[m.mode], T = TARGET.floorText + 0.02, gr = passing(m), shade = (c) => over(HOVER[m.mode], c), still = gr.slice(0, -1);
-  const tint = m.dark ? m.g.well : WHITE, perched = m.dark ? m.g.raised : WHITE;
+  const tint = m.dark ? m.g.surface : WHITE, patch = m.dark ? m.g.well : WHITE, perched = m.dark ? m.g.raised : WHITE;
   const bar = (what, c, from) => [...c, until(`${m.key} ${m.mode} ${what}`, from, 0.01, (a) => worst(m.ink, gr.map((x) => over([...c, a], x))) >= T && worst(m.ink, still.map((x) => shade(over([...c, a], x)))) >= T)];
   const dock = bar("dock", tint, G.dock), perch = bar("perch", perched, G.perch);
-  const lens = [...tint, until(`${m.key} ${m.mode} lens`, G.lens, 0.01, (a) => worst(m.accent, gr.map((x) => over([...tint, a], over(dock, x)))) >= T)];
+  const lens = [...patch, until(`${m.key} ${m.mode} lens`, G.lens, 0.01, (a) => worst(m.accent, gr.map((x) => over([...patch, a], over(dock, x)))) >= T)];
+  /* 0.7.91: a bar floats over the page, so in dark it is never the darker of the two (it was the well, and read as another theme's) */
+  if (m.dark) for (const [what, c] of [["dock", dock], ["capsule", m.glass.capsule]]) if (lum(c) <= lum(m.g.base)) throw new Error(`${m.key} dark: the ${what} is darker than its page: take the mood's surface, the cards' own colour`);
   return { dock, perch, lens };
 }
 
