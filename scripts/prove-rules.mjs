@@ -1316,17 +1316,17 @@ const CASES = [
     const board = (t) => `<div class="amb-board"><header class="amb-board__head"><h1 class="amb-board__title">Two screens</h1></header>${screen('<h2 class="amb-hero__title">One</h2>')}${screen(t)}</div>`;
     const chartIn = (cls) => dash.replace(/<figure class="amb-chart">[\s\S]*?<\/figure>/, (f) => `<div class="${cls}">${f}</div>`), ON = (c) => "a chart inside ." + c, STATE = (c) => "a state's colour inside ." + c;
     return [
-      ["stands 93: a board whose screens are titled h2", board('<h2 class="amb-hero__title">Two</h2>'), null],
-      ["stands 93: a board's screen titled h3", board('<h3 class="amb-hero__title">Two</h3>'), "a screen's title on a board is a <h3>"],
-      ["stands 93: a board's screen titled h4", board('<h4 class="amb-hero__title">Two</h4>'), "a screen's title on a board is a <h4>"],
-      ["stands 93: a chart in a pane", chartIn("amb-pane"), null],
-      ["stands 93: a chart in a tile", chartIn("amb-tile"), ON("amb-tile")],
-      ["stands 93: a chart in a card", chartIn("amb-card"), ON("amb-card")],
-      ["stands 93: a chart in a menu", chartIn("amb-menu"), ON("amb-menu")],
-      ["stands 93: a mini bar in plain words", mini('<span class="amb-mini__sub">Overdue</span>'), null],
-      ...["pos", "neg", "warn"].map((s) => [`stands 93: a mini bar's line in ${s}`, mini(`<span class="amb-mini__sub amb-${s}">Overdue</span>`), STATE("amb-mini")]),
-      ...["toast", "tabbar", "savebar", "appbar"].map((c) => [`stands 93: a state's colour in the ${c}`, L66("</main>", `</main><div class="amb-${c}"><span class="amb-neg">Overdue</span></div>`), STATE("amb-" + c)]),
-      ["stands 93: an id read off the end of a longer name", report.replace(/<section class="amb-sec" id="/, '<section class="amb-sec" data-id="'), 'a section is <section class="amb-sec" id='],
+      ["stands 92: a board whose screens are titled h2", board('<h2 class="amb-hero__title">Two</h2>'), null],
+      ["stands 92: a board's screen titled h3", board('<h3 class="amb-hero__title">Two</h3>'), "a screen's title on a board is a <h3>"],
+      ["stands 92: a board's screen titled h4", board('<h4 class="amb-hero__title">Two</h4>'), "a screen's title on a board is a <h4>"],
+      ["stands 92: a chart in a pane", chartIn("amb-pane"), null],
+      ["stands 92: a chart in a tile", chartIn("amb-tile"), ON("amb-tile")],
+      ["stands 92: a chart in a card", chartIn("amb-card"), ON("amb-card")],
+      ["stands 92: a chart in a menu", chartIn("amb-menu"), ON("amb-menu")],
+      ["stands 92: a mini bar in plain words", mini('<span class="amb-mini__sub">Overdue</span>'), null],
+      ...["pos", "neg", "warn"].map((s) => [`stands 92: a mini bar's line in ${s}`, mini(`<span class="amb-mini__sub amb-${s}">Overdue</span>`), STATE("amb-mini")]),
+      ...["toast", "tabbar", "savebar", "appbar"].map((c) => [`stands 92: a state's colour in the ${c}`, L66("</main>", `</main><div class="amb-${c}"><span class="amb-neg">Overdue</span></div>`), STATE("amb-" + c)]),
+      ["stands 92: an id read off the end of a longer name", report.replace(/<section class="amb-sec" id="/, '<section class="amb-sec" data-id="'), 'a section is <section class="amb-sec" id='],
     ];
   })(),
   ["lead: a list on a card that is ruled too", L66("amb-list--card", "amb-list--card amb-list--ruled"), "a list on a card is"],

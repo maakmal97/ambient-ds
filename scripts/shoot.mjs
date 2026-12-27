@@ -9026,10 +9026,10 @@ if (look("0.7.92's stepper")) {
   audits.push({ what: "0.7.92's stepper", pass: !bad.length, bad });
 }
 
-/* ---- 0.7.93's repairs ---- (a) Parts drawn in one go are wired once a parent and the statuses fitted in the next frame, not once a node.
+/* ---- 0.7.92's repairs ---- (a) Parts drawn in one go are wired once a parent and the statuses fitted in the next frame, not once a node.
    (b) Under forced colours the slider's track and thumb are drawn, read as pixels, light and dark. (c) A reference over a second line keeps its 44px to a
    tap, and passes under a long table's held head. */
-if (look("0.7.93's repairs")) {
+if (look("0.7.92's repairs")) {
   const bad = [];
   for (const [width, touch] of [[390, true], [1280, false]]) {
     const { context, page } = await open(width, 844, 1, { hasTouch: touch, isMobile: touch }), need = (what, ok) => { if (!ok) bad.push(`${width}: ${what}`); };
@@ -9063,16 +9063,16 @@ if (look("0.7.93's repairs")) {
     for (const x of [0.2, 0.8]) if (far(at(x), ground) < 60) bad.push(`forced colours, ${scheme}: the slider's track at ${x} is ${at(x)} on ${ground}`);
     await context.close();
   }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's repairs: parts drawn in one go are wired once, a slider under forced colours, a reference whole over its second line${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's repairs: parts drawn in one go are wired once, a slider under forced colours, a reference whole over its second line${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.93's repairs", pass: !bad.length, bad });
+  audits.push({ what: "0.7.92's repairs", pass: !bad.length, bad });
 }
 
-/* ---- 0.7.93's smaller repairs ---- (a) Two toasts each go out in their own time. (b) The script loaded twice wires nothing twice. (c) A deck leaves an
+/* ---- 0.7.92's smaller repairs ---- (a) Two toasts each go out in their own time. (b) The script loaded twice wires nothing twice. (c) A deck leaves an
    editable box its arrow keys. (d) A filter's arrows go on from a dimmed choice, step over it, wrap, and open on one that can be chosen. (e) A contents
    list whose links are drawn again is watched again. (f) Under forced colours the equaliser and the skeleton are drawn. (g) A card's number is 12px or
    more in a narrow card, and stands inside it at 200% text too. */
-if (look("0.7.93's smaller repairs")) {
+if (look("0.7.92's smaller repairs")) {
   const bad = [], need = (what, ok) => { if (!ok) bad.push(what); };
   {
     const { context, page } = await open(1280, 844, 1);
@@ -9094,9 +9094,9 @@ if (look("0.7.93's smaller repairs")) {
     /* a contents list drawn again */
     const spy = await page.evaluate(async () => {
       const scr = document.createElement("div"); scr.className = "amb-screen"; document.body.prepend(scr);
-      const nav = document.createElement("nav"); nav.className = "amb-contents"; const sec = document.createElement("section"); sec.id = "again-93"; sec.textContent = "Again"; const old = document.createElement("section"); old.id = "old-93"; old.textContent = "Old";
+      const nav = document.createElement("nav"); nav.className = "amb-contents"; const sec = document.createElement("section"); sec.id = "again-92"; sec.textContent = "Again"; const old = document.createElement("section"); old.id = "old-92"; old.textContent = "Old";
       const link = (id) => { const a = document.createElement("a"); a.className = "amb-contents__link"; a.href = "#" + id; a.textContent = id; return a; };
-      nav.append(link("old-93")); scr.append(nav, old, sec); self.Ambient.contents(nav); const first = nav.ambSpy; nav.replaceChildren(link("again-93")); self.Ambient.contents(nav);
+      nav.append(link("old-92")); scr.append(nav, old, sec); self.Ambient.contents(nav); const first = nav.ambSpy; nav.replaceChildren(link("again-92")); self.Ambient.contents(nav);
       const out = { fresh: !!nav.ambSpy && nav.ambSpy !== first, marked: nav.querySelector("[aria-current]") !== null }; scr.remove(); return out;
     });
     need(`a contents list drawn again: watched anew ${spy.fresh}, marked ${spy.marked}`, spy.fresh && spy.marked);
@@ -9135,9 +9135,9 @@ if (look("0.7.93's smaller repairs")) {
     }
     await context.close();
   }
-  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.93's smaller repairs: two toasts, a script loaded twice, an editable box in a deck, a filter's dimmed choices, a contents list drawn again, two ornaments under forced colours, a card's number${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.92's smaller repairs: two toasts, a script loaded twice, an editable box in a deck, a filter's dimmed choices, a contents list drawn again, two ornaments under forced colours, a card's number${bad.length ? "\n        " + bad.join("\n        ") : ""}`);
   if (bad.length) failed++;
-  audits.push({ what: "0.7.93's smaller repairs", pass: !bad.length, bad });
+  audits.push({ what: "0.7.92's smaller repairs", pass: !bad.length, bad });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */

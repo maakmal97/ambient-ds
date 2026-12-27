@@ -3,12 +3,14 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
-## 0.7.93, the medium and low findings (27 Dec 2026 MYT)
+## 0.7.92, the medium and low findings (27 Dec 2026 MYT)
 
 The owner's words of 27 Dec 2026: "Complete the medium severity findings in new sessions" and "Complete the low severity findings in new
-sessions". Nine medium and 23 low, each checked against this tree before it was changed. The stepper went ahead of the rest,
-in 0.7.92, being live in two apps. Money QR, the vault and Salt Command pull this one.
+sessions". Nine medium and 23 low, each checked against this tree before it was changed. Money QR, the vault and Salt Command pull it.
 
+- **A stepper stands still where its field is shut.** A disabled field was stepped by its controls and fired its events, live in Salt Admin: a
+  written-off sale's Handed over went from 1 to 1.5. Both controls now say so, whenever the app shuts the field or opens it, and the ends are read
+  again at each press, so a figure an app sets with no event leaves no control dead (Salt Counter's Shop). A read-only field is still walked.
 - **A table's reference keeps its 44px** where a second line stands under it: 31.5 to 33.5px of it answered a tap. It still passes under a held head.
 - **Under forced colours** the slider's track and thumb, the equaliser and the skeleton are drawn: each was the ground's own colour.
 - **Parts drawn in one go are wired once a parent**, and their statuses fitted in the next frame: 40 statuses were fitted 41 times.
@@ -30,8 +32,8 @@ in 0.7.92, being live in two apps. Money QR, the vault and Salt Command pull thi
   longer runs the browsers on GitHub. The consolidation plan says both app moves are done.
 - Left alone, each for a reason: five of the tools (one mended already, three with nothing to do, one that can only stop a run out loud) and four of the
   parts (one mended already, a pointer's tab at 4.02:1, one minute of the hour at its floor, two sample links).
-- Proved: 103 breaks, each caught alone, through `scripts/mutate.mjs` and four by hand in the artifact's build. The prover whole, and the shoot whole in
-  the looks' own face, in Chromium. Two new looks, "0.7.93's repairs" and "0.7.93's smaller repairs", the filter's arrows by real keys. One
+- Proved: 109 breaks, each caught alone, through `scripts/mutate.mjs` and four by hand in the artifact's build. The prover whole, and the shoot whole in
+  the looks' own face, in Chromium. Three new looks, "0.7.92's stepper", "0.7.92's repairs" and "0.7.92's smaller repairs", the filter's arrows by real keys. One
   look was itself wrong and is put right: it read a skeleton in a thumb's shape, which passed with the rule for skeletons taken out. The guide's changed
   sentences were tried on Haiku with the built guide alone: four pages, each built by the builder the first time.
 - Not proved: Firefox's three slider lines here (its engine is on GitHub's machine, and no look there reads a slider), WebKit and Edge (Chromium stood
