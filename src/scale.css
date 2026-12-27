@@ -93,7 +93,8 @@
 /* ---- The height of the glass (0.7.92) ---- */
 /* An app installed from Chrome on Android can be told that 100dvh is a toolbar (56px) taller than the screen a person sees, which put a
    dock under the foot of a phone. 100svh is what is seen with every toolbar out, and a shell scrolls inside itself, so no toolbar ever
-   slides away under it and nothing is lost. An iPhone, alone in knowing -webkit-touch-callout, keeps 100dvh. */
+   slides away under it and nothing is lost. An iPhone, alone in knowing -webkit-touch-callout, keeps 100dvh. A keyboard that covers the page
+   shrinks the visual viewport alone, so neither token moves while it is up, and no script here reads that viewport. */
 @supports not (-webkit-touch-callout: none) {
   :root { --amb-h: 100svh; --amb-under: calc(100dvh - 100svh); }
 }

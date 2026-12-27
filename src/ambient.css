@@ -181,11 +181,12 @@
    0.7.92: that line is the app bar's own row, so it stands inside the glass's sides as the bar does and keeps the room of the bar's circles at
    either end, only while they show (--amb-bar-start, --amb-bar-room, set on the shell): a kicker ran under one and was hidden by two. Beside a
    circle the title's line is a tap tall, its middle on the circle's, so the hero ends under the bar's foot: 40px tall it ended above it, which
-   ambient.js reads as a hero that has passed under the bar, so the title was cut away at rest, and a circle stood over the next part's first words */
+   ambient.js reads as a hero that has passed under the bar, so the title was cut away at rest, and a circle stood over the next part's first words.
+   A title with no kicker, or one that is hidden, starts where the others do: the row is laid out from its end, so alone it stood there */
 @media (max-height: 479.98px) {
   @container amb (max-width: 959.98px) {
     .amb-hero--lead { flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: var(--amb-space-4); padding: calc(var(--amb-safe-top) + var(--amb-space-2)) calc(var(--amb-inset-r, 0px) + var(--amb-space-4) + var(--amb-bar-room, 0px)) var(--amb-space-2) calc(var(--amb-inset-l, 0px) + var(--amb-space-4) + var(--amb-bar-start, 0px)); }
-    .amb-hero--lead > .amb-hero__title { margin: 0; font-size: var(--amb-text-title2); line-height: max(1.1em, min(var(--amb-tap), 99 * (var(--amb-bar-start, 0px) + var(--amb-bar-room, 0px)))); }
+    .amb-hero--lead > .amb-hero__title { margin: 0; margin-inline-end: auto; font-size: var(--amb-text-title2); line-height: max(1.1em, min(var(--amb-tap), 99 * (var(--amb-bar-start, 0px) + var(--amb-bar-room, 0px)))); }
     .amb-screen .amb-lede:not(:has(> .amb-lede__say)), .amb-screen .amb-lede__say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--amb-space-2); }
     .amb-screen .amb-lede .amb-lede__figure { margin: 0; font-size: var(--amb-text-title2); }
     .amb-screen .amb-lede .amb-lede__line { margin: 0; }
@@ -3310,8 +3311,8 @@ button.amb-week__day { cursor: pointer; touch-action: manipulation; }
    as its month, so February ends where it ends. Each stretch of nights is a rect in days: its x is the nights of the month before it. It is a
    listing and no chart, so a stretch may carry the kind of its place, as a chip's dot does, and the key straight after the year says every kind in
    words; with no kinds, a stretch is the first series, as a week's hours are. The track wears the system's 3:1 edge just outside itself (a stroke
-   painted under its fill), and each stretch a hair of the track inside its own days (a stroke cut to its own box), so two that meet read as two
-   without leaning on their hues. The month open beside the year is marked as a week's day is, and its track turns to the surface */
+   painted under its fill), and each stretch a hair of the track inside its own days (a stroke cut to its own box, the two drawn as one by an
+   opacity a step under whole, or the cut leaves a faint line of the stretch's colour), so two that meet read as two without leaning on their hues. The month open beside the year is marked as a week's day is, and its track turns to the surface */
 .amb-year { margin: 0; padding: 0; list-style: none; }
 .amb-year__month { --amb-year-track: var(--amb-well); -webkit-appearance: none; appearance: none; box-sizing: border-box; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 1.5rem; align-items: center; column-gap: var(--amb-space-3); width: calc(100% + 16px); min-height: var(--amb-tap); margin-inline: -8px; padding: 6px 8px; border: 0; border-radius: var(--amb-radius-md); background: none; color: inherit; font: inherit; text-align: start; }
 button.amb-year__month { cursor: pointer; touch-action: manipulation; }
@@ -3320,8 +3321,8 @@ button.amb-year__month { cursor: pointer; touch-action: manipulation; }
 .amb-year__month[aria-current="true"] > .amb-year__name { color: var(--amb-accent); font-weight: 700; }
 .amb-year__count { text-align: end; }
 .amb-year__nights { display: block; width: 100%; height: 16px; overflow: visible; }
-.amb-year__nights > rect { fill: var(--amb-kind, var(--amb-series-1)); stroke: var(--amb-year-track); stroke-width: 2; vector-effect: non-scaling-stroke; clip-path: inset(0); clip-path: inset(0) fill-box; shape-rendering: crispEdges; }
-.amb-year__nights > .amb-year__track { fill: var(--amb-year-track); stroke: var(--amb-line-field); paint-order: stroke; clip-path: none; }
+.amb-year__nights > rect { fill: var(--amb-kind, var(--amb-series-1)); stroke: var(--amb-year-track); stroke-width: 2; vector-effect: non-scaling-stroke; clip-path: inset(0); clip-path: inset(0) fill-box; opacity: .999; shape-rendering: crispEdges; }
+.amb-year__nights > .amb-year__track { fill: var(--amb-year-track); stroke: var(--amb-line-field); paint-order: stroke; clip-path: none; opacity: 1; }
 @media (hover: hover) {
   button.amb-year__month:not([aria-current="true"]):hover { background: var(--amb-hover); }
 }

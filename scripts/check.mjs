@@ -80,6 +80,9 @@ for (const [name, css] of [["src/ambient.css", ambient], ["specimen/specimen.css
   const first = at("--amb-h: 100dvh; --amb-under: 0px;"), rest = at("@supports not (-webkit-touch-callout: none) { :root { --amb-h: 100svh; --amb-under: calc(100dvh - 100svh); } }"), old = at("@supports not (height: 100svh) { :root { --amb-h: 100%; --amb-under: 0px; } }");
   ok("tokens.css gives the height a person sees: 100dvh on an iPhone, 100svh everywhere else with what lies under it, 100% where neither unit is known, in that order",
     first > 0 && rest > first && old > rest && (css.match(/--amb-h:/g) || []).length === 3 && (css.match(/--amb-under:/g) || []).length === 3, [first, rest, old].join(", "));
+  /* a keyboard that covers a page shrinks the visual viewport alone: a script that sized a part by it would undo the two tokens */
+  const follows = readdirSync(resolve(ROOT, "src")).filter((f) => /visualViewport|--amb-(?:h|under)\b.*setProperty|setProperty\([^)]*--amb-(?:h|under)\b/.test(read("src", f)));
+  ok("nothing in src reads the visual viewport or sets --amb-h by script: a keyboard moves neither the height nor what stands on it", !follows.length, follows.join(", "));
   ok("a sheet stands on --amb-under at both widths, since it is fixed to the window's foot", /\.amb-sheet \{ position: fixed; inset: auto 0 var\(--amb-under\) 0;/.test(ambient.replace(/\s+/g, " ")) && /\.amb-sheet \{ --amb-sheet-end: var\(--amb-space-5\); inset: 0 0 var\(--amb-under\) 0;/.test(ambient));
 }
 ok("tokens.css carries the no-scrollbar rule once, in the words Money QR's suite looks for",

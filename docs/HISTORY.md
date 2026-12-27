@@ -3,6 +3,61 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.92, the height a person sees, a year of nights, and a name that is never cut (27 Dec 2026 MYT)
+
+Stay Ledger, the owner's record of stays, is moving to Ambient. These are the gaps that move met; two of the faults stood in Money Vault as well.
+
+- **The height of the glass.** An app installed from Chrome on Android can be told that `100dvh` is a toolbar (56px) taller than the screen a
+  person sees. On 27 Dec 2026 that put Stay Ledger's dock under the foot of the owner's phone, and every shell here was written the same way. Two
+  tokens in `src/scale.css` now: `--amb-h`, the height a person sees (`100dvh` on an iPhone, `100svh` everywhere else, which is right because a
+  shell scrolls inside itself), and `--amb-under`, what a browser counts below it. The shell, a sheet's cap and its full form, a wide table's
+  frame, a slide and what is said over it, a cover and the version's line are sized by the first; a sheet, fixed to the window's foot, stands on
+  the second. A browser that knows neither unit keeps `100%`. A keyboard that covers a page shrinks the visual viewport alone, so neither token
+  moves while it is up, and nothing here reads that viewport. The check refuses `100dvh`, `100svh` and `100lvh` in a part, and `visualViewport` in `src/`.
+- **A year of nights** (`amb-year`, the page Year). Twelve rows, a month each and a tap high: its short name, its days as a strip, how many
+  nights. Every strip is 31 days wide, so a date stands under the same date of the month above, and February ends at 28. A stretch of nights
+  carries the kind of its place: this is a listing, and Ambient's charts still take no kind. The key straight after it names every kind with its
+  nights. The builder reads each strip against its words, and refuses a hue that no word says.
+- **An agenda's name may carry its kind**: it opens with a chip's dot, and its second line opens with the word the hue stands for.
+- **Six icons**: `amb-bed`, `amb-map`, `amb-calendar`, `amb-help`, `amb-locate`, `amb-settings`.
+- **A list whose names are long** (gap J, `amb-row--long` beside `amb-row`). Beside an amount and a chevron a phone left a name 140px, so one past
+  about 18 letters was cut, and a row is found by its name. The name now has the line to itself, three lines at most at every width, and what
+  trails stands at the end of the line under it, on the words' baseline. The children and their order are the ordinary row's.
+- **Six faults, by the letters they were found under.** F: a sliding segment in a pane that is full closed to 6px, since a row left to itself
+  gives way to what scrolls; a pane's rows are as tall as what they hold. G: held sideways, a lead hero's kicker ran under the app bar's circles;
+  the hero keeps the room of the circles that show, at either end. H: from 960px a way back stood over the title; the bar keeps its start as it
+  keeps its end. I: a sum in a settings row broke between its unit and its figure; it is held whole. K: held sideways, a pill beside the lede
+  under that hero stood under the circles too. L: held sideways, a title with no kicker stood at the row's end, beside the circles; it starts
+  where the others do, and so does one whose kicker is hidden.
+- Two things more came with them. Held sideways the title's line is a tap tall beside a circle (the hero 60px, not 40): 40px ended above the bar's
+  foot, which `ambient.js` reads as a hero that has gone under the bar, so title and kicker were cut away at rest. And a way back that an app
+  hides, not takes out, no longer lets the bar's other end slide to the start.
+- **Stay Ledger is a consumer**, a folder of `claude-code` and not a repository of its own: `scripts/propagate.mjs` takes `at`, and the check reads
+  that the guide, the README and the contract each say which folder of which repository.
+- **What a consumer sees change**, with its own markup as it was. On an Android phone every shell and sheet end on the glass; on an iPhone and a
+  desktop their boxes are the same to the pixel. On a phone held sideways a lead hero and its kicker stand clear of the bar's circles, 60px tall
+  beside one, and a lone title at the start. From 960px a title stands 12px after a way back. A sliding segment in a full pane has its height
+  again, so what is under it stands lower. A sum with an `amb-unit` in a settings row stays on one line, and under its name in a shell of 20rem or
+  less. The figures of a legend with no shares stand at the line's end (no app draws one yet). A suite that reads `100dvh` in the shell's rule
+  reads `--amb-h` now: three tests of Salt Command's do (`admin-bar-foot`, `admin-frame`, `page-width`).
+- Proved, in Chromium in the owner's face (`scripts/face.mjs`): the build, 230 checks (7 new), 2,562 cases of the prover (63 new) and all 98 looks,
+  eight of them new. The height in ten windows: told 56px more than is seen, in a browser older than the units, under a keyboard that resizes the
+  page with a sheet's field in hand, and on two desktops and an iPhone, where the shell, the dock or rail and every sheet stand as they do with
+  `100dvh` written out. The year read as pixels in 10 views, in light, dark, forced colours and print. 48 views held sideways, 112 with a way back,
+  12 of long names in lists from 280px to 720. 155 breaks, each caught alone by `scripts/mutate.mjs`: five of them passed at first, and the looks
+  now read what those broke.
+- Against 0.7.91's own stylesheets, at 1440 by 900, at 1180 by 820 and on an iPhone either way up, `--amb-h` is the window to the pixel and no box of
+  a shell, a dock, a rail or a sheet moved. Pulled by their own tools into copies of the apps: Money Vault and Money QR build and pass their suites
+  (104 tests and 179 checks in the browser; 391), and Salt Command builds, its sections that read Ambient green but for the three tests above.
+- Not proved: on an Android phone, where the owner has confirmed Stay Ledger's own mend of 27 Dec 2026, the same two lines; in Edge and in Safari, but
+  for what GitHub's run draws in them; and the guide's new lines on the smallest model, which comes before the artifact is republished (CLAUDE.md
+  section 6).
+- Left as they were. On a page whose own document scrolls, in an Android tab with its toolbar slid away, a sheet stands a toolbar's height over the
+  window's foot. A call in a bar (`amb-pill--bar`) is wider than a circle and its room is not kept. On a phone upright a lead hero's kicker can still run
+  under a circle, and a way back stands over it. `100dvh` is still written in the apps' own rules: once in Money QR's `app.css`, and twice in Salt
+  Command's `design/site.css`.
+- Owed: Money Vault, Money QR, Salt Command and Stay Ledger pull it, and Salt Command mends its three tests in the same change.
+
 ## 0.7.91, a bar in the colour of its theme (27 Dec 2026 MYT)
 
 - **The owner's word of 27 Dec 2026: "The navigation bar does not match the theme colour"**, on Salt Admin in Dusk, "Same on Salt Desk", in Lagoon.

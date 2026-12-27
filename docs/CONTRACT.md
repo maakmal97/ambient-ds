@@ -71,6 +71,11 @@ runs each app's own `--pull` and build against this checkout and prints what mov
 nothing: each app commits, versions and ships by its own `CLAUDE.md`. An app whose tool does not
 name `ambient-ds` is skipped and named.
 
+A version may change a part an app draws already, with the app's own markup as it was. 0.7.92 does: the height of the shell and of a
+sheet, the hero's line on a phone held sideways, a title beside a way back from 960px, the rows of a pane, a sum in a settings row and
+the figures of a legend. `docs/HISTORY.md` says it under "What a consumer sees change": read that for every version since the one the
+app's lock file names, and look at those screens before the app ships.
+
 Each app is a line of `CONSUMERS` in `scripts/propagate.mjs`: its pull tool and what builds it
 after a pull, in order, and `at`, its folder, where the app is not a repository of its own. Such an app is given as that folder, its
 pull and its build run there, and `AMBIENT_DS` says where this checkout stands when its pull is run by hand, since it is not beside it.
@@ -93,7 +98,8 @@ kept for the sealed statement pages alone.
   inside it; `.amb-appbar`, `.amb-dock` and a toast float over it.
 - The height of the screen is `var(--amb-h)`, never `100dvh`: an app installed from Chrome on Android can be told that `100dvh` is a
   toolbar taller than what a person sees (0.7.92). An app that sizes a thing of its own to the window reads `--amb-h`, and one that fixes a
-  thing of its own to the window's foot adds `var(--amb-under)` to its `bottom`, as a sheet does.
+  thing of its own to the window's foot adds `var(--amb-under)` to its `bottom`, as a sheet does. A keyboard that covers the page moves
+  neither: it shrinks the visual viewport alone, and nothing is sized by that.
 - A mood is `data-mood="lagoon|flare|dusk|slate"` on the shell, or on any part (a thumb, a card).
   Change it with `Ambient.mood(name, element)` so the colours glide.
 - The mood may follow the hour, as Money QR's does (rule 14): Lagoon by day, Flare from 16:00, Dusk
