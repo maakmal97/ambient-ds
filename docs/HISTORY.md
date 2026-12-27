@@ -13,7 +13,10 @@ before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 - **Two looks no longer turn on the machine's speed.** On a slow machine of GitHub's, "filters that narrow" (500 lines within 600 ms) took 634, and
   the quote jump's mark, up for 1.2 s, had gone before its picture. The first now allows ten times what one layout of the same table takes there,
   where that is more. The second holds the page's own 1.2 s timer, takes its picture, lets the timer go and reads that the mark has gone.
-- Proved: PROVED
+- Proved: the build measures every ink, glyph, tab and patch on the new ground in the four moods and at every minute of the three turns; a tab's count
+  is 3.48:1 or more over a payment code's white field. The looks for clear glass, the save bar, nesting and the hour are green, in Chromium. 5 breaks
+  each caught alone. Slowed six times, the quote jump's look passes; slowed eight, 500 lines took 3,388 ms where 5,790 are allowed.
+- Owed: Salt Command, the vault and Money QR pull it. Stay Ledger types this colour into its own stylesheet and is mended there.
 
 ## After 0.7.90, no version: the builder reads a page as a browser does (27 Dec 2026 MYT)
 
