@@ -19,6 +19,7 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 - A page whose markup carries `scope="colgroup"` heads (0.7.43 to 0.7.83) still draws; the builder asks for `scope="col"` since 0.7.84.
 - A slide's table with a cell over 40 letters and no held columns warns (0.7.87), so that decks already built still build.
 - Two tables that share their heads warn and do not refuse (0.7.47). Owed: a refusal once the older pages carry `amb-table--even`.
+- `--amb-under` is always nothing since 0.7.95 and no part reads it. Owed: take it out once Money QR's `app.css` no longer pads by it.
 
 ## Decisions (the owner's)
 

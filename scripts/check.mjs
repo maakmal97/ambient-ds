@@ -97,18 +97,20 @@ ok("every type token is 12px or more", SIZES.length >= 11 && SIZES.every((m) => 
 {
   /* 0.7.93: the height of the glass. The first :root is the iPhone's; every other browser is told again, and one that knows neither unit keeps 100% */
   const css = strip(tokens).replace(/\s+/g, " "), at = (s) => css.indexOf(s);
-  const first = at("--amb-h: 100dvh; --amb-under: 0px;"), rest = at("@supports not (-webkit-touch-callout: none) { :root { --amb-h: 100svh; --amb-under: calc(100dvh - 100svh); } }"), old = at("@supports not (height: 100svh) { :root { --amb-h: 100%; --amb-under: 0px; } }");
-  ok("tokens.css gives the height a person sees: 100dvh on an iPhone, 100svh everywhere else with what lies under it, 100% where neither unit is known, in that order",
-    first > 0 && rest > first && old > rest && (css.match(/--amb-h:/g) || []).length === 3 && (css.match(/--amb-under:/g) || []).length === 3, [first, rest, old].join(", "));
-  /* a keyboard that covers a page shrinks the visual viewport alone: a script that sized a part by it would undo the two tokens */
-  const follows = readdirSync(resolve(ROOT, "src")).filter((f) => /visualViewport|--amb-(?:h|under)\b.*setProperty|setProperty\([^)]*--amb-(?:h|under)\b/.test(read("src", f)));
+  const first = at("--amb-h: 100dvh; --amb-under: 0px;"), rest = at("@supports not (-webkit-touch-callout: none) { :root { --amb-h: 100svh; } }"), old = at("@supports not (height: 100svh) { :root { --amb-h: 100%; } }");
+  ok("tokens.css gives the height a person sees: 100dvh on an iPhone, 100svh everywhere else, 100% where neither unit is known, in that order",
+    first > 0 && rest > first && old > rest && (css.match(/--amb-h:/g) || []).length === 3, [first, rest, old].join(", "));
+  /* a keyboard that covers a page shrinks the visual viewport alone: a script that sized a part by it would undo the token */
+  const follows = readdirSync(resolve(ROOT, "src")).filter((f) => /visualViewport|--amb-h\b.*setProperty|setProperty\([^)]*--amb-h\b/.test(read("src", f)));
   ok("nothing in src reads the visual viewport or sets --amb-h by script: a keyboard moves neither the height nor what stands on it", !follows.length, follows.join(", "));
-  /* what a rule writes at its foot: the last of bottom and inset, and of an inset's sides the one at the foot. A space inside brackets parts nothing */
+  /* 0.7.95: what Chromium can get wrong is the unit, not the box: one fixed to the window's foot ends where the glass does, so nothing is added
+     to that foot. What a rule writes there is the last of bottom and inset, and of an inset's sides the one at the foot. A space inside brackets parts nothing */
   const sides = (v) => { for (let was = ""; was !== v;) { was = v; v = v.replace(/\(([^()]*)\)/g, (_, x) => "<" + x.replace(/\s+/g, "") + ">"); } return v.trim().split(/\s+/); };
   const foot = (rule) => [...rule.matchAll(/(?:^|[;\s])(bottom|inset(?:-block(?:-end)?)?)\s*:\s*([^;]+)/gi)].map(([, p, v]) => { const s = sides(v); return (/^inset$/i.test(p) && s[2]) || (/^inset-block$/i.test(p) && s[1]) || s[0]; }).pop() || "";
-  const loose = [...ambient.matchAll(/([^{}]+)\{([^{}]*position\s*:\s*fixed[^{}]*)\}/gi)].filter((m) => !/<--amb-under\b/.test(foot(m[2])) && m[1].trim() !== ".amb-toast[popover]").map((m) => m[1].trim());
-  ok("what is fixed to the window stands on --amb-under (the toast alone, which comes from the top, does not)", !loose.length, loose.join(", "));
-  ok("a sheet stands on --amb-under at both widths, since it is fixed to the window's foot", /\.amb-sheet \{ position: fixed; inset: auto 0 var\(--amb-under\) 0;/.test(ambient.replace(/\s+/g, " ")) && /\.amb-sheet \{ --amb-sheet-end: var\(--amb-space-5\); inset: 0 0 var\(--amb-under\) 0;/.test(ambient));
+  const loose = [...ambient.matchAll(/([^{}]+)\{([^{}]*position\s*:\s*fixed[^{}]*)\}/gi)].filter((m) => foot(m[2]) !== "0" && m[1].trim() !== ".amb-toast[popover]").map((m) => m[1].trim() + " at " + foot(m[2]));
+  const sheets = [...ambient.matchAll(/(?:^|[{}\s])\.amb-sheet \{([^{}]*)\}/g)].map((m) => foot(m[1])).filter(Boolean);
+  ok("what is fixed to the window stands at its foot, with nothing added (but the toast, which comes from the top), and a sheet at both widths", !loose.length && sheets.join() === "0,0", loose.concat("sheets " + sheets.join()).join(", "));
+  ok("no part reads --amb-under, which is nothing and goes with the last app that reads it", !/--amb-under/.test(ambient) && (css.match(/--amb-under:/g) || []).length === 1);
 }
 ok("tokens.css carries the no-scrollbar rule once, in the words Money QR's suite looks for",
   tokens.includes("* { scrollbar-width: none !important; }") && tokens.includes("::-webkit-scrollbar { display: none !important;")

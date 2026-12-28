@@ -9139,25 +9139,24 @@ if (look("0.7.92's smaller repairs")) {
   audits.push({ what: "0.7.92's smaller repairs", pass: !bad.length, bad });
 }
 
-/* 0.7.93: the height of the glass. An app installed from Chrome on Android can be told that 100dvh is a toolbar (56px) taller than the screen a
-   person sees, and its dock then stood under the phone's foot. Chromium here is told no such thing, so the stylesheets are served with one of the
-   two units written out: 100dvh as the window and a toolbar more (as Stay Ledger's own test does it), or, which is the phone itself, a window of
-   900 whose 100svh is the 844 a person sees. Everything at the foot is then read against that glass: the dock, a sheet, a card, the rail, and the
-   version, as pixels. An iPhone is stood in for by a feature Chromium knows in the place of the one only an iPhone does; and a browser older than
-   both units by two nobody knows, where the shell still fills the window. A keyboard covers a page and moves neither unit; a page that asks to be
-   resized by it (interactive-widget) is a window of 600, 544 of them seen, with the caret in a sheet's field: the field stays in sight, in the
-   sheet as it is and in one longer than the glass. Last, a desktop and an iPhone, whose two units are one: --amb-h is the window to the pixel,
-   --amb-under nothing, and the shell, the dock or the rail, every sheet and the picture are what 100dvh and 0 written out give */
+/* 0.7.93, and 0.7.95: the height of the glass. An app installed from Chrome on Android can be told that 100dvh is a toolbar (56px) taller than the
+   screen a person sees, and its dock then stood under the phone's foot. Only the unit is wrong: a box fixed to the window's foot ends where the
+   glass does, so what 0.7.93 raised by those 56px, a sheet, floated above it. Chromium here is told no such thing, so the stylesheets are served
+   with 100dvh written out, a toolbar more than the window. Everything at the foot is then read against the window: the dock, a sheet, a card, the
+   rail, and the version, as pixels. An iPhone is stood in for by a feature Chromium knows in the place of the one only an iPhone does, and its
+   100svh by a window with a toolbar out; a browser older than both units by two nobody knows, where the shell still fills the window. A keyboard
+   covers a page and moves neither unit; a page that asks to be resized by it (interactive-widget) is a window of 544, with the caret in a sheet's
+   field: the field stays in sight, in the sheet as it is and in one longer than the glass. Last, a desktop and an iPhone, whose two units are one:
+   --amb-h is the window to the pixel, and the shell, the dock or the rail, every sheet and the picture are what 100dvh written out gives */
 if (look("0.7.93's height of the glass")) {
   const bad = [], seen = [], SITE = URL;
   const VIEWS = [
-    { what: "told 56px more", width: 390, height: 844, glass: 844, swap: [["100dvh", "900px"]] },
-    { what: "56px under the glass", width: 390, height: 900, glass: 844, swap: [["100svh", "844px"]] },
-    { what: "56px under the glass, a phone on its side", width: 844, height: 446, glass: 390, swap: [["100svh", "390px"]] },
-    { what: "56px under the glass, a tablet's rail", width: 1180, height: 820, glass: 764, swap: [["100svh", "764px"]] },
-    { what: "an iPhone", width: 390, height: 900, glass: 900, swap: [["100svh", "844px"], ["not (-webkit-touch-callout: none)", "not (color: red)"]] },
-    { what: "a browser older than the units", width: 390, height: 844, glass: 844, swap: [["dvh", "zvh"], ["svh", "yvh"]] },
-    { what: "a keyboard that resizes the page", width: 390, height: 600, glass: 544, swap: [["100svh", "544px"]], field: true }];
+    { what: "told 56px more", width: 390, height: 844, swap: [["100dvh", "900px"]] },
+    { what: "told 56px more, a phone on its side", width: 844, height: 390, swap: [["100dvh", "446px"]] },
+    { what: "told 56px more, a tablet's rail", width: 1180, height: 764, swap: [["100dvh", "820px"]] },
+    { what: "an iPhone", width: 390, height: 900, swap: [["100svh", "844px"], ["not (-webkit-touch-callout: none)", "not (color: red)"]] },
+    { what: "a browser older than the units", width: 390, height: 844, swap: [["dvh", "zvh"], ["svh", "yvh"]] },
+    { what: "told 56px more, a keyboard that resizes the page", width: 390, height: 544, swap: [["100dvh", "600px"]], field: true }];
   const swapped = (page, swap, count = () => {}) => page.route("**/src/*.css", async (r) => { const a = await r.fetch(); let css = await a.text(); for (const [from, to] of swap) { count(css.split(from).length - 1); css = css.replaceAll(from, to); } await r.fulfill({ response: a, body: css }); });
   for (const v of VIEWS) for (const name of v.field ? ["work"] : ["work", "report"]) {
     const K = `${name}, ${v.what}, ${v.width} by ${v.height}`, need = (what, ok) => { if (!ok) bad.push(`${K}: ${what}`); };
@@ -9169,29 +9168,28 @@ if (look("0.7.93's height of the glass")) {
       need("the stylesheets were served as they are, so nothing is proved", served >= v.swap.length);
       const at = await page.evaluate(() => { const box = (s) => { const e = document.querySelector(s), r = e && e.getBoundingClientRect(); return r && r.height ? { top: r.top, foot: r.bottom, tall: r.height, rail: r.height > r.width } : null; }; return { shell: box(".amb-shell"), dock: box(".amb-shell > .amb-dock"), bar: box(".amb-shell > .amb-dock > .amb-tabbar") }; });
       if (!at.shell) { need("the shell has no height at all", false); await context.close(); continue; }
-      need(`the shell is ${at.shell.tall}px tall, not the ${v.glass} a person sees`, Math.abs(at.shell.tall - v.glass) < 0.5);
+      need(`the shell is ${at.shell.tall}px tall, not the ${v.height} a person sees`, Math.abs(at.shell.tall - v.height) < 0.5);
       if (name === "work") {
         need("the page has no dock, so nothing is proved", !!at.dock);
-        const foot = at.dock.rail ? v.glass - 24 : v.glass - 12;
-        need(`the dock's foot is at ${at.dock.foot}, not ${foot}: ${v.glass - at.dock.foot < 0 ? "under" : "off"} the foot of the glass`, Math.abs(at.dock.foot - foot) < 0.5);
+        const foot = at.dock.rail ? v.height - 24 : v.height - 12;
+        need(`the dock's foot is at ${at.dock.foot}, not ${foot}: ${v.height - at.dock.foot < 0 ? "under" : "off"} the foot of the glass`, Math.abs(at.dock.foot - foot) < 0.5);
       }
       /* the version, as pixels: what a screen drawn with it adds to the same screen without */
       const set = (ver) => page.evaluate((ver) => { const s = document.querySelector(".amb-shell > .amb-screen"); s.style.scrollBehavior = "auto"; if (ver) s.setAttribute("data-amb-version", ver); else s.removeAttribute("data-amb-version"); s.scrollTop = s.scrollHeight; }, ver);
       await set(""); const plain = floodPng(await page.screenshot()); await set("v2.0.0"); const drawn = floodPng(await page.screenshot());
       let y0 = 1e9, y1 = -1;
       for (let y = 0; y < v.height; y++) for (let x = 0; x < v.width; x++) { const p = plain.at(x, y), q = drawn.at(x, y); if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) >= 24) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
-      const over = at.dock && !at.dock.rail ? at.dock.top : v.glass;
+      const over = at.dock && !at.dock.rail ? at.dock.top : v.height;
       need(y1 < 0 ? "no version is drawn" : `the version stands from ${y0} to ${y1}, not in the 24px over ${over}`, y1 >= 0 && y0 >= over - 24 && y1 < over);
-      const row = { view: K, glass: v.glass, ...at, version: [y0, y1] };
+      const row = { view: K, ...at, version: [y0, y1] };
       if (name === "work") {
         /* every sheet of the page as it opens, then the first as one that fills: from the foot of a phone, a card in the middle of the glass from 720px */
         const sheets = await page.evaluate(async () => { const out = [], all = [...document.querySelectorAll("dialog.amb-sheet")], wait = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
           for (const full of [false, true]) for (const d of full ? all.slice(0, 1) : all) { d.classList.toggle("amb-sheet--full", full); d.showModal(); await wait(); const r = d.getBoundingClientRect(); out.push([d.id + (full ? ", full" : ""), r.top, r.bottom]); d.close(); await wait(); } return out; });
         need("the page has no sheet, so nothing is proved", sheets.length > 1);
         for (const [id, top, foot] of sheets) {
-          /* told 56px more by a window that has none, a sheet stands that much higher than on the phone, so there only its foot is read */
-          if (v.width < 720) need(`the sheet ${id} runs from ${top} to ${foot}, and the glass ends at ${v.glass}`, v.what === "told 56px more" ? foot <= v.glass : top >= 0 && Math.abs(foot - v.glass) < 0.5);
-          else need(`the card ${id} runs from ${top} to ${foot}, not in the middle of a glass of ${v.glass}`, top >= 0 && foot <= v.glass && Math.abs(top - (v.glass - foot)) < 1);
+          if (v.width < 720) need(`the sheet ${id} runs from ${top} to ${foot}, and the glass ends at ${v.height}`, top >= 0 && Math.abs(foot - v.height) < 0.5);
+          else need(`the card ${id} runs from ${top} to ${foot}, not in the middle of a glass of ${v.height}`, top >= 0 && foot <= v.height && Math.abs(top - (v.height - foot)) < 1);
         }
         row.sheets = sheets;
         if (v.field) for (const long of [false, true]) {
@@ -9203,11 +9201,11 @@ if (look("0.7.93's height of the glass")) {
             const s = d.getBoundingClientRect(), b = f.getBoundingClientRect(), out = { top: s.top, foot: s.bottom, field: [b.top, b.bottom], held: document.activeElement === f, rolls: d.scrollHeight > d.clientHeight + 1 }; d.close(); await wait(); return out;
           }, long), S = `the sheet with a field${long ? ", longer than the glass," : ""}`;
           need(`${S} is ${f.rolls ? "" : "not "}scrolled, so nothing is proved`, f.rolls === long);
-          need(`${S} runs from ${f.top} to ${f.foot}, and the glass ends at ${v.glass}`, f.top >= 0 && Math.abs(f.foot - v.glass) < 0.5);
-          need(`${S} has its field from ${f.field[0]} to ${f.field[1]}${f.held ? "" : ", without the caret"}, out of sight`, f.held && f.field[0] >= f.top && f.field[1] <= v.glass);
+          need(`${S} runs from ${f.top} to ${f.foot}, and the glass ends at ${v.height}`, f.top >= 0 && Math.abs(f.foot - v.height) < 0.5);
+          need(`${S} has its field from ${f.field[0]} to ${f.field[1]}${f.held ? "" : ", without the caret"}, out of sight`, f.held && f.field[0] >= f.top && f.field[1] <= v.height);
           row[long ? "longField" : "field"] = f;
         }
-        if (v.what === "56px under the glass") { await page.evaluate(() => document.querySelector("dialog.amb-sheet").showModal()); await page.waitForTimeout(100); await page.screenshot({ path: resolve(SHOTS, "390-height-of-the-glass.jpg"), type: "jpeg", quality: 80 }); }
+        if (v.what === "told 56px more") { await page.evaluate(() => document.querySelector("dialog.amb-sheet").showModal()); await page.waitForTimeout(100); await page.screenshot({ path: resolve(SHOTS, "390-height-of-the-glass.jpg"), type: "jpeg", quality: 80 }); }
       }
       seen.push(row);
     } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
@@ -9220,18 +9218,18 @@ if (look("0.7.93's height of the glass")) {
     const context = await browser.newContext({ viewport: { width: v.width, height: v.height }, deviceScaleFactor: 1, hasTouch: v.width === 390, isMobile: v.width === 390, reducedMotion: "reduce" });
     try {
       for (const before of [false, true]) {
-        const page = await context.newPage(), swap = [...(v.swap || []), ...(before ? [["var(--amb-h)", "100dvh"], ["var(--amb-under)", "0px"]] : [])]; let served = 0;
+        const page = await context.newPage(), swap = [...(v.swap || []), ...(before ? [["var(--amb-h)", "100dvh"]] : [])]; let served = 0;
         if (swap.length) await swapped(page, swap, (n) => { served += n; });
         await page.goto(SITE + name + ".html", { waitUntil: "load" }); await page.waitForTimeout(200);
         need("the stylesheets were served as they are, so nothing is proved", served >= swap.length);
         const picture = floodPng(await page.screenshot()), read = await page.evaluate(async () => {
           const wait = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, out = { boxes: {} };
-          const p = document.body.appendChild(document.createElement("div")); p.style.position = "fixed"; p.style.height = "var(--amb-h)"; p.style.marginTop = "var(--amb-under)"; out.h = getComputedStyle(p).height; out.under = getComputedStyle(p).marginTop; out.window = innerHeight + "px"; p.remove();
+          const p = document.body.appendChild(document.createElement("div")); p.style.position = "fixed"; p.style.height = "var(--amb-h)"; out.h = getComputedStyle(p).height; out.window = innerHeight + "px"; p.remove();
           for (const s of [".amb-shell", ".amb-dock", ".amb-tabbar"]) { const e = document.querySelector(s); if (e) out.boxes[s] = box(e); }
           for (const d of document.querySelectorAll("dialog.amb-sheet")) for (const full of [false, true]) { d.classList.toggle("amb-sheet--full", full); d.showModal(); await wait(); out.boxes[d.id + (full ? ", full" : "")] = box(d); d.close(); d.classList.remove("amb-sheet--full"); }
           await wait(); return out;
         });
-        if (!before) { need(`--amb-h is ${read.h} in a window of ${read.window}`, read.h === read.window); need(`--amb-under is ${read.under}, not nothing`, read.under === "0px"); }
+        if (!before) need(`--amb-h is ${read.h} in a window of ${read.window}`, read.h === read.window);
         got.push({ ...read, picture }); await page.close();
       }
       const [now, was] = got, moved = Object.keys({ ...now.boxes, ...was.boxes }).filter((k) => String(now.boxes[k]) !== String(was.boxes[k]));
@@ -9239,12 +9237,12 @@ if (look("0.7.93's height of the glass")) {
       /* a glass drawn twice may part by one step of 255, so a pixel has moved from three */
       let off = 0; for (let y = 0; y < v.height; y++) for (let x = 0; x < v.width; x++) { const p = now.picture.at(x, y), q = was.picture.at(x, y); if (Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2])) > 2) off++; }
       need(`${off} pixels of its picture are not what 100dvh gave`, !off);
-      seen.push({ view: K, h: now.h, under: now.under, boxes: Object.keys(now.boxes).length });
+      seen.push({ view: K, h: now.h, boxes: Object.keys(now.boxes).length });
     } catch (e) { bad.push(K + ": " + String(e).split("\n")[0]); }
     await context.close();
   }
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.93's height of the glass: the dock, a sheet, its field and the version on it in ${VIEWS.length} windows, one 56px taller than what is seen; ${SAME.length} where nothing moves${ok ? "" : "\n        " + bad.slice(0, 20).join("\n        ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.93's height of the glass: the dock, a sheet, its field and the version on it in ${VIEWS.length} windows, four told of 56px more than is seen; ${SAME.length} where nothing moves${ok ? "" : "\n        " + bad.slice(0, 20).join("\n        ")}`);
   if (!ok) failed++;
   audits.push({ what: "0.7.93's height of the glass", seen, pass: ok, bad });
 }

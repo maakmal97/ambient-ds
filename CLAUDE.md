@@ -15,8 +15,8 @@ here first and pulled, never typed into an app.
    drawn. The build fails under 4.5:1 for text and 3:1 for an edge or a glyph.
 4. Only `--amb-ink` is set on the mesh. `--amb-ink-2` and `--amb-ink-3` are for grounds.
 5. A control is 44px or more each way (`--amb-tap`), a field's text 16px or more, no text under
-   12px. The window's height is `--amb-h` and what is fixed to its foot stands on `--amb-under`, never
-   `100dvh` (0.7.93); a part of the height is `dvh`, never `vh`. Safe-area insets through the
+   12px. The window's height is `--amb-h`, never `100dvh` (0.7.93), and what is fixed to its foot is at
+   `bottom: 0` (0.7.95); a part of the height is `dvh`, never `vh`. Safe-area insets through the
    `--amb-safe-*` tokens. One exception, the owner's answer of 20 Dec 2026 ("Yes, tiny at 9px"): an
    element thumb's word and figure are 9px in the 56px thumb (12px in the 72px one), hidden from a
    reader, who hears the kind beside the thumb.
