@@ -5,6 +5,10 @@
  *   node scripts/app-icons.mjs --check     exit 1 if a file in icons/ is not what this draws, or a mark does not read (npm run check)
  *   node scripts/app-icons.mjs --png <app> <folder> <name>=<px> ...      PNG files for an app that carries them
  *                                          a "t" after the size draws the tab's icon: --png vault ../qr-vault/src/app icon-192=192 favicon-tab=64t
+ *                                          a ":" and an icon's name draws that icon of src/icons.svg in place of the app's mark, for an alert
+ *                                          of one kind: --png admin <folder> alert-said=192:reply, and a "!" after it the solid disc of an
+ *                                          alert that comes first: alert-order=192:inbox!
+ *                                          a "b" after the size draws the mark alone, white on clear, for a phone's status bar: alert-badge=96b
  *                                          --plain after them leaves each row unfiltered, for a reader that knows no filter
  *
  * The recipe is "Glass", the owner's pick of 17 Dec 2026: one bold white mark on a disc of glass over a mood's mesh, the
@@ -86,6 +90,23 @@ export function iconSvg(app, tab = false) {
     + `<g transform="translate(${C} ${C}) scale(${tab ? 1.15 : 0.9}) translate(${-C} ${-C})" fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">${MARKS[mark](tab ? 60 : 40)}</g></svg>\n`;
 }
 
+/* an icon of the system's own set, by its name without "amb-": what stands inside its symbol */
+const SPRITE = readFileSync(resolve(ROOT, "src", "icons.svg"), "utf8");
+export function glyph(name) {
+  const m = new RegExp(`<symbol id="amb-${name}" viewBox="0 0 24 24">(.*?)</symbol>`, "s").exec(SPRITE);
+  return m ? m[1] : null;
+}
+/** An alert's icon as SVG: the app's own tile with an icon of the system in place of its mark, so one kind is told from another in a
+    phone's list. first: an alert that comes first stands on a solid white disc, the icon in the mood's own dark ground. */
+export function alertSvg(app, name, first = false) {
+  const base = ground(APPS[app].mood)[0], col = first ? base : "#fff";
+  const tile = iconSvg(app).replace(/<g transform=[\s\S]*$/, "");
+  return (first ? tile.replace(/fill="#fff" fill-opacity="[^"]*"/, 'fill="#fff"') : tile)
+    + `<g transform="translate(${C} ${C}) scale(11.5) translate(-12 -12)" fill="none" color="${col}" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${glyph(name)}</g></svg>\n`;
+}
+/** An app's mark alone, white on nothing: a phone's status bar keeps only the shape. */
+export const badgeSvg = (app) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${C - 170} ${C - 170} 340 340"><g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">${MARKS[APPS[app].mark](44)}</g></svg>\n`;
+
 /** The least the white mark reads on its ground: every fourth point of the disc at home, and of the circle
     the marks reach in a tab. */
 export function reads(mood) {
@@ -129,16 +150,16 @@ async function writePngs(app, folder, wants, plain) {
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch(), page = await browser.newPage();
   mkdirSync(folder, { recursive: true });
-  for (const [, name, px, t] of wants) {
-    const size = +px, tab = t === "t";
+  for (const [, name, px, t, icon, first] of wants) {
+    const size = +px, tab = t !== "";   /* a tab's and a badge's corners are clear */
     const got = await page.evaluate(async ([svg, size]) => {
       const img = new Image(); img.src = "data:image/svg+xml;base64," + btoa(svg); await img.decode();
       const cv = document.createElement("canvas"); cv.width = cv.height = size;
       const g = cv.getContext("2d"); g.drawImage(img, 0, 0, size, size);
       return Array.from(g.getImageData(0, 0, size, size).data);
-    }, [iconSvg(app, tab), size]);
+    }, [icon ? alertSvg(app, icon, first === "!") : t === "b" ? badgeSvg(app) : iconSvg(app, tab), size]);
     writeFileSync(resolve(folder, name + ".png"), png(Uint8Array.from(got), size, tab, plain));
-    console.log(`  ok    ${name}.png, ${size}px${tab ? ", a tab's" : ""}`);
+    console.log(`  ok    ${name}.png, ${size}px${icon ? ", the icon " + icon + (first ? ", solid" : "") : t === "b" ? ", a badge" : tab ? ", a tab's" : ""}`);
   }
   await browser.close();
 }
@@ -147,14 +168,16 @@ const args = process.argv.slice(2), die = (m) => { console.log("  FAIL  " + m); 
 /* run as a command, however the path to this file was spelt (a junction, a symlink, another case): spelt otherwise it once did nothing, and passed */
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   if (args[0] === "--png") {
-    const [, app, folder, ...rest] = args, list = rest.filter((w) => w !== "--plain"), wants = list.map((w) => /^([\w-]+)=(\d+)(t?)$/.exec(w));
+    const [, app, folder, ...rest] = args, list = rest.filter((w) => w !== "--plain"), wants = list.map((w) => /^([\w-]+)=(\d+)(?:([tb]?)|:([a-z]+)(!?))$/.exec(w)).map((w) => w && [w[0], w[1], w[2], w[3] || "", w[4], w[5]]);
     if (!APPS[app]) die(`no app called ${app || "nothing"}: ${Object.keys(APPS).join(", ")}`);
-    if (!folder || !wants.length || wants.includes(null)) die("write the folder, then each file as name=size, with a t after the size for a tab's: icon-192=192 favicon-tab=64t");
+    if (!folder || !wants.length || wants.includes(null)) die("write the folder, then each file as name=size, with a t after the size for a tab's, a b for a badge, or a colon and an icon for an alert's: icon-192=192 favicon-tab=64t badge=96b alert-order=192:inbox!");
+    for (const w of wants) if (w[4] && !glyph(w[4])) die(`no icon called ${w[4]} in src/icons.svg`);
     await writePngs(app, resolve(folder), wants, rest.includes("--plain"));
   } else {
     const want = Object.fromEntries(Object.keys(APPS).flatMap((a) => [[a + ".svg", iconSvg(a)], [a + "-tab.svg", iconSvg(a, true)]])), wrong = [];
     const low = Object.fromEntries([...new Set(Object.values(APPS).map((a) => a.mood))].map((m) => [m, reads(m)]));
     for (const [m, [home, tab]] of Object.entries(low)) if (Math.min(home, tab) < TARGET.floorEdge) wrong.push(`a white mark on ${m} reads ${home}:1 at home and ${tab}:1 in a tab, under ${TARGET.floorEdge}:1`);
+    for (const m of Object.keys(low)) { const on = ratio(parse(ground(m)[0]), WHITE); if (on < TARGET.floorEdge) wrong.push(`an alert's icon in ${m}'s ground reads ${on.toFixed(2)}:1 on the solid disc, under ${TARGET.floorEdge}:1`); }
     const marks = Object.values(APPS).map((a) => a.mark), moods = {};
     if (new Set(marks).size !== marks.length) wrong.push("two apps share a mark");
     for (const a of Object.values(APPS)) (moods[a.group] ||= new Set()).add(a.mood);
