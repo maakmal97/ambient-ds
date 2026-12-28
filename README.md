@@ -31,7 +31,7 @@ The version is in `package.json`. What each version changed is in `docs/HISTORY.
 | `src/ambient.js` | Their behaviour. No dependency. Its head lists every attribute it answers to. |
 | `src/hour.js` | The mood follows the hour, for a page that opts in. No dependency. |
 | `src/icons.svg` | Every glyph, as one sprite. |
-| `scripts/app-icons.mjs`, `icons/` | Every app's own icon, home screen and browser tab, from one recipe: a mood a group, a mark an app. `icons/` is **generated**; `--png` writes an app's files. |
+| `scripts/app-icons.mjs`, `icons/` | Every app's own icon, home screen and browser tab, from one recipe: a mood a group, a mark an app. `icons/` is **generated**; `--png` writes an app's files, its alerts' icons among them. |
 | `specimen/` | The specimen: every token, part and screen, and the finished pages: `report`, `plan`, `dashboard`, `deck`, `paper`, `work`, `stay` and `system`. Served under Money QR's policy. |
 | `scripts/build-page.mjs` | Builds a page that is not an app from a body in the system's classes, and refuses a body that breaks a rule. |
 | `artifact/`, `scripts/build-artifact.mjs` | The Design System artifact on Claude: the guide, each part's rules, and the build that takes the markup from the specimen. |

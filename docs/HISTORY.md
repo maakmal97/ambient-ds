@@ -3,6 +3,17 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.96, an icon for each kind of alert (28 Dec 2026 MYT)
+
+Salt Admin's owner asked for alerts that are told apart at a glance, with what matters most marked by itself (28 Dec 2026).
+
+- **An alert's icon** (`scripts/app-icons.mjs --png`, `alert-said=192:reply`): the app's own tile, with an icon of `src/icons.svg` in place of the
+  app's mark. An alert that comes first stands on a solid white disc, its icon in the mood's own dark ground (`alert-order=192:inbox!`).
+- **A badge** (`alert-badge=96b`): the app's mark alone, white on clear, which is all a phone's status bar keeps of a picture.
+- An app names its kinds and their icons in its own tool; the recipe is here, and `icons/` holds no file more.
+- Proved: the check measures the solid disc's icon on every mood and was seen to fail with the ink made pale. Drawn and looked at, at 80, 40 and 24px.
+- Not proved: on a phone. Nothing any page draws changes.
+
 ## 0.7.95, a sheet at the foot of the glass (28 Dec 2026 MYT)
 
 - **A sheet stands at the window's foot again.** 0.7.93 raised it by `--amb-under`, what `100dvh` counts beyond `100svh`, on the thought that a

@@ -22,7 +22,8 @@ empty and nothing is hashed, copied or precached for it.
 An app's own icon, on the home screen and in a browser's tab, is drawn here too, by `scripts/app-icons.mjs`: one recipe, a mood
 for each group of apps and a mark for each app. The app's own icon tool runs
 `node scripts/app-icons.mjs --png <app> <folder> <name>=<px> ...` against this checkout and commits the files it writes; it holds no
-drawing. That app need not carry anything else of the system: the two mail connectors take their icons so and nothing more.
+drawing. An alert of one kind takes `<name>=<px>:<icon>`, an icon of the system on the app's own tile, with a `!` after it where it comes first; the
+mark alone for a phone's status bar is `<name>=<px>b`. That app need not carry anything else of the system: the two mail connectors take their icons so and nothing more.
 
 A carried file or block is never edited in the app. The app's own CSS names no colour: it reads
 tokens. A part the system lacks is asked for here, added here, the version raised, and pulled.

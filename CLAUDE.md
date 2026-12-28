@@ -55,7 +55,7 @@ here first and pulled, never typed into an app.
     never set by a script. Print, a page with no script and a browser with no `color-mix()` show the
     written mood. Slate never turns.
 15. An app's icon is drawn here and nowhere else, by `scripts/app-icons.mjs`: a white mark on glass over a mood's mesh, a mood a
-    group and a mark an app (the owner's answer of 27 Dec 2026, "One colour per group"). An app's own tool writes its files from here.
+    group and a mark an app (the owner's answer of 27 Dec 2026, "One colour per group"). An app's own tool writes its files from here, an alert's icon and its status bar badge among them.
 
 ## 2. The loop
 
