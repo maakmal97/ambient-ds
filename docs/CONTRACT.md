@@ -98,8 +98,8 @@ the send sheet take the tokens and a few rules through `stmt-style.mjs` too.
   inside it; `.amb-appbar`, `.amb-dock` and a toast float over it.
 - The height of the screen is `var(--amb-h)`, never `100dvh`: an app installed from Chrome on Android can be told that `100dvh` is a
   toolbar taller than what a person sees (0.7.93). An app that sizes a thing of its own to the window reads `--amb-h`, and one that fixes a
-  thing of its own to the window's foot adds `var(--amb-under)` to its `bottom`, as a sheet does. A keyboard that covers the page moves
-  neither: it shrinks the visual viewport alone, and nothing is sized by that.
+  thing of its own to the window's foot sets it at `bottom: 0`, as a sheet does, and adds nothing: only the unit is wrong there, never the
+  box (0.7.95). A keyboard that covers the page moves neither: it shrinks the visual viewport alone, and nothing is sized by that.
 - A mood is `data-mood="lagoon|flare|dusk|slate"` on the shell, or on any part (a thumb, a card).
   Change it with `Ambient.mood(name, element)` so the colours glide.
 - The mood may follow the hour, as Money QR's does (rule 14): Lagoon by day, Flare from 16:00, Dusk

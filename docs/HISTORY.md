@@ -3,6 +3,27 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.7.95, a sheet at the foot of the glass (28 Dec 2026 MYT)
+
+- **A sheet stands at the window's foot again.** 0.7.93 raised it by `--amb-under`, what `100dvh` counts beyond `100svh`, on the thought that a
+  phone told of a taller window puts a fixed box under the glass as well. It does not. On the owner's Android phone a box fixed to the window ended
+  at the foot of the glass while `100dvh` said 56px more (Money QR 2.2.6, read off the owner's screenshots by that app's session), so a sheet
+  there floated 56px above the foot. Chromium's source says why: while it holds that no toolbar shows, `dvh` is the page's own height with a
+  toolbar's added, unless toolbars are ruled out altogether (`DynamicViewportSizeForViewportUnits`, `LargeViewportSizeForViewportUnits`), and a
+  fixed box is laid out against the frame itself, with no such term (`InitialContainingBlockFixedSize`). There only the unit can be wrong that
+  way, so a sheet is at 0 at both widths, and nothing is added to a foot.
+- **`--amb-under` is nothing**, in every browser, and no part reads it. It stays for Money QR alone, whose `app.css` pads four boxes by it, its
+  Save strip among them: at its next pull those 56px of empty room close by themselves. The token goes once that app no longer reads it.
+- **What a consumer sees change**: on such a phone a sheet reaches the foot, and from 720px a card stands in the middle. Where the two units are one,
+  which is everywhere else, nothing moves.
+- Proved, in Chromium. The look of the height of the glass serves the stylesheets with `100dvh` written 56px too long in a window that is the glass,
+  which is that phone. It drew that case before and let a sheet stand too high in it, since it held a second one, a window longer than the glass,
+  to be the phone; Chromium gives no such window, and it is gone. Every sheet of the page ends on the window's foot or stands in its middle: at 390px, on
+  its side, beside a tablet's rail, over a keyboard, on an iPhone and in an old browser. 13 breaks, each caught alone.
+- Left as it was: a part of the height is still in `dvh`, so on that phone, held upright, the mood's flood and the most a picture or a filter's
+  menu may stand are some 7% more than meant. The flood is ground, and the other two scroll or stand in what scrolls, so nothing is lost by it.
+- Not proved: on the phone itself, and in any browser but Chromium.
+
 ## 0.7.94, one edge on every phone, and nothing cut in larger text (28 Dec 2026 MYT)
 
 Found in Stay Ledger the day it went live, at the widths of iPhones and with the phone's text made larger. Each stood here, in the parts every app
