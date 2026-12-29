@@ -10447,27 +10447,44 @@ if (look("0.8.0's walked page")) {
 }
 
 /* ---- 0.8.0's cover with a photo ---- a deck's cover may open with one photo (amb-window): over the words on a phone, the right of the slide from 720px,
-   edge to edge both ways. No word stands on it or runs out of the face, and a slide keeps its 16:9. The deck has none, so the sample's cover is lent one */
+   edge to edge both ways. No word stands on it or runs out of the face, and a slide keeps its 16:9. At twice
+   the text a longer sum and a long name are lent to the title. The deck has no photo, so the sample's cover is lent one */
 if (look("0.8.0's cover with a photo")) {
   const bad = [], seen = [], PHOTO = '<figure class="amb-window"><img class="amb-window__img" src="./photo-wide.svg" width="1600" height="900" alt="A drawn picture in three bands"></figure>';
-  for (const [w, h] of [[390, 844], [760, 900], [1280, 800], [1920, 1080]]) {
-    const K = `${w}px`, { context, page } = await open(w, h, 1, {}, "about:blank"); await page.route("**/specimen/deck.html", async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace('<span class="amb-chip amb-chip--glass">', PHOTO + '<span class="amb-chip amb-chip--glass">') }); });
-    await page.goto(URL + "deck.html", { waitUntil: "load" });
+  for (const [w, h, size] of [[390, 844], [760, 900], [1280, 800], [1920, 1080], [760, 900, "200%"], [1180, 800, "200%"]]) {
+    const K = `${w}px${size ? " at " + size : ""}`, { context, page } = await open(w, h, 1, {}, "about:blank"); await page.route("**/specimen/deck.html", async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace('<span class="amb-chip amb-chip--glass">', PHOTO + '<span class="amb-chip amb-chip--glass">') }); });
+    await page.goto(URL + "deck.html", { waitUntil: "load" }); if (size) await page.evaluate((s) => { document.documentElement.style.fontSize = s; document.querySelector(".amb-slide--cover .amb-hero__title").textContent = "Moving to Commonwealthbank saves MYR 21,270,000.00"; }, size);
     const r = await page.evaluate(() => {
       const face = document.querySelector(".amb-slide--cover > .amb-slide__face"), box = (e) => e.getBoundingClientRect(), f = box(face), p = box(face.querySelector(".amb-window")), s = box(face.closest(".amb-slide"));
       const words = [...face.children].filter((e) => !e.matches(".amb-window")).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return [e.className, box(g)]; });
       return { f, p, s, on: words.filter(([, q]) => q.left < p.right - 1 && q.right > p.left + 1 && q.top < p.bottom - 1 && q.bottom > p.top + 1).map(([n]) => n), out: words.filter(([, q]) => q.left < f.left || q.right > f.right || q.top < f.top || q.bottom > f.bottom).map(([n]) => n), title: parseFloat(getComputedStyle(face.querySelector(".amb-hero__title")).fontSize) };
     });
-    const need = (what, ok) => { if (!ok) bad.push(`${K}: ${what}`); }, near = (a, b) => Math.abs(a - b) <= 1.5, wide = w >= 1000;
+    const need = (what, ok) => { if (!ok) bad.push(`${K}: ${what}`); }, near = (a, b) => Math.abs(a - b) <= 1.5, wide = w >= 1000 && !size;
     need(`words on the photo: ${r.on.join(", ")}`, !r.on.length); need(`words out of the slide: ${r.out.join(", ")}`, !r.out.length); need(`the title is ${r.title}px`, r.title >= 28);
     need("the photo leaves an edge", near(r.p.top, r.f.top) && near(r.p.right, r.f.right) && (w < 720 ? near(r.p.left, r.f.left) : near(r.p.bottom, r.f.bottom)));
     if (wide) need(`the slide is ${r.f.width.toFixed(0)} by ${r.f.height.toFixed(0)}, not 16:9`, near(r.f.height, r.f.width * 9 / 16));
     seen.push(`${K}: a slide ${r.f.width.toFixed(0)} by ${r.f.height.toFixed(0)}, the photo ${r.p.width.toFixed(0)} by ${r.p.height.toFixed(0)}, the title ${r.title}px`);
-    await page.screenshot({ path: resolve(SHOTS, `${w}-cover-photo.jpg`), type: "jpeg", quality: 82, clip: { x: 0, y: 0, width: w, height: h } }); await context.close();
+    if (!size) await page.screenshot({ path: resolve(SHOTS, `${w}-cover-photo.jpg`), type: "jpeg", quality: 82, clip: { x: 0, y: 0, width: w, height: h } }); await context.close();
   }
   console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.8.0's cover with a photo: edge to edge, no word on it or out of the slide, 16:9 kept; ${bad.length ? "\n        " + bad.join("\n        ") : seen.join("; ")}`);
   if (bad.length) failed++;
   audits.push({ what: "0.8.0's cover with a photo", seen, pass: !bad.length, bad });
+}
+
+/* ---- 0.8.0's place title ---- a place's name at the head of a screen is 44px, and at twice the text as large as its longest word lets it be: whole, on
+   one line, inside its head, down to 320px. The specimen's own name is short, so it is lent two of an app's */
+if (look("0.8.0's place title")) {
+  const bad = [], seen = [];
+  for (const w of [320, 390, 768, 1180]) for (const size of ["100%", "200%"]) {
+    const K = `${w}px at ${size}`, { context, page } = await open(w, 800, 1); await page.evaluate((s) => { document.documentElement.style.fontSize = s; }, size);
+    const r = await page.evaluate(() => { const t = document.querySelector(".amb-hero--lead > .amb-hero__title"), px = parseFloat(getComputedStyle(t).fontSize); return { root: getComputedStyle(document.documentElement).fontSize, px, cut: ["Customers", "Statements"].filter((s) => { t.textContent = s; const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(), h = t.parentElement.getBoundingClientRect(); return q.right > Math.min(innerWidth, h.right) || q.left < h.left || q.height > px * 1.6; }) }; });
+    if (r.root !== (size === "200%" ? "32px" : "16px")) bad.push(`${K}: the page's size is ${r.root}, so nothing is proved`);
+    if (r.cut.length) bad.push(`${K}: cut or on two lines at ${r.px}px: ${r.cut.join(", ")}`); if (size === "100%" ? r.px !== 44 : r.px < 44) bad.push(`${K}: the title is ${r.px}px`);
+    seen.push(`${K} ${r.px.toFixed(0)}px`); await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.8.0's place title: whole and on one line at twice the text; ${bad.length ? "\n        " + bad.join("\n        ") : seen.join("; ")}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.8.0's place title", seen, pass: !bad.length, bad });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */

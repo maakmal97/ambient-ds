@@ -26,11 +26,11 @@ a time, thin large letters, few words, room instead of rules, and light that tur
   720px. The first page is the picture a phone shows of a PDF.
 - **What an app sees at its next pull**: the lighter type and the calmer light, larger lead figures and a 44px place title. No class and no token is
   taken away, and nothing of an app's own moves unless it drew over the mesh by hand, as Money QR's sky does.
-- Proved, in Chromium: 240 checks; 2,680 cases of the builder, each new refusal seen to fail when it is taken out; 182 looks, of which 14 were
-  re-measured and two are new (0.8.0's cover with a photo, and its walked page: contrast at nightfall over a short ledger, a held leaf over the bar in short wide windows, print
-  with no figure over another, a long name at 320px with the text twice as large); 68 single breaks, each caught. A fresh reviewer sampled the text
+- Proved, in Chromium: 240 checks; 2,682 cases of the builder, each new refusal seen to fail when it is taken out; 183 looks, of which 14 were
+  re-measured and three are new (0.8.0's cover with a photo, its place title at twice the text, and its walked page: contrast at nightfall over a short ledger, a held leaf over the bar in short wide windows, print
+  with no figure over another, a long name at 320px with the text twice as large); 71 single breaks, each caught. A fresh reviewer sampled the text
   and the marks over the four moods, both modes and every minute of a turn: the lowest is 4.59 to 1 for words and 3.09 to 1 for marks.
-- Found on the way and mended: a slide and a sheet of paper had kept the old strong light; a tile's figure ran 11px into its padding at 390px; a lead
+- Found on the way and mended: a place's name of nine letters was cut at twice the text on a phone; a slide and a sheet of paper had kept the old strong light; a tile's figure ran 11px into its padding at 390px; a lead
   figure of seven digits under nought broke over two lines on a phone; two figures could print one over the other.
 - Not proved: on a phone, in Safari itself, or with a screen reader. Firefox and WebKit are read by GitHub's run alone.
 

@@ -3240,6 +3240,8 @@ CASES.push(
       ["walked 5: a half of a pair with no figure", W(HALF, ""), "a half of a leaf with no figure"],
       ["walked 5: a leaf with no facts, as it may", W('<p class="amb-leaf__facts">1 double bed. Up to 2 guests. 24 m\u00b2. A window over the quay.</p>', ""), null],
       ["walked 6: a second ink on a poster's line", W(LINE, '<p class="amb-poster__line amb-muted">Five rooms'), "amb-muted straight on a part"],
+      ["walked 6: a basis on a leaf with no photo, which wears a light", W(PLAIN, PLAIN.replace("</div></article>", '<p class="amb-basis">Seen today.</p></div></article>')), "'s light, which a leaf with no photo wears too"],
+      ["walked 6: a basis on a leaf with a photo, as it may", W(SUM, SUM + '<p class="amb-basis">Seen today.</p>'), null],
       ["walked 6: a link in prose on a part", W(SAY, '<div class="amb-prose"><p>See <a class="amb-link" href="#compare">the prices</a>.</p></div>' + SAY), "amb-link straight on a part"],
       ["walked 6: the accent's line of a leaf, outside one", W(SAY, '<p class="amb-leaf__over">Room 1</p>' + SAY), "amb-leaf__over straight on a part"],
       ["walked 6: a state's colour on a figure", W('<span class="amb-grand__name">to the market', '<span class="amb-grand__name amb-pos">to the market'), "amb-pos straight on a part"],

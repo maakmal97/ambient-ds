@@ -3134,7 +3134,9 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
   const FAMILY = /^amb-(part|poster|window|say|grand|leaves|leaf|ledger|notes-plain)(--|__|$)/;
   /* the classes that write in a second or third ink, in the accent or in a state's colour, with no ground of their own; and what gives them one */
   const DIM = ["amb-muted", "amb-pos", "amb-neg", "amb-warn", "amb-link", "amb-basis", "amb-unit", "amb-blurb", "amb-section__note", "amb-lede__label", "amb-lede__line", "amb-row__sub", "amb-leaf__over", "amb-leaf__facts"];
-  const SOLID = ["amb-leaf", "amb-ledger", "amb-plate", "amb-tile", "amb-list--card"];
+  const SOLID = ["amb-ledger", "amb-plate", "amb-tile", "amb-list--card"], card = is("amb-leaf"), plain = is("amb-leaf--plain");
+  /* a leaf is a surface; with no photo it wears a light, where its own two lines are drawn in the ink and no other class is */
+  const solid = (n) => { if (SOLID.some((c) => n.cls.includes(c) || within(n, c))) return true; let l = n; while (l && !(l.cls && card(l))) l = l.parent; return !!l && (!plain(l) || n.cls.includes("amb-leaf__over") || n.cls.includes("amb-leaf__facts")); };
   const stray = find(top, (n) => n.cls.some((c) => FAMILY.test(c)) && !n.cls.includes("amb-screen--day") && !within(n, "amb-screen--day") && !(within(n, "amb-slide--cover") && n.cls.every((c) => /^amb-window(__img)?$/.test(c))))[0];
   if (stray) bad(stray, `${stray.cls.find((c) => FAMILY.test(c))} outside a walked page: it is drawn only inside <main class="amb-screen amb-screen--day">, in a <section class="amb-part" data-mood="lagoon">. Build a walked page, or use the part this page's own kind has`);
   for (const day of find(top, is("amb-screen--day"))) {
@@ -3159,7 +3161,7 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
       }
       if (!leaf.cls.includes("amb-leaf--plain") && !els(leaf).some(is("amb-window"))) bad(leaf, `a leaf with no window: its photo comes first in it, ${WINDOW}; with no photo the leaf is <article class="amb-leaf amb-leaf--plain">`);
     }
-    for (const n of find(day, (x) => x.cls.some((c) => DIM.includes(c)))) if (!SOLID.some((c) => n.cls.includes(c) || within(n, c))) bad(n, `${n.cls.find((c) => DIM.includes(c))} straight on a part: a part's light carries the ink alone. Take the class off, or put the words in a leaf or in the ledger, which are surfaces`);
+    for (const n of find(day, (x) => x.cls.some((c) => DIM.includes(c)))) if (!solid(n)) bad(n, `${n.cls.find((c) => DIM.includes(c))} straight on a part${within(n, "amb-leaf--plain") ? "'s light, which a leaf with no photo wears too" : ""}: a part's light carries the ink alone. Take the class off, or put the words in a leaf with a photo or in the ledger, which are surfaces`);
   }
 }
 

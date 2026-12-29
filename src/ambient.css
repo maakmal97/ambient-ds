@@ -177,7 +177,7 @@
    with one line over it that says the state in words (a kicker). */
 .amb-hero--lead { align-items: flex-start; min-height: 0; padding-top: calc(var(--amb-safe-top) + var(--amb-space-7)); padding-bottom: var(--amb-space-5); padding-inline: var(--amb-space-4); text-align: start; }
 /* the room over the title grows with its letters: at twice the text they stand taller than their line, and began over the kicker's foot */
-.amb-hero--lead > .amb-hero__title { margin-top: max(var(--amb-space-1), .09em); font-size: 2.75rem; line-height: 1.02; }
+.amb-hero--lead > .amb-hero__title { margin-top: max(var(--amb-space-1), .09em); font-size: clamp(34px, 18cqi, 2.75rem); line-height: 1.02; } /* 18cqi: a place of ten letters stays whole on a phone at twice the text */
 .amb-hero__kicker { margin: 0; font-size: var(--amb-text-footnote); font-weight: var(--amb-weight-word); }
 /* 0.7.93: it stands in the row of the app bar's circles, so it stops short of those that show and goes on under itself: at a larger text it ran under them */
 .amb-hero--lead > .amb-hero__kicker { max-width: calc(100% - var(--amb-bar-room, 0px)); }
@@ -1767,7 +1767,7 @@ sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: i
 @container amb-slide (min-width: 720px) {
   .amb-slide--cover > .amb-slide__face:has(> .amb-window) { position: relative; padding-right: calc(46% + var(--amb-space-6)); }
   .amb-slide--cover > .amb-slide__face > .amb-window { position: absolute; inset: 0 0 0 auto; width: 46%; margin: 0; aspect-ratio: auto; }
-  .amb-slide--cover > .amb-slide__face > .amb-window ~ .amb-hero__title { font-size: 2.5rem; }
+  .amb-slide--cover > .amb-slide__face > .amb-window ~ .amb-hero__title { font-size: clamp(32px, 12cqi, 2.5rem); overflow-wrap: anywhere; }
 }
 @supports (zoom: tan(atan2(1px, 1px))) {
   @container amb-slide (min-width: 960px) {
