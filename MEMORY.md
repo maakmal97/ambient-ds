@@ -91,8 +91,9 @@ The loop is CLAUDE.md section 2. What has cost time, by where it bites:
   `scripts/face.mjs` gives it Selawik, Segoe UI's own widths: run the shoot in it and every look is green. Keep the shots in the scratchpad and
   never commit them. Playwright's WebKit and Firefox are not installed there: GitHub's run has both (`ci.yml`), and `scripts/engines.mjs` drives
   Firefox and WebKitGTK by WebDriver where they are.
-- **GitHub's minutes.** The repo is private, so they are counted. `ci.yml` runs the browsers on a pull request that changes what is drawn and
-  nowhere else: a "drawn" or "engines" job marked skipped means that, and is not a check left out. Finish, then push once.
+- **GitHub's minutes.** The repo is public since 29 Dec 2026 (his word), so they are free and all it holds can be read. `ci.yml` runs the
+  browsers on a pull request that changes what is drawn and nowhere else: a "drawn" or "engines" job marked skipped means that, and is not a
+  check left out. Finish, then push once.
 - **Ports.** Another session may hold 4173 or 4174: take another. Never 4190 (WebKit blocks it).
 - **The policy.** The specimen is served under `style-src 'self'`: `addStyleTag` is refused. Serve a consumer's rule as a file of the
   page's origin with `page.route` and add a `<link>`.
