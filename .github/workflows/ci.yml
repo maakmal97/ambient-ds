@@ -1,7 +1,8 @@
 # The loop's proofs (CLAUDE.md section 2) on GitHub's machine, for every pull request and every push to main. It publishes nothing.
-# This repository is private, so its minutes are counted: the browsers run on a pull request (or by hand), and only where something a
-# browser draws or measures it by has changed. A "drawn" or "engines" job shown as skipped says just that. They start beside the files' own
-# checks, never after them: those take four minutes and failed in none of the 21 runs of 27 and 28 Dec 2026.
+# The browsers run on a pull request (or by hand), and only where something a browser draws or measures it by has changed. A "drawn" or
+# "engines" job shown as skipped says just that. They start beside the files' own checks, never after them: those take two minutes and
+# failed in none of the 21 runs of 27 and 28 Dec 2026. A public repository's machines are free and have four cores: six run the looks,
+# three at once on each. Private again, they have two cores and every minute is counted, so go back to fewer.
 name: CI
 
 on:
@@ -18,7 +19,7 @@ permissions:
   contents: read
 
 jobs:
-  # a job of seconds, on the one-core machine at a third of the price; a push to main asks nothing, so the browsers stand down with it
+  # a job of seconds, on the one-core machine; a push to main asks nothing, so the browsers stand down with it
   what:
     if: github.event_name != 'push'
     runs-on: ubuntu-slim
@@ -67,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ['1/4', '2/4', '3/4', '4/4']
+        part: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -88,7 +89,7 @@ jobs:
         run: |
           node scripts/serve.mjs 4173 &
           sleep 1
-          node scripts/shoot.mjs 4173 --real --shard ${{ matrix.part }} --jobs 2 --out "$RUNNER_TEMP/shots"
+          node scripts/shoot.mjs 4173 --real --shard ${{ matrix.part }} --jobs 3 --out "$RUNNER_TEMP/shots"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
