@@ -176,7 +176,8 @@
 /* 0.7.66, the owner's pick of 21 Dec 2026 ("Build this look"): a place's title large and at the start, as the best-known apps set theirs,
    with one line over it that says the state in words (a kicker). */
 .amb-hero--lead { align-items: flex-start; min-height: 0; padding-top: calc(var(--amb-safe-top) + var(--amb-space-7)); padding-bottom: var(--amb-space-5); padding-inline: var(--amb-space-4); text-align: start; }
-.amb-hero--lead > .amb-hero__title { margin-top: var(--amb-space-1); font-size: 2.75rem; line-height: 1.02; }
+/* the room over the title grows with its letters: at twice the text they stand taller than their line, and began over the kicker's foot */
+.amb-hero--lead > .amb-hero__title { margin-top: max(var(--amb-space-1), .09em); font-size: 2.75rem; line-height: 1.02; }
 .amb-hero__kicker { margin: 0; font-size: var(--amb-text-footnote); font-weight: var(--amb-weight-word); }
 /* 0.7.93: it stands in the row of the app bar's circles, so it stops short of those that show and goes on under itself: at a larger text it ran under them */
 .amb-hero--lead > .amb-hero__kicker { max-width: calc(100% - var(--amb-bar-room, 0px)); }
@@ -210,7 +211,8 @@
 /* the one figure a screen leads with: what it is, the figure, one line on it, then one or two actions (the first the way forward) */
 .amb-lede { display: grid; margin: 0 var(--amb-space-4); }
 .amb-lede__label { margin: 0; font-size: var(--amb-text-footnote); font-weight: 600; color: var(--amb-ink-2); }
-.amb-lede__figure { margin: 2px 0 0; font-size: clamp(var(--amb-text-title1), 14cqi, 4rem); font-weight: var(--amb-weight-poster); line-height: 1.05; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* 12cqi: a sum of seven digits under nought, its code small, is on one line on a phone 360px wide, in a pane too */
+.amb-lede__figure { margin: 2px 0 0; font-size: clamp(var(--amb-text-title1), 12cqi, 4rem); font-weight: var(--amb-weight-poster); line-height: 1.05; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .amb-lede__line { margin: var(--amb-space-1) 0 0; font-size: var(--amb-text-subhead); line-height: 1.4; color: var(--amb-ink-2); }
 /* 0.7.94: on a phone of 320px with the text twice as large a figure of ten characters broke in its middle: it is a size smaller there */
 @container amb (max-width: 10rem) { .amb-lede__figure { font-size: var(--amb-text-title2); } }
@@ -3221,7 +3223,7 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   .amb-shell--rail > .amb-screen { --amb-inset-l: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap) + var(--amb-safe-left)); padding-bottom: calc(var(--amb-space-6) + var(--amb-safe-bottom)); scroll-padding-bottom: 0; }
   .amb-shell--rail > .amb-appbar { left: calc(var(--amb-rail-w) + var(--amb-dock-inset) + var(--amb-rail-gap)); }
   .amb-split { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; gap: var(--amb-space-6); }
-  /* 0.7.71: a lede in a split's column. The figure is sized from the shell (10cqi), and from 960px a column is a third of it, so a sum of 12
+  /* 0.7.71: a lede in a split's column. The figure is sized from the shell (12cqi), and from 960px a column is a third of it, so a sum of 12
      characters broke in two at 48px (Salt Counter's Home, 264px of column at 960 and 330 at 1180): there it is the large size, 34px, and it
      grows with the reader's text to 45px, the most at which those 12 stand whole in that column (0.7.94) */
   .amb-split > .amb-stack .amb-lede__figure { font-size: clamp(var(--amb-text-title2), 45px, var(--amb-text-large)); }

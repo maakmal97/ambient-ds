@@ -3,6 +3,35 @@
 Newest first. One entry a version: what changed, why, how it was proved, what was not. Before 0.7.84: `docs/HISTORY-to-0.7.83.md`, and
 before 0.7.36 `docs/HISTORY-from-MEMORY.md`.
 
+## 0.8.0, the raise: calm light, light type, open figures, and a page that is walked through (29 Dec 2026 MYT)
+
+The owner asked how Ambient could look like the best hotels' sites, saw a first trial, and said it was fit for purpose but no "flagship, state of the
+art website that still applies and is consistent with the entire design system". Shown the raised look on the client page and on the system's own
+pages, he answered "Raise all of Ambient" (29 Dec 2026).
+
+What it draws on, read that day: aman.com, rosewoodhotels.com, maybourne.com, mandarinoriental.com, editionhotels.com and apple.com. One large picture at
+a time, thin large letters, few words, room instead of rules, and light that turns slowly as the page is read. No brand's colour, face or mark is taken.
+
+- **Calm light.** A mesh, a deck's cover and a wash are the mood's own stops thinned with their own base (`SHARE` in `src/palette.mjs`:
+  `--amb-air-*`, `--amb-lit-*`, `--amb-still-*`; a slide and a sheet of paper with their surface, `--amb-sheet-*`) over wider ellipses, so the light has no edge. Every share is a blend that the build already measured.
+- **The bigger the type, the lighter**: 300 from 34px, 400 from 20px, 500 for a leading word (`--amb-weight-poster`, `-title`, `-word`). A place's title
+  is 44px, a document's 32 to 64px, a lead figure larger than it was.
+- **A box is earned.** On a document and a slide a tile stands open under a hairline; what is pressed, filled in or lifted off the page keeps its box. A
+  document's sections part by room, with no rule over a heading. Pictures, panes and slides take the 32px corner, a row's thumb 14px.
+- **A page that is walked through** (`amb-screen--day`, `specimen/day.html`), for a person who chooses from two to twelve things: a poster, large figures,
+  leaves held one over the next, a ledger, and the night. Its light turns part by part on the page's own scroll, in CSS alone; with reduced motion, in
+  print, held on its side or in a browser with no scroll clock it stands still with every word drawn. The builder refuses twelve ways to break one and
+  the guide teaches it: the smallest model built a sound one from the guide alone at its first try.
+- **What an app sees at its next pull**: the lighter type and the calmer light, larger lead figures and a 44px place title. No class and no token is
+  taken away, and nothing of an app's own moves unless it drew over the mesh by hand, as Money QR's sky does.
+- Proved, in Chromium: 240 checks; 2,675 cases of the builder, each new refusal seen to fail when it is taken out; 181 looks, of which 14 were
+  re-measured and one is new (0.8.0's walked page: contrast at nightfall over a short ledger, a held leaf over the bar in short wide windows, print
+  with no figure over another, a long name at 320px with the text twice as large); 61 single breaks, each caught. A fresh reviewer sampled the text
+  and the marks over the four moods, both modes and every minute of a turn: the lowest is 4.59 to 1 for words and 3.09 to 1 for marks.
+- Found on the way and mended: a slide and a sheet of paper had kept the old strong light; a tile's figure ran 11px into its padding at 390px; a lead
+  figure of seven digits under nought broke over two lines on a phone; two figures could print one over the other.
+- Not proved: on a phone, in Safari itself, or with a screen reader. Firefox and WebKit are read by GitHub's run alone.
+
 ## 0.7.96, an icon for each kind of alert (28 Dec 2026 MYT)
 
 Salt Admin's owner asked for alerts that are told apart at a glance, with what matters most marked by itself (28 Dec 2026).
