@@ -3761,7 +3761,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 .amb-leaf--more { grid-template-rows: minmax(120px, 1.5fr) minmax(84px, .7fr) auto; }
 .amb-leaf__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--amb-space-1); padding: var(--amb-space-5) var(--amb-space-5) var(--amb-space-6); }
 .amb-leaf__over { margin: 0; font-size: var(--amb-text-subhead); font-weight: var(--amb-weight-word); color: var(--amb-accent); }
-.amb-leaf__title { margin: 0; font-size: var(--amb-text-title2); font-weight: var(--amb-weight-title); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.amb-leaf__title { margin: 0; font-size: var(--amb-text-title2); font-weight: var(--amb-weight-title); line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
 .amb-leaf__figure { margin: var(--amb-space-2) 0 0 -.03em; font-size: var(--amb-text-price); font-weight: var(--amb-weight-poster); line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .amb-leaf__facts { margin: var(--amb-space-3) 0 0; font-size: var(--amb-text-subhead); line-height: 1.5; color: var(--amb-ink-2); text-wrap: pretty; }
 .amb-leaf__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--amb-space-1); padding-top: var(--amb-space-1); }
@@ -3838,8 +3838,12 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
     .amb-part--night { padding-top: 24dvh; }
     .amb-part + .amb-part--night::before { animation-range: entry 0% entry 40%; }
     /* the bar goes once what it leads to has come up */
-    .amb-shell:has(> .amb-screen--day) { timeline-scope: --amb-goal; }
+    .amb-shell:has(> .amb-screen--day) { timeline-scope: --amb-goal, --amb-night; }
     .amb-part.amb-part--goal { view-timeline-name: --amb-part, --amb-goal; }
+    .amb-part.amb-part--night { view-timeline-name: --amb-part, --amb-night; }
+    .amb-part.amb-part--goal.amb-part--night { view-timeline-name: --amb-part, --amb-goal, --amb-night; }
+    /* over a short ledger the goal's words are still in view when night falls, so they go with the first of it */
+    .amb-part--goal:not(.amb-part--night) > .amb-poster { animation: amb-rise linear both, amb-leave linear both; animation-timeline: view(), --amb-night; animation-range: entry 0px entry 170px, entry 0% entry 12%; }
     .amb-screen--day ~ .amb-dock { animation: amb-sink linear both; animation-timeline: --amb-goal; animation-range: entry 45% entry 80%; }
     .amb-screen--day ~ .amb-dock:focus-within { animation: none; }
 
