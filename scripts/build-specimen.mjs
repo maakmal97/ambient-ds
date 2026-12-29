@@ -1527,6 +1527,52 @@ const kindPanel = (key, mode) => {
 };
 const kindPanels = `<div class="spec-grid">\n${Object.keys(CONTRAST.moods).flatMap((k) => ["light", "dark"].map((mode) => kindPanel(k, mode))).join("\n")}\n</div>`;
 
+/* 0.8.0, a page that is walked through (amb-screen--day): something shown to a person who chooses. Every part of it stands here once: the opening
+   with its window and its saying, the figures, the four leaves (one thing, two that share a photo, one with more photos, one with none), the
+   sheet of rows that opens each leaf, the last part by night, and the bar that goes once the sheet has come. Invented, on the drawn pictures */
+const window_ = (file, w, h, alt, o = {}) => `<figure class="amb-window${o.wide ? " amb-window--wide" : ""}"><img class="amb-window__img" src="./${file}.svg" width="${w}" height="${h}" alt="${alt}">${o.name ? `<figcaption class="amb-window__name">${o.name}</figcaption>` : ""}</figure>`;
+const poster = (over, title, line, id = "") => `<header class="amb-poster"><p class="amb-poster__over">${over}</p>${id ? `<h2 class="amb-poster__title" id="${id}">${title}</h2>` : `<h1 class="amb-poster__title">${title}</h1>`}${line ? `<p class="amb-poster__line">${line}</p>` : ""}</header>`;
+const ROOMS = [
+  { name: "Quay Room", bed: "1 double bed", facts: "1 double bed. Up to 2 guests. 24 m\u00b2. A window over the quay.", sum: 210, pic: ["photo-wide", 1600, 900, "A drawn picture in three bands"] },
+  { name: "Garden Room", bed: "2 single beds", facts: "2 single beds. Up to 2 guests. 26 m\u00b2.", sum: 225, pic: ["photo-tall", 900, 1600, "A drawn picture, tall"] },
+  { name: "Garden Room with a sofa bed", bed: "2 single beds and a sofa bed", facts: "2 single beds and a sofa bed. Up to 3 guests. 30 m\u00b2.", sum: 255, pic: ["photo-tall", 900, 1600, "A drawn picture, tall"], card: 2 },
+  { name: "Lantern Suite", bed: "1 king bed", facts: "1 king bed. Up to 3 guests. 48 m\u00b2. A room to sit in, and a bath.", due: "MYR 100.00 refundable deposit, at check-in.", sum: 340, pic: ["picture-wide", 1600, 900, "A drawn picture, wide"], more: [["photo-wide", 1600, 900, "A drawn picture in three bands"], ["picture-tall", 900, 1600, "A drawn picture, tall"]] },
+  { name: "Loft over the boathouse", bed: "2 double beds", facts: "2 double beds. Up to 4 guests. Its photos come with the new windows, in December.", sum: 390 },
+];
+const roomSays = (r, i) => `<p class="amb-leaf__over">Room ${i + 1}</p><h3 class="amb-leaf__title">${r.name}</h3><p class="amb-leaf__figure">MYR ${f2(r.sum)}</p><p class="amb-leaf__facts">${r.facts}</p>${r.due ? `<p class="amb-leaf__facts">${r.due}</p>` : ""}`;
+const leaf = (r, i) => {
+  const mate = ROOMS.findIndex((x) => x.card === i + 1);
+  return `<li class="amb-leaves__item" id="room-${i + 1}"><article class="amb-leaf${r.more ? " amb-leaf--more" : r.pic ? "" : " amb-leaf--plain"}">${r.pic ? window_(...r.pic) : ""}${r.more ? `<div class="amb-leaf__pair">${r.more.map((x) => window_(...x)).join("")}</div>` : ""}<div class="amb-leaf__body">${mate < 0 ? roomSays(r, i) : `<div class="amb-leaf__two"><div>${roomSays(r, i)}</div><div>${roomSays(ROOMS[mate], mate)}</div></div>`}</div></article></li>`;
+};
+const ledgerRow = (r, i) => `<li><a class="amb-row" href="#room-${r.card || i + 1}"><span class="amb-thumb"${r.pic ? "" : ' aria-hidden="true"'}>${r.pic ? `<img src="./${r.pic[0]}.svg" alt="" width="56" height="56">` : ic("bed")}</span>${text(`${i + 1}. ${r.name}`, r.bed)}<span class="amb-row__trail"><span class="amb-row__amount">${f2(r.sum)}</span></span></a></li>`;
+const walked = `<div class="amb-shell" data-mood="lagoon">
+<main class="amb-screen amb-screen--docked amb-screen--day">
+<section class="amb-part amb-part--open" data-mood="lagoon">
+${poster("Fri 20 to Sun 22 Nov 2026, for two guests", "Two nights by the harbour", `Five rooms at Sample House, from MYR ${f2(ROOMS[0].sum)} for both nights.`)}
+${window_("photo-wide", 1600, 900, "A drawn picture in three bands", { wide: true, name: "The quay" })}
+<p class="amb-say"><span class="amb-say__line">Breakfast is on the quay from seven.</span> <span class="amb-say__line">The boats leave from the same steps.</span></p>
+</section>
+<section class="amb-part" data-mood="slate" aria-labelledby="near">
+${poster("Where it is", "Close to Sample Hall", "1 Sample Quay. Straight-line distances.", "near")}
+<ul class="amb-grand"><li class="amb-grand__item"><span class="amb-grand__figure">180 m</span><span class="amb-grand__name">to Sample Hall</span></li><li class="amb-grand__item"><span class="amb-grand__figure">650 m</span><span class="amb-grand__name">to the market</span></li><li class="amb-grand__item"><span class="amb-grand__figure">1.2 km</span><span class="amb-grand__name">to the station</span></li></ul>
+</section>
+<section class="amb-part" data-mood="flare" aria-labelledby="rooms">
+${poster("Check in from 15:00 on Fri 20 Nov", "Five rooms", "Lowest price first. Each price is for both nights.", "rooms")}
+<ol class="amb-leaves">${ROOMS.map((r, i) => (r.card ? "" : leaf(r, i))).join("")}</ol>
+</section>
+<section class="amb-part amb-part--goal" data-mood="dusk" aria-labelledby="compare">
+${poster("Two nights, in MYR", "Side by side", "", "compare")}
+<div class="amb-ledger" id="prices"><ol class="amb-list">${ROOMS.map(ledgerRow).join("")}</ol></div>
+</section>
+<section class="amb-part amb-part--night" data-mood="dusk" data-theme="dark" aria-labelledby="reply">
+${poster("To book", "Reply with the number you like", "", "reply")}
+<ul class="amb-notes-plain"><li>Payment confirms the booking, if the room is still free at that moment.</li><li>Check out by 11:00 on Sun 22 Nov 2026.</li><li>Room 4 has a MYR 100.00 refundable deposit at check-in.</li></ul>
+<p class="amb-poster__over">Prices as at 14 Nov 2026.</p>
+</section>
+</main>
+<div class="amb-dock"><div class="amb-mini"><span class="amb-mini__text"><span class="amb-mini__title">Sample House</span><span class="amb-mini__sub">Five rooms, from MYR ${f2(ROOMS[0].sum)}</span></span><a class="amb-pill amb-pill--sm" href="#prices">Compare prices</a></div></div>
+</div>`;
+
 export const DOCS = [
   { file: "report", name: "DocReport", title: "A report", attrs: 'data-mood="dusk"', says: "The finding as the headline, four figures with what each rests on, a verdict, the financial table, before and after, a long ledger whose head stays in view, findings by severity, and the evidence.",
     body: `${docHero("Report, 12 Nov 2026", `Moving the term loan to Meridian Bank saves ${myr(L.net)} over five years`, `The rate falls by ${Math.round((L.now - L.after) * 100)} bp and the costs of moving are won back in month ${L.payback}. One condition: the break fee is confirmed in writing first.`, "Sample Trading Sdn Bhd. Figures as at 31 Oct 2026.")}
@@ -1584,6 +1630,8 @@ ${ratesStrip}
     body: stayBrief },
   { file: "system", name: "DocSystem", whole: true, title: "A system explained", attrs: 'data-mood="slate"', says: "How an invented shop's parts talk: an architecture map of three places, six boxes and six roads read against its key, a change followed through those places step by step with the slow stop marked, and the keys named, never given.",
     body: systemDoc },
+  { file: "day", name: "DocDay", title: "A page that is walked through", attrs: 'data-mood="lagoon"', whole: true, says: "One thing a person chooses from, a part at a time: an opening over a photo, distances as large as the screen lets them be, a card for each room that is held while the next comes over it, a sheet of prices whose rows open each card, and how to book. The light turns as it is read.",
+    body: walked }
 ];
 
 const parts = `<section id="parts" class="spec-anchor">
@@ -1900,9 +1948,9 @@ ${frame("Vault: home on a wide screen. This frame is as wide as the page gives i
 <div class="amb-dock">${mini}${tabbar("Accounts")}</div>`, "spec-frame--wide")}
 </div>
 <div class="spec-block spec-pad">
-<h3 class="spec-h3">Documents, a dashboard, a deck, a paper, a work screen and a stay brief</h3>
-<p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. A deck is the same shell holding slides, and a paper the same shell holding a sheet for print. A stay brief is a document whose sections hold a place: a path of stops, a Wi-Fi card, and a map read against its key. Each opens as a page of its own.</p>
-<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : d.file === "deck" ? "grid" : d.file === "work" ? "check" : d.file === "stay" ? "home" : d.file === "system" ? "laptop" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
+<h3 class="spec-h3">Documents, a dashboard, a deck, a paper, a work screen, a stay brief and a page that is walked through</h3>
+<p class="spec-note">A document is one shell with no frame: it fills the window, its headline states the finding, and from 960px its contents stand beside it. A dashboard is the same shell with a grid of panes under the headline: one column on a phone, twelfths from 960px. A deck is the same shell holding slides, and a paper the same shell holding a sheet for print. A stay brief is a document whose sections hold a place: a path of stops, a Wi-Fi card, and a map read against its key. A page that is walked through is one long screen in parts, each with its own light, for something a person chooses from. Each opens as a page of its own.</p>
+<ul class="amb-list amb-list--ruled">${DOCS.map((d) => `<li><a class="amb-row" href="./${d.file}.html">${thumb(ic(d.file === "dashboard" ? "chart" : d.file === "deck" ? "grid" : d.file === "work" ? "check" : d.file === "stay" ? "home" : d.file === "day" ? "bed" : d.file === "system" ? "laptop" : "doc"), /data-mood="([a-z]+)"/.exec(d.attrs)[1])}${text(d.title, d.says)}<span class="amb-row__trail">${ic("next")}</span></a></li>`).join("")}</ul>
 </div>
 </section>`;
 
