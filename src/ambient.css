@@ -29,8 +29,8 @@
    broke short names in Salt's pages, the review's measure), so a long path never pushes a page sideways */
 :where(.amb) code { font-family: var(--amb-font-mono); font-size: max(12px, 1em); overflow-wrap: break-word; }
 /* in the second ink, which measures 4.5:1 or more on every ground a sentence stands on (build-tokens.mjs), so the mono face at 400 does
-   not read as heavy as strong beside the text face (Fable's design review); on the mesh and the flood the ink alone is set (rule 4) */
-:where(.amb code:not(.amb-mesh *, .amb-slide__head *, .amb-slide--break *)) { color: var(--amb-ink-2); }
+   not read as heavy as strong beside the text face (Fable's design review); on the mesh, the flood and a walked page's part the ink alone is set (rule 4) */
+:where(.amb code:not(.amb-mesh *, .amb-slide__head *, .amb-slide--break *, .amb-part *)) { color: var(--amb-ink-2); }
 /* and each control states its own face and colour too, so an app's bare `button { ... }`, loaded
    before this file or after it, cannot reach in and change them */
 .amb-pill, .amb-circle, .amb-chip, .amb-more, .amb-segment__opt, .amb-plate__row, .amb-input, .amb-tab, .amb-action, .amb-handle, .amb-row, .amb-row__main, .amb-msg__text { font-family: inherit; }
@@ -273,9 +273,9 @@
 /* 0.7.18: the action that commits and cannot be taken back (Cancel order, Discard), the state's own red under the accent's ink */
 .amb-pill--danger { background: var(--amb-neg); color: var(--amb-on-accent); }
 .amb-pill--quiet { border-color: var(--amb-line-field); background: none; color: var(--amb-ink); }
-/* 0.7.53: a filled pill standing on the mesh (a hero's cluster, a cover, a section break, a slide's head on its flood) is
+/* 0.7.53: a filled pill standing on the mesh (a hero's cluster, a cover, a section break, a slide's head on its flood, a walked page's part) is
    the accent or the state's red, which the mesh does not hold at 3:1, so its rim is the ink, measured on every stop and blend */
-:is(.amb-mesh, .amb-slide--break > .amb-slide__face, .amb-slide__head) .amb-pill:not(.amb-pill--quiet, .amb-pill--bar, [aria-pressed]) { border-color: var(--amb-ink); }
+:is(.amb-mesh, .amb-slide--break > .amb-slide__face, .amb-slide__head, .amb-part) .amb-pill:not(.amb-pill--quiet, .amb-pill--bar, [aria-pressed]) { border-color: var(--amb-ink); }
 .amb-pill--sm { min-height: var(--amb-tap); padding-inline: var(--amb-space-4); font-size: var(--amb-text-subhead); }
 .amb-pill--block { display: flex; width: 100%; }
 .amb-circle {
@@ -889,7 +889,7 @@ textarea.amb-input { min-height: 96px; padding-block: 12px; resize: none; }
 /* a tile is a size container, so its figure is set from the tile's own width and holds one line where it can */
 .amb-tile { container-type: inline-size; display: grid; align-content: start; gap: var(--amb-space-1); min-width: 0; padding: 14px var(--amb-space-4); border: 1px solid var(--amb-line); border-radius: var(--amb-radius-lg); background: var(--amb-surface); box-shadow: var(--amb-shadow-card); }
 .amb-tile__label { font-size: var(--amb-text-caption); font-weight: var(--amb-weight-word); color: var(--amb-ink-2); }
-.amb-tile__figure { font-size: clamp(var(--amb-text-body), 20cqi, var(--amb-text-title1)); font-weight: var(--amb-weight-title); line-height: 1.15; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.amb-tile__figure { font-size: clamp(var(--amb-text-body), 18cqi, var(--amb-text-title1)); font-weight: var(--amb-weight-title); line-height: 1.15; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 /* a currency code before a figure: smaller and quieter than the number it leads. In a tile it
    takes a line of its own, so every tile's figure sits at the same height. */
 .amb-unit { font-size: var(--amb-text-caption); font-weight: 600; letter-spacing: 0; color: var(--amb-ink-2); }
@@ -2852,9 +2852,10 @@ polyline.amb-map__water { fill: none; stroke: var(--amb-water); stroke-width: 12
   }
 }
 /* ---- A box is earned (0.8.0, the owner's word of 29 Dec 2026) ----
-   In a document, a page of data and a deck a figure stands open under a hairline, on the wash itself, where every ink and state is measured.
+   In a document and a deck a figure stands open under a hairline, on the wash itself, where every ink and state is measured.
    What keeps a box is what is weighed (a verdict), what is compared as one (a strip), what holds something else (a pane, a plate, a card of
-   rows) and what is pressed; it has no edge and no shadow of its own there, only its ground. An app's work screens keep theirs */
+   rows) and what is pressed; it has no edge and no shadow of its own there, only its ground. An app's work screens keep theirs,
+   and so does a dashboard, whose tiles stand in one grid with its panes */
 .amb-doc .amb-tile:not(.amb-tiles--strip > .amb-tile, .amb-sheet *), .amb-slide .amb-tile:not(.amb-tiles--strip > .amb-tile) { padding: var(--amb-space-4) 0; border: 0; border-top: 1px solid var(--amb-line-field); border-radius: 0; background: none; box-shadow: none; }
 .amb-doc .amb-tile > .amb-basis, .amb-slide .amb-tile > .amb-basis { padding-top: var(--amb-space-1); border-top: 0; }
 :is(.amb-doc, .amb-slide) .amb-tiles:not(.amb-tiles--strip) { column-gap: var(--amb-space-5); }
@@ -3747,7 +3748,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 
 /* the grand figure: a distance, a sum, a count, as large as the screen lets it be */
 .amb-grand { display: grid; margin-block: 0; padding: 0; list-style: none; }
-.amb-grand__item { display: grid; gap: var(--amb-space-1); padding-block: var(--amb-space-6); border-top: 1px solid var(--amb-line-field); }
+.amb-grand__item { display: grid; gap: var(--amb-space-1); padding-block: var(--amb-space-6); border-top: 1px solid var(--amb-line); }
 .amb-grand__figure { margin-left: -.04em; font-size: var(--amb-text-grand); font-weight: var(--amb-weight-poster); line-height: .92; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
 .amb-grand__name { font-size: var(--amb-text-title3); }
 
@@ -3783,7 +3784,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 .amb-ledger .amb-row__title { -webkit-line-clamp: 3; }
 .amb-ledger .amb-row__amount { font-size: var(--amb-text-title3); font-weight: var(--amb-weight-title); letter-spacing: -.02em; }
 .amb-notes-plain { display: grid; gap: var(--amb-space-5); margin-block: 0; padding: 0; list-style: none; }
-.amb-notes-plain > li { max-width: 44ch; padding-top: var(--amb-space-4); border-top: 1px solid var(--amb-line-field); font-size: var(--amb-text-body); line-height: 1.5; }
+.amb-notes-plain > li { max-width: 44ch; padding-top: var(--amb-space-4); border-top: 1px solid var(--amb-line); font-size: var(--amb-text-body); line-height: 1.5; }
 
 @container amb (min-width: 960px) {
   .amb-part { gap: var(--amb-space-9); padding-inline: var(--amb-space-9); }
@@ -3799,6 +3800,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .amb-leaf__body > .amb-leaf__over { margin-bottom: auto; font-size: var(--amb-text-title1); font-weight: var(--amb-weight-title); letter-spacing: -.02em; }
   .amb-leaf__two { margin-block: auto 0; }
   .amb-leaf__title { font-size: var(--amb-text-large); line-height: 1.12; }
+  .amb-leaf__figure { font-size: clamp(2.25rem, 3.8cqi, 3.5rem); } /* its column is a third of the page: a price stays on one line, and the leaf over the bar */
   .amb-leaf--plain { grid-template-columns: minmax(0, 1fr); }
   .amb-leaf--more { grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr); }
   .amb-leaf--more > .amb-leaf__pair { grid-area: 2 / 1; }
@@ -3843,8 +3845,8 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
     .amb-part.amb-part--goal { view-timeline-name: --amb-part, --amb-goal; }
     .amb-part.amb-part--night { view-timeline-name: --amb-part, --amb-night; }
     .amb-part.amb-part--goal.amb-part--night { view-timeline-name: --amb-part, --amb-goal, --amb-night; }
-    /* over a short ledger the goal's words are still in view when night falls, so they go with the first of it */
-    .amb-part--goal:not(.amb-part--night) > .amb-poster { animation: amb-rise linear both, amb-leave linear both; animation-timeline: view(), --amb-night; animation-range: entry 0px entry 170px, entry 0% entry 12%; }
+    /* over a short part the words before the night are still in view when it falls, so they go with the first of it */
+    .amb-part:not(.amb-part--open):has(+ .amb-part--night) > .amb-poster { animation: amb-rise linear both, amb-leave linear both; animation-timeline: view(), --amb-night; animation-range: entry 0px entry 170px, entry 0% entry 12%; }
     .amb-screen--day ~ .amb-dock { animation: amb-sink linear both; animation-timeline: --amb-goal; animation-range: entry 45% entry 80%; }
     .amb-screen--day ~ .amb-dock:focus-within { animation: none; }
 
@@ -3860,5 +3862,5 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 }
 @media print {
   .amb-screen--day ~ .amb-dock { display: none; }
-  .amb-leaf, .amb-ledger, .amb-window { break-inside: avoid; }
+  .amb-leaf, .amb-ledger, .amb-window, .amb-poster, .amb-grand__item, .amb-notes-plain > li { break-inside: avoid; }
 }

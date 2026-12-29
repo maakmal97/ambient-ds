@@ -49,7 +49,7 @@ here first and pulled, never typed into an app.
     cover and each section break on the whole mesh, every other slide's head on the mood's flood,
     faded into the mood's wash its body stands on (the mesh again, in `--amb-wash-*`, solved so every
     ink, state, line, series and kind measured on the surface holds there; a wash is light in light,
-    so print stays light). The stylesheet draws the flood, the wash and a break's mesh, never a
+    so print stays light), each stop thinned with the surface (0.8.0, `--amb-sheet-*`). The stylesheet draws the flood, the wash and a break's mesh, never a
     class on the slide. What stands on the flood and the mesh is in `--amb-ink` alone (rule 4); the
     wash carries every ink measured on it, and its tiles stand open on it under a hairline (0.8.0): a box is for what is pressed,
     filled in or lifted off the page.

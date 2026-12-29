@@ -520,11 +520,11 @@ G2. Make one `<li class="amb-leaves__item" id="...">` for each thing, lowest pri
 G3. Hold to these rules. The builder refuses a body that breaks one of the first six, and names the line.
 
 1. Only `<section class="amb-part">` stands straight in the screen, and these classes are used on no other kind of page.
-2. With a dock, one part and only one is `amb-part--goal`: the one that holds the ledger.
+2. With a dock, one part and only one is `amb-part--goal`: the one that holds the ledger. With one thing to choose there is no ledger, and the last part, the night, is the goal.
 3. The pill's `href` is the ledger's id. Each ledger row's `href` is the id of its thing's `<li>`.
 4. Twelve leaves at most. Every thing has its `amb-leaf__title` and its `amb-leaf__figure`. A leaf with no window is `amb-leaf--plain`.
 5. A picture is a file beside the page, or `data:image/jpeg;base64,...`. In a window its `alt` says what it shows, and `width` and `height` are its own pixels; in a ledger row it is 56 by 56 with `alt=""`.
-6. Straight on a part, words are in the ink alone: no `amb-muted`, `amb-link`, `amb-basis`, `amb-pos`, `amb-neg` or `amb-warn` outside a leaf and the ledger. `data-theme` goes on the last part only.
+6. Straight on a part, words are in the ink alone: no `amb-muted`, `amb-link`, `amb-basis`, `amb-pos`, `amb-neg`, `amb-warn`, note or lede's label outside a leaf and the ledger. `data-theme` goes on the last part only.
 7. Each part has a `data-mood` of its own, so the light turns as it is read; no `data-amb-hour`.
 8. A thing's figure and name are the same in its leaf, its row, the opening line and the mini bar. A title over a part is a few words.
 

@@ -3125,7 +3125,7 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
 {
   const FAMILY = /^amb-(part|poster|window|say|grand|leaves|leaf|ledger|notes-plain)(--|__|$)/;
   /* the classes that write in a second or third ink, in the accent or in a state's colour, with no ground of their own; and what gives them one */
-  const DIM = ["amb-muted", "amb-pos", "amb-neg", "amb-warn", "amb-link", "amb-basis", "amb-unit", "amb-blurb", "amb-row__sub", "amb-leaf__over", "amb-leaf__facts"];
+  const DIM = ["amb-muted", "amb-pos", "amb-neg", "amb-warn", "amb-link", "amb-basis", "amb-unit", "amb-blurb", "amb-section__note", "amb-lede__label", "amb-lede__line", "amb-row__sub", "amb-leaf__over", "amb-leaf__facts"];
   const SOLID = ["amb-leaf", "amb-ledger", "amb-plate", "amb-tile", "amb-list--card"];
   const WINDOW = '<figure class="amb-window"><img class="amb-window__img" src="./room.jpg" width="1600" height="900" alt="What the picture shows"></figure>';
   const stray = find(top, (n) => n.cls.some((c) => FAMILY.test(c)) && !n.cls.includes("amb-screen--day") && !within(n, "amb-screen--day"))[0];
@@ -3136,6 +3136,7 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
     const parts = els(day).filter(is("amb-part")), shell = within(day, "amb-shell"), dock = shell && find(shell, is("amb-dock"))[0], goals = parts.filter(is("amb-part--goal"));
     for (const p of parts.slice(0, -1)) if (attr(p, "data-theme") !== undefined) bad(p, `data-theme on a part that is not the last: only the last part, the night (<section class="amb-part amb-part--night" data-mood="dusk" data-theme="dark">), is held to one mode. Take it off`);
     if (dock && goals.length !== 1) bad(goals[1] || day, `${goals.length ? goals.length + " parts take" : "no part takes"} amb-part--goal on a page with a bar: the bar leaves when the goal comes, so one part, and only one, the part that holds the <div class="amb-ledger">, is <section class="amb-part amb-part--goal" data-mood="dusk">. With no bar, none is needed`);
+    for (const g of dock ? goals : []) if (g !== parts.at(-1) && !find(g, is("amb-ledger")).length) bad(g, `a goal with no ledger: the bar leaves for what the page leads to, the part that holds the <div class="amb-ledger">. With one thing to choose and nothing to compare, the last part, the night, is the goal`);
     const leads = [...(dock ? find(dock, (n) => n.tag === "a" && n.cls.includes("amb-pill")) : []), ...find(day, is("amb-ledger")).flatMap((l) => find(l, (n) => n.tag === "a" && n.cls.includes("amb-row")))];
     for (const a of leads) {
       const to = (attr(a, "href") || "").trim();
