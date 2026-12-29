@@ -1100,6 +1100,13 @@ for (const n of find(top, (x) => x.cls.some((c) => COL.test(c)))) {
     if (sum > 100 || (sum > 80 && hs.length > words.length) || words.every((h) => colShare(h))) bad(t, `a table whose shares come to ${sum} in the hundred${words.every((h) => colShare(h)) ? " with no column of words left to take the rest" : ""}: leave one column of words without a share (the first, which names each line, is the usual one), and room for its figures`);
   }
 }
+/* ---- a photo that fills its box (amb-window): in a walked page, and first on a deck's cover ---- */
+const WINDOW = '<figure class="amb-window"><img class="amb-window__img" src="./room.jpg" width="1600" height="900" alt="What the picture shows"></figure>';
+for (const w of find(top, is("amb-window"))) {
+  const im = els(w).find((k) => k.tag === "img" && k.cls.includes("amb-window__img"));
+  const gone = !im ? ["image"] : ["alt", "width", "height"].filter((a) => (a === "alt" ? !(attr(im, a) || "").trim() : !/^[1-9]\d*$/.test(attr(im, a) || "")));
+  if (gone.length) bad(im || w, `a window with no ${gone.join(" and no ")}: it holds one picture that says what it shows and its own size in pixels, ${WINDOW}`);
+}
 /* ---- a deck: one shell, one deck, the cover first, then slides that each make one point ---- */
 const decks = find(top, is("amb-deck")), papers = find(top, is("amb-paper")), covers = find(top, is("amb-hero--cover")), shells = count(/class="[^"]*\bamb-shell\b/g);
 for (const s of find(top, is("amb-slide"))) if (!s.parent.cls.includes("amb-deck")) { bad(s, 'a slide outside a deck: every <section class="amb-slide"> stands in the page\'s one <div class="amb-deck">, a deck of one slide included'); break; }
@@ -1127,8 +1134,9 @@ if (decks.length) {
     if (face.cls.includes("amb-mesh") !== cover) bad(face, cover ? 'the cover\'s face takes the mesh: <div class="amb-slide__face amb-mesh">' : `slide ${n} takes amb-mesh: only the cover's face does. The stylesheet draws every other slide's flood itself (behind a slide's head, across a section break), so take the class out: on the mesh nothing but the ink reads, and a slide's body holds other inks`);
     const f = els(face), only = (list) => f.every((k) => list.some((c) => k.cls.includes(c)));
     if (cover) {
-      const t = f.find(is("amb-hero__title"));
-      if (!t || t.tag !== "h1" || !only(["amb-chip", "amb-hero__title", "amb-hero__sub", "amb-hero__time"])) bad(s, 'on the cover stand only a chip, the title, a line under it and whose deck it is: <span class="amb-chip amb-chip--glass">, <h1 class="amb-hero__title">, <p class="amb-hero__sub"> and <p class="amb-hero__time">');
+      const t = f.find(is("amb-hero__title")), pics = f.filter(is("amb-window"));
+      if (pics.length > 1 || (pics.length && f[0] !== pics[0])) bad(s, `a cover holds at most one photo, before its words: ${WINDOW}`);
+      if (!t || t.tag !== "h1" || !only(["amb-window", "amb-chip", "amb-hero__title", "amb-hero__sub", "amb-hero__time"])) bad(s, 'on the cover stand only a photo, a chip, the title, a line under it and whose deck it is: <figure class="amb-window">, <span class="amb-chip amb-chip--glass">, <h1 class="amb-hero__title">, <p class="amb-hero__sub"> and <p class="amb-hero__time">');
       else if (said(t).split(" ").length < 4) bad(t, `the cover's title reads "${said(t)}": it states the finding as a sentence (Moving the loan saves MYR 270,000.00 over five years), not the name of the subject. The subject goes in the chip above it`);
       return;
     }
@@ -3127,8 +3135,7 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
   /* the classes that write in a second or third ink, in the accent or in a state's colour, with no ground of their own; and what gives them one */
   const DIM = ["amb-muted", "amb-pos", "amb-neg", "amb-warn", "amb-link", "amb-basis", "amb-unit", "amb-blurb", "amb-section__note", "amb-lede__label", "amb-lede__line", "amb-row__sub", "amb-leaf__over", "amb-leaf__facts"];
   const SOLID = ["amb-leaf", "amb-ledger", "amb-plate", "amb-tile", "amb-list--card"];
-  const WINDOW = '<figure class="amb-window"><img class="amb-window__img" src="./room.jpg" width="1600" height="900" alt="What the picture shows"></figure>';
-  const stray = find(top, (n) => n.cls.some((c) => FAMILY.test(c)) && !n.cls.includes("amb-screen--day") && !within(n, "amb-screen--day"))[0];
+  const stray = find(top, (n) => n.cls.some((c) => FAMILY.test(c)) && !n.cls.includes("amb-screen--day") && !within(n, "amb-screen--day") && !(within(n, "amb-slide--cover") && n.cls.every((c) => /^amb-window(__img)?$/.test(c))))[0];
   if (stray) bad(stray, `${stray.cls.find((c) => FAMILY.test(c))} outside a walked page: it is drawn only inside <main class="amb-screen amb-screen--day">, in a <section class="amb-part" data-mood="lagoon">. Build a walked page, or use the part this page's own kind has`);
   for (const day of find(top, is("amb-screen--day"))) {
     const odd = els(day).find((k) => !k.cls.includes("amb-part"));
@@ -3151,11 +3158,6 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
         if (gone.length) bad(h, `${h === leaf ? "a leaf" : "a half of a leaf"} with no ${gone.join(" and no ")}: each thing to choose says its name and its figure, <h3 class="amb-leaf__title">Quay Room</h3><p class="amb-leaf__figure">MYR 210.00</p>${h === leaf ? "" : ", each half of amb-leaf__two in a <div> of its own"}`);
       }
       if (!leaf.cls.includes("amb-leaf--plain") && !els(leaf).some(is("amb-window"))) bad(leaf, `a leaf with no window: its photo comes first in it, ${WINDOW}; with no photo the leaf is <article class="amb-leaf amb-leaf--plain">`);
-    }
-    for (const w of find(day, is("amb-window"))) {
-      const im = els(w).find((k) => k.tag === "img" && k.cls.includes("amb-window__img"));
-      const gone = !im ? ["image"] : ["alt", "width", "height"].filter((a) => (a === "alt" ? !(attr(im, a) || "").trim() : !/^[1-9]\d*$/.test(attr(im, a) || "")));
-      if (gone.length) bad(im || w, `a window with no ${gone.join(" and no ")}: it holds one picture that says what it shows and its own size in pixels, ${WINDOW}`);
     }
     for (const n of find(day, (x) => x.cls.some((c) => DIM.includes(c)))) if (!SOLID.some((c) => n.cls.includes(c) || within(n, c))) bad(n, `${n.cls.find((c) => DIM.includes(c))} straight on a part: a part's light carries the ink alone. Take the class off, or put the words in a leaf or in the ledger, which are surfaces`);
   }

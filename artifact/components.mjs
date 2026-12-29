@@ -1330,6 +1330,7 @@ export const COMPONENTS = [
       "On its face stand only these four, in this order: `<span class=\"amb-chip amb-chip--glass\">` (what this is and its date: `Deck, 13 Nov 2026`), `<h1 class=\"amb-hero__title\">`, `<p class=\"amb-hero__sub\">` (what follows from the finding, and any condition, in one or two sentences) and `<p class=\"amb-hero__time\">` (whose deck it is, and for whom). The chip, the sub and the time may be left out; nothing else may be added. The builder refuses anything else.",
       "The `<h1>` states the finding as a sentence with its figure: `Moving the term loan to Meridian Bank saves MYR 270,000.00 over five years`. Never the name of the subject. The builder refuses a title of fewer than four words.",
       "These are the same four lines as a document's headline (see Headline): a deck and the paper behind it open with the same words.",
+      "A deck about a place or a thing may open with one photo, first on the face, before the words: `<figure class=\"amb-window\"><img class=\"amb-window__img\" src=\"./place.jpg\" width=\"1600\" height=\"900\" alt=\"What the picture shows\"></figure>`. It fills the right of the slide edge to edge, and stands over the words on a phone. No words go on it.",
       "The cover has no head, no body and no foot, and shows no number.",
       "On the mesh only the ink reads: never `amb-muted`, `amb-pos`, `amb-neg` or a second chip on the cover.",
     ],

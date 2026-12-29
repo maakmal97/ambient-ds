@@ -13,6 +13,8 @@ const body = (f) => /(<div class="amb-shell"[\s\S]*<\/div>)\s*<script src="\.\/a
 const day = body("day"), report = body("report"), plan = body("plan"), dash = body("dashboard"), deck = body("deck"), paper = body("paper"), stay = body("stay"), sys = body("system");
 /* the work screen is the whole window: its shell, its sheet and its toast */
 const work = /(<div class="amb-shell amb-shell--rail"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", "work.html"), "utf8"))[1];
+/* the photo a deck's cover may open with */
+const COVER_PHOTO = '<figure class="amb-window"><img class="amb-window__img" src="./photo-wide.svg" width="1600" height="900" alt="A drawn picture in three bands"></figure>';
 /* the paper's cover, to take away or to set inside the sheet */
 const COVER = /<header class="amb-hero amb-hero--doc amb-hero--cover[\s\S]*?<\/header>\n/;
 /* a chart of nine points, to put in place of the dashboard's first chart */
@@ -874,6 +876,11 @@ const CASES = [
   ["a chip in a slide's head", deck.replace('<header class="amb-slide__head">', '<header class="amb-slide__head"><span class="amb-chip">Draft</span>'), "head holds only"],
   ["slide with no face", deck.replace('<section class="amb-slide"><div class="amb-slide__face">', '<section class="amb-slide"><div class="amb-stack">'), "holds one thing, its face"],
   ["cover's title is a label", deck.replace(/<h1 class="amb-hero__title">[^<]*<\/h1>/, '<h1 class="amb-hero__title">Refinancing review</h1>'), "states the finding"],
+  ["a cover that opens with a photo, as it may", deck.replace('<span class="amb-chip amb-chip--glass">', COVER_PHOTO + '<span class="amb-chip amb-chip--glass">'), null],
+  ["a cover with its photo after its words", deck.replace('<p class="amb-hero__time">', COVER_PHOTO + '<p class="amb-hero__time">'), "at most one photo, before its words"],
+  ["a cover with two photos", deck.replace('<span class="amb-chip amb-chip--glass">', COVER_PHOTO + COVER_PHOTO + '<span class="amb-chip amb-chip--glass">'), "at most one photo, before its words"],
+  ["a cover's photo with no words for it", deck.replace('<span class="amb-chip amb-chip--glass">', COVER_PHOTO.replace(/ alt="[^"]*"/, "") + '<span class="amb-chip amb-chip--glass">'), "a window with no alt"],
+  ["a photo that fills its box on another slide", deck.replace('<div class="amb-slide__body">', '<div class="amb-slide__body">' + COVER_PHOTO), "outside a walked page"],
   ["something else on the cover", deck.replace('<p class="amb-hero__time">', '<p class="amb-blurb">A word more.</p><p class="amb-hero__time">'), "on the cover stand only"],
   ["slide's title is a label", deck.replace("Interest falls most while the balance is highest", "The figures"), "says what the slide shows"],
   ["three parts in a slide's body", deck.replace('<ol class="amb-steps">', '<p class="amb-blurb">One.</p><p class="amb-blurb">Two.</p><ol class="amb-steps">'), "holds 3 parts"],

@@ -1751,6 +1751,9 @@ sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: i
 .amb-slide--cover .amb-hero__title { max-width: 22ch; margin-top: var(--amb-space-3); }
 .amb-slide--cover .amb-hero__sub, .amb-slide--break .amb-hero__sub { max-width: 54ch; margin-top: var(--amb-space-3); line-height: 1.45; }
 .amb-slide--cover .amb-hero__time { margin-top: var(--amb-space-4); }
+/* 0.8.0: a cover may open with one photo, edge to edge: over the words on a phone, beside them on a slide 720px wide. The mesh keeps the words' half to itself */
+.amb-slide--cover > .amb-slide__face > .amb-window { align-self: stretch; margin: calc(-1 * var(--amb-space-5)) calc(-1 * var(--amb-space-4)) auto; border-radius: 0; aspect-ratio: 4 / 3; }
+.amb-slide--cover > .amb-slide__face > .amb-window + * { margin-top: var(--amb-space-4); }
 /* the section break: a short bar, which part this is, and its name, on the whole of the mood's mesh
    (drawn with the mesh above), so the bar is the ink */
 .amb-slide--break > .amb-slide__face { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--amb-space-2); }
@@ -1759,6 +1762,12 @@ sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: i
 @container amb (min-width: 720px) {
   .amb-slide__body--two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--amb-space-6); }
   .amb-slide--break .amb-slide__title { font-size: var(--amb-text-large); }
+}
+/* asked of the slide and not of its face, whose own width is what the photo leaves of it */
+@container amb-slide (min-width: 720px) {
+  .amb-slide--cover > .amb-slide__face:has(> .amb-window) { position: relative; padding-right: calc(46% + var(--amb-space-6)); }
+  .amb-slide--cover > .amb-slide__face > .amb-window { position: absolute; inset: 0 0 0 auto; width: 46%; margin: 0; aspect-ratio: auto; }
+  .amb-slide--cover > .amb-slide__face > .amb-window ~ .amb-hero__title { font-size: 2.5rem; }
 }
 @supports (zoom: tan(atan2(1px, 1px))) {
   @container amb-slide (min-width: 960px) {
@@ -3775,15 +3784,22 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
 .amb-leaf__two > div + div { padding-top: var(--amb-space-4); border-top: 1px solid var(--amb-line); }
 .amb-leaf__two .amb-leaf__facts, .amb-leaf__two .amb-leaf__figure { margin-top: 0; }
 
-/* a leaf with no photo: what it is at the top of the card, the rest at its foot, as beside a photo from 960px */
-.amb-leaf--plain { grid-template-rows: minmax(0, 1fr); }
+/* a leaf with no photo: the light of a slide's head stands where the photo would, so the card is never blank; which one it is at the top, the rest at its foot */
+.amb-leaf--plain {
+  grid-template-rows: minmax(0, 1fr);
+  background-image:
+    radial-gradient(ellipse 96% 92% at 100% 0%, var(--amb-sheet-lit-2) 0%, transparent 100%),
+    radial-gradient(ellipse 84% 76% at 50% 40%, var(--amb-sheet-lit-3) 0%, transparent 100%),
+    radial-gradient(ellipse 120% 100% at 0% 46%, var(--amb-sheet-lit-1) 0%, transparent 100%);
+}
 .amb-leaf--plain > .amb-leaf__body { grid-template-rows: 1fr; }
+.amb-leaf--plain :is(.amb-leaf__over, .amb-leaf__facts) { color: var(--amb-ink); } /* on the light words take the full ink, as on a part */
 
 /* a sheet of rows a person decides on: solid, so nothing is read through glass */
 .amb-ledger { scroll-margin-top: calc(var(--amb-safe-top) + var(--amb-space-4) + var(--amb-travel)); overflow: hidden; padding: var(--amb-space-3) 0; border-radius: var(--amb-radius-xl); background: var(--amb-surface); box-shadow: var(--amb-shadow-float); }
 .amb-ledger > .amb-list { max-width: none; margin-inline: var(--amb-space-5); }
 .amb-ledger .amb-row { min-height: 76px; }
-.amb-ledger .amb-row__title { -webkit-line-clamp: 3; }
+.amb-ledger :is(.amb-row__title, .amb-row__sub) { -webkit-line-clamp: 3; }
 .amb-ledger .amb-row__amount { font-size: var(--amb-text-title3); font-weight: var(--amb-weight-title); letter-spacing: -.02em; }
 .amb-notes-plain { display: grid; gap: var(--amb-space-5); margin-block: 0; padding: 0; list-style: none; }
 .amb-notes-plain > li { max-width: 44ch; padding-top: var(--amb-space-4); border-top: 1px solid var(--amb-line); font-size: var(--amb-text-body); line-height: 1.5; }
@@ -3798,9 +3814,8 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .amb-grand { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--amb-space-7); }
   .amb-grand__figure { font-size: clamp(4.5rem, 9.4cqi, 9rem); }
   .amb-leaf { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: min(78dvh, 680px); }
-  .amb-leaf__body { display: flex; flex-direction: column; padding: var(--amb-space-8); }
-  .amb-leaf__body > .amb-leaf__over { margin-bottom: auto; font-size: var(--amb-text-title1); font-weight: var(--amb-weight-title); letter-spacing: -.02em; }
-  .amb-leaf__two { margin-block: auto 0; }
+  .amb-leaf__body { padding: var(--amb-space-8); }
+  .amb-leaf:not(.amb-leaf--plain) > .amb-leaf__body { align-content: end; } /* one option or two, the words stand at the foot of the photo */
   .amb-leaf__title { font-size: var(--amb-text-large); line-height: 1.12; }
   .amb-leaf__figure { font-size: clamp(36px, 3.8cqi, 56px); } /* its column is a third of the page: a price stays whole on one line at twice the text, and the leaf over the bar */
   .amb-leaf--plain { grid-template-columns: minmax(0, 1fr); }

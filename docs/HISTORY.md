@@ -19,14 +19,16 @@ a time, thin large letters, few words, room instead of rules, and light that tur
 - **A box is earned.** On a document and a slide a tile stands open under a hairline; what is pressed, filled in or lifted off the page keeps its box. A
   document's sections part by room, with no rule over a heading. Pictures, panes and slides take the 32px corner, a row's thumb 14px.
 - **A page that is walked through** (`amb-screen--day`, `specimen/day.html`), for a person who chooses from two to twelve things: a poster, large figures,
-  leaves held one over the next, a ledger, and the night. Its light turns part by part on the page's own scroll, in CSS alone; with reduced motion, in
+  leaves held one over the next (one with no photo wears a slide's light instead), a ledger, and the night. Its light turns part by part on the page's own scroll, in CSS alone; with reduced motion, in
   print, held on its side or in a browser with no scroll clock it stands still with every word drawn. The builder refuses twelve ways to break one and
   the guide teaches it: the smallest model built a sound one from the guide alone at its first try.
+- **A deck's cover may open with one photo** (`amb-window`, first on the face): over the words on a phone, the right of the slide edge to edge from
+  720px. The first page is the picture a phone shows of a PDF.
 - **What an app sees at its next pull**: the lighter type and the calmer light, larger lead figures and a 44px place title. No class and no token is
   taken away, and nothing of an app's own moves unless it drew over the mesh by hand, as Money QR's sky does.
-- Proved, in Chromium: 240 checks; 2,675 cases of the builder, each new refusal seen to fail when it is taken out; 181 looks, of which 14 were
-  re-measured and one is new (0.8.0's walked page: contrast at nightfall over a short ledger, a held leaf over the bar in short wide windows, print
-  with no figure over another, a long name at 320px with the text twice as large); 61 single breaks, each caught. A fresh reviewer sampled the text
+- Proved, in Chromium: 240 checks; 2,680 cases of the builder, each new refusal seen to fail when it is taken out; 182 looks, of which 14 were
+  re-measured and two are new (0.8.0's cover with a photo, and its walked page: contrast at nightfall over a short ledger, a held leaf over the bar in short wide windows, print
+  with no figure over another, a long name at 320px with the text twice as large); 68 single breaks, each caught. A fresh reviewer sampled the text
   and the marks over the four moods, both modes and every minute of a turn: the lowest is 4.59 to 1 for words and 3.09 to 1 for marks.
 - Found on the way and mended: a slide and a sheet of paper had kept the old strong light; a tile's figure ran 11px into its padding at 390px; a lead
   figure of seven digits under nought broke over two lines on a phone; two figures could print one over the other.
