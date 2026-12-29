@@ -37,6 +37,10 @@ older part is as it is: search `docs/HISTORY-to-0.7.83.md` for its class.
 - A wide table scrolls sideways in its own frame ("Stack, two scroll", then "Yes, extend A3" to a statement in column groups).
 - An agenda is a grid of seven from 820px of its own width. A book's line on Next 30 days may take its kind's hue; Ambient's own charts
   take no kind.
+- **"Raise all of Ambient"** (29 Dec 2026, 0.8.0), after he asked for a flagship "consistent with the entire design system": the light is
+  calm and wide, the bigger the type the lighter (300 from 34px, 400 from 20px, 500 for a leading word), figures on a document or a slide
+  stand open and only what is pressed, filled in or lifted has a box, a section parts by room and not by a rule, and a page a person
+  chooses from is walked through (`amb-screen--day`). Trials and what they drew on: `docs/HISTORY.md`, 0.8.0.
 - Every page stands on its mood and the mood may follow the hour; one accent a mood; slate never turns; a deck held dark prints dark.
 - In dark a bar that floats (the tab bar, the save bar, the rail) is the cards' own colour, never the well (27 Dec 2026).
 - A chart may carry a target line across bars, bars out of focus and a value beside each bar (25 Nov 2026).
@@ -56,6 +60,8 @@ Each is a gap to close here or a thing left out on purpose; never a reason to dr
   bar, a series of lines across bars, a second scale, text inside a drawing, more than twelve points or four series (two for bars),
   ranked bars beyond meter rows, hover.
 - In a document: a table of more than six columns; a picture beside its text; two pictures as one.
+- In a page that is walked through: more than twelve leaves, a second ledger, two pages in one, a film or a picture that moves by itself, a leaf
+  that opens, a form, the hour (its light is the page's own, part by part).
 - In a deck: a slide built up point by point, a strip of slides, a slide that scrolls, a face other than 16:9, a print of the slides with
   what is said over them. The builder counts a slide's table by its letters; nothing else on a slide is measured.
 - On a paper: a page number in the contents, a size other than A4 upright, a first page with a different head, a page mark in a browser
