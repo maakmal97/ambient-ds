@@ -132,40 +132,6 @@
    the bar goes: touch, the wheel, a trackpad and the keyboard still scroll. */
 * { scrollbar-width: none !important; }
 ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-
-/* ---- The raise: the bigger, the lighter; a photo and its light take the room ---- */
-:root {
-  --amb-space-9: 72px;
-  --amb-space-10: 120px;
-  --amb-text-poster: clamp(3.25rem, min(15.4cqi, 17dvh), 8.5rem); /* a page's opening and its parts */
-  --amb-text-say: clamp(1.875rem, 8.2cqi, 4rem);      /* a sentence that has the screen to itself */
-  --amb-text-grand: clamp(4.5rem, min(24cqi, 24dvh), 11rem);      /* a figure that has the screen to itself */
-  --amb-text-price: clamp(40px, 11cqi, 56px);     /* a figure a person chooses by */
-  --amb-weight-poster: 300;
-  --amb-weight-title: 400;
-  --amb-weight-word: 500;
-  --amb-travel: 28px;
-}
-/* the light, thinned with its own base */
-:root, [data-theme], [data-mood], [data-amb-hour] {
-  /* the air: the mesh thinned with its own base, so every blend is one the ink is already measured on */
-  --amb-air-1: color-mix(in srgb, var(--amb-mesh-1) var(--amb-air, 44%), var(--amb-base));
-  --amb-air-2: color-mix(in srgb, var(--amb-mesh-2) var(--amb-air, 44%), var(--amb-base));
-  --amb-air-3: color-mix(in srgb, var(--amb-mesh-3) var(--amb-air, 44%), var(--amb-base));
-}
-[data-mood] { --amb-air: 44%; }
-[data-mood="flare"] { --amb-air: 26%; } /* a hot mood needs less of itself */
-[data-mood="slate"] { --amb-air: 66%; } /* a grey one, more */
-:root, [data-theme], [data-mood], [data-amb-hour] {
-  --amb-lit-1: color-mix(in srgb, var(--amb-mesh-1) var(--amb-lit, 78%), var(--amb-base));
-  --amb-lit-2: color-mix(in srgb, var(--amb-mesh-2) var(--amb-lit, 78%), var(--amb-base));
-  --amb-lit-3: color-mix(in srgb, var(--amb-mesh-3) var(--amb-lit, 78%), var(--amb-base));
-  --amb-still-1: color-mix(in srgb, var(--amb-wash-1) 50%, var(--amb-base));
-  --amb-still-2: color-mix(in srgb, var(--amb-wash-2) 38%, var(--amb-base));
-  --amb-still-3: color-mix(in srgb, var(--amb-wash-3) 44%, var(--amb-base));
-}
-[data-mood] { --amb-lit: 78%; }
-[data-mood="flare"] { --amb-lit: 56%; }
 /* ==== Colour ====
    Which mode, as two switches that inherit. The one that is on is not set, so a var() that reads
    it takes its fallback; the one that is off is empty, so a var() that reads it comes to nothing.
