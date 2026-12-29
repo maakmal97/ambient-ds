@@ -1,5 +1,5 @@
 # The loop's proofs (CLAUDE.md section 2) on GitHub's machine, for every pull request and every push to main. It publishes nothing.
-# This repository is private, so its minutes are counted: the browsers run once the files are right, on a pull request (or by hand), and
+# The browsers run once the files are right, on a pull request (or by hand), and
 # only where something a browser draws or measures it by has changed. A "drawn" or "engines" job shown as skipped says just that.
 name: CI
 
