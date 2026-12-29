@@ -5,7 +5,7 @@
  * This runs each app's own pull and build against THIS checkout and prints what moved. It
  * commits nothing: each repo commits, versions and ships by its own CLAUDE.md.
  *
- *   npm run propagate -- --qr-command <worktree> --qr-vault <worktree> --salt-command <worktree> --stay-ledger <worktree>/projects/stay-ledger [--only <name>] [--preview]
+ *   npm run propagate -- --qr-command <worktree> --money-vault <worktree> --salt-command <worktree> --stay-ledger <worktree>/projects/stay-ledger [--only <name>] [--preview]
  *
  * Each app must be a worktree on a branch of its own, clean. A path left out defaults to the
  * sibling checkout, which is refused if it sits on main or master. An app that is a folder of a
@@ -54,12 +54,12 @@ const run = (cwd, cmd, ...a) => {
    at: where an app stands that is a folder of a repository, from the folder that holds the checkouts */
 const CONSUMERS = [
   { name: "qr-command", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]] },
-  { name: "qr-vault", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]] },
+  { name: "money-vault", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]] },
   { name: "salt-command", tool: "tools/ambientsync.mjs", build: [["node", "tools/stmt-style.mjs", "--sync"], ["node", "tools/ordersync.mjs", "--sync"], ["node", "tools/designsync.mjs", "--sync"], ["npm", "run", "build"]] },
   { name: "stay-ledger", tool: "tools/designsync.mjs", build: [["npm", "run", "build"]], at: "claude-code/projects/stay-ledger" },
 ];
 /* an app's icon files are no part of a pull: its own tool draws them from here, by hand (CLAUDE.md, rule 15). The tool, then the app's icons in icons/ */
-const ICONS = { "qr-command": ["tools/icons.mjs", "qr"], "qr-vault": ["tools/icons.mjs", "vault"], "salt-command": ["tools/app-icons.mjs", "desk", "admin", "counter"], "stay-ledger": ["tools/icons.mjs", "stay"] };
+const ICONS = { "qr-command": ["tools/icons.mjs", "qr"], "money-vault": ["tools/icons.mjs", "vault"], "salt-command": ["tools/app-icons.mjs", "desk", "admin", "counter"], "stay-ledger": ["tools/icons.mjs", "stay"] };
 const done = [];
 for (const { name, tool: path, build, at = name } of CONSUMERS.filter((c) => !opt("--only") || c.name === opt("--only"))) {
   const dir = resolve(opt("--" + name) || resolve(code, ...at.split("/")));

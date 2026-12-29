@@ -1986,7 +1986,7 @@ const contract = `<section id="contract" class="spec-anchor">
 <pre class="amb-code">node tools/designsync.mjs --pull
 node tools/designsync.mjs --check</pre>
 <p class="spec-note">Here, to carry a change to every app that stands on Ambient:</p>
-<pre class="amb-code">npm run propagate -- --qr-command &lt;worktree&gt; --qr-vault &lt;worktree&gt; --salt-command &lt;worktree&gt;</pre>
+<pre class="amb-code">npm run propagate -- --qr-command &lt;worktree&gt; --money-vault &lt;worktree&gt; --salt-command &lt;worktree&gt;</pre>
 <h3 class="spec-h3">This page, measured as it stands</h3>
 <p class="spec-note">The page audits itself in the browser at the width it is shown, under the same Content-Security-Policy Money QR's Worker sets.</p>
 <pre class="amb-code" id="audit" role="status">Measuring</pre>

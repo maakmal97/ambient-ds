@@ -10,7 +10,7 @@ It is the owner's main design system. These apps carry a copy of it, and their b
 | App | Repository | Its pull tool |
 |---|---|---|
 | Money QR | `qr-command` | `tools/designsync.mjs` |
-| Money Vault | `qr-vault` | `tools/designsync.mjs` |
+| Money Vault | `money-vault` | `tools/designsync.mjs` |
 | Salt Desk, Salt Admin and Salt Counter | `salt-command` | `tools/ambientsync.mjs` |
 | Stay Ledger (`stay-ledger`), its move begun on 27 Dec 2026 | `claude-code`, in `projects/stay-ledger` | `tools/designsync.mjs` |
 

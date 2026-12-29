@@ -1,6 +1,6 @@
 # The pull contract
 
-How an app takes its design from Ambient. Four repositories hold one that does: `qr-command` (Money QR), `qr-vault`
+How an app takes its design from Ambient. Four repositories hold one that does: `qr-command` (Money QR), `money-vault`
 (Money Vault), `salt-command` (Salt Desk, Salt Admin and Salt Counter) and, from 27 Dec 2026, the day its move began,
 `claude-code` (Stay Ledger, in its folder `projects/stay-ledger`). None can load
 anything at run time (`default-src 'none'`, `script-src 'self'`), so each carries a copy, and each
@@ -65,7 +65,7 @@ The markers, on lines of their own in the stylesheet:
 A design change is made here first, never typed into an app. Then, from this repo:
 
 ```
-npm run propagate -- --qr-command <worktree> --qr-vault <worktree> --salt-command <worktree> --stay-ledger <worktree>/projects/stay-ledger
+npm run propagate -- --qr-command <worktree> --money-vault <worktree> --salt-command <worktree> --stay-ledger <worktree>/projects/stay-ledger
 ```
 
 runs each app's own `--pull` and build against this checkout and prints what moved. It commits
@@ -84,7 +84,7 @@ without it `--pull` has nothing to read, and `--check` reads the lock alone and 
 | App | Its pull | Its build after the pull |
 |---|---|---|
 | Money QR (`qr-command`) | `node tools/designsync.mjs --pull` | `npm run build` |
-| Money Vault (`qr-vault`) | `node tools/designsync.mjs --pull` | `npm run build` |
+| Money Vault (`money-vault`) | `node tools/designsync.mjs --pull` | `npm run build` |
 | Salt Command (`salt-command`) | `node tools/ambientsync.mjs --pull` | `node tools/stmt-style.mjs --sync`, `node tools/ordersync.mjs --sync`, `node tools/designsync.mjs --sync`, then `npm run build` |
 | Stay Ledger (`stay-ledger`, in `projects/stay-ledger` of `claude-code`) | `node tools/designsync.mjs --pull` | `npm run build` |
 
