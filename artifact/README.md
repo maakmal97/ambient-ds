@@ -1,6 +1,6 @@
 Ambient is the main design system. Each screen takes the colour of what it holds, the way a music player takes the colour of the album it plays: a mood floods the top of the screen, glass floats over it, and one solid pill is the thing to press.
 
-Version {{VERSION}} holds the parts of the apps that stand on it, **Money QR** (how to pay an account), **Money Vault** (accounts, cards, loans, statements), **the Salt apps** (Salt Desk, Salt Admin, Salt Counter) and **Stay Ledger** (a record of stays: its year, its calendar), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, a **paper** (a document made for print), the parts of a **work screen** (approvals, to-dos, an inbox, a journal, a conversation, codes, quantities, choices and settings), the parts of a **place** (a map drawn in the page, the key it is read against, a path of stops and a Wi-Fi card), and a **system explained** (a request followed through it, a drawing of how it is wired). A part that is not listed in section 10 does not exist.
+Version {{VERSION}} holds the parts of the apps that stand on it, **Money QR** (how to pay an account), **Money Vault** (accounts, cards, loans, statements), **the Salt apps** (Salt Desk, Salt Admin, Salt Counter) and **Stay Ledger** (a record of stays: its year, its calendar), the parts of a **document** (a report, a plan, a memo, a review, a board), the parts of a **page of data** (charts drawn in the page, and a dashboard), a **deck** of slides, a **paper** (a document made for print), the parts of a **work screen** (approvals, to-dos, an inbox, a journal, a conversation, codes, quantities, choices and settings), the parts of a **place** (a map drawn in the page, the key it is read against, a path of stops and a Wi-Fi card), a **system explained** (a request followed through it, a drawing of how it is wired), and a **walked page** (one long screen for something a person chooses from). A part that is not listed in section 10 does not exist.
 
 ## 1. Which job is this? Decide first
 
@@ -14,6 +14,7 @@ Version {{VERSION}} holds the parts of the apps that stand on it, **Money QR** (
 | Make a document for print or for a PDF: a board paper, a memo to be printed, anything with pages | Follow section 2, "A paper". |
 | Make a working screen of an app: approvals, to-dos, an inbox, a conversation, a journal, settings, entering a code or a quantity | Follow section 2, "A work screen". |
 | Explain how a system works: a request followed through it, or how it is wired | Follow section 2, "A document", and start from `DocSystem`. |
+| Show something to a person who chooses from two to twelve things, such as rooms, venues or plans | Follow section 2, "A walked page". One thing to operate, or a document to read, is not one. |
 | Make a brief for a stay or a visit, a map, or the way somewhere stop by stop | Follow section 2, "A place". Never use a map tile or a picture of a map, and never borrow another system's classes. |
 | Use a part, a colour, an icon or a layout that is not listed here | Stop and say what is missing. It is added in the repository `ambient-ds`, the version is raised, and each app pulls it. Never improvise it, and never write a colour. |
 | Make external Skye-branded material | Use the Skye Renewables design system, not this one. |
@@ -21,7 +22,7 @@ Version {{VERSION}} holds the parts of the apps that stand on it, **Money QR** (
 
 ## 2. Build a page in five steps
 
-1. Start from a finished screen, never from nothing. Pick the nearest one in the table below, read its page (`project/components/<Name>/README.md`) and copy its markup into a file of your own (for example `body.html`). Write only the body: the board or the shell, then any sheets, then the one toast (a document, a dashboard, a deck and a paper take none unless something on them copies). Write no `<html>`, `<head>` or `<body>`, no `<style>` and no colour. One `.amb-shell` is one screen.
+1. Start from a finished screen, never from nothing. Pick the nearest one in the table below, read its page (`project/components/<Name>/README.md`) and copy its markup into a file of your own (for example `body.html`). Write only the body: the board or the shell, then any sheets, then the one toast (a document, a dashboard, a deck, a paper and a walked page take none unless something on them copies). Write no `<html>`, `<head>` or `<body>`, no `<style>` and no colour. One `.amb-shell` is one screen.
 2. Change the screen to what is asked. To add a part, copy its markup from its component page (`project/components/<Name>/README.md`, section "Markup"), then change only the words, the figures and the icon names.
 3. Build the page with the builder. It puts the tokens, the parts, the icons and the script round your body, so no file of the system is ever pasted or retyped:
 
@@ -32,7 +33,7 @@ Version {{VERSION}} holds the parts of the apps that stand on it, **Money QR** (
    `/home/user/ambient-ds` is where a cloud session keeps the repository `ambient-ds`. If the command says `Cannot find module`, run `find / -type d -name ambient-ds -not -path "/proc/*" 2>/dev/null` and write the folder it prints in place of `/home/user/ambient-ds`. If it prints nothing, read the last point of this section, "Where the repository `ambient-ds` is not in the session".
 
    Add `--artifact` at the end when the page will be published as an artifact on Claude.
-4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock, a bare `<a>`, a table cell with no `data-label`. In a document it also refuses what "A document" below lists, in a chart or a dashboard what "A page of data" lists, in a deck what "A deck" lists, on a paper what "A paper" lists, in the parts of a work screen what "A work screen" lists, and in the parts of a place what "A place" lists. Put right what it names and run it again. Do not work round it.
+4. The builder refuses a body that breaks a rule and says where: a class that is not Ambient's, a `style` attribute, a colour, an icon that does not exist, an icon button with no label, a dash, a bare `<input>`, a second `<h1>` or none, two frames with no board, a second toast, a dock without `amb-screen--docked` or the class without a dock, a bare `<a>`, a table cell with no `data-label`. In a document it also refuses what "A document" below lists, in a chart or a dashboard what "A page of data" lists, in a deck what "A deck" lists, on a paper what "A paper" lists, in the parts of a work screen what "A work screen" lists, in the parts of a place what "A place" lists, and on a walked page what "A walked page" lists. Put right what it names and run it again. Do not work round it.
 5. Run the checklist in section 9 before you hand the page over.
 
 | The screen shows | Start from |
@@ -96,10 +97,10 @@ A page of two or more screens is one board. The board's title is the page's one 
 
 - Every screen is one `.amb-frame` holding one `.amb-shell`. A laptop is `.amb-frame amb-frame--wide` holding `.amb-shell amb-shell--rail`.
 - A page has one toast, the last thing in the body, however many screens it shows.
-- Inside `.amb-screen` only these stand directly: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer`, `.amb-section`, in an app of several places `.amb-place` (each holding what a screen holds), and, in a document, `.amb-doc`, on a dashboard, `.amb-dash`, in a deck, `.amb-deck`, or for print, `.amb-paper` and its cover. Everything else (a plate, a notice, a card, a field, a segment, a chart) goes inside an `.amb-stack`.
+- Inside `.amb-screen` only these stand directly: `.amb-hero`, `.amb-stack`, `.amb-list`, `.amb-tiles`, `.amb-form`, `.amb-split`, `.amb-blurb`, `.amb-more`, `.amb-drawer`, `.amb-section`, in an app of several places `.amb-place` (each holding what a screen holds), and, in a document, `.amb-doc`, on a dashboard, `.amb-dash`, in a deck, `.amb-deck`, or for print, `.amb-paper` and its cover; a walked page holds `.amb-part` alone. Everything else (a plate, a notice, a card, a field, a segment, a chart) goes inside an `.amb-stack`.
 - A page that is read (a report, a plan, a memo) is a document: one `.amb-shell` with no frame. Follow "A document" below.
 - A page of figures that is watched (a dashboard) is one `.amb-shell` with no frame too. Follow "A page of data" below.
-- A deck and a paper are each one `.amb-shell` with no frame as well. Follow "A deck" and "A paper" below.
+- A deck, a paper and a walked page are each one `.amb-shell` with no frame as well. Follow "A deck", "A paper" and "A walked page" below.
 - In an app there is no frame and no builder: `class="amb"` goes on `<body>`, the shell is the whole screen, and the app carries the system by its own pull tool (section 1).
 - Where the repository `ambient-ds` is not in the session: add it if the session has a tool that adds a repository, and go on at step 3. With no such tool, read `project/components/bundle.css`, `project/components/icons.svg` and `project/components/bundle.js` from this artifact with the Artifact tool (each read saves the file to disk), and join them with a short script in this order: `<style>`, bundle.css, `</style>`, `<div class="amb">`, icons.svg, your body, `</div>`, `<script>`, bundle.js, `</script>`. When the body carries `data-amb-hour`, also read `project/components/hour.js` and put it inline, in the head, as the first script: for a page that is only the fragment above, as `<script>`, hour.js, `</script>` before the `<style>`; for a whole page, as the same three parts straight after the `</style>` that closes the head's style, before `</head>`. A body without `data-amb-hour` gets no `hour.js`. Never retype a file of the system.
 
@@ -460,6 +461,73 @@ assert [r.text for r in zxingcpp.read_barcodes(Image.open("code.png"))] == ["WIF
 
 T7. Work every figure out before you write it (D5): the legs of a path add up to the route's row in the key and to any tile that gives the whole way, each stop's time is the one before it plus its leg or later, and the check-in and check-out times are the booking's own. Build the page with the same command as any page (step 3), and run the checklist in section 9.
 
+### A walked page: something a person chooses from
+
+One long screen in parts, each with its own light, for somebody who is shown two to twelve things (rooms, venues, plans) and picks one. It is built by the same five steps, with these differences. The finished one is `DocDay`.
+
+G1. Copy this whole. Then change the words, the figures, the pictures and the ids. It has no frame, no app bar and no toast. Keep the parts in this order; only the second (the large figures: distances or counts) may be left out.
+
+```html
+<div class="amb-shell" data-mood="lagoon">
+  <main class="amb-screen amb-screen--docked amb-screen--day">
+    <section class="amb-part amb-part--open" data-mood="lagoon">
+      <header class="amb-poster"><p class="amb-poster__over">Fri 20 to Sun 22 Nov 2026, for two guests</p><h1 class="amb-poster__title">Two nights by the harbour</h1><p class="amb-poster__line">Four rooms at Sample House, from MYR 210.00 for both nights.</p></header>
+      <figure class="amb-window amb-window--wide"><img class="amb-window__img" src="./quay.jpg" width="1600" height="900" alt="The quay at first light"><figcaption class="amb-window__name">The quay</figcaption></figure>
+      <p class="amb-say"><span class="amb-say__line">Breakfast is on the quay from seven.</span> <span class="amb-say__line">The boats leave from the same steps.</span></p>
+    </section>
+    <section class="amb-part" data-mood="slate" aria-labelledby="near">
+      <header class="amb-poster"><p class="amb-poster__over">Where it is</p><h2 class="amb-poster__title" id="near">Close to Sample Hall</h2><p class="amb-poster__line">1 Sample Quay. Straight-line distances.</p></header>
+      <ul class="amb-grand"><li class="amb-grand__item"><span class="amb-grand__figure">180 m</span><span class="amb-grand__name">to Sample Hall</span></li><li class="amb-grand__item"><span class="amb-grand__figure">650 m</span><span class="amb-grand__name">to the market</span></li><li class="amb-grand__item"><span class="amb-grand__figure">1.2 km</span><span class="amb-grand__name">to the station</span></li></ul>
+    </section>
+    <section class="amb-part" data-mood="flare" aria-labelledby="rooms">
+      <header class="amb-poster"><p class="amb-poster__over">Check in from 15:00 on Fri 20 Nov</p><h2 class="amb-poster__title" id="rooms">Four rooms</h2><p class="amb-poster__line">Lowest price first. Each price is for both nights.</p></header>
+      <ol class="amb-leaves">
+        <li class="amb-leaves__item" id="room-1"><article class="amb-leaf"><figure class="amb-window"><img class="amb-window__img" src="./room-1.jpg" width="1600" height="900" alt="A double bed under a window over the quay"></figure><div class="amb-leaf__body"><p class="amb-leaf__over">Room 1</p><h3 class="amb-leaf__title">Quay Room</h3><p class="amb-leaf__figure">MYR 210.00</p><p class="amb-leaf__facts">1 double bed. Up to 2 guests. 24 m².</p></div></article></li>
+        <li class="amb-leaves__item" id="room-2"><article class="amb-leaf"><figure class="amb-window"><img class="amb-window__img" src="./room-2.jpg" width="1600" height="900" alt="Two single beds beside a garden door"></figure><div class="amb-leaf__body"><div class="amb-leaf__two"><div><p class="amb-leaf__over">Room 2</p><h3 class="amb-leaf__title">Garden Room</h3><p class="amb-leaf__figure">MYR 225.00</p><p class="amb-leaf__facts">2 single beds. Up to 2 guests.</p></div><div><p class="amb-leaf__over">Room 3</p><h3 class="amb-leaf__title">Garden Room with a sofa bed</h3><p class="amb-leaf__figure">MYR 255.00</p><p class="amb-leaf__facts">Up to 3 guests.</p></div></div></div></article></li>
+        <li class="amb-leaves__item" id="room-4"><article class="amb-leaf amb-leaf--plain"><div class="amb-leaf__body"><p class="amb-leaf__over">Room 4</p><h3 class="amb-leaf__title">Loft over the boathouse</h3><p class="amb-leaf__figure">MYR 390.00</p><p class="amb-leaf__facts">2 double beds. Up to 4 guests. No photo yet.</p></div></article></li>
+      </ol>
+    </section>
+    <section class="amb-part amb-part--goal" data-mood="dusk" aria-labelledby="compare">
+      <header class="amb-poster"><p class="amb-poster__over">Two nights, in MYR</p><h2 class="amb-poster__title" id="compare">Side by side</h2></header>
+      <div class="amb-ledger" id="prices">
+        <ol class="amb-list">
+            <li><a class="amb-row" href="#room-1"><span class="amb-thumb"><img src="./room-1.jpg" alt="" width="56" height="56"></span><span class="amb-row__text"><span class="amb-row__title">1. Quay Room</span><span class="amb-row__sub">1 double bed</span></span><span class="amb-row__trail"><span class="amb-row__amount">210.00</span></span></a></li>
+            <li><a class="amb-row" href="#room-2"><span class="amb-thumb"><img src="./room-2.jpg" alt="" width="56" height="56"></span><span class="amb-row__text"><span class="amb-row__title">2. Garden Room</span><span class="amb-row__sub">2 single beds</span></span><span class="amb-row__trail"><span class="amb-row__amount">225.00</span></span></a></li>
+            <li><a class="amb-row" href="#room-2"><span class="amb-thumb"><img src="./room-2.jpg" alt="" width="56" height="56"></span><span class="amb-row__text"><span class="amb-row__title">3. Garden Room with a sofa bed</span><span class="amb-row__sub">2 single beds and a sofa bed</span></span><span class="amb-row__trail"><span class="amb-row__amount">255.00</span></span></a></li>
+            <li><a class="amb-row" href="#room-4"><span class="amb-thumb" aria-hidden="true"><svg class="amb-icon" aria-hidden="true"><use href="#amb-bed"/></svg></span><span class="amb-row__text"><span class="amb-row__title">4. Loft over the boathouse</span><span class="amb-row__sub">2 double beds</span></span><span class="amb-row__trail"><span class="amb-row__amount">390.00</span></span></a></li>
+        </ol>
+      </div>
+    </section>
+    <section class="amb-part amb-part--night" data-mood="dusk" data-theme="dark" aria-labelledby="reply">
+      <header class="amb-poster"><p class="amb-poster__over">To book</p><h2 class="amb-poster__title" id="reply">Reply with the number you like</h2></header>
+      <ul class="amb-notes-plain"><li>Payment confirms the booking, if the room is still free.</li><li>Check out by 11:00 on Sun 22 Nov 2026.</li></ul>
+      <p class="amb-poster__over">Prices as at 14 Nov 2026.</p>
+    </section>
+  </main>
+  <div class="amb-dock"><div class="amb-mini"><span class="amb-mini__text"><span class="amb-mini__title">Sample House</span><span class="amb-mini__sub">Four rooms, from MYR 210.00</span></span><a class="amb-pill amb-pill--sm" href="#prices">Compare prices</a></div></div>
+</div>
+```
+
+G2. Make one `<li class="amb-leaves__item" id="...">` for each thing, lowest price first, and one row of the ledger for each thing, numbered the same way. Each thing takes one of these shapes.
+
+| The thing has | Its leaf |
+|---|---|
+| One photo | as Room 1 |
+| Three photos | `<article class="amb-leaf amb-leaf--more">`, its first window, then `<div class="amb-leaf__pair">` holding two more windows, then the body. With two photos, show one |
+| No photo | as Room 4: `amb-leaf--plain`, no window; its ledger row takes the icon |
+| A second kind that shares its photo | as Rooms 2 and 3: one leaf, `<div class="amb-leaf__two">` with a `<div>` for each, and two rows that lead to that leaf's id |
+
+G3. Hold to these rules. The builder refuses a body that breaks one of the first six, and names the line.
+
+1. Only `<section class="amb-part">` stands straight in the screen, and these classes are used on no other kind of page.
+2. With a dock, one part and only one is `amb-part--goal`: the one that holds the ledger.
+3. The pill's `href` is the ledger's id. Each ledger row's `href` is the id of its thing's `<li>`.
+4. Twelve leaves at most. Every thing has its `amb-leaf__title` and its `amb-leaf__figure`. A leaf with no window is `amb-leaf--plain`.
+5. A picture is a file beside the page, or `data:image/jpeg;base64,...`. In a window its `alt` says what it shows, and `width` and `height` are its own pixels; in a ledger row it is 56 by 56 with `alt=""`.
+6. Straight on a part, words are in the ink alone: no `amb-muted`, `amb-link`, `amb-basis`, `amb-pos`, `amb-neg` or `amb-warn` outside a leaf and the ledger. `data-theme` goes on the last part only.
+7. Each part has a `data-mood` of its own, so the light turns as it is read; no `data-amb-hour`.
+8. A thing's figure and name are the same in its leaf, its row, the opening line and the mini bar. A title over a part is a few words.
+
 ## 3. Moods: the colour of a screen
 
 | Mood | Attribute | Use it for | Money QR's rail |
@@ -469,7 +537,7 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 | Dusk | `data-mood="dusk"` | Loans and commitments. | DuitNow Transfer |
 | Slate | `data-mood="slate"` | The system at rest: locked, frozen, suspended, sign-in, admin, stored statements, and a page that explains how a system works. | none |
 
-- Set `data-mood` on the `.amb-shell`. Two screens that hold the same kind of thing have the same mood. A mood is never decoration: the hour is a mood that tells the time of day, a mood a person chose is theirs, and a mood that means something is held as written.
+- Set `data-mood` on the `.amb-shell`. Two screens that hold the same kind of thing have the same mood. A mood is never decoration (only a walked page changes it part by part, G3): the hour is a mood that tells the time of day, a mood a person chose is theirs, and a mood that means something is held as written.
 - Decide whether the mood follows the hour (0.7.52). Ask the one question in the table, and write what it says.
 
 | Does the page's colour mean something (a card, an account kind, slate, a mood a person chose, a deck's chosen mood per part)? | Write |
@@ -487,10 +555,10 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 ## 4. Colour: tokens only
 
 - A page names no colour: no hex, no `rgb()`, no named colour, anywhere. Parts already carry their colours.
-- If a colour must be set, use one of these and nothing else: `--amb-base` (the ground), `--amb-surface` (a plate, a pane, a tile), `--amb-raised` (a card's face), `--amb-well` (a recessed fill), `--amb-ink` (text), `--amb-ink-2` (second lines and labels), `--amb-ink-3` (hints and times), `--amb-line` (hairlines), `--amb-line-field` (an edge that carries meaning), `--amb-accent` (links, the current tab, focus: the mood's own accent, so it is never chosen per page), `--amb-pos`, `--amb-neg`, `--amb-warn` (states). A chart's marks take `--amb-series-1` to `--amb-series-4` through the classes `amb-series-1` to `amb-series-4`, and nothing else does: a series colour is never text and never a state. A map's water takes `--amb-water` through `amb-map__water`, and nothing else does; a map's land is `--amb-surface`.
+- If a colour must be set, use one of these and nothing else: `--amb-base` (the ground), `--amb-surface` (a plate, a pane, an app's tile; a tile in a document or on a slide has no box, and stands open under a hairline), `--amb-raised` (a card's face), `--amb-well` (a recessed fill), `--amb-ink` (text), `--amb-ink-2` (second lines and labels), `--amb-ink-3` (hints and times), `--amb-line` (hairlines), `--amb-line-field` (an edge that carries meaning), `--amb-accent` (links, the current tab, focus: the mood's own accent, so it is never chosen per page), `--amb-pos`, `--amb-neg`, `--amb-warn` (states). A chart's marks take `--amb-series-1` to `--amb-series-4` through the classes `amb-series-1` to `amb-series-4`, and nothing else does: a series colour is never text and never a state. A map's water takes `--amb-water` through `amb-map__water`, and nothing else does; a map's land is `--amb-surface`.
 - A kind is one of a small set of things told apart by hue: the books of goods a desk sells, the kinds of a list. There are six, `amb-kind-1` to `amb-kind-6`, and they follow the order of the app's own list: its first thing is `amb-kind-1`, its second `amb-kind-2`, whatever the things are. A kind is a mark's colour and never text's: it goes on a plain chip, where it colours the dot and the words stay in the ink (`<span class="amb-chip amb-kind-2"><span class="amb-chip__dot"></span>Oil</span>`), or on a thumb with `amb-thumb--ring`, where it colours the ring round what the thumb holds (`<span class="amb-thumb amb-thumb--ring amb-kind-2" aria-hidden="true">OI</span>`). Two parts take a kind besides: a name on an `Agenda`, whose chip opens with the same dot and whose second line opens with the word that hue stands for, and a `Year`, whose stretches of nights take the kind of their place and whose key, straight after it, names each. Never on a glass chip or a chip that says a state, never on words, never on a fill but a year's nights, no rule or border but the ring, and one kind a mark. One exception, the owner's A11 for Salt Desk: a chart the app draws with one line a thing (the Desk's Next 30 days, one line a book) draws each line in its thing's kind, and its legend's swatch for that line in the same kind, the thing's name beside the swatch in the ink. Ambient's own charts do not take a kind yet: the builder refuses one on a chart. Each kind is measured at 3:1 or more on the base, a surface, a raised face and a well, two kinds at 1.3:1 or more from each other or 18 apart in CIEDE2000, and each kind off the colours of pos, neg and warn, as normal vision, a deuteranope and a protanope see them, in every mood and mode, so a kind never reads as a state or as another kind: the `Kinds` page.
 - The accent is the mood's own: Lagoon a teal, Flare an orchid, Dusk a violet, Slate a blue. It follows the mood, and with `data-amb-hour` it follows the hour with it. A link, the current tab, a focus ring and a filled pill take it from the class and the token, so nothing is chosen per page and no colour is written for them. It is kept apart from `--amb-pos`, `--amb-neg` and `--amb-warn` by measure, so it never reads as a state.
-- On an `.amb-mesh` only `--amb-ink` reads. Never put a second ink, the accent or a state colour on the mesh.
+- On an `.amb-mesh`, and straight on a walked page's part, only `--amb-ink` reads. Never put a second ink, the accent or a state colour on the mesh.
 - A state is a word as well as a colour: `Overdue`, `Stored`, `+4.2% on September`.
 - Every pair a part draws has been measured at WCAG AA (text 4.5:1, edges and a chart's marks 3:1) in all four moods and both modes. The four series of a chart are also solved a fixed step of contrast apart, so they read apart without their hues. A pairing you invent has not been measured, so do not invent one.
 - In CSS every token starts `--amb-`. `tokens.json` lists the same tokens without the prefix, and a mood's colour with the mood first: `lagoon-base` is `--amb-base` under `data-mood="lagoon"`. Never use `--amb-l-*`, `--amb-d-*`, `--amb-on-light` or `--amb-on-dark`: they are how the tokens are worked out.
@@ -499,8 +567,8 @@ T7. Work every figure out before you write it (D5): the legs of a path add up to
 
 - The face is the device's own (`--amb-font`): no font is loaded. Figures that line up use `amb-num`.
 - The scale: {{TYPE}}. Nothing is under 12px, and a field is never under 16px.
-- Space is on a 4px grid, `--amb-space-1` (4px) to `--amb-space-8` (48px). Gaps come from `.amb-stack` and the screen: add no margin of your own.
-- Radii: `--amb-radius-thumb` 8px, `--amb-radius-sm` 10px, `--amb-radius-md` 14px (fields, notices), `--amb-radius-lg` 22px (plates, panes, a code's frame), `--amb-radius-xl` 32px (a sheet's top), `--amb-radius-pill` (capsules).
+- Space is on a 4px grid, `--amb-space-1` (4px) to `--amb-space-10` (120px). Gaps come from `.amb-stack` and the screen: add no margin of your own.
+- Radii: `--amb-radius-thumb` 8px, `--amb-radius-sm` 10px, `--amb-radius-md` 14px (fields, notices, a row's thumb), `--amb-radius-lg` 22px (an app's plates and panes, a code's frame), `--amb-radius-xl` 32px (a sheet's top, a slide, a picture, a document's pane, plate and verdict, a walked page's cards), `--amb-radius-pill` (capsules).
 - Every control measures at least 44px by 44px (`--amb-tap`). A row's thumb is 56px.
 - Glass is on the part: use the part's class and write nothing more. Never write `backdrop-filter`, a `--amb-glass-*` colour, a `--amb-rim-*` colour or a gradient edge.
 - Clear glass, with a rim lit from the top left, is only for what floats or stands on the mesh: the dock's tab bar, the mini bar, the app bar's circles, and a hero's circles, glyph and chip. A list, a table, a form, a plate, a pane and a sheet are never clear glass.
@@ -541,7 +609,7 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 6. A hidden secret is never read out or copied as dots: its button's `aria-label` says what it holds.
 7. A copied value for a bank's field carries what that field takes in `data-amb-copy`: digits with no spaces, an amount with no currency. A copied message (a reminder on a to-do) carries the whole message as it is sent, money written as section 6 writes it.
 8. Tap to pay and NFC cannot be built by a page. Do not draw them.
-9. A screen's first heading is its `.amb-hero__title`. A page has one `<h1>`: that title on a page of one screen and in a document, the board's title on a board (each screen's title is then an `<h2>`).
+9. A screen's first heading is its `.amb-hero__title` (on a walked page, its first `.amb-poster__title`). A page has one `<h1>`: that title on a page of one screen and in a document, the board's title on a board (each screen's title is then an `<h2>`).
 10. Every `<input>`, `<select>` and `<textarea>` carries an Ambient class (`amb-input`, `amb-switch`), so none is under 44px tall or under 16px in type.
 
 ## 9. Checklist before you hand over
@@ -561,6 +629,7 @@ These come from the apps' security policy (`default-src 'none'`, `script-src 'se
 13. On a paper: the running head is the sheet's first child and gives a date, nothing is a button, every chart's figures are open, and no page number is written.
 14. On a work screen: every figure on a task and in a choice was worked out, each state is a word from its part's list, each age is short, the journal runs newest first, nothing on a task is louder than its figure, and the record's one main action is the foot of its stack.
 15. In a place: every mark of the map is a row of its key, in the same order; each distance and time is written short; a path's legs add up to the route's row; and every code was made by a tool and decoded.
+16. On a walked page: each thing's figure agrees wherever it stands, and no thing, figure or photo you were not given is on it.
 
 ## 10. The parts
 

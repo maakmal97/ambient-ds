@@ -40,7 +40,10 @@
  * loaded from or sent to another origin, and a tag that brings in another page, a player or a head of its own; and, for the
  * hour (rule 14), data-amb-hour on anything but a shell, with no data-mood beside it, or beside slate. A body that carries
  * data-amb-hour gets src/hour.js inline in its head, so the first frame is in the hour's mood; any other body gets neither
- * the script nor the hour's block of tokens.css.
+ * the script nor the hour's block of tokens.css. And, on a page that is walked through (0.8.0), a part of it on another page, anything but a
+ * part straight in its screen, a bar with no goal or two, a bar's pill or a row of its sheet that leads to no id, more than twelve leaves, a
+ * leaf with no title, figure or window, a second ink or the accent straight on a part, data-theme on a part but the last, and a window's
+ * picture with no alt or size.
  *
  * --artifact writes the page as Claude's Artifact tool takes it: the doctype it knows a page by (0.7.57; a publish had to put one
  * in front by hand), then no html, head or body.
@@ -3113,6 +3116,47 @@ for (const n of find(top, (x) => flagged(x, "data-amb-age") || flagged(x, "data-
       const most = Math.max(0, ...mine.values()), where = [...mine].filter(([, v]) => v === most).map(([k]) => names.get(k));
       if (mine.size && !where.some((w) => hid.includes(w))) bad(count, `${mon}'s strip says its places by hue alone: what a reader hears says where most of its nights were, <span class="amb-vh"> ${most === 1 && mine.size === 1 ? "night" : "nights"}, ${mine.size > 1 ? "most" : "all"} in ${where[0]}</span>`);
     }
+  }
+}
+
+/* ---- 0.8.0: a page that is walked through (amb-screen--day). One long screen of parts, each on its own light, where only the ink is measured;
+   its cards (a leaf) and its sheet of rows (the ledger) are surfaces. The bar leaves by the goal's own timeline (src/ambient.css, timeline-scope),
+   which no goal or two goals leave with nothing to run on, so a page with a bar has one goal and a page with no bar needs none ---- */
+{
+  const FAMILY = /^amb-(part|poster|window|say|grand|leaves|leaf|ledger|notes-plain)(--|__|$)/;
+  /* the classes that write in a second or third ink, in the accent or in a state's colour, with no ground of their own; and what gives them one */
+  const DIM = ["amb-muted", "amb-pos", "amb-neg", "amb-warn", "amb-link", "amb-basis", "amb-unit", "amb-blurb", "amb-row__sub", "amb-leaf__over", "amb-leaf__facts"];
+  const SOLID = ["amb-leaf", "amb-ledger", "amb-plate", "amb-tile", "amb-list--card"];
+  const WINDOW = '<figure class="amb-window"><img class="amb-window__img" src="./room.jpg" width="1600" height="900" alt="What the picture shows"></figure>';
+  const stray = find(top, (n) => n.cls.some((c) => FAMILY.test(c)) && !n.cls.includes("amb-screen--day") && !within(n, "amb-screen--day"))[0];
+  if (stray) bad(stray, `${stray.cls.find((c) => FAMILY.test(c))} outside a walked page: it is drawn only inside <main class="amb-screen amb-screen--day">, in a <section class="amb-part" data-mood="lagoon">. Build a walked page, or use the part this page's own kind has`);
+  for (const day of find(top, is("amb-screen--day"))) {
+    const odd = els(day).find((k) => !k.cls.includes("amb-part"));
+    if (odd || loose(day)) bad(odd || day, `${odd ? open(odd) : "words"} straight in a walked page's screen: only <section class="amb-part" data-mood="lagoon"> stands there. Put it inside a part`);
+    const parts = els(day).filter(is("amb-part")), shell = within(day, "amb-shell"), dock = shell && find(shell, is("amb-dock"))[0], goals = parts.filter(is("amb-part--goal"));
+    for (const p of parts.slice(0, -1)) if (attr(p, "data-theme") !== undefined) bad(p, `data-theme on a part that is not the last: only the last part, the night (<section class="amb-part amb-part--night" data-mood="dusk" data-theme="dark">), is held to one mode. Take it off`);
+    if (dock && goals.length !== 1) bad(goals[1] || day, `${goals.length ? goals.length + " parts take" : "no part takes"} amb-part--goal on a page with a bar: the bar leaves when the goal comes, so one part, and only one, the part that holds the <div class="amb-ledger">, is <section class="amb-part amb-part--goal" data-mood="dusk">. With no bar, none is needed`);
+    const leads = [...(dock ? find(dock, (n) => n.tag === "a" && n.cls.includes("amb-pill")) : []), ...find(day, is("amb-ledger")).flatMap((l) => find(l, (n) => n.tag === "a" && n.cls.includes("amb-row")))];
+    for (const a of leads) {
+      const to = (attr(a, "href") || "").trim();
+      if (to[0] !== "#" || !idCounts.has(to.slice(1))) bad(a, `${a.cls.includes("amb-pill") ? "the bar's pill" : "a row of the ledger"} leads to "${to}", which is no id on the page: write href="#" and the id it goes to, the ledger's on the pill (<div class="amb-ledger" id="prices">, href="#prices") and the leaf's item on a row (<li class="amb-leaves__item" id="room-1">, href="#room-1")`);
+    }
+    const leaves = find(day, is("amb-leaf"));
+    if (leaves.length > 12) bad(leaves[12], `${leaves.length} leaves on a walked page: twelve at most, so a person can still choose. Leave the rest off, or put two kinds of one thing on one leaf, each half a <div> in <div class="amb-leaf__two">`);
+    for (const leaf of leaves) {
+      const two = find(leaf, is("amb-leaf__two"))[0], halves = two && els(two).length ? els(two) : [leaf];
+      for (const h of halves) {
+        const gone = ["title", "figure"].filter((w) => !find(h, is("amb-leaf__" + w)).some((x) => said(x)));
+        if (gone.length) bad(h, `${h === leaf ? "a leaf" : "a half of a leaf"} with no ${gone.join(" and no ")}: each thing to choose says its name and its figure, <h3 class="amb-leaf__title">Quay Room</h3><p class="amb-leaf__figure">MYR 210.00</p>${h === leaf ? "" : ", each half of amb-leaf__two in a <div> of its own"}`);
+      }
+      if (!leaf.cls.includes("amb-leaf--plain") && !els(leaf).some(is("amb-window"))) bad(leaf, `a leaf with no window: its photo comes first in it, ${WINDOW}; with no photo the leaf is <article class="amb-leaf amb-leaf--plain">`);
+    }
+    for (const w of find(day, is("amb-window"))) {
+      const im = els(w).find((k) => k.tag === "img" && k.cls.includes("amb-window__img"));
+      const gone = !im ? ["image"] : ["alt", "width", "height"].filter((a) => (a === "alt" ? !(attr(im, a) || "").trim() : !/^[1-9]\d*$/.test(attr(im, a) || "")));
+      if (gone.length) bad(im || w, `a window with no ${gone.join(" and no ")}: it holds one picture that says what it shows and its own size in pixels, ${WINDOW}`);
+    }
+    for (const n of find(day, (x) => x.cls.some((c) => DIM.includes(c)))) if (!SOLID.some((c) => n.cls.includes(c) || within(n, c))) bad(n, `${n.cls.find((c) => DIM.includes(c))} straight on a part: a part's light carries the ink alone. Take the class off, or put the words in a leaf or in the ledger, which are surfaces`);
   }
 }
 
