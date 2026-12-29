@@ -10,7 +10,9 @@ here first and pulled, never typed into an app.
    no inline script, style or `style=`, no handler attribute, nothing from another origin, no
    font file, no dependency that reaches a browser.
 2. A colour is chosen only in `src/palette.mjs`. `src/tokens.css` and `docs/contrast.json` are
-   generated: never edit them by hand. `src/ambient.css` names no colour, only tokens.
+   generated: never edit them by hand. `src/ambient.css` and `src/scale.css` name no colour, only tokens. How much of a mood's
+   light shows is chosen there too (`SHARE`, 0.8.0): a mesh, a wash or a part's air is the measured stop thinned with its own base,
+   so what is measured on the stop and on the base holds on every share between them.
 3. A new pairing of colours goes into `measure()` in `scripts/build-tokens.mjs` before it is
    drawn. The build fails under 4.5:1 for text and 3:1 for an edge or a glyph.
 4. Only `--amb-ink` is set on the mesh. `--amb-ink-2` and `--amb-ink-3` are for grounds.
@@ -21,7 +23,9 @@ here first and pulled, never typed into an app.
    element thumb's word and figure are 9px in the 56px thumb (12px in the 72px one), hidden from a
    reader, who hears the kind beside the thumb.
 6. Motion has two tiers (`--amb-dur`, `--amb-dur-fast`) and moves only transform, opacity and
-   colour. Reduced motion sets both to nothing. No script waits on an animation ending.
+   colour. Reduced motion sets both to nothing. No script waits on an animation ending. One more clock, a page's own scroll
+   (0.8.0, the owner's word of 29 Dec 2026, "Raise all of Ambient"), only on `amb-screen--day`, by CSS view timelines and never a
+   script: it moves the same three things, and with reduced motion, in print and in a browser without it every word stands drawn.
 7. No scrollbar is drawn, no `overflow-x: auto` but two named boxes, each once and in a block of its own: a sliding
    segment's own box (`amb-segment--slide`, the owner's answer of 22 Nov 2026) and a wide table's own frame (`amb-wide`,
    G1, the owner's A3 for Salt Desk's price board, lot tables and Financials ("Yes, extend A3", 24 Nov 2026): "Stack, two scroll"; bounded by `max-height`, never a
@@ -45,9 +49,10 @@ here first and pulled, never typed into an app.
     cover and each section break on the whole mesh, every other slide's head on the mood's flood,
     faded into the mood's wash its body stands on (the mesh again, in `--amb-wash-*`, solved so every
     ink, state, line, series and kind measured on the surface holds there; a wash is light in light,
-    so print stays light). The stylesheet draws the flood, the wash and a break's mesh, never a
+    so print stays light), each stop thinned with the surface (0.8.0, `--amb-sheet-*`). The stylesheet draws the flood, the wash and a break's mesh, never a
     class on the slide. What stands on the flood and the mesh is in `--amb-ink` alone (rule 4); the
-    wash carries every ink measured on it, and its tiles are glass.
+    wash carries every ink measured on it, and its tiles stand open on it under a hairline (0.8.0): a box is for what is pressed,
+    filled in or lifted off the page.
 14. The mood may follow the hour, as Money QR's does (the owner's word of 04 Dec 2026), only by
     `data-amb-hour` beside `data-mood`, on a shell or an app's `<html>`. `src/hour.js` sets two
     attributes on `<html>` (`data-amb-now`, `data-amb-turn`) and the `content` of a `theme-color` meta, and

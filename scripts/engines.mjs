@@ -17,7 +17,7 @@ import { homedir } from "node:os";
 import { resolve } from "node:path";
 const NEED = (process.argv.includes("--need") ? process.argv[process.argv.indexOf("--need") + 1] || "" : "").split(",");
 const PORT = /^\d+$/.test(process.argv[2] || "") ? process.argv[2] : 4173, URL = `http://localhost:${PORT}/specimen/`;
-const PAGES = ["index", "report", "plan", "dashboard", "deck", "paper", "work", "stay", "system", "wash"];
+const PAGES = ["index", "report", "plan", "dashboard", "deck", "paper", "work", "stay", "system", "wash", "day"];
 const which = (x) => { try { return execFileSync("which", [x], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return ""; } };
 const cached = () => { const d = resolve(homedir(), ".cache/selenium/geckodriver/linux64"); return existsSync(d) ? resolve(d, readdirSync(d).sort().pop(), "geckodriver") : ""; };
 const FIREFOX = process.env.FIREFOX || which("firefox"), GECKO = process.env.GECKODRIVER || which("geckodriver") || cached();

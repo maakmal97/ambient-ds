@@ -1,5 +1,5 @@
 {
- "version": "0.7.96",
+ "version": "0.8.0",
  "floors": {
   "text": 4.5,
   "edge": 3,
@@ -1309,6 +1309,18 @@
       "fg": "ink",
       "bg": "any blend of the flood over a page's wash (3003 sampled)",
       "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 14.9,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 10.79,
       "min": 4.5
      },
      {
@@ -5356,6 +5368,18 @@
       "fg": "ink",
       "bg": "any blend of the flood over a page's wash (3003 sampled)",
       "ratio": 4.62,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 9.68,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 12.2,
       "min": 4.5
      },
      {
@@ -9414,6 +9438,18 @@
       "min": 4.5
      },
      {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 17.53,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 11.49,
+      "min": 4.5
+     },
+     {
       "fg": "ink (the accent pill's rim on the mesh)",
       "bg": "any blend of the mesh, or of the flood over a wash (6336 sampled)",
       "min": 3,
@@ -13458,6 +13494,18 @@
       "fg": "ink",
       "bg": "any blend of the flood over a page's wash (3003 sampled)",
       "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 9.93,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 12.45,
       "min": 4.5
      },
      {
@@ -17516,6 +17564,18 @@
       "min": 4.5
      },
      {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 18.75,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 13.58,
+      "min": 4.5
+     },
+     {
       "fg": "ink (the accent pill's rim on the mesh)",
       "bg": "any blend of the mesh, or of the flood over a wash (6336 sampled)",
       "min": 3,
@@ -21560,6 +21620,18 @@
       "fg": "ink",
       "bg": "any blend of the flood over a page's wash (3003 sampled)",
       "ratio": 4.6,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 9.78,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 12.34,
       "min": 4.5
      },
      {
@@ -25618,6 +25690,18 @@
       "min": 4.5
      },
      {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 14.2,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 10.03,
+      "min": 4.5
+     },
+     {
       "fg": "ink (the accent pill's rim on the mesh)",
       "bg": "any blend of the mesh, or of the flood over a wash (6336 sampled)",
       "min": 3,
@@ -29662,6 +29746,18 @@
       "fg": "ink",
       "bg": "any blend of the flood over a page's wash (3003 sampled)",
       "ratio": 4.63,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 9.63,
+      "min": 4.5
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 12.18,
       "min": 4.5
      },
      {
@@ -33898,6 +33994,20 @@
       "ratio": 4.56,
       "min": 4.5,
       "minute": 0
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 14.9,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 10.79,
+      "min": 4.5,
+      "minute": 60
      },
      {
       "fg": "ink (the accent pill's rim on the mesh)",
@@ -38544,6 +38654,20 @@
       "minute": 40
      },
      {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 9.68,
+      "min": 4.5,
+      "minute": 58
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 12.2,
+      "min": 4.5,
+      "minute": 59
+     },
+     {
       "fg": "ink (the accent pill's rim on the mesh)",
       "bg": "any blend of the mesh, or of the flood over a wash (6336 sampled)",
       "min": 3,
@@ -43184,6 +43308,20 @@
       "ratio": 4.58,
       "min": 4.5,
       "minute": 60
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 14.9,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 10.79,
+      "min": 4.5,
+      "minute": 0
      },
      {
       "fg": "ink (the accent pill's rim on the mesh)",
@@ -47830,6 +47968,20 @@
       "minute": 21
      },
      {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 9.68,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 12.2,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
       "fg": "ink (the accent pill's rim on the mesh)",
       "bg": "any blend of the mesh, or of the flood over a wash (6336 sampled)",
       "min": 3,
@@ -52463,6 +52615,20 @@
       "ratio": 4.56,
       "min": 4.5,
       "minute": 60
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 17.53,
+      "min": 4.5,
+      "minute": 0
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 12.7,
+      "min": 4.5,
+      "minute": 0
      },
      {
       "fg": "ink (the accent pill's rim on the mesh)",
@@ -57100,6 +57266,20 @@
       "ratio": 4.57,
       "min": 4.5,
       "minute": 45
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's white",
+      "ratio": 9.78,
+      "min": 4.5,
+      "minute": 60
+     },
+     {
+      "fg": "ink (a photo's name, a walked page's bar)",
+      "bg": "capsule glass on a photo's black",
+      "ratio": 12.34,
+      "min": 4.5,
+      "minute": 60
      },
      {
       "fg": "ink (the accent pill's rim on the mesh)",

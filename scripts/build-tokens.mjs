@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MOODS, ACCENTS, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP, KINDS, TURN_VIA } from "../src/palette.mjs";
+import { MOODS, ACCENTS, STATUS, TARGET, DARK, LIGHT, HOVER, GLASS, SERIES, MAP, KINDS, TURN_VIA, SHARE } from "../src/palette.mjs";
 import { parse, hex, rgba, ratio, over, oklch, srgb, drawn, atL, solveL, lum, de2000, seen, DICHROMATS } from "./colour.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -291,6 +291,9 @@ function measure(m, sh) {
   const tiled = paged.map((c) => over(m.glass.tile, c));
   for (const [n, c] of inks) pairs.push({ fg: n, bg: "tile glass on any blend of a page's wash (165 sampled)", ratio: Math.floor(worst(c, tiled) * 100) / 100, min: T });
   pairs.push({ fg: "ink", bg: "any blend of the flood over a page's wash (3003 sampled)", ratio: Math.floor(worst(m.ink, blends([m.g.base, ...m.wash, ...m.stops])) * 100) / 100, min: T });
+  /* 0.8.0: a photo can be anything from white to black, and its name stands on it, and the bar of a page that is walked through passes over it: both
+     on the capsule's glass (the perch's is thinner, and in light let the ink fall to 3.44:1 over black), or on its solid, measured above */
+  for (const [what, photo] of [["a photo's white", WHITE], ["a photo's black", [0, 0, 0]]]) add("ink (a photo's name, a walked page's bar)", m.ink, "capsule glass on " + what, over(m.glass.capsule, photo), T);
   /* 0.7.53, a filled pill on the mesh (a hero's cluster, a cover, a section break, a slide's head on its flood): the accent
      does not hold there, so the pill's rim is the ink, an edge on every blend of the mesh over the base and the surface,
      and of the flood over either wash */
@@ -635,6 +638,18 @@ const moodVals = (m) => ({
   water: hex(m.water),
   ...Object.fromEntries(m.kinds.map((c, i) => ["kind-" + (i + 1), hex(c)])),
 });
+/* 0.8.0, calm light (SHARE in src/palette.mjs): a stop thinned with its own base. Any blend of thinned stops is a blend of the whole ones and the
+   base, which measure() holds already (the mesh over the base or a surface, the wash over the same, the flood over both), so there is nothing new to measure so
+   long as a share is a share: none, some or all of the stop. */
+for (const [k, v] of Object.entries(SHARE).flatMap(([k, v]) => Object.values(v).map((x) => [k, x]))) if (!(v > 0 && v <= 1)) throw new Error(`SHARE.${k} in src/palette.mjs holds ${v}: a share runs from 0 to 1`);
+for (const k of KEYS) if (!SHARE.air[k] || !SHARE.lit[k]) throw new Error(`SHARE in src/palette.mjs has no air or no lit for ${k}`);
+/* what a mood keeps of its own light: a per cent, and by the hour one that runs from the mood that leaves to the mood that comes. A per cent
+   cannot be multiplied by a per cent, so the turn is said once more as a plain number (--amb-turn-n) */
+const percent = (x) => Math.round(x * 100) + "%";
+const shares = (a, b) => ["air", "lit"].map((k) => { const x = SHARE[k][a], y = SHARE[k][b ?? a]; return `--amb-${k}: ${x === y ? percent(x) : `calc(${percent(x)} ${y < x ? "-" : "+"} ${percent(Math.abs(y - x))} * var(--amb-turn-n, 0))`};`; });
+const CALM = [...STOPS.flatMap((k, i) => ["air", "lit"].map((s) => [`${s}-${i + 1}`, k, `var(--amb-${s})`])), ...WASH.map((k, i) => [`still-${i + 1}`, k, percent(SHARE.still[i])]),
+  /* a slide and a sheet of paper stand on the surface, so theirs is thinned with that */
+  ...STOPS.map((k, i) => [`sheet-lit-${i + 1}`, k, "var(--amb-lit)", "surface"]), ...WASH.map((k, i) => [`sheet-still-${i + 1}`, k, percent(SHARE.still[i]), "surface"])];
 const modeVals = (sh) => ({
   "on-accent": hex(sh.onAccent), pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn),
   line: sh.css.line, rim: sh.css.rim, sheen: sh.css.sheen, scrim: sh.css.scrim, hover: rgba(HOVER[sh.mode], HOVER[sh.mode][3]),
@@ -653,8 +668,8 @@ const rule = (sels, lines) => `${sels.join(",\n")} {\n${lines.join("\n")}\n}`;
    block's selectors outweigh [data-mood="x"] (four attributes or pseudo-classes to one), and none matches slate. */
 function hourCss(out, report) {
   const on = (now) => [`:root[data-amb-now="${now}"] [data-amb-hour]:not([data-mood="slate"])`, `:root[data-amb-now="${now}"][data-amb-hour]:not([data-mood="slate"])`];
-  const minutes = Array.from({ length: 60 }, (_, n) => `  :root[data-amb-turn="${n}"] { --amb-turn: ${share(n)}%; --amb-turn-a: ${legs(n)[0]}%; --amb-turn-b: ${legs(n)[1]}%;${n >= 30 ? " --amb-turn-half: 100%;" : ""} }`);
-  const rest = `  ${TURNS.map(([, to]) => `:root[data-amb-now="${to}"]`).join(", ")} { --amb-turn: 100%; --amb-turn-a: 100%; --amb-turn-b: 100%; --amb-turn-half: 100%; }`;
+  const minutes = Array.from({ length: 60 }, (_, n) => `  :root[data-amb-turn="${n}"] { --amb-turn: ${share(n)}%; --amb-turn-a: ${legs(n)[0]}%; --amb-turn-b: ${legs(n)[1]}%; --amb-turn-n: ${Number((n / 60).toFixed(4))};${n >= 30 ? " --amb-turn-half: 100%;" : ""} }`);
+  const rest = `  ${TURNS.map(([, to]) => `:root[data-amb-now="${to}"]`).join(", ")} { --amb-turn: 100%; --amb-turn-a: 100%; --amb-turn-b: 100%; --amb-turn-n: 1; --amb-turn-half: 100%; }`;
   const blocks = TURNS.map(([from, to]) => {
     const lines = MODES.flatMap((mode) => {
       const ms = out[mode].moods, a = ms.find((m) => m.key === from), b = ms.find((m) => m.key === to), va = moodVals(a), vb = moodVals(b);
@@ -670,7 +685,7 @@ function hourCss(out, report) {
         return `    --amb-${mode[0]}-${k}: ${v};`;
       });
     });
-    return `  /* ---- ${MOODS[from].name} to ${MOODS[to].name}, and ${MOODS[to].name} at rest ---- */\n  ${[...on(from + " " + to), ...on(to)].join(",\n  ")} {\n${lines.join("\n")}\n  }`;
+    return `  /* ---- ${MOODS[from].name} to ${MOODS[to].name}, and ${MOODS[to].name} at rest ---- */\n  ${[...on(from + " " + to), ...on(to)].join(",\n  ")} {\n${lines.join("\n")}\n    ${shares(from, to).join(" ")}\n  }`;
   });
   return ["/* ==== The mood follows the hour (src/hour.js): 05:00 Dusk to Lagoon, 16:00 Lagoon to Flare, 19:00 Flare to Dusk,",
     "   each blended over an hour, on an element that carries data-amb-hour. Screen only: print shows the mood written. ==== */",
@@ -739,16 +754,21 @@ function build() {
       `/* ---- ${MOODS[k].name}: text never under ${low(k, "light")}:1 in light, ${low(k, "dark")}:1 in dark ---- */`,
       rule([...(i === 0 ? [":root"] : []), `[data-mood="${k}"]`], [
         ...Object.entries(moodVals(L.moods[i])).map(([n, v]) => `  --amb-l-${n}: ${v};`),
-        ...Object.entries(moodVals(D.moods[i])).map(([n, v]) => `  --amb-d-${n}: ${v};`)]),
+        ...Object.entries(moodVals(D.moods[i])).map(([n, v]) => `  --amb-d-${n}: ${v};`),
+        "  " + shares(k).join(" ")]),
     ]),
     "/* ==== The tokens a component reads. Worked out again on every element that sets a mood or a\n   mode, from the switches and the mood it inherits. ==== */",
     rule([":root", "[data-theme]", "[data-mood]", "[data-amb-hour]"], [
       ...moodKeys.map((n) => `  --amb-${n}: var(--amb-on-light, var(--amb-l-${n})) var(--amb-on-dark, var(--amb-d-${n}));`),
       ...Object.keys(lm).map((n) => `  --amb-${n}: var(--amb-on-light, ${lm[n]}) var(--amb-on-dark, ${dm[n]});`),
       "  color-scheme: var(--amb-on-light, light) var(--amb-on-dark, dark);"]),
+    "/* ==== Calm light (0.8.0): a part's air, a headline's lit mesh and a page's still wash, each stop thinned with the base by the\n   mood's own share of it. A browser that cannot mix a colour (before 2023) keeps the mesh and the wash whole. ==== */",
+    rule([":root", "[data-theme]", "[data-mood]", "[data-amb-hour]"], CALM.map(([n, k]) => `  --amb-${n}: var(--amb-${k});`)),
+    "@supports (color: color-mix(in srgb, red, blue)) {\n" + rule(["  :root", "  [data-theme]", "  [data-mood]", "  [data-amb-hour]"], CALM.map(([n, k, by, on = "base"]) => `    --amb-${n}: color-mix(in srgb, var(--amb-${k}) ${by}, var(--amb-${on}));`)) + "\n}",
     "/* ==== The colours a change of mood or mode glides between (ambient.js sets the transition) ==== */",
     ...["base", "surface", "raised", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3", "accent"].map((k) =>
       `@property --amb-${k} { syntax: "<color>"; inherits: true; initial-value: ${moodVals(L.moods[0])[k]}; }`),
+    ...["air", "lit"].map((k) => `@property --amb-${k} { syntax: "<percentage>"; inherits: true; initial-value: ${percent(SHARE[k][KEYS[0]])}; }`),
     hourCss(out, report),
   ].join("\n") + "\n";
   return { css, report };

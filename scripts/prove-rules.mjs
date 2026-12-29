@@ -1,4 +1,4 @@
-/* Proves the page builder's rules for a document, a page of data, a deck, a paper, a work screen and a stay brief. Takes the finished pages
+/* Proves the page builder's rules for a document, a page of data, a deck, a paper, a work screen, a stay brief and a page that is walked through. Takes the finished pages
  * of the specimen (two documents, a dashboard, a deck and a paper), which the builder passes, breaks each one way at
  * a time, and expects the refusal that names the fault. A rule that stops refusing, or a finished document that stops passing, fails the run.
  *   node scripts/prove-rules.mjs   (after npm run build)
@@ -10,9 +10,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), WORK = mkdtempSync(resolve(tmpdir(), "amb-prove-"));
 const body = (f) => /(<div class="amb-shell"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", f + ".html"), "utf8"))[1];
-const report = body("report"), plan = body("plan"), dash = body("dashboard"), deck = body("deck"), paper = body("paper"), stay = body("stay"), sys = body("system");
+const day = body("day"), report = body("report"), plan = body("plan"), dash = body("dashboard"), deck = body("deck"), paper = body("paper"), stay = body("stay"), sys = body("system");
 /* the work screen is the whole window: its shell, its sheet and its toast */
 const work = /(<div class="amb-shell amb-shell--rail"[\s\S]*<\/div>)\s*<script src="\.\/audit/.exec(readFileSync(resolve(ROOT, "specimen", "work.html"), "utf8"))[1];
+/* the photo a deck's cover may open with */
+const COVER_PHOTO = '<figure class="amb-window"><img class="amb-window__img" src="./photo-wide.svg" width="1600" height="900" alt="A drawn picture in three bands"></figure>';
 /* the paper's cover, to take away or to set inside the sheet */
 const COVER = /<header class="amb-hero amb-hero--doc amb-hero--cover[\s\S]*?<\/header>\n/;
 /* a chart of nine points, to put in place of the dashboard's first chart */
@@ -874,6 +876,11 @@ const CASES = [
   ["a chip in a slide's head", deck.replace('<header class="amb-slide__head">', '<header class="amb-slide__head"><span class="amb-chip">Draft</span>'), "head holds only"],
   ["slide with no face", deck.replace('<section class="amb-slide"><div class="amb-slide__face">', '<section class="amb-slide"><div class="amb-stack">'), "holds one thing, its face"],
   ["cover's title is a label", deck.replace(/<h1 class="amb-hero__title">[^<]*<\/h1>/, '<h1 class="amb-hero__title">Refinancing review</h1>'), "states the finding"],
+  ["a cover that opens with a photo, as it may", deck.replace('<span class="amb-chip amb-chip--glass">', COVER_PHOTO + '<span class="amb-chip amb-chip--glass">'), null],
+  ["a cover with its photo after its words", deck.replace('<p class="amb-hero__time">', COVER_PHOTO + '<p class="amb-hero__time">'), "at most one photo, before its words"],
+  ["a cover with two photos", deck.replace('<span class="amb-chip amb-chip--glass">', COVER_PHOTO + COVER_PHOTO + '<span class="amb-chip amb-chip--glass">'), "at most one photo, before its words"],
+  ["a cover's photo with no words for it", deck.replace('<span class="amb-chip amb-chip--glass">', COVER_PHOTO.replace(/ alt="[^"]*"/, "") + '<span class="amb-chip amb-chip--glass">'), "a window with no alt"],
+  ["a photo that fills its box on another slide", deck.replace('<div class="amb-slide__body">', '<div class="amb-slide__body">' + COVER_PHOTO), "outside a walked page"],
   ["something else on the cover", deck.replace('<p class="amb-hero__time">', '<p class="amb-blurb">A word more.</p><p class="amb-hero__time">'), "on the cover stand only"],
   ["slide's title is a label", deck.replace("Interest falls most while the balance is highest", "The figures"), "says what the slide shows"],
   ["three parts in a slide's body", deck.replace('<ol class="amb-steps">', '<p class="amb-blurb">One.</p><p class="amb-blurb">Two.</p><ol class="amb-steps">'), "holds 3 parts"],
@@ -3190,6 +3197,67 @@ CASES.push(
       ["long 93: a long row that measures", L66('class="amb-row"', 'class="amb-row amb-row--long amb-row--meter"', "</button></li>", '<progress class="amb-meter" max="4" value="1" aria-label="1 of 4 paid"></progress></button></li>'), "a long row that is a meter row too"],
       ["long 93: a long row with a control at its end", L66('<li><button type="button" class="amb-row">', '<li class="amb-row amb-row--long">', MORE66 + "</span></button></li>", '<button type="button" class="amb-circle amb-circle--plain" aria-label="More for Harbour Mart"><svg class="amb-icon" aria-hidden="true"><use href="#amb-more"/></svg></button></span></li>'), "a control inside a long row"],
       ["agenda 93: a word of two kinds", A("Lakeside, 3 nights", "Riverside, 3 nights"), "Riverside is amb-kind-1 on one chip and amb-kind-5 on another"],
+    ];
+  })(),
+);
+/* 0.8.0, a page that is walked through: the specimen's own, broken one way at a time, each beside a near page that stands */
+CASES.push(
+  ...(() => {
+    /* each pair's first words are found in the page and replaced, the first time they stand, so a fault never passes by missing its mark */
+    const W = (...ab) => { let s = day; for (let i = 0; i < ab.length; i += 2) { const t = s.replace(ab[i], () => ab[i + 1]); if (t === s) throw new Error("not in the walked page: " + ab[i]); s = t; } return s; };
+    const piece = (re) => re.exec(day)[0];
+    const GOAL = "amb-part amb-part--goal", NOBAR = () => W(piece(/<div class="amb-dock">[\s\S]*?<\/a><\/div><\/div>/), "", " amb-screen--docked", "");
+    const PLAIN = piece(/<li class="amb-leaves__item" id="room-5">[\s\S]*?<\/article><\/li>/);
+    /* the page holds four leaves, the second of two halves */
+    const more = (n) => W(PLAIN, PLAIN + PLAIN.replace(' id="room-5"', "").repeat(n));
+    const QUAY = '<h3 class="amb-leaf__title">Quay Room</h3>', SUM = '<p class="amb-leaf__figure">MYR 210.00</p>', HALF = '<p class="amb-leaf__figure">MYR 255.00</p>';
+    const WIDE = '<img class="amb-window__img" src="./photo-wide.svg" width="1600" height="900" alt="A drawn picture in three bands">';
+    const SAY = '<p class="amb-say">', LINE = '<p class="amb-poster__line">Five rooms';
+    return [
+      ["walked 0: the walked page as it stands", day, null],
+      ["walked 1: a sheet of rows in a document", report.replace('<div class="amb-prose">', '<div class="amb-ledger"></div><div class="amb-prose">'), "amb-ledger outside a walked page"],
+      ["walked 1: a poster on a walked page's sheet, after the shell", day + '<dialog class="amb-sheet" data-mood="lagoon" id="x" aria-label="More"><header class="amb-poster"></header></dialog>', "amb-poster outside a walked page"],
+      ["walked 1: a poster in a box inside a part, as it may", W(SAY, '<div><header class="amb-poster"><p class="amb-poster__over">And</p></header></div>' + SAY), null],
+      ["walked 1: a box straight in the screen", W('<section class="amb-part" data-mood="slate"', '<div class="amb-stack"></div><section class="amb-part" data-mood="slate"'), "straight in a walked page's screen"],
+      ["walked 1: words loose in the screen", W('<section class="amb-part" data-mood="slate"', 'And then<section class="amb-part" data-mood="slate"'), "words straight in a walked page's screen"],
+      ["walked 1: the same box inside a part, as it may", W(SAY, '<div class="amb-stack"></div>' + SAY), null],
+      ["walked 2: a bar and no goal", W(GOAL, "amb-part"), "no part takes amb-part--goal"],
+      ["walked 2: a bar and two goals", W('class="amb-part" data-mood="slate"', `class="${GOAL}" data-mood="slate"`), "2 parts take amb-part--goal"],
+      ["walked 2: the goal is a part with no ledger", W(GOAL, "amb-part").replace('class="amb-part" data-mood="slate"', `class="${GOAL}" data-mood="slate"`), "a goal with no ledger"],
+      ["walked 2: the goal is the night, as with one thing to choose", W(GOAL, "amb-part").replace('class="amb-part amb-part--night"', 'class="amb-part amb-part--goal amb-part--night"'), null],
+      ["walked 2: no bar and no goal, as it may", NOBAR().replace(GOAL, "amb-part"), null],
+      ["walked 2: no bar and two goals, which nothing reads", NOBAR().replace('class="amb-part" data-mood="slate"', `class="${GOAL}" data-mood="slate"`), null],
+      ["walked 3: the pill leads to no id", W('href="#prices"', 'href="#price"'), 'the bar\'s pill leads to "#price"'],
+      ["walked 3: the pill leads off the page", W('href="#prices"', 'href="./plan.html"'), "which is no id on the page"],
+      ["walked 3: the pill leads to the goal's heading, an id", W('href="#prices"', 'href="#compare"'), null],
+      ["walked 3: a row of the ledger leads to no id", W('href="#room-4"', 'href="#room-3"'), 'a row of the ledger leads to "#room-3"'],
+      ["walked 3: a row of the ledger with no href", W(' href="#room-4"', ""), "a row of the ledger leads to"],
+      ["walked 3: a row of the ledger to another leaf, an id", W('href="#room-4"', 'href="#room-5"'), null],
+      ["walked 4: thirteen leaves", more(9), "13 leaves on a walked page"],
+      ["walked 4: twelve leaves", more(8), null],
+      ["walked 5: a leaf with no title", W(QUAY, ""), "a leaf with no title"],
+      ["walked 5: a leaf with an empty figure", W(SUM, '<p class="amb-leaf__figure"></p>'), "a leaf with no figure"],
+      ["walked 5: a half of a pair with no figure", W(HALF, ""), "a half of a leaf with no figure"],
+      ["walked 5: a leaf with no facts, as it may", W('<p class="amb-leaf__facts">1 double bed. Up to 2 guests. 24 m\u00b2. A window over the quay.</p>', ""), null],
+      ["walked 6: a second ink on a poster's line", W(LINE, '<p class="amb-poster__line amb-muted">Five rooms'), "amb-muted straight on a part"],
+      ["walked 6: a basis on a leaf with no photo, which wears a light", W(PLAIN, PLAIN.replace("</div></article>", '<p class="amb-basis">Seen today.</p></div></article>')), "'s light, which a leaf with no photo wears too"],
+      ["walked 6: a basis on a leaf with a photo, as it may", W(SUM, SUM + '<p class="amb-basis">Seen today.</p>'), null],
+      ["walked 6: a link in prose on a part", W(SAY, '<div class="amb-prose"><p>See <a class="amb-link" href="#compare">the prices</a>.</p></div>' + SAY), "amb-link straight on a part"],
+      ["walked 6: the accent's line of a leaf, outside one", W(SAY, '<p class="amb-leaf__over">Room 1</p>' + SAY), "amb-leaf__over straight on a part"],
+      ["walked 6: a state's colour on a figure", W('<span class="amb-grand__name">to the market', '<span class="amb-grand__name amb-pos">to the market'), "amb-pos straight on a part"],
+      ["walked 6: a lede's label and line on a part, both in a second ink", W(SAY, '<div class="amb-lede"><p class="amb-lede__label">From</p><p class="amb-lede__figure">200.00</p></div>' + SAY), "amb-lede__label straight on a part"],
+      ["walked 6: a second ink and a link inside a leaf, a surface", W(SUM, SUM + '<p class="amb-muted">For both nights</p><p class="amb-basis">As quoted, <a class="amb-link" href="#compare">compare</a>.</p>'), null],
+      ["walked 6: a second ink inside the ledger, a surface", W('<div class="amb-ledger" id="prices">', '<div class="amb-ledger" id="prices"><p class="amb-muted">For both nights</p>'), null],
+      ["walked 7: a theme on the first part", W('class="amb-part amb-part--open"', 'class="amb-part amb-part--open" data-theme="dark"'), "data-theme on a part that is not the last"],
+      ["walked 7: a theme on the goal", W(`class="${GOAL}"`, `class="${GOAL}" data-theme="light"`), "data-theme on a part that is not the last"],
+      ["walked 7: a page held dark by its shell", W('<div class="amb-shell" data-mood="lagoon">', '<div class="amb-shell" data-mood="lagoon" data-theme="dark">'), null],
+      ["walked 8: a window's picture with no alt", W(WIDE, WIDE.replace(' alt="A drawn picture in three bands"', ' alt=""')), "a window with no alt"],
+      ["walked 8: a window's picture with no width", W(WIDE, WIDE.replace(' width="1600"', "")), "a window with no width"],
+      ["walked 8: a window's picture with a height in words", W(WIDE, WIDE.replace('height="900"', 'height="tall"')), "a window with no height"],
+      ["walked 8: a window with no picture", W(WIDE, ""), "a window with no image"],
+      ["walked 8: a window's alt of one word, as it may", W(WIDE, WIDE.replace("A drawn picture in three bands", "Quay")), null],
+      ["walked 8: a leaf with no window", W("amb-leaf amb-leaf--plain", "amb-leaf"), "a leaf with no window"],
+      ["walked 8: a plain leaf with a window, as it may", W("amb-leaf amb-leaf--plain\">", `amb-leaf amb-leaf--plain"><figure class="amb-window">${WIDE}</figure>`), null],
     ];
   })(),
 );

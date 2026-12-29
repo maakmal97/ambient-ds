@@ -51,6 +51,10 @@ const least = (v) => {
   const px = /^([\d.]+)(px|rem)$/.exec(v), of = /^(clamp|max)\((.*)\)$/.exec(v), drawn = /^calc\(([\d.]+)px \* tan\(atan2\(320px, var\(--amb-cq, 100cqi\)\)\)\)$/.exec(v);
   return px ? +px[1] * (px[2] === "rem" ? 16 : 1) : of ? Math.max(...args(of[2]).slice(0, of[1] === "clamp" ? 1 : 9).map((x) => least(x) || 0)) : drawn ? +drawn[1] : NaN;
 };
+/* 0.8.0: the other hand-written sheet, whose sizes the build copies into tokens.css: a colour there would be one nobody measured. A payment code's
+   field and a plain code's ink are the same in every mood, and stand in the palette as well */
+const scale = strip(read("src", "scale.css")).replace(/--amb-qr-(?:field|ink):[^;]*;/g, "");
+ok("src/scale.css names no colour: what mixes or thins one is built from the palette, where it is measured", !scale.match(COLOUR), (scale.match(COLOUR) || []).slice(0, 4).join(" "));
 const every = (css, re) => [...css.matchAll(re)].map((m) => m[1].trim()), MOVES = /^\s*(transform|opacity|visibility|overlay|display|color|background-color|border-color|--amb-[\w-]+)\b/;
 for (const [name, sheet] of [["src/ambient.css", ambient], ["specimen/specimen.css", spec]]) {
   const css = sheet.replace(/([{;]\s*[\w-]+)\s+:/g, "$1:");   /* a space before the colon is still a declaration */

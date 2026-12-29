@@ -75,9 +75,9 @@ const FRAMES = ["saltqr-list", "saltqr-code", "saltqr-transfer", "vault-lock", "
 mkdirSync(SHOTS, { recursive: true });
 /* A whole browser where the PC has one. Playwright's own headless shell draws no blur behind
    glass, so its shots show the rows sharp through every bar; Edge and Chrome blur as a phone does. */
-let browser;
+let browser, SHOT_WITH;
 for (const channel of ["msedge", "chrome", "chromium", ""]) {
-  try { browser = await chromiumOwn.launch(channel ? { channel } : {}); notes.push("shot with " + (channel || "Playwright's headless shell: glass will not blur in these shots")); break; } catch { /* the next one */ }
+  try { browser = await chromiumOwn.launch(channel ? { channel } : {}); SHOT_WITH = channel || undefined; notes.push("shot with " + (channel || "Playwright's headless shell: glass will not blur in these shots")); break; } catch { /* the next one */ }
 }
 const audits = [];
 let failed = 0;
@@ -180,19 +180,21 @@ if (look("a deck: from a frame 960px wide every slide is 16:9 and scaled up, nev
 }
 /* 0.7.51, every slide on its mood. Read from the page (FLOOD) and as drawn (the screenshot's pixels,
    decoded here by floodPng): every face but the cover's carries its mood. A slide's head has the
-   flood computed on its face's ::before (three stops, masked away down its height, in the face's
+   flood computed on its face's ::before (the sheet's own three lit stops, not the whole mesh, masked away down its height, in the face's
    first row, not positioned while the head is, so the head is drawn over it, its margins the face's padding turned
    back, within 0.5px as WebKit's zoom rounds them, so it reaches the slide's top and sides), drawn
-   at the slide's top edge (some pixel across it 24 or more from the surface) and faded into the
+   at the slide's top edge (some pixel across it 40 or more from the surface: over the four moods, light and dark, the flood draws 49
+   or more there and the wash left alone 30 or less) and faded into the
    wash by the head's foot (2px above it and 3px under it, at both edges, within 4 of each other: no
-   seam); the face is the wash (three stops computed on it, and drawn: the body's middle at its left
-   edge 8 or more from the surface); on the wash a tile, a strip and a verdict are glass (a ground
-   that lets the wash through, no shadow) and a strip's own tiles lay none of their own. A break has
+   seam); the face is the wash (the sheet's own three still stops computed on it, and drawn: the body's middle at its left
+   edge 6 or more from the surface, where the deck's three moods draw 8 to 26 and a face with no wash 0); on the wash a strip and a verdict are glass (a ground that lets
+   the wash through, no shadow), a strip's own tiles lay none of their own, and a tile stands open
+   (0.8.0: no ground, no shadow, square, a hairline in --amb-line-field over it and no other edge). A break has
    the whole mesh on its face (drawn: its top right 24 or more from its base) and its bar in the
    ink; every kicker is the ink; and the head is drawn over the flood (some pixel of the title within
    10 of the ink: under the flood's layer it is tinted). The print audit reads the same in print. Each red with its
    declaration taken out or put back, one at a time: the flood's content, its mask, its zoomed
-   margins, the head's position, the wash, the tiles' glass, the break's mesh (the well put back), the break's ink bar,
+   margins, the head's position, the wash, the tile's ground and its hairline, the break's mesh (the well put back), the break's ink bar,
    the kicker's ink; in print, the flood's rows 1 and 2 and the held-dark switch. */
 const floodPng = (buf) => {
   let p = 8, w = 0, h = 0, ct = 0;
@@ -216,12 +218,16 @@ const floodPng = (buf) => {
 /* page-side: each slide's face, its flood and its inks, and where its parts stand */
 const FLOOD = () => {
   const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+  const ink = (e, k) => { const p = document.createElement("i"); p.style.color = "var(--amb-" + k + ")"; e.append(p); const c = getComputedStyle(p).color; p.remove(); return c; }, field = (e) => ink(e, "line-field");
   return [...document.querySelectorAll(".amb-slide")].map((s) => {
     const face = s.firstElementChild, q = (c) => face.querySelector(c), before = getComputedStyle(face, "::before"), cs = getComputedStyle(face);
     const brk = s.classList.contains("amb-slide--break"), head = q(".amb-slide__head"), body = q(".amb-slide__body"), kicker = q(".amb-slide__kicker");
-    const glass = [...face.querySelectorAll(".amb-slide__body :is(.amb-tile, .amb-tiles--strip, .amb-verdict)")].map((e) => ({ inner: !!e.closest(".amb-tiles--strip > .amb-tile"), ground: getComputedStyle(e).backgroundColor, shadow: getComputedStyle(e).boxShadow }));
+    /* no slide of the specimen holds a strip, so each body is lent one, read, and gives it back */
+    const lent = document.createElement("div"); lent.className = "amb-tiles amb-tiles--strip"; lent.innerHTML = '<div class="amb-tile"></div>'; if (body) body.append(lent);
+    const glass = [...face.querySelectorAll(".amb-slide__body :is(.amb-tile, .amb-tiles--strip, .amb-verdict)")].map((e) => { const c = getComputedStyle(e); return { inner: !!e.closest(".amb-tiles--strip > .amb-tile"), tile: e.matches(".amb-tile"), ground: c.backgroundColor, shadow: c.boxShadow, edge: [c.borderTopWidth, c.borderRightWidth, c.borderBottomWidth, c.borderLeftWidth].map(parseFloat), rule: c.borderTopStyle + " " + c.borderTopColor, field: "solid " + field(e), round: c.borderTopLeftRadius }; });
+    lent.remove();
     return { cover: s.classList.contains("amb-slide--cover"), brk, mood: s.closest("[data-mood]").getAttribute("data-mood"), image: (brk ? cs : before).backgroundImage,
-      content: before.content, mask: before.maskImage || before.webkitMaskImage || "none", wash: body ? cs.backgroundImage : null, glass, row: before.gridRowStart + " / " + before.gridRowEnd, pos: before.position, bleed: [before.marginTop, before.marginLeft, before.marginRight, cs.paddingTop, cs.paddingLeft, cs.paddingRight].map(parseFloat), bar: brk ? before.backgroundColor : null, ink: cs.color,
+      content: before.content, mask: before.maskImage || before.webkitMaskImage || "none", wash: body ? cs.backgroundImage : null, lits: [1, 2, 3].map((k) => ink(face, "sheet-lit-" + k)), stills: [1, 2, 3].map((k) => ink(face, "sheet-still-" + k)), glass, row: before.gridRowStart + " / " + before.gridRowEnd, pos: before.position, bleed: [before.marginTop, before.marginLeft, before.marginRight, cs.paddingTop, cs.paddingLeft, cs.paddingRight].map(parseFloat), bar: brk ? before.backgroundColor : null, ink: cs.color,
       kicker: kicker ? getComputedStyle(kicker).color : null, surface: getComputedStyle(s).backgroundColor, base: cs.backgroundColor,
       slide: R(s), head: head ? R(head) : null, body: body ? R(body) : null, title: head && q(".amb-slide__title") ? R(q(".amb-slide__title")) : null };
   });
@@ -230,7 +236,7 @@ const FLOOD = () => {
 const floodCheck = (K, slides, png, row, need) => {
   const rgb = (c) => (/rgba?\(([^)]*)\)/.exec(c) || [0, "0,0,0"])[1].split(/[ ,/]+/).filter(Boolean).slice(0, 3).map(Number), far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
   const stops = (img) => (img.match(/radial-gradient/g) || []).length;
-  need(K + ": the deck has slides and breaks", slides.some((s) => s.brk) && slides.some((s) => !s.brk && !s.cover));
+  need(K + ": the deck has slides and breaks, and a tile that stands open", slides.some((s) => s.brk) && slides.some((s) => !s.brk && !s.cover) && slides.some((s) => s.glass.some((g) => g.tile && !g.inner)));
   slides.forEach((s, i) => {
     const at = `${K} slide ${i + 1} (${s.mood})`;
     if (s.cover) return;
@@ -246,11 +252,12 @@ const floodCheck = (K, slides, png, row, need) => {
     const top = Math.max(...xs.map((x) => far(png.at(x, s.slide.t + 3), surface)));
     const seam = [s.slide.l + 3, s.slide.r - 3].map((x) => far(png.at(x, s.head.b - 2), png.at(x, s.head.b + 3))), body = far(png.at(s.slide.l + 3, (s.body.t + s.body.b) / 2), surface);
     const alpha = (c) => { const v = (/rgba?\(([^)]*)\)/.exec(c) || [0, "0,0,0,0"])[1].split(/[ ,/]+/).filter(Boolean).map(Number); return v.length > 3 ? v[3] : 1; };
-    need(at + ": the head's flood is computed, three stops masked away down its height, in rows " + s.row + ", not positioned", s.content !== "none" && stops(s.image) === 3 && /linear-gradient/.test(s.mask) && s.row === row && s.pos === "static");
-    need(at + ": the face is the wash, three stops computed and drawn (the body's middle at its edge " + body + " from the surface)", stops(s.wash || "") === 3 && body >= 8);
-    need(at + ": on the wash a tile, a strip and a verdict are glass with no shadow, and a strip's own tiles lay no ground (" + JSON.stringify(s.glass) + ")", s.glass.every((g) => g.inner ? alpha(g.ground) === 0 : alpha(g.ground) > 0 && alpha(g.ground) < 1 && g.shadow === "none"));
+    need(at + ": the head's flood is computed, the sheet's three lit stops masked away down its height, in rows " + s.row + ", not positioned", s.content !== "none" && stops(s.image) === 3 && s.lits.every((c) => s.image.includes(c)) && /linear-gradient/.test(s.mask) && s.row === row && s.pos === "static");
+    need(at + ": the face is the wash, the sheet's three still stops computed and drawn (the body's middle at its edge " + body + " from the surface)", stops(s.wash || "") === 3 && s.stills.every((c) => s.wash.includes(c)) && body >= 6);
+    need(at + ": on the wash a strip and a verdict are glass with no shadow, and a strip's own tiles lay no ground (" + JSON.stringify(s.glass.filter((g) => !g.tile || g.inner)) + ")", s.glass.filter((g) => !g.tile || g.inner).every((g) => g.inner ? alpha(g.ground) === 0 : alpha(g.ground) > 0 && alpha(g.ground) < 1 && g.shadow === "none"));
+    need(at + ": on the wash a tile stands open, with no ground, no shadow, no corner and one edge, a hairline over it (" + JSON.stringify(s.glass.filter((g) => g.tile && !g.inner)) + ")", s.glass.filter((g) => g.tile && !g.inner).every((g) => alpha(g.ground) === 0 && g.shadow === "none" && g.edge[0] > 0 && g.edge.slice(1).every((w) => w === 0) && g.rule === g.field && g.round === "0px"));
     need(at + ": the flood is bled over the face's padding to the slide's top and sides (margins " + s.bleed.slice(0, 3) + ", padding " + s.bleed.slice(3) + ")", [0, 1, 2].every((k) => Math.abs(s.bleed[k] + s.bleed[k + 3]) <= 0.5));
-    need(at + ": the flood is drawn at the slide's top edge (" + top + " from the surface)", top >= 24);
+    need(at + ": the flood is drawn at the slide's top edge (" + top + " from the surface)", top >= 40);
     let near = 255;
     for (let y = s.title.t + (s.title.b - s.title.t) / 4; y <= s.title.b - (s.title.b - s.title.t) / 4; y++) for (let x = s.title.l; x <= Math.min(s.title.r, s.title.l + 400); x++) near = Math.min(near, far(png.at(x, y), rgb(s.ink)));
     need(at + ": the head is drawn over the flood, its title in the ink itself (its nearest pixel " + near + " from the ink)", near <= 10);
@@ -275,7 +282,7 @@ if (look("every slide on its mood (0.7.51)")) {
   }
   await wk.close();
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  every slide on its mood: each head on its mood's flood (computed, drawn at the slide's top edge and faded into the wash by the head's foot with no seam), each body on the mood's wash with its tiles and verdict on glass, each break on the whole mesh with its bar in the ink, every kicker the ink, at 390, 1180 and 1440 in Edge, light and dark, and 390 light and 1180 dark in WebKit${ok ? "" : " " + JSON.stringify(bad)}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  every slide on its mood: each head on its mood's flood (computed, drawn at the slide's top edge and faded into the wash by the head's foot with no seam), each body on the mood's wash with its strips and verdict on glass and its tiles open under a hairline, each break on the whole mesh with its bar in the ink, every kicker the ink, at 390, 1180 and 1440 in Edge, light and dark, and 390 light and 1180 dark in WebKit${ok ? "" : " " + JSON.stringify(bad)}`);
   if (!ok) failed++;
   audits.push({ what: "every slide on its mood", slides: got, pass: ok });
 }
@@ -532,8 +539,8 @@ if (look("places three deep (0.7.8), on the work screen: the split at the end of
   audits.push({ what: "places three deep", ...got, pass: ok });
 }
 /* the work screen's look (0.7.9, 0.7.10), the owner's answers of 16 Nov 2026: no card casts a drop shadow (a task, a
-   tile, a plate and anything in a pane; from 0.7.52 a document's tile stands on its wash as its own glass (--amb-glass-tile, read on the tile) with no
-   shadow, and a tile in a pane there keeps the card's), panes 14px apart; the cap (a moved screen marks its
+   tile, a plate and anything in a pane; from 0.8.0 a document's tile stands open on its wash, in a pane there too: no ground, no
+   shadow, no corner, and one edge, a hairline over it in --amb-line-field), panes 14px apart; the cap (a moved screen marks its
    shell and is drawn from the bar's middle down, at rest the mark goes; panes under a hero mark nothing; with no hero
    the panes open a bar and 20px down and a moved pane marks it); the rail 24px above the foot and 20px from its column */
 if (look("the work screen's look (0.7.9, 0.7.10), the owner's answers of 16 Nov 2026")) {
@@ -574,13 +581,13 @@ if (look("the work screen's look (0.7.9, 0.7.10), the owner's answers of 16 Nov 
   {
     const context = await browser.newContext({ viewport: { width: 1180, height: 820 } }), page = await context.newPage();
     await page.goto(URL + "report.html", { waitUntil: "load" });
-    /* 0.7.52: a document stands on its wash, where a tile is its own glass (--amb-glass-tile as resolved on it) with no shadow; a tile in a pane there is still the card */
-    got.doc = await page.evaluate(() => { const cs = getComputedStyle, st = document.querySelector(".amb-stack"), t = document.querySelector(".amb-tile"), probe = document.createElement("i"), pane = document.createElement("div");
+    /* 0.8.0: a document stands on its wash, where a tile stands open under a hairline (--amb-line-field as resolved on it), and so does one in a pane there */
+    got.doc = await page.evaluate(() => { const cs = getComputedStyle, st = document.querySelector(".amb-stack"), t = document.querySelector(".amb-tile"), own = document.createElement("i"), pane = document.createElement("div");
       if (!st || !t) return { gap: null, tile: null };
-      const gap = cs(st).rowGap, own = document.createElement("i"); probe.style.boxShadow = "var(--amb-shadow-card)"; t.parentElement.append(probe);
-      own.style.backgroundColor = "var(--amb-glass-tile)"; t.append(own); const glass = cs(own).backgroundColor; own.remove();
+      const gap = cs(st).rowGap, open = (e) => { const c = cs(e); return [c.backgroundColor, c.boxShadow, c.borderTopLeftRadius, c.borderWidth, c.borderTopStyle, c.borderTopColor].join(" | "); };
+      own.style.color = "var(--amb-line-field)"; t.append(own); const want = `rgba(0, 0, 0, 0) | none | 0px | 1px 0px 0px | solid | ${cs(own).color}`; own.remove();
       pane.className = "amb-pane"; pane.innerHTML = '<div class="amb-tile"><span class="amb-tile__label">Owed</span><span class="amb-tile__figure">3</span></div>'; st.append(pane);
-      return { gap, tile: { shadow: cs(t).boxShadow, ground: cs(t).backgroundColor }, glass, card: cs(probe).boxShadow, inPane: cs(pane.firstElementChild).boxShadow }; });
+      return { gap, want, tile: open(t), inPane: open(pane.firstElementChild) }; });
     await context.close();
   }
   {
@@ -627,10 +634,10 @@ if (look("the work screen's look (0.7.9, 0.7.10), the owner's answers of 16 Nov 
     && got.rail.foot === 24 && got.rail.gap === 20 && got.heroPanes === false
     && B.below >= 19 && B.moved && B.clip !== "none" && B.room === "-20px"
     && !P.rest && P.moved && P.clip !== "none" && !P.back
-    && got.doc.gap === "16px" && !!got.doc.tile && got.doc.tile.shadow === "none" && got.doc.tile.ground === got.doc.glass && /rgba\(.*, 0?\.\d+\)$/.test(got.doc.glass) && got.doc.card !== "none" && got.doc.inPane === got.doc.card
+    && got.doc.gap === "16px" && !!got.doc.tile && got.doc.tile === got.doc.want && got.doc.inPane === got.doc.want
     && got.hiddenSplit >= 19 && got.filtersFirst.below >= 19 && got.filtersFirst.queuePad === "28px" && got.stale.before && !got.stale.after
     && got.print === "0px" && got.catalogue.tile === true && got.catalogue.washTile === false && got.catalogue.gap === "16px" && got.small === false;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  the work screen's look: panes ${L.gap} apart, no shadow on a task, a pane, a tile, a plate or an inner pane; the rail ${got.rail.foot}px above the foot and ${got.rail.gap}px from its column; the cap on a moved screen and gone at rest, none from panes under a hero; with no hero the panes open ${B.below}px under the bar; a hidden place with the split, filters first, a stale mark, a 40px scroll, print and the catalogue (its tiles the card, a tile on the hour's wash glass) each right; a document keeps its gap, its tiles glass with no shadow on its wash and the card's in a pane${ok ? "" : " " + JSON.stringify(got)}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  the work screen's look: panes ${L.gap} apart, no shadow on a task, a pane, a tile, a plate or an inner pane; the rail ${got.rail.foot}px above the foot and ${got.rail.gap}px from its column; the cap on a moved screen and gone at rest, none from panes under a hero; with no hero the panes open ${B.below}px under the bar; a hidden place with the split, filters first, a stale mark, a 40px scroll, print and the catalogue (its tiles the card, a tile on the hour's wash glass) each right; a document keeps its gap, its tiles open under a hairline on its wash and in a pane${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "work screen look", ...got, pass: ok });
 }
@@ -682,8 +689,10 @@ if (look("a pane's room (0.7.10): on a work screen with panes the queue's first 
 }
 /* no drop shadow (0.7.10, R25): on a work screen no task, settings group, pane or tile casts one, nor the app bar's
    circles; the tab bar and the save bar keep theirs on a phone, where they float over the page, and from 960px keep
-   only their top highlight; the catalogue keeps its shadows, and from 0.7.52 a document's tiles, strips and verdicts on its
-   wash are their own glass (--amb-glass-tile, read on each) with none, while a pane there and a tile in that pane keep the card's */
+   only their top highlight; the catalogue keeps its shadows. From 0.7.52 a document's strips and verdicts on its wash are their own glass
+   (--amb-glass-tile, read on each) with none, and from 0.8.0 its tiles stand open, on the wash and in a pane, and a pane, a plate, a
+   verdict and a card of rows there cast none, with no edge and corners of 32px. What floats on a page that is walked through, a leaf
+   and its ledger, casts the float's, whole */
 if (look("no drop shadow (0.7.10, R25): on a work screen no task, settings group")) {
   const got = {}, outer = (s) => s !== "none" && s.split(/,(?![^(]*\))/).some((x) => { if (/inset/.test(x)) return false; const n = (x.replace(/(rgba?|hsla?|oklch|color)\([^)]*\)/g, "").match(/-?[\d.]+px/g) || []).map(parseFloat); return n.slice(0, 3).some((v) => v !== 0); });
   for (const width of [390, 1180, 1440]) {
@@ -703,23 +712,27 @@ if (look("no drop shadow (0.7.10, R25): on a work screen no task, settings group
   {
     const context = await browser.newContext({ viewport: { width: 1180, height: 860 } }), page = await context.newPage();
     await page.goto(URL + "report.html", { waitUntil: "load" });
-    /* 0.7.52: on a document's wash every tile, strip and verdict is its own glass (--amb-glass-tile, read on each) and casts none; a pane there, and a tile in it, cast the card's */
+    /* on a document's wash every strip and verdict is its own glass (--amb-glass-tile, read on each) and every tile open under its hairline, and none casts one, nor a pane there, a plate, a card of rows or a tile in a pane */
     got.doc = await page.evaluate(() => {
-      const cs = getComputedStyle, sc = document.querySelector(".amb-screen"), st = sc.querySelector(".amb-stack"), add = document.createElement("div"), probe = document.createElement("i");
-      add.innerHTML = '<div class="amb-pane"><div class="amb-tile"><span class="amb-tile__label">In a pane</span></div></div><div class="amb-tiles amb-tiles--strip"><div class="amb-tile"><span class="amb-tile__label">A</span></div><div class="amb-tile"><span class="amb-tile__label">B</span></div></div>';
-      const [pane] = add.children; [...add.children].forEach((x) => st.append(x));
-
-      const wash = [...sc.querySelectorAll(".amb-tile:not(.amb-tiles--strip > .amb-tile), .amb-tiles--strip, .amb-verdict")].filter((e) => !e.closest(".amb-pane")).map((e) => { const own = document.createElement("i"); own.style.backgroundColor = "var(--amb-glass-tile)"; e.append(own); const glass = cs(own).backgroundColor; own.remove(); return { shadow: cs(e).boxShadow, ground: cs(e).backgroundColor, glass }; });
-      return { wash, pane: cs(pane).boxShadow, inPane: cs(pane.firstElementChild).boxShadow };
+      const cs = getComputedStyle, sc = document.querySelector(".amb-screen"), st = sc.querySelector(".amb-stack"), add = document.createElement("div");
+      add.innerHTML = '<div class="amb-pane"><div class="amb-tile"><span class="amb-tile__label">In a pane</span></div></div><div class="amb-plate"></div><ul class="amb-list amb-list--card"></ul><div class="amb-tiles amb-tiles--strip"><div class="amb-tile"><span class="amb-tile__label">A</span></div><div class="amb-tile"><span class="amb-tile__label">B</span></div></div>';
+      const boxes = [...add.children].slice(0, 3), [pane] = boxes; [...add.children].forEach((x) => st.append(x));
+      const open = (e) => { const c = cs(e), own = document.createElement("i"); own.style.color = "var(--amb-line-field)"; e.append(own); const line = cs(own).color; own.remove(); return c.borderWidth === "1px 0px 0px" && c.borderTopStyle === "solid" && c.borderTopColor === line && c.borderTopLeftRadius === "0px" && c.backgroundColor === "rgba(0, 0, 0, 0)" && c.boxShadow === "none"; };
+      const wash = [...sc.querySelectorAll(".amb-tile:not(.amb-tiles--strip > .amb-tile), .amb-tiles--strip, .amb-verdict")].filter((e) => !e.closest(".amb-pane")).map((e) => { const own = document.createElement("i"); own.style.backgroundColor = "var(--amb-glass-tile)"; e.append(own); const glass = cs(own).backgroundColor; own.remove(); return { tile: e.matches(".amb-tile"), open: open(e), shadow: cs(e).boxShadow, ground: cs(e).backgroundColor, glass }; });
+      return { wash, boxes: [...boxes, sc.querySelector(".amb-verdict")].map((e) => [e.className, cs(e).boxShadow, cs(e).borderColor, cs(e).borderTopLeftRadius].join(" | ")), inPane: open(pane.firstElementChild) };
     });
     await page.goto(URL + "index.html", { waitUntil: "load" });
     got.catalogue = await page.evaluate(() => { const t = [...document.querySelectorAll("#top .amb-task")].find((x) => !x.closest(".amb-frame")); return { task: t ? getComputedStyle(t).boxShadow : null, rail: getComputedStyle(document.querySelector("#page > .amb-dock > .amb-tabbar")).boxShadow }; });
+    /* 0.8.0: a leaf and the ledger, each the float's own shadow */
+    await page.goto(URL + "day.html", { waitUntil: "load" });
+    got.day = await page.evaluate(() => { const p = document.createElement("i"), cs = getComputedStyle; p.style.boxShadow = "var(--amb-shadow-float)"; document.querySelector(".amb-part").append(p); const float = cs(p).boxShadow; p.remove(); return { float, parts: [...document.querySelectorAll(".amb-leaf, .amb-ledger")].map((e) => cs(e).boxShadow) }; });
     await context.close();
   }
   const ok = [390, 1180, 1440].every((w) => got[w].cards.length > 0 && got[w].cards.every((s) => s === "none") && !outer(got[w].field) && got[w].field !== "none" && got[w].bar.every((s) => !outer(s)))
     && outer(got[390].tabbar) && outer(got[390].savebar) && !outer(got[1180].tabbar) && !outer(got[1440].tabbar) && !outer(got[1180].savebar) && !outer(got[1440].savebar) && !outer(got[1180].mini) && outer(got[390].mini) && got[1180].tabbar !== "none"
-    && got.doc.wash.length >= 6 && got.doc.wash.every((e) => e.shadow === "none" && e.ground === e.glass && /rgba\(.*, 0?\.\d+\)$/.test(e.glass)) && outer(got.doc.pane) && outer(got.doc.inPane) && outer(got.catalogue.task) && outer(got.catalogue.rail);
-  console.log(`  ${ok ? "ok  " : "FAIL"}  no drop shadow: no card or app bar casts one at 390, 1180 and 1440; the dock and the save bar float on a phone and keep only their highlight beside the rail; on a document's wash its ${got.doc.wash.length} tiles, strips and verdicts are glass with none, while a pane there and a tile in it keep the card's; the catalogue keeps its shadows${ok ? "" : " " + JSON.stringify(got)}`);
+    && got.doc.wash.length >= 6 && got.doc.wash.some((e) => e.tile) && got.doc.wash.some((e) => !e.tile) && got.doc.wash.every((e) => e.tile ? e.open : e.shadow === "none" && e.ground === e.glass && /rgba\(.*, 0?\.\d+\)$/.test(e.glass))
+    && got.doc.boxes.length === 4 && got.doc.boxes.every((b) => b.endsWith("| none | rgba(0, 0, 0, 0) | 32px")) && got.doc.inPane && outer(got.day.float) && got.day.parts.length === 5 && got.day.parts.every((s) => s === got.day.float) && outer(got.catalogue.task) && outer(got.catalogue.rail);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  no drop shadow: no card or app bar casts one at 390, 1180 and 1440; the dock and the save bar float on a phone and keep only their highlight beside the rail; on a document's wash its ${got.doc.wash.length} strips and verdicts are glass and tiles open under a hairline with none, nor has a pane there, a plate, a verdict, a card of rows or a tile in a pane; the catalogue keeps its shadows, and a leaf and a ledger float${ok ? "" : " " + JSON.stringify(got)}`);
   if (!ok) failed++;
   audits.push({ what: "no drop shadow", ...got, pass: ok });
 }
@@ -4145,7 +4158,7 @@ if (look("0.7.46: a meter row with no thumb (a Bill's Collected and Paid), in th
    each in view beside the pinned column): the cell draws a 1px solid border at its left in --amb-line-field, as pixels (one pixel of the rule's colour at the cell's
    left edge, none beside it), and 12px of padding after it, except the first group shown, whose rule is the pinned column's own end edge (the start draws none of its
    own, so no rule is drawn twice); the column before a start keeps 12px of padding at its right and no other figure takes any, and a column that does not start a group
-   keeps the wide table's 16px before it (the G22 gap is not added to the group's). Each group head is 12px or more, weight 600, 4.5:1 on the ground drawn under it, its
+   keeps the wide table's 16px before it (the G22 gap is not added to the group's). Each group head is 12px or more, weight 500 (0.8.0), 4.5:1 on the ground drawn under it, its
    text at its start, no border under it, one set height (34px) and the column heads' row stands directly under it. After the frame is scrolled to its ends and to its
    middle both ways: both head rows stay at the frame's top (the first at it, the second a whole first row under it), the corner and the line heads stay at the frame's
    left, each is drawn on the ground the table stands on and over the cells scrolled under it (hit tests), and a line scrolled under the heads is the cell under the
@@ -4310,7 +4323,7 @@ if (look("0.7.43: column groups in a wide statement (G23), the Parts' shop state
         need(L + ": the column before it keeps 12px of padding at its right (" + m.prevPr + ")", m.prevPr === "12px");
       }
       if (kind === "group") {
-        need(L + ": the group head is 12px or more (" + m.size + "), weight 600 (" + m.weight + ")", parseFloat(m.size) >= 12 && m.weight === "600");
+        need(L + ": the group head is 12px or more (" + m.size + "), weight 500 (" + m.weight + ")", parseFloat(m.size) >= 12 && m.weight === "500");
         need(L + ": the group head's words are 4.5:1 on the ground (" + ratio(m.color, m.bg).toFixed(2) + ")", ratio(m.color, m.bg) >= 4.5);
         need(L + ": the group head's words start " + (m.text - m.l).toFixed(1) + "px from its edge, 12px after the rule's", Math.abs(m.text - m.l - (g === "months" ? 12 : 13)) <= 1.5);
         need(L + ": the group head draws no rule under it (" + m.bb + ")" + (g === "months" ? ", nor does the corner (" + m.prevBb + ")" : ""), m.bb === "0px" && (g !== "months" || m.prevBb === "0px"));
@@ -5191,10 +5204,12 @@ if (look("0.7.57: a table that sorts itself (data-amb-sort=self), the specimen's
 
 /* 0.7.52: every page on its mood, and the mood that follows the hour (rule 14, CONTRACT section 4).
    (a) The wash: the report, the plan, the dashboard, the stay and the paper, at 390 and 1180, light and dark, in Edge. The
-   screen's computed ground is the base with three radials over it, in the computed --amb-wash-1, -2 and -3; with what the
+   screen's computed ground is the base with three radials over it, in the computed --amb-still-1, -2 and -3, and the hero's
+   flood is three in --amb-lit-1, -2 and -3 (0.8.0, calm light: each the wash's own stop or the mesh's thinned with the base by its
+   share in src/palette.mjs, read as pixels and worked out here, within 2 a channel); with what the
    screen holds hidden (the hero's flood kept), its pixels just under the hero and across the screen's middle are not the
    flat base (some pixel of each row 4 or more from it, the dark moods' washes being near their base); and a column of
-   pixels across the flood's end (from 80 per cent of the hero's height to 30px past its foot, the mask ending at 96), at
+   pixels across the flood's end (from 80 per cent of the hero's height to 30px past its foot, the mask ending at its foot), at
    10, 50 and 90 per cent of its width, steps no more than SEAM
    from one pixel to the next: the flood fades into the wash with no seam where it ends.
    The hour, on the plan (Lagoon) served as hour-on.html with data-amb-hour beside its mood and src/hour.js in its head
@@ -5206,7 +5221,8 @@ if (look("0.7.57: a table that sorts itself (data-amb-sort=self), the specimen's
    channel of an sRGB token within them, and every token more than 2 from both ends where they differ);
    (f) at minute 30 of each turn, light and dark, twelve tokens (the grounds, the mesh, the wash and the inks) within 2 a
    channel of the build's own mix (scripts/build-tokens.mjs between(): the mesh in OKLab, the rest in sRGB, a token the
-   build turns at the middle whole from minute 30), recomputed here with scripts/colour.mjs;
+   build turns at the middle whole from minute 30), recomputed here with scripts/colour.mjs, and calm light with them: each mesh stop in
+   its air and its lit (0.8.0), thinned by a share halfway between the two moods';
    (c) under reduced motion, 16:20 is lagoon and 16:40 flare, with no data-amb-turn, each in its mood's colours;
    (d) in print at 16:30 the attributes are set but the shell's colours are the written mood's (as with data-amb-hour taken
    off), and no wash is drawn; (e) at 16:30 a shell with no data-amb-hour, and a slate shell with it, set no attribute and
@@ -5219,6 +5235,7 @@ if (look("0.7.52: every page on its mood, and the mood that follows the hour (ru
   const C = await import(pathToFileURL(resolve(ROOT, "scripts", "colour.mjs")).href);
   const SOLVED = JSON.parse(readFileSync(resolve(ROOT, "docs", "contrast.json"), "utf8"));
   const tok = (mood, mode, k) => C.parse(SOLVED.moods[mood][mode].tokens[k]);
+  const { SHARE } = await import(pathToFileURL(resolve(ROOT, "src", "palette.mjs")).href), CALM = ["air", "lit"].flatMap((k) => [1, 2, 3].map((i) => [k, i]));
   const KEYS = ["base", "surface", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3", "ink", "ink-2", "ink-3"], MESH = new Set(["mesh-1", "mesh-2", "mesh-3", "accent"]);
   const lerp = (a, b, p) => a.map((x, i) => x + (b[i] - x) * p);
   const labOf = (c) => { const o = C.oklch(c); return [o.l, o.c * Math.cos(o.h), o.c * Math.sin(o.h)]; };
@@ -5256,12 +5273,13 @@ if (look("0.7.52: every page on its mood, and the mood that follows the hour (ru
         const sc = document.querySelector(".amb-screen"), cs = getComputedStyle(sc), hero = sc.querySelector(":scope > .amb-hero.amb-mesh:not(.amb-hero--cover)"), p = document.createElement("i");
         const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
         sc.append(p); const col = (k) => { p.style.color = "var(--amb-" + k + ")"; return getComputedStyle(p).color; };
-        const base = col("base"), washes = ["wash-1", "wash-2", "wash-3"].map(col); p.remove();
+        const base = col("base"), stills = ["still-1", "still-2", "still-3"].map(col), lits = ["lit-1", "lit-2", "lit-3"].map(col), sheets = [1, 2, 3].map((k) => [col("sheet-still-" + k), col("sheet-lit-" + k)]), cover = sc.querySelector(".amb-hero--cover.amb-mesh, .amb-paper > .amb-mesh"), front = cover && { image: getComputedStyle(cover).backgroundImage, surface: getComputedStyle(cover).backgroundColor }; p.remove();
+        const cv = document.createElement("canvas"); cv.width = cv.height = 1; const x = cv.getContext("2d", { willReadFrequently: true }), rgb = (c) => { x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
         for (const e of sc.children) if (e !== hero) e.style.visibility = "hidden";
         if (hero) for (const e of hero.children) e.style.visibility = "hidden";
         for (const e of document.querySelectorAll(".amb-shell > :not(.amb-screen)")) e.style.visibility = "hidden";
         const after = hero && getComputedStyle(hero, "::after");
-        return { image: cs.backgroundImage, ground: cs.backgroundColor, base, washes, screen: R(sc), hero: hero && R(hero), flood: after && { content: after.content, mask: after.maskImage || after.webkitMaskImage || "none", stops: (after.backgroundImage.match(/radial-gradient/g) || []).length } };
+        return { image: cs.backgroundImage, ground: cs.backgroundColor, base, stills, lits, front, sheetLits: sheets.map((c) => c[1]), drawn: { still: stills.map(rgb), lit: lits.map(rgb), "sheet-still": sheets.map((c) => rgb(c[0])), "sheet-lit": sheets.map((c) => rgb(c[1])) }, mood: sc.closest("[data-mood]").getAttribute("data-mood"), screen: R(sc), hero: hero && R(hero), flood: after && { content: after.content, mask: after.maskImage || after.webkitMaskImage || "none", image: after.backgroundImage, stops: (after.backgroundImage.match(/radial-gradient/g) || []).length } };
       });
       await page.waitForTimeout(100);
       const png = floodPng(await page.screenshot({ type: "png" })), base = (/\d+, \d+, \d+/.exec(g.base) || ["0, 0, 0"])[0].split(", ").map(Number);
@@ -5270,11 +5288,14 @@ if (look("0.7.52: every page on its mood, and the mood that follows the hour (ru
       g.under = row(Math.min((g.hero ? g.hero.b : S.t + 28) + 12, S.b - 2));
       g.middle = row((S.t + S.b) / 2);
       need(K + ": the screen's ground is the base (" + g.ground + " against " + g.base + ")", g.ground === g.base);
-      need(K + ": three radials in the computed wash over it", (g.image.match(/radial-gradient/g) || []).length === 3 && g.washes.every((w) => g.image.includes(w)));
+      need(K + ": three radials in the still wash over it, each in its own stop", (g.image.match(/radial-gradient/g) || []).length === 3 && g.stills.every((w) => g.image.includes(w)));
+      const calm = (from, k, share, on = "base") => lerp(tok(g.mood, scheme, on), tok(g.mood, scheme, from + "-" + k), share).map(Math.round);
+      for (const k of [1, 2, 3]) for (const [is, want, name] of [[g.drawn.still[k - 1], calm("wash", k, SHARE.still[k - 1]), "still"], [g.drawn.lit[k - 1], calm("mesh", k, SHARE.lit[g.mood]), "lit"], [g.drawn["sheet-still"][k - 1], calm("wash", k, SHARE.still[k - 1], "surface"), "sheet-still"], [g.drawn["sheet-lit"][k - 1], calm("mesh", k, SHARE.lit[g.mood], "surface"), "sheet-lit"]]) need(`${K}: --amb-${name}-${k} is ${is}, not its stop thinned by its share (${want})`, far(is, want) <= 2);
       need(K + ": drawn under the hero, not the flat base (" + g.under + " from it at most)", g.under >= 4);
       need(K + ": drawn mid-screen, not the flat base (" + g.middle + " from it at most)", g.middle >= 4);
+      if (name === "paper") need(K + ": the cover is drawn from the sheet's three lit stops on the surface", !!g.front && (g.front.image.match(/radial-gradient/g) || []).length === 3 && g.sheetLits.every((w) => g.front.image.includes(w)));
       if (name !== "paper") {
-        need(K + ": the hero's flood is its own layer, three stops masked away down it", !!g.flood && g.flood.content !== "none" && g.flood.stops === 3 && /gradient/.test(g.flood.mask));
+        need(K + ": the hero's flood is its own layer, three stops in the lit mesh masked away down it", !!g.flood && g.flood.content !== "none" && g.flood.stops === 3 && g.lits.every((w) => g.flood.image.includes(w)) && /gradient/.test(g.flood.mask));
         if (g.hero) {
           const H = g.hero, steps = [0.1, 0.5, 0.9].map((f) => { const x = H.l + f * (H.r - H.l); let worst = 0; for (let y = Math.round(H.t + 0.8 * (H.b - H.t)); y < Math.min(H.b + 30, S.b - 1); y++) worst = Math.max(worst, far(png.at(x, y), png.at(x, y + 1))); return worst; });
           g.seam = steps;
@@ -5309,7 +5330,7 @@ if (look("0.7.52: every page on its mood, and the mood that follows the hour (ru
     const need = needOf("hour"), needMix = needOf("mix");
     for (const [hhmm, now, turn, from, to, n] of TIMES) for (const mode of ["light", "dark"]) {
       const K = `${hhmm} ${mode}`, { context, page, errs, served } = await hourAt(hhmm, { scheme: mode });
-      const r = got.hour[K] = await page.evaluate(READ, KEYS);
+      const r = got.hour[K] = await page.evaluate(READ, [...KEYS, ...CALM.map((c) => c.join("-"))]);
       need(K + ": served with data-amb-hour and hour.js", served());
       need(K + `: data-amb-now "${r.now}" (want "${now}"), data-amb-turn ${r.turn} (want ${turn})`, r.now === now && r.turn === turn);
       for (const k of ["base", "mesh-1", "mesh-2", "mesh-3", "ink"]) {
@@ -5322,6 +5343,7 @@ if (look("0.7.52: every page on its mood, and the mood that follows the hour (ru
         needMix(K + `: --amb-${k} ${r.tokens[k]} against the build's ${want}`, far(r.tokens[k], want) <= 2);
         if (mid) needMix(K + `: the recomputed ${k} ${want} is the build's own middle ${mid}`, far(want, C.parse(mid)) <= 1);
       }
+      if (n === 30) for (const [k, i] of CALM) { const want = lerp(mixAt(from, to, mode, "base", 30), mixAt(from, to, mode, "mesh-" + i, 30), (SHARE[k][from] + SHARE[k][to]) / 2).map(Math.round), is = r.tokens[k + "-" + i]; needMix(K + `: --amb-${k}-${i} ${is} against its stop thinned by the turning share, ${want}`, far(is, want) <= 2); }
       need(K + ": no page error", !errs.length);
       await context.close();
     }
@@ -5540,9 +5562,9 @@ if (look("0.7.52: every page on its mood, and the mood that follows the hour (ru
     accent: "the accent: each mood's own at rest (a slate shell's too), and between two moods the build's mix (OKLab in dark, sRGB in light) at minutes 0, 29, 30 and 59 of each turn, in the shell's --amb-accent, a link and an accent pill, light and dark; the focus ring the ink on the mesh and the accent off it",
     app: "an app on its wash: in specimen/wash.html's two frames at 390 and 1180, light and dark, the working bar's flood none from 960px (in a place too) and there under it; the foot no ground, its ::before the capsule's glass masked in from the top, on under the dock where the record ends the screen and not beside the rail, its ::after no ground, and in forced colours Canvas with no ::before; the report shot as a window shows it, at its top and scrolled",
     panes: "an app's panes on the wash: from 960px the split's ::before is a 24px band at its top, z-index 1, no ground, a 32px blur alone, masked from the ink down to clear; no pane stack is masked; a foot in a pane masked from its top and its start, intersected; a pinned ledger head stands at its pane's top on the surface, z-index 1, with no row above it",
-    wash: `a page on its wash: the report, the plan, the dashboard, the stay and the paper at 390 and 1180, light and dark, stand on the base with the mood's three wash radials over it, drawn under the hero and mid-screen, and the hero's flood fades into it with no step over ${SEAM} a pixel`,
+    wash: `a page on its wash: the report, the plan, the dashboard, the stay and the paper at 390 and 1180, light and dark, stand on the base with the mood's three still radials over it (the wash thinned by its share), drawn under the hero and mid-screen, and the hero's flood, in the lit mesh, fades into it with no step over ${SEAM} a pixel`,
     hour: "the hour: with the clock held at 10:00, 16:00, 16:30, 19:30 and 05:30, light and dark, data-amb-now and data-amb-turn are right and the shell's base, mesh and ink are the written mood's at rest and between the two moods in a blend",
-    mix: "the hour's mix: at minute 30 of each turn, light and dark, twelve tokens within 2 a channel of the build's own mix",
+    mix: "the hour's mix: at minute 30 of each turn, light and dark, twelve tokens within 2 a channel of the build's own mix, and the air and the lit mesh thinned by a share halfway between the two moods'",
     still: "the hour under reduced motion: 16:20 is lagoon and 16:40 flare, with no minute, each in its mood's colours",
     print: "the hour in print: at 16:30 the attributes are set but the colours are the written mood's, and no wash is drawn",
     alone: "the hour leaves a page alone: at 16:30 a shell with no data-amb-hour and a slate shell set no attribute and keep their colours, light and dark, also with a turn forced",
@@ -6727,9 +6749,9 @@ if (look("0.7.65's typing line and quote jump")) {
 /* ---- end of 0.7.65's typing line and quote jump ---- */
 /* ---- 0.7.66's lead screen ---- the Parts' Lead screen (the owner's pick of 21 Dec 2026, Build this look), read at 320 and 390 by
    touch and 1180 by mouse, light and dark: the lead hero's kicker and title at the start, one over the other, in the ink; the lede's
-   label, figure, line and actions in that order from the same left edge, the figure the display size on one line, its first action
+   label, figure, line and actions in that order from the same left edge, the figure on one line, its first action
    the wider or the row's whole width, each 44px; the quiet head small in the second ink over its list; the list on a card of the
-   surface with rounded corners, its rows 64px or more inside it, the figure a tenth of its shell's width held between 28 and 48px and a 14-character figure on one line, the card on the lede's own left edge, the lede held to the measure and its first action to 22rem in a line of 28rem or more, no hairline under the last, and each row's open mark a 16px chevron
+   surface with rounded corners, its rows 64px or more inside it, the figure 12 hundredths of its shell's width held between 28 and 64px, at 300 (0.8.0), and a 14-character figure on one line, the card on the lede's own left edge, the lede held to the measure and its first action to 22rem in a line of 28rem or more, no hairline under the last, and each row's open mark a 16px chevron
    pointing on, last in the row, 3:1 on the card. Nothing sideways. */
 if (look("0.7.66's lead screen")) {
   const bad = [], seen = [];
@@ -6761,7 +6783,7 @@ if (look("0.7.66's lead screen")) {
           ink2: probe("--amb-ink-2"), ink3: probe("--amb-ink-3"), ink: probe("--amb-ink"), surface: (() => { const p = document.createElement("span"); p.style.backgroundColor = "var(--amb-surface)"; st.appendChild(p); const c = C(p).backgroundColor; p.remove(); return c; })(),
           hero: { align: C(hero).textAlign, items: C(hero).alignItems, h: R(hero).height, w: R(hero).width },
           kick: { l: R(kick).left, b: R(kick).bottom, fs: C(kick).fontSize, fw: C(kick).fontWeight, c: C(kick).color },
-          title: { l: R(title).left, t: R(title).top, lh: C(title).lineHeight, fs: C(title).fontSize, c: C(title).color, r: R(title).right },
+          title: { l: R(title).left, t: R(title).top, lh: C(title).lineHeight, fs: C(title).fontSize, fw: C(title).fontWeight, c: C(title).color, r: R(title).right },
           lede: { l: R(lede).left, r: R(lede).right },
           label: { l: R(label).left, b: R(label).bottom, fs: C(label).fontSize, fw: C(label).fontWeight, c: C(label).color, k: ratio(label) },
           fig: { l: R(fig).left, t: R(fig).top, b: R(fig).bottom, lh: C(fig).lineHeight, fs: C(fig).fontSize, fw: C(fig).fontWeight, n: lines(fig), r: R(fig).right, tab: C(fig).fontVariantNumeric },
@@ -6791,16 +6813,16 @@ if (look("0.7.66's lead screen")) {
       want(r.hero.h < 200, `the lead hero keeps the mesh's whole height (${Math.round(r.hero.h)}px)`);
       want(near(r.kick.l, r.title.l) && r.kick.b <= r.title.t + 0.5, `the kicker is not over the title from its left edge (kicker ${Math.round(r.kick.l)},${Math.round(r.kick.b)}; title ${Math.round(r.title.l)},${Math.round(r.title.t)})`);
       want(r.title.t - r.kick.b >= 3 && r.title.t - r.kick.b <= 12, `the title stands ${(r.title.t - r.kick.b).toFixed(1)}px under the kicker, not close under it`);
-      want(px(r.title.fs) === 34 && near(px(r.title.lh), 37.4, 0.2), `the lead title is ${r.title.fs} on a line of ${r.title.lh}, not the large 34px on 1.1`);
+      want(px(r.title.fs) === 44 && near(px(r.title.lh), 44.88, 0.2) && r.title.fw === "300", `the lead title is ${r.title.fs} on a line of ${r.title.lh} at ${r.title.fw}, not 44px on 1.02 at 300`);
       want(near(px(r.fig.lh), px(r.fig.fs) * 1.05, 0.2), `the lede's figure stands on a line of ${r.fig.lh} at ${r.fig.fs}, not 1.05`);
       want(near(r.bare, 64, 0.5), `a one-line row with no thumb is ${r.bare}px on the card, not 64`);
       want(r.head.pt === "20px", `the quiet head keeps ${r.head.pt} over it, not 20px`);
-      want(px(r.kick.fs) === 13 && r.kick.fw === "600", `the kicker is ${r.kick.fs} at ${r.kick.fw}, not 13px at 600`);
+      want(px(r.kick.fs) === 13 && r.kick.fw === "500", `the kicker is ${r.kick.fs} at ${r.kick.fw}, not 13px at 500`);
       want(r.kick.c === r.ink && r.title.c === r.ink, `on the mesh the kicker (${r.kick.c}) and the title (${r.title.c}) are not the ink ${r.ink}`);
       want(near(r.label.l, r.title.l) && near(r.fig.l, r.label.l) && near(r.line.l, r.label.l) && near(r.acts.l, r.label.l) && near(r.head.l, r.label.l), `the title, label, figure, line, actions and quiet head do not share a left edge (${[r.title.l, r.label.l, r.fig.l, r.line.l, r.acts.l, r.head.l].map(Math.round).join(", ")})`);
       want(r.label.b <= r.fig.t + 3 && r.fig.b <= r.line.t + 0.5 && r.line.b <= r.acts.t, "the lede is not label, figure, line, actions from the top");
       want(r.fig.t - r.label.b <= 6 && r.line.t - r.fig.b <= 8, `the lede's lines stand apart (figure ${(r.fig.t - r.label.b).toFixed(1)}px under its label, line ${(r.line.t - r.fig.b).toFixed(1)}px under the figure)`);
-      want(near(px(r.fig.fs), Math.max(28, Math.min(48, r.shellW * 0.1)), 0.3) && r.fig.fw === "700" && r.fig.tab.includes("tabular-nums"), `the lede's figure is ${r.fig.fs} at ${r.fig.fw} (${r.fig.tab}), not a tenth of the shell held between 28 and 48px, at 700 in tabular figures`);
+      want(near(px(r.fig.fs), Math.max(28, Math.min(64, r.shellW * 0.12)), 0.3) && r.fig.fw === "300" && r.fig.tab.includes("tabular-nums"), `the lede's figure is ${r.fig.fs} at ${r.fig.fw} (${r.fig.tab}), not 12 hundredths of the shell held between 28 and 64px, at 300 in tabular figures`);
       want((r.fig.n === 1 || !r.figFits) && r.fig.r <= r.lede.r + 0.5, `the lede's figure is on ${r.fig.n} lines though it fits one, or runs past the lede`);
       if (r.shellW >= 320) want(r.longN === 1 && r.longR <= r.lede.r + 0.5, `a figure of 14 characters (MYR 152,000.00) is on ${r.longN} lines or runs past the lede`);
       want(near(r.card.l, r.label.l), `the card starts at ${Math.round(r.card.l)}px and the lede's words at ${Math.round(r.label.l)}: two left edges`);
@@ -6816,7 +6838,7 @@ if (look("0.7.66's lead screen")) {
         want(same ? near(b.l - a.r, 8) && (near(b.r, r.acts.r) || near(a.w, 352)) && a.w > b.w : near(a.w, r.acts.r - r.acts.l) && near(b.l, r.acts.l) && near(b.t - (a.t + a.h), 8), same ? `side by side the first action does not take the room left, 8px before the second (first ${Math.round(a.w)}px, gap ${(b.l - a.r).toFixed(1)}, second ends ${(r.acts.r - b.r).toFixed(1)}px short)` : `wrapped, the first action is not the row's width with the second 8px under it at the start (first ${Math.round(a.w)} of ${Math.round(r.acts.r - r.acts.l)}px)`);
         want(same === (r.natural <= r.acts.r - r.acts.l + 0.5), `the two actions ${same ? "share a line with no room for both" : "do not share a line though there is room"} (${Math.round(r.natural)} in ${Math.round(r.acts.r - r.acts.l)}px)`);
       }
-      want(px(r.head.fs) === 13 && r.head.fw === "600" && r.head.c === r.ink2 && r.head.k >= 4.5, `the quiet head is ${r.head.fs} at ${r.head.fw} in ${r.head.c} (${r.head.k.toFixed(2)}:1), not 13px at 600 in the second ink`);
+      want(px(r.head.fs) === 13 && r.head.fw === "500" && r.head.c === r.ink2 && r.head.k >= 4.5, `the quiet head is ${r.head.fs} at ${r.head.fw} in ${r.head.c} (${r.head.k.toFixed(2)}:1), not 13px at 500 in the second ink`);
       want(near(r.card.t, r.head.b) && r.head.pb === "8px" && r.head.pl === "16px", `the card does not stand straight under its quiet head's 8px (${(r.card.t - r.head.b).toFixed(1)}px apart, the head padded ${r.head.pb} under and ${r.head.pl} at its start)`);
       want(r.card.bg === r.surface && r.card.rad === "22px" && r.card.radB === "22px", `the card is ${r.card.bg} with corners of ${r.card.rad}, not the surface ${r.surface} at 22px`);
       want(r.card.pl === "16px" && r.card.pr === "16px", `the card's rows start ${r.card.pl} and end ${r.card.pr} in from its edge, not 16px`);
@@ -6825,7 +6847,7 @@ if (look("0.7.66's lead screen")) {
       want(r.lastRule === "none" && r.firstRule !== "none", `the hairlines are wrong: under the first row ${r.firstRule}, under the last ${r.lastRule}`);
       want(r.mores.length === 3 && r.mores.every((m) => near(m.w, 16, 0.5) && near(m.h, 16, 0.5) && /^matrix\(0, -1, 1, 0/.test(m.tf.replace(/-?\d\.\d+e-\d+/g, "0")) && m.c === r.ink3 && m.k >= 3 && m.lastIn && near(m.r, m.rowR) && (m.prevR === null || m.l - m.prevR >= 7.5)), `a row's open mark is not a 16px chevron turned to point on, in the third ink at 3:1, last in its row 8px or more after the amount (${r.mores.map((m) => `${m.w}x${m.h} ${m.tf} ${m.c} ${m.k.toFixed(2)}:1 ${(m.rowR - m.r).toFixed(1)}px from the end, ${m.prevR === null ? "" : (m.l - m.prevR).toFixed(1)}px after`).join("; ")})`);
       if (width === 320) {
-        /* a shell too narrow for an eighth to stay readable: the figure stops at the title's 28px */
+        /* a shell too narrow for its share to stay readable (12 hundredths of 200 are 24px): the figure stops at the title's 28px */
         const small = await page.evaluate(() => { const h3 = [...document.querySelectorAll(".spec-h3")].find((x) => x.textContent === "Lead screen"), st = h3.nextElementSibling.nextElementSibling, f = st.querySelector(".amb-frame"); f.style.width = "200px"; const fg = st.querySelector(".amb-lede__figure"), was = fg.textContent, v = getComputedStyle(fg).fontSize; fg.textContent = "MYR 15,200,000.00"; const rg = document.createRange(); rg.selectNodeContents(fg); const out = { v, figR: rg.getBoundingClientRect().right, ledeR: st.querySelector(".amb-lede").getBoundingClientRect().right, shellR: st.querySelector(".amb-shell").getBoundingClientRect().right, side: st.querySelector(".amb-screen").scrollWidth - st.querySelector(".amb-screen").clientWidth }; fg.textContent = was; f.style.width = ""; return out; });
         want(small.v === "28px", `in a 200px shell the lede's figure is ${small.v}, not held at 28px`);
         want(small.figR <= small.ledeR + 0.5 && small.ledeR <= small.shellR - 16, `in a 200px shell a long figure runs out of its lede (${Math.round(small.figR)} past ${Math.round(small.ledeR)} where the shell ends at ${Math.round(small.shellR)})`);
@@ -6859,7 +6881,7 @@ if (look("0.7.66's lead screen")) {
    mutations left green): a pointer over a row fills it with the well; a line near the foot of a scroller shorter than the window opens
    its menu over it; an app's own Escape listener reads a menu's Escape as taken; the answer line's words start under the title's, the
    line as wide as what it says and its menu's place as wide as the line, its chevron 16 by 16, a long one cut by its clip; a title
-   written as a paragraph as bold as a heading; the count in the caption's size, a circle with one figure (centred to 0.1px) and 6px in
+   written as a paragraph as heavy as a heading's (400, 0.8.0); the count in the caption's size, a circle with one figure (centred to 0.1px) and 6px in
    from its ends with three; and at 390, under an app's bare button rule (a face, a size, spacing, capitals, a margin, a padding, a
    colour, a ground and an edge, served as a stylesheet of the page's origin), a menu's rows and the answer line drawn as they were. */
 if (look("0.7.68's menu, head and way down")) {
@@ -7035,7 +7057,7 @@ if (look("0.7.68's menu, head and way down")) {
         if (ch2.ex !== "false" || !ch2.hidden || !ch2.focus) bad.push(`${C}: Escape left it ${ch2.ex}, the focus ${ch2.focus ? "on its line" : "elsewhere"}`);
         /* a long title stays one line, the circles whole */
         const lt = await page.evaluate(() => { const A = window.__a68, t = A.head.querySelector(".amb-thread__title"), was = t.textContent; t.textContent = "Harbour Mart and the Eastern Seaboard Trading Company of the Old Port Road"; const o = { t: A.box(t), lh: parseFloat(getComputedStyle(t).lineHeight), ends: [...A.head.querySelectorAll(".amb-thread__ends .amb-circle")].map(A.box), back: A.box(A.head.querySelector(":scope > .amb-circle")), cut: getComputedStyle(t).textOverflow, clip: getComputedStyle(t).overflowX, side: document.documentElement.scrollWidth - innerWidth }; t.textContent = was; const p = document.createElement("p"); p.className = t.className; p.textContent = was; t.replaceWith(p); o.pWeight = getComputedStyle(p).fontWeight; p.replaceWith(t); return o; });
-        if (lt.pWeight !== "700") bad.push(`${H}: a title written as a paragraph is weight ${lt.pWeight}`);
+        if (lt.pWeight !== "400") bad.push(`${H}: a title written as a paragraph is weight ${lt.pWeight}`);
         if (lt.t.h > lt.lh + 1 || lt.cut !== "ellipsis" || lt.clip !== "hidden" || lt.t.r > lt.ends[0].l || lt.ends.some((e) => e.w < 44) || lt.back.w < 44 || lt.side > 0) bad.push(`${H}: a long title takes ${lt.t.h.toFixed(1)}px cut by ${lt.cut}, ${lt.clip === "hidden" ? "" : "(not clipped, so no ellipsis is drawn) "}runs to ${lt.t.r.toFixed(1)} against the circles at ${lt.ends[0].l.toFixed(1)}, the circles ${lt.ends.map((e) => e.w.toFixed(0)).join(", ")}px, the page ${lt.side}px sideways`);
         /* (3) the way down */
         const j = await page.evaluate(() => {
@@ -7109,7 +7131,7 @@ if (look("0.7.68's menu, head and way down")) {
         if (Math.abs(e.who.l - e.back.r - 8) > 0.5 || Math.abs(e.ends[0].l - e.who.r - 8) > 0.5) bad.push(`${E}: who stands ${(e.who.l - e.back.r).toFixed(1)}px after the back circle and ${(e.ends[0].l - e.who.r).toFixed(1)}px before the circles, not 8 and 8`);
         if (e.ends.length > 1 && Math.abs(e.ends[1].l - e.ends[0].r - 8) > 0.5) bad.push(`${E}: its end circles stand ${(e.ends[1].l - e.ends[0].r).toFixed(1)}px apart, not 8`);
         if (e.head.w > 36 * e.rem + 0.5) bad.push(`${E}: ${e.head.w.toFixed(1)}px wide, past 36rem`);
-        if (Math.abs(e.tPx - e.title3) > 0.1 || e.tWeight !== "700" || Math.abs(e.tLh - e.tPx * 1.25) > 0.6 || Math.abs(e.title.h - e.tLh) > 1) bad.push(`${E}: the title is ${e.tPx}px (title3 ${e.title3}) at ${e.tWeight}, a line of ${e.tLh} and ${e.title.h.toFixed(1)}px high`);
+        if (Math.abs(e.tPx - e.title3) > 0.1 || e.tWeight !== "400" || Math.abs(e.tLh - e.tPx * 1.25) > 0.6 || Math.abs(e.title.h - e.tLh) > 1) bad.push(`${E}: the title is ${e.tPx}px (title3 ${e.title3}) at ${e.tWeight}, a line of ${e.tLh} and ${e.title.h.toFixed(1)}px high`);
         if (Math.abs(e.sub.t - e.title.b) > 0.75 || Math.abs(e.sPx - e.foot) > 0.1 || (!forced && e.sColor !== e.ink2) || Math.abs(e.sLh - e.sPx * 1.35) > 0.6) bad.push(`${E}: the line under the title stands ${(e.sub.t - e.title.b).toFixed(1)}px under it at ${e.sPx}px (footnote ${e.foot}) in ${e.sColor}, a line of ${e.sLh}`);
         if (Math.abs(e.tw.t - e.sub.b) > 1 || Math.abs(e.ch.l - e.tw.r - 2) > 0.75 || e.toWeight !== "600" || (!forced && !/rgba?\(0, 0, 0, 0\)|transparent/.test(e.toBg)) || e.toBorder !== 0 || Math.abs(e.toLh - e.foot * 1.35) > 0.6 || e.toCursor !== "pointer" || e.toTouch !== "manipulation" || !/transform/.test(e.chTrans)) bad.push(`${E}: the answer line's words stand ${(e.tw.t - e.sub.b).toFixed(1)}px under the line over them, its chevron ${(e.ch.l - e.tw.r).toFixed(1)}px after them, weight ${e.toWeight}, ground ${e.toBg}, edge ${e.toBorder}, a line of ${e.toLh}, cursor ${e.toCursor}, touch ${e.toTouch}, the chevron turning by ${e.chTrans}`);
         if (!e.twWords || Math.abs(e.twWords.l - e.title.l) > 0.5 || Math.abs(e.to.r - e.ch.r) > 0.75 || Math.abs(e.toAt.r - e.to.r) > 0.75 || Math.abs(e.ch.w - 16) > 0.1 || Math.abs(e.ch.h - 16) > 0.1) bad.push(`${E}: the answer line's words start ${e.twWords ? (e.twWords.l - e.title.l).toFixed(1) : "?"}px from the title's, the line ends ${(e.to.r - e.ch.r).toFixed(1)}px past its chevron and its menu's place ${(e.toAt.r - e.to.r).toFixed(1)}px past the line (a menu turned toward the start ends where the line does), the chevron ${e.ch.w.toFixed(1)} by ${e.ch.h.toFixed(1)}px, not 16`);
@@ -7507,7 +7529,7 @@ if (look("0.7.69's kicker control")) {
       want(r.mid && r.over && r.under && r.start && r.end, `the control is not hit at its middle (${r.mid}), 20px over (${r.over}) and under it (${r.under}) and at its ends (${r.start}, ${r.end})`);
       want(r.c === r.kc && r.c === r.heroInk, `the control (${r.c}) is not the kicker's ink (${r.kc}), the title's (${r.heroInk})`);
       want(r.line.includes("underline"), `the control is not underlined (${r.line})`);
-      want(r.fs === r.kfs && r.fw === "600", `the control is ${r.fs} at ${r.fw}, not the kicker's ${r.kfs} at 600`);
+      want(r.fs === r.kfs && r.fw === "500", `the control is ${r.fs} at ${r.fw}, not the kicker's ${r.kfs} at 500`);
       want(Math.abs(r.heroH - r.hero1H) <= 0.5, `the hero is ${r.heroH.toFixed(1)}px with a control in its kicker and ${r.hero1H.toFixed(1)}px with words alone`);
       want(Math.abs(r.kickH - r.kick1H) <= 0.5, `the kicker is ${r.kickH.toFixed(1)}px with its control and ${r.kick1H.toFixed(1)}px with words alone`);
       want(r.inKick, "the control runs out of its hero");
@@ -7792,7 +7814,9 @@ if (look("0.7.70's album and photos ready")) {
 /* ---- 0.7.71's lede in a split ---- a lede in the first column of a split (Salt Counter's Home: To pay now over its lines), built in the
    page at 960, 1180 and 1440 by mouse and 390 by touch: from 960px, where the split is two columns, the figure is the large size (34px) and a
    14-character sum is one line inside its column; under 960px, one column, it is sized from the shell as any lede's; and a lede outside a
-   split keeps the shell's size at every width. */
+   split keeps the shell's size at every width: 12 hundredths of it, held between 28 and 64px (0.8.0). And at 360, 390 and 412 by touch a sum of seven digits under nought, as an
+   app writes it (its minus, its code small, its figure), is on one line in a stack, in a document's section and in a pane of a dashboard, so
+   its minus never stands alone over it. */
 if (look("0.7.71's lede in a split")) {
   const bad = [], seen = [];
   const views = [[390, true], [960, false], [1180, false], [1440, false]];
@@ -7815,7 +7839,7 @@ if (look("0.7.71's lede in a split")) {
         return { shellW: shell.getBoundingClientRect().width, two, inn: one("t71in"), out: one("t71out"), sideways: document.documentElement.scrollWidth > innerWidth };
       });
       seen.push(`${K}: two ${r.two}, in ${r.inn.size}px ${r.inn.lines} line(s) in ${r.inn.col}px, out ${r.out.size}px`);
-      const shellSize = Math.min(48, Math.max(28, r.shellW / 10));
+      const shellSize = Math.min(64, Math.max(28, r.shellW * 0.12));
       if (said.length) bad.push(`${K}: ${said[0]}`);
       if (r.two !== (width >= 960)) bad.push(`${K}: the split is ${r.two ? "two columns" : "one column"}`);
       if (Math.abs(r.out.size - shellSize) > 0.6) bad.push(`${K}: a lede outside a split is ${r.out.size}px, not the shell's ${shellSize.toFixed(1)}px`);
@@ -7828,8 +7852,28 @@ if (look("0.7.71's lede in a split")) {
     } catch (e) { bad.push(`${K}: ${String(e).split("\n")[0]}`); }
     await context.close();
   }
+  for (const [name, at] of [["work", ".amb-stack"], ["report", ".amb-sec"], ["dashboard", ".amb-dash > .amb-pane"]]) {
+    const { context, page } = await open(390, 844, 1, { hasTouch: true, isMobile: true }, URL + name + ".html");
+    for (const width of [360, 390, 412]) {
+      await page.setViewportSize({ width, height: 844 }); await page.waitForTimeout(60);
+      const r = await page.evaluate((at) => { const d = document.createElement("div"); d.className = "amb-lede"; d.innerHTML = '<p class="amb-lede__label">Net worth</p><p class="amb-lede__figure">\u2212<span class="amb-unit">MYR</span> 1,432,651.01</p>'; document.querySelector(at).append(d);
+        const f = d.lastChild, g = document.createRange(), c = getComputedStyle(f), out = { size: parseFloat(c.fontSize), lines: Math.round(f.getBoundingClientRect().height / parseFloat(c.lineHeight)), room: f.getBoundingClientRect().width }; f.style.whiteSpace = "nowrap"; g.selectNodeContents(f); out.wide = g.getBoundingClientRect().width; d.remove(); return out; }, at);
+      seen.push(`${name} ${width}: a sum of seven digits under nought ${r.wide.toFixed(1)}px wide at ${r.size.toFixed(1)}px in ${r.room.toFixed(1)}px`);
+      if (r.lines !== 1 || r.wide > r.room) bad.push(`${name} ${width}px: a sum of seven digits under nought is on ${r.lines} lines, ${r.wide.toFixed(1)}px wide at ${r.size.toFixed(1)}px in a room of ${r.room.toFixed(1)}`);
+    }
+    await context.close();
+  }
+  /* a tile's figure keeps to its tile's padding (0.8.0): the dashboard's own, and its sums each at seven digits, the code on a line of its own over them */
+  for (const width of [360, 390]) {
+    const { context, page } = await open(width, 844, 1, { hasTouch: true, isMobile: true }, URL + "dashboard.html");
+    const r = await page.evaluate(() => [...document.querySelectorAll(".amb-tile__figure")].map((f) => { if (/\d{3},\d{3}\.\d\d$/.test(f.textContent)) (f.lastChild.firstChild || f.lastChild).nodeValue = " 1,432,651.01"; const t = f.closest(".amb-tile"), q = t.getBoundingClientRect(), c = getComputedStyle(t), g = document.createRange(); g.selectNodeContents(f); const w = document.createTreeWalker(f, 4); let right = 0; for (let n; (n = w.nextNode());) if (!n.parentNode.closest(".amb-unit") && n.nodeValue.trim()) { g.selectNodeContents(n); right = Math.max(right, g.getBoundingClientRect().right); }
+      return { text: f.textContent, room: q.right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth) - right }; }));
+    seen.push(`dashboard ${width}: ${r.length} tiles, the least room ${Math.min(...r.map((x) => x.room)).toFixed(1)}px`); if (r.length < 8 || r.filter((x) => x.text.endsWith("1,432,651.01")).length < 2) bad.push(`dashboard ${width}px: ${r.length} tiles and too few sums of seven digits, so nothing is proved`);
+    for (const x of r) if (x.room < -0.5) bad.push(`dashboard ${width}px: the tile's figure ${x.text} runs ${(-x.room).toFixed(1)}px into its tile's padding`);
+    await context.close();
+  }
   const ok = !bad.length;
-  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.71's lede in a split: the figure is the large size in a column and one line, ${views.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
+  console.log(`  ${ok ? "ok  " : "FAIL"}  0.7.71's lede in a split: the figure is the large size in a column and one line, and a sum of seven digits under nought is on one line on a phone, in a stack, a document and a pane, and a tile's figure inside its padding, ${seen.length} views${ok ? "" : "\n        " + bad.slice(0, 16).join("\n        ")}`);
   if (!ok) failed++;
   audits.push({ what: "0.7.71's lede in a split", seen, pass: ok, bad });
 }
@@ -9539,7 +9583,7 @@ if (look("0.7.93's title line held sideways")) {
    stands 3 to 12px under it, and the page is no wider than its window. At the ordinary size a kicker that has its room, its title and its hero stand where they do with
    the rule taken off. Held sideways the hero's own sides keep that room, so a kicker of more than one line runs from the title's end, a gap after it. */
 if (look("0.7.93's kicker beside the circles")) {
-  const bad = [], seen = [], WORDS = "312 orders, and 18 put off", ACT = 'Live, 14:20 <button type="button" class="amb-hero__act">Open to 17:00</button>', two = BARS93.find(([name]) => name === "two circles")[1];
+  const bad = [], seen = [], WORDS = "312 orders, and 18 are put off", ACT = 'Live, 14:20 <button type="button" class="amb-hero__act">Open until 17:00</button>', two = BARS93.find(([name]) => name === "two circles")[1];
   const read = (page, more) => page.evaluate((more) => {
     const R = (e) => { const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; }, hero = document.querySelector(".amb-hero"), k = hero.querySelector(".amb-hero__kicker"), t = hero.querySelector(".amb-hero__title"), sc = document.querySelector(".amb-screen");
     const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter((q) => q.width > 1 && q.height < 43).map((q) => ({ l: q.left, t: q.top, r: q.right, b: q.bottom })); };
@@ -9569,7 +9613,7 @@ if (look("0.7.93's kicker beside the circles")) {
     }
   }
   for (const shell of ["", "amb-shell--rail amb-shell--work"]) {
-    const K = `568x320 at 150%, ${shell ? "working" : "plain"}, two circles`; await page.setViewportSize({ width: 568, height: 320 }); await app93(page, shell, two, `<main class="amb-screen amb-screen--docked">${hero93("Shop", "312 orders, and 18 put off until Friday")}<div class="amb-stack">${list93(3)}</div></main>${dock93}`);
+    const K = `568x320 at 150%, ${shell ? "working" : "plain"}, two circles`; await page.setViewportSize({ width: 568, height: 320 }); await app93(page, shell, two, `<main class="amb-screen amb-screen--docked">${hero93("Shop", "312 orders, and 18 put off until Friday morning")}<div class="amb-stack">${list93(3)}</div></main>${dock93}`);
     await page.evaluate(() => { document.documentElement.style.fontSize = "150%"; }); await page.waitForTimeout(30); const r = await read(page, false), gap = r.kicker.l - r.title.r, to = 568 - 16 - room93(2);
     if (r.rows < 2 || Math.abs(gap - 16) > 0.6 || Math.abs(r.kicker.r - to) > 0.6 || r.hidden) bad.push(`${K}: the kicker on ${r.rows} lines starts ${gap.toFixed(1)}px after the title and ends at ${r.kicker.r.toFixed(1)}, not 16 and ${to}, ${r.hidden} points covered`);
     seen.push(K);
@@ -9758,7 +9802,8 @@ if (look("0.7.93's long names in a list")) {
    bar, the save bar and the tab bar at 390 by touch, the same with a rail at 1180 by mouse, a sheet over the page, a sheet's foot over its form and
    the version in the corner of a pane, light and dark. Pixels: each is pictured with the words under it, with the words hidden, and not drawn at
    all: the first two are the same inside its edge (8 of 255: a curve's edge is drawn 5 apart from one picture to the next), and the last two are not, so
-   there were words under it. And every such part of the specimen's first page and its working one, at 390 and 1180, has a ground nothing shows through
+   there were words under it: the page is scrolled by where its words stand, not by a figure, so no bar comes to lie over the gap between two
+   paragraphs when a hero grows or shrinks (0.8.0's did). And every such part of the specimen's first page and its working one, at 390 and 1180, has a ground nothing shows through
    and no filter. Before the change all of them but the page's foot let the words through. */
 if (look("0.7.93's grounds in forced colours")) {
   const bad = [], seen = [], FLOATS = ".amb-tabbar, .amb-savebar, .amb-mini, .amb-toast, .amb-circle:not(.amb-circle--plain), .amb-chip--glass, .amb-glyph, .amb-pill--bar, .amb-sheet";
@@ -9783,7 +9828,7 @@ if (look("0.7.93's grounds in forced colours")) {
     await app93(page, shell, BARS93[8][1], `<main class="amb-screen amb-screen--docked">${hero93("Orders", "Sunday 27 December")}<div class="amb-stack" id="words">${words(3).repeat(40)}</div></main>${over(more)}${toast}${sheets}`);
     for (const s of ["light", "dark"]) {
       const K = `${w}${shell ? " " + shell.replace(/amb-shell--/g, "") : ""} ${s}`; await page.emulateMedia({ colorScheme: s, forcedColors: "active" });
-      await page.evaluate(() => { for (const d of document.querySelectorAll("dialog[open]")) d.close(); document.querySelector(".amb-screen").scrollTop = 600; const t = document.querySelector(".amb-toast"); if (!t.matches(":popover-open")) t.showPopover(); t.classList.add("is-on"); }); await page.waitForTimeout(80);
+      await page.evaluate(() => { for (const d of document.querySelectorAll("dialog[open]")) d.close(); document.querySelector(".amb-screen").scrollTop += document.getElementById("words").getBoundingClientRect().top + 488; const t = document.querySelector(".amb-toast"); if (!t.matches(":popover-open")) t.showPopover(); t.classList.add("is-on"); }); await page.waitForTimeout(80);
       await three(page, K, ".amb-appbar .amb-circle, .amb-toast, .amb-mini, .amb-savebar, .amb-tabbar", "#words", ".amb-appbar, .amb-dock, .amb-toast", w === 390 ? 5 : 3);
       if (shell !== "amb-shell--work") {
         await page.screenshot({ path: resolve(SHOTS, `${w}-forced-${s}.png`) });
@@ -10229,6 +10274,217 @@ if (look("0.7.94's narrow column")) {
   console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.7.94's narrow column: in larger text a laptop's column holds its rows, its sums, its menus and its hint whole, ${seen.length} rows${bad.length ? "\n        " + bad.slice(0, 30).join("\n        ") : ""}`);
   if (bad.length) failed++;
   audits.push({ what: "0.7.94's narrow column", seen: seen.length, pass: !bad.length, bad });
+}
+
+/* ---- 0.8.0's walked page ---- specimen/day.html, a page read a part at a time whose light turns by the scroll alone (amb-screen--day).
+   Its leaves: in the windows phones, a tablet and a laptop have, each leaf stands still 12px under the window's top while the page moves under it,
+   whole, its foot over the dock, its words inside it, its figure on one line, its photo 120px or more and a second and third 80px, but the last, which nothing comes
+   over; on a phone on its side they stand in flow; the same with every dvh
+   56px too long, as an app installed from Chrome on Android can be told. The light: with a part at the window's top the window's own corner is
+   that part's --amb-air-2, as pixels. The words: at stops down the page, and at each word the stops missed, light and dark, every word that is
+   whole and uncovered is 4.5:1 (3:1 from 24px) on the pixels behind it, and none is left unread; the last part's words, however faint, stand on dark ground
+   alone as its night falls, and over a ledger of two rows, where the part before it is still in view, no word of that part is left on the dark. The bar: its one tap brings the ledger's first rows into the window, with the bar gone after it, but it stays
+   while it holds the focus; every row opens the leaf that names it, its figure over the bar. At twice the reader's own size nothing of the page is cut, covered for good
+   or wider than its window, nor at 320 a leaf's name of one word of 18 letters, from 320 to 1440 nothing scrolls sideways, and the page's own audit passes. Under reduced motion, in print, and in a browser with no scroll clock
+   (the stylesheet served without that block) every word shows, nothing moves and every part is a sheet on its own light; the bar is not
+   printed, and on A4 no grand figure prints over the next. With no goal and no bar the words before the night go as it falls. One view in WebKit. */
+if (look("0.8.0's walked page")) {
+  const bad = [], seen = [], DAY = URL + "day.html", need = (K, what, ok) => { if (!ok) bad.push(`${K}: ${what}`); };
+  const touch = (w) => (w < 600 || w === 844 ? { hasTouch: true, isMobile: true } : {}), NUMBER = (/<ol class="amb-list">([\s\S]*?)<\/ol>/.exec(readFileSync(resolve(ROOT, "specimen", "day.html"), "utf8"))[1].match(/<li>/g) || []).length;
+  const still = (page) => page.evaluate(() => { document.querySelector(".amb-screen").style.scrollBehavior = "auto"; }), settled = (page) => page.evaluate(() => new Promise((ok) => { const s = document.querySelector(".amb-screen"); let was = -1, n = 0; const f = () => { n = s.scrollTop === was ? n + 1 : 0; was = s.scrollTop; if (n > 8) ok(); else requestAnimationFrame(f); }; setTimeout(f, 60); }));
+  const to = (page, y) => page.evaluate((y) => new Promise((ok) => { document.querySelector(".amb-screen").scrollTop = y; requestAnimationFrame(() => requestAnimationFrame(ok)); }), y);
+  /* page-side: each leaf as it is held: the page is put 60px past the leaf's own place, where one that is held has not moved */
+  const HELD = async () => {
+    const s = document.querySelector(".amb-screen"), out = []; s.style.scrollBehavior = "auto";
+    for (const li of document.querySelectorAll(".amb-leaves__item")) {
+      const leaf = li.querySelector(".amb-leaf"); s.scrollTop += li.getBoundingClientRect().top + 60; await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const q = leaf.getBoundingClientRect(), dock = document.querySelector(".amb-dock > *").getBoundingClientRect().top;
+      const g = document.createRange(); g.selectNodeContents(leaf.querySelector(".amb-leaf__figure"));
+      out.push({ lines: new Set([...g.getClientRects()].filter((x) => x.width).map((x) => Math.round(x.bottom))).size, name: leaf.querySelector(".amb-leaf__title").textContent, top: q.top, foot: q.bottom, dock, photos: [...leaf.querySelectorAll(".amb-window")].map((x) => Math.round(x.getBoundingClientRect().height)),
+        cut: [...leaf.querySelectorAll(".amb-leaf__body :is(p, h3)")].filter((e) => { const b = e.getBoundingClientRect(); return b.right > q.right + 0.5 || b.left < q.left - 0.5 || b.bottom > q.bottom + 0.5 || b.top < q.top - 0.5 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.className) });
+    }
+    return { leaves: out, wide: s.scrollWidth - s.clientWidth };
+  };
+  const holds = (K, r, flow) => {
+    need(K, `the page is ${r.wide}px wider than its window`, r.wide <= 0); need(K, `${r.leaves.length} leaves`, r.leaves.length === 4);
+    for (const [i, l] of r.leaves.entries()) {
+      if (flow) need(K, `the leaf ${l.name} is held at ${l.top.toFixed(1)}, where it stands in flow`, Math.abs(l.top + 60) < 1.5);
+      else { const last = i === r.leaves.length - 1, foot = l.foot - l.top + 12; need(K, `the leaf ${l.name} is at ${l.top.toFixed(1)}, ${last ? "held, with none to come over it" : "not held 12px under the window's top"}`, Math.abs(l.top - (last ? -60 : 12)) < 1); need(K, `the leaf ${l.name} ends at ${foot.toFixed(1)}, under the bar at ${l.dock.toFixed(1)}`, foot <= l.dock); }
+      need(K, `the leaf ${l.name} breaks its figure over ${l.lines} lines`, l.lines === 1);
+      need(K, `the leaf ${l.name} cuts its ${l.cut.join(", ")}`, !l.cut.length); need(K, `the leaf ${l.name} shows photos ${l.photos.join(", ")}px tall`, l.photos.every((h, k) => h >= (k ? 80 : 120)));
+    }
+    seen.push(`${K}: ${r.leaves.map((l) => `${l.top.toFixed(0)} to ${l.foot.toFixed(0)}`).join(", ")}`);
+  };
+  /* page-side: the words that show, each with its colour, how much of it is there, and the points under it that nothing covers */
+  const WORDS = () => {
+    const out = [], cv = document.createElement("canvas"); cv.width = cv.height = 1; const x = cv.getContext("2d", { willReadFrequently: true }), rgb = (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    for (const [i, e] of [...document.querySelectorAll(".amb-shell *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())).entries()) {
+      const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), c = getComputedStyle(e); let o = 1; for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity;
+      const at = q.width < 2 || q.bottom < 4 || q.top > innerHeight - 4 ? [] : [...g.getClientRects()].flatMap((l) => [0, 0.25, 0.5, 0.75, 1].flatMap((a) => [0.15, 0.5, 0.85].map((d) => [Math.round(l.left + 1 + (l.width - 2) * a), Math.round(l.top + l.height * d)]))).filter(([X, Y]) => { const z = document.elementFromPoint(X, Y); return z && e.contains(z); });
+      out.push({ i, s: `${e.className || e.localName} "${e.textContent.trim().slice(0, 20)}"`, night: !!e.closest(".amb-part--night"), mid: q.top + q.height / 2, c: rgb(c.color), o, need: parseFloat(c.fontSize) >= 24 ? 3 : 4.5, at });
+    }
+    return out;
+  };
+  const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, ratio = (a, b) => { const [p, q] = [lum(a), lum(b)].sort((m, n) => n - m); return (p + 0.05) / (q + 0.05); };
+  const bare = async (page) => { await page.evaluate(() => document.documentElement.classList.add("bare")); const png = floodPng(await page.screenshot()); await page.evaluate(() => document.documentElement.classList.remove("bare")); return png; };
+  /* the sheet that hides the words for a picture is served, since the page takes no style of its own */
+  const bareable = async (page) => { await page.route("**/specimen/bare.css", (r) => r.fulfill({ contentType: "text/css", body: ".bare .amb-shell * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; transition: none !important; }" })); await page.evaluate(() => new Promise((ok) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "./bare.css"; l.onload = ok; document.head.append(l); })); };
+  /* a sheet served with something in it changed, and how often it was */
+  const served = async (page, change) => { const n = { of: 0 }; await page.route("**/src/*.css", async (r) => { const a = await r.fetch(), css = await a.text(), out = change(css); if (out !== css) n.of++; await r.fulfill({ response: a, body: out }); }); return n; };
+
+  const fits = async () => {
+    for (const [w, h] of [[360, 616], [360, 640], [360, 740], [390, 760], [412, 800], [430, 860], [768, 1024], [1024, 580], [1180, 600], [1280, 720], [1440, 900], [844, 390]]) {
+      const { context, page } = await open(w, h, 1, touch(w), DAY); holds(`${w}x${h}`, await page.evaluate(HELD), h === 390); await context.close();
+    }
+    for (const [w, h] of [[390, 760], [360, 616]]) {
+      const { context, page } = await open(w, h, 1, touch(w), "about:blank"), n = await served(page, (css) => css.replace(/([\d.]+)dvh/g, (_, v) => `${(v * (h + 56)) / 100}px`));
+      await page.goto(DAY, { waitUntil: "load" }); await page.waitForTimeout(200); need(`${w}x${h}, told 56px more`, "the stylesheets were served as they are, so nothing is proved", n.of >= 2); holds(`${w}x${h}, told 56px more`, await page.evaluate(HELD)); await context.close();
+    }
+    for (const scheme of ["light", "dark"]) { const { context, page, audit } = await open(390, 844, 1, { ...touch(390), colorScheme: scheme }, DAY);
+      if (scheme === "light") for (const w of [320, 360, 390, 414, 600, 768, 960, 1180, 1440]) { await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(40); const over = await page.evaluate(() => { const s = document.querySelector(".amb-screen"); return Math.max(s.scrollWidth - s.clientWidth, document.documentElement.scrollWidth - innerWidth); }); need(`${w}px`, `the page scrolls ${over}px sideways`, over <= 0); }
+      await page.setViewportSize({ width: 390, height: 844 }); await audit("a page that is walked through, " + scheme); await context.close(); }
+  };
+  const reads = async (w, h, scheme, stops, short) => {
+    const K = `${w}x${h} ${scheme}${short ? ", a ledger of two rows" : ""}`, { context, page } = await open(w, h, 1, { colorScheme: scheme, ...touch(w) }, "about:blank"), read = new Set();
+    if (short) await page.route("**/specimen/day.html", async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/(<div class="amb-ledger"[^>]*><ol class="amb-list">)([\s\S]*?)<\/ol>/, (_, head, rows) => head + rows.split("</li>").slice(0, 2).join("</li>") + "</li></ol>") }); });
+    await page.goto(DAY, { waitUntil: "load" }); if (short) need(K, "the ledger is not cut, so nothing is proved", await page.locator(".amb-ledger .amb-row").count() === 2); await still(page); await bareable(page); await page.waitForTimeout(700);
+    let worst = 99, all = [];
+    const look = async (y, night) => {
+      await to(page, y); const t = await page.evaluate(WORDS), png = await bare(page); all = t; let faint = 0;
+      for (const e of t) {
+        const lit = e.o >= 0.98; if (!e.at.length || e.o < 0.02 || (!lit && !e.night)) continue; if (lit) read.add(e.i); if (e.night) faint++;
+        const low = Math.min(...e.at.map(([X, Y]) => ratio(e.c, png.at(X, Y)))); worst = Math.min(worst, low / e.need);
+        if (low < e.need) need(K, `${e.night ? "in the night part " : ""}${e.s} is ${low.toFixed(2)}:1 on what is behind it at ${Math.round(y)}, ${Math.round(e.o * 100)}% of it there`, false);
+      }
+      return faint;
+    };
+    const at = await page.evaluate(() => { const s = document.querySelector(".amb-screen"); return { max: s.scrollHeight - s.clientHeight, parts: [...document.querySelectorAll(".amb-part")].map((p) => ({ top: p.getBoundingClientRect().top + s.scrollTop, mood: p.getAttribute("data-mood"), air: (() => { const i = document.createElement("i"), cv = document.createElement("canvas"), x = cv.getContext("2d"); i.style.color = "var(--amb-air-2)"; p.append(i); x.fillStyle = getComputedStyle(i).color; i.remove(); x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); })() })) }; });
+    if (!short) for (let i = 0; i <= stops; i++) await look((at.max * i) / stops);
+    let faint = 0; const night = at.parts[at.parts.length - 1].top; if (short) for (let i = 0; i <= stops; i++) faint += await look(Math.min(at.max, night - h + (h * i) / stops));
+    else if (scheme === "light") for (let i = 0; i <= 10; i++) faint += await look(Math.min(at.max, night - h + (h * i) / 10), true);
+    if (scheme === "light") need(K, "no word of the night part was read as it fell, so nothing is proved of it", faint > 0);
+    if (short) { seen.push(`${K}: nightfall, the lowest ${worst.toFixed(2)} of its floor`); return context.close(); }
+    for (const e of all.filter((e) => !read.has(e.i))) { const y = await page.evaluate((i) => { const e = [...document.querySelectorAll(".amb-shell *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()))[i], s = document.querySelector(".amb-screen"), li = e.closest(".amb-leaves__item"); return s.scrollTop + (li ? li.getBoundingClientRect().top + 20 : e.getBoundingClientRect().top - innerHeight * 0.4); }, e.i); await look(Math.max(0, y)); }
+    const missed = all.filter((e) => !read.has(e.i)); need(K, `never read whole and uncovered: ${missed.map((e) => e.s).slice(0, 4).join(", ")}`, !missed.length);
+    /* the light: a part 2px past the window's top lights all of it, and the corner is where its second stop is whole */
+    for (const [i, p] of at.parts.entries()) { if (p.top > at.max) continue; await to(page, p.top + 2); const png = await bare(page), c = png.at(w - 2, 0), off = Math.max(...c.map((v, k) => Math.abs(v - p.air[k]))); need(K, `with part ${i + 1} (${p.mood}) at the top the window's corner is ${c}, not its own light ${p.air}`, off <= 3); }
+    if (w === 390 || w === 1440) for (const [i, p] of at.parts.entries()) { await to(page, p.top + (i ? 60 : 0)); await page.screenshot({ path: resolve(SHOTS, `${w}-walked-${i + 1}${scheme === "dark" ? "-dark" : ""}.jpg`), type: "jpeg", quality: 82 }); }
+    seen.push(`${K}: ${read.size} words read, the lowest ${worst.toFixed(2)} of its floor`); await context.close();
+  };
+  const bar = async () => {
+    for (const [w, h, rows] of [[360, 616, 3], [390, 760, 4], [1280, 720, 3], [1440, 900, 5]]) {
+      const K = `${w}x${h}`, { context, page } = await open(w, h, 1, touch(w), DAY); await page.waitForTimeout(400); await page.locator(".amb-dock .amb-pill").click(); await page.waitForTimeout(300); await settled(page);
+      const dock = () => page.evaluate(() => document.querySelector(".amb-dock > *").getBoundingClientRect().top - innerHeight), r = await page.evaluate(() => [...document.querySelectorAll(".amb-ledger .amb-row")].map((e) => { const q = e.getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight && e.contains(document.elementFromPoint((q.left + q.right) / 2, q.bottom - 6)); }));
+      let shown = r.indexOf(false); if (shown < 0) shown = r.length; need(K, `one tap on the bar shows ${shown} of the ledger's first rows, not ${rows}`, shown >= rows && r.length === NUMBER);
+      await page.waitForTimeout(80); await page.evaluate(() => document.activeElement.blur()); await page.waitForTimeout(80); const gone = await dock();
+      await page.evaluate(() => document.querySelector(".amb-dock .amb-pill").focus({ preventScroll: true })); await page.waitForTimeout(80); const back = await dock();
+      need(K, `with the ledger up the bar stands ${(-gone).toFixed(1)}px over the window's foot`, gone >= 0); need(K, `the bar holds the focus and stands ${back.toFixed(1)}px under the window's foot`, back < -44);
+      seen.push(`${K}: one tap, ${shown} rows, the bar ${gone.toFixed(0)}px under the foot, ${back.toFixed(0)}px with the focus`);
+      await page.evaluate(() => document.activeElement.blur()); await still(page);
+      if (h !== 616 && w !== 1440) for (let k = 0; k < NUMBER; k++) {
+        const want = await page.evaluate((k) => { const a = document.querySelectorAll(".amb-ledger .amb-row")[k]; a.click(); return [a.querySelector(".amb-row__title").textContent.replace(/^\d+\. /, ""), a.querySelector(".amb-row__amount").textContent]; }, k); await settled(page);
+        const got = await page.evaluate(([name, sum]) => { const t = [...document.querySelectorAll(".amb-leaf__title")].find((e) => e.textContent === name); if (!t) return "no leaf names it"; const f = t.parentElement.querySelector(".amb-leaf__figure"), top = Math.min(innerHeight, document.querySelector(".amb-dock > *").getBoundingClientRect().top), on = (e) => { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); return q.top >= 0 && q.bottom <= top && e.contains(document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2)); }; return !on(t) ? "its name is covered or out of the window" : !on(f) ? "its figure is covered or under the bar" : !f.textContent.endsWith(sum) ? `its figure is ${f.textContent}` : ""; }, want);
+        need(K, `the row ${want.join(", ")} opens its leaf, and ${got}`, !got);
+      }
+      await context.close();
+    }
+  };
+  /* page-side: what is cut by a part that clips, is not there, or moves; and each part as a sheet */
+  const FLAT = () => {
+    const s = document.querySelector(".amb-screen"), words = [...document.querySelectorAll(".amb-screen *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())), cs = getComputedStyle, R = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+    const cut = words.filter((e) => { const q = R(e); for (let c = e; c && c !== s; c = c.parentElement) if (cs(c).overflowX === "hidden" || cs(c).overflowX === "clip") { const b = c.getBoundingClientRect(); if (q.right > b.right + 1 || q.left < b.left - 2.5 || q.bottom > b.bottom + 1 || q.top < b.top - 1) return true; } return false; }).map((e) => e.className);
+    const faint = words.filter((e) => { for (let p = e; p; p = p.parentElement) if (+cs(p).opacity < 1 || cs(p).visibility !== "visible") return true; return !e.getClientRects().length; }).map((e) => e.className);
+    const moves = [...document.querySelectorAll(".amb-shell, .amb-shell *")].flatMap((e) => [cs(e), cs(e, "::before")].filter((c) => c.animationName !== "none").map(() => e.className));
+    const parts = [...document.querySelectorAll(".amb-part")].map((p) => { const i = document.createElement("i"); p.append(i); const airs = [1, 2, 3].map((k) => { i.style.color = `var(--amb-air-${k})`; return cs(i).color; }); i.remove(); return airs.every((a) => cs(p).backgroundImage.includes(a)); });
+    return { wide: s.scrollWidth - s.clientWidth, cut, faint, moves: [...new Set(moves)], parts, held: [...document.querySelectorAll(".amb-leaf")].filter((l) => cs(l).position === "sticky").length, tall: [...document.querySelectorAll(".amb-leaf")].map((l) => l.offsetHeight), dock: cs(document.querySelector(".amb-dock")).display };
+  };
+  const flat = async () => {
+    const noClock = (css) => { const at = css.indexOf("@supports (animation-timeline: view())"); if (at < 0) return css; let n = 0, i = css.indexOf("{", at); do { if (css[i] === "{") n++; else if (css[i] === "}") n--; i++; } while (n); return css.slice(0, at) + css.slice(i); };
+    for (const [what, more, media, change] of [["less motion", { reducedMotion: "reduce" }], ["in print", {}, "print"], ["no scroll clock", {}, "", noClock]]) for (const w of [390, 1180]) {
+      const K = `${w}px, ${what}`, { context, page } = await open(w, 820, 1, { ...touch(w), ...more }, "about:blank"), n = change ? await served(page, change) : { of: 1 }; await page.goto(DAY, { waitUntil: "load" }); if (media) await page.emulateMedia({ media }); await page.waitForTimeout(150); const r = await page.evaluate(FLAT);
+      need(K, "the stylesheet was served as it is, so nothing is proved", n.of === 1); need(K, `not all there: ${r.faint.join(", ")}`, !r.faint.length); need(K, `these move: ${r.moves.join(", ")}`, !r.moves.length); need(K, `cut: ${r.cut.join(", ")}`, !r.cut.length); need(K, `${r.wide}px sideways`, r.wide <= 0);
+      if (media) need(K, `the bar is ${r.dock} on paper`, r.dock === "none"); need(K, `the parts on a light of their own: ${r.parts.join(", ")}`, r.parts.length === 5 && r.parts.every(Boolean)); need(K, `${r.held} leaves are held, with nothing to say when`, r.held === 0);
+      seen.push(K); await context.close();
+    }
+    /* on paper, page by page: each grand figure is lent a link, whose box the printer writes down with the page it is on */
+    {
+      const K = "on A4", { context, page } = await open(1180, 820, 1, {}, DAY); await page.evaluate(() => { for (const [i, e] of [...document.querySelectorAll(".amb-grand__item")].entries()) { const a = document.createElement("a"); a.href = "http://grand.test/" + i; a.style.display = "block"; a.append(...e.childNodes); e.append(a); } });
+      const pdf = (await page.pdf({ format: "A4", printBackground: true })).toString("latin1"), objects = new Map([...pdf.matchAll(/(\d+) 0 obj([\s\S]*?)endobj/g)].map((m) => [m[1], m[2]])), boxes = []; let sheet = 0;
+      for (const o of objects.values()) if (/\/Type\s*\/Page[^s]/.test(o)) { sheet++; for (const [, id] of (/\/Annots\s*\[([^\]]*)\]/.exec(o) || ["", ""])[1].matchAll(/(\d+) 0 R/g)) { const a = objects.get(id) || "", n = /grand\.test\/(\d+)/.exec(a), q = /\/Rect\s*\[([^\]]*)\]/.exec(a); if (n && q) { const [, y0, , y1] = q[1].trim().split(/\s+/).map(Number); boxes.push({ n: +n[1], sheet, foot: Math.min(y0, y1), top: Math.max(y0, y1) }); } } }
+      need(K, `the printer placed ${new Set(boxes.map((x) => x.n)).size} grand figures, not 3, so nothing is proved`, new Set(boxes.map((x) => x.n)).size === 3);
+      for (const a of boxes) for (const b of boxes) if (a.n < b.n && a.sheet === b.sheet) need(K, `grand figures ${a.n + 1} and ${b.n + 1} overlap by ${(Math.min(a.top, b.top) - Math.max(a.foot, b.foot)).toFixed(0)}pt on page ${a.sheet}`, Math.min(a.top, b.top) <= Math.max(a.foot, b.foot));
+      seen.push(`${K}: ${boxes.length} grand figures apart`); await context.close();
+    }
+    /* a page with nothing to compare has no goal and no bar: the words before the night still go as it falls */
+    {
+      const K = "1440x1100, no goal and no bar", { context, page } = await open(1440, 1100, 1, {}, "about:blank"); await page.route("**/specimen/day.html", async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(" amb-part--goal", "").replace(/<div class="amb-ledger"[\s\S]*?<\/ol><\/div>/, "").replace(/<div class="amb-dock">[\s\S]*?(?=<\/div>\s*(<script|<\/body>))/, "") }); });
+      await page.goto(DAY, { waitUntil: "load" }); await still(page); need(K, "the page has a goal, a ledger or a bar still, so nothing is proved", await page.locator(".amb-part--goal, .amb-ledger, .amb-dock").count() === 0);
+      /* with two fifths of the night up, when all behind the words is dark, and at the page's end */
+      const night = await page.evaluate(() => document.querySelector(".amb-part--night").getBoundingClientRect().top + document.querySelector(".amb-screen").scrollTop);
+      for (const [when, y] of [["as night has fallen", night - 0.6 * 1100], ["at the page's end", 1e6]]) {
+        await to(page, y); const r = await page.evaluate(() => { const e = [...document.querySelectorAll(".amb-part:not(.amb-part--night) > .amb-poster")].pop(), q = e.getBoundingClientRect(); return { name: e.querySelector(".amb-poster__title").textContent, on: q.bottom > 0 && q.top < innerHeight, o: +getComputedStyle(e).opacity }; });
+        if (y < 1e6) need(K, `"${r.name}" is out of the window ${when}, so nothing is proved`, r.on); need(K, `the words "${r.name}" are still ${r.o} seen ${when}`, r.o === 0); seen.push(`${K}: "${r.name}" ${r.o} ${when}`);
+      }
+      await context.close();
+    }
+    /* the reader's own size, as a browser's setting: a media query reads it too, which a size written on the page does not reach */
+    for (const [w, h, name] of [[390, 760], [1280, 720], [320, 640, "Harbourmasterhouse"]]) {
+      const K = `${w}x${h} at 200%${name ? `, a leaf named ${name}` : ""}`, dir = mkdtempSync(resolve(tmpdir(), "amb-size-")); mkdirSync(resolve(dir, "Default")); writeFileSync(resolve(dir, "Default", "Preferences"), JSON.stringify({ webkit: { webprefs: { default_font_size: 32 } } }));
+      const context = await chromiumOwn.launchPersistentContext(dir, { channel: SHOT_WITH, viewport: { width: w, height: h }, colorScheme: "light" }), page = await context.newPage(); await page.goto(DAY, { waitUntil: "load" }); if (name) await page.evaluate((name) => { document.querySelector(".amb-leaf__title").textContent = name; }, name); await page.waitForTimeout(300);
+      const r = await page.evaluate(FLAT), size = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize); need(K, `the page's size is ${size}, so nothing is proved`, size === "32px"); need(K, `cut: ${r.cut.join(", ")}`, !r.cut.length); need(K, `${r.wide}px sideways`, r.wide <= 0); need(K, `${r.held} leaves of ${r.tall.join(", ")}px are held, so the next covers what is under the window`, r.held === 0 || r.tall.every((t) => t + 12 <= h));
+      await page.screenshot({ path: resolve(SHOTS, `${w}-walked-200.jpg`), type: "jpeg", quality: 82 }); seen.push(`${K}: leaves ${r.tall.join(", ")}px, ${r.held} held`); await context.close(); rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const apple = async () => {
+    const wk = await webkit.launch(), context = await wk.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }), page = await context.newPage(), K = "390x760 webkit"; page.on("pageerror", (e) => bad.push(`${K}: ${e}`));
+    await page.goto(DAY, { waitUntil: "load" }); await page.waitForTimeout(600); const clock = await page.evaluate(() => CSS.supports("animation-timeline: view()")); holds(`${K}, ${clock ? "with" : "without"} a scroll clock`, await page.evaluate(HELD), !clock); const r = await page.evaluate(FLAT); need(K, `cut: ${r.cut.join(", ")}`, !r.cut.length); if (!clock) need(K, `the parts on a light of their own: ${r.parts.join(", ")}`, r.parts.every(Boolean));
+    await page.screenshot({ path: resolve(SHOTS, "390-walked-webkit.jpg"), type: "jpeg", quality: 82 }); await context.close(); await wk.close();
+  };
+  await Promise.all([fits(), (async () => { await reads(390, 760, "light", 24); await reads(1440, 900, "dark", 16); await reads(390, 760, "light", 16, true); })(), (async () => { await reads(390, 760, "dark", 24); await reads(1440, 900, "light", 16); await reads(1440, 900, "light", 16, true); })(), (async () => { await bar(); await flat(); await apple(); })()]);
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.8.0's walked page: a leaf held over the bar in every window, the light each part's own, every word at its floor on what is behind it, one tap to the ledger and from each row to its leaf, nothing cut at twice the size, and a page of sheets where nothing may move, ${seen.length} readings${bad.length ? "\n        " + [...new Set(bad)].slice(0, 24).join("\n        ") : ""}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.8.0's walked page", seen, pass: !bad.length, bad });
+}
+
+/* ---- 0.8.0's cover with a photo ---- a deck's cover may open with one photo (amb-window): over the words on a phone, the right of the slide from 720px,
+   edge to edge both ways. No word stands on it or runs out of the face, and a slide keeps its 16:9. At twice
+   the text a longer sum and a long name are lent to the title. The deck has no photo, so the sample's cover is lent one */
+if (look("0.8.0's cover with a photo")) {
+  const bad = [], seen = [], PHOTO = '<figure class="amb-window"><img class="amb-window__img" src="./photo-wide.svg" width="1600" height="900" alt="A drawn picture in three bands"></figure>';
+  for (const [w, h, size] of [[390, 844], [760, 900], [1280, 800], [1920, 1080], [760, 900, "200%"], [1180, 800, "200%"]]) {
+    const K = `${w}px${size ? " at " + size : ""}`, { context, page } = await open(w, h, 1, {}, "about:blank"); await page.route("**/specimen/deck.html", async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace('<span class="amb-chip amb-chip--glass">', PHOTO + '<span class="amb-chip amb-chip--glass">') }); });
+    await page.goto(URL + "deck.html", { waitUntil: "load" }); if (size) await page.evaluate((s) => { document.documentElement.style.fontSize = s; document.querySelector(".amb-slide--cover .amb-hero__title").textContent = "Moving to Commonwealthbank saves MYR 21,270,000.00"; }, size);
+    const r = await page.evaluate(() => {
+      const face = document.querySelector(".amb-slide--cover > .amb-slide__face"), box = (e) => e.getBoundingClientRect(), f = box(face), p = box(face.querySelector(".amb-window")), s = box(face.closest(".amb-slide"));
+      const words = [...face.children].filter((e) => !e.matches(".amb-window")).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return [e.className, box(g)]; });
+      return { f, p, s, on: words.filter(([, q]) => q.left < p.right - 1 && q.right > p.left + 1 && q.top < p.bottom - 1 && q.bottom > p.top + 1).map(([n]) => n), out: words.filter(([, q]) => q.left < f.left || q.right > f.right || q.top < f.top || q.bottom > f.bottom).map(([n]) => n), title: parseFloat(getComputedStyle(face.querySelector(".amb-hero__title")).fontSize) };
+    });
+    const need = (what, ok) => { if (!ok) bad.push(`${K}: ${what}`); }, near = (a, b) => Math.abs(a - b) <= 1.5, wide = w >= 1000 && !size;
+    need(`words on the photo: ${r.on.join(", ")}`, !r.on.length); need(`words out of the slide: ${r.out.join(", ")}`, !r.out.length); need(`the title is ${r.title}px`, r.title >= 28);
+    need("the photo leaves an edge", near(r.p.top, r.f.top) && near(r.p.right, r.f.right) && (w < 720 ? near(r.p.left, r.f.left) : near(r.p.bottom, r.f.bottom)));
+    if (wide) need(`the slide is ${r.f.width.toFixed(0)} by ${r.f.height.toFixed(0)}, not 16:9`, near(r.f.height, r.f.width * 9 / 16));
+    seen.push(`${K}: a slide ${r.f.width.toFixed(0)} by ${r.f.height.toFixed(0)}, the photo ${r.p.width.toFixed(0)} by ${r.p.height.toFixed(0)}, the title ${r.title}px`);
+    if (!size) await page.screenshot({ path: resolve(SHOTS, `${w}-cover-photo.jpg`), type: "jpeg", quality: 82, clip: { x: 0, y: 0, width: w, height: h } }); await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.8.0's cover with a photo: edge to edge, no word on it or out of the slide, 16:9 kept; ${bad.length ? "\n        " + bad.join("\n        ") : seen.join("; ")}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.8.0's cover with a photo", seen, pass: !bad.length, bad });
+}
+
+/* ---- 0.8.0's place title ---- a place's name at the head of a screen is 44px, and at twice the text as large as its longest word lets it be: whole, on
+   one line, inside its head, down to 320px. The specimen's own name is short, so it is lent two of an app's */
+if (look("0.8.0's place title")) {
+  const bad = [], seen = [];
+  for (const w of [320, 390, 768, 1180]) for (const size of ["100%", "200%"]) {
+    const K = `${w}px at ${size}`, { context, page } = await open(w, 800, 1); await page.evaluate((s) => { document.documentElement.style.fontSize = s; }, size);
+    const r = await page.evaluate(() => { const t = document.querySelector(".amb-hero--lead > .amb-hero__title"), px = parseFloat(getComputedStyle(t).fontSize); return { root: getComputedStyle(document.documentElement).fontSize, px, cut: ["Customers", "Statements"].filter((s) => { t.textContent = s; const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(), h = t.parentElement.getBoundingClientRect(); return q.right > Math.min(innerWidth, h.right) || q.left < h.left || q.height > px * 1.6; }) }; });
+    if (r.root !== (size === "200%" ? "32px" : "16px")) bad.push(`${K}: the page's size is ${r.root}, so nothing is proved`);
+    if (r.cut.length) bad.push(`${K}: cut or on two lines at ${r.px}px: ${r.cut.join(", ")}`); if (size === "100%" ? r.px !== 44 : r.px < 44) bad.push(`${K}: the title is ${r.px}px`);
+    seen.push(`${K} ${r.px.toFixed(0)}px`); await context.close();
+  }
+  console.log(`  ${bad.length ? "FAIL" : "ok  "}  0.8.0's place title: whole and on one line at twice the text; ${bad.length ? "\n        " + bad.join("\n        ") : seen.join("; ")}`);
+  if (bad.length) failed++;
+  audits.push({ what: "0.8.0's place title", seen, pass: !bad.length, bad });
 }
 
 /* reduced motion: both tiers must read 0ms and a pill's transition must run 0s */

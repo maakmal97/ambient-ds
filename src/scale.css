@@ -43,6 +43,8 @@
   --amb-space-6: 24px;
   --amb-space-7: 32px;
   --amb-space-8: 48px;
+  --amb-space-9: 72px;   /* between a document's sections (0.8.0) */
+  --amb-space-10: 120px; /* over and under a part of a page that is walked through (0.8.0) */
 
   /* Radii. */
   --amb-radius-thumb: 8px;  /* the squircle: the reference's 6px on 48, carried to 56 */
@@ -69,6 +71,16 @@
   --amb-text-large: 2.125rem;     /* 34 */
   --amb-text-display: 3rem;       /* 48: an amount being entered */
   --amb-text-field: max(1rem, 16px);
+  /* 0.8.0: words and figures as large as the screen lets them be, on a page that is walked through. Each is a share of the column and of the
+     height a person sees, so neither a phone on its side nor text at twice the size loses the line under it */
+  --amb-text-price: clamp(40px, 11cqi, 56px);                      /* a figure a person chooses by */
+  --amb-text-say: clamp(1.875rem, 8.2cqi, 4rem);                   /* a sentence that has the screen to itself */
+  --amb-text-poster: clamp(3.25rem, min(15.4cqi, 17dvh), 8.5rem);  /* the words that open a page or a part */
+  --amb-text-grand: clamp(4.5rem, min(24cqi, 24dvh), 11rem);       /* a figure that has the screen to itself */
+  /* 0.8.0, the bigger, the lighter: 34px and over is a poster, 20 to 28px a title, and a word that leads at reading size takes the last */
+  --amb-weight-poster: 300;
+  --amb-weight-title: 400;
+  --amb-weight-word: 500;
 
   /* Motion, two tiers. The slow one moves a surface; the fast one answers a finger, and at
      140ms still belongs to the touch that caused it. Both collapse to nothing under
@@ -77,6 +89,7 @@
   --amb-ease: cubic-bezier(.22, .8, .36, 1);
   --amb-dur-fast: 140ms;
   --amb-ease-fast: cubic-bezier(.22, 1, .36, 1);
+  --amb-travel: 28px;   /* how far a part rises as it comes up a page that is walked through (0.8.0) */
 
   /* Glass: how far each material blurs what is behind it. The fills are per mood, below. */
   --amb-blur-capsule: 32px;

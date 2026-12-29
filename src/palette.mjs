@@ -150,6 +150,16 @@ export const DARK = { base: 0.3, surface: 0.345, raised: 0.39, well: 0.262, chro
 export const TURN_VIA = { "lagoon flare": 75, "dusk lagoon": 250 };
 export const LIGHT = { base: 0.972, well: 0.94, chroma: 0.014 };
 
+/* 0.8.0, calm light (the owner's word of 29 Dec 2026, "Raise all of Ambient"): how much of a mood's own mesh or wash is left in what lights a
+   page, the rest being its base. air is a page that is walked through (amb-part), lit the mesh behind a headline (amb-mesh), and still the
+   wash a page stands on, one share a stop. A hot mood needs less of itself to look as calm as the others, a grey one more. By the hour a share
+   turns with its mood. A share is more than 0 and at most 1: then every blend is one the build measures already. */
+export const SHARE = {
+  air: { lagoon: 0.44, flare: 0.26, dusk: 0.44, slate: 0.66 },
+  lit: { lagoon: 0.78, flare: 0.56, dusk: 0.78, slate: 0.78 },
+  still: [0.5, 0.38, 0.44],
+};
+
 /* What a pointer's hover lays under a tab or an action: a shade in both modes. On a dark page a
    shade deepens the ground under light text, so it costs the accent nothing; a tint of white
    there would have paled every accent to hold its ratio. The build measures the text through it. */
