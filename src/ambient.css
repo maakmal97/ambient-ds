@@ -3800,7 +3800,7 @@ fieldset.amb-rating > .amb-rating__stars { margin-left: -7px; }
   .amb-leaf__body > .amb-leaf__over { margin-bottom: auto; font-size: var(--amb-text-title1); font-weight: var(--amb-weight-title); letter-spacing: -.02em; }
   .amb-leaf__two { margin-block: auto 0; }
   .amb-leaf__title { font-size: var(--amb-text-large); line-height: 1.12; }
-  .amb-leaf__figure { font-size: clamp(2.25rem, 3.8cqi, 3.5rem); } /* its column is a third of the page: a price stays on one line, and the leaf over the bar */
+  .amb-leaf__figure { font-size: min(clamp(2.25rem, 3.8cqi, 3.5rem), 4.4cqi); } /* its column is a third of the page: a price stays whole on one line at twice the text, and the leaf over the bar */
   .amb-leaf--plain { grid-template-columns: minmax(0, 1fr); }
   .amb-leaf--more { grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr); }
   .amb-leaf--more > .amb-leaf__pair { grid-area: 2 / 1; }
