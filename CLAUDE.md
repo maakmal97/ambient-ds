@@ -78,7 +78,7 @@ system lacks is a gap to close here, never a reason for an app to draw its own.
 
 ## 4. Bounds
 
-- Never type a change of look into an app (`qr-command`, `qr-vault`, `salt-command`, Stay Ledger in `claude-code`). An app changes through its own pull
+- Never type a change of look into an app (`qr-command`, `money-vault`, `salt-command`, Stay Ledger in `claude-code`). An app changes through its own pull
   tool, on a branch of its own, and ships by its own `CLAUDE.md`; where another session holds that app, agree who pulls.
 - Never change the shape of Money QR's `data.js`: Salt Counter reads it.
 - Tap to pay and NFC cannot be built by a page; say so, do not imitate them.

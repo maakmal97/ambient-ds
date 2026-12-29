@@ -4,7 +4,7 @@
  *   node scripts/app-icons.mjs             write icons/<app>.svg and icons/<app>-tab.svg (npm run build runs it)
  *   node scripts/app-icons.mjs --check     exit 1 if a file in icons/ is not what this draws, or a mark does not read (npm run check)
  *   node scripts/app-icons.mjs --png <app> <folder> <name>=<px> ...      PNG files for an app that carries them
- *                                          a "t" after the size draws the tab's icon: --png vault ../qr-vault/src/app icon-192=192 favicon-tab=64t
+ *                                          a "t" after the size draws the tab's icon: --png vault ../money-vault/src/app icon-192=192 favicon-tab=64t
  *                                          a ":" and an icon's name draws that icon of src/icons.svg in place of the app's mark, for an alert
  *                                          of one kind: --png admin <folder> alert-said=192:reply, and a "!" after it the solid disc of an
  *                                          alert that comes first: alert-order=192:inbox!
