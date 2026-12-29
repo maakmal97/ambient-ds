@@ -639,7 +639,7 @@ const moodVals = (m) => ({
   ...Object.fromEntries(m.kinds.map((c, i) => ["kind-" + (i + 1), hex(c)])),
 });
 /* 0.8.0, calm light (SHARE in src/palette.mjs): a stop thinned with its own base. Any blend of thinned stops is a blend of the whole ones and the
-   base, which measure() holds already (the mesh over the base, the wash over the base, the flood over both), so there is nothing new to measure so
+   base, which measure() holds already (the mesh over the base or a surface, the wash over the same, the flood over both), so there is nothing new to measure so
    long as a share is a share: none, some or all of the stop. */
 for (const [k, v] of Object.entries(SHARE).flatMap(([k, v]) => Object.values(v).map((x) => [k, x]))) if (!(v > 0 && v <= 1)) throw new Error(`SHARE.${k} in src/palette.mjs holds ${v}: a share runs from 0 to 1`);
 for (const k of KEYS) if (!SHARE.air[k] || !SHARE.lit[k]) throw new Error(`SHARE in src/palette.mjs has no air or no lit for ${k}`);
@@ -647,7 +647,9 @@ for (const k of KEYS) if (!SHARE.air[k] || !SHARE.lit[k]) throw new Error(`SHARE
    cannot be multiplied by a per cent, so the turn is said once more as a plain number (--amb-turn-n) */
 const percent = (x) => Math.round(x * 100) + "%";
 const shares = (a, b) => ["air", "lit"].map((k) => { const x = SHARE[k][a], y = SHARE[k][b ?? a]; return `--amb-${k}: ${x === y ? percent(x) : `calc(${percent(x)} ${y < x ? "-" : "+"} ${percent(Math.abs(y - x))} * var(--amb-turn-n, 0))`};`; });
-const CALM = [...STOPS.flatMap((k, i) => ["air", "lit"].map((s) => [`${s}-${i + 1}`, k, `var(--amb-${s})`])), ...WASH.map((k, i) => [`still-${i + 1}`, k, percent(SHARE.still[i])])];
+const CALM = [...STOPS.flatMap((k, i) => ["air", "lit"].map((s) => [`${s}-${i + 1}`, k, `var(--amb-${s})`])), ...WASH.map((k, i) => [`still-${i + 1}`, k, percent(SHARE.still[i])]),
+  /* a slide and a sheet of paper stand on the surface, so theirs is thinned with that */
+  ...STOPS.map((k, i) => [`sheet-lit-${i + 1}`, k, "var(--amb-lit)", "surface"]), ...WASH.map((k, i) => [`sheet-still-${i + 1}`, k, percent(SHARE.still[i]), "surface"])];
 const modeVals = (sh) => ({
   "on-accent": hex(sh.onAccent), pos: hex(sh.pos), neg: hex(sh.neg), warn: hex(sh.warn),
   line: sh.css.line, rim: sh.css.rim, sheen: sh.css.sheen, scrim: sh.css.scrim, hover: rgba(HOVER[sh.mode], HOVER[sh.mode][3]),
@@ -762,7 +764,7 @@ function build() {
       "  color-scheme: var(--amb-on-light, light) var(--amb-on-dark, dark);"]),
     "/* ==== Calm light (0.8.0): a part's air, a headline's lit mesh and a page's still wash, each stop thinned with the base by the\n   mood's own share of it. A browser that cannot mix a colour (before 2023) keeps the mesh and the wash whole. ==== */",
     rule([":root", "[data-theme]", "[data-mood]", "[data-amb-hour]"], CALM.map(([n, k]) => `  --amb-${n}: var(--amb-${k});`)),
-    "@supports (color: color-mix(in srgb, red, blue)) {\n" + rule(["  :root", "  [data-theme]", "  [data-mood]", "  [data-amb-hour]"], CALM.map(([n, k, by]) => `    --amb-${n}: color-mix(in srgb, var(--amb-${k}) ${by}, var(--amb-base));`)) + "\n}",
+    "@supports (color: color-mix(in srgb, red, blue)) {\n" + rule(["  :root", "  [data-theme]", "  [data-mood]", "  [data-amb-hour]"], CALM.map(([n, k, by, on = "base"]) => `    --amb-${n}: color-mix(in srgb, var(--amb-${k}) ${by}, var(--amb-${on}));`)) + "\n}",
     "/* ==== The colours a change of mood or mode glides between (ambient.js sets the transition) ==== */",
     ...["base", "surface", "raised", "well", "mesh-1", "mesh-2", "mesh-3", "wash-1", "wash-2", "wash-3", "accent"].map((k) =>
       `@property --amb-${k} { syntax: "<color>"; inherits: true; initial-value: ${moodVals(L.moods[0])[k]}; }`),

@@ -557,6 +557,12 @@
   --amb-still-1: var(--amb-wash-1);
   --amb-still-2: var(--amb-wash-2);
   --amb-still-3: var(--amb-wash-3);
+  --amb-sheet-lit-1: var(--amb-mesh-1);
+  --amb-sheet-lit-2: var(--amb-mesh-2);
+  --amb-sheet-lit-3: var(--amb-mesh-3);
+  --amb-sheet-still-1: var(--amb-wash-1);
+  --amb-sheet-still-2: var(--amb-wash-2);
+  --amb-sheet-still-3: var(--amb-wash-3);
 }
 @supports (color: color-mix(in srgb, red, blue)) {
   :root,
@@ -572,6 +578,12 @@
     --amb-still-1: color-mix(in srgb, var(--amb-wash-1) 50%, var(--amb-base));
     --amb-still-2: color-mix(in srgb, var(--amb-wash-2) 38%, var(--amb-base));
     --amb-still-3: color-mix(in srgb, var(--amb-wash-3) 44%, var(--amb-base));
+    --amb-sheet-lit-1: color-mix(in srgb, var(--amb-mesh-1) var(--amb-lit), var(--amb-surface));
+    --amb-sheet-lit-2: color-mix(in srgb, var(--amb-mesh-2) var(--amb-lit), var(--amb-surface));
+    --amb-sheet-lit-3: color-mix(in srgb, var(--amb-mesh-3) var(--amb-lit), var(--amb-surface));
+    --amb-sheet-still-1: color-mix(in srgb, var(--amb-wash-1) 50%, var(--amb-surface));
+    --amb-sheet-still-2: color-mix(in srgb, var(--amb-wash-2) 38%, var(--amb-surface));
+    --amb-sheet-still-3: color-mix(in srgb, var(--amb-wash-3) 44%, var(--amb-surface));
 }
 }
 /* ==== The colours a change of mood or mode glides between (ambient.js sets the transition) ==== */

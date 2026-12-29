@@ -1689,16 +1689,17 @@ sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: i
    and masked away by the head's foot, so it fades into the wash under it and leaves no seam; the
    mesh is drawn three times the flood's height, so the flood is the top of a whole slide's mesh.
    The flood is the face's first grid item and shares the head's row, so the head, drawn after it,
-   stands over it. The three parts keep their rows and the one column by name (a part with a row
+   stands over it. 0.8.0, calm light: both are thinned with the surface (--amb-sheet-*) and spread to nothing, as a page's are with
+   its base. The three parts keep their rows and the one column by name (a part with a row
    and no column would be set beside the flood, in a column of its own), so the flood takes none
    of them. */
 .amb-slide__face:has(> .amb-slide__body) {
   background-color: var(--amb-surface);
   background-repeat: no-repeat;
   background-image:
-    radial-gradient(ellipse 74% 80% at 100% 0%, var(--amb-wash-2) 14%, transparent 78%),
-    radial-gradient(ellipse 50% 50% at 64% 48%, var(--amb-wash-3) 0%, transparent 74%),
-    radial-gradient(ellipse 98% 86% at 0% 58%, var(--amb-wash-1) 16%, transparent 80%);
+    radial-gradient(ellipse 96% 80% at 100% 0%, var(--amb-sheet-still-2) 0%, transparent 100%),
+    radial-gradient(ellipse 84% 60% at 50% 52%, var(--amb-sheet-still-3) 0%, transparent 100%),
+    radial-gradient(ellipse 120% 90% at 0% 80%, var(--amb-sheet-still-1) 0%, transparent 100%);
 }
 .amb-slide__face:has(> .amb-slide__body)::before {
   content: "";
@@ -1708,11 +1709,11 @@ sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: i
   background-repeat: no-repeat;
   background-size: 100% 300%;
   background-image:
-    radial-gradient(ellipse 74% 80% at 100% 0%, var(--amb-mesh-2) 14%, transparent 78%),
-    radial-gradient(ellipse 50% 50% at 64% 48%, var(--amb-mesh-3) 0%, transparent 74%),
-    radial-gradient(ellipse 98% 86% at 0% 58%, var(--amb-mesh-1) 16%, transparent 80%);
-  -webkit-mask-image: linear-gradient(to bottom, currentColor 40%, transparent 96%);
-  mask-image: linear-gradient(to bottom, currentColor 40%, transparent 96%);
+    radial-gradient(ellipse 96% 92% at 100% 0%, var(--amb-sheet-lit-2) 0%, transparent 100%),
+    radial-gradient(ellipse 84% 76% at 50% 40%, var(--amb-sheet-lit-3) 0%, transparent 100%),
+    radial-gradient(ellipse 120% 100% at 0% 46%, var(--amb-sheet-lit-1) 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, currentColor 20%, transparent 100%);
+  mask-image: linear-gradient(to bottom, currentColor 20%, transparent 100%);
 }
 /* on the wash, a strip of tiles and a verdict are glass, the circle's, measured over each of the wash's stops */
 .amb-slide__body :is(.amb-tiles--strip, .amb-verdict) { background: var(--amb-glass-circle); box-shadow: none; }
@@ -1784,10 +1785,10 @@ sup.amb-call { margin: 0 0 0 1px; padding: 0; vertical-align: baseline; color: i
 .amb-paper > .amb-mesh, .amb-hero--cover.amb-mesh {
   background-color: var(--amb-surface);
   background-image:
-    linear-gradient(to bottom, transparent 40%, var(--amb-surface) 96%),
-    radial-gradient(ellipse 74% 80% at 100% 0%, var(--amb-mesh-2) 14%, transparent 78%),
-    radial-gradient(ellipse 50% 50% at 64% 48%, var(--amb-mesh-3) 0%, transparent 74%),
-    radial-gradient(ellipse 98% 86% at 0% 58%, var(--amb-mesh-1) 16%, transparent 80%);
+    linear-gradient(to bottom, transparent 40%, var(--amb-surface) 100%),
+    radial-gradient(ellipse 96% 92% at 100% 0%, var(--amb-sheet-lit-2) 0%, transparent 100%),
+    radial-gradient(ellipse 84% 76% at 50% 40%, var(--amb-sheet-lit-3) 0%, transparent 100%),
+    radial-gradient(ellipse 120% 100% at 0% 46%, var(--amb-sheet-lit-1) 0%, transparent 100%);
 }
 .amb-paper > .amb-doc { padding-bottom: var(--amb-space-6); }
 /* the cover: the same headline given a sheet to itself, before the paper */
