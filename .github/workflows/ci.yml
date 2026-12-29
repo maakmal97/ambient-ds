@@ -1,6 +1,8 @@
 # The loop's proofs (CLAUDE.md section 2) on GitHub's machine, for every pull request and every push to main. It publishes nothing.
-# The browsers run once the files are right, on a pull request (or by hand), and
-# only where something a browser draws or measures it by has changed. A "drawn" or "engines" job shown as skipped says just that.
+# The browsers run on a pull request (or by hand), and only where something a browser draws or measures it by has changed. A "drawn" or
+# "engines" job shown as skipped says just that. They start beside the files' own checks, never after them: those take two minutes and
+# failed in none of the 21 runs of 27 and 28 Dec 2026. A public repository's machines are free and have four cores: six run the looks,
+# three at once on each. Private again, they have two cores and every minute is counted, so go back to fewer.
 name: CI
 
 on:
@@ -17,25 +19,17 @@ permissions:
   contents: read
 
 jobs:
-  files:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  # a job of seconds, on the one-core machine; a push to main asks nothing, so the browsers stand down with it
+  what:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
     outputs:
       draws: ${{ steps.what.outputs.draws }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2      # a pull request is checked out merged, so its first parent is what it would land on
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '26'
-      - name: What is generated is level with what it is generated from
-        run: |
-          npm run build
-          git add -A
-          git diff --cached --exit-code --stat || { echo "::error::npm run build changes these files: build, then commit them"; exit 1; }
-      - run: npm run check
-      - run: npm run prove
       - name: Does this change what a browser draws, or how it is measured
         id: what
         run: |
@@ -49,16 +43,32 @@ jobs:
           echo "drawn: ${drawn:-nothing}"
           [ -n "$drawn" ] && echo "draws=true" >> "$GITHUB_OUTPUT" || echo "draws=false" >> "$GITHUB_OUTPUT"
 
+  files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: What is generated is level with what it is generated from
+        run: |
+          npm run build
+          git add -A
+          git diff --cached --exit-code --stat || { echo "::error::npm run build changes these files: build, then commit them"; exit 1; }
+      - run: npm run check
+      - run: npm run prove
+
   # every look of scripts/shoot.mjs in Edge, Chrome and Playwright's WebKit, in the face they were measured in
   drawn:
-    needs: files
-    if: needs.files.outputs.draws == 'true'
+    needs: what
+    if: needs.what.outputs.draws == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        part: ['1/2', '2/2']
+        part: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -79,7 +89,7 @@ jobs:
         run: |
           node scripts/serve.mjs 4173 &
           sleep 1
-          node scripts/shoot.mjs 4173 --real --shard ${{ matrix.part }} --jobs 2 --out "$RUNNER_TEMP/shots"
+          node scripts/shoot.mjs 4173 --real --shard ${{ matrix.part }} --jobs 3 --out "$RUNNER_TEMP/shots"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -89,8 +99,8 @@ jobs:
 
   # the finished pages in Firefox and in WebKitGTK, by WebDriver, in the same face (what the runner's own did to a chat link: docs/HISTORY.md, 0.7.89)
   engines:
-    needs: files
-    if: needs.files.outputs.draws == 'true'
+    needs: what
+    if: needs.what.outputs.draws == 'true'
     runs-on: ubuntu-24.04      # a later one names WebKit's packages otherwise
     timeout-minutes: 10
     steps:
