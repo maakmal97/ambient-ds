@@ -2217,7 +2217,9 @@ if (look("0.7.40: a sortable head (G2), the specimen's stacking table of four"))
     if (kit === "webkit") { context = await wk.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: true, isMobile: true }); page = await context.newPage(); await page.goto(URL, { waitUntil: "load" }); await page.waitForTimeout(500); }
     else ({ context, page } = await open(w, h, 1, { colorScheme: scheme, hasTouch: touch, isMobile: touch }));
     page.on("pageerror", (e) => errs.push(String(e)));
-    const t1 = page.locator("table.amb-table--stack:has(.amb-sort):not([data-amb-sort])").first(), t2 = page.locator(".amb-wide:has(.amb-sort) table").first(), wait = () => page.waitForTimeout(450);
+    const t1 = page.locator("table.amb-table--stack:has(.amb-sort):not([data-amb-sort])").first(), t2 = page.locator(".amb-wide:has(.amb-sort) table").first(),
+      /* a mark is read once it has turned: on a slow machine 450ms can fall inside the turn */
+      wait = async () => { await page.waitForTimeout(450); await page.evaluate(() => document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* an endless one stays */ } })); };
     const tap = async (l, what) => { try { await (touch ? l.tap({ timeout: 4000 }) : l.click({ timeout: 4000 })); } catch (e) { bad.push(K + " " + what + ": the head cannot be " + (touch ? "tapped" : "clicked") + " (hidden, covered or cut)"); } }, head = (t, key) => t.locator(`.amb-sort[data-amb-sort="${key}"]`);
     await page.evaluate(() => { window.__sorts = []; document.addEventListener("amb:sort", (e) => window.__sorts.push({ key: e.detail.key, order: e.detail.order, onTable: e.target.tagName === "TABLE", bubbled: e.bubbles })); });
     const sorts = () => page.evaluate(() => window.__sorts.slice()), said = () => page.evaluate(() => (document.querySelector("[data-amb-live]") || {}).textContent || "");
